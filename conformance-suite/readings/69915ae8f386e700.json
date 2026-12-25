@@ -1,0 +1,4 @@
+{"rule-digest": "69915ae8f386e700",
+ "parts": [
+  {"id": "mixed", "text": "files of different organization or access are closed by one statement", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

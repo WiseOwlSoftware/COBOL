@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: evaluate_directive_boolean_operands
       *> rules: [SR-7.3.13.3-15, 2014-SR-7.3.10.2-15,
-      *>    2002-SR-7.2.10.2-15]
+      *>    2002-SR-7.2.10.2-15, FMT-7.3.13.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

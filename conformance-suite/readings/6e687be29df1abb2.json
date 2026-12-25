@@ -1,0 +1,10 @@
+{"rule-digest": "6e687be29df1abb2",
+ "parts": [
+  {"id": "and", "text": "AND", "observable": "yes", "restricts": "no"},
+  {"id": "or", "text": "OR", "observable": "yes", "restricts": "no"},
+  {"id": "exclusive-or", "text": "EXCLUSIVE-OR", "observable": "yes", "restricts": "no"},
+  {"id": "xor", "text": "XOR", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_13-1", "test-digest": "3319400eebf733da", "shows": ["and", "or"], "how": "read", "reader": "opus"},
+  {"test": "logical_xor", "test-digest": "cf0a9ce1545783bd", "shows": ["or", "xor"], "how": "read", "reader": "opus"},
+  {"test": "w73a_xor_parenthesized_condition", "test-digest": "ff031d00ee15cf40", "shows": ["or", "exclusive-or", "xor"], "how": "read", "reader": "opus"}]}

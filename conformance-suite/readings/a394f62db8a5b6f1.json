@@ -1,0 +1,6 @@
+{"rule-digest": "a394f62db8a5b6f1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.2.1", "quote": "otherwise, the relation condition is a general-relation condition"}],
+ "pairs": [
+  {"test": "GR-8_8_4_2_1-3", "test-digest": "f69426b68643d0c8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "message-tag-relation", "test-digest": "392c60318ce161b6", "shows": [], "how": "read", "reader": "opus"}]}

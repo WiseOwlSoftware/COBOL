@@ -1,0 +1,5 @@
+{"rule-digest": "2d35b5be7f999cb3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:7.2.3", "quote": "shall be implementor-defined"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_3-3", "test-digest": "dd13d0d4b2969992", "shows": [], "how": "read", "reader": "opus"}]}

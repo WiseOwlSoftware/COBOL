@@ -1,0 +1,12 @@
+{"rule-digest": "240d7e74108d151e",
+ "parts": [
+  {"id": "returns", "text": "the program ends and control returns to the caller", "observable": "yes", "restricts": "no"},
+  {"id": "returning-value", "text": "the RETURNING item is the result", "observable": "yes", "restricts": "no"},
+  {"id": "caller-state", "text": "the state of the caller is unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "initial-cancel", "text": "an initial program is canceled", "observable": "yes", "restricts": "no"},
+  {"id": "cancel-silent", "text": "that CANCEL raises no condition in the caller", "observable": "yes", "restricts": "no"},
+  {"id": "raising", "text": "the condition of the RAISING phrase exists after it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_13_3-6", "test-digest": "12cde8f02abced19", "shows": ["returns", "initial-cancel"], "how": "read", "reader": "opus"},
+  {"test": "exit_program_initial_with_active_report", "test-digest": "5968fedd3617b696", "shows": ["returns", "initial-cancel", "cancel-silent"], "how": "read", "reader": "sonnet"},
+  {"test": "g2exi02_exit_program_called", "test-digest": "c43529a0e6b71499", "shows": ["returns", "returning-value", "caller-state", "initial-cancel", "raising"], "how": "read", "reader": "opus"}]}

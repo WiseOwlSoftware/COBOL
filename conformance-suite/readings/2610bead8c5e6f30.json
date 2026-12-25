@@ -1,6 +1,10 @@
 {"rule-digest": "2610bead8c5e6f30",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "accepted", "text": "an alphanumeric or national literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "any other literal is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2can02_alnum_national_targets", "test-digest": "c134e04639d0665b", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "l1c23-program-address-zero-length-literal", "test-digest": "0e5aa21ec9bb6aca", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": ["accepted", "refused"], "how": "read", "reader": "opus"},
+  {"test": "suite14-cancel-boolean-literal", "test-digest": "d6287a21022e7ec4", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "suite14_cancel_literal_class_control", "test-digest": "9e8fa8640acefa7d", "shows": [], "how": "read", "reader": "opus"}]}

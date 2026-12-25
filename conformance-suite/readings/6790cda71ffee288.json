@@ -1,0 +1,5 @@
+{"rule-digest": "6790cda71ffee288",
+ "parts": [
+  {"id": "zero-length", "text": "what a zero-length control group does", "observable": "no", "restricts": "no", "clause": "§2014:13.18.16.3", "quote": "Data-name-1 shall not reference a zero-length group item"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_15_3-6", "test-digest": "af42d0df1e9a47d1", "shows": [], "how": "read", "reader": "opus"}]}

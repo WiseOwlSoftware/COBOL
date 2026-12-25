@@ -1,5 +1,8 @@
 {"rule-digest": "97f2d0815a34f550",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "working", "text": "working-storage internal data is initialized per VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "local-storage too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_1_2_1-p1", "test-digest": "e73376fd15d21d10", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "2002-GR-14_5_2_1_2_1-p1", "test-digest": "e73376fd15d21d10", "shows": ["working", "local"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "GR-14_6_2_3_2-L2_2", "test-digest": "29cb4370f8963f72", "shows": ["working", "local"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6261_options_initialize_redefined_figurative_value", "test-digest": "13dfb23154dc62c9", "shows": ["working"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "a17487b483827dad",
+ "parts": [
+  {"id": "qualified", "text": "text-name is qualified by its library", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "with more than one library it must be", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.3.8.1", "quote": "If more than one COBOL library is available to the compiler during compilation"}],
+ "pairs": [
+  {"test": "1985-FMT-XII_2_2-named-libraries", "test-digest": "6ffa7ba73bd20504", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_text_name_one_library", "test-digest": "6ae34cbe993b2303", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,11 +1,10 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_45_3-9
       *> rules: [2002-GR-14.8.45.3-9, 2014-GR-14.9.45.3-9,
-      *>    2014-GR-14.9.45.3-8]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.45.3-8, GR-14.9.49.4-9]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.45.3 GR9 (USE statement). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -25,8 +24,9 @@
        WORKING-STORAGE SECTION.
        01 WS-KEY  PIC 9 VALUE 1.
        01 N       PIC 9 VALUE 0.
-       01 P2      PIC 99.
-       01 L2      PIC 99.
+       01 NE      PIC X.
+       01 P2      PIC Z9.
+       01 L2      PIC Z9.
        REPORT SECTION.
        RD R-1 PAGE LIMIT IS 4 LINES CONTROL IS WS-KEY.
        01 DET-1 TYPE DE LINE PLUS 1.
@@ -40,7 +40,8 @@
            ADD 1 TO N
            MOVE PAGE-COUNTER TO P2
            MOVE LINE-COUNTER TO L2
-           DISPLAY "DE " N " " P2 " " L2.
+           MOVE N TO NE
+           DISPLAY "DE " NE " " P2 " " L2.
        BR-CF SECTION. USE BEFORE REPORTING CF-1.
        BR-CF-P.
            MOVE PAGE-COUNTER TO P2

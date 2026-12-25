@@ -1,0 +1,8 @@
+{"rule-digest": "003537f5b9b04c8d",
+ "parts": [
+  {"id": "exact", "text": "the exact square root to 32 digits, not an approximation", "observable": "yes", "restricts": "no"},
+  {"id": "truncated", "text": "cut at 32 digits, not rounded", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-RV-15_78_3-2", "test-digest": "c082e0514176a417", "shows": ["exact", "truncated"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["exact", "truncated"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-sqrt-standard-arithmetic-truncates-to-32-digits", "test-digest": "093ece11f6cceebe", "shows": ["exact"], "how": "read", "reader": "sonnet"}]}

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb699-alternate-key-outside-record
-*> rules: [SR-12.4.5.6.3-2, 2014-SR-12.4.4.5.2-2]
+*> rules: [SR-12.4.5.6.3-2, 2014-SR-12.4.4.5.2-2, 2002-SR-12.3.4.5.2-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb699-alternate-key-outside-record-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.6.3 SR2 - "Data-name-1 and data-name-2 shall be defined as a data item of
 *> category alphanumeric or national within a record description entry associated with the file-name
@@ -18,7 +19,7 @@ FILE-CONTROL.
         ORGANIZATION IS INDEXED
         ACCESS MODE IS DYNAMIC
         RECORD KEY IS IX-KEY
-        ALTERNATE RECORD KEY IS WS-OUTSIDE.
+        ALTERNATE RECORD KEY IS WS-OUTSIDE. *> <<
 DATA DIVISION.
 FILE SECTION.
 FD IXF.

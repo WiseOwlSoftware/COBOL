@@ -1,0 +1,6 @@
+{"rule-digest": "2abc819b5c6659fa",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_60_2-8", "test-digest": "4e50a7d3bcc69bb8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["rule"], "how": "read", "reader": "opus"}]}

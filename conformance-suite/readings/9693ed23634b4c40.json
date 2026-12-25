@@ -1,0 +1,7 @@
+{"rule-digest": "9693ed23634b4c40",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "open-85-report-file-i-o", "test-digest": "9ebdcb14ffc70eb2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open-85-report-file-input", "test-digest": "aa8c4266d599af4d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open-report-file-input", "test-digest": "0ebbf34bd9808494", "shows": ["rule"], "how": "read", "reader": "opus"}]}

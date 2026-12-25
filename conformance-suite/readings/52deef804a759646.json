@@ -1,0 +1,9 @@
+{"rule-digest": "52deef804a759646",
+ "parts": [
+  {"id": "names", "text": "function-prototype-name-1 and intrinsic-function-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "word", "text": "the word FUNCTION written and omitted", "observable": "yes", "restricts": "no"},
+  {"id": "arguments", "text": "the parenthesized list absent, empty, and with argument-1 repeated", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "OMITTED as an argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb969_empty_argument_list", "test-digest": "ed35b7bda3f7a76f", "shows": ["names", "word", "arguments"], "how": "read", "reader": "opus"}]}

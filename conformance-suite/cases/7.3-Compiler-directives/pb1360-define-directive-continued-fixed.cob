@@ -2,7 +2,7 @@
       *> id: pb1360-define-directive-continued-fixed
       *> rules: [SR-7.3.3-1, 2014-SR-7.3.2-1, 2002-SR-7.2.2-1]
       *> flag: {kind: syntax, at: {from: 2002}}
-      *> control: define_directive_on_one_line
+      *> control: pb1360-define-directive-continued-fixed-control
       *> source-format: fixed
       *>---
       *> §2023:7.3.3 SR1: "A compiler directive shall be specified on

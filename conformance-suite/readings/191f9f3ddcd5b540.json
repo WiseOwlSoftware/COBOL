@@ -1,0 +1,20 @@
+{"rule-digest": "191f9f3ddcd5b540",
+ "parts": [
+  {"id": "data-name-1", "text": "data-name-1 is written with a qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-2", "text": "data-name-2 is written with a qualifier", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-VI_5_8_3-2", "test-digest": "cf8b6129e1d8ab11", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-12_3_4_12_2-1", "test-digest": "d2f65df17c3c8374", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-12_3_4_5_2-1", "test-digest": "636dc452e7d45756", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_36_2-2", "test-digest": "fcfb58a762f097c6", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "g2002_constant_entries_under_cd", "test-digest": "1f6acdfd50fd73c7", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "g2akq01_qualified_key_names", "test-digest": "396c6c4ea667b233", "shows": ["data-name-1", "data-name-2"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "g85_bf10_04", "test-digest": "6e5e063b68aa21fe", "shows": ["data-name-1", "data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb5658_odo_subscripted", "test-digest": "9e44cd4680382db9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5658_report_odo_subscripted", "test-digest": "411a6036a5eaac73", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5709-constant-length-data-name-subscript", "test-digest": "f3696b7ddd19d105", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb5709-constant-length-nonliteral-subscript", "test-digest": "ffe7f53a36c592c3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6174-constant-length-alphanumeric-function-argument", "test-digest": "3f76060f98825232", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-report-odo-division-subscript-2002", "test-digest": "8fa3e0d7e427da93", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-report-odo-function-subscript-2002", "test-digest": "a98efc64829c5520", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7522-report-odo-varying-subscript-2002", "test-digest": "2da5fd7e2e917fe6", "shows": [], "how": "read", "reader": "opus"}]}

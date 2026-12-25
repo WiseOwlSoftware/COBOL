@@ -1,0 +1,13 @@
+{"rule-digest": "41c6b8c5f5e417e2",
+ "parts": [
+  {"id": "same", "text": "a strongly-typed group corresponds only to an item of the same type", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_7_1_2-7", "test-digest": "e6c78df797122b77", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-9_3_8_2_3-7", "test-digest": "740183d7bd0ad7e2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-strong-type-other-name", "test-digest": "7f6dd081d44ae010", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-strong-type-other-name-control", "test-digest": "61b573c1aa90f277", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-strong-type-returning-other", "test-digest": "20df0ea91d72b423", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-strong-type-returning-other-control", "test-digest": "410f3a7ca25e3943", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-strong-type-vs-plain-group", "test-digest": "b793811e36d96974", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-strong-type-vs-plain-group-control", "test-digest": "f42bb56a39c9e99c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c05_oo_strong_type_same_type", "test-digest": "9e7dba77ed06b54c", "shows": [], "how": "read", "reader": "opus"}]}

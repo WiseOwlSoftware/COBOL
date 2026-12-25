@@ -1,0 +1,9 @@
+{"rule-digest": "df437b807bba98e3",
+ "parts": [
+  {"id": "position", "text": "the character at the ordinal position argument-1 of the alphanumeric program collating sequence", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "the value is one character", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the value is alphanumeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_15_4-1", "test-digest": "8f75643f43453bb8", "shows": ["position", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["position", "one", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7024_char_native", "test-digest": "e170017686c06688", "shows": ["position", "one"], "how": "read", "reader": "sonnet"}]}

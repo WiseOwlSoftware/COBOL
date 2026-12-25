@@ -1,0 +1,13 @@
+{"rule-digest": "e8462bdea37780ed",
+ "parts": [
+  {"id": "literal", "text": "format 1: a literal as subject and object", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic", "text": "format 1: arithmetic expressions as subject and object", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "format 1: boolean expressions as subject and object", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "format 1: THROUGH and THRU", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "WHEN OTHER written and omitted", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "format 2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_10_1", "test-digest": "44618f9296938d3d", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "g2ev20_arith_operand_formation", "test-digest": "43a28203d1377122", "shows": ["arithmetic", "range", "other"], "how": "read", "reader": "opus"},
+  {"test": "l1c07_evaldir_boolean_operands", "test-digest": "655719b0922bcb78", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "l1c07_evaldir_copy_replace", "test-digest": "e1a66e5eeb0a8cab", "shows": ["literal"], "how": "read", "reader": "opus"}]}

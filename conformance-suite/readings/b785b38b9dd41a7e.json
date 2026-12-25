@@ -1,0 +1,9 @@
+{"rule-digest": "b785b38b9dd41a7e",
+ "parts": [
+  {"id": "once", "text": "the basic PERFORM executes the set once and passes to its end", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_27_3-2", "test-digest": "46bb6b7b237221fa", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_27_3-3", "test-digest": "196746fae031d37b", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_empty_range_2002", "test-digest": "15b32ddf8a32f4a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_empty_range_2023", "test-digest": "89d2804e195a3e87", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": ["once"], "how": "read", "reader": "opus"}]}

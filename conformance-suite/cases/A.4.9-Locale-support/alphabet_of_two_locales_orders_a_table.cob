@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: alphabet_of_two_locales_orders_a_table
-      *> rules: [DOC-A.4.9-10, 2014-DOC-A.4.8-10]
-      *> accept: {from: 2014}
+      *> rules: [DOC-A.4.9-10, 2014-DOC-A.4.8-10, FMT-12.3.7.2,
+      *>    2014-FMT-12.3.6.1, GR-12.3.7.4-7, 2014-GR-12.3.6.3-7,
+      *>    2002-GR-12.2.6.3-7]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---

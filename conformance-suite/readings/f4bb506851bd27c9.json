@@ -1,0 +1,11 @@
+{"rule-digest": "f4bb506851bd27c9",
+ "parts": [
+  {"id": "after-break", "text": "the procedure of a detail runs after the control break processing of that detail", "observable": "yes", "restricts": "no"},
+  {"id": "after-sums", "text": "it runs after the sum counters of the group are incremented", "observable": "yes", "restricts": "no"},
+  {"id": "before-page-fit", "text": "it runs before the page fit processing", "observable": "yes", "restricts": "no"},
+  {"id": "before-line-items", "text": "it runs before the LINE clauses and printable items of the group are processed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_45_3-9", "test-digest": "a43bb8ff2f5b5655", "shows": ["after-break", "before-page-fit"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-14_9_45_3-9", "test-digest": "58e86060053429b3", "shows": ["after-sums"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5127_detail_use_computes_source_before_rolled_addition", "test-digest": "087c5819a3072e9c", "shows": ["before-line-items"], "how": "read", "reader": "opus"},
+  {"test": "pb5337_generate_report_name_runs_detail_use", "test-digest": "18d3ef8967331df8", "shows": ["before-line-items"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "adaf009173daa32e",
+ "parts": [
+  {"id": "locale", "text": "with LOCALE: negative per negative_sign and n_sign_posn of the locale", "observable": "yes", "restricts": "no"},
+  {"id": "cr", "text": "without LOCALE CR is negative", "observable": "yes", "restricts": "no"},
+  {"id": "db", "text": "without LOCALE DB is negative", "observable": "yes", "restricts": "no"},
+  {"id": "minus", "text": "without LOCALE a minus sign is negative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "numval_c_reads_what_the_locale_edits", "test-digest": "2b99a52af69670dc", "shows": ["locale"], "how": "read", "reader": "sonnet"},
+  {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["cr", "minus"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["cr", "db", "minus"], "how": "read", "reader": "sonnet"}]}

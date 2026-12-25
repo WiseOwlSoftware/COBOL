@@ -1,0 +1,13 @@
+{"rule-digest": "5f299e990afe8f24",
+ "parts": [
+  {"id": "record", "text": "the first entry of each record description", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "of a type declaration", "observable": "yes", "restricts": "no"},
+  {"id": "report-group", "text": "of a report group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_15_4-1", "test-digest": "b49bda4cf93558ef", "shows": ["report-group"], "how": "read", "reader": "sonnet"},
+  {"test": "external_type_shares_storage_2023", "test-digest": "a3263d20d993f6d9", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1246-section-first-entry-not-level-1", "test-digest": "d3e4b9be577acd5d", "shows": ["record"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["record"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1246_level_hierarchy_legal_2023", "test-digest": "d26b14f14518240f", "shows": ["record"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb486-typedef-not-first-ok", "test-digest": "a0d434e99333763a", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_first_entry_is_level_1", "test-digest": "ba590e35d7350aed", "shows": ["record"], "how": "read", "reader": "sonnet"}]}

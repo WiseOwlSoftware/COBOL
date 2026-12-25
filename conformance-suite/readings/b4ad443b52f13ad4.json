@@ -1,0 +1,7 @@
+{"rule-digest": "b4ad443b52f13ad4",
+ "parts": [
+  {"id": "position", "text": "the operational sign is presumed to be associated with the leading, or trailing, digit position", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "S is not counted in the size of the item", "observable": "yes", "restricts": "no"},
+  {"id": "valid-signs", "text": "the implementor defines what constitutes valid signs", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.12.4", "quote": "The implementor defines what constitutes valid sign(s) for data items."}],
+ "pairs": [
+  {"test": "g85_f08_06", "test-digest": "ee834ed6c4ef6f13", "shows": ["position", "size"], "how": "read", "reader": "opus"}]}

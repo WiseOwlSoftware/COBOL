@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_21_3-3
-      *> rules: [2002-GR-14.8.21.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.21.3-3, 1985-GR-VI.6.18.4-3,
+      *>    2014-GR-14.9.21.3-4, GR-14.9.22.4-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2002:14.8.21.3 GR3 b): an unsigned numeric or

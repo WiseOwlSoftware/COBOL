@@ -11,7 +11,7 @@
        PROGRAM-ID. C2FC04A37C.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 O PIC X BASED.
+<<     01 O PIC X BASED.
        PROCEDURE DIVISION.
        MAIN.
            STOP RUN.

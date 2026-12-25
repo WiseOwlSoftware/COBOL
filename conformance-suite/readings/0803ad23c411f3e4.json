@@ -1,0 +1,8 @@
+{"rule-digest": "0803ad23c411f3e4",
+ "parts": [
+  {"id": "set", "text": "a reference to an omitted parameter sets EC-PROGRAM-ARG-OMITTED", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "not in the omitted-argument condition", "observable": "yes", "restricts": "no"},
+  {"id": "argument", "text": "not when the parameter is an argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_22_3-10", "test-digest": "5e7f4a79eeeadcae", "shows": ["set", "condition"], "how": "read", "reader": "opus"},
+  {"test": "invoke_omitted_parameter_as_an_argument_2002", "test-digest": "4e53fa4481ef1840", "shows": ["set", "argument"], "how": "read", "reader": "sonnet"}]}

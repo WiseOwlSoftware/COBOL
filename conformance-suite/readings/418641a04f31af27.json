@@ -1,0 +1,5 @@
+{"rule-digest": "418641a04f31af27",
+ "parts": [
+  {"id": "nophrase", "text": "with no SIZE ERROR phrase the size error is handled by the exception-condition rules that follow", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "size_error_zero_divide_2023", "test-digest": "05f34874ff5be035", "shows": ["nophrase"], "how": "read", "reader": "sonnet"}]}

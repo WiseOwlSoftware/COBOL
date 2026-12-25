@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2_sign_condition
       *> rules: [2002-GR-8.8.4.1.6.2-1, 2002-FMT-8.8.4.1.6.1,
-      *>    2014-GR-8.8.4.1.6.3-1]
-      *> accept: [2002, 2014]
+      *>    2014-GR-8.8.4.1.6.3-1, GR-8.8.4.7.4-1]
+      *> accept: {from: 2002}
       *> requires: [A.3-15]
       *> source-format: fixed
       *>---

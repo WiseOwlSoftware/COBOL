@@ -1,0 +1,16 @@
+{"rule-digest": "f2e5bf0a5c3f967f",
+ "parts": [
+  {"id": "file", "text": "no VALUE clause on a data item of the File Section", "observable": "yes", "restricts": "yes"},
+  {"id": "linkage", "text": "no VALUE clause on a data item of the Linkage Section", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-names", "text": "condition-name entries of both sections may have a VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "initialized", "text": "an item of Working-Storage with a VALUE clause is initialized to the value", "observable": "yes", "restricts": "no"},
+  {"id": "initial-state", "text": "the VALUE clauses take effect only when the program is placed into its initial state", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "the initial value of the other items is undefined", "observable": "no", "restricts": "no", "clause": "§1985:VI.5.15.6", "quote": "If the VALUE clause is not associated with a data item, the initial value of that data item is undefined."}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_15_6-1", "test-digest": "76101ef91ca98282", "shows": ["initialized"], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_03", "test-digest": "bafffec3b55c54e3", "shows": ["initialized", "initial-state"], "how": "read", "reader": "opus"},
+  {"test": "r85-condition-names-of-file-and-linkage-records", "test-digest": "ecb7c6ca9cdeda26", "shows": ["condition-names"], "how": "read", "reader": "opus"},
+  {"test": "r85-value-in-the-file-section", "test-digest": "41297855f6c9638f", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "r85-value-in-the-file-section-control", "test-digest": "b9a590cededc7aac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-value-in-the-linkage-section", "test-digest": "a228ba39610ad089", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "r85-value-in-the-linkage-section-control", "test-digest": "c6ccb4a363eb36f5", "shows": [], "how": "read", "reader": "opus"}]}

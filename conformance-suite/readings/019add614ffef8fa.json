@@ -1,0 +1,6 @@
+{"rule-digest": "019add614ffef8fa",
+ "parts": [
+  {"id": "mass-storage", "text": "PREVIOUS reads a mass storage file backwards", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "the file shall be a single reel/unit mass storage file: another medium is outside the rule", "observable": "no", "restricts": "no", "clause": "§2023:14.9.30.4", "quote": "shall be a single reel/unit mass storage file"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29_3-17", "test-digest": "0e64661889e82ded", "shows": ["mass-storage"], "how": "read", "reader": "opus"}]}

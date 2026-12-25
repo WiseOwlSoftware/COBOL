@@ -1,0 +1,8 @@
+{"rule-digest": "a285bab015230447",
+ "parts": [
+  {"id": "file-order", "text": "a) Follows the order of the associated input files as specified in the MERGE statement", "observable": "yes", "restricts": "no"},
+  {"id": "together", "text": "b) Is such that all records associated with one input file are returned prior to the return of records from another input file", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_24_4-4", "test-digest": "f07a0d860dc43896", "shows": ["file-order"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["file-order", "together"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "9f9d5721bb4a399c", "shows": ["file-order", "together"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "374e77cf26e96ad9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.11.3", "quote": "The actual time when the resources used by a variable-length data item are freed is implementor-defined."}],
+ "pairs": [
+  {"test": "l1_vldi_reduce_regrow", "test-digest": "a88e6957d2a4adfd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": [], "how": "read", "reader": "opus"}]}

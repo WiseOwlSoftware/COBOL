@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb660-duplicate-contained-program-name
       *> rules: [SR-11.10.3-3, SR-8.4.6.3-p1, 2014-SR-11.10.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the names are in
+      *>    the text", conflict: "two programs contained in one
+      *>    outermost program have the name PB660CTD"}
+      *> control: pb660-duplicate-contained-program-name-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 8.4.6.3 - two programs contained within ONE outermost program share a program-name: "The
       *> names assigned to programs that are contained directly or indirectly within the same outermost program
@@ -22,14 +25,14 @@
            CALL "PB660CTD".
            STOP RUN.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB660CTD.
+<<     PROGRAM-ID. PB660CTD.
        PROCEDURE DIVISION.
        MAIN-1.
            DISPLAY "C-FIRST".
            EXIT PROGRAM.
        END PROGRAM PB660CTD.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB660CTD.
+<<     PROGRAM-ID. PB660CTD.
        PROCEDURE DIVISION.
        MAIN-2.
            DISPLAY "C-SECOND".

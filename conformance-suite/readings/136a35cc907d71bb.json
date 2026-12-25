@@ -1,0 +1,4 @@
+{"rule-digest": "136a35cc907d71bb",
+ "parts": [
+  {"id": "order", "text": "the files are opened one after the other in the order written, as by separate statements", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

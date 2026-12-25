@@ -1,0 +1,11 @@
+{"rule-digest": "af526a47187b428d",
+ "parts": [
+  {"id": "alpha", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "aonly", "text": "an alphanumeric argument is accepted and the result is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nattype", "text": "the result for a national argument is national", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "uppercase letters set to lowercase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_45_2-1", "test-digest": "ff93fdb45dde64a3", "shows": ["alpha", "aonly", "nat", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_40", "test-digest": "f518683046b74866", "shows": ["aonly", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_from_2002", "test-digest": "6c87165a74c5ef28", "shows": ["alpha", "aonly", "nat", "nattype", "value"], "how": "read", "reader": "sonnet"}]}

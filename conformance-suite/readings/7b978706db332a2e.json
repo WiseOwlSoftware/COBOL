@@ -1,0 +1,10 @@
+{"rule-digest": "7b978706db332a2e",
+ "parts": [
+  {"id": "not-used", "text": "shall not be used except in a defined condition", "observable": "yes", "restricts": "yes"},
+  {"id": "defined", "text": "may be used in a defined condition", "observable": "yes", "restricts": "no"},
+  {"id": "redefined", "text": "unless it is redefined in a subsequent DEFINE directive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_11_4-2", "test-digest": "b6a455de3a7eb01d", "shows": ["defined", "redefined"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "constant_from_a_variable_redefined_after_off", "test-digest": "64b0316a30840cbf", "shows": ["redefined"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2df02_off_defined_condition_redefine", "test-digest": "87c440ad46d2c3aa", "shows": ["defined", "redefined"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1368-constant-from-after-define-off", "test-digest": "7260d5293fde67ad", "shows": ["not-used"], "how": "read", "reader": "claude-opus-5-6"}]}

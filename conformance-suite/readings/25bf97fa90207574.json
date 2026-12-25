@@ -1,0 +1,5 @@
+{"rule-digest": "25bf97fa90207574",
+ "parts": [
+  {"id": "deleted", "text": "when a factory object is deleted", "observable": "no", "restricts": "no", "clause": "§2023:9.3.14.2", "quote": "A factory object is deleted after it is last referenced by a run unit"}],
+ "pairs": [
+  {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "dc12db8647cd5e7b",
+ "parts": [
+  {"id": "literal", "text": "literal-1 is the sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "the data item of identifier-2 is the sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "of the implicit statement for a receiver of the category named", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["literal", "identifier", "category"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "initialize_phrases", "test-digest": "909037372488c0f8", "shows": ["literal", "category"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["identifier", "category"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5813_initialize_refmod_alphabetic", "test-digest": "907f7be9d4b60c9c", "shows": ["literal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6230_initialize_receiver_identified_at_store_85", "test-digest": "e436d00c86c1336c", "shows": ["literal", "category"], "how": "read", "reader": "claude-opus-5-6"}]}

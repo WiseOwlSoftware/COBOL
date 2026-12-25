@@ -1,0 +1,10 @@
+{"rule-digest": "6b384a17225e7788",
+ "parts": [
+  {"id": "string", "text": "a currency string is there", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "its characters are those of LC_MONETARY of the locale", "observable": "yes", "restricts": "no"},
+  {"id": "place", "text": "its position and length are those of the locale", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_38_4-9", "test-digest": "2165b463fbbd2d17", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "locale_picture_currency_of_two_locales", "test-digest": "17fe49aba5ad91ec", "shows": ["source", "place"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "locale_picture_has_the_locale_signs", "test-digest": "a77d33c4756e8ac5", "shows": ["string"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "5f287f2a07716d83", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

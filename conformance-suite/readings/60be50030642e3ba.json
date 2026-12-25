@@ -1,0 +1,8 @@
+{"rule-digest": "60be50030642e3ba",
+ "parts": [
+  {"id": "listed", "text": "exception-name-1 shall be one of the listed exception names", "observable": "yes", "restricts": "yes"},
+  {"id": "unverified", "text": "no verification that a user-defined exception-name or a file-name is used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_19_2-2", "test-digest": "b4e7f3b7c4576676", "shows": ["unverified"], "how": "read", "reader": "opus"},
+  {"test": "turn-unknown-exception-name", "test-digest": "cbf01748802df826", "shows": ["listed"], "how": "read", "reader": "opus"},
+  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"}]}

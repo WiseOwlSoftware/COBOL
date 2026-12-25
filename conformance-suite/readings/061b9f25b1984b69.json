@@ -1,0 +1,12 @@
+{"rule-digest": "061b9f25b1984b69",
+ "parts": [
+  {"id": "optional", "text": "OPTIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "assign-literal", "text": "ASSIGN TO literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "assign-name", "text": "ASSIGN TO implementor-name-1, and more than one operand", "observable": "yes", "restricts": "no"},
+  {"id": "padding", "text": "PADDING CHARACTER IS data-name-1 and literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "delimiter", "text": "RECORD DELIMITER IS STANDARD-1 and implementor-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "RESERVE, ORGANIZATION, ACCESS MODE and FILE STATUS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_2_3_2", "test-digest": "71e811bf64ad8a5b", "shows": ["optional", "assign-literal", "others"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VII_2_7_2", "test-digest": "9c2fb34c1ea38017", "shows": ["padding"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VII_4_2_4-3-use-85", "test-digest": "5391385ae417ecab", "shows": ["assign-name"], "how": "read", "reader": "sonnet"}]}

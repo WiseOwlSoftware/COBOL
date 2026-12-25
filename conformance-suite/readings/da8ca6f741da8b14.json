@@ -1,0 +1,7 @@
+{"rule-digest": "da8ca6f741da8b14",
+ "parts": [
+  {"id": "trunc", "text": "without ROUNDED the result is truncated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1196_float_resultant_rounded_mode", "test-digest": "3a59fa3a8a32e12a", "shows": ["trunc"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3538_chained_division_standard_decimal", "test-digest": "2b1d8702ee0516fc", "shows": ["trunc"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3538_unbounded_operand_products", "test-digest": "5b31257264ed32c4", "shows": ["trunc"], "how": "read", "reader": "sonnet"}]}

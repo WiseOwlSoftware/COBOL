@@ -1,5 +1,12 @@
 {"rule-digest": "b9c222744bdd8144",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "containing-class", "text": "the name of the containing class definition needs no declaration", "observable": "yes", "restricts": "no"},
+  {"id": "own", "text": "the name is declared in the REPOSITORY paragraph of the element", "observable": "yes", "restricts": "no"},
+  {"id": "container", "text": "or in that of a containing element", "observable": "yes", "restricts": "no"},
+  {"id": "undeclared", "text": "any other class-name is not referenced", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_5_3-p1", "test-digest": "84b425b5193149d5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_5_3-p1", "test-digest": "84b425b5193149d5", "shows": ["undeclared"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_3-p1-control", "test-digest": "300a0fe939bf3969", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_3-p1-legal", "test-digest": "ef89d0189cdf1c04", "shows": ["own", "container"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_3-p5", "test-digest": "8d0f0ce08d9f27ac", "shows": ["container"], "how": "read", "reader": "opus"},
+  {"test": "oo_factory", "test-digest": "7db009b1ccce2dfa", "shows": ["containing-class", "own"], "how": "read", "reader": "opus"}]}

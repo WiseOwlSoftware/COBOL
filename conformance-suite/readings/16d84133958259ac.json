@@ -1,0 +1,11 @@
+{"rule-digest": "16d84133958259ac",
+ "parts": [
+  {"id": "when", "text": "the value is determined when the function is referenced", "observable": "yes", "restricts": "no"},
+  {"id": "intrinsic", "text": "the item has the description of the intrinsic function", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "the item has the description of the RETURNING item of the prototype", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "through a function-pointer, that of the prototype of its TO phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_2_2_3-1-2", "test-digest": "f7254a9c9f28e8b9", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "description_of_an_intrinsic_function", "test-digest": "3b83e3f4500271ed", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
+  {"test": "pb7741_returned_value_is_a_native_operand", "test-digest": "479556291bf3a89d", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb847_function_pointer_call", "test-digest": "b81582129e4ddb72", "shows": ["when", "pointer"], "how": "read", "reader": "opus"}]}

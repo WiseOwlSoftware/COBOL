@@ -2,7 +2,8 @@
 *> id: pb1139-merge-in-exception-perform
 *> rules: [SR-14.9.24.3-1]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb1139-merge-in-exception-perform-control
 *>---
       *> kb/Work PB1139 - A MERGE IN IMPERATIVE-STATEMENT-1 OF AN EXCEPTION-CHECKING PERFORM IS REFUSED.
       *>   cite.py --check 14.9.24.3 "A MERGE statement may appear anywhere in the procedure division except in
@@ -37,7 +38,7 @@
        MAIN SECTION.
        M1.
            PERFORM
-               MERGE SW ASCENDING KEY SK USING F1 F2 GIVING F3
+               MERGE SW ASCENDING KEY SK USING F1 F2 GIVING F3  *> <<
            WHEN EC-ALL
                CONTINUE
            END-PERFORM

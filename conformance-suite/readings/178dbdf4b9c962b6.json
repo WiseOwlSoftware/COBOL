@@ -1,0 +1,6 @@
+{"rule-digest": "178dbdf4b9c962b6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_32_1", "test-digest": "26d6b6449243c59e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-fraction-part-standard-arithmetic", "test-digest": "d44692f844d32fbc", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

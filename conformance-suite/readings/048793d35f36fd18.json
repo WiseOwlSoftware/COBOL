@@ -1,0 +1,12 @@
+{"rule-digest": "048793d35f36fd18",
+ "parts": [
+  {"id": "persists", "text": "a variable-length item persists as any other item of the section", "observable": "yes", "restricts": "no"},
+  {"id": "reverts", "text": "it reverts to its initial state as any other item", "observable": "yes", "restricts": "no"},
+  {"id": "capacity", "text": "a dynamic-capacity table opens with its initial capacity", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "a VALUE clause defines the initial length of a dynamic-length item", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "without a VALUE clause the initial length is zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dynamic_length_limit", "test-digest": "728cfd75bcf2cc60", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "l1_vldi_initial_program_reverts", "test-digest": "1f8f56dcf308da65", "shows": ["persists", "reverts", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb7710_all_literal_value_of_dynamic_length_item", "test-digest": "14bc09efeb7aea4a", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "suite14_local_storage_variable_length_items", "test-digest": "760b0ae0c918968a", "shows": ["reverts", "capacity", "value", "zero"], "how": "read", "reader": "opus"}]}

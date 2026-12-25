@@ -1,0 +1,11 @@
+{"rule-digest": "f926790e942ee11f",
+ "parts": [
+  {"id": "sequential", "text": "SEQUENTIAL", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "RELATIVE", "observable": "yes", "restricts": "no"},
+  {"id": "indexed", "text": "INDEXED", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VIII_2_5_2", "test-digest": "d9f8dea4ca6c4a7e", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-12_3_4_9_1", "test-digest": "ab2e17ab32e35903", "shows": ["sequential", "relative", "indexed"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_05", "test-digest": "193f79cef26568c6", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["indexed"], "how": "read", "reader": "opus"}]}

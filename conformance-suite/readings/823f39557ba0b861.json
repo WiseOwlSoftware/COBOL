@@ -1,0 +1,6 @@
+{"rule-digest": "823f39557ba0b861",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
+ "pairs": [
+  {"test": "g2tn05_with_location", "test-digest": "e1900417adfccb70", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "turn-location-unspecified", "test-digest": "3e660fb43b5acfed", "shows": [], "how": "read", "reader": "opus"}]}

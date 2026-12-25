@@ -1,0 +1,8 @@
+{"rule-digest": "e3a109af9f69be35",
+ "parts": [
+  {"id": "never", "text": "no action for a program that has not been called", "observable": "yes", "restricts": "no"},
+  {"id": "cancelled", "text": "no action for a program already cancelled", "observable": "yes", "restricts": "no"},
+  {"id": "next", "text": "control goes to the next statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f02_07", "test-digest": "2b4e08b0bdc32386", "shows": ["never", "cancelled", "next"], "how": "read", "reader": "opus"},
+  {"test": "pb5241_cancel_main_program_85", "test-digest": "947e5264000aa3be", "shows": [], "how": "read", "reader": "opus"}]}

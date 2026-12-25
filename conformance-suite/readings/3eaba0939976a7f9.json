@@ -1,0 +1,13 @@
+{"rule-digest": "3eaba0939976a7f9",
+ "parts": [
+  {"id": "minimum", "text": "a dynamic-capacity table's capacity is set to the minimum", "observable": "yes", "restricts": "no"},
+  {"id": "value-exception", "text": "except a table defined by an elementary entry with VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "initialized", "text": "with INITIALIZED, all occurrences are initialized", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_6_2_3_2-L2_6", "test-digest": "c636166c927e55eb", "shows": ["minimum", "initialized"], "how": "read", "reader": "sonnet"},
+  {"test": "dyn_initialized", "test-digest": "67f77fc61379b101", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8031_initialized_table_opening_in_a_class", "test-digest": "09833e91ac938544", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8031_initialized_table_opening_occurrences", "test-digest": "eee80b2cf4af4a73", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8031_initialized_table_opening_replaces_fill", "test-digest": "4fb9e3445ee4edd7", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_dynamic_table_value_capacity", "test-digest": "5ef2204fb946bab0", "shows": ["minimum", "value-exception"], "how": "read", "reader": "sonnet"}]}

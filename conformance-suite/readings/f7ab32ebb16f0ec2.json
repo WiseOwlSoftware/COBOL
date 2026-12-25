@@ -1,0 +1,12 @@
+{"rule-digest": "f7ab32ebb16f0ec2",
+ "parts": [
+  {"id": "arithmetic", "text": "arithmetic-expression-1", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "override", "text": "OVERRIDE", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "OFF; AS left out", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "boolean-expression-1", "observable": "yes", "restricts": "no"},
+  {"id": "parameter", "text": "PARAMETER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-7_3_11_2", "test-digest": "d6bf9da5f12f94e2", "shows": ["arithmetic", "literal", "override", "off"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "define_boolean_operands", "test-digest": "d84d5a2203d77d6e", "shows": ["boolean"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_define_parameter_without_a_value", "test-digest": "e0746d1afface9e3", "shows": ["override", "parameter"], "how": "read", "reader": "claude-opus-5-6"}]}

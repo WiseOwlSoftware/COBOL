@@ -1,6 +1,11 @@
       *>--- conformance-case
       *> id: pb7958-one-externalized-interface-two-actuals
       *> rules: [GR-9.3.13-p4, 2002-GR-9.3.13-p4, 2014-GR-9.3.13-p4]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the general rule
+      *>    is a requirement on the source text: the two externalized
+      *>    names are written in it"}
+      *> control: pb7958-one-externalized-interface-two-actuals-control
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7958. "If two interfaces expand a parameterized
@@ -50,7 +55,7 @@
            CLASS Elem2
            INTERFACE Holder
            INTERFACE IA AS "Shared" EXPANDS Holder USING Elem
-           INTERFACE IB AS "Shared" EXPANDS Holder USING Elem2.
+<<         INTERFACE IB AS "Shared" EXPANDS Holder USING Elem2.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 RA USAGE OBJECT REFERENCE IA.

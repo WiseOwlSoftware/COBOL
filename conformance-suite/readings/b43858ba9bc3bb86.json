@@ -1,0 +1,8 @@
+{"rule-digest": "b43858ba9bc3bb86",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_2-5", "test-digest": "1239d51053134f9e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf11_04", "test-digest": "678468d2c07d18f8", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_picture_abbreviation", "test-digest": "69fc0b4a4e3cef24", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

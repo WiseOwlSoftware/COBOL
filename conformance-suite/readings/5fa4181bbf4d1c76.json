@@ -1,0 +1,5 @@
+{"rule-digest": "5fa4181bbf4d1c76",
+ "parts": [
+  {"id": "rule", "text": "the grouping holds for one program and not for the programs contained in it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_1_1-p3", "test-digest": "6816def8ccff594b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

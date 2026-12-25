@@ -1,0 +1,8 @@
+{"rule-digest": "bdb4d4a11dde89b5",
+ "parts": [
+  {"id": "h24", "text": "hour 24 accepted", "observable": "yes", "restricts": "no"},
+  {"id": "h-limit", "text": "hours above 24 rejected", "observable": "yes", "restricts": "no"},
+  {"id": "leap", "text": "seconds above 59 accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_53_3-3", "test-digest": "e50e93998cf6b55c", "shows": ["h24", "leap"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": ["h24", "h-limit", "leap"], "how": "read", "reader": "sonnet"}]}

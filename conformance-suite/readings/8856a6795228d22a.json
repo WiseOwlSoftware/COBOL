@@ -1,0 +1,10 @@
+{"rule-digest": "8856a6795228d22a",
+ "parts": [
+  {"id": "sequential", "text": "format 1: NEXT, PREVIOUS or neither, INTO, ADVANCING ON LOCK, IGNORING LOCK, retry-phrase, WITH LOCK, AT END, NOT AT END, END-READ", "observable": "yes", "restricts": "no"},
+  {"id": "sequential-no-lock", "text": "format 1: WITH NO LOCK", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "format 2: INTO, WITH LOCK, WITH NO LOCK, KEY data-name and record-key-name, INVALID KEY, NOT INVALID KEY, END-READ", "observable": "yes", "restricts": "no"},
+  {"id": "random-lock", "text": "format 2: IGNORING LOCK and the retry-phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-14_8_29_1", "test-digest": "db1dd8537de72d02", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["sequential", "random"], "how": "read", "reader": "sonnet"},
+  {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": ["sequential", "sequential-no-lock", "random", "random-lock"], "how": "read", "reader": "sonnet"}]}

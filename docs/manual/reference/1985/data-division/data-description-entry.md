@@ -311,8 +311,9 @@ SAME 012 012
 ## Proven by
 
 <!-- generated:proven-by -->
-63 conformance-suite test(s) name a rule of this entry in their header:
+84 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record`
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-external-filler-record-ok`
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/g2-dde-fd-global-unnamed-record`
@@ -356,9 +357,25 @@ SAME 012 012
 - `conformance-suite/cases/13.16-Data-description/pb519-external-redefines-ok`
 - `conformance-suite/cases/13.16-Data-description/pb527-picture-on-a-group`
 - `conformance-suite/cases/13.16-Data-description/pb527-picture-on-a-group-ok`
+- `conformance-suite/cases/13.18.32-JUSTIFIED/l1c16_justified_spellings`
+- `conformance-suite/cases/8.5.1.3-Levels/level_number_49_of_an_elementary_item`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-FMT-VI_5_3_2`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-blank-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-control-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-justified-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-picture-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-1-synchronized-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-control-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-index-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-justified-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-no-variable-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-renames-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-synchronized-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-GR-VI_5_3_4-2-usage-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-1-control-85`
+- `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-1-level-50-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-3`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/g85_bf08_02`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/g85_bf09_01`
@@ -366,12 +383,16 @@ SAME 012 012
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb5993-justified-on-group-cites-1985-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb7029-data-description-entry-forms-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/r85-level-number-50`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/1985-FMT-VI_5_9_2`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_2-p1`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/names-not-global-in-the-middle-program-85`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_2_1-p1`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-FMT-X_4_3_2`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_3_1-p1`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-GR-X_4_3_4-1`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/1985-SR-X_4_3_3-1`
+- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/data-description-entry-unnamed-and-two-keys-85`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/g85_f06_06`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_dd_forms_85`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/pb7033_external_record_rules_85`

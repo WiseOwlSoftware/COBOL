@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 7.2.19@2002-TURN-DIRECTIVE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1 p3", "defects": ["PB3888"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.2.19@2002-TURN-DIRECTIVE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 7.2.19@2002-TURN-DIRECTIVE"}}}
+{"verdict": "FAIL", "bucket": "output: 7.2.19@2002-TURN-DIRECTIVE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.5.12.1 p3", "defects": ["PB3888"]}

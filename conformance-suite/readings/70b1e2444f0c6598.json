@@ -1,0 +1,5 @@
+{"rule-digest": "70b1e2444f0c6598",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:14.8.3.3", "quote": "the content of the allocated storage is undefined"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_3_3-8", "test-digest": "b01f16140877a98e", "shows": [], "how": "read", "reader": "opus"}]}

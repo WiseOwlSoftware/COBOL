@@ -1,0 +1,10 @@
+{"rule-digest": "6ec0288a372f5307",
+ "parts": [
+  {"id": "comment", "text": "without WITH DEBUGGING MODE a debugging line is a comment line", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "only after all COPY and REPLACE statements have been processed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_2_7-p3", "test-digest": "853e2760c080ea54", "shows": ["comment"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-6_3_4-p3", "test-digest": "ff753bbc84765677", "shows": ["comment"], "how": "read", "reader": "opus"},
+  {"test": "free_debugging_line_holds_a_replace_statement", "test-digest": "f555544df23e7461", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "g2-replace-debugging-line-no-mode", "test-digest": "353481945a80c393", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "pb7683_debugging_lines_continue_debugging_literal", "test-digest": "9a995470ce41a108", "shows": ["comment"], "how": "read", "reader": "opus"}]}

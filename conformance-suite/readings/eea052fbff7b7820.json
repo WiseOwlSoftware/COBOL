@@ -1,0 +1,7 @@
+{"rule-digest": "eea052fbff7b7820",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.8.3.1", "quote": "The rules for conformance between the sending operand and the receiving operand depend on whether"}],
+ "pairs": [
+  {"test": "2002-GR-14_7_2-p3", "test-digest": "3c2a5f8880ad3a54", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_8_3_3-2", "test-digest": "75b8023f18a9dfd2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "returning_items_by_kind_2023", "test-digest": "ce1a8dc226795ede", "shows": [], "how": "read", "reader": "opus"}]}

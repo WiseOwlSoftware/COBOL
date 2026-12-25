@@ -1,0 +1,11 @@
+{"rule-digest": "4def630f7ed8c5de",
+ "parts": [
+  {"id": "same", "text": "in the same runtime element", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "in a contained element", "observable": "yes", "restricts": "no"},
+  {"id": "separate", "text": "in a separate runtime element of the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "run-units", "text": "in different run units", "observable": "no", "restricts": "no", "clause": "§2023:9.1.15", "quote": "runtime elements in different run units"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_14-p7-2", "test-digest": "7abc6003cbd1a0b8", "shows": ["same", "contained"], "how": "read", "reader": "opus"},
+  {"test": "paths_in_contained_and_separate_programs", "test-digest": "fafc43bb70bb7100", "shows": ["contained", "separate"], "how": "read", "reader": "opus"},
+  {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "pb5685_cancel_report_close_terminated", "test-digest": "778e66da08193117", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "1a5c8a467c19aa50",
+ "parts": [
+  {"id": "values", "text": "the values of the two sets are identical or different", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "are permitted to be identical or different"},
+  {"id": "equivalent", "text": "the values are treated as equivalent as the rules for equivalence of alphanumeric and national characters require", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_alphanumeric_and_national_equivalent", "test-digest": "de987e305a97696c", "shows": ["equivalent"], "how": "read", "reader": "opus"}]}

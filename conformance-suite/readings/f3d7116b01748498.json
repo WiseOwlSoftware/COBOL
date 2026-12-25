@@ -1,0 +1,8 @@
+{"rule-digest": "f3d7116b01748498",
+ "parts": [
+  {"id": "paragraph", "text": "a paragraph-name is referenced only in the element that declares it", "observable": "yes", "restricts": "yes"},
+  {"id": "section", "text": "a section-name is referenced only in the element that declares it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-8_4_6_1-p3", "test-digest": "e723c2786c2575c7", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_1-p3-control", "test-digest": "be3f0808f61eb2a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_1-p3-paragraph", "test-digest": "4cef76b46047618c", "shows": ["paragraph"], "how": "read", "reader": "opus"}]}

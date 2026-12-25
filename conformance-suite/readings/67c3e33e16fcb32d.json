@@ -1,0 +1,16 @@
+{"rule-digest": "67c3e33e16fcb32d",
+ "parts": [
+  {"id": "level-77", "text": "77: noncontiguous working-storage, local-storage and linkage items", "observable": "yes", "restricts": "no"},
+  {"id": "level-66", "text": "66: RENAMES entries", "observable": "yes", "restricts": "no"},
+  {"id": "level-88", "text": "88: condition-names", "observable": "yes", "restricts": "no"},
+  {"id": "level-88-valid", "text": "88: criteria to validate a data item", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "these level-numbers may be used only as their formats describe", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_31_3-2-legal", "test-digest": "1ef0bdf9d17645ea", "shows": ["level-66", "level-88"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-8_5_1_3_2-2", "test-digest": "c3de55438443ceec", "shows": ["level-77"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb485-level-66-not-renames", "test-digest": "fba47077d2870f49", "shows": ["only"], "how": "read", "reader": "sonnet"},
+  {"test": "pb485-level-77-renames", "test-digest": "0cd2167006178c16", "shows": ["only"], "how": "read", "reader": "sonnet"},
+  {"test": "pb485-level-88-not-condition-name", "test-digest": "c49a2d251da4e324", "shows": ["only"], "how": "read", "reader": "sonnet"},
+  {"test": "pb485_entry_format_legal_forms", "test-digest": "6174fdfeedce9b0e", "shows": ["level-66", "level-88"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["level-88-valid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02_condition_name_entry", "test-digest": "3d18e2224c9a3d4d", "shows": ["level-77", "level-66", "level-88"], "how": "read", "reader": "sonnet"}]}

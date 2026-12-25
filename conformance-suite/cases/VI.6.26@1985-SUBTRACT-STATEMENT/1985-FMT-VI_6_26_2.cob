@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 1985-FMT-VI_6_26_2
-      *> rules: [1985-FMT-VI.6.26.2, 2014-FMT-14.9.40.1]
-      *> accept: [85, 2014]
+      *> rules: [1985-FMT-VI.6.26.2, 2014-FMT-14.9.40.1,
+      *>    1985-GR-VI.6.26.4-1, 2002-FMT-14.8.40.1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.26.2 (THE SUBTRACT STATEMENT). An output test: the

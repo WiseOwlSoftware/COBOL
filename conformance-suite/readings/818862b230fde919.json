@@ -1,0 +1,6 @@
+{"rule-digest": "818862b230fde919",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb389_object_reference_descriptor", "test-digest": "0209e60ec7e2e160", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb451_set_format5_class_name_sender", "test-digest": "97cf4ad3616a60ec", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

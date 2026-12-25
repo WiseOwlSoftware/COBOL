@@ -1,0 +1,10 @@
+{"rule-digest": "9894b00dc9828b3b",
+ "parts": [
+  {"id": "phrase", "text": "unsuccessful: the ON EXCEPTION phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "without the phrase, a WHEN phrase of an exception-checking PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "without either, the applicable USE declarative", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "otherwise the end of the statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "receive_from_a_tag_of_no_requestor_2023", "test-digest": "86820b1bcc89a250", "shows": ["phrase"], "how": "read", "reader": "opus"},
+  {"test": "receive_one_way_then_its_end_2023", "test-digest": "3d0d5142acfb4e2d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "receive_refused_without_its_phrase_2023", "test-digest": "fa9748243e540c8c", "shows": ["when", "use", "none"], "how": "read", "reader": "opus"}]}

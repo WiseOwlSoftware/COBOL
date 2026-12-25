@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb681-table-element-not-subscripted
-*> rules: [SR-8.4.2.3.3-5, 2014-SR-8.4.1.2.2-5]
+*> rules: [SR-8.4.2.3.3-5, 2014-SR-8.4.1.2.2-5, 2002-SR-8.4.1.2.2-5]
 *> source-format: free
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb681-table-element-not-subscripted-control

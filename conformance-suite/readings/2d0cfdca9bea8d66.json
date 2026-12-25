@@ -1,0 +1,6 @@
+{"rule-digest": "2d0cfdca9bea8d66",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "is dependent upon the capabilities of the processor"}],
+ "pairs": [
+  {"test": "pb5351_all_literal_integer_sender", "test-digest": "1781925cad9cf94a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_occurs_clauses_of_each_occurrence", "test-digest": "94e0f4715dc88dbb", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "644cee71a5185871",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_33_3-1", "test-digest": "d807a86c4a0e8f60", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8200_float_extreme_is_the_value_2002", "test-digest": "5f47a14b99807800", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8200_float_extreme_standard_2002", "test-digest": "b74c3320f6a6fe5a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

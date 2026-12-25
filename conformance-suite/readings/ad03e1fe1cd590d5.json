@@ -1,0 +1,6 @@
+{"rule-digest": "ad03e1fe1cd590d5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite14-same-as-constant-record", "test-digest": "27387275b4275d40", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_same_as_record", "test-digest": "269a11c91d2e7439", "shows": [], "how": "read", "reader": "opus"}]}

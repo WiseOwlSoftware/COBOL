@@ -1,0 +1,7 @@
+{"rule-digest": "5dc348cc93232189",
+ "parts": [
+  {"id": "layout", "text": "the digits: as many as stated, month or day in its place and range", "observable": "yes", "restricts": "no"},
+  {"id": "year", "text": "the leading digits are the full year", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_1_4-8", "test-digest": "f6284466e90be741", "shows": ["layout"], "how": "read", "reader": "opus"},
+  {"test": "g2acp01_chronological_items", "test-digest": "7aa2bc8a3e877522", "shows": ["layout", "year"], "how": "read", "reader": "opus"}]}

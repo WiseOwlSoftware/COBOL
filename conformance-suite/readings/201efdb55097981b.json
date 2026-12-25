@@ -1,0 +1,7 @@
+{"rule-digest": "201efdb55097981b",
+ "parts": [
+  {"id": "direct", "text": "directly", "observable": "yes", "restricts": "yes"},
+  {"id": "indirect", "text": "indirectly", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "constant-indirect-cycle", "test-digest": "922a3752aec9bd37", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "pb1231-constant-direct-cycle", "test-digest": "13286b3cba5b32cd", "shows": ["direct"], "how": "read", "reader": "opus"}]}

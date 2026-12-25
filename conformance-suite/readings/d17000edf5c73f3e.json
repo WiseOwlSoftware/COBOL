@@ -1,0 +1,10 @@
+{"rule-digest": "d17000edf5c73f3e",
+ "parts": [
+  {"id": "address", "text": "a program-pointer may contain the address of a program", "observable": "yes", "restricts": "no"},
+  {"id": "outermost", "text": "For a COBOL program, the address is for an outermost program", "observable": "yes", "restricts": "no"},
+  {"id": "effect", "text": "alignment, size and representation, and other languages, are the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR24", "quote": "Each implementor defines the precise effect of the USAGE PROGRAM-POINTER clause"}],
+ "pairs": [
+  {"test": "pb549_program_address_identifier", "test-digest": "ecd9639dbf4de5cf", "shows": ["address"], "how": "read", "reader": "opus"},
+  {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": ["address"], "how": "read", "reader": "opus"},
+  {"test": "pb6608_pointer_call_outermost", "test-digest": "33dc2ed79b82f93b", "shows": ["outermost"], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["address"], "how": "read", "reader": "opus"}]}

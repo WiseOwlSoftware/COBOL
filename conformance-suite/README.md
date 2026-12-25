@@ -24,9 +24,10 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/measure_version.py` | Measures another version of a second compiler (`--version "3.3-dev r5751" --install DIR`) beside the recorded one, whole or in parts that resume (`--edition`, `--tests N`) |
 | `harness/crosswalk.py` | The NIST-85 crosswalk: each CCVS85 unit (a paragraph-name test or an expected flag) and its mechanical map to the 1985 catalog's rows through NIST's own ANSI references, written to `tests/nist/crosswalk/<program>.json` (`--build` keeps every adjudicated entry verbatim and reports one the program no longer supports); `--check` audits the files, and `unmet(85)` is the status line's NIST term |
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
+| `harness/process_memory.py` | What a process of a test and its children hold in memory, for the limit that ends a runaway |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
 | `harness/normalization-fixture.json` | The cases of the output normalization (each input and the text both runners make of it) and of the comparison (what both runners answer, exactly and by result lines) |
-| `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-OTHER-LC-MONETARY-SIGN`, `SUITE-OTHER-LC-MONETARY-GROUP`, `SUITE-LOCALE-CURRENCY`, `SUITE-WIDER-LC-CTYPE`, `SUITE-DISTINCT-LC-NUMERIC`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`, `SUITE-RECORD-DELIMITER`, `SUITE-ENTRY-CONVENTION`, `SUITE-SEND-FEATURE`, `SUITE-LONGER-LC-TIME`, `SUITE-PARTIAL-LC-COLLATE`, `SUITE-LOCALE-NATIONAL`, `SUITE-ORDER-TABLE-NATIONAL`, `SUITE-CODE-NAME`, `SUITE-LABEL-ITEM`), what an adapter promises of each, and their substitution (design §3.3) |
+| `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-OTHER-LC-MONETARY-SIGN`, `SUITE-OTHER-LC-MONETARY-GROUP`, `SUITE-LOCALE-CURRENCY`, `SUITE-WIDER-LC-CTYPE`, `SUITE-DISTINCT-LC-NUMERIC`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`, `SUITE-RECORD-DELIMITER`, `SUITE-ENTRY-CONVENTION`, `SUITE-SEND-FEATURE`, `SUITE-LONGER-LC-TIME`, `SUITE-PARTIAL-LC-COLLATE`, `SUITE-LOCALE-NATIONAL`, `SUITE-ORDER-TABLE-NATIONAL`, `SUITE-CODE-NAME`, `SUITE-LABEL-ITEM`, `SUITE-LABEL-ITEM-2`), what an adapter promises of each, and their substitution (design §3.3) |
 | `harness/implementor-names-fixture.json` | The placeholders' cases: each source and what the substitution makes of it with an adapter's names |
 | `harness/implementor-names-baseline.json` | The tests in a suite that still write a LOCALE or ORDER TABLE operand out; the list only shrinks |
 | `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the options and environment variables that turn on what an edition requires, the implementor's names it supplies (written over a test's placeholders), how a diagnostic's line is read, which exit statuses indicate a normal and an error termination, file-name limits, crash codes |
@@ -155,9 +156,8 @@ the tests pin.
   edition's catalog is in the second compiler's population (`harness/measurements.py`); at an edition of
   `measurements.WHOLE_POPULATION` (2002, 2023) the population is every test accepted or flagged there, a catalog row or not, so a 1985
   test placed at 2002 is measured there too. GnuCOBOL has no 2023 dialect: its adapter runs 2023 at `-std=cobol2014`. Once an edition's record is
-  `complete` the generator reports every test of the population with no recorded verdict as an out-of-date record, which leaves
-  the tree RED (the suites are still written, so the test can be run).
-  To record one, on the host that has `cobc` (on Windows, under WSL): `generate.py --check` names each unrecorded
+  `complete` the generator counts every test of the population with no recorded verdict as owed; the tree stays GREEN and the test lands without it.
+  To record one, on the host that has `cobc` (on Windows, under WSL): `generate.py --check --owed` names each unrecorded
   test; put them in a manifest that `run.py --suites` reads (a test of
   `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,
   and `measurements.py record --compiler gnucobol --edition 85 --version "cobc (GnuCOBOL) 3.2.0" results.json`. A FAIL or
@@ -212,7 +212,8 @@ output differs, an accepted test did not translate or run, or no diagnostic was 
 line), **UNLOCATED** (the compiler diagnosed the program only away from the marked line: no pass, its lines kept in the
 results), **NOT APPLICABLE** (the profile lacks the edition, a required module or element, the test writes a placeholder the
 adapter gives no name, or it uses a word the compiler reserves beyond the standard; or a flagged test's control did not compile) or **NO VERDICT** (the compiler
-crashed, a process exceeded the hang guard, or the harness could not run the test). Results go to
+crashed, whether by its exit status or by its own report of the fault; a process exceeded the hang guard or a size limit, its memory among them; or the harness could not run the
+test). Results go to
 `results/<compiler>/` as JSON and JUnit XML, with totals per edition and per clause and the changes against
 `baselines/<compiler>/`: a run is RED only when a verdict became worse than the recorded one (or, with no
 baseline, on any FAIL, UNLOCATED or NO VERDICT). `--record-baseline` with `--editions` re-records only those editions and keeps
@@ -237,7 +238,9 @@ the compiler updates the external repository and flags differences from it; leav
 mechanism, and the tests of several compilations are NOT APPLICABLE. Its `implementor-names` give
 the compiler's own computer-name, switch-name, device-name, locales and so on for the placeholders of
 `harness/implementor_names.py`; leave out one the compiler has no name for, and the tests that write it are NOT
-APPLICABLE. An adapter turns on what an edition requires and its compiler leaves off, never what relaxes a check. Its `flag` command invokes
+APPLICABLE. `crash-exit-codes` and `crash-report` (a line of the compile's output) say how the compiler shows that it crashed, and
+`compiler-remark` matches the diagnostics in which it speaks of itself, such as a facility it has not implemented: they flag
+nothing. An adapter turns on what an edition requires and its compiler leaves off, never what relaxes a check. Its `flag` command invokes
 the warning mechanism for violations; at 85 that is the one for nonstandard extensions, which is what flags a violation there. Its `elements`
 command invokes the one that indicates the use of obsolete and archaic elements (design §3.2). The
 shapes for two

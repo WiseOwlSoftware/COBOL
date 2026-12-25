@@ -1,0 +1,6 @@
+{"rule-digest": "71c48586fe1288a8",
+ "parts": [
+  {"id": "definition", "text": "a locale without both sequences defines a national one that contains the corresponding characters: a demand on the locale", "observable": "implementor", "restricts": "no", "clause": "§2023:8.2.1", "quote": "The format and implementation of locales may differ from those specifications provided that logically-equivalent functionality is supported."},
+  {"id": "conversion", "text": "the correspondence converts alphanumeric characters to national ones in the locale-based evaluation of a relation condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_2-p12", "test-digest": "096b54080932bb0c", "shows": ["conversion"], "how": "read", "reader": "opus"}]}

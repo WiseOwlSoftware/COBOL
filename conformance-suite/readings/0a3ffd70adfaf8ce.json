@@ -1,0 +1,7 @@
+{"rule-digest": "0a3ffd70adfaf8ce",
+ "parts": [
+  {"id": "ordinals", "text": "each character of the two native sets has its own ordinal position", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "which position, the implementor defines", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.4 GR6", "quote": "The implementor shall define the order of characters within the native alphanumeric coded character set and the native national coded character set"}],
+ "pairs": [
+  {"test": "each_character_has_one_ordinal_position", "test-digest": "f4f00f397b3675e9", "shows": ["ordinals"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ordinal_positions_of_the_native_set", "test-digest": "25d0bae55971669c", "shows": ["ordinals"], "how": "read", "reader": "opus"}]}

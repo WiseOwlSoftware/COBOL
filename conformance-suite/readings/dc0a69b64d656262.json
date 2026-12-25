@@ -1,0 +1,9 @@
+{"rule-digest": "dc0a69b64d656262",
+ "parts": [
+  {"id": "a", "text": "MOD(maximum-year, 100) >= argument-1: argument-1 + 100 * INTEGER(maximum-year/100)", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "otherwise: argument-1 + 100 * (INTEGER(maximum-year/100) - 1)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_81_2-1", "test-digest": "c57475509cea7b85", "shows": ["a", "b"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_100_4-1", "test-digest": "2d5d029559734edf", "shows": ["a", "b"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_100_4-2", "test-digest": "c576b3648ab31bab", "shows": ["a", "b"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_year_to_yyyy_defaults_and_sum_window", "test-digest": "6a0c5fc422805e4e", "shows": ["a", "b"], "how": "read", "reader": "sonnet"}]}

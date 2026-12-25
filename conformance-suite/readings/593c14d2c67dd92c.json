@@ -1,0 +1,6 @@
+{"rule-digest": "593c14d2c67dd92c",
+ "parts": [
+  {"id": "unchanged", "text": "a resultant whose maximum is exceeded keeps its value", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "the other resultants receive the values they would have had", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_7_5-L2_2", "test-digest": "67e90fdea8cb8b20", "shows": ["unchanged", "others"], "how": "read", "reader": "sonnet"}]}

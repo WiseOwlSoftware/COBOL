@@ -1,0 +1,7 @@
+{"rule-digest": "c970e86dd5322394",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_2_2-T1_1", "test-digest": "8492d8ee19e07e54", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_7_1-T1_1", "test-digest": "4756af9a85f68937", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb2017_arithmetic_operator_spacing", "test-digest": "9d45c9ae5fdfc511", "shows": ["rule"], "how": "read", "reader": "opus"}]}

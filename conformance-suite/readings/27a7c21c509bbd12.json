@@ -1,0 +1,8 @@
+{"rule-digest": "27a7c21c509bbd12",
+ "parts": [
+  {"id": "expanded", "text": "the expansion is a interface that functions as any other", "observable": "yes", "restricts": "no"},
+  {"id": "replaced", "text": "the formal parameter is replaced by the actual one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_13-p1", "test-digest": "99c0647575fea7df", "shows": ["expanded"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_13-p2", "test-digest": "be47b100643bcc84", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["replaced"], "how": "read", "reader": "opus"}]}

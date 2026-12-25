@@ -1,0 +1,7 @@
+{"rule-digest": "f5fb776084eaacce",
+ "parts": [
+  {"id": "characteristics", "text": "the function prototype in the TO phrase is used to determine the characteristics of the activated element", "observable": "yes", "restricts": "no"},
+  {"id": "activated", "text": "and the function to be activated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "function_pointer_result_by_its_prototype", "test-digest": "5e1ac5c9222d9d9b", "shows": ["characteristics", "activated"], "how": "read", "reader": "opus"},
+  {"test": "pb847_function_pointer_call", "test-digest": "b81582129e4ddb72", "shows": ["activated"], "how": "read", "reader": "opus"}]}

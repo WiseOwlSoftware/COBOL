@@ -1,0 +1,5 @@
+{"rule-digest": "e82d1a98794595b1",
+ "parts": [
+  {"id": "rule", "text": "a SEND updates the status key item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "2d6eb61a1438e08b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

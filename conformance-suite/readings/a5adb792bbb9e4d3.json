@@ -1,0 +1,8 @@
+{"rule-digest": "a5adb792bbb9e4d3",
+ "parts": [
+  {"id": "blank", "text": "A blank line is one that is blank between margin C and margin R (the sequence number area may hold text)", "observable": "yes", "restricts": "no"},
+  {"id": "anywhere", "text": "A blank line can appear anywhere / may be written as any line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["blank"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-IV_7_2_3-p1", "test-digest": "7df7685de831e650", "shows": ["anywhere"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8148_hyphen_line_between_words", "test-digest": "7bdbc77894fd6c73", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

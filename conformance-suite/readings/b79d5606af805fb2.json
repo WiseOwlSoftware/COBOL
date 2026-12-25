@@ -1,0 +1,7 @@
+{"rule-digest": "b79d5606af805fb2",
+ "parts": [
+  {"id": "next-statement", "text": "RESUME AT NEXT STATEMENT", "observable": "yes", "restricts": "no"},
+  {"id": "procedure", "text": "RESUME AT procedure-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_33_2", "test-digest": "732b7ea5a7233d88", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "pb7243-validate-resume-next-statement", "test-digest": "affba41d2aa81709", "shows": ["next-statement"], "how": "read", "reader": "opus"}]}

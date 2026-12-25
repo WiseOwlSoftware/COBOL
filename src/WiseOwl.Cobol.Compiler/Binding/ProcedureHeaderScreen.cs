@@ -91,8 +91,9 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
                 + "data-name-1\"", "SR6");
     }
 
-    /// <summary>⛔ NO INDEX DATA ITEM IN THE RETURNING PHRASE of a CALL statement or of a program's or function's procedure
-    /// division header. §2023:13.18.60.3 SR10 (§2014:13.18.60.2 SR10, §2002:13.16.58.2 SR9) closes the list: "An index data item
+    /// <summary>⛔ NO INDEX DATA ITEM IN THE RETURNING PHRASE of a program's or function's procedure division header (a
+    /// header is no statement; a CALL statement's RETURNING phrase is asked with every other name a statement writes,
+    /// <see cref="ExplicitReferenceRules"/>). §2023:13.18.60.3 SR10 (§2014:13.18.60.2 SR10, §2002:13.16.58.2 SR9) closes the list: "An index data item
     /// may be referenced explicitly only in a SEARCH or SET statement, a relation condition, an intrinsic function argument, an
     /// inline method invocation argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or
     /// INVOKE statement". The rules beside it admit a pointer in "a CALL statement" and "a procedure division header" whole
@@ -100,7 +101,7 @@ internal sealed class ProcedureHeaderScreen(EditionContext edition, string where
     /// <param name="edition">The edition in force and its diagnostics.</param>
     /// <param name="item">The data item the RETURNING phrase names.</param>
     /// <param name="subject">The reference, as the message opens.</param>
-    internal static void ReturningIndexItem(EditionContext edition, DataItem item, string subject)
+    private static void ReturningIndexItem(EditionContext edition, DataItem item, string subject)
     {
         // COBOL-85 has no RETURNING phrase: its edition gate is the one report there.
         if (ConstructRegistry.IsAvailable(edition.Edition, Constructs.ProcedureReturning2002) && IntrinsicArgumentRules.ClassOfItem(item) is CobolClass.Index)

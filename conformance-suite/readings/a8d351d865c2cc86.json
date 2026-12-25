@@ -1,0 +1,4 @@
+{"rule-digest": "a8d351d865c2cc86",
+ "parts": [
+  {"id": "reference", "text": "the rounding rules are in 11.9.11", "observable": "no", "restricts": "no", "clause": "§2023:8.8.1.5.2", "quote": "The rounding rules that apply to standard-decimal intermediate data items are described in 11.9.11, INTERMEDIATE ROUNDING clause."}],
+ "pairs": []}

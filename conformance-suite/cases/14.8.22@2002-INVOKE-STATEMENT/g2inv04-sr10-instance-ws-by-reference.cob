@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2inv04-sr10-instance-ws-by-reference
-      *> rules: [2002-SR-14.8.22.2-10, 2014-SR-14.9.22.2-10]
+      *> rules: [2002-SR-14.8.22.2-10, 2014-SR-14.9.22.2-10,
+      *>    SR-14.9.23.3-10]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2inv04-sr10-instance-ws-by-reference-control
       *>---
       *> §2002:14.8.22.2 SR10 - "Identifier-3 shall not reference a
       *> data item defined in the file or working-storage section of a
@@ -38,10 +40,15 @@
        01 OD PIC 9(2) VALUE 5.
        PROCEDURE DIVISION.
        METHOD-ID. RUNIT.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 LD PIC 9(2) VALUE 7.
        PROCEDURE DIVISION.
        MAIN.
-           INVOKE SELF "BUMP" USING BY REFERENCE OD.
-           DISPLAY "OD=" OD.
+<<         INVOKE SELF "BUMP" USING BY REFERENCE OD.
+           IF OD = 5
+               DISPLAY "OD=5"
+           END-IF.
        END METHOD RUNIT.
        METHOD-ID. BUMP.
        DATA DIVISION.

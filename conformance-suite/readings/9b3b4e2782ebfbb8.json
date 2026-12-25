@@ -1,0 +1,11 @@
+{"rule-digest": "9b3b4e2782ebfbb8",
+ "parts": [
+  {"id": "local-storage", "text": "local-storage records and items are internal", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "linkage records and items are internal", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "report section items and control information are internal", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "screen section items are internal", "observable": "implementor", "restricts": "no", "clause": "§2023:A.4.1", "quote": "This list identifies features, statements, formats (or parts of formats), clauses, or phrases that are optional."},
+  {"id": "special", "text": "special considerations apply to the linkage section", "observable": "no", "restricts": "no", "clause": "§2023:8.6.3", "quote": "Special considerations apply to data described in the linkage section whereby an association is made"}],
+ "pairs": [
+  {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "scope_8_6_3-p4", "test-digest": "e7f8325218576309", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_local_and_linkage_records_internal", "test-digest": "b400127804f8bc95", "shows": ["local-storage", "linkage"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "fea6b56a07870aa3",
+ "parts": [
+  {"id": "global", "text": "the entry with GLOBAL makes the report-name global", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "without GLOBAL the report-name is local", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7033_global_report_scope_85", "test-digest": "42e34615b3538e8d", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "report-name-not-global-in-the-middle-program-85", "test-digest": "695337f99d07e49b", "shows": ["local"], "how": "read", "reader": "opus"}]}

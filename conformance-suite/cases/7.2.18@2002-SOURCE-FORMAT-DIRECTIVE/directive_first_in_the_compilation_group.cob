@@ -1,8 +1,8 @@
 >>SOURCE FORMAT IS FREE
 *>--- conformance-case
 *> id: directive_first_in_the_compilation_group
-*> rules: [2002-GR-7.2.18.2-4]
-*> accept: [2002]
+*> rules: [2002-GR-7.2.18.2-4, GR-7.3.24.3-4, 2014-GR-7.3.19.2-4]
+*> accept: {from: 2002}
 *> source-format: fixed
 *>---
 *> §2002:7.2.18.2 GR4: "A SOURCE FORMAT directive that is the first line of a compilation group or library text may be

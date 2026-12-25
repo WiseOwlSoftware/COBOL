@@ -1,0 +1,6 @@
+{"rule-digest": "5bfc450e00547114",
+ "parts": [
+  {"id": "each", "text": "without GROUP INDICATE the value is printed each time", "observable": "yes", "restricts": "no"},
+  {"id": "indicate", "text": "with GROUP INDICATE it is printed when the conditions exist", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f07_07", "test-digest": "03cb3a3b1d9fa985", "shows": ["each", "indicate"], "how": "read", "reader": "opus"}]}

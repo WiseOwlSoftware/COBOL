@@ -1,5 +1,6 @@
 {"rule-digest": "8e4fa64c3c092362",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "method", "text": "how the length is found", "observable": "implementor", "restricts": "no", "clause": "§2014:12.4.4.10.3", "quote": "the method used for determining the length of a variable-length record is specified by the implementor"}],
  "pairs": [
-  {"test": "suite23_no_record_delimiter_lengths", "test-digest": "af928bf0d957928b", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "suite23_no_record_delimiter_lengths", "test-digest": "af928bf0d957928b", "shows": [], "how": "read", "reader": "refute-tests-a1-c9-12"},
+  {"test": "w85_pb7142_rd_absent_lengths_read_back", "test-digest": "9d57aafa52b00be1", "shows": [], "how": "read", "reader": "opus"}]}

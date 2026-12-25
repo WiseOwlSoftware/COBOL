@@ -1,0 +1,7 @@
+{"rule-digest": "ae02758d421c2beb",
+ "parts": [
+  {"id": "rule", "text": "the leftmost of equal greatest arguments", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_47_3-2", "test-digest": "172d9175dc0d900e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "max_min_leftmost_tie", "test-digest": "fd0468bdcdcf1017", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8560_max_min_content_sign", "test-digest": "a3eb4db7d6c7b691", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

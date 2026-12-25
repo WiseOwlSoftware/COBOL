@@ -1,0 +1,10 @@
+{"rule-digest": "5d2a43f161945db9",
+ "parts": [
+  {"id": "one", "text": "operand-2 = 1: (operand-1)", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "operand-2 = 2: (operand-1 * operand-1)", "observable": "yes", "restricts": "no"},
+  {"id": "three", "text": "operand-2 = 3: ((operand-1 * operand-1) * operand-1)", "observable": "yes", "restricts": "no"},
+  {"id": "four", "text": "operand-2 = 4: ((operand-1 * operand-1) * (operand-1 * operand-1))", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "Otherwise, the value of the result shall be an implementor-defined value", "observable": "implementor", "restricts": "no", "clause": "§2002:8.8.1.3.6", "quote": "the value of the result shall be an implementor-defined value that is normalized and stored in a standard intermediate data item"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_1_3_6-2", "test-digest": "81e2cf505399cb9b", "shows": ["one", "two"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_6-2", "test-digest": "b4db7fc48f5fb9b4", "shows": ["one", "two", "three", "four"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "eb5245d27ed76de1",
+ "parts": [
+  {"id": "rule", "text": "a condition-name is qualified and subscripted as an identifier is", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_3_8_6-p1", "test-digest": "cbda81e443954745", "shows": ["rule"], "how": "read", "reader": "opus"}]}

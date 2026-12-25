@@ -1,0 +1,9 @@
+{"rule-digest": "37bffd2c4cec4569",
+ "parts": [
+  {"id": "identifier", "text": "an argument is an identifier", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "an argument is an arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "an argument is a literal", "observable": "yes", "restricts": "no"},
+  {"id": "count", "text": "zero, one, more or a variable number of arguments", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the order of the arguments determines the interpretation given to each", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-AR-A_2_2-p1", "test-digest": "d2de211fe7977b02", "shows": ["identifier", "expression", "literal", "count", "order"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: report_counters_over_pages
-*> rules: [GR-8.4.3.15.4-2, GR-8.4.3.15.4-4]
+*> rules: [GR-8.4.3.15.4-2, GR-8.4.3.15.4-4, FMT-8.4.3.15.2]
 *> accept: {from: 2023}
 *> requires: [A.1-159, A.4.11]
 *> source-format: free

@@ -1,0 +1,5 @@
+{"rule-digest": "01a68ff288f4ed66",
+ "parts": [
+  {"id": "rule", "text": "the report heading is processed once, at the first GENERATE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf35_05", "test-digest": "7ec082503c1a92ce", "shows": ["rule"], "how": "read", "reader": "opus"}]}

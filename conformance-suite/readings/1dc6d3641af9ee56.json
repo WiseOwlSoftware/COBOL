@@ -1,0 +1,12 @@
+{"rule-digest": "1dc6d3641af9ee56",
+ "parts": [
+  {"id": "data-pointer", "text": "For each DATA-POINTER phrase specified as the category-name in the REPLACING phrase, identifier-2 shall be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference", "text": "For each OBJECT-REFERENCE phrase, identifier-2 shall be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "program-pointer", "text": "For each PROGRAM-POINTER phrase, identifier-2 shall be specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "initialize-replacing-data-pointer-by-literal", "test-digest": "4317e5718a47d44a", "shows": ["data-pointer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb415-initialize-replacing-pointer-literal", "test-digest": "34c601c471bdd0e1", "shows": ["data-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-initialize-replacing-object-literal", "test-digest": "c2b36db91518f413", "shows": ["object-reference"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-initialize-replacing-program-literal", "test-digest": "ca8ffcdf53c71cfe", "shows": ["program-pointer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_initialize_replacing_pointer_control", "test-digest": "65f632a7361458ef", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "d720f154139941f6",
+ "parts": [
+  {"id": "omitted", "text": "Lines that appear in the false path of an IF or EVALUATE directive ... may be omitted from the expanded compilation group", "observable": "implementor", "restricts": "no", "clause": "§2023:7.2.1", "quote": "Recognition of true and false paths during logical conversion is neither required nor precluded"},
+  {"id": "source-format", "text": "SOURCE FORMAT directives in the false path shall be processed to correctly interpret input lines", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1-1-2", "test-digest": "3f181d528fc78cc8", "shows": ["source-format"], "how": "read", "reader": "claude-opus-5-6"}]}

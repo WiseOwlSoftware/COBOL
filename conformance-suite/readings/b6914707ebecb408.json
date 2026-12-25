@@ -1,0 +1,5 @@
+{"rule-digest": "b6914707ebecb408",
+ "parts": [
+  {"id": "rule", "text": "refers to other paragraphs", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.20.4", "quote": "Additional rules and explanations relative to this statement are given under the appropriate paragraphs"}],
+ "pairs": [
+  {"test": "g85_bf14_05", "test-digest": "2d146b7537ca3770", "shows": [], "how": "read", "reader": "opus"}]}

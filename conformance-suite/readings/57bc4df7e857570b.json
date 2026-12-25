@@ -1,0 +1,8 @@
+{"rule-digest": "57bc4df7e857570b",
+ "parts": [
+  {"id": "later", "text": "a later relative line is the previous print line plus integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "PLUS 0 is the same line", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "the first relative line follows the presentation rules", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f29_02", "test-digest": "b7d0a40b2ed3e203", "shows": ["later", "zero", "first"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_03", "test-digest": "acbdc3c3997c1605", "shows": ["later", "first"], "how": "read", "reader": "opus"}]}

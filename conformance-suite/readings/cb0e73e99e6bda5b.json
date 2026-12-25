@@ -1,0 +1,5 @@
+{"rule-digest": "cb0e73e99e6bda5b",
+ "parts": [
+  {"id": "rule", "text": "whether the locale is reset at termination", "observable": "implementor", "restricts": "no", "clause": "§2014:14.6.10", "quote": "the implementor specifies whether the locale is reset to the locale in effect when the run unit was activated"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_10-5", "test-digest": "c347c5b6f7b56d75", "shows": [], "how": "read", "reader": "sonnet"}]}

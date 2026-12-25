@@ -1,0 +1,6 @@
+{"rule-digest": "7430134f98019b9c",
+ "parts": [
+  {"id": "split", "text": "a separator == divided between two lines is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-pseudo-delimiter-one-line-85", "test-digest": "acc03499ba682484", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-pseudo-delimiter-split-85", "test-digest": "51be005af3943ce8", "shows": ["split"], "how": "read", "reader": "opus"}]}

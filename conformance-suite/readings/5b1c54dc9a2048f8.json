@@ -1,0 +1,5 @@
+{"rule-digest": "5b1c54dc9a2048f8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb3338_apply_commit_sr5_recursive_program", "test-digest": "e685b183da954c08", "shows": ["rule"], "how": "read", "reader": "opus"}]}

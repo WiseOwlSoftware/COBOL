@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-rg-implied-picture
-      *> rules: [2002-SR-13.13.2-14, 2014-SR-13.15.2-14]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-13.13.2-14, 2014-SR-13.15.2-14,
+      *>    SR-13.15.3-14]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---

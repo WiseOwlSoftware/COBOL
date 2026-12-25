@@ -1,0 +1,5 @@
+{"rule-digest": "851269534e23c3d9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_native_media_round_trip", "test-digest": "67c06d4bd891569c", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2}]}

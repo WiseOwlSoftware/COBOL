@@ -1,0 +1,6 @@
+{"rule-digest": "525ed9bd97204403",
+ "parts": [
+  {"id": "contained", "text": "the contained programs are cancelled too", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the result is that of cancelling them in reverse order", "observable": "no", "restricts": "no", "clause": "§1985:X.5.3.4", "quote": "The result is the same as if a valid CANCEL statement were executed for each contained program in the reverse order in which the programs appear in the separately compiled program."}],
+ "pairs": [
+  {"test": "g85_f02_10", "test-digest": "68c5ac88519f0826", "shows": ["contained"], "how": "read", "reader": "opus"}]}

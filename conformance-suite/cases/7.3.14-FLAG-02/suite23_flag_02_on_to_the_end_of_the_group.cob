@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: suite23_flag_02_on_to_the_end_of_the_group
-      *> rules: [GR-7.3.14.4-2, GR-7.3.14.4-3]
-      *> accept: {from: 2023}
-      *> flag: {kind: directive, at: {from: 2023}}
+      *> rules: [GR-7.3.14.4-2, GR-7.3.14.4-3, 2014-GR-7.3.11.3-2]
+      *> accept: {from: 2014}
+      *> flag: {kind: directive, at: {from: 2014}}
       *> control: suite23_flag_02_on_to_the_end_of_the_group_control
       *> source-format: fixed
       *>---

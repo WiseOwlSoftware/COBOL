@@ -1,0 +1,8 @@
+{"rule-digest": "70278ee9adb0cca6",
+ "parts": [
+  {"id": "positions", "text": "comparing boolean values in corresponding positions from the leftmost until a pair is unequal", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "Two zero-length operands are equal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_7-1", "test-digest": "950d22b92a7201f5", "shows": ["positions"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_8-1", "test-digest": "b63f2ba96dbcb00e", "shows": ["positions"], "how": "read", "reader": "opus"},
+  {"test": "zero_length_boolean_operands_are_equal", "test-digest": "2dfc26cb8fb013f0", "shows": ["zero-length"], "how": "read", "reader": "opus"}]}

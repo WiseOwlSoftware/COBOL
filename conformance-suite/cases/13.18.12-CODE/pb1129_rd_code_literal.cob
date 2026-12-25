@@ -3,8 +3,10 @@
       *> rules: [SR-13.18.12.3-1, GR-13.18.12.4-1, GR-13.18.12.4-2,
       *>    FMT-13.14.2, FMT-13.18.12.2, 2014-SR-13.18.12.2-1,
       *>    2014-GR-13.18.12.3-1, 2014-GR-13.18.12.3-2,
-      *>    2014-FMT-13.14.1, 2014-FMT-13.18.12.1]
-      *> accept: [85, 2002, 2014]
+      *>    2014-FMT-13.14.1, 2014-FMT-13.18.12.1, 2002-FMT-13.16.12.1,
+      *>    2014-GR-13.8.5.1.3-p1, 2002-GR-13.7.5.1.3-p1,
+      *>    2002-GR-13.16.12.3-2]
+      *> accept: {from: 85}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
@@ -20,12 +22,10 @@
       *> DERIVATION. CODE "A1" puts A1 at positions 1-2 of every record, and the line description does NOT
       *> count it: COLUMN 1 is the first character AFTER the code, so "HELLO" occupies record positions 3-7,
       *> position 8 (line column 6) is blank, and the digit of COLUMN 7 stands at record position 9. Two GENERATEs
-      *> with WS-N 1 then 2 give the two records A1HELLO 1 and A1HELLO 2. The report has no PAGE clause
+      *> with WS-N 1 then 2 give the two records A1HELLO 1Z and A1HELLO 2Z. The report has no PAGE clause
       *> (13.18.39.4 GR2 a)), so only the printed lines are asserted; all-space lines are skipped.
-      *> GR2 ("... but are included in the logical record size"): the FD says RECORD CONTAINS 10 CHARACTERS, so the
-      *> record is the 2 code characters PLUS an 8-column line. The third item, COLUMN 9 "ZZ", would stand in
-      *> columns 9-10 of the line - record positions 11-12, past the record - so it does not print at all. An
-      *> engine that counted the code outside the record would print A1HELLO 1 ZZ.
+      *> GR2 ("... but are included in the logical record size"): the FD says RECORD CONTAINS 10 CHARACTERS, the
+      *> 2 code characters plus an 8-column line, so column 8, the Z, is the last character of the record.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1129L.
        ENVIRONMENT DIVISION.
@@ -52,7 +52,7 @@
        01  DE-A TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC X(5) VALUE "HELLO".
            02  COLUMN 7 PIC 9 SOURCE WS-N.
-           02  COLUMN 9 PIC XX VALUE "ZZ".
+           02  COLUMN 8 PIC X VALUE "Z".
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT RPT.

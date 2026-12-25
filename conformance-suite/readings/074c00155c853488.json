@@ -1,0 +1,7 @@
+{"rule-digest": "074c00155c853488",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "f347ad3b86a71d06", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_linage_logical_page_sizes", "test-digest": "5ddc0470155a33eb", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_pb523_linage_margins_on_the_medium_85", "test-digest": "763aef40194202f1", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

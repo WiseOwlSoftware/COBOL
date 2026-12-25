@@ -1,0 +1,11 @@
+{"rule-digest": "ae84b61e904dd3f8",
+ "parts": [
+  {"id": "amount", "text": "the address moves up or down by the number of bytes", "observable": "yes", "restricts": "no"},
+  {"id": "identified", "text": "each identifier-9 in the order written", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "an address outside: EC-RANGE-PTR and no change", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-20", "test-digest": "b7c48272c9f03563", "shows": ["amount"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb465_set_pointer_range_ec", "test-digest": "d9bc61fea72edd6e", "shows": ["amount", "range"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8120_set_pointer_order", "test-digest": "5224412a24c8c503", "shows": ["identified"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pointer_arith", "test-digest": "2465b7adff187d67", "shows": ["amount"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set-pointer-by-standard-sdidi-amount", "test-digest": "956f012210da8a01", "shows": ["amount"], "how": "read", "reader": "claude-opus-5-6"}]}

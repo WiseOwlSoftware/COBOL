@@ -1,0 +1,7 @@
+{"rule-digest": "b57a09c35b526b02",
+ "parts": [
+  {"id": "column", "text": "the Exception-name column of the table holds the exception-name or hierarchy", "observable": "no", "restricts": "no", "clause": "§2023:14.6.13.1.6", "quote": "The exception-name associated with an exception condition or a hierarchy of exception-names."}],
+ "pairs": [
+  {"test": "table13-descriptions", "test-digest": "37d6192b92a435fe", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": [], "how": "read", "reader": "sonnet"}]}

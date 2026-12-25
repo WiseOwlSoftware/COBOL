@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1502-interface-prototype-redeclares-inherited
 *> rules: [SR-11.7.3-4, SR-8.4.6.5-p3, 2014-SR-11.7.2-4]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb1502-interface-prototype-redeclares-inherited-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 11.7.3 SR4 b) (cite.py --check 11.7.3 "no inherited method prototype shall have the same method
       *> resolution signature as the method prototype declared by this method definition" -> OK 11.7.3 4) b)):
@@ -32,7 +33,7 @@
        REPOSITORY.
            INTERFACE MQ5I.
        PROCEDURE DIVISION.
-       METHOD-ID. PING.
+       METHOD-ID. PING. *> <<
        PROCEDURE DIVISION.
        END METHOD PING.
        END INTERFACE MQ5J.

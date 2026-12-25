@@ -1,0 +1,13 @@
+{"rule-digest": "8dec2e0b177be1ea",
+ "parts": [
+  {"id": "program", "text": "the repository has the information of a program definition", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "of a function definition", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "of a class definition", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "of an interface definition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "repository-currency-string-differs", "test-digest": "c45d73d9c249cbda", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "repository-decimal-point-differs", "test-digest": "ab2639396a763b42", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "repository-type-of-another-name", "test-digest": "3618777b70c517d0", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "repository_of_a_function_an_interface_and_a_class", "test-digest": "c2fe7d4bbb13c269", "shows": ["function", "class", "interface"], "how": "read", "reader": "opus"},
+  {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "repository_type_of_a_parameter", "test-digest": "dba31b4a05ec95ee", "shows": ["program"], "how": "read", "reader": "opus"}]}

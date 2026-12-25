@@ -1,0 +1,5 @@
+{"rule-digest": "863b7bdad061c63f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "initialize-renames-item", "test-digest": "2cad6656ff857c86", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -45,6 +45,14 @@ internal sealed class SectionInfo(string name, int startPc, int headerLine, bool
     /// <c>ProcedureTableBuilder.DeclCollectSection</c>).</summary>
     public void MarkDebugging() => IsDebugging = true;
 
+    /// <summary>Is this the section of a USE BEFORE REPORTING statement? COBOL-85 states the rules on a reference to or from its
+    /// procedures in the Report Writer module (§1985:XIII.4.9.4 GR2 and GR3), not in the modules of the file statements.</summary>
+    public bool IsBeforeReporting { get; private set; }
+
+    /// <summary>Record that the section's USE statement is a USE BEFORE REPORTING (the one writer,
+    /// <c>ProcedureTableBuilder.DeclCollectSection</c>).</summary>
+    public void MarkBeforeReporting() => IsBeforeReporting = true;
+
     /// <summary>The section's pc range — EMPTY until <see cref="CloseAt"/> records a collected paragraph, and
     /// PERMANENTLY empty for a zero-paragraph section.</summary>
     public PcRange Range { get; private set; } = PcRange.EmptyAt(startPc);

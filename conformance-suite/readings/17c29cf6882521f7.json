@@ -1,0 +1,8 @@
+{"rule-digest": "17c29cf6882521f7",
+ "parts": [
+  {"id": "format", "text": "the words are placed by the rules for reference format", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "spaces are introduced only where a space exists", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XII_2_4-10", "test-digest": "e6631facc3374f9f", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "pb5313-copy-pseudo-text-area-a", "test-digest": "c7239a03fe23346d", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "pb6963-pseudo-text-2-separator-space", "test-digest": "1531a4dded0c47d9", "shows": ["spaces"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "6b81ca956e1dea50",
+ "parts": [
+  {"id": "order", "text": "divisor and dividend are determined first and the quotient is stored in identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "subsidiary", "text": "the remainder uses a signed subsidiary quotient truncated to identifier-3's digits", "observable": "yes", "restricts": "no"},
+  {"id": "qerror", "text": "when the quotient raises a size error no remainder is stored", "observable": "yes", "restricts": "no"},
+  {"id": "rerror", "text": "a remainder that would raise a size error leaves identifier-4 unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "late", "text": "identifier-4 is identified after the quotient is stored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_11_3-6", "test-digest": "0b7faee4ef7e63b7", "shows": ["order", "late"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["qerror", "rerror"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5182-unsigned-quotient-remainder-signed-subsidiary", "test-digest": "5e41cf32b3ce37d9", "shows": ["subsidiary"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5386_arith_receiver_identified_at_store", "test-digest": "ec32a0d9b600d6df", "shows": ["late"], "how": "read", "reader": "sonnet"}]}

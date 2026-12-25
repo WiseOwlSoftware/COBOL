@@ -1,0 +1,8 @@
+{"rule-digest": "4daefb1096617de7",
+ "parts": [
+  {"id": "value", "text": "the absolute value of the approximate square root under native arithmetic", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_68_3-3", "test-digest": "4c42306e53295aa4", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb246_sqrt_absolute_value_and_domain", "test-digest": "b01a27becbe02745", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb52_intrinsic_argument_stage", "test-digest": "6f959732d1fba8c0", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6266_unsigned_wide_scaled_float_arguments", "test-digest": "fc943d1e034bccf0", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

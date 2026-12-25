@@ -1,0 +1,6 @@
+{"rule-digest": "c3ee4a0479510522",
+ "parts": [
+  {"id": "rule", "text": "RESUME AT procedure-name-1 transfers control to that procedure as GO TO does", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1148_resume_at_paragraph_after_perform_exit", "test-digest": "59fe05cee6b6c759", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4546_resume_next_statement", "test-digest": "b88bc8a8b664dff7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

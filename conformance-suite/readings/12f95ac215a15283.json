@@ -1,0 +1,8 @@
+{"rule-digest": "12f95ac215a15283",
+ "parts": [
+  {"id": "unchanged", "text": "the contents of the data items referenced by identifier-1 and identifier-2 are unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "successful", "text": "the execution of the INSPECT statement is successful", "observable": "yes", "restricts": "no"},
+  {"id": "transfer", "text": "control is immediately transferred to the end of the INSPECT statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_22_4-2", "test-digest": "572e9048a818e63f", "shows": ["unchanged", "transfer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_inspect_zero_length_successful", "test-digest": "626f738d1202fbe7", "shows": ["unchanged", "successful", "transfer"], "how": "read", "reader": "claude-opus-5-6"}]}

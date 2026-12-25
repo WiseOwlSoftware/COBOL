@@ -1,0 +1,23 @@
+{"rule-digest": "0362a7fd32591cd5",
+ "parts": [
+  {"id": "refused", "text": "an argument of class boolean, message-tag, object or pointer, or a strongly-typed group, is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_63_3-1", "test-digest": "b73866e519c8fbcc", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "classes_of_arguments_of_max_and_ord_functions", "test-digest": "75fb24b175191f03", "shows": [], "how": "read", "reader": "sonnet", "places": 3},
+  {"test": "max-argument-of-class-message-tag", "test-digest": "2f8bd4ec20072a54", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "max_and_min_argument_classes_control", "test-digest": "27e7d7b9624cf26d", "shows": [], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "min-argument-of-class-boolean", "test-digest": "f0edac2b4876d232", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "min-argument-of-class-message-tag", "test-digest": "4080f7a0bff53bf0", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "min-argument-of-class-object", "test-digest": "9bd30ec3e9e8e3e1", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "min-argument-of-class-pointer", "test-digest": "2a05a6e389c66b9b", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "min-argument-of-class-strong-type", "test-digest": "3bec7523a31918c2", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "min-of-boolean-items", "test-digest": "4b1a01736ef34683", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "min-of-object-references", "test-digest": "b955c9a8b6d4ee4e", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "min-of-pointers", "test-digest": "cbbdd3ad2eb13051", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "min-of-strongly-typed-groups", "test-digest": "8e7484b3976dd529", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "ord-max-argument-of-class-message-tag", "test-digest": "24b35ca1140085e9", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "ord-min-argument-of-class-message-tag", "test-digest": "acb6e6196aff954f", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23-max-object-argument", "test-digest": "0982358d97a96dec", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23-max-pointer-argument", "test-digest": "9d790b3f2dc4e88f", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23-max-strong-group-argument", "test-digest": "a0437dd18ce448c6", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_argument_classes_control", "test-digest": "a466b5d7c7b098fd", "shows": [], "how": "read", "reader": "sonnet", "places": 3}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "bc6ca8b98400f49b",
+ "parts": [
+  {"id": "occurs", "text": "an item with OCCURS does not correspond", "observable": "yes", "restricts": "no"},
+  {"id": "redefines", "text": "an item with REDEFINES does not correspond", "observable": "yes", "restricts": "no"},
+  {"id": "renames", "text": "an item with RENAMES does not correspond", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "index, object, pointer and message-tag items do not correspond: the move and numeric conditions exclude them already", "observable": "no", "restricts": "no", "clause": "§2023:14.7.6", "quote": "the resulting move is valid according to the rules for the MOVE statement"}],
+ "pairs": [
+  {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["occurs", "redefines"], "how": "read", "reader": "sonnet"},
+  {"test": "message-tag-move-corresponding", "test-digest": "74a12462cfa9a08c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb6721_move_corresponding_subscripted_group_interior_redefines", "test-digest": "6b311d1799db88e7", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_corresponding_ignores_renames", "test-digest": "ffb415f74af894a0", "shows": ["renames"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,4 @@
+{"rule-digest": "92a5a399eff63194",
+ "parts": [
+  {"id": "last", "text": "in sequential access the prime key must be that of the last record read", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

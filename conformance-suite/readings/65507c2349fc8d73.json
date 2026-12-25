@@ -1,0 +1,8 @@
+{"rule-digest": "65507c2349fc8d73",
+ "parts": [
+  {"id": "two", "text": "the two-argument form", "observable": "yes", "restricts": "no"},
+  {"id": "ordering", "text": "the optional ordering-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "the optional argument-4", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_85_2", "test-digest": "abef1e0c582362ed", "shows": ["two"], "how": "read", "reader": "sonnet"},
+  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "1d785c2ff79c10e1", "shows": ["two", "ordering", "level"], "how": "read", "reader": "sonnet"}]}

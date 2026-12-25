@@ -1,0 +1,6 @@
+{"rule-digest": "8ebd6834a21b458c",
+ "parts": [
+  {"id": "definition", "text": "A COBOL source program is a syntactically correct set of COBOL statements", "observable": "no", "restricts": "no", "clause": "§1985:X.2.1", "quote": "A COBOL source program is a syntactically correct set of COBOL statements."},
+  {"id": "contained", "text": "contained programs may reference some of the resources of the programs within which they are contained", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_1-p1", "test-digest": "e676f87bf0337897", "shows": ["contained"], "how": "read", "reader": "opus"}]}

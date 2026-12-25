@@ -1,0 +1,17 @@
+{"rule-digest": "1fb8bf0de21e08f8",
+ "parts": [
+  {"id": "rule", "text": "data-name, an item of a list of what is required or of what only its own program may refer to", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_5_2_1-2-filler-85", "test-digest": "75394641b44838a4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_5_2_1-2-nameless-85", "test-digest": "e8765fabaf3d33fd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_5_2_1-p2-control-85", "test-digest": "88a18f5ad3d5bcdb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-L3_2-contained-85", "test-digest": "fd0f05cd77efacb6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-L3_2-control-85", "test-digest": "b1670a9524c0d495", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_4_1_1-2-filler-85", "test-digest": "c0b6d7d9f8118220", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_4_1_1-2-nameless-85", "test-digest": "fb77ece68915d8e8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_4_1_1-p2-control-85", "test-digest": "49e34e1b30f77b92", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-filler", "test-digest": "fc37e2050e7a374a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-unnamed", "test-digest": "2e3e6b2dfa3d3125", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-noncontiguous-77-items-85", "test-digest": "43be3b0b3892b278", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_cd_names_local_85", "test-digest": "55f3db3a9dc8d3d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_linkage_index_names_85", "test-digest": "e7cde4ec5662e63f", "shows": [], "how": "read", "reader": "opus"}]}

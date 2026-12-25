@@ -1,0 +1,11 @@
+{"rule-digest": "69348bfe5d46cbe6",
+ "parts": [
+  {"id": "with", "text": "WITH DUPLICATES a value may be repeated", "observable": "yes", "restricts": "no"},
+  {"id": "without", "text": "without it a repeated value is refused", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "equality is that of the collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_5_3-4", "test-digest": "b4f02a2087bd4d0d", "shows": ["with", "without"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_6_4-4", "test-digest": "007c49bcc25c9f68", "shows": ["with", "without"], "how": "read", "reader": "opus"},
+  {"test": "alternate_keys_equal_in_the_collating_sequence", "test-digest": "526a40789ce5a2c6", "shows": ["with", "without", "collating"], "how": "read", "reader": "opus"},
+  {"test": "l1c01_alt_key_duplicates", "test-digest": "50aec7e94b7ff20e", "shows": ["with", "without"], "how": "read", "reader": "opus"},
+  {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["with", "without", "collating"], "how": "read", "reader": "opus"}]}

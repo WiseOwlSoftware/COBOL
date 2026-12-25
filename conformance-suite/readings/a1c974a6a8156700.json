@@ -1,0 +1,5 @@
+{"rule-digest": "a1c974a6a8156700",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is processor-dependent; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

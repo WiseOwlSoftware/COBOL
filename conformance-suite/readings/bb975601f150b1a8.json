@@ -1,0 +1,6 @@
+{"rule-digest": "bb975601f150b1a8",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION INTEGER-OF-FORMATTED-DATE ( argument-1 argument-2 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_48_2", "test-digest": "e1d09530ccb4cc19", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

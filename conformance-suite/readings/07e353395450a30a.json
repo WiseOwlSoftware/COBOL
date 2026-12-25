@@ -1,0 +1,5 @@
+{"rule-digest": "07e353395450a30a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:6.2.2", "quote": "implementor-defined coded character set or sets used for fixed-form reference format"}],
+ "pairs": [
+  {"test": "SR-6_3_4-1", "test-digest": "e53ee8785441ca4e", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

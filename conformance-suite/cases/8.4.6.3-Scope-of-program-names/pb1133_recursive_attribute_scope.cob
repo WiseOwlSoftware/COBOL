@@ -2,7 +2,7 @@
 *> id: pb1133_recursive_attribute_scope
 *> rules: [SR-8.4.6.3-1, GR-11.10.4-4, GR-11.10.4-5, GR-13.5.4-1,
 *>    2014-SR-8.4.5.2-1, 2014-GR-11.10.3-4]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1133 - THE RECURSIVE ATTRIBUTE, INHERITED BY CONTAINED PROGRAMS THAT OWN WORKING-STORAGE AND

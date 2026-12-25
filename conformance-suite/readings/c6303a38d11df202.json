@@ -1,0 +1,11 @@
+{"rule-digest": "c6303a38d11df202",
+ "parts": [
+  {"id": "identifier", "text": "identifier-4 is only read", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "an identifier in an arithmetic or boolean expression is only read", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_4_2-15", "test-digest": "13f3ad39c56b2f2b", "shows": ["identifier", "expression"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-17", "test-digest": "40c4b7c6c43eaceb", "shows": ["expression"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-17-2", "test-digest": "0aff71dcacc20336", "shows": ["expression"], "how": "read", "reader": "opus"},
+  {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb238_call_sr20_object_property", "test-digest": "0578df052be60f10", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": [], "how": "read", "reader": "opus"}]}

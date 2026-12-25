@@ -1,0 +1,6 @@
+{"rule-digest": "8d7951c21fb8c568",
+ "parts": [
+  {"id": "pointer", "text": "says where the clauses are presented", "observable": "no", "restricts": "no", "clause": "§1985:IX.2.3.4 GR8", "quote": "are presented on the following pages"}],
+ "pairs": [
+  {"test": "1985-GR-IX_2_3_4-8", "test-digest": "739abcef1320d04e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": [], "how": "read", "reader": "opus"}]}

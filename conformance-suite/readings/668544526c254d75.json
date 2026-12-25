@@ -1,0 +1,5 @@
+{"rule-digest": "668544526c254d75",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1083_repository_all_cobol_words", "test-digest": "ba9fcc805adc03f8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

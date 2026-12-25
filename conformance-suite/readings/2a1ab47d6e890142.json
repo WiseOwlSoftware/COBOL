@@ -1,0 +1,11 @@
+{"rule-digest": "2a1ab47d6e890142",
+ "parts": [
+  {"id": "as", "text": "AS literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "override", "text": "OVERRIDE", "observable": "yes", "restricts": "no"},
+  {"id": "final", "text": "IS FINAL", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "GET and SET PROPERTY", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2mid01_as_alphanumeric_national", "test-digest": "c8a883f691df9ab7", "shows": ["as"], "how": "read", "reader": "opus"},
+  {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["override", "final"], "how": "read", "reader": "opus"},
+  {"test": "oo_property_methods", "test-digest": "5111ea6ce0bef614", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "pb1449_interface_property", "test-digest": "9c7f5056204d0854", "shows": ["property"], "how": "read", "reader": "opus"}]}

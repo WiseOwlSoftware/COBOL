@@ -1,0 +1,10 @@
+{"rule-digest": "1db295ef2eaa92c9",
+ "parts": [
+  {"id": "match", "text": "tables with elements of equal length and compatible content match", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "elements of unequal length do not match", "observable": "yes", "restricts": "yes"},
+  {"id": "elements", "text": "elements that are not compatible do not match", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-8_5_1_12_3-p2", "test-digest": "a4c64f607a3e9e43", "shows": ["elements"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_12_3-p2-control", "test-digest": "7b71b76ae900c1dc", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "pb204-nested-vlg-element-width", "test-digest": "fabb4ef718042c71", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_tables_of_group_elements_moved", "test-digest": "95733e7d2ac27849", "shows": ["match"], "how": "read", "reader": "opus"}]}

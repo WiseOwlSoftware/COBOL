@@ -1,0 +1,5 @@
+{"rule-digest": "09ffdd3f957be40f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb205-control-operand-not-unique", "test-digest": "4983553a91a51933", "shows": ["rule"], "how": "read", "reader": "opus"}]}

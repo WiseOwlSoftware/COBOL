@@ -1,0 +1,11 @@
+{"rule-digest": "5247410498d276c9",
+ "parts": [
+  {"id": "index", "text": "Identifier-1 shall not reference a data item of class index", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag", "text": "Identifier-1 shall not reference a data item of class message-tag", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "Identifier-1 shall not reference a data item of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "Identifier-1 shall not reference a data item of class pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb3568-validate-index-operand", "test-digest": "c0c4a6f84d687717", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "pb3568-validate-object-operand", "test-digest": "3bc391ba2964c371", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "pb3568-validate-pointer-operand", "test-digest": "49738e423122eec8", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "validate-message-tag-operand", "test-digest": "401c8b8692558cde", "shows": ["message-tag"], "how": "read", "reader": "opus"}]}

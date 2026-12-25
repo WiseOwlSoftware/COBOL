@@ -1,0 +1,7 @@
+{"rule-digest": "00dce17088baab36",
+ "parts": [
+  {"id": "continues", "text": "continuation of a literal when specified in an unterminated literal", "observable": "yes", "restricts": "no"},
+  {"id": "same-symbol", "text": "with the same quotation symbol in its opening delimiter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["continues"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_quotation_hyphen_of_other_symbol", "test-digest": "871d26228b52441c", "shows": ["same-symbol"], "how": "read", "reader": "claude-opus-5-6"}]}

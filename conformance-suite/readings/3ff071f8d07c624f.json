@@ -1,0 +1,7 @@
+{"rule-digest": "3ff071f8d07c624f",
+ "parts": [
+  {"id": "name", "text": "EXCEPTION exception-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_29_2", "test-digest": "5852bdb7a5a1f70c", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_computed_object_reference_operands", "test-digest": "b098ac1cd9e13679", "shows": ["object"], "how": "read", "reader": "opus"}]}

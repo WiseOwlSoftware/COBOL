@@ -1,0 +1,10 @@
+{"rule-digest": "4f2b4f6bfffcdb41",
+ "parts": [
+  {"id": "zero", "text": "zero is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "neg", "text": "a negative value is an incorrect argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_43_2-2", "test-digest": "2e0ae20915071d00", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-AR-15_44_2-2", "test-digest": "56c4f96c3ac2ba70", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["zero", "neg"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_log_domain_ec", "test-digest": "20169693e154d0f2", "shows": ["zero", "neg"], "how": "read", "reader": "sonnet"},
+  {"test": "logarithm_of_a_number_that_is_not_positive", "test-digest": "ea917698f8344577", "shows": ["zero", "neg"], "how": "read", "reader": "sonnet", "places": 2}]}

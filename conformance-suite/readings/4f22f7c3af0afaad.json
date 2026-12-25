@@ -1,0 +1,5 @@
+{"rule-digest": "4f22f7c3af0afaad",
+ "parts": [
+  {"id": "rule", "text": "storage and the natural boundaries", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.3.7", "quote": "The way in which data is stored is determined by the object program"}],
+ "pairs": [
+  {"test": "pb7028_storage_boundaries_85", "test-digest": "7d5e9da1ee73d47a", "shows": [], "how": "read", "reader": "opus"}]}

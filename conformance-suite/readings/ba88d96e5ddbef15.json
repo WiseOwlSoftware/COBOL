@@ -1,0 +1,6 @@
+{"rule-digest": "ba88d96e5ddbef15",
+ "parts": [
+  {"id": "atomic", "text": "the lock is set as part of the OPEN: it stands as soon as the statement has completed, and a refused OPEN sets none", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_14-p8", "test-digest": "066908aab358aa1a", "shows": ["atomic"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_14-p8-2", "test-digest": "697adcce777f113e", "shows": ["atomic"], "how": "read", "reader": "opus"}]}

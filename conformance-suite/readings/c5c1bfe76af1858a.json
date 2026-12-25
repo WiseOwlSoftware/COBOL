@@ -1,0 +1,6 @@
+{"rule-digest": "c5c1bfe76af1858a",
+ "parts": [
+  {"id": "level-undefined", "text": "a level number not defined in the ordering table sets EC-ORDER-NOT-SUPPORTED", "observable": "yes", "restricts": "no"},
+  {"id": "unsupported", "text": "ISO/IEC 14651 or the ordering level not supported sets the condition", "observable": "implementor", "restricts": "no", "clause": "§2002:B.3", "quote": "The STANDARD-COMPARE intrinsic function and the ORDER TABLE clause in SPECIAL-NAMES are dependent upon an implementation of ISO/IEC 14651:2001."}],
+ "pairs": [
+  {"test": "2002-RV-15_69_3-2", "test-digest": "4d9838228f738e83", "shows": ["level-undefined"], "how": "read", "reader": "sonnet"}]}

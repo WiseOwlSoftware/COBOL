@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XII_1_1-p1
-      *> rules: [1985-GR-XII.1.1-p1, 1985-GR-XII.1.2-p1, 1985-GR-XII.1.2-p2]
+      *> rules: [1985-GR-XII.1.1-p1, 1985-GR-XII.1.2-p1, 1985-GR-XII.1.2-p2,
+      *>    1985-FMT-XII.2.2, 1985-GR-XII.2.4-3]
       *> accept: [85]
       *> files: [S17PAR.cpy, S17TXT.cpy]
       *> source-format: fixed

@@ -1,0 +1,5 @@
+{"rule-digest": "6dc17bdcba84e369",
+ "parts": [
+  {"id": "rule", "text": "SUPPRESS counts for one presentation only", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["rule"], "how": "read", "reader": "opus"}]}

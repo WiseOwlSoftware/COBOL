@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_2_2-6
-      *> rules: [2014-SR-14.9.2.2-6]
-      *> accept: [2014]
+      *> rules: [2014-SR-14.9.2.2-6, SR-14.9.2.3-6]
+      *> accept: {from: 2014}
       *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.2.2 SR6 (ADD statement). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines

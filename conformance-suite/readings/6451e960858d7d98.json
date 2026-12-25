@@ -1,0 +1,9 @@
+{"rule-digest": "6451e960858d7d98",
+ "parts": [
+  {"id": "object", "text": "Identifier-1 shall be an object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "null", "text": "NULL", "observable": "yes", "restricts": "yes"},
+  {"id": "super", "text": "SUPER", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb4652-raise-super-position", "test-digest": "1d5b2ea54deaaf8b", "shows": ["super"], "how": "read", "reader": "opus"},
+  {"test": "raise-alphanumeric-item", "test-digest": "407d04023f97944d", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "raise-null-object", "test-digest": "d6d5c1cbc5d8f914", "shows": ["null"], "how": "read", "reader": "opus"}]}

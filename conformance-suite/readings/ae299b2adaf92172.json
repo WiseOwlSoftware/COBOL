@@ -1,0 +1,14 @@
+{"rule-digest": "ae299b2adaf92172",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_21-p2-legal", "test-digest": "4aa58f00bc8c579f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_23-p2", "test-digest": "c77f260a678761fc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_25-p2-legal", "test-digest": "6f1851bb29b97082", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_27-p1", "test-digest": "8b74b611c9e4e8d3", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_27-p2-legal", "test-digest": "6e4402196188c4e1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_28-p2-legal", "test-digest": "379269e5764690cd", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-15_26_2", "test-digest": "86789036c6846a8b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["rule"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "exception_status_value", "test-digest": "feb916f59f2fbf52", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb123_exception_file_global_fd", "test-digest": "488ec6528a2b7199", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

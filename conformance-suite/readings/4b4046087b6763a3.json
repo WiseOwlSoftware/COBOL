@@ -1,0 +1,9 @@
+{"rule-digest": "4b4046087b6763a3",
+ "parts": [
+  {"id": "sending", "text": "the current content of a dynamic-length elementary item is moved", "observable": "yes", "restricts": "no"},
+  {"id": "receiving", "text": "the content and length of a dynamic-length receiver are changed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_25_4-8", "test-digest": "a88a1208a4562509", "shows": ["sending", "receiving"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_figurative", "test-digest": "280d994db3f5518a", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_limit", "test-digest": "728cfd75bcf2cc60", "shows": ["receiving"], "how": "read", "reader": "opus"}]}

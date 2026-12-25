@@ -1,0 +1,5 @@
+{"rule-digest": "3b895c22e40ba0bb",
+ "parts": [
+  {"id": "rule", "text": "a GO TO statement transfers control", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-II_6_5_1-1", "test-digest": "4b86b38cd7b85ed1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

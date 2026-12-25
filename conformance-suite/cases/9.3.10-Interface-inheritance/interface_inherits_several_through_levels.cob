@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: interface_inherits_several_through_levels
-      *> rules: [GR-9.3.10-p1]
+      *> rules: [GR-9.3.10-p1, FMT-11.6.2]
       *> accept: {from: 2023}
       *> requires: [A.4.10]
       *> source-format: fixed

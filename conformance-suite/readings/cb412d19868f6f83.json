@@ -1,0 +1,8 @@
+{"rule-digest": "cb412d19868f6f83",
+ "parts": [
+  {"id": "id-header", "text": "the next source statement may be the Identification Division header of a separately compiled program", "observable": "yes", "restricts": "no"},
+  {"id": "nothing-else", "text": "it must be that header", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_5_4-4", "test-digest": "c39c7bf0bf8c097e", "shows": ["id-header"], "how": "read", "reader": "opus"},
+  {"test": "paragraph-after-end-program-85", "test-digest": "ed9bc13daa03e741", "shows": ["nothing-else"], "how": "read", "reader": "opus"},
+  {"test": "paragraph-after-end-program-85-control", "test-digest": "cf3afbf2a9b3aeb4", "shows": [], "how": "read", "reader": "opus"}]}

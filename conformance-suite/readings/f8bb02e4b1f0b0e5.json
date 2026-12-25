@@ -1,0 +1,6 @@
+{"rule-digest": "f8bb02e4b1f0b0e5",
+ "parts": [
+  {"id": "unchanged", "text": "a size error during the arithmetic operations leaves all resultants unchanged", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_4-4", "test-digest": "eb869e063e84d98d", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_6_4-L2_1", "test-digest": "09aa48405fd7e8db", "shows": ["unchanged"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "33d8c77931eda0ca",
+ "parts": [
+  {"id": "synonymous", "text": "REEL and UNIT have the same effect", "observable": "yes", "restricts": "no"},
+  {"id": "tape", "text": "the treatment of mass storage and of reels is logically equivalent", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.2.4 p1", "quote": "is logically equivalent to the treatment of a file on tape or analogous sequential media"}],
+ "pairs": []}

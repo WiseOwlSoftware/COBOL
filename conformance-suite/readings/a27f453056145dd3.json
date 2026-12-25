@@ -1,0 +1,14 @@
+{"rule-digest": "a27f453056145dd3",
+ "parts": [
+  {"id": "entry-name-position", "text": "the entry-name clause shall immediately follow the level-number", "observable": "yes", "restricts": "yes"},
+  {"id": "implied-filler", "text": "If no entry-name clause is specified, it is as though the filler format of the entry-name clause were specified", "observable": "yes", "restricts": "no"},
+  {"id": "redefines-position", "text": "The REDEFINES clause, if specified, shall immediately follow the entry-name clause", "observable": "yes", "restricts": "yes"},
+  {"id": "typedef-data-name", "text": "If the TYPEDEF clause is specified, the data-name format of the entry-name clause shall also be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "typedef-position", "text": "the TYPEDEF clause shall immediately follow the entry-name clause", "observable": "yes", "restricts": "yes"},
+  {"id": "any-order", "text": "The remaining clauses may be written in any order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dde-entry-name-after-a-clause", "test-digest": "ca0e659eefb52db0", "shows": ["entry-name-position"], "how": "read", "reader": "opus"},
+  {"test": "pb1280-redefines-after-picture", "test-digest": "70d4c5aaf0109b84", "shows": ["redefines-position"], "how": "read", "reader": "opus"},
+  {"test": "pb4604-clause-keyword-at-the-entry-name-slot", "test-digest": "736b2bfbf021b58b", "shows": ["implied-filler", "any-order"], "how": "read", "reader": "opus"},
+  {"test": "pb486-typedef-not-first", "test-digest": "f45ed0aa3f722aae", "shows": ["typedef-position"], "how": "read", "reader": "opus"},
+  {"test": "pb488-typedef-filler", "test-digest": "5f840d8a40ea6dce", "shows": ["typedef-data-name"], "how": "read", "reader": "opus"}]}

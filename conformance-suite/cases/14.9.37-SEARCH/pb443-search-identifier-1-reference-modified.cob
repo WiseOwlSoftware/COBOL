@@ -1,13 +1,15 @@
-*>--- conformance-case
-*> id: pb443-search-identifier-1-reference-modified
-*> rules: [SR-14.9.37.3-1]
-*> source-format: free
-*> portable: unverified
-*>---
-*> kb/Work PB443 - ISO 14.9.37.3 SR1: "Identifier-1 shall not be reference-modified." identifier-1
-*> names a TABLE and a character slice of one is not a table. Before PB443 the binder read only the
-*> reference's BASE WORD, so the modifier was discarded unread and this compiled and ran as though
-*> `SEARCH E` had been written - byte-identical output for a program the standard does not admit.
+      *>--- conformance-case
+      *> id: pb443-search-identifier-1-reference-modified
+      *> rules: [SR-14.9.37.3-1, 2002-SR-14.8.34.2-1,
+      *>    2014-SR-14.9.34.2-1, 1985-SR-VI.6.22.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb443-search-identifier-1-reference-modified-control
+      *> source-format: fixed
+      *>---
+      *> kb/Work PB443 - ISO 14.9.37.3 SR1: "Identifier-1 shall not be reference-modified." identifier-1
+      *> names a TABLE and a character slice of one is not a table. Before PB443 the binder read only the
+      *> reference's BASE WORD, so the modifier was discarded unread and this compiled and ran as though
+      *> `SEARCH E` had been written - byte-identical output for a program the standard does not admit.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB443SR1.
        DATA DIVISION.
@@ -26,8 +28,9 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1.
-           SEARCH E(1:3)
+<<         SEARCH E(1:3)
                AT END CONTINUE
                WHEN K (IX) = 03 CONTINUE
            END-SEARCH.
+           DISPLAY "DONE".
            STOP RUN.

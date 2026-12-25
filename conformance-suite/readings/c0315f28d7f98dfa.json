@@ -1,0 +1,10 @@
+{"rule-digest": "c0315f28d7f98dfa",
+ "parts": [
+  {"id": "sequence", "text": "affected elementary data items are initialized in the sequence of their definition within the group data item", "observable": "yes", "restricts": "no"},
+  {"id": "occurrences", "text": "For a variable-occurrence data item, the number of occurrences initialized is determined by the rules of the OCCURS clause for a receiving data item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_20_4-8", "test-digest": "94adf5a875f32c0f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "initialize_items_in_the_order_of_definition", "test-digest": "ce77e94cff9963a6", "shows": ["sequence"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb393_initialize_odo_group", "test-digest": "c84e099732fee888", "shows": ["occurrences"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6230_initialize_receiver_identified_at_store_85", "test-digest": "e436d00c86c1336c", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

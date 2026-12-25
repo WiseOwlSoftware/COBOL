@@ -1,0 +1,5 @@
+{"rule-digest": "b61f7150975da837",
+ "parts": [
+  {"id": "rule", "text": "without PAGE and CONTROL the item is presented once after INITIATE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_13_4-2", "test-digest": "b24d443198567091", "shows": ["rule"], "how": "read", "reader": "opus"}]}

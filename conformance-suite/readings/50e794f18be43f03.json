@@ -1,0 +1,11 @@
+{"rule-digest": "50e794f18be43f03",
+ "parts": [
+  {"id": "on-exception", "text": "ON EXCEPTION: imperative-statement-1, then the end of the SEND", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "an exception-checking PERFORM with a WHEN phrase for the exception: that phrase, then the end of the SEND", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "no WHEN phrase, an applicable USE declarative: that declarative, then the end of the SEND", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "otherwise the end of the SEND statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_6_13_1_6-T13_70", "test-digest": "682d3537254274aa", "shows": ["when"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": ["on-exception"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "send-response-no-requester", "test-digest": "fe9d70e2fa623889", "shows": ["on-exception"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "send_unsuccessful_without_phrase", "test-digest": "088c100b94462956", "shows": ["declarative", "end"], "how": "read", "reader": "claude-opus-5-6"}]}

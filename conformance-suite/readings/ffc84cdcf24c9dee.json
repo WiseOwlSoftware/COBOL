@@ -1,0 +1,5 @@
+{"rule-digest": "ffc84cdcf24c9dee",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb59_numeric_literal_argument", "test-digest": "07bfd4042a2e5639", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "9227e5a0b752f63e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2_condition_name_values", "test-digest": "101f8f8731e89475", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_value_values_equivalent", "test-digest": "dee010bf171bcfc4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

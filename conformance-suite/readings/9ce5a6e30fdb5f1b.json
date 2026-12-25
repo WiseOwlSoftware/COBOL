@@ -1,0 +1,12 @@
+{"rule-digest": "9ce5a6e30fdb5f1b",
+ "parts": [
+  {"id": "open-mode", "text": "a successful OPEN puts the file in an open mode", "observable": "yes", "restricts": "no"},
+  {"id": "output-new", "text": "OUTPUT creates a file that is unavailable", "observable": "yes", "restricts": "no"},
+  {"id": "output-old", "text": "OUTPUT of an available file: it has no records", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "EXTEND of an available file is successful", "observable": "yes", "restricts": "no"},
+  {"id": "extend-new", "text": "EXTEND of an unavailable file is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "extend-optional", "text": "EXTEND creates an optional file that is unavailable", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_5_4-1", "test-digest": "04dd46be339b01e9", "shows": ["open-mode", "output-new", "extend", "extend-optional"], "how": "read", "reader": "opus"},
+  {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["extend-new"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-open-output-of-an-existing-file", "test-digest": "5f8dae0a3d04a36c", "shows": ["output-old"], "how": "read", "reader": "sonnet"}]}

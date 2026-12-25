@@ -1,0 +1,7 @@
+{"rule-digest": "266ffa133eef9f1d",
+ "parts": [
+  {"id": "end-of-page", "text": "If the END-OF-PAGE phrase is specified, the LINAGE clause must be specified in the file description entry associated with the write file", "observable": "yes", "restricts": "yes"},
+  {"id": "not-end-of-page", "text": "or the NOT END-OF-PAGE phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_47_2-18", "test-digest": "3b31ba6b923d8f2c", "shows": ["end-of-page"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_47_2-18-2", "test-digest": "8c2a6bf8c16ab6d0", "shows": ["not-end-of-page"], "how": "read", "reader": "opus"}]}

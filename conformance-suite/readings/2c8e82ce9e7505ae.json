@@ -1,7 +1,11 @@
 {"rule-digest": "2c8e82ce9e7505ae",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "unique", "text": "two methods of one name and signature in one definition are not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "signature", "text": "the signature, not the name, has to be unique", "observable": "implementor", "restricts": "no", "clause": "§2023:9.3.5.3", "quote": "Parametric polymorphism is an optional feature in this Working Draft International Standard."},
+  {"id": "subclass", "text": "a method of a subclass may repeat a method of the superclass", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_5_4-p2-legal", "test-digest": "d4e8eafaf2819f8c", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
-  {"test": "SR-8_4_6-parameterized-class", "test-digest": "fd2d56c920021fb0", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
-  {"test": "SR-8_4_6_5-p2-factory-instance", "test-digest": "959a28f0c319f94f", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-SR-8_4_5_4-p2", "test-digest": "70000bff7a6353c4", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_4-p2-control", "test-digest": "cb7e942202d8fbd5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_4-p2-legal", "test-digest": "d4e8eafaf2819f8c", "shows": ["subclass"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6-parameterized-class", "test-digest": "fd2d56c920021fb0", "shows": ["subclass"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_5-p2-factory-instance", "test-digest": "959a28f0c319f94f", "shows": [], "how": "read", "reader": "opus"}]}

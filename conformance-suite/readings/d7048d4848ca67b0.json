@@ -1,0 +1,12 @@
+{"rule-digest": "d7048d4848ca67b0",
+ "parts": [
+  {"id": "alphanumeric", "text": "A line terminates within an alphanumeric literal without a closing delimiter", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "or boolean literal", "observable": "yes", "restricts": "no"},
+  {"id": "next-line", "text": "the next line that is not a comment line or a blank line", "observable": "yes", "restricts": "no"},
+  {"id": "needed", "text": "contains a fixed continuation indicator", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-6_2_4-1", "test-digest": "ff0e4002c75f2685", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-6_2_4-p8", "test-digest": "921dccc6edf4bf3b", "shows": ["next-line"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "boolean_literal_with_fixed_continuation", "test-digest": "e8b6fe397e4a3921", "shows": ["boolean"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "literal-not-closed-and-not-continued", "test-digest": "b788bf188f6baeb0", "shows": ["needed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["alphanumeric", "next-line"], "how": "read", "reader": "claude-opus-5-6"}]}

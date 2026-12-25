@@ -1,0 +1,11 @@
+{"rule-digest": "7eca585ec8d90cae",
+ "parts": [
+  {"id": "special-names", "text": "referenced in SPECIAL-NAMES, the lowest character is of the collating sequence used during compilation", "observable": "yes", "restricts": "no"},
+  {"id": "runtime", "text": "referenced elsewhere, the lowest character is of the runtime program collating sequence", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "with LC_COLLATE in effect, the lowest character is of the sequence of the locale", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the lowest character in a national context is of the national collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002_figurative_low_all_symbolic_cd", "test-digest": "2a9cd378a7429f6f", "shows": ["runtime", "national"], "how": "read", "reader": "opus"},
+  {"test": "high_value_in_a_locale", "test-digest": "9d81bd4565891381", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "high_value_of_the_program_sequence", "test-digest": "9c1d9a1241808c07", "shows": ["special-names"], "how": "read", "reader": "opus"},
+  {"test": "suite14_low_value_of_a_named_alphabet", "test-digest": "54cc033e6b0d95e7", "shows": ["runtime", "national"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "692d58e894db6f2b",
+ "parts": [
+  {"id": "rule", "text": "the period ends every statement not yet terminated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "9feddda06f9cdb42",
+ "parts": [
+  {"id": "printed", "text": "the line number of the final print line of the report footing", "observable": "yes", "restricts": "no"},
+  {"id": "nonprintable", "text": "a nonprintable group does not change LINE-COUNTER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f29_03", "test-digest": "f7a0c66101a3dfd8", "shows": ["printed", "nonprintable"], "how": "read", "reader": "opus"}]}

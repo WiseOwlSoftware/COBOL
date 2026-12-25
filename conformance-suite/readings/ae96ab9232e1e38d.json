@@ -1,0 +1,8 @@
+{"rule-digest": "ae96ab9232e1e38d",
+ "parts": [
+  {"id": "context", "text": "STANDARD-BINARY is reserved in the context: ARITHMETIC clause", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "standard_binary_in_and_outside_the_arithmetic_clause", "test-digest": "ab5a167bea71fa4d", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

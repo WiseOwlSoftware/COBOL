@@ -2,11 +2,11 @@
       *> id: pb5924-end-declaratives-section-follows-85
       *> rules: [1985-SR-IV.7.5-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5924-declaratives-own-lines-85
       *>---
-      *> kb/Work PB5924. §1985:IV.7.5 (cite.py: OK):
-      *> "must each appear on a line by itself"
-      *> A section header following END DECLARATIVES on its line is refused.
+      *> §1985:IV.7.5 p1: "must each appear on a line by itself"
+      *> A section header follows END DECLARATIVES on its line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DECL.
        ENVIRONMENT DIVISION.
@@ -23,7 +23,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON F.
        D1-P.
            DISPLAY "ERR".
-       END DECLARATIVES. M SECTION.
+<<     END DECLARATIVES. M SECTION.
        M-P.
            DISPLAY "DECL".
            STOP RUN.

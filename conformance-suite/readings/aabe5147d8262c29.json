@@ -1,0 +1,8 @@
+{"rule-digest": "aabe5147d8262c29",
+ "parts": [
+  {"id": "picture", "text": "the size is the number of columns of the characters of the PICTURE clause", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "without PICTURE that of the literal of the VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "one column for each alphanumeric character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["picture", "literal", "one"], "how": "read", "reader": "opus"},
+  {"test": "printable_size_by_page_width", "test-digest": "74e0380b9bb8b4bf", "shows": ["picture", "literal", "one"], "how": "read", "reader": "opus"}]}

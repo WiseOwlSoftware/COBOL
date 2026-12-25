@@ -1,0 +1,6 @@
+{"rule-digest": "12367c1ec105da01",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.4.2.1.2 SR10", "quote": "Address-identifiers are defined by 8.4.2.11, Data-address-identifier and 8.4.2.12, Program-address-identifier."}],
+ "pairs": [
+  {"test": "2002-SR-8_4_2_1_2-10", "test-digest": "f4cc8d5adbb064ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2idf02_address_identifier_formats", "test-digest": "4bf708daa22359d3", "shows": [], "how": "read", "reader": "opus"}]}

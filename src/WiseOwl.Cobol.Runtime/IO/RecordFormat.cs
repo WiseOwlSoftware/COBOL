@@ -141,7 +141,7 @@ public sealed class RecordPlan
 /// §2002:13.16.22 and §2002:13.16.49, the editions that REQUIRE them): the translation of a record between its INTERNAL image — the
 /// record area — and its EXTERNAL image, the bytes on the medium, item by item over the SELECTED record description entry.
 /// One instance per file connector.
-/// <para><b>Selection.</b> A file with several record description entries has one <see cref="RecordPlan"/> for each and a
+/// <para><b>Selection.</b> A file has one <see cref="RecordPlan"/> for each record description entry and, with SELECT WHEN clauses, a
 /// selector (<see cref="Select"/>, compiled from the SELECT WHEN clauses) that evaluates their conditions in the order the
 /// entries are written until one is true (SELECT WHEN GR3); none true is I-O status 45, a record identification failure
 /// (GR4, §2023:9.1.13.7 GR5). A file with one entry uses it (§2023:13.18.24.4 GR2a).</para>
@@ -172,19 +172,28 @@ public sealed class RecordFormat
     /// <summary>The entry argument of <see cref="EntryToWrite"/> that asks for the SELECT WHEN selection (the statement names no record description entry).</summary>
     public const int BySelectWhen = -1;
 
+    /// <summary>The entry the as-if WRITE of a SORT or MERGE uses for a file with several entries where SELECT WHEN has no effect on that WRITE
+    /// (§2023:14.9.40.4 GR15 b, §2023:14.9.24.4 GR12 b; §2023:13.18.51.4 GR2): the entry the conditions choose for the fill of the same record
+    /// (§2023:14.9.40.4 GR16 b, §2023:14.9.24.4 GR13 b), and the first entry for a record no condition is true of, which is written all the same.</summary>
+    public const int SelectedElseFirst = -2;
+
     /// <summary>The CODE-SET conversion of alphanumeric characters this file applies item by item, or null.</summary>
     private readonly CodeSetConversion? _codeSet;
 
     /// <summary>The SELECT WHEN selector: the index of the record description entry whose condition is true of an internal image
     /// whose bytes up to the end of the conditional variable are valid, or −1 when none is (compiled from the SELECT WHEN clauses
-    /// and registered by the program that declares the file; null for a file with one entry).</summary>
+    /// and registered by the program that declares the file; null for a file without them).</summary>
     public Func<string, int>? Select { get; set; }
+
+    /// <summary>Whether the SELECT WHEN conditions select the record description entry of a record (§2023:13.18.51.4 GR3). They do so for a file with
+    /// one entry too: a record its condition is not true of has no description, a record identification failure (GR4).</summary>
+    private bool Selects => _selectorOffset >= 0;
 
     /// <summary>The record format of a file whose record description entries are <paramref name="plans"/>.</summary>
     /// <param name="kinds">The FORMAT clause's kinds, <see cref="RecordFormatKinds.None"/> without the clause.</param>
     /// <param name="plans">One plan per record description entry, in the order they are written.</param>
     /// <param name="selectorOffset">The byte offset of the conditional variable of the SELECT WHEN conditions (SELECT WHEN SR4:
-    /// the same in every entry), or −1 for a file with one entry.</param>
+    /// the same in every entry), or −1 for a file without them, which has one entry.</param>
     /// <param name="codeSetToNative">The CODE-SET correspondence (<see cref="CodeSetConversion"/>), or null.</param>
     [GeneratedCodeCallable]
     public RecordFormat(RecordFormatKinds kinds, RecordPlan[] plans, int selectorOffset, char[]? codeSetToNative = null)
@@ -316,11 +325,11 @@ public sealed class RecordFormat
 
     /// <summary>Whether the record description entry SELECTED for <paramref name="internalImage"/> is described as national — the fill a short
     /// record of a SORT or MERGE transfer takes (ISO §2023:14.9.40.4 GR7 b, GR16 b; §2023:14.9.24.4 GR2 b, GR13 b: "the rules of the SELECT WHEN
-    /// clause are applied to the record to select its description"). False when none is selected: that record is refused by the statement
-    /// that writes it, with I-O status 45.</summary>
+    /// clause are applied to the record to select its description"). False when none is selected: the rule's
+    /// last arm, "Otherwise", fills with alphanumeric spaces.</summary>
     public bool SelectedIsNational(string internalImage)
     {
-        int index = _plans.Length == 1 ? 0 : ByStatement ? throw StatementEntryRequired() : Select!(internalImage);
+        int index = ByStatement ? throw StatementEntryRequired() : Selects ? Select!(internalImage) : 0;
         return index >= 0 && index < _plans.Length && _plans[index].National;
     }
 
@@ -367,16 +376,17 @@ public sealed class RecordFormat
     /// <summary>The plan of the record description entry a record about to be written is translated by (ISO §2023:13.18.24.4 GR2), or null when the SELECT WHEN
     /// clauses select none (§2023:13.18.51.4 GR3, GR4). It evaluates their conditions.</summary>
     /// <param name="namedEntry">The index of the record description entry the statement names (a record-name-1 WRITE or REWRITE of 2014 and after,
-    /// whose SELECT WHEN clauses "have no effect", §2023:13.18.51.4 GR2), or <see cref="BySelectWhen"/>.</param>
+    /// whose SELECT WHEN clauses "have no effect", §2023:13.18.51.4 GR2), <see cref="BySelectWhen"/> or <see cref="SelectedElseFirst"/>.</param>
     /// <param name="operandEntry">The key of the FROM operand's entry the statement names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
     internal RecordPlan? EntryToWrite(string internalImage, int namedEntry = BySelectWhen, string? operandEntry = null)
     {
         if (ByStatement) return OperandPlan(operandEntry);
-        if (namedEntry != BySelectWhen) return _plans[namedEntry];
-        if (_plans.Length == 1) return _plans[0];
+        if (namedEntry >= 0) return _plans[namedEntry];
+        if (!Selects) return _plans[0];
         int index = Select!(internalImage);
-        return index >= 0 && index < _plans.Length ? _plans[index] : null;
+        if (index >= 0 && index < _plans.Length) return _plans[index];
+        return namedEntry == SelectedElseFirst ? _plans[0] : null;
     }
 
     /// <summary>The occurrences a record about to be written has in the OCCURS DEPENDING ON table of <paramref name="plan"/> whose data item is outside the entry: "the
@@ -511,7 +521,7 @@ public sealed class RecordFormat
         {
             RecordPlan plan;
             if (ByStatement) plan = OperandPlan(operandEntry);
-            else if (_plans.Length > 1)
+            else if (Selects)
             {
                 int index = Select!(SelectorImage(external));
                 if (index < 0 || index >= _plans.Length) return Failure.NoRecordSelected;

@@ -1,0 +1,5 @@
+{"rule-digest": "567543ccb53444f7",
+ "parts": [
+  {"id": "rule", "text": "the phrases available depend on the level of the module", "observable": "no", "restricts": "no", "clause": "§1985:XIII.4.2.3", "quote": "The availability of the phrases within the CLOSE statement is dependent on the level of Sequential I-O module"}],
+ "pairs": [
+  {"test": "1985-SR-XIII_4_2_3-2", "test-digest": "b893d9d2fa6e2614", "shows": [], "how": "read", "reader": "opus"}]}

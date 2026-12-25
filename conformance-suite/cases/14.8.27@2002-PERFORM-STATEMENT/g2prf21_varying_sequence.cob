@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2prf21_varying_sequence
       *> rules: [2002-GR-14.8.27.3-9, 2014-GR-14.6.3-1,
-      *>    2014-GR-14.9.27.3-9, 2014-FMT-14.9.27.1]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.27.3-9, 2014-FMT-14.9.27.1, 2002-FMT-14.8.27.1,
+      *>    FMT-14.9.28.2, GR-14.9.28.4-12, GR-14.9.28.4-13]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.27.3 GR9 - the VARYING terms and "The sequence of

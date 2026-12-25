@@ -1,0 +1,6 @@
+{"rule-digest": "2dea13a7390c217c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_38_4-9", "test-digest": "a2a2092712211506", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7029-occurs-depending-variable-records-85", "test-digest": "3a0d783031bc0286", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

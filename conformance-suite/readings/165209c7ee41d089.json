@@ -1,0 +1,5 @@
+{"rule-digest": "165209c7ee41d089",
+ "parts": [
+  {"id": "rule", "text": "the three terminators end their statements", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_scope_terminators", "test-digest": "f5791c4211c29338", "shows": ["rule"], "how": "read", "reader": "opus"}]}

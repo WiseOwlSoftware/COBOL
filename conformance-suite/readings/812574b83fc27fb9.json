@@ -1,0 +1,8 @@
+{"rule-digest": "812574b83fc27fb9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_13-1", "test-digest": "3319400eebf733da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "logical_xor", "test-digest": "cf0a9ce1545783bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1390_abbreviated_tail_xor", "test-digest": "33ae47b862c004dc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w73a_xor_parenthesized_condition", "test-digest": "ff031d00ee15cf40", "shows": [], "how": "read", "reader": "opus"}]}

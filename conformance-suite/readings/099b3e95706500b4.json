@@ -1,0 +1,5 @@
+{"rule-digest": "099b3e95706500b4",
+ "parts": [
+  {"id": "specifies", "text": "the clause gives the file indexed organization", "observable": "yes", "restricts": "no"},
+  {"id": "unchangeable", "text": "the organization of an existing file cannot be changed", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.4.4.4 GR8", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"}],
+ "pairs": []}

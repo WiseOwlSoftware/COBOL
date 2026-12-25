@@ -1,0 +1,9 @@
+{"rule-digest": "5bc705ed585f9024",
+ "parts": [
+  {"id": "nearest", "text": "a value that is not a tie goes to the nearest representable value", "observable": "yes", "restricts": "no"},
+  {"id": "tie", "text": "a tie goes to the value nearer to zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1196_float_resultant_rounded_mode", "test-digest": "3a59fa3a8a32e12a", "shows": ["tie"], "how": "read", "reader": "sonnet"},
+  {"test": "pb2638_float_edited_rounded_store", "test-digest": "9280cf14989808d2", "shows": ["tie"], "how": "read", "reader": "sonnet"},
+  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["tie"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_nearest_modes_away_from_the_tie", "test-digest": "5cc3468bbb9e8408", "shows": ["nearest"], "how": "read", "reader": "sonnet"}]}

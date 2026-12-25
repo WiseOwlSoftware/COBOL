@@ -1,0 +1,7 @@
+{"rule-digest": "ac8d6cb6da138b3d",
+ "parts": [
+  {"id": "eop", "text": "END-OF-PAGE", "observable": "yes", "restricts": "no"},
+  {"id": "not", "text": "NOT END-OF-PAGE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1_1-3", "test-digest": "3b6b2a0b071fdbd8", "shows": ["not"], "how": "read", "reader": "opus"},
+  {"test": "g85_x38", "test-digest": "d01179bd42a50a26", "shows": ["eop", "not"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "73eff8d2070e5430",
+ "parts": [
+  {"id": "entry", "text": "a VALUE clause of the linkage section has no effect on entry", "observable": "yes", "restricts": "no"},
+  {"id": "explicit", "text": "it takes effect during INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "it takes effect during an implicit INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "initial", "text": "the initial value of linkage items", "observable": "no", "restricts": "no", "clause": "§2002:13.16.61.3", "quote": "The initial value of the data items in the linkage section is specified in 13.6, Linkage section"}],
+ "pairs": [
+  {"test": "g2-lk-value-implicit-initialize", "test-digest": "841d33222d410af0", "shows": ["explicit", "implicit"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-value-linkage-initialize", "test-digest": "c418a9b7d54f393a", "shows": ["entry", "explicit"], "how": "read", "reader": "opus"}]}

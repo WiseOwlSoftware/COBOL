@@ -1,0 +1,5 @@
+{"rule-digest": "f1d0111d4a9b3175",
+ "parts": [
+  {"id": "pointer", "text": "says where the clauses are presented", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.3.4 GR4", "quote": "are presented in alphabetical order on the following pages"}],
+ "pairs": [
+  {"test": "1985-GR-VII_2_3_4-4", "test-digest": "5661eadfc5fb481b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "3705040a93c07805",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_22_2-7", "test-digest": "b2a0f2c7b34f7d83", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1136-invoke-class-name-identifier-2", "test-digest": "55f3c4b17503d801", "shows": [], "how": "read", "reader": "opus"}]}

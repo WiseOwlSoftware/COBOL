@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb354-start-operand-outside-record
-      *> rules: [SR-14.9.41.3-6, 2014-SR-14.9.37.2-6]
+      *> rules: [SR-14.9.41.3-6, 2014-SR-14.9.37.2-6,
+      *>    2002-SR-14.8.37.2-6, 1985-SR-IX.4.7.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb354-start-operand-outside-record-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 14.9.41.3 SR6 b) 1. - the operand's leftmost character position shall correspond to
       *> a record key's leftmost position "WITHIN A RECORD OF THE FILE". Nothing required that: the offset
@@ -30,5 +32,12 @@
           05 WS-FILLER PIC X(20).
        PROCEDURE DIVISION.
        MAIN.
-           START IXF KEY IS = WS-PART END-START
+           OPEN OUTPUT IXF
+           CLOSE IXF
+           OPEN INPUT IXF
+<<         START IXF KEY IS = WS-PART
+               INVALID KEY CONTINUE
+           END-START
+           CLOSE IXF
+           DISPLAY "DONE"
            STOP RUN.

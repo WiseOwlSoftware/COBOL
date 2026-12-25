@@ -1,0 +1,10 @@
+{"rule-digest": "1e398381331c7cdf",
+ "parts": [
+  {"id": "leave", "text": "an EXIT, GOBACK or RESUME statement of the element executed within the scope of the declarative", "observable": "yes", "restricts": "no"},
+  {"id": "stop", "text": "a STOP statement of the element executed within the scope of the declarative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_1-1", "test-digest": "b06c55425d271e47", "shows": ["stop"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1_1-1-2", "test-digest": "8632f16fee1a28e3", "shows": ["leave"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_2-2", "test-digest": "8d69672cdccc3981", "shows": ["leave"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8080_declarative_completion_sort", "test-digest": "0dae6a007f064629", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_stop_in_a_declarative", "test-digest": "79599f60f5719366", "shows": ["stop"], "how": "read", "reader": "sonnet"}]}

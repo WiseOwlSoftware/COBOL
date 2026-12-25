@@ -1,0 +1,9 @@
+{"rule-digest": "03c3c18b137c074a",
+ "parts": [
+  {"id": "into", "text": "INTO identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "at-end", "text": "AT END alone", "observable": "yes", "restricts": "no"},
+  {"id": "not-at-end", "text": "with NOT AT END", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "END-RETURN", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb348_from_into_move_rules_2023", "test-digest": "5bc55f8c6ea086d3", "shows": ["into"], "how": "read", "reader": "opus"},
+  {"test": "pb350_return_at_end_required", "test-digest": "5288661db4a03923", "shows": ["at-end", "not-at-end", "end"], "how": "read", "reader": "opus"}]}

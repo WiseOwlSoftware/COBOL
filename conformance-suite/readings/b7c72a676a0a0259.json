@@ -1,0 +1,11 @@
+{"rule-digest": "b7c72a676a0a0259",
+ "parts": [
+  {"id": "modes", "text": "one file may be opened INPUT, OUTPUT, EXTEND and I-O in one run unit", "observable": "yes", "restricts": "no"},
+  {"id": "close", "text": "each OPEN after the first must be preceded by a CLOSE", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "and by one without the LOCK phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_4_4-5-use-85", "test-digest": "39d8a8476da822e2", "shows": ["modes", "close"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_1_3_4-L2_5", "test-digest": "ad31fe334ec8646a", "shows": ["close"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VIII_4_2_4-2", "test-digest": "9d73cf92a8198e72", "shows": ["lock"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VIII_4_4_4-5", "test-digest": "4a42f591327ea311", "shows": ["modes"], "how": "read", "reader": "opus"},
+  {"test": "e85-idx-open-after-close-with-lock", "test-digest": "74929256c7c1de3a", "shows": ["lock"], "how": "read", "reader": "sonnet"}]}

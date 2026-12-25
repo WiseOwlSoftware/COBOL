@@ -1,0 +1,6 @@
+{"rule-digest": "c069391c0165f60c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_1", "test-digest": "d96f6afcca1d1046", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2dir01_every_directive_spacing", "test-digest": "0cb7ff7fbc1880f6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

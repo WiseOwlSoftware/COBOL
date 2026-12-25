@@ -1,1 +1,1 @@
-{"warn-at": ["2023"], "expect": "MOVE-TO-SAME-NAME"}
+{"warn-at": {"from": "2014"}, "expect": "MOVE-TO-SAME-NAME"}

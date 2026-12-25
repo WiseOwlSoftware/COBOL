@@ -1,0 +1,8 @@
+{"rule-digest": "bf9700bdc19051a3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_10_1-p1", "test-digest": "954dac08ee305e43", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_20_3-1", "test-digest": "a7086166727a28d4", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1041_trig_log_arc_exact_argument", "test-digest": "9e3ec0e8e62953e7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

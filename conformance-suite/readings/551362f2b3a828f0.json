@@ -1,0 +1,7 @@
+{"rule-digest": "551362f2b3a828f0",
+ "parts": [
+  {"id": "call", "text": "calling does not alter the status or positioning of an external file", "observable": "yes", "restricts": "no"},
+  {"id": "exit", "text": "nor does exiting", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_5_2_4-8", "test-digest": "85d0d6561ce74d55", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_06", "test-digest": "3db007e2efe4434c", "shows": ["call", "exit"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,42 @@
+      *>--- conformance-case
+      *> id: sort-key-outside-record-85-control
+      *> rules: [1985-SR-XI.4.4.3-4]
+      *> accept: [85]
+      *> source-format: fixed
+      *>---
+      *> Control of sort-key-outside-record-85: the key data item is
+      *> described in a record of file-name-1.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SRTKOUT.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS AL.
+       SPECIAL-NAMES.
+           ALPHABET AL IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SW ASSIGN TO "SRTK85W.TMP".
+           SELECT IN1 ASSIGN TO "SRTK85I.DAT".
+           SELECT OU1 ASSIGN TO "SRTK85O.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       SD  SW.
+       01  SR.
+           05  K1 PIC X.
+           05  K2 PIC XXX.
+       FD  IN1.
+       01  IR PIC X(4).
+       FD  OU1.
+       01  OR1 PIC X(4).
+       WORKING-STORAGE SECTION.
+       01  WK PIC X.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           OPEN OUTPUT IN1
+           MOVE "B1AA" TO IR
+           WRITE IR
+           CLOSE IN1
+           SORT SW ASCENDING KEY K1 USING IN1 GIVING OU1
+           DISPLAY "DONE".
+           STOP RUN.

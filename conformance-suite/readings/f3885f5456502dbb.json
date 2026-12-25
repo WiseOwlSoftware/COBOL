@@ -1,0 +1,8 @@
+{"rule-digest": "f3885f5456502dbb",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:6.2.1", "quote": "Each indicator is classified as either a fixed indicator or a floating indicator"}],
+ "pairs": [
+  {"test": "2002-GR-6_1-p1", "test-digest": "0cbba3ea3deb3636", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_2_3_2-1", "test-digest": "a1ff87a21b925a47", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_3_4-1", "test-digest": "e53ee8785441ca4e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_3_5-1", "test-digest": "6dc90f6ec4f1c613", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "a7dcbc8f0bcaee1f",
+ "parts": [
+  {"id": "only-accept", "text": "no other statement updates data-name-11", "observable": "yes", "restricts": "no"},
+  {"id": "count", "text": "the number of messages in the queue", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR4", "quote": "shall have been previously defined to the message control system (MCS)"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_3-14", "test-digest": "c873dfa17c4acae5", "shows": ["only-accept"], "how": "read", "reader": "claude-opus-5-6"}]}

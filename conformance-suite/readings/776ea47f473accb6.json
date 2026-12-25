@@ -1,0 +1,11 @@
+{"rule-digest": "776ea47f473accb6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_2_2_2-5", "test-digest": "6d8d69ee140e2f01", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb156_float_literal_exact_native", "test-digest": "f24cfaaae2809f18", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb263_call_literal_arg_exact_value", "test-digest": "213842fda0772cf8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb263_invoke_literal_arg_exact_value", "test-digest": "4351ae5e2d6dee95", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb674_floating_point_literal_2002", "test-digest": "109dd6119cc8d422", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_36_digit_literal_moved_and_added", "test-digest": "df2a044588206eb9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb99_floating_literal_extremes", "test-digest": "5d9435cbe5787014", "shows": ["rule"], "how": "read", "reader": "opus"}]}

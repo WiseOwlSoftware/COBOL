@@ -1,0 +1,14 @@
+{"rule-digest": "b69f61a6156db672",
+ "parts": [
+  {"id": "none", "text": "without the RECORD clause", "observable": "yes", "restricts": "no"},
+  {"id": "contains", "text": "RECORD CONTAINS integer-1 CHARACTERS", "observable": "yes", "restricts": "no"},
+  {"id": "varying", "text": "IS VARYING IN SIZE FROM integer-2 TO integer-3 CHARACTERS DEPENDING ON data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "varying-bare", "text": "VARYING without FROM, TO or DEPENDING", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "CONTAINS integer-4 TO integer-5 CHARACTERS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_3_5_3-1-2", "test-digest": "5d73fb661a0eabb5", "shows": ["contains"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5250_same_record_area_partly_in_sort_area", "test-digest": "c1d9aad7afe555bd", "shows": ["none"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "pb5731_sort_sd_format3_odo_sized_at_maximum", "test-digest": "f936c3662720ded3", "shows": ["range"], "how": "read", "reader": "sonnet"},
+  {"test": "sd_record_varying_sets_the_length", "test-digest": "305dfac1429f95ef", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "suite02_sort_record_varying_without_phrases", "test-digest": "6a73dac299b84f3c", "shows": ["varying-bare"], "how": "read", "reader": "sonnet"}]}

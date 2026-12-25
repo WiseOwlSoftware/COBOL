@@ -1,0 +1,17 @@
+{"rule-digest": "36dbf8678aaaa662",
+ "parts": [
+  {"id": "alphabet-name", "text": "consists entirely of characters in the coded character set identified by alphabet-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER with no locale in effect", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER with a locale in effect: characters so identified in LC_CTYPE", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-class-name", "text": "BOOLEAN; class-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "extremes", "text": "FARTHEST-FROM-ZERO; NEAREST-TO-ZERO", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic-range", "text": "IN-ARITHMETIC-RANGE is true for a value within the range", "observable": "yes", "restricts": "no"},
+  {"id": "outside-arithmetic-range", "text": "IN-ARITHMETIC-RANGE is false for a value farther from zero or closer to zero than is permitted", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The usages FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are dependent on the capabilities of the processor."},
+  {"id": "float", "text": "FLOAT-INFINITY; FLOAT-NOT-A-NUMBER; -QUIET; -SIGNALING", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "NUMERIC", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "classification_from_locale_ctype", "test-digest": "d4ef3149eb414738", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["alphabetic", "boolean-class-name", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "numeric_extreme_class_conditions", "test-digest": "d9632a1a35be1a72", "shows": ["extremes", "arithmetic-range"], "how": "read", "reader": "opus"},
+  {"test": "pb109_class_condition_alphabet", "test-digest": "9909be10e5962e55", "shows": ["alphabet-name"], "how": "read", "reader": "opus"},
+  {"test": "standard_float_class_conditions", "test-digest": "06d3635d19b6ef12", "shows": ["float"], "how": "read", "reader": "opus"}]}

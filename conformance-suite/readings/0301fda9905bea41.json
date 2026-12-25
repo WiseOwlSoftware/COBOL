@@ -1,5 +1,7 @@
 {"rule-digest": "0301fda9905bea41",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:8.3.1.2.2.1", "quote": "An integer literal is a fixed-point numeric literal that contains no decimal point"}],
  "pairs": [
-  {"test": "integer_literals_where_required", "test-digest": "ba6a81f86560f515", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "g85_bf01_02", "test-digest": "03c4185d5e064bcd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "integer_literals_where_required", "test-digest": "ba6a81f86560f515", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
+  {"test": "pb1446_comma_point_literal_value_and_size", "test-digest": "0bbbc0469d7c8d27", "shows": [], "how": "read", "reader": "opus"}]}

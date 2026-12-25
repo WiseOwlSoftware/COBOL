@@ -1,0 +1,7 @@
+{"rule-digest": "2a836c6d5e9d8a12",
+ "parts": [
+  {"id": "rightmost", "text": "the rightmost column of each item becomes the horizontal counter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_14_4-9", "test-digest": "8048596b3eeaaf74", "shows": ["rightmost"], "how": "read", "reader": "opus"},
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["rightmost"], "how": "read", "reader": "opus"},
+  {"test": "horizontal_counter_by_page_width", "test-digest": "944eed49e7252fb8", "shows": ["rightmost"], "how": "read", "reader": "opus"}]}

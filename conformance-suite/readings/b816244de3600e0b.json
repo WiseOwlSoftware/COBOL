@@ -1,0 +1,6 @@
+{"rule-digest": "b816244de3600e0b",
+ "parts": [
+  {"id": "level2", "text": "the colon is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "level1", "text": "not in level 1", "observable": "no", "restricts": "no", "clause": "§1985:VI.1.3.1", "quote": "is not included in level 1"}],
+ "pairs": [
+  {"test": "1985-SR-VI_1_3_1-p1", "test-digest": "8582b1f5ba369749", "shows": ["level2"], "how": "read", "reader": "opus"}]}

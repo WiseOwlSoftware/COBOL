@@ -1,0 +1,12 @@
+{"rule-digest": "630d7021348f7d69",
+ "parts": [
+  {"id": "before-replacing", "text": "fixed form is converted before the replacing actions", "observable": "yes", "restricts": "no"},
+  {"id": "fixed-continuation", "text": "fixed-form continued lines are concatenated", "observable": "yes", "restricts": "no"},
+  {"id": "free-continuation", "text": "free-form continued lines are concatenated", "observable": "yes", "restricts": "no"},
+  {"id": "comments", "text": "comments and blank lines are removed", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "the resulting line has no maximum length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_4-p1", "test-digest": "4a3075f9a31b7928", "shows": ["before-replacing", "fixed-continuation"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-6_4-p1-2", "test-digest": "d40542b36a49f6c2", "shows": ["fixed-continuation", "length"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-6_3_1-p2", "test-digest": "4566ffc8610f24f9", "shows": ["free-continuation"], "how": "read", "reader": "opus"},
+  {"test": "suite14_copy_matching_literals_and_comments", "test-digest": "78b544472e215ef5", "shows": ["comments"], "how": "read", "reader": "opus"}]}

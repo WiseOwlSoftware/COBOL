@@ -1,0 +1,5 @@
+{"rule-digest": "6971c423dccdbe04",
+ "parts": [
+  {"id": "rule", "text": "when the Linkage Section is meaningful", "observable": "no", "restricts": "no", "clause": "§1985:X.4.1", "quote": "The Linkage Section in a program is meaningful if and only if the object program is to function under the control of a CALL statement"}],
+ "pairs": [
+  {"test": "1985-GR-X_4_1-p1", "test-digest": "bab266d24209b1f5", "shows": [], "how": "read", "reader": "opus"}]}

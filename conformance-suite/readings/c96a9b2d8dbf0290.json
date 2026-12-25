@@ -1,0 +1,8 @@
+{"rule-digest": "c96a9b2d8dbf0290",
+ "parts": [
+  {"id": "equal", "text": "equal-length groups: positions and corresponding tables are moved", "observable": "yes", "restricts": "no"},
+  {"id": "longer", "text": "a longer sender's excess is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "shorter", "text": "a shorter sender leaves the excess space filled, a table in it space filled", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb393_move_varlen_group", "test-digest": "645bb570e6c61692", "shows": ["equal", "longer", "shorter"], "how": "read", "reader": "sonnet"},
+  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["equal", "shorter"], "how": "read", "reader": "sonnet"}]}

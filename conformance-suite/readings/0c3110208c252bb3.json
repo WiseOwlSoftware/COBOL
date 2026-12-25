@@ -1,0 +1,6 @@
+{"rule-digest": "0c3110208c252bb3",
+ "parts": [
+  {"id": "rule", "text": "INITIATE before the OPEN of the report file is an error, after it is not", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002_open_report_before_initiate", "test-digest": "c3d23c584b44a97d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb326_ec_report_file_mode", "test-digest": "a3f4b8edd56cc5a2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "76b7430ac5840fa7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1-use-sr14-pair-in-two-statements", "test-digest": "c33d941d09126c5a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

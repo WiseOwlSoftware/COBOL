@@ -1,0 +1,6 @@
+{"rule-digest": "2679354385b0f648",
+ "parts": [
+  {"id": "rule", "text": "The INITIATE statement initializes any internal storage locations used by the specified reports before any printing begins for these reports.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_21_4-1", "test-digest": "fd0ffb6c8dc2893c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

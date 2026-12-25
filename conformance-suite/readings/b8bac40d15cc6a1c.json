@@ -1,0 +1,6 @@
+{"rule-digest": "b8bac40d15cc6a1c",
+ "parts": [
+  {"id": "end", "text": "control returns after the last paragraph of the range", "observable": "yes", "restricts": "no"},
+  {"id": "iteration", "text": "an iterative PERFORM goes back to the first paragraph", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_next_executable_statement_85", "test-digest": "1842ddeb1dfc8c30", "shows": ["end", "iteration"], "how": "read", "reader": "opus"}]}

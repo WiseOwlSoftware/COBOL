@@ -1,0 +1,11 @@
+{"rule-digest": "5db6ade6e61ac7fd",
+ "parts": [
+  {"id": "p", "text": "P left and right", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "the floating currency symbol left and right", "observable": "yes", "restricts": "no"},
+  {"id": "suppression", "text": "Z and * left and right", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "floating + and - left and right", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4799_implied_point_ends_suppression", "test-digest": "0fb22542d2bcf513", "shows": ["p", "suppression"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb7860_extended_floating_across_implied_point", "test-digest": "c9dbed4693f5db3c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["currency", "sign"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8165_decimal_point_ends_editing_strings", "test-digest": "4c9eaf4f63f852d7", "shows": ["p", "suppression"], "how": "read", "reader": "claude-sonnet-5-6"}]}

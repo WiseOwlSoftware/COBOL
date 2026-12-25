@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: file_name_is_a_file_connector
-*> rules: [GR-8.3.2.2.9-p1]
-*> accept: {from: 2023}
+*> rules: [GR-8.3.2.2.9-p1, 2014-GR-8.3.1.1.1.9-p1, 2002-GR-8.3.1.1.1.9-p1]
+*> accept: {from: 2002}
 *> requires: [A.4.7]
 *> source-format: free
 *>---

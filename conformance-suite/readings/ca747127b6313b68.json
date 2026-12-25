@@ -1,0 +1,7 @@
+{"rule-digest": "ca747127b6313b68",
+ "parts": [
+  {"id": "legal", "text": "the divisions in this order are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "another order is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-X_2_2-p1", "test-digest": "87e6a7e836b30fa0", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_reference_format", "test-digest": "4b185b17d115b803", "shows": ["legal"], "how": "read", "reader": "opus"}]}

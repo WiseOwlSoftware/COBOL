@@ -1,0 +1,7 @@
+{"rule-digest": "9d364b5497228b61",
+ "parts": [
+  {"id": "next", "text": "NEXT specified or implied and the record that follows duplicates the alternate record key: '02'", "observable": "yes", "restricts": "no"},
+  {"id": "previous", "text": "PREVIOUS specified and the record that precedes duplicates the alternate record key: '02'", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29_3-24", "test-digest": "c78a1bd87d16ac38", "shows": ["next"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["next", "previous"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "bd80e328f39a6100",
+ "parts": [
+  {"id": "optional", "text": "the division is optional", "observable": "yes", "restricts": "no"},
+  {"id": "purpose", "text": "what it describes", "observable": "no", "restricts": "no", "clause": "§1985:VI.5.1", "quote": "The Data Division describes the data that is to be processed by the object program."}],
+ "pairs": [
+  {"test": "1985-GR-VI_4_1-p1", "test-digest": "137a943848d5449b", "shows": ["optional"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "e3a922288cfb6e9a",
+ "parts": [
+  {"id": "radix", "text": "radix 10, each digit position occupies the minimum possible configuration in computer storage", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "sufficient storage for the maximum range of values implied by the picture character-string", "observable": "yes", "restricts": "no"},
+  {"id": "effect", "text": "the precise effect upon alignment and representation, including the representation of any algebraic sign, is specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR11", "quote": "Each implementor specifies the precise effect of the USAGE PACKED-DECIMAL clause upon the alignment and representation of the data item"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_58_3-10", "test-digest": "0aba4928d80c7d3e", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "binary_packed_and_computational_values", "test-digest": "2d86e948c5afb872", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "packed_decimal_digits_have_less_than_a_byte", "test-digest": "9c215c5c7450ecca", "shows": ["radix"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite14_occurs_clauses_of_each_occurrence", "test-digest": "94e0f4715dc88dbb", "shows": [], "how": "read", "reader": "opus"}]}

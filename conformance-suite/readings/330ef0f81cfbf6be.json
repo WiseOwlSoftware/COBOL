@@ -1,0 +1,12 @@
+{"rule-digest": "330ef0f81cfbf6be",
+ "parts": [
+  {"id": "function", "text": "a function is always recursive", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "a method is always recursive", "observable": "yes", "restricts": "no"},
+  {"id": "data", "text": "their data is initialized as that of a recursive program: static data once, local storage at each activation", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_2_1_2_1-1", "test-digest": "2ba4f2c016ba4347", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_6_5-p5", "test-digest": "3c8d2002713d069d", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_4-p1", "test-digest": "e94d805cc82767c1", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_6_6-p5", "test-digest": "fe2d6c2bab251960", "shows": ["method", "data"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_8_3-11", "test-digest": "bf817ba8138b9bc3", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["data"], "how": "read", "reader": "opus"}]}

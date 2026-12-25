@@ -1,0 +1,6 @@
+{"rule-digest": "8c380bba1c8e1b05",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_19_4-6", "test-digest": "e226370b8737412c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb414_next_sentence_last_sentence_inline", "test-digest": "9ee40e31db90f213", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

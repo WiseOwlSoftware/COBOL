@@ -1,0 +1,12 @@
+{"rule-digest": "38c30c17e5172705",
+ "parts": [
+  {"id": "accept", "text": "values from 1 to the number of positions are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "low", "text": "a value of zero or less is rejected at execution", "observable": "yes", "restricts": "no"},
+  {"id": "high", "text": "a value above the number of positions is rejected at execution", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "a source program that writes a value outside the range is not permitted", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "2002-AR-15_13_2-2", "test-digest": "38498a08d0b69596", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_15_3-2", "test-digest": "8b59b975ff5af3dd", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "argument_values_excluded_from_2002", "test-digest": "08e14c3e89777d40", "shows": ["accept", "low"], "how": "read", "reader": "opus"},
+  {"test": "pb7655_char_standard1_positions", "test-digest": "6d523bb3aa3e7231", "shows": ["accept", "high"], "how": "read", "reader": "opus"},
+  {"test": "pb7655_char_standard1_positions_2002", "test-digest": "ed3efff1f48c380b", "shows": ["accept", "high"], "how": "read", "reader": "opus"}]}

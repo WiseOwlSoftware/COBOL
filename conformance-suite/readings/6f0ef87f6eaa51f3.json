@@ -1,0 +1,7 @@
+{"rule-digest": "6f0ef87f6eaa51f3",
+ "parts": [
+  {"id": "at", "text": "a report heading may be on the HEADING line", "observable": "yes", "restricts": "no"},
+  {"id": "above", "text": "not above it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": ["at"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite85-report-heading-above-the-heading-line", "test-digest": "5aaee3827d639935", "shows": ["above"], "how": "read", "reader": "sonnet"}]}

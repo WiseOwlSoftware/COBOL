@@ -1,0 +1,11 @@
+{"rule-digest": "a4a008eb76555366",
+ "parts": [
+  {"id": "anum", "text": "alphanumeric arguments give an alphanumeric result", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "national arguments give a national result", "observable": "yes", "restricts": "no"},
+  {"id": "keys", "text": "the keywords FIRST, LAST and ANYCASE are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "pairs", "text": "the pair of argument-2 and argument-3 may repeat", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "matches of argument-2 replaced by argument-3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb124_keyword_positions", "test-digest": "687ab6cb34336342", "shows": ["anum", "keys", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "substitute", "test-digest": "7204eb9b6525c737", "shows": ["anum", "keys", "pairs", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_of_2023", "test-digest": "51aec25bbeffcb94", "shows": ["anum", "nat", "value"], "how": "read", "reader": "sonnet"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7925-linage-counter-argument
-      *> rules: [GR-8.4.3.14.4-1, SR-8.4.3.1.3-1]
+      *> rules: [GR-8.4.3.14.4-1, SR-8.4.3.1.3-1, 2014-GR-8.4.2.14.3-1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

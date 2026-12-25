@@ -1,0 +1,7 @@
+{"rule-digest": "4e3b27e104d1ce53",
+ "parts": [
+  {"id": "identifier-5", "text": "Identifier-5 shall reference a data item of category data-pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-6", "text": "Identifier-6 shall be of category data-pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb450-set-format7-second-receiver-not-pointer", "test-digest": "daa71cbd8272c1d6", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "pb456-set-pointer-sender-not-a-pointer", "test-digest": "cb03285c7cb3931c", "shows": ["identifier-6"], "how": "read", "reader": "opus"}]}

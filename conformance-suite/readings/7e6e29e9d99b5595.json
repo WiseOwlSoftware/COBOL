@@ -1,0 +1,5 @@
+{"rule-digest": "7e6e29e9d99b5595",
+ "parts": [
+  {"id": "rule", "text": "a parameter passed by reference is a common data item, under a different identifier", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf32_01", "test-digest": "d881d43f7cc5ec3d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "54fd390d2f3d3f82",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.12.1", "quote": "All other group items are referred to as fixed-length groups."}],
+ "pairs": [
+  {"test": "suite14_dynamic_tables_of_group_elements_moved", "test-digest": "95733e7d2ac27849", "shows": [], "how": "read", "reader": "opus"}]}

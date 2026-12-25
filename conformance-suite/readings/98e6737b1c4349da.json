@@ -1,0 +1,5 @@
+{"rule-digest": "98e6737b1c4349da",
+ "parts": [
+  {"id": "bytes", "text": "the unit of the physical record size", "observable": "no", "restricts": "no", "clause": "§2002:13.16.10", "quote": "The BLOCK CONTAINS clause specifies the size of a physical record"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_10_3-3", "test-digest": "d7879673487900f9", "shows": [], "how": "read", "reader": "opus"}]}

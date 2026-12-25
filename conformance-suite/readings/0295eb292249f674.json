@@ -1,0 +1,5 @@
+{"rule-digest": "0295eb292249f674",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:11.8.5.3", "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1-L5_1", "test-digest": "740c5ab15609aa0f", "shows": [], "how": "read", "reader": "opus"}]}

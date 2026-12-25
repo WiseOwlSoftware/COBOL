@@ -1,0 +1,11 @@
+{"rule-digest": "38d24bafe9212bd8",
+ "parts": [
+  {"id": "less-than-one", "text": "a pointer value less than one", "observable": "yes", "restricts": "no"},
+  {"id": "exceeds", "text": "a pointer value beyond the receiving item", "observable": "yes", "restricts": "no"},
+  {"id": "ec", "text": "EC-OVERFLOW-STRING is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "on-overflow", "text": "no further transfer; the ON OVERFLOW phrase is executed", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "without the phrase control goes to the end of the statement, or the declarative", "observable": "yes", "restricts": "no"},
+  {"id": "not-ignored", "text": "the NOT ON OVERFLOW phrase is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_3-p1-2", "test-digest": "57da93b8c862cc3d", "shows": ["exceeds", "ec", "no-phrase", "not-ignored"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_39_3-8", "test-digest": "fee76ce578906bbe", "shows": ["less-than-one", "exceeds", "on-overflow", "not-ignored"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "a0ec077c2a0bea5e",
+ "parts": [
+  {"id": "rule", "text": "the data-name before a reference modifier may be qualified or subscripted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f04_09", "test-digest": "ba18f777cd40e679", "shows": ["rule"], "how": "read", "reader": "opus"}]}

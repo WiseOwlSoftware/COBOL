@@ -1,0 +1,12 @@
+{"rule-digest": "f71d81c08cb65463",
+ "parts": [
+  {"id": "none", "text": "PROGRAM-ID. program-name. without the phrase", "observable": "yes", "restricts": "no"},
+  {"id": "common", "text": "COMMON alone", "observable": "yes", "restricts": "no"},
+  {"id": "initial", "text": "INITIAL alone", "observable": "yes", "restricts": "no"},
+  {"id": "initial-common", "text": "INITIAL COMMON", "observable": "yes", "restricts": "no"},
+  {"id": "common-initial", "text": "COMMON INITIAL", "observable": "yes", "restricts": "no"},
+  {"id": "words", "text": "IS and PROGRAM left out", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-X_3_1_2", "test-digest": "8e66ddfafab0d2a8", "shows": ["none", "initial-common"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-X_1_3_4-p8", "test-digest": "6afb2e36da9fadd9", "shows": ["none", "common", "initial", "common-initial"], "how": "read", "reader": "opus"},
+  {"test": "program-id-common-and-initial-alone-85", "test-digest": "75252f3ef85ead52", "shows": ["common", "initial", "words"], "how": "read", "reader": "opus"}]}

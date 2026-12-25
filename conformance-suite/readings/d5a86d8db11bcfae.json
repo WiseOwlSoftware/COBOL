@@ -1,0 +1,5 @@
+{"rule-digest": "d5a86d8db11bcfae",
+ "parts": [
+  {"id": "rule", "text": "the absolute line number is the line of the print line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f29_02", "test-digest": "b7d0a40b2ed3e203", "shows": ["rule"], "how": "read", "reader": "opus"}]}

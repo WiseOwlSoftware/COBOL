@@ -2,7 +2,8 @@
 *> id: l1c23-raise-in-perform-finally
 *> rules: [SR-14.9.29.3-4]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: l1c23-raise-in-perform-finally-control
 *>---
       *> ISO §2023:14.9.29.3 SR4 — RAISE only in imperative-statement-1 of an exception-checking PERFORM
       *> Rule: "Within an exception-checking PERFORM statement, the RAISE statement shall not be
@@ -11,6 +12,7 @@
       *> The exception-checking PERFORM (format 3) is new in COBOL 2023, so 2023 is the only edition.
       *> The RAISE sits in the FINALLY phrase's imperative statement -- not imperative-statement-1.
       *> Everything else is valid: EC-SIZE-OVERFLOW is a level-3 exception-name (SR1).
+       >>TURN EC-SIZE-OVERFLOW CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C23L.
        PROCEDURE DIVISION.
@@ -20,6 +22,6 @@
            WHEN EC-SIZE-OVERFLOW
                DISPLAY "HANDLER"
            FINALLY
-               RAISE EXCEPTION EC-SIZE-OVERFLOW
+               RAISE EXCEPTION EC-SIZE-OVERFLOW  *> <<
            END-PERFORM
            STOP RUN.

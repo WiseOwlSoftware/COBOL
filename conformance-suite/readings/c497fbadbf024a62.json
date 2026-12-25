@@ -1,0 +1,7 @@
+{"rule-digest": "c497fbadbf024a62",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_5-L2_1", "test-digest": "af6c15fb26916060", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7812_interface_method_by_name_2002", "test-digest": "88720f9384d74ed5", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "fb3c4191fefadccc",
+ "parts": [
+  {"id": "rule", "text": "text-names are user-defined words", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_user_defined_words_text_85", "test-digest": "f6c6acbfb070ac21", "shows": ["rule"], "how": "read", "reader": "opus"}]}

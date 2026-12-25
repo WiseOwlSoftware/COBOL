@@ -1,0 +1,10 @@
+{"rule-digest": "f1d387add6ae701b",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the integer part", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_38-p2", "test-digest": "f6b48e4bb9d39ea6", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_family_notes", "test-digest": "e810e8cf732b41fc", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_floor_85", "test-digest": "70ac24e0aa7471e3", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}

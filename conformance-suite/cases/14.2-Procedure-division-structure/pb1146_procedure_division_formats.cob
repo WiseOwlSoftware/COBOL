@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1146_procedure_division_formats
-      *> rules: [FMT-14.2.1, GR-14.1-p1, 2014-FMT-14.2.1]
+      *> rules: [FMT-14.2.1, GR-14.1-p1, 2014-FMT-14.2.1,
+      *>    2002-FMT-14.1.1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

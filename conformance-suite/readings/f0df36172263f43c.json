@@ -1,0 +1,10 @@
+{"rule-digest": "f0df36172263f43c",
+ "parts": [
+  {"id": "form", "text": "a 21-character alphanumeric value", "observable": "yes", "restricts": "no"},
+  {"id": "clock", "text": "the calendar date and time of day of the system", "observable": "yes", "restricts": "no"},
+  {"id": "diff", "text": "the local time differential factor", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_16-p1", "test-digest": "a3739e3d394d1c54", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_16_2-1", "test-digest": "c534c65ea79e497e", "shows": ["diff"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_41-p2-legal", "test-digest": "ead85b2990a7bb17", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "current_date_is_the_date_and_time_of_the_system", "test-digest": "0465f7a375c14f8a", "shows": ["form", "clock", "diff"], "how": "read", "reader": "sonnet"}]}

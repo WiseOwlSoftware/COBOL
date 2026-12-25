@@ -1,0 +1,8 @@
+{"rule-digest": "a774743d75caf9a1",
+ "parts": [
+  {"id": "working", "text": "records in the working-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "records in the local-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "records in the linkage section", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_6_2", "test-digest": "28a8ecd2bfafda41", "shows": ["local"], "how": "read", "reader": "opus"},
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["working", "linkage"], "how": "read", "reader": "opus"}]}

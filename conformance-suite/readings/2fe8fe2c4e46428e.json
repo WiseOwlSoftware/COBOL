@@ -1,0 +1,5 @@
+{"rule-digest": "2fe8fe2c4e46428e",
+ "parts": [
+  {"id": "rule", "text": "execution starts after the declaratives and follows the order written", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_execution_order_declaratives_85", "test-digest": "250d2cc31b58c875", "shows": ["rule"], "how": "read", "reader": "opus"}]}

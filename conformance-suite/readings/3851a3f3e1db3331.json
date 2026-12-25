@@ -1,0 +1,5 @@
+{"rule-digest": "3851a3f3e1db3331",
+ "parts": [
+  {"id": "rule", "text": "FINAL is the control group that has no control data-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_code_and_control_clauses_85", "test-digest": "cce99ae99f89860d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

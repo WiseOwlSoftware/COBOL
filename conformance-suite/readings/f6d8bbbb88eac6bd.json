@@ -1,0 +1,5 @@
+{"rule-digest": "f6d8bbbb88eac6bd",
+ "parts": [
+  {"id": "rule", "text": "the DEPENDING item is used as it is at the time LENGTH is evaluated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f36_03", "test-digest": "06a98df7041cbbe0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

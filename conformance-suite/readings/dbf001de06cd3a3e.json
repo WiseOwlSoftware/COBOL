@@ -1,0 +1,16 @@
+{"rule-digest": "dbf001de06cd3a3e",
+ "parts": [
+  {"id": "default", "text": "VARYING not specified: the first index-name of the table is the search index", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "VARYING identifier-2, integer: incremented by one with the search index", "observable": "yes", "restricts": "no"},
+  {"id": "index-item", "text": "VARYING identifier-2, an index data item: incremented by the same amount", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "VARYING an index-name of the table: that index is the search index", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "VARYING an index-name of another table: the first index of the table is used, the named one is incremented by one", "observable": "yes", "restricts": "no"},
+  {"id": "rest", "text": "other indexes of the table are not changed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf15_07", "test-digest": "a2d95ea30c0d92f2", "shows": ["integer", "index-item", "same", "other", "rest"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_search_index_default", "test-digest": "b8956e49517ffceb", "shows": ["default", "rest"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_search_varying_index_data_item", "test-digest": "2f3c196c3aadd4eb", "shows": ["index-item"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_search_varying_integer_item", "test-digest": "e47967da2811ac30", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_search_varying_other_table_index", "test-digest": "32d24d0eaab49427", "shows": ["other", "rest"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_search_varying_same_table_index", "test-digest": "e52cc19c38474d93", "shows": ["same", "rest"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_l1_search_index_default", "test-digest": "ab2f3978ee4c368e", "shows": ["default", "rest"], "how": "read", "reader": "claude-opus-5-6"}]}

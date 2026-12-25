@@ -198,12 +198,13 @@ FLAG 2 OFF
 - [COBOL2646](../../../../reference/diagnostics/cobol2646/) (error): An OCCURS entry is subordinate to seven other OCCURS entries, so a reference to it requires eight subscripts.
 - [COBOL2776](../../../../reference/diagnostics/cobol2776/) (error): A subscript or a reference modifier is written before a qualifier of the same identifier.
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.
+- [COBOL7355](../../../../reference/diagnostics/cobol7355/) (error): An integer-literal subscript on a clause's data-name-n operand selects no occurrence of the table.
 <!-- /generated:diagnostics -->
 
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2`
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2-control`
@@ -220,6 +221,8 @@ FLAG 2 OFF
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/g85_f04_07`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/index-name-of-another-table-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/index-name-of-another-table-85-control`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/move-to-an-index-name-85`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/move-to-an-index-name-85-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564-subscripted-subscript-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564-subscripted-subscript-plus-integer-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564_qualified_subscript_data_name_85`
@@ -236,4 +239,5 @@ FLAG 2 OFF
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/w85_1985-SR-IV_4_3_8_2_3`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7028_uniqueness_of_reference_85`
 <!-- /generated:proven-by -->

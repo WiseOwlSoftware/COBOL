@@ -1,0 +1,17 @@
+{"rule-digest": "5bd9d2b5466cf42b",
+ "parts": [
+  {"id": "operators", "text": "format 1: [NOT] GREATER THAN, >, LESS THAN, <, EQUAL TO, =; GREATER THAN OR EQUAL TO, >=, LESS THAN OR EQUAL TO, <=", "observable": "yes", "restricts": "no"},
+  {"id": "operands", "text": "format 1: identifier, literal, arithmetic expression, index-name on either side", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "format 2: [NOT] EQUAL TO, [NOT] =", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "format 3: [NOT] EQUAL TO, [NOT] =", "observable": "yes", "restricts": "no"},
+  {"id": "no-not-before", "text": "no NOT before GREATER OR EQUAL, >=, LESS OR EQUAL and <=", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-FMT-8_8_4_1_1_1", "test-digest": "7f726ce57058825f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_relation_formats", "test-digest": "d25c9d15e37badb1", "shows": ["operators", "operands", "boolean", "format-3"], "how": "read", "reader": "opus"},
+  {"test": "pb8050_boolean_argument_in_numeric_operand", "test-digest": "476c59af416dca09", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8051_zero_enclosed_in_parentheses", "test-digest": "420d026aa669330e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-relation-not-greater-equal-sign", "test-digest": "686b0b2460b828c4", "shows": ["no-not-before"], "how": "read", "reader": "opus"},
+  {"test": "suite14-relation-not-greater-or-equal", "test-digest": "015b7116f0a41b96", "shows": ["no-not-before"], "how": "read", "reader": "opus"},
+  {"test": "suite14-relation-not-less-equal-sign", "test-digest": "10fb1976517b6f9b", "shows": ["no-not-before"], "how": "read", "reader": "opus"},
+  {"test": "suite14-relation-not-less-or-equal", "test-digest": "b25657ddbfe582c2", "shows": ["no-not-before"], "how": "read", "reader": "opus"},
+  {"test": "suite14_relation_operators_control", "test-digest": "64959704c637e3e9", "shows": [], "how": "read", "reader": "opus"}]}

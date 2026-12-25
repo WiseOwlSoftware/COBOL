@@ -1,0 +1,4 @@
+{"rule-digest": "d5943b92de124458",
+ "parts": [
+  {"id": "least", "text": "without integer-2 the minimum is the size of the smallest record description", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

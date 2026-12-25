@@ -1,0 +1,8 @@
+{"rule-digest": "c1986a982a3e035a",
+ "parts": [
+  {"id": "any", "text": "an item of any usage is taken as stored, valid for its usage or not", "observable": "yes", "restricts": "no"},
+  {"id": "excl", "text": "index, message-tag, object reference and pointer usages are refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "convert-from-any-of-an-index-item", "test-digest": "36cee8072f03fffe", "shows": ["excl"], "how": "read", "reader": "sonnet"},
+  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["any"], "how": "read", "reader": "sonnet"}]}

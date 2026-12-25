@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb142_retry_conflict_class_ec
-*> rules: [GR-14.9.10.4-15, GR-14.9.27.4-24, DOC-A.1-109,
-*>    GR-9.1.13.1-p4, GR-14.6.13.1.6-T13.52]
+*> rules: [GR-14.9.10.4-15, DOC-A.1-109, GR-9.1.13.1-p4,
+*>    GR-14.6.13.1.6-T13.52, FMT-14.9.10.2]
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.4.7]
 *> source-format: free
@@ -55,11 +55,9 @@
                ON EXCEPTION
                    DISPLAY "TIMES=" B-ST " " FUNCTION EXCEPTION-STATUS
            END-DELETE
-      *> GR3 -- FOREVER. Was '52'/EC-I-O-RECORD-OPERATION.
-           DELETE FILE F-B RETRY FOREVER
-               ON EXCEPTION
-                   DISPLAY "FOREVER=" B-ST " " FUNCTION EXCEPTION-STATUS
-           END-DELETE
+      *> GR3 -- FOREVER may wait for ever for a file this run unit
+      *> holds, so it stands in
+      *> delete_file_retry_forever_on_a_file_of_the_own_run_unit.
       *> GR4a -- a zero arithmetic-expression-2 makes no attempt at all.
            DELETE FILE F-B RETRY FOR 0 SECONDS
                ON EXCEPTION

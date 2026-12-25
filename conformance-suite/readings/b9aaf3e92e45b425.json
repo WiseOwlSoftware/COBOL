@@ -1,0 +1,13 @@
+{"rule-digest": "b9aaf3e92e45b425",
+ "parts": [
+  {"id": "fixed-point", "text": "Z, *, two identical floating symbols, or 9 with an insertion symbol define a fixed-point numeric-edited item", "observable": "yes", "restricts": "no"},
+  {"id": "floating-point", "text": "a significand, E and an exponent +9, +99, +999, +9(n) define a floating-point edited item", "observable": "yes", "restricts": "no"},
+  {"id": "significand", "text": "the significand shall not have floating insertion editing or zero suppression", "observable": "yes", "restricts": "yes"},
+  {"id": "exponent", "text": "the exponent shall be one of the four forms", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": ["floating-point"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-float-edited-exponent-4-refused", "test-digest": "49473b1b33a2cf5d", "shows": ["exponent"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": ["fixed-point"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["fixed-point", "floating-point"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-floating-significand", "test-digest": "28967608324b6362", "shows": ["significand"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_picture_floating_forms", "test-digest": "fb7ad28ab2481827", "shows": ["floating-point"], "how": "read", "reader": "sonnet"}]}

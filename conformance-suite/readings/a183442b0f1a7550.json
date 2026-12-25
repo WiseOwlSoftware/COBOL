@@ -1,0 +1,9 @@
+{"rule-digest": "a183442b0f1a7550",
+ "parts": [
+  {"id": "varying", "text": "the literal of BY in VARYING is not zero", "observable": "yes", "restricts": "yes"},
+  {"id": "after", "text": "the literal of BY in AFTER is not zero", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite14-perform-after-by-zero", "test-digest": "0d804ced96210062", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "suite14-perform-varying-by-zero", "test-digest": "ae4ca10b7771bd4c", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "suite14_perform_varying_literals_control", "test-digest": "7ec15ab79098f5e9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-VI_6_21_3-legal", "test-digest": "04292a037073a31e", "shows": [], "how": "read", "reader": "opus"}]}

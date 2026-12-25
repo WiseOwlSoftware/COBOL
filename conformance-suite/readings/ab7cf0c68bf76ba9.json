@@ -1,0 +1,6 @@
+{"rule-digest": "ab7cf0c68bf76ba9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_picture_alphabetic_only_a", "test-digest": "40ef17d0a0e8f2db", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

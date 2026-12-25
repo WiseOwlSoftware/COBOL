@@ -1,0 +1,10 @@
+{"rule-digest": "674819e007f4752c",
+ "parts": [
+  {"id": "reset", "text": "PAGE-COUNTER is 1 from the start of the next page", "observable": "yes", "restricts": "no"},
+  {"id": "before-heading", "text": "it is already 1 when the page heading is printed", "observable": "yes", "restricts": "no"},
+  {"id": "after-footing", "text": "it is still the old number when the page footing is printed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_35_3-6", "test-digest": "ec43b81a4345a4c6", "shows": ["reset"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "report_heading_next_page_with_reset", "test-digest": "a0249ca0726ff97a", "shows": ["reset"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02_next_page_with_reset", "test-digest": "33ef1cfd40de6ff0", "shows": ["reset", "before-heading", "after-footing"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_next_group_every_form", "test-digest": "343a4822efc9c5ae", "shows": ["reset", "before-heading"], "how": "read", "reader": "claude-opus-5-6"}]}

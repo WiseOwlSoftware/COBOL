@@ -1,0 +1,13 @@
+{"rule-digest": "5afb965f70fe28f5",
+ "parts": [
+  {"id": "mismatch", "text": "an object neither of a listed class nor interface turns into EC-OO-EXCEPTION", "observable": "yes", "restricts": "no"},
+  {"id": "match", "text": "an object of a listed class is propagated", "observable": "yes", "restricts": "no"},
+  {"id": "subclass", "text": "a subclass object is propagated", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "the FACTORY phrase presence must agree", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "an implementing object is propagated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_4-L2_1", "test-digest": "bf873be5c4386395", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1_4-L2_1-2", "test-digest": "710069225aa31ad7", "shows": ["mismatch"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["subclass"], "how": "read", "reader": "sonnet"},
+  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["match", "interface"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_raised_object_factory_phrase_differs", "test-digest": "47bd37a9dbb279b2", "shows": ["factory"], "how": "read", "reader": "sonnet"}]}

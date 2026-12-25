@@ -1,0 +1,10 @@
+{"rule-digest": "4d1a6924a80fc3d6",
+ "parts": [
+  {"id": "close", "text": "42 for CLOSE", "observable": "yes", "restricts": "no"},
+  {"id": "unlock", "text": "42 for UNLOCK", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12_6-2", "test-digest": "e26db374203143b0", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12_6-2-2", "test-digest": "fea20f9ba2023d8d", "shows": ["unlock"], "how": "read", "reader": "opus"},
+  {"test": "close_not_open_42", "test-digest": "bcf0f2af7662de0c", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "unlock_not_open_42", "test-digest": "18907fec32f5924e", "shows": ["unlock"], "how": "read", "reader": "opus"}]}

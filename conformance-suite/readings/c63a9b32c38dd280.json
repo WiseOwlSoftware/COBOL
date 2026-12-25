@@ -1,0 +1,15 @@
+{"rule-digest": "c63a9b32c38dd280",
+ "parts": [
+  {"id": "entry-name", "text": "the entry-name clause shall immediately follow the level-number", "observable": "yes", "restricts": "yes"},
+  {"id": "filler", "text": "without an entry-name clause it is as though FILLER were specified", "observable": "yes", "restricts": "no"},
+  {"id": "redefines", "text": "the REDEFINES clause shall immediately follow the entry-name clause, or the level-number", "observable": "yes", "restricts": "yes"},
+  {"id": "typedef", "text": "with TYPEDEF, a data-name shall be specified and the TYPEDEF clause shall immediately follow it", "observable": "yes", "restricts": "yes"},
+  {"id": "any-order", "text": "The remaining clauses may be written in any order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1280-redefines-after-picture", "test-digest": "70d4c5aaf0109b84", "shows": ["redefines"], "how": "read", "reader": "sonnet"},
+  {"test": "pb486-typedef-not-first", "test-digest": "f45ed0aa3f722aae", "shows": ["typedef"], "how": "read", "reader": "sonnet"},
+  {"test": "pb488-typedef-filler", "test-digest": "5f840d8a40ea6dce", "shows": ["typedef"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-clause-before-the-entry-name", "test-digest": "2c3faa89f2b225cd", "shows": ["entry-name"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-replace-to-end-of-compilation-group-control", "test-digest": "fcd25b1b2a771a57", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-replace-to-end-of-compilation-group-flagged", "test-digest": "114d9c236644b0e4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02_clauses_in_any_order", "test-digest": "72f14e5589ebfdeb", "shows": ["filler", "any-order"], "how": "read", "reader": "sonnet"}]}

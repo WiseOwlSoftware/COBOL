@@ -1,0 +1,5 @@
+{"rule-digest": "57033412917d2ce2",
+ "parts": [
+  {"id": "own", "text": "a record of the file itself is written as by WRITE record-name", "observable": "yes", "restricts": "no"},
+  {"id": "same-area", "text": "a record of another file in the same SAME RECORD AREA clause is written from that area", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

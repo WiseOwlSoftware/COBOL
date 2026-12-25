@@ -1,0 +1,5 @@
+{"rule-digest": "ed9f65f47af2000a",
+ "parts": [
+  {"id": "rule", "text": "the content of the argument with the middle value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf40_03", "test-digest": "11da31bcdee4506b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

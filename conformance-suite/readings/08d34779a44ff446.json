@@ -1,0 +1,7 @@
+{"rule-digest": "08d34779a44ff446",
+ "parts": [
+  {"id": "available", "text": "the area stays available while a file of the same SAME RECORD AREA clause is open", "observable": "yes", "restricts": "no"},
+  {"id": "unavailable", "text": "otherwise it is not available, or its availability is undefined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.6.4 GR7", "quote": "makes the availability of the record area undefined"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_6_3-7", "test-digest": "ae937810e18edb8b", "shows": ["available"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_6_4-7", "test-digest": "8548c4e5d758be85", "shows": ["available"], "how": "read", "reader": "opus"}]}

@@ -1,4 +1,10 @@
 {"rule-digest": "884de8f5a9888a2b",
  "parts": [
-  {"id": "term", "text": "A context-sensitive word is a COBOL word that is reserved only in the general formats in which it is specified.", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "elsewhere", "text": "a context-sensitive word is reserved only in the general formats in which it is specified: elsewhere it is free", "observable": "yes", "restricts": "no"},
+  {"id": "in-its-format", "text": "in those formats it is the word of the format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_1_4-p1", "test-digest": "be8e5534848b9538", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "exit_perform_cycle", "test-digest": "4b785ac117e64a04", "shows": ["in-its-format"], "how": "read", "reader": "opus"},
+  {"test": "pb2721_context_word_user_word_slots", "test-digest": "5e08da2f77ff4221", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb655_context_sensitive_user_words", "test-digest": "3d1b6e550291b29a", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb655_context_sensitive_user_words_2023", "test-digest": "86d0a7e4c95deaac", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

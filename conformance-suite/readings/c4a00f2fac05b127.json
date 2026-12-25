@@ -1,0 +1,9 @@
+{"rule-digest": "c4a00f2fac05b127",
+ "parts": [
+  {"id": "name", "text": "EC-FUNCTION-PTR-NULL is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb847_function_pointer_call", "test-digest": "b81582129e4ddb72", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_ec_function_ptr_null_is_fatal", "test-digest": "14ef510078a1f315", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

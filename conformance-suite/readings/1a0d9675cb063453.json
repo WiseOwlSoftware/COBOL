@@ -1,0 +1,8 @@
+{"rule-digest": "1a0d9675cb063453",
+ "parts": [
+  {"id": "operand", "text": "Each identifier must refer to a numeric elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "giving", "text": "each identifier following the word GIVING must refer to either an elementary numeric item or an elementary numeric edited item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "multiply-alphanumeric-multiplier", "test-digest": "248a11fb8ac1ab9b", "shows": ["operand"], "how": "read", "reader": "opus"},
+  {"test": "multiply-by-alphanumeric-item-giving", "test-digest": "e643908564833d2a", "shows": ["operand"], "how": "read", "reader": "opus"},
+  {"test": "multiply-giving-alphanumeric", "test-digest": "144bf371fa4116da", "shows": ["giving"], "how": "read", "reader": "opus"}]}

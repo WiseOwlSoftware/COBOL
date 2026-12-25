@@ -1,0 +1,8 @@
+{"rule-digest": "dcd374d2ce4f5b96",
+ "parts": [
+  {"id": "continue", "text": "EXIT PROGRAM in a program not called is a CONTINUE", "observable": "yes", "restricts": "no"},
+  {"id": "no-raise", "text": "the RAISING phrase raises nothing", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_14_4-2", "test-digest": "49b758d4efc4faf7", "shows": ["continue"], "how": "read", "reader": "opus"},
+  {"test": "g2_exit_program_main_is_continue", "test-digest": "9d1e3845950bfd18", "shows": ["continue", "no-raise"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f26_02", "test-digest": "99477aad89a3a0e8", "shows": ["continue"], "how": "read", "reader": "opus"}]}

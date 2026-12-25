@@ -1,0 +1,14 @@
+{"rule-digest": "f2a74a5b065591e3",
+ "parts": [
+  {"id": "numeric", "text": "invalid content of a numeric operand raises EC-DATA-INCOMPATIBLE", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "the same for a boolean operand", "observable": "yes", "restricts": "no"},
+  {"id": "class-condition", "text": "not in a class condition", "observable": "yes", "restricts": "no"},
+  {"id": "validate", "text": "not in a VALIDATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "identification", "text": "but it is raised when item identification finds invalid data", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_2-1", "test-digest": "21ac682c409f7765", "shows": ["class-condition"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_2-1-2", "test-digest": "1fac279926ff39ab", "shows": ["numeric", "class-condition"], "how": "read", "reader": "opus"},
+  {"test": "pb9160_evaluate_class_condition_content", "test-digest": "0dcfe93cd60410d9", "shows": ["numeric", "class-condition"], "how": "read", "reader": "opus"},
+  {"test": "pb9160_evaluate_function_subject_content", "test-digest": "9ad8871e7ac54a8b", "shows": ["numeric", "class-condition"], "how": "read", "reader": "opus"},
+  {"test": "suite14_boolean_content_sent", "test-digest": "ff3549b7f63e1823", "shows": ["boolean", "class-condition"], "how": "read", "reader": "opus"},
+  {"test": "validate_operand_content_is_not_incompatible", "test-digest": "4454cf744ea9b39d", "shows": ["numeric", "validate", "identification"], "how": "read", "reader": "sonnet"}]}

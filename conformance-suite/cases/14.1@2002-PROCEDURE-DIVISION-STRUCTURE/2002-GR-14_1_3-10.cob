@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-14_1_3-10
-      *> rules: [2002-GR-14.1.3-10, 2002-SR-14.8.4.2-19]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.1.3-10, 2002-SR-14.8.4.2-19,
+      *>    2014-GR-14.2.3-10, GR-14.2.3-10]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.1.3 GR10: for an argument passed by value "The
       *> allocated record is a data item of the same description as

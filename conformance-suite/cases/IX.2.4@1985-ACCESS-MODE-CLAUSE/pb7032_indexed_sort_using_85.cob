@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7032_indexed_sort_using_85
-      *> rules: [1985-SR-IX.2.4.3-1]
+      *> rules: [1985-SR-IX.2.4.3-1, 1985-GR-IX.4.4.4-3]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

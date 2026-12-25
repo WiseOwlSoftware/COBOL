@@ -1,0 +1,9 @@
+{"rule-digest": "f10658b34262da62",
+ "parts": [
+  {"id": "unique", "text": "two methods of one name and signature in one definition are not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "signature", "text": "the signature, not the name, has to be unique", "observable": "implementor", "restricts": "no", "clause": "§2023:9.3.5.3", "quote": "Parametric polymorphism is an optional feature in this Working Draft International Standard."},
+  {"id": "subclass", "text": "a method of a subclass may repeat a method of the superclass", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_5_4-p2", "test-digest": "70000bff7a6353c4", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_4-p2-control", "test-digest": "cb7e942202d8fbd5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_4-p2-legal", "test-digest": "d4e8eafaf2819f8c", "shows": ["subclass"], "how": "read", "reader": "opus"}]}

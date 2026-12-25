@@ -1,0 +1,13 @@
+{"rule-digest": "c69e2b73c1f6ac0a",
+ "parts": [
+  {"id": "named", "text": "the named locale is used", "observable": "yes", "restricts": "no"},
+  {"id": "current", "text": "otherwise the current locale", "observable": "yes", "restricts": "no"},
+  {"id": "missing", "text": "an unavailable locale sets EC-LOCALE-MISSING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_54_4-1", "test-digest": "741df4fc2f46d1c7", "shows": ["current"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_from_seconds_length_and_missing_locale", "test-digest": "70fcf8dcd7ea35ed", "shows": ["named", "current", "missing"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_from_seconds_of_default_locales", "test-digest": "7ee48c337941bd26", "shows": ["current"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": ["named", "current", "missing"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_time_by_locale_name", "test-digest": "04fd0df51ce8beba", "shows": ["named", "current"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_time_from_seconds_by_locale_name", "test-digest": "0da43bce49005b92", "shows": ["named", "current"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_set_to_a_missing_locale", "test-digest": "b907844a485764aa", "shows": ["missing"], "how": "read", "reader": "sonnet"}]}

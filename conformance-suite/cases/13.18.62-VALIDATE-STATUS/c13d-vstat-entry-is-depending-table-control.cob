@@ -17,7 +17,7 @@
        01  R.
            05 T PIC 9 OCCURS 3.
        01  MS.
-           05 M PIC X OCCURS 3
+<<         05 M PIC X OCCURS 3
                VALIDATE-STATUS "E" WHEN ERROR FOR T.
        PROCEDURE DIVISION.
        MAIN-P.

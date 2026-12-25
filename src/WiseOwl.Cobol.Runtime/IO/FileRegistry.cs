@@ -514,6 +514,18 @@ public sealed class FileRegistry
         LostRecordsAtTheEnd = true;
     }
 
+    /// <summary>The CLOSE of a USING or GIVING file that a terminated SORT left open (§2023:14.9.40.4 GR9 a, c; <see cref="CobolSort.TransferOpened"/>):
+    /// <see cref="CloseIfOpen"/>, and the connector keeps the I-O status that terminated the statement, which a condition unwinding from the as-if statement has
+    /// yet to store in the program's FILE STATUS data item.</summary>
+    internal void CloseLeftOpen(string name)
+    {
+        if (!IsOpen(name)) return;
+        var connector = _files[name];
+        var (status, condition) = (connector.Status, connector.IoConditionName);
+        CloseIfOpen(name);
+        connector.KeepStatus(status, condition);
+    }
+
     /// <summary>Whether <paramref name="name"/> is a registered connector in an open mode (§2023:9.1.4) — false, not a
     /// throw, for a name the registry does not hold: registration happens at activation, so an activation that raised
     /// before registering leaves a canceled unit's names unregistered, and "never registered" is a fortiori "not open"

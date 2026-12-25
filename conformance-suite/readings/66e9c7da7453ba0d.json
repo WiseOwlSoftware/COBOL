@@ -1,0 +1,7 @@
+{"rule-digest": "66e9c7da7453ba0d",
+ "parts": [
+  {"id": "feature", "text": "the name is identified with a particular feature specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.3.6.3", "quote": "the name is identified with a particular feature specified by the implementor"},
+  {"id": "defined", "text": "The mnemonic-name is defined in the SPECIAL-NAMES paragraph in the Environment Division", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XIV_3_6_3-4", "test-digest": "413f22b9012c6667", "shows": ["defined"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_2_6_2-5-legal", "test-digest": "a33874e489017681", "shows": [], "how": "read", "reader": "opus"}]}

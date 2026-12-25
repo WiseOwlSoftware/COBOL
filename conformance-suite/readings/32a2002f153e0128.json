@@ -1,0 +1,9 @@
+{"rule-digest": "32a2002f153e0128",
+ "parts": [
+  {"id": "size", "text": "the function definition determines the size of an alphanumeric function", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "a numeric function is used in an arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "it may be used only there", "observable": "yes", "restricts": "yes"},
+  {"id": "technique", "text": "how it is represented and evaluated", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.3.4", "quote": "Each implementor will indicate the techniques used in evaluating integer and numeric functions"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_4-p3", "test-digest": "f9c6aad995e6673a", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_function_identifier_85", "test-digest": "15f334294207e962", "shows": ["size", "expression"], "how": "read", "reader": "opus"}]}

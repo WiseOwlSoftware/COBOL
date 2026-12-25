@@ -1,0 +1,9 @@
+{"rule-digest": "b76f81c44b8c7387",
+ "parts": [
+  {"id": "identifier", "text": "the address of a function identified by the content of the data item referenced by identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "the address of a function identified by function-prototype-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "repository", "text": "Identifier-1 shall reference a function prototype specified in the REPOSITORY paragraph", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7800_address_of_function_prototype_word", "test-digest": "c9eb68d49fbfcaa3", "shows": ["identifier", "prototype", "repository"], "how": "read", "reader": "opus"}]}

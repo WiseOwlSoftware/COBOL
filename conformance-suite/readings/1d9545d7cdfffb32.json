@@ -1,0 +1,9 @@
+{"rule-digest": "1d9545d7cdfffb32",
+ "parts": [
+  {"id": "sum", "text": "the operands before FROM are added to give the value to be subtracted", "observable": "yes", "restricts": "no"},
+  {"id": "difference", "text": "that value is subtracted from each identifier-2 and stored as its new value", "observable": "yes", "restricts": "no"},
+  {"id": "std", "text": "under standard arithmetic the result equals that of the arithmetic expression in standard intermediate form", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_40_3-1", "test-digest": "bf86e75bbaa8924e", "shows": ["std"], "how": "read", "reader": "opus"},
+  {"test": "l1_subtract_format1_initial_evaluation", "test-digest": "7a80b3b0f25181ca", "shows": ["sum", "difference"], "how": "read", "reader": "opus"},
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["std"], "how": "read", "reader": "opus"}]}

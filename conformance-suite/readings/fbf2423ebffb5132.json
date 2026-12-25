@@ -1,0 +1,11 @@
+{"rule-digest": "fbf2423ebffb5132",
+ "parts": [
+  {"id": "raise", "text": "an infinite or not-a-number standard floating-point sending operand raises EC-DATA-NOT-FINITE", "observable": "yes", "restricts": "no"},
+  {"id": "cond", "text": "not in a class or sign condition", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "not in a MOVE between items of the same standard floating-point usage", "observable": "yes", "restricts": "no"},
+  {"id": "endian", "text": "also when they differ only in endianness", "observable": "yes", "restricts": "no"},
+  {"id": "validate", "text": "not in a VALIDATE statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "standard_float_not_finite_sending", "test-digest": "ba0ed3ac89ca6a8e", "shows": ["raise", "cond", "same"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_not_finite_moved_to_the_other_byte_order", "test-digest": "930c7d06966d0ef7", "shows": ["endian", "validate"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_validate_of_an_item_that_is_not_finite", "test-digest": "090a0acf9e51597e", "shows": ["endian", "validate"], "how": "read", "reader": "sonnet"}]}

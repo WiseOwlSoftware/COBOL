@@ -1,0 +1,14 @@
+{"rule-digest": "f7dcad1ece80bc71",
+ "parts": [
+  {"id": "block", "text": "if any has a BLOCK CONTAINS clause, all shall have one of the same sizes", "observable": "yes", "restricts": "yes"},
+  {"id": "code-set", "text": "if any has a CODE-SET clause, all shall have one of the same character set", "observable": "yes", "restricts": "yes"},
+  {"id": "linage", "text": "if any has a LINAGE clause, all shall have one of the same values and external data items", "observable": "yes", "restricts": "yes"},
+  {"id": "size", "text": "all shall have the same smallest and largest record size", "observable": "yes", "restricts": "yes"},
+  {"id": "report", "text": "if any has a REPORT clause, all shall have a REPORT clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_bf22_05", "test-digest": "53c6e651ac2516fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf22_06", "test-digest": "27b6d36434a911a0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_external_fd_agreement", "test-digest": "5c7fb27572641d61", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_external_fd_report_agreement", "test-digest": "9c891c58fccf7986", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5638-external-linage-agree", "test-digest": "5dd49e839cd9d337", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5638-external-report-file-both", "test-digest": "bd3b3839413e5aa6", "shows": [], "how": "read", "reader": "opus"}]}

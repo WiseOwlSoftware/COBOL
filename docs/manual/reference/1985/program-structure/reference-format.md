@@ -182,8 +182,10 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+87 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS/g2002-continued-literal-without-quotation-symbol`
+- `conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS/g2002-continued-literal-without-quotation-symbol-control`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_hyphen_between_character_strings`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_numeric_literal_broken`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_picture_string_broken`
@@ -192,23 +194,34 @@ FIRSTSECOND
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb8148_hyphen_line_between_words`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_3-p1`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/1985-SR-IV_7_2_5-p1`
+- `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/g85-continuation-line-text-in-area-a`
+- `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/g85-continuation-line-text-in-area-a-control`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-literal-area-a-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-no-quote-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-quote-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-continuation-word-area-a-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-pseudo-delimiter-one-line-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-pseudo-delimiter-split-85`
+- `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-pseudo-delimiter-split-85-control`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-pseudo-text-continuation-85`
 - `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-pseudo-text-continuation-area-a-85`
+- `conformance-suite/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb5924-pseudo-text-continuation-area-a-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/1985-SR-IV_7_3_2-p2`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/1985-SR-IV_7_3_3-p1`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/1985-SR-IV_7_3_3-p2`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/1985-SR-IV_7_3_3-p2-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-data-section-header-area-b-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-data-section-header-area-b-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-division-header-area-b-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-division-header-area-b-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-division-header-column-11-85`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-identification-header-area-b-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-identification-header-area-b-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-procedure-section-header-area-b-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-procedure-section-header-area-b-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-section-header-column-10-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/sentence-that-starts-in-area-a-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/sentence-that-starts-in-area-a-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-GR-IV_7_1-p1`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-GR-IV_7_4-p3`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_2-p10`
@@ -218,6 +231,14 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_4-p1`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_4-p4`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_4-p6`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/entry-without-its-period-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/entry-without-its-period-85-control`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-01-no-space-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-01-no-space-85-control`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-indicator-in-area-b-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-indicator-in-area-b-85-control`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-50-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-number-50-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-declaratives-after-header-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-declaratives-area-b-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-declaratives-no-period-85`
@@ -228,9 +249,12 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-declaratives-no-period-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-declaratives-section-follows-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-01-area-b-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-01-area-b-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-77-area-b-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-77-area-b-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-indentation-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-no-space-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-level-number-no-space-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-reference-format-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6011-missing-period-before-level-01-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6011-missing-period-condition-range-85`
@@ -244,5 +268,7 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb7028_area_a_and_area_b_85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb7028_level_indicators_area_a_85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/w85_pb7024_reference_format`
+- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1`
+- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1-control`
 - `conformance-suite/wiseowl/cases/IV.7.2@1985-REFERENCE-FORMAT-REPRESENTATION/pb7318-comment-line-before-identification-header`
 <!-- /generated:proven-by -->

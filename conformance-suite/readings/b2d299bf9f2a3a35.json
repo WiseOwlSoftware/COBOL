@@ -1,0 +1,13 @@
+{"rule-digest": "b2d299bf9f2a3a35",
+ "parts": [
+  {"id": "define-if", "text": "DEFINE, IF ... directives", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate", "text": "EVALUATE directives", "observable": "yes", "restricts": "no"},
+  {"id": "constants", "text": "substitution of compilation-variable values into constant entries", "observable": "yes", "restricts": "no"},
+  {"id": "push-pop", "text": "Saving and restoring directives with PUSH and POP directives", "observable": "yes", "restricts": "no"},
+  {"id": "copy-replacing", "text": "the replacing actions of COPY statements", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "are processed in the order encountered in the expanded compilation group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1368_compilation_variable_timeline", "test-digest": "97f06721608ebcc1", "shows": ["constants", "push-pop", "order"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7902_copy_replacing_across_false_path", "test-digest": "6312c97758c43515", "shows": ["define-if", "copy-replacing"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7902_copy_replacing_selected_lines", "test-digest": "2a9e7868a8ed608b", "shows": ["define-if", "copy-replacing"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7902_copy_replacing_unselected_when", "test-digest": "9b9cc449ecdee4dd", "shows": ["evaluate"], "how": "read", "reader": "claude-opus-5-6"}]}

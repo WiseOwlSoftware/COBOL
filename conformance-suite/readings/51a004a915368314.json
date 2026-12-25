@@ -1,0 +1,10 @@
+{"rule-digest": "51a004a915368314",
+ "parts": [
+  {"id": "key", "text": "the key of the KEY phrase becomes the key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "leftmost", "text": "or the key that begins where the item of the KEY phrase begins", "observable": "yes", "restricts": "no"},
+  {"id": "subsequent", "text": "later sequential READ statements use it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "altkey_suppress_when", "test-digest": "f96ceb9d9f5fce29", "shows": ["key", "subsequent"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "start_leftmost_item_of_the_alternate_key", "test-digest": "87072537b86d11ab", "shows": ["leftmost", "subsequent"], "how": "read", "reader": "claude-opus-5-6"}]}

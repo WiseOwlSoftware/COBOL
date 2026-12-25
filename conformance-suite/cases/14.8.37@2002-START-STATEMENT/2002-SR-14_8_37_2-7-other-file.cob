@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_37_2-7-other-file
-      *> rules: [2002-SR-14.8.37.2-7, 2014-SR-14.9.37.2-7]
+      *> rules: [2002-SR-14.8.37.2-7, 2014-SR-14.9.37.2-7,
+      *>    SR-14.9.41.3-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-14_8_37_2-7-other-file-control
+      *> requires: [A.3-40]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.37.2 SR7: "Record-key-name-1 shall be specified with the
       *> SOURCE phrase in the RECORD KEY clause or in the ALTERNATE RECORD
@@ -35,7 +38,12 @@
            05 B2 PIC XX.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN INPUT F1
-           START F1 KEY IS = KEY-2
+           OPEN OUTPUT F1
            CLOSE F1
+           OPEN INPUT F1
+<<         START F1 KEY IS = KEY-2
+               INVALID KEY CONTINUE
+           END-START
+           CLOSE F1
+           DISPLAY "DONE"
            STOP RUN.

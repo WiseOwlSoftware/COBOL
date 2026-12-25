@@ -1,0 +1,7 @@
+{"rule-digest": "c87a4b6b57043202",
+ "parts": [
+  {"id": "range", "text": "THROUGH specifies the set of values from literal-1 through literal-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_7-p1", "test-digest": "61decfddfe72b334", "shows": ["range"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_6_7-p2", "test-digest": "a1633bb00a427929", "shows": ["range"], "how": "read", "reader": "sonnet"},
+  {"test": "through_ranges_2023", "test-digest": "663408569cfd5489", "shows": ["range"], "how": "read", "reader": "sonnet"}]}

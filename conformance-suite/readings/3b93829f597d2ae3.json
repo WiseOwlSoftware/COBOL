@@ -1,0 +1,9 @@
+{"rule-digest": "3b93829f597d2ae3",
+ "parts": [
+  {"id": "alnum", "text": "an alphanumeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "argument-1 of another class is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5721-test-numval-c-class-rules-2002", "test-digest": "7b4647e5ebc1e1ed", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "test-numval-c-numeric-argument", "test-digest": "952540c26fcdc922", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_of_national_arguments", "test-digest": "bda3f8f1a1390956", "shows": ["alnum", "national"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "702646014e4806a2",
+ "parts": [
+  {"id": "corresponds", "text": "groups whose dynamic-capacity tables have corresponding tables are compatible", "observable": "yes", "restricts": "no"},
+  {"id": "alone", "text": "a dynamic-capacity table without a corresponding table makes them incompatible", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "pb965-fixed-table-off-position", "test-digest": "fa22a4e4d4a1490d", "shows": ["alone"], "how": "read", "reader": "opus"},
+  {"test": "pb965-fixed-table-off-position-control", "test-digest": "3db94c0bf3c40002", "shows": ["corresponds"], "how": "read", "reader": "opus"}]}

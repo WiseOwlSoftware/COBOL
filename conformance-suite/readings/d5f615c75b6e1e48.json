@@ -1,0 +1,7 @@
+{"rule-digest": "d5f615c75b6e1e48",
+ "parts": [
+  {"id": "subscript", "text": "the occurrence numbers of a subscripted reference are in DEBUG-SUB-1 to 3", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "so are those of an indexed reference", "observable": "yes", "restricts": "no"},
+  {"id": "levels", "text": "as many as there are levels", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XV_3_2_4-14", "test-digest": "fd13917a496b53a8", "shows": ["subscript", "index", "levels"], "how": "read", "reader": "opus"}]}

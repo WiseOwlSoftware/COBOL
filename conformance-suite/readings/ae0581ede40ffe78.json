@@ -1,0 +1,11 @@
+{"rule-digest": "ae0581ede40ffe78",
+ "parts": [
+  {"id": "elementary", "text": "Identifier-7 must be described as an elementary ... data item", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-integer", "text": "numeric integer data item", "observable": "yes", "restricts": "yes"},
+  {"id": "size", "text": "of sufficient size to contain a value equal to 1 plus the size of the data item referenced by identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "no-p", "text": "The symbol 'P' must not be used in the picture character-string of identifier-7", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "unstring-pointer-group-85", "test-digest": "3bf326cf631407e1", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "unstring-pointer-noninteger-85", "test-digest": "ab20e96bca715ce0", "shows": ["numeric-integer"], "how": "read", "reader": "opus"},
+  {"test": "unstring-pointer-too-small-85", "test-digest": "291da27a8b87faa8", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "unstring-pointer-with-p-85", "test-digest": "bdf17b38f535753d", "shows": ["no-p"], "how": "read", "reader": "opus"}]}

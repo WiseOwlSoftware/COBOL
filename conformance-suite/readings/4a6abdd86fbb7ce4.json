@@ -1,0 +1,14 @@
+{"rule-digest": "4a6abdd86fbb7ce4",
+ "parts": [
+  {"id": "initialize", "text": "all induction variables are set first, from left to right", "observable": "yes", "restricts": "no"},
+  {"id": "after-single", "text": "TEST AFTER without an AFTER phrase: executed, then tested, then augmented; the variable keeps its last value", "observable": "yes", "restricts": "no"},
+  {"id": "after-nested", "text": "TEST AFTER with AFTER phrases: the rightmost condition first; the variables right of a false condition start anew", "observable": "yes", "restricts": "no"},
+  {"id": "before-single", "text": "TEST BEFORE without an AFTER phrase: tested, executed, augmented", "observable": "yes", "restricts": "no"},
+  {"id": "before-nested", "text": "TEST BEFORE with AFTER phrases: a true condition resets its variable and augments the one to the left", "observable": "yes", "restricts": "no"},
+  {"id": "changes", "text": "changes of the variables by the set of statements have immediate effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2prf21_varying_sequence", "test-digest": "19b435d640b41ced", "shows": ["after-single", "before-single", "changes"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_varying_six_after", "test-digest": "c837054749a71327", "shows": ["before-nested"], "how": "read", "reader": "opus"},
+  {"test": "pb436_varying_after_from_outer", "test-digest": "24eec00c6ace0938", "shows": ["initialize", "after-nested", "before-nested"], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_empty_range_2023", "test-digest": "89d2804e195a3e87", "shows": ["before-nested"], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_test_after_empty", "test-digest": "19fbec79b17d2d65", "shows": ["after-nested"], "how": "read", "reader": "opus"}]}

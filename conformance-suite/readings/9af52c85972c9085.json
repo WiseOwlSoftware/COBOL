@@ -1,0 +1,7 @@
+{"rule-digest": "9af52c85972c9085",
+ "parts": [
+  {"id": "default", "text": "the applicable exception processing statements run when no phrase of the statement applies", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "they do not run when such a phrase applies", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["default", "phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["default"], "how": "read", "reader": "opus"}]}

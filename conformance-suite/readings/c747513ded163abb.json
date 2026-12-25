@@ -1,0 +1,8 @@
+{"rule-digest": "c747513ded163abb",
+ "parts": [
+  {"id": "excluded", "text": "a subordinate item with REDEFINES, and what is under it, is left out", "observable": "yes", "restricts": "no"},
+  {"id": "itself", "text": "the identifier may itself have a REDEFINES clause", "observable": "yes", "restricts": "no"},
+  {"id": "beneath", "text": "the identifier may be subordinate to an item with a REDEFINES clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["excluded", "itself"], "how": "read", "reader": "opus"},
+  {"test": "r85-initialize-item-beneath-a-redefinition", "test-digest": "25a5514c0685e7e3", "shows": ["beneath"], "how": "read", "reader": "opus"}]}

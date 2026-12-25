@@ -1,0 +1,9 @@
+{"rule-digest": "2e4cd87d439bac85",
+ "parts": [
+  {"id": "get-method", "text": "the value is what the get property method returns", "observable": "yes", "restricts": "no"},
+  {"id": "description", "text": "temp-1 has the description of the returning item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_9_4-1", "test-digest": "54af0dbfa738f8c3", "shows": ["get-method", "description"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_3_9_3-5", "test-digest": "e23f80cfa32ad46a", "shows": ["get-method", "description"], "how": "read", "reader": "opus"},
+  {"test": "pb1448_group_valued_property", "test-digest": "6c2b0d2ec279fa40", "shows": ["get-method"], "how": "read", "reader": "opus"},
+  {"test": "pb5598-active-class-property-2002", "test-digest": "0ac83bfd8ddf6156", "shows": ["get-method"], "how": "read", "reader": "opus"}]}

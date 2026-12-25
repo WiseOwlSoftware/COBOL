@@ -1,0 +1,8 @@
+{"rule-digest": "868f76d43d2a96f4",
+ "parts": [
+  {"id": "described", "text": "identifier-1 is treated as though it were described as USAGE OBJECT REFERENCE interface-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "If the object referenced by identifier-1 does not implement interface-name-1, the EC-OO-CONFORMANCE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_5_4-6", "test-digest": "23a68c18d3fb8fca", "shows": ["described"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["described", "exception"], "how": "read", "reader": "opus"},
+  {"test": "pb5603-identifier-formats-move", "test-digest": "201401f96be50841", "shows": [], "how": "read", "reader": "opus"}]}

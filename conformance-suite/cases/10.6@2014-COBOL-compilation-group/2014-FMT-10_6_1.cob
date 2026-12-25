@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.3-9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:10.6.1 (COBOL compilation group). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -33,9 +32,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 K PIC 9 VALUE 1.
+       01 K-E PIC X.
        PROCEDURE DIVISION.
        P1.
-           DISPLAY "INITIAL " K.
+           MOVE K TO K-E.
+           DISPLAY "INITIAL " K-E.
            ADD 1 TO K.
            GOBACK.
        END PROGRAM OPIN.
@@ -55,10 +56,12 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 R PIC 9.
+       01 R-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R ROUNDED = 2.5.
-           DISPLAY "FACTORY " R.
+           MOVE R TO R-E.
+           DISPLAY "FACTORY " R-E.
        END METHOD FM.
        END FACTORY.
        IDENTIFICATION DIVISION.
@@ -70,10 +73,12 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 R PIC 9.
+       01 R-E PIC X.
        PROCEDURE DIVISION.
        P1.
            COMPUTE R ROUNDED = 2.5.
-           DISPLAY "OBJECT " R.
+           MOVE R TO R-E.
+           DISPLAY "OBJECT " R-E.
        END METHOD OM.
        END OBJECT.
        END CLASS OPFC.

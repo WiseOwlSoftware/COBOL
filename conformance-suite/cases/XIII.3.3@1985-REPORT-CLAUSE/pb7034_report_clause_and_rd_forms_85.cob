@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: pb7034_report_clause_and_rd_forms_85
       *> rules: [1985-GR-XIII.3.3.1-p1, 1985-FMT-XIII.3.3.2,
-      *>     1985-SR-XIII.3.3.3-1, 1985-SR-XIII.3.3.3-2,
-      *>     1985-SR-XIII.3.3.3-3, 1985-GR-XIII.3.3.4-1,
-      *>     1985-SR-XIII.3.5.3-1, 1985-SR-XIII.3.5.3-2,
-      *>     1985-SR-XIII.3.5.3-3, 1985-FMT-XIII.3.5.2,
-      *>     1985-GR-XIII.3.5.4-1]
+      *>    1985-SR-XIII.3.3.3-1, 1985-SR-XIII.3.3.3-2,
+      *>    1985-SR-XIII.3.3.3-3, 1985-GR-XIII.3.3.4-1,
+      *>    1985-SR-XIII.3.5.3-1, 1985-SR-XIII.3.5.3-2,
+      *>    1985-SR-XIII.3.5.3-3, 1985-FMT-XIII.3.5.2,
+      *>    1985-GR-XIII.3.5.4-1, 1985-FMT-XIII.3.2.2]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

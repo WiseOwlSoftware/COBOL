@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_11_2-3
-      *> rules: [2014-SR-12.4.4.11.2-3]
+      *> rules: [2014-SR-12.4.4.11.2-3, SR-12.4.5.12.3-3]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-12_4_4_11_2-3-control
+      *> requires: [A.3-40, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.4.4.11.2 SR3 (RECORD KEY clause). A refusal: the rule
       *> forbids line 9 of the program below, and WiseOwl refuses it at
@@ -17,7 +19,7 @@
            SELECT F ASSIGN TO "D13A.dat"
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
-               RECORD KEY IS PK SOURCE IS K1 K2
+<<             RECORD KEY IS PK SOURCE IS K1 K2
                FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.

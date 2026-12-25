@@ -1,0 +1,8 @@
+{"rule-digest": "5cbd356af4a4ceae",
+ "parts": [
+  {"id": "floor", "text": "seeds 0 through at least 32767 yield distinct sequences", "observable": "yes", "restricts": "no"},
+  {"id": "subset", "text": "the implementor specifies the subset", "observable": "implementor", "restricts": "no", "clause": "§2023:15.75.4", "quote": "The implementor shall specify the subset of the domain of argument-1 values"}],
+ "pairs": [
+  {"test": "RV-15_75_4-3", "test-digest": "d47e9121d2cad2ad", "shows": ["floor"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f39_01", "test-digest": "1655e128f404ef26", "shows": ["floor"], "how": "read", "reader": "sonnet"},
+  {"test": "pb636_random_total_seed", "test-digest": "e2cd6971678046a5", "shows": ["floor"], "how": "read", "reader": "sonnet"}]}

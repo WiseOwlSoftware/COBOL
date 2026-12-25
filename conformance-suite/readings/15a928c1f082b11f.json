@@ -1,0 +1,5 @@
+{"rule-digest": "15a928c1f082b11f",
+ "parts": [
+  {"id": "device", "text": "how a device with a fixed line size shows a message; the program sees nothing of it", "observable": "no", "restricts": "no", "clause": "§1985:XIV.3.6.4", "quote": "When a receiving communication device (printer, display screen, card punch, etc.) is oriented to a fixed line size:"}],
+ "pairs": [
+  {"test": "1985-GR-XIV_3_6_4-1", "test-digest": "fe36c9294e1a7164", "shows": [], "how": "read", "reader": "opus"}]}

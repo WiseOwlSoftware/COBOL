@@ -1,0 +1,6 @@
+{"rule-digest": "eaf7285e8ceafb52",
+ "parts": [
+  {"id": "unchanged", "text": "after an unsuccessful READ identifier-1 is unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "identify", "text": "it is not identified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_read_into_unsuccessful", "test-digest": "c1b27fc8a3dd16d0", "shows": ["unchanged", "identify"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,17 @@
+{"rule-digest": "e828b3995ec00d1d",
+ "parts": [
+  {"id": "not-qualifier", "text": "Data-name-1 shall not be used as a qualifier", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "Data-name-1 may be qualified by the names of the associated level 01, FD, or SD entries", "observable": "yes", "restricts": "no"},
+  {"id": "qualified-only", "text": "Data-name-1 may be qualified only by the names of the associated level 01, FD, or SD entries", "observable": "yes", "restricts": "yes"},
+  {"id": "not-subscripted", "text": "Data-name-1 shall not be subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs-2", "text": "data-name-2 shall not have an OCCURS clause nor be subordinate to one", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs-3", "text": "data-name-3 shall not have an OCCURS clause nor be subordinate to one", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-13_18_45_3-3", "test-digest": "c5be6aaeeabe86c4", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-occurs-ancestor", "test-digest": "225eb055bcf1bea4", "shows": ["occurs-2"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb1283-renames-occurs-operand", "test-digest": "9bbf3c68484e462c", "shows": ["occurs-2"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb1283-renames-thru-occurs-operand", "test-digest": "e921df21f13c7c30", "shows": ["not-qualifier", "qualified-only", "occurs-2", "occurs-3"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "renames-name-as-qualifier", "test-digest": "9f15817dca90a1c0", "shows": ["not-qualifier"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "renames-qualified-by-level-05-group", "test-digest": "5c0c3719c06d681a", "shows": ["qualified-only"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite14-renames-subscripted", "test-digest": "8c79cd82f72b0a5a", "shows": ["not-subscripted"], "how": "read", "reader": "opus"},
+  {"test": "suite14_renames_unsubscripted", "test-digest": "e98468105af82d1e", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

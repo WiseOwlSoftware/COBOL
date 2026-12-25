@@ -1,0 +1,14 @@
+{"rule-digest": "5021f9acec9911d3",
+ "parts": [
+  {"id": "anum", "text": "alphabetic or alphanumeric arguments are accepted and give that type", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ind", "text": "an index argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value of the minimum argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "max_min_leftmost_tie", "test-digest": "fd0468bdcdcf1017", "shows": ["anum", "num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb124_index_function", "test-digest": "101e87fc6a9efd67", "shows": ["ind", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5833-all-refmod-alphanumeric-max-min", "test-digest": "6f253e9bb4fcea5d", "shows": ["anum", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_selection_alignment", "test-digest": "82e84234ab220bf0", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["anum", "nat", "value"], "how": "read", "reader": "sonnet"}]}

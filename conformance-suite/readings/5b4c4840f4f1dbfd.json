@@ -1,0 +1,15 @@
+{"rule-digest": "5b4c4840f4f1dbfd",
+ "parts": [
+  {"id": "permitted", "text": "may be first, may be preceded by an operator, NOT or (, and followed by a simple-condition, NOT or (", "observable": "yes", "restricts": "no"},
+  {"id": "not-last", "text": "May element be last? No", "observable": "yes", "restricts": "yes"},
+  {"id": "preceded", "text": "may be immediately preceded by only: an operator, NOT, AND, (", "observable": "yes", "restricts": "yes"},
+  {"id": "followed", "text": "may be immediately followed by only: simple-condition, NOT, (", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-8_8_4_11_3-T5-lp-last", "test-digest": "f1644260137f6654", "shows": ["not-last"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-lp-rp", "test-digest": "e9579be3cced0067", "shows": ["followed"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-simple-lp", "test-digest": "370a57fd9f6de324", "shows": ["preceded"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5_4", "test-digest": "f6cde2692feb9c64", "shows": ["followed"], "how": "read", "reader": "opus"},
+  {"test": "condition_element_pairs_control", "test-digest": "e7d08c8d9f020e81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-paren-nested-conditions-85", "test-digest": "837dbb7e1b50409a", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_complex_condition_table1_85", "test-digest": "d123c69a6f3cc1e0", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "pb7804_condition_pairs_permitted", "test-digest": "fc867f9d00b1b06d", "shows": [], "how": "read", "reader": "opus"}]}

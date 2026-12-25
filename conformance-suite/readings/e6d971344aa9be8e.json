@@ -1,0 +1,11 @@
+{"rule-digest": "e6d971344aa9be8e",
+ "parts": [
+  {"id": "area", "text": "the same SAME AREA", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-area", "text": "SAME SORT AREA", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-merge-area", "text": "SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "record-area", "text": "the same SAME RECORD AREA clause are those associated with the GIVING phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "merge-files-in-same-sort-area", "test-digest": "3f612c0a5bda848d", "shows": ["sort-area"], "how": "read", "reader": "opus"},
+  {"test": "merge-files-in-same-sort-merge-area", "test-digest": "168a227991dda267", "shows": ["sort-merge-area"], "how": "read", "reader": "opus"},
+  {"test": "merge-using-files-in-same-area", "test-digest": "03296ebdf330071a", "shows": ["area"], "how": "read", "reader": "opus"},
+  {"test": "merge-using-files-in-same-record-area", "test-digest": "be0eb7ac7f24a038", "shows": ["record-area"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "f868baf12ca5cd8c",
+ "parts": [
+  {"id": "text", "text": "a text-name may be referenced throughout the compilation group", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "a library-name may be referenced throughout the compilation group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_4_6_1-p2", "test-digest": "0329681c31f5fbe1", "shows": ["text", "library"], "how": "read", "reader": "opus"}]}

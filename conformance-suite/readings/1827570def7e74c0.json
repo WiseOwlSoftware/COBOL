@@ -1,0 +1,5 @@
+{"rule-digest": "1827570def7e74c0",
+ "parts": [
+  {"id": "purpose", "text": "the purpose of the module", "observable": "no", "restricts": "no", "clause": "§1985:XV.1.1", "quote": "The Debug module provides a means by which the user can describe his debugging algorithm"}],
+ "pairs": [
+  {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": [], "how": "read", "reader": "opus"}]}

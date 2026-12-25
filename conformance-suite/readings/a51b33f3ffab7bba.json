@@ -1,0 +1,4 @@
+{"rule-digest": "a51b33f3ffab7bba",
+ "parts": [
+  {"id": "sets", "text": "the value put in data-name-1 is the size for RELEASE, REWRITE and WRITE", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

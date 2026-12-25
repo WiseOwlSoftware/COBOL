@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_7_2-3-2
-      *> rules: [2002-SR-12.2.7.2-3, 2014-SR-12.3.7.2-3]
+      *> rules: [2002-SR-12.2.7.2-3, 2014-SR-12.3.7.2-3, SR-12.3.8.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-12_2_7_2-3-2-control
+      *> requires: [A.4.10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.7.2 SR3 (REPOSITORY paragraph). A refusal: the rule
       *> forbids line 19 of the program below, and WiseOwl refuses it at
@@ -27,7 +29,7 @@
            CLASS U
            CLASS PBOX
            CLASS ITEM
-           CLASS IBOX EXPANDS PBOX USING ITEM.
+<<         CLASS IBOX EXPANDS PBOX USING ITEM.
        END CLASS POUTER.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.

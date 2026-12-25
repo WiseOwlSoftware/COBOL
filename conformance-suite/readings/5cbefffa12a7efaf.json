@@ -1,0 +1,6 @@
+{"rule-digest": "5cbefffa12a7efaf",
+ "parts": [
+  {"id": "content", "text": "the content of the argument with the least value", "observable": "yes", "restricts": "no"},
+  {"id": "comparison", "text": "the comparisons follow the rules for simple conditions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf40_04", "test-digest": "bdff5365af87fee1", "shows": ["content", "comparison"], "how": "read", "reader": "opus"}]}

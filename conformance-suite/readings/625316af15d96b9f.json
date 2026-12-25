@@ -1,0 +1,5 @@
+{"rule-digest": "625316af15d96b9f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3542_item8_before_resume_at_procedure", "test-digest": "2bdd3818a9ae95ee", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

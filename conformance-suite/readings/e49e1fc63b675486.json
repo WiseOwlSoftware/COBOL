@@ -1,0 +1,4 @@
+{"rule-digest": "e49e1fc63b675486",
+ "parts": [
+  {"id": "term", "text": "format 2 is named extended relational operators", "observable": "no", "restricts": "no", "clause": "§2023:8.7.5.2", "quote": "Format 2 specifies extended relational operators."}],
+ "pairs": []}

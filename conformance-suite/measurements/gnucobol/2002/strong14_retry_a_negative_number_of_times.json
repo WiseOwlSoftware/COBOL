@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.7.8@2014-RETRY-phrase", "cause": "gnucobol-nonconformance", "citation": "§2002:14.6.8.2 GR4", "defects": ["PB8552", "PB9005"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.8@2014-RETRY-phrase"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.7.8@2014-RETRY-phrase"}}}

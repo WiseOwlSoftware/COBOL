@@ -1,0 +1,10 @@
+{"rule-digest": "8f7eb3b368784d8b",
+ "parts": [
+  {"id": "terms", "text": "what a general format, a clause and a statement are", "observable": "no", "restricts": "no", "clause": "§1985:IV.2.1", "quote": "A general format is the specific arrangement of the elements of a clause or a statement"},
+  {"id": "legal", "text": "clauses in the printed sequence are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "clauses must be written in the sequence of the format", "observable": "yes", "restricts": "yes"},
+  {"id": "exception", "text": "where a rule says so the clauses may appear in another sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5924-clause-sequence-legal-85", "test-digest": "49b41ee7892da627", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-clause-sequence-refused-85", "test-digest": "22a82ce71b4315f6", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-explicit-any-order-legal-85", "test-digest": "6b73e94ca9705c48", "shows": ["exception"], "how": "read", "reader": "opus"}]}

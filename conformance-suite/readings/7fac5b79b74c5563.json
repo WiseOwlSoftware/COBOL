@@ -1,0 +1,10 @@
+{"rule-digest": "7fac5b79b74c5563",
+ "parts": [
+  {"id": "established", "text": "the sizes are those of the creation of the file", "observable": "yes", "restricts": "no"},
+  {"id": "unchanged", "text": "a later OPEN with other sizes does not change them", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.3.4 GR8", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_4_4-18", "test-digest": "fb164507d1abcec5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_4_4_4-18", "test-digest": "ef0caa4ac15448a0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_3_4-25", "test-digest": "d29210d059451a70", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIII_4_5_4-18", "test-digest": "df5cfe5aa6a37f83", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf25_01", "test-digest": "b359fdfa05f30912", "shows": ["established"], "how": "read", "reader": "opus"}]}

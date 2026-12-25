@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1c23-program-address-prototype-not-in-repository", "test-digest": "78df4b1312925ced", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c23-program-address-prototype-not-in-repository", "test-digest": "78df4b1312925ced", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb237-cancel-prototype-undeclared", "test-digest": "8daad86371b141b3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

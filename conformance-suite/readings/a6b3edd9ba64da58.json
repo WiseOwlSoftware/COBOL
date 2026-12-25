@@ -1,0 +1,5 @@
+{"rule-digest": "a6b3edd9ba64da58",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "raise-level-2-exception-name", "test-digest": "9fe9f4c534ee9235", "shows": ["rule"], "how": "read", "reader": "opus"}]}

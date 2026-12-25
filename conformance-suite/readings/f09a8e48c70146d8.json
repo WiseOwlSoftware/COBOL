@@ -1,0 +1,9 @@
+{"rule-digest": "f09a8e48c70146d8",
+ "parts": [
+  {"id": "two-character", "text": "two-character data item", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "category alphanumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "section", "text": "defined in the working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1080-file-status-in-file-section", "test-digest": "80dbcba207ba5460", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "pb1080-file-status-three-characters", "test-digest": "9ed81ad3b22fe8b6", "shows": ["two-character"], "how": "read", "reader": "opus"},
+  {"test": "pb850-file-status-alphanumeric-edited", "test-digest": "f4549607401cc48f", "shows": ["category"], "how": "read", "reader": "opus"}]}

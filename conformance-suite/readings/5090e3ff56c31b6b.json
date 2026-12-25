@@ -1,0 +1,12 @@
+{"rule-digest": "5090e3ff56c31b6b",
+ "parts": [
+  {"id": "positional", "text": "USING names the formals; correspondence with arguments is by position", "observable": "yes", "restricts": "no"},
+  {"id": "call", "text": "arguments of a CALL ... USING", "observable": "yes", "restricts": "no"},
+  {"id": "invoke", "text": "arguments of an INVOKE ... USING", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "arguments of an inline method invocation", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "arguments of a function reference", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "the argument of an implicit SET property method", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_1_3-2", "test-digest": "b02451438433b512", "shows": ["positional", "call"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c22_call_positional_formals", "test-digest": "0a0fe7402d76cf20", "shows": ["positional", "call"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c22_positional_formals_oo_func", "test-digest": "cbed4c8281a3fc4f", "shows": ["positional", "invoke", "inline", "function", "property"], "how": "read", "reader": "sonnet"}]}

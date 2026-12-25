@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-FMT-13_16_43_1
-      *> rules: [2002-FMT-13.16.43.1, 2014-FMT-13.18.45.1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-FMT-13.16.43.1, 2014-FMT-13.18.45.1,
+      *>    FMT-13.18.45.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.43.1 (RENAMES clause). An output test: the program

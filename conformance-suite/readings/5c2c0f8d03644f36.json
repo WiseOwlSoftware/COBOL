@@ -1,0 +1,5 @@
+{"rule-digest": "5c2c0f8d03644f36",
+ "parts": [
+  {"id": "rule", "text": "TERMINATE without a GENERATE produces no report group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f01_03", "test-digest": "9d79913dfd47d3f3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

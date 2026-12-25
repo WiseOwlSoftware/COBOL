@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_36_3-10-2
-      *> rules: [2014-GR-14.9.36.3-10]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.36.3-10, GR-14.9.40.4-10,
+      *>    2002-GR-14.8.36.3-9]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.36.3 GR10 (SORT statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -37,7 +38,8 @@
            USE AFTER EXCEPTION CONDITION
                EC-SORT-MERGE-ACTIVE.
        D1-P.
-           DISPLAY "CAUGHT".
+           DISPLAY "CAUGHT"
+           STOP RUN.
        END DECLARATIVES.
        MAIN SECTION.
        M1.

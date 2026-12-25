@@ -1,0 +1,7 @@
+{"rule-digest": "2eddd7d9ebdb9a7f",
+ "parts": [
+  {"id": "refuse", "text": "the mode refuses other file connectors", "observable": "yes", "restricts": "no"},
+  {"id": "permit", "text": "the mode decides what other file connectors may do", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb683_open_sharing_no_other", "test-digest": "3db803d77dff2d79", "shows": ["refuse"], "how": "read", "reader": "opus"},
+  {"test": "pb683_open_sharing_read_only", "test-digest": "2439781324ff8bdf", "shows": ["permit"], "how": "read", "reader": "opus"}]}

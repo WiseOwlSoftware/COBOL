@@ -1,0 +1,11 @@
+{"rule-digest": "c571ae191b35a352",
+ "parts": [
+  {"id": "an", "text": "alphabetic and alphanumeric arguments are admitted", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "numeric arguments are admitted", "observable": "yes", "restricts": "no"},
+  {"id": "bn", "text": "boolean and national arguments are admitted", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "no other class (index, pointer, object) is admitted", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["an", "num"], "how": "read", "reader": "sonnet"},
+  {"test": "concat-of-an-index-data-item", "test-digest": "df87175b6044adff", "shows": ["other"], "how": "read", "reader": "sonnet"},
+  {"test": "concat_result_by_argument_class_and_usage", "test-digest": "21f71e6944e516d0", "shows": ["an", "num", "bn"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4766_counter_register_concat_baseconvert_argument", "test-digest": "a83140d31188bb5b", "shows": ["an", "num"], "how": "read", "reader": "sonnet"}]}

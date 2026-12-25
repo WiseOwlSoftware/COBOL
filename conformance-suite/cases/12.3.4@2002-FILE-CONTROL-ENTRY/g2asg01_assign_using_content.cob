@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2asg01_assign_using_content
-      *> rules: [2002-GR-12.3.4.3-4, 2014-GR-12.4.4.3-4]
+      *> rules: [2002-GR-12.3.4.3-4, 2014-GR-12.4.4.3-4,
+      *>    2002-FMT-12.3.4.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

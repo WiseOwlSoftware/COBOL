@@ -1,0 +1,7 @@
+{"rule-digest": "0526900f74b3f662",
+ "parts": [
+  {"id": "hierarchy", "text": "a record of a CD entry is a hierarchy of data description entries: level-number, data-name, clauses as required", "observable": "yes", "restricts": "no"},
+  {"id": "pages", "text": "names the pages with the rules", "observable": "no", "restricts": "no", "clause": "§1985:XIV.2.1.2", "quote": "The structure of a record description and the elements allowed in a record description entry are explained on page IV-14, Concept of Levels, and on page VI-20, The Data Description Entry."},
+  {"id": "avail", "text": "the clauses available depend on the level of the Nucleus module supported", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.2.1.2", "quote": "The availability of specific clauses in the data description entry is dependent on the level of Nucleus module supported by the implementation."}],
+ "pairs": [
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": ["hierarchy"], "how": "read", "reader": "opus"}]}

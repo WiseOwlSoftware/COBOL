@@ -1,0 +1,5 @@
+{"rule-digest": "43a5e974aee67b60",
+ "parts": [
+  {"id": "rule", "text": "a program calls a separately compiled program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f02_01", "test-digest": "776f89ad1e0d118a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

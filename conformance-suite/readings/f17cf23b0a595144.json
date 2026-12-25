@@ -1,0 +1,6 @@
+{"rule-digest": "f17cf23b0a595144",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor’s user documentation."}],
+ "pairs": [
+  {"test": "pb1383_call_convention_cobol", "test-digest": "a7c42fd4190f88f3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": [], "how": "read", "reader": "opus"}]}

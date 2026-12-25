@@ -1,0 +1,13 @@
+{"rule-digest": "ed76fb53081985fa",
+ "parts": [
+  {"id": "zero", "text": "a group of no compilation unit", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "a group of one unit", "observable": "yes", "restricts": "no"},
+  {"id": "more", "text": "a group of more units", "observable": "yes", "restricts": "no"},
+  {"id": "manipulated", "text": "the units are those after text manipulation", "observable": "yes", "restricts": "no"},
+  {"id": "directives", "text": "compiler directives may be in the group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10-p1", "test-digest": "80f1930282f18e32", "shows": ["one", "manipulated"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-10_2-p1", "test-digest": "7bcccc2b0c930fc0", "shows": ["more"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-10_5_2-6", "test-digest": "76eaa0e0c5512806", "shows": ["directives"], "how": "read", "reader": "opus"},
+  {"test": "group_of_no_compilation_unit", "test-digest": "00768cba08f36b7e", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_property_identifier", "test-digest": "6061a10dfd44f6bc", "shows": ["more"], "how": "read", "reader": "opus"}]}

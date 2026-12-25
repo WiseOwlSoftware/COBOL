@@ -1,0 +1,10 @@
+{"rule-digest": "05114a895115b7b7",
+ "parts": [
+  {"id": "values", "text": "a literal and an arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "parameter", "text": "PARAMETER", "observable": "yes", "restricts": "no"},
+  {"id": "override", "text": "OVERRIDE", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"},
+  {"id": "without-as", "text": "the optional word AS omitted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_9_1", "test-digest": "13d63c8242aed34f", "shows": ["override", "off"], "how": "read", "reader": "opus"},
+  {"test": "pb1367_define_general_format_alternatives", "test-digest": "67e9f57d77b6e45f", "shows": ["values", "parameter", "override", "off", "without-as"], "how": "read", "reader": "opus"}]}

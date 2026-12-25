@@ -1,0 +1,11 @@
+{"rule-digest": "acc96e052805681e",
+ "parts": [
+  {"id": "value", "text": "Comparison of operands of class boolean is a comparison of their boolean value", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "regardless of their usage", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "The length of an operand is the number of boolean positions in the operand", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.2.8", "quote": "comparison proceeds as though the shorter operand were extended on the right by sufficient boolean zeros to make the operands of equal length"},
+  {"id": "cases", "text": "There are two cases to consider: operands of equal length and operands of unequal length", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.2.8", "quote": "There are two cases to consider"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_7-p1", "test-digest": "28a02e0145110054", "shows": ["value", "usage"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_8-1", "test-digest": "b63f2ba96dbcb00e", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_8-2", "test-digest": "b8dd5c8e4d2b2676", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_8-p1", "test-digest": "f348bbc6516ca20f", "shows": ["value", "usage"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "61c7fb53110495a4",
+ "parts": [
+  {"id": "done", "text": "length evaluation of an occurs-depending group is performed as part of item identification", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "at its place in the listed order of steps", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1123_odo_length_before_refmod", "test-digest": "1ede36b3b5208368", "shows": ["done", "order"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "04bc2c4eb9fc8120", "shows": ["done"], "how": "read", "reader": "sonnet"}]}

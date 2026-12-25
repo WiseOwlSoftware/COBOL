@@ -1,0 +1,9 @@
+{"rule-digest": "b4feebe6c85c6711",
+ "parts": [
+  {"id": "name", "text": "EC-REPORT-SUM-SIZE is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_90", "test-digest": "58dc2bae2c61f2f6", "shows": ["name", "fatality", "meaning"], "how": "mutation", "reader": "sonnet"},
+  {"test": "pb5643_sum_size_error_raise_time", "test-digest": "fd784c9743d0dbe2", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

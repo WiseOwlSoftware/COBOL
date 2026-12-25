@@ -1,0 +1,9 @@
+{"rule-digest": "8f80399171be75ee",
+ "parts": [
+  {"id": "class", "text": "class-name-3 is the actual parameter for a formal one", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "interface-name-1 is the actual parameter for a formal one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_3_8_4-3", "test-digest": "baa6fdb566d4f549", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "class_expanded_using_an_interface", "test-digest": "2a275bf8fdf42bae", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["class"], "how": "read", "reader": "opus"}]}

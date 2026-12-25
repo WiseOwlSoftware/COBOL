@@ -1,10 +1,9 @@
 *>--- conformance-case
 *> id: pb8071_activation_under_a_merge
-*> rules: [GR-12.4.6.3.4-4]
+*> rules: [GR-12.4.6.3.4-4, GR-9.1.18.7-p1]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3, A.4.12]
+*> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.3.4 GR4 "under the control of a file sort or a merge": the merge arm. A15S is not executed. D2 resumes
 *> at the statement after the CALL statement.
@@ -20,18 +19,18 @@ FILE-CONTROL.
 DATA DIVISION.
 FILE SECTION.
 SD S.
-01 SR PIC X(4).
+01 SR PIC 9(4).
 FD F.
-01 FR PIC X(4).
+01 FR PIC 9(4).
 FD G.
-01 GR PIC X(4).
+01 GR PIC 9(4).
 PROCEDURE DIVISION.
 DECLARATIVES.
 D1 SECTION. USE AFTER EXCEPTION CONDITION EC-FLOW-APPLY-COMMIT.
 D2. DISPLAY "HANDLED " FUNCTION EXCEPTION-STATUS RESUME AT NEXT STATEMENT.
 END DECLARATIVES.
 M SECTION.
-M1. OPEN OUTPUT F G WRITE FR FROM "a" WRITE GR FROM "b" CLOSE F G
+M1. OPEN OUTPUT F G WRITE FR FROM 1 WRITE GR FROM 2 CLOSE F G
     MERGE S ON ASCENDING KEY SR USING F G OUTPUT PROCEDURE OP
     DISPLAY "END" STOP RUN.
 O SECTION.

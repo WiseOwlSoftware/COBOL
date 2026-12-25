@@ -1,0 +1,10 @@
+{"rule-digest": "9a650bfdfc25957f",
+ "parts": [
+  {"id": "format-1", "text": "ADD ... TO with several operands and receivers, ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "ADD ... [TO] ... GIVING, ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "ADD CORRESPONDING or CORR, ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "[NOT] [ON] SIZE ERROR in each format", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "END-ADD", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_6_2", "test-digest": "24fde6beb7d2c641", "shows": ["format-1", "format-2", "format-3", "end"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_add_size_error_forms_85", "test-digest": "4d079829e95857bd", "shows": ["size-error", "end"], "how": "read", "reader": "opus"}]}

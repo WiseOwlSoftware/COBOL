@@ -1,0 +1,6 @@
+{"rule-digest": "ee568b17b1ec2bd1",
+ "parts": [
+  {"id": "ordinal", "text": "the ordinal number of a record in a relative file", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "treated as an integer literal", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "This number is treated as a numeric literal which is an integer."}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p253", "test-digest": "5ce23ccac53d10fc", "shows": ["ordinal"], "how": "read", "reader": "opus"}]}

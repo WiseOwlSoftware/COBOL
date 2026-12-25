@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 2014-SR-6_4_1-p2
-      *> rules: [2014-SR-6.4.1-p2]
-      *> accept: [2014]
+      *> rules: [2014-SR-6.4.1-p2, 2002-SR-6.3.1-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:6.4.1 p2 (Free-form reference format). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly
@@ -19,7 +18,10 @@ WORKING-STORAGE SECTION.
     "0011".
 01 H PIC 1(8) VALUE BX"A"-
     "5".
+01 X PIC X(8).
 PROCEDURE DIVISION.
-    DISPLAY B
-    DISPLAY H
+    MOVE B TO X
+    DISPLAY X
+    MOVE H TO X
+    DISPLAY X
 STOP RUN.

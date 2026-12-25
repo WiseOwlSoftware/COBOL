@@ -1,0 +1,10 @@
+{"rule-digest": "ee963f3c393820b6",
+ "parts": [
+  {"id": "data-name", "text": "data-name-1 may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "record-key", "text": "record-key-name-1 may be qualified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_37_2-4", "test-digest": "4fdfe9f5e7a40aad", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_30_3-12", "test-digest": "d6c013e6559d10df", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "g2-start-qualified-key", "test-digest": "3cc680a22d70e6fb", "shows": ["data-name", "record-key"], "how": "read", "reader": "opus"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["record-key"], "how": "read", "reader": "opus"},
+  {"test": "pb5883-read-key-qualified-85", "test-digest": "142f9cc02a56ed35", "shows": ["data-name"], "how": "read", "reader": "opus"}]}

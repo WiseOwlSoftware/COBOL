@@ -1,0 +1,9 @@
+{"rule-digest": "c9112223505c6e64",
+ "parts": [
+  {"id": "initial", "text": "the sequences are effective with the initial state of the runtime modules", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "an alphabet that references a locale takes LC_COLLATE of that locale, or of the one current when it is used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_3_6_4-12", "test-digest": "98f356d0a76448af", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "initial_sequences_of_literal_alphabets", "test-digest": "79061517e934f7d2", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "program_sequence_of_a_locale", "test-digest": "62939614e1e4c69d", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": ["initial"], "how": "read", "reader": "opus"}]}

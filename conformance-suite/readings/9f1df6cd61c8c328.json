@@ -1,0 +1,7 @@
+{"rule-digest": "9f1df6cd61c8c328",
+ "parts": [
+  {"id": "rule", "text": "The content of the data item referenced by identifier-2 is not initialized by the execution of the INSPECT statement.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-inspect-length-and-scan", "test-digest": "8ee125126e3a16da", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "488c8a0cc8e8f6ca",
+ "parts": [
+  {"id": "files", "text": "in the order of the USING files", "observable": "yes", "restricts": "no"},
+  {"id": "released", "text": "in the order released", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "in the order of the table elements", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb704_sort_duplicates_gr3_arms", "test-digest": "1af4c32223df6e79", "shows": ["files", "table"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb704_sort_duplicates_in_order_2023", "test-digest": "96402f0844ea6165", "shows": ["released"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_pb704_sort_duplicates_in_order_85", "test-digest": "56e94ffb00a61622", "shows": ["released"], "how": "read", "reader": "claude-opus-5-6"}]}

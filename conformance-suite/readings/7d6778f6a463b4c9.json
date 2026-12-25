@@ -1,0 +1,6 @@
+{"rule-digest": "7d6778f6a463b4c9",
+ "parts": [
+  {"id": "any-character", "text": "Any combination of characters from the compile-time computer's coded character set may be included in comment-text", "observable": "yes", "restricts": "no"},
+  {"id": "except", "text": "except as indicated in Clause 6, Reference format, rule 3b", "observable": "implementor", "restricts": "no", "clause": "§2023:6.1", "quote": "whether such control characters may be specified in comments"}],
+ "pairs": [
+  {"test": "suite14_other_characters_in_comments", "test-digest": "e8b51af1c8e1ecf3", "shows": ["any-character"], "how": "read", "reader": "claude-opus-5-6"}]}

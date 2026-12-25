@@ -1,0 +1,7 @@
+{"rule-digest": "564f13844e707321",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_14_2-18-legal", "test-digest": "72408a539af17514", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6", "places": 2}]}

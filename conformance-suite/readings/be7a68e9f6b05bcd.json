@@ -1,0 +1,4 @@
+{"rule-digest": "be7a68e9f6b05bcd",
+ "parts": [
+  {"id": "exception-object", "text": "EXCEPTION-OBJECT references the exception object on entry to the declarative", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

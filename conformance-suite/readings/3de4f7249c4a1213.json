@@ -1,0 +1,6 @@
+{"rule-digest": "3de4f7249c4a1213",
+ "parts": [
+  {"id": "rule", "text": "a statement that causes a declarative to run transfers to it implicitly", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_3-3", "test-digest": "8fcff058aa6de082", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_2_3-12", "test-digest": "789f94b8d920f752", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

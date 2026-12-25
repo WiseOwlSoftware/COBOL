@@ -1,0 +1,12 @@
+{"rule-digest": "078a9c3de0d850f2",
+ "parts": [
+  {"id": "first", "text": "Arithmetic-expression-1 shall be formed in accordance with the rules for compile-time arithmetic expressions", "observable": "yes", "restricts": "yes"},
+  {"id": "second", "text": "arithmetic-expression-2", "observable": "yes", "restricts": "yes"},
+  {"id": "third", "text": "arithmetic-expression-3", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_directive_expression_after_through", "test-digest": "c6e720d872162123", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "exponentiation-after-through-in-a-when-directive", "test-digest": "ff68fb8c35c2e84e", "shows": ["third"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "exponentiation-in-a-when-directive", "test-digest": "fba2ae8c07e722c4", "shows": ["second"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "exponentiation-in-an-evaluate-directive", "test-digest": "9be7015dbc20c423", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2ev20_arith_operand_formation", "test-digest": "43a28203d1377122", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

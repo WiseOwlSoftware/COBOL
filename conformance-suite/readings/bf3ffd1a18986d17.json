@@ -1,0 +1,9 @@
+{"rule-digest": "bf3ffd1a18986d17",
+ "parts": [
+  {"id": "same", "text": "items at the same relative byte position correspond", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "items at different positions do not correspond", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-8_5_1_12_3-p2", "test-digest": "a4c64f607a3e9e43", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_12_3-p2-control", "test-digest": "7b71b76ae900c1dc", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["same"], "how": "read", "reader": "opus"}]}

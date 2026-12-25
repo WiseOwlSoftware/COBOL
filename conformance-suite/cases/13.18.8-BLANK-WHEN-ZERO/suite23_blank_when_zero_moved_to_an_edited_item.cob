@@ -1,0 +1,30 @@
+      *>--- conformance-case
+      *> id: suite23_blank_when_zero_moved_to_an_edited_item
+      *> rules: [GR-13.18.8.4-3]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      *> §2023:13.18.8.4 GR3: when the subject of the BLANK WHEN
+      *> ZERO clause is a sending item, "the object of an operation
+      *> is a numeric or numeric-edited data item, and the content
+      *> of the sending data item is all spaces, the value of the
+      *> sending data item is considered to be zero." B is all
+      *> spaces after MOVE 0, and the numeric-edited E gets the
+      *> edited zero.
+      *> A compiler that moves the spaces as text prints spaces in
+      *> E, or fails on them.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S23BZE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  B PIC 9(3) BLANK WHEN ZERO.
+       01  E PIC ZZ9.99.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           MOVE 0 TO B
+           IF B = SPACES
+               DISPLAY "B IS SPACES"
+           END-IF
+           MOVE B TO E
+           DISPLAY "[" E "]"
+           STOP RUN.

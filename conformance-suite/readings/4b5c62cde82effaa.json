@@ -1,0 +1,10 @@
+{"rule-digest": "4b5c62cde82effaa",
+ "parts": [
+  {"id": "all", "text": "ALL", "observable": "yes", "restricts": "no"},
+  {"id": "options", "text": "each named option, and several in one directive", "observable": "yes", "restricts": "no"},
+  {"id": "implied-on", "text": "the optional word ON omitted", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_11_1", "test-digest": "fbab66bcad9c393d", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_every_option_word", "test-digest": "330a01c8f623f536", "shows": ["options", "implied-on", "off"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_every_option_word_control", "test-digest": "2c6a7a678fd02966", "shows": [], "how": "read", "reader": "opus"}]}

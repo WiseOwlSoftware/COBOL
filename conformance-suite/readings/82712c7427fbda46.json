@@ -1,0 +1,4 @@
+{"rule-digest": "82712c7427fbda46",
+ "parts": [
+  {"id": "set", "text": "the record is stored under the value the program set in the prime key", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

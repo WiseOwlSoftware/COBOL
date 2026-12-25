@@ -1,0 +1,7 @@
+{"rule-digest": "603fd04ee90aab9a",
+ "parts": [
+  {"id": "legal", "text": "a level indicator in area A, a space and the name are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "area", "text": "elsewhere it is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "level-indicator-in-area-b-85", "test-digest": "9401c7c6152f2991", "shows": ["area"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_level_indicators_area_a_85", "test-digest": "3a177fe17ff5c784", "shows": ["legal"], "how": "read", "reader": "opus"}]}

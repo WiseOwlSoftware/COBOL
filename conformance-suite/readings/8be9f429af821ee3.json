@@ -1,0 +1,6 @@
+{"rule-digest": "8be9f429af821ee3",
+ "parts": [
+  {"id": "passed", "text": "the value of literal-1 or identifier-2 is passed to the operating system", "observable": "yes", "restricts": "no"},
+  {"id": "constraints", "text": "the constraints on the value", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.18.4 GR10", "quote": "are defined by the implementor"}],
+ "pairs": [
+  {"test": "goback_status", "test-digest": "be60339fe0014acf", "shows": [], "how": "read", "reader": "sonnet"}]}

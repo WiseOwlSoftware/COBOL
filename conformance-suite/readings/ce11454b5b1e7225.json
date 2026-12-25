@@ -1,0 +1,6 @@
+{"rule-digest": "ce11454b5b1e7225",
+ "parts": [
+  {"id": "rule", "text": "the leftmost position is column 1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f30_01", "test-digest": "84e5c2377ffbfeb2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_z01", "test-digest": "16f38cfd2917559c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1c20-options-clause-no-period
-      *> rules: [SR-11.9.3-1, 2014-FMT-11.9.1, 2014-SR-11.9.2-1]
+      *> rules: [SR-11.9.3-1]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: l1c20-options-clause-no-period-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.9.3 SR1 — an OPTIONS paragraph clause without the
       *> terminating separator period.
@@ -19,10 +20,10 @@
        PROGRAM-ID. L1C20B.
        OPTIONS.
            ARITHMETIC IS NATIVE
-       DATA DIVISION.
+<<     DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 9 VALUE 1.
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY W.
+           DISPLAY "DONE".
            STOP RUN.

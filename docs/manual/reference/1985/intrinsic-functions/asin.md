@@ -90,8 +90,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
+5 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.3.2-Function-identifier/asin-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
 - `conformance-suite/cases/A.2.7@1985-ASIN-FUNCTION/1989-GR-A_2_7_1-p1`
 - `conformance-suite/cases/A.2.7@1985-ASIN-FUNCTION/g85_bf38_01`

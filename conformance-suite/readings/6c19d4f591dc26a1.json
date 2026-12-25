@@ -1,0 +1,11 @@
+{"rule-digest": "6c19d4f591dc26a1",
+ "parts": [
+  {"id": "multichar", "text": "a delimiter of several characters is recognized only when all are contiguous and in the order given", "observable": "yes", "restricts": "no"},
+  {"id": "zero-ignored", "text": "a delimiter item of length zero is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "all-zero", "text": "when every delimiter is an item of length zero, it is as if the DELIMITED phrase were not specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_48_4-9", "test-digest": "e36ee5c2bc115977", "shows": ["multichar"], "how": "read", "reader": "opus"},
+  {"test": "l1c35_unstring_multichar_delimiter", "test-digest": "9b1790c8d13c587c", "shows": ["multichar"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c35_unstring_zero_length_delimiter", "test-digest": "5ffb636430217998", "shows": ["zero-ignored"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5621-unstring-any-length-variable-occurrence-2002", "test-digest": "38fb7aa4dd469cf2", "shows": ["zero-ignored"], "how": "read", "reader": "opus"},
+  {"test": "unstring_all_delimiters_of_length_zero", "test-digest": "ac1f2bc7c7e92fc6", "shows": ["all-zero"], "how": "read", "reader": "sonnet"}]}

@@ -667,31 +667,46 @@ internal sealed class StatementValidation(DataBinder data)
                 + "statement is " + (fromDeclarative
                     ? $"in a different declarative section, '{referencingSection!.Name}'"
                     : "in the nondeclarative portion of the procedure division")
-                + " — \"" + data.Edition.Edition.Cite("Procedure-names associated with a USE statement",
+                + " — \"" + data.Edition.Edition.Cite(target.Section!.IsBeforeReporting
+                        ? "Procedure-names associated with a USE BEFORE REPORTING statement" : "Procedure-names associated with a USE statement",
                     "Procedure-names within a declarative section", y2002: "Procedure-names within a declarative section",
                     y2014: "Procedure-names within a declarative section")
                 + " may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM "
                 + "statement\" ("
-                + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR4", "§1985:VII.4.6.4 GR3", "§1985:VIII.4.8.4 GR3", "§1985:IX.4.8.4 GR3",
-                    "§2002:14.8.45.2 SR4", "§2014:14.9.45.2 SR4").AtEveryOrganization(data.Edition.Edition.Year))
+                + EditionInfo.Designated((target.Section.IsBeforeReporting
+                    ? new EditionCite("§2023:14.9.49.3 SR4", "§1985:XIII.4.9.4 GR3", Iso2002: "§2002:14.8.45.2 SR4", Iso2014: "§2014:14.9.45.2 SR4")
+                    : new EditionCite("§2023:14.9.49.3 SR4", "§1985:VII.4.6.4 GR3", "§1985:VIII.4.8.4 GR3", "§1985:IX.4.8.4 GR3",
+                        "§2002:14.8.45.2 SR4", "§2014:14.9.45.2 SR4")).AtEveryOrganization(data.Edition.Edition.Year))
                 + "). A USE "
                 + "procedure is entered by its USE dispatch or performed; PERFORM it, or move the shared code out of "
                 + "the declaratives.");
             return false;
         }
         // SR3 — a nondeclarative procedure, referenced from inside a declarative procedure by anything but RESUME.
+        // A debugging section has a rule of its own, §1985:XV.3.2.3 SR2.
         if (fromDeclarative && !target.IsDeclarative && kind != ProcedureReferenceKind.Resume)
             data.Edition.Warning(DiagnosticCatalog.DeclarativeReferencesNondeclarative,
                 $"{verb} '{name}': '{name}' is in the nondeclarative portion of the procedure division, and this "
-                + $"statement is in declarative section '{referencingSection!.Name}' — \""
-                + data.Edition.Edition.Cite("Within a declarative procedure, there must be no reference to any nondeclarative procedures",
-                    DeclarativeNoReference, y2002: DeclarativeNoReference, y2014: DeclarativeNoReference)
-                + "\" ("
-                + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR3", "§1985:VII.4.6.4 GR2", "§1985:VIII.4.8.4 GR2", "§1985:IX.4.8.4 GR2",
-                    "§2002:14.8.45.2 SR3", "§2014:14.9.45.2 SR3").AtEveryOrganization(data.Edition.Edition.Year))
-                + ")");
+                + $"statement is in declarative section '{referencingSection!.Name}' — "
+                + (referencingSection.IsDebugging ? DebuggingNoReference : NoReferenceRule(data.Edition.Edition, referencingSection)));
         return true;
     }
+
+    private const string DebuggingNoReference =
+        "\"Except in the USE FOR DEBUGGING statement itself, there must be no reference to any non-declarative procedure within "
+        + "the debugging section\" (§1985:XV.3.2.3 SR2)";
+
+    /// <summary>The edition's rule that a declarative procedure references no nondeclarative procedure, quoted and cited: COBOL-85
+    /// states it for a USE BEFORE REPORTING section in the Report Writer module.</summary>
+    private static string NoReferenceRule(EditionInfo edition, SectionInfo section) =>
+        "\"" + edition.Cite("Within a declarative procedure, there must be no reference to any nondeclarative procedures",
+            DeclarativeNoReference, y2002: DeclarativeNoReference, y2014: DeclarativeNoReference)
+        + "\" ("
+        + EditionInfo.Designated((section.IsBeforeReporting
+            ? new EditionCite("§2023:14.9.49.3 SR3", "§1985:XIII.4.9.4 GR2", Iso2002: "§2002:14.8.45.2 SR3", Iso2014: "§2014:14.9.45.2 SR3")
+            : new EditionCite("§2023:14.9.49.3 SR3", "§1985:VII.4.6.4 GR2", "§1985:VIII.4.8.4 GR2", "§1985:IX.4.8.4 GR2",
+                "§2002:14.8.45.2 SR3", "§2014:14.9.45.2 SR3")).AtEveryOrganization(edition.Year))
+        + ")";
 
     /// <summary>One end of a procedure range, described the way SR11 divides them: the declarative section it
     /// belongs to, or the nondeclarative portion (ISO §2023:14.3).</summary>
@@ -2032,7 +2047,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// enforced on one arm only. ⚠ On the SEQUENTIAL-organization arm it is
     /// DEFENCE IN DEPTH, not the only guard: §2023:12.4.5.5.2 SR2 ("The DYNAMIC and RANDOM phrases shall not be
     /// specified for a sequential file") is screened at the FILE CONTROL ENTRY
-    /// (<c>FileControlBinder.BindFileControl</c>, COBOL1858), so <c>IsSequential &amp;&amp; AccessMode is Random</c>
+    /// (<c>FileControlKeyScreen</c>, COBOL1858), so <c>IsSequential &amp;&amp; AccessMode is Random</c>
     /// does not reach a statement at all. It stays because it is the STATEMENT's own rule and costs a
     /// field test — never because the entry rule might be missing.
     /// <para>The message names EVERY phrase the statement actually wrote — the at-end bracket carries choice

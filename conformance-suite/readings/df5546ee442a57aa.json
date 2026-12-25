@@ -1,0 +1,10 @@
+{"rule-digest": "df5546ee442a57aa",
+ "parts": [
+  {"id": "name", "text": "EC-OO-NULL is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_44-2", "test-digest": "3727f4c80b1c5c98", "shows": ["fatality"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1_5-T14_49", "test-digest": "beca30d2d902538a", "shows": ["name", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "ec_oo_null_invoke", "test-digest": "0d47d239ec998f00", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

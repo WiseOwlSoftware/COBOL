@@ -1,0 +1,9 @@
+{"rule-digest": "7c9cf4c9d9861cfc",
+ "parts": [
+  {"id": "ec-overflow", "text": "page overflow: EC-I-O-EOP-OVERFLOW is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "ec-eop", "text": "footing area: EC-I-O-EOP is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "imperative-statement-1 is executed, then control goes to the end of the WRITE", "observable": "yes", "restricts": "no"},
+  {"id": "not-ignored", "text": "the NOT END-OF-PAGE phrase is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_47_3-23", "test-digest": "e811e8b28cbc1352", "shows": ["phrase", "not-ignored"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb854_write_eop_exception_conditions", "test-digest": "e4b436f789f58284", "shows": ["ec-overflow", "ec-eop", "phrase"], "how": "read", "reader": "sonnet"}]}

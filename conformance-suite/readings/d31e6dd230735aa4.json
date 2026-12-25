@@ -1,0 +1,8 @@
+{"rule-digest": "d31e6dd230735aa4",
+ "parts": [
+  {"id": "x", "text": "X with one of B, 0, /", "observable": "yes", "restricts": "no"},
+  {"id": "a", "text": "A without X", "observable": "yes", "restricts": "no"},
+  {"id": "char", "text": "X with character-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["x", "char"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "picture_symbols_of_the_edited_categories", "test-digest": "f5e026367da8a6cc", "shows": ["a"], "how": "read", "reader": "claude-sonnet-5-6"}]}

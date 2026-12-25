@@ -1,0 +1,11 @@
+{"rule-digest": "e7de5722764c86bb",
+ "parts": [
+  {"id": "set", "text": "a status that is not 00 sets the associated exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "with an AT END or INVALID KEY phrase that applies no other exception processing statement runs", "observable": "yes", "restricts": "no"},
+  {"id": "on-exception", "text": "with ON EXCEPTION on DELETE FILE only its statements may run", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "otherwise the applicable exception processing statements run", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["phrase", "otherwise"], "how": "read", "reader": "opus"},
+  {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["set", "on-exception", "otherwise"], "how": "read", "reader": "opus"},
+  {"test": "pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception", "test-digest": "52b3d83bb298592c", "shows": ["set", "on-exception", "otherwise"], "how": "read", "reader": "opus"},
+  {"test": "pb7903_rollback_reopen_refused", "test-digest": "29cc087e5ba491b6", "shows": ["set", "otherwise"], "how": "read", "reader": "opus"}]}

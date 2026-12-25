@@ -1,0 +1,9 @@
+{"rule-digest": "f271ec581498966d",
+ "parts": [
+  {"id": "group", "text": "a move with an alphanumeric group is as alphanumeric to alphanumeric, without conversion and without regard to the items in it", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "bit group items and national group items are treated as elementary items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_14_3-2", "test-digest": "41fddf93d57535d2", "shows": ["national"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_24_3-2", "test-digest": "7c979be76052069b", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "move_to_and_from_a_bit_group", "test-digest": "8e9397f3d686a41a", "shows": ["national"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7651-noninteger-numeric-to-group", "test-digest": "2c7de13165ad113d", "shows": ["group"], "how": "read", "reader": "opus"}]}

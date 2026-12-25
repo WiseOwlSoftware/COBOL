@@ -1,0 +1,8 @@
+{"rule-digest": "fe878f3a73bc4a3c",
+ "parts": [
+  {"id": "unchanged", "text": "the value is unchanged: the order for that key does not change", "observable": "yes", "restricts": "no"},
+  {"id": "changed", "text": "the value is changed: the order may change", "observable": "yes", "restricts": "no"},
+  {"id": "duplicate-last", "text": "among duplicates of the new value the record is logically last", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2rw08_alt_key_order", "test-digest": "c77275b41600cd37", "shows": ["unchanged", "changed", "duplicate-last"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["unchanged", "changed", "duplicate-last"], "how": "read", "reader": "claude-opus-5-6"}]}

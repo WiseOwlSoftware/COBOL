@@ -1,0 +1,8 @@
+{"rule-digest": "2b25475f8225bc03",
+ "parts": [
+  {"id": "sequential", "text": "ACCESS MODE IS SEQUENTIAL", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "ACCESS MODE IS RANDOM", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "ACCESS MODE IS DYNAMIC", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4236_assign_clause_forms", "test-digest": "30755d3b0fc74ac7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "sonnet"}]}

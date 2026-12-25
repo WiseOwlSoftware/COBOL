@@ -1,0 +1,8 @@
+{"rule-digest": "cf266c9d26579a2f",
+ "parts": [
+  {"id": "detail", "text": "a detail may be on LAST DETAIL and not after it", "observable": "yes", "restricts": "no"},
+  {"id": "heading", "text": "a control heading may be on LAST DETAIL and not after it", "observable": "yes", "restricts": "no"},
+  {"id": "footing", "text": "a control footing may be on FOOTING and not after it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_8-2", "test-digest": "fa231410823c4a4f", "shows": ["detail"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c20_page_clause_defaults", "test-digest": "fffe9448afff0867", "shows": ["heading", "footing"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "5f7999dfeaebc75d",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION INTEGER-OF-DAY ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_37_1", "test-digest": "3fc40a6144c7e915", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f36_02", "test-digest": "a3c838a1c687ee2d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

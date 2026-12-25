@@ -1,0 +1,10 @@
+{"rule-digest": "97d8cfd4859eac99",
+ "parts": [
+  {"id": "header", "text": "a. a division ends at the header of a succeeding division", "observable": "yes", "restricts": "no"},
+  {"id": "id-header", "text": "b. at an Identification Division header which starts another source program", "observable": "yes", "restricts": "no"},
+  {"id": "end-header", "text": "c. at the end program header", "observable": "yes", "restricts": "no"},
+  {"id": "physical-end", "text": "d. at the position after which no more source lines occur", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_3_3-1", "test-digest": "ae45c5bc4b4964f0", "shows": ["id-header", "end-header"], "how": "read", "reader": "opus"},
+  {"test": "pb5239_contained_without_procedure_division", "test-digest": "5f344493dc92fa51", "shows": ["header", "id-header"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-number-indentation-85", "test-digest": "39eda2e8d62c08ac", "shows": ["header", "id-header", "end-header", "physical-end"], "how": "read", "reader": "opus"}]}

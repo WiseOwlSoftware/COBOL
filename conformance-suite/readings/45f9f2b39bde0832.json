@@ -1,0 +1,14 @@
+{"rule-digest": "45f9f2b39bde0832",
+ "parts": [
+  {"id": "format", "text": "a) format validation: PICTURE, SIGN, USAGE", "observable": "yes", "restricts": "no"},
+  {"id": "distribution", "text": "b) input distribution: DESTINATION", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "c) content validation: CLASS and VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "relation", "text": "d) relation validation: INVALID", "observable": "yes", "restricts": "no"},
+  {"id": "error", "text": "e) error indication: VALIDATE-STATUS", "observable": "yes", "restricts": "no"},
+  {"id": "stages", "text": "each stage is executed for all the elements before the next", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_11_3-1", "test-digest": "34db0b1ac7bb8644", "shows": ["content"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-13_16_29_3-2-2", "test-digest": "5b5841d06bb21c44", "shows": ["relation"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_46_3-4", "test-digest": "097bb82e60aa4114", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_46_3-6", "test-digest": "a0108d9e82be3b4e", "shows": ["distribution"], "how": "read", "reader": "sonnet"},
+  {"test": "validate_stage_for_all_elements_first", "test-digest": "1dbb0ffaf520974a", "shows": ["distribution", "relation", "stages"], "how": "read", "reader": "sonnet"}]}

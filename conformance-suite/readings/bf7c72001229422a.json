@@ -1,0 +1,5 @@
+{"rule-digest": "bf7c72001229422a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exception_status_value", "test-digest": "feb916f59f2fbf52", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

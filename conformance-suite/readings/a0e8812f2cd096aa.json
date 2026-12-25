@@ -1,0 +1,9 @@
+{"rule-digest": "a0e8812f2cd096aa",
+ "parts": [
+  {"id": "unseeded", "text": "a first reference without argument-1 is accepted and yields a value", "observable": "yes", "restricts": "no"},
+  {"id": "seed-value", "text": "the seed value itself", "observable": "implementor", "restricts": "no", "clause": "§2023:15.75.3", "quote": "the seed value is defined by the implementor."}],
+ "pairs": [
+  {"test": "2002-AR-15_62_2-4", "test-digest": "bdc125d0cea50294", "shows": ["unseeded"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_random_seed_determination", "test-digest": "ff67e478e43252e7", "shows": ["unseeded"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_random_unseeded_first_reference", "test-digest": "7d975151fe7b644a", "shows": ["unseeded"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7035_random_both_forms_first_reference", "test-digest": "910a906d90647c10", "shows": ["unseeded"], "how": "read", "reader": "sonnet"}]}

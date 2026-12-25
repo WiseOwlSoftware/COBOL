@@ -58,6 +58,7 @@ SUITE_LOCALE_NATIONAL = "SUITE-LOCALE-NATIONAL"
 SUITE_ORDER_TABLE_NATIONAL = "SUITE-ORDER-TABLE-NATIONAL"
 SUITE_CODE_NAME = "SUITE-CODE-NAME"
 SUITE_LABEL_ITEM = "SUITE-LABEL-ITEM"
+SUITE_LABEL_ITEM_2 = "SUITE-LABEL-ITEM-2"
 
 #: The three forms of a value: a system-name, a COBOL word of the basic letters, digits and hyphens, at most 30 long, neither
 #: beginning nor ending with a hyphen and holding a letter (the shape every edition gives one before the implementor's own rules
@@ -97,7 +98,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                "SUITE-LOCALE's, both in UPPER-CASE and in LOWER-CASE"),
     SUITE_OTHER_LC_MONETARY: Placeholder(LITERAL, "the same for a locale that edits the amount 12 by the picture $Z9 in another way "
                                                   "than SUITE-LOCALE's, and gives TEST-NUMVAL-C another result for 1,234.50, for the "
-                                                  "two have other separators; each has a decimal separator"),
+                                                  "two have other separators; each has a decimal separator, and its currency "
+                                                  "code has three letters"),
     SUITE_OTHER_LC_MONETARY_SIGN: Placeholder(LITERAL, "the same for a locale that edits the amount -12 by the picture +99 in another way than "
                                                        "SUITE-LOCALE's"),
     SUITE_OTHER_LC_MONETARY_GROUP: Placeholder(LITERAL, "the same for a locale that edits the amount 1234567 by the picture 9(7) with another "
@@ -140,6 +142,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                               "than the native set"),
     SUITE_LABEL_ITEM: Placeholder(SYSTEM_NAME, "an implementor-name the VALUE OF clause of a sequential file accepts with an "
                                                "alphanumeric literal"),
+    SUITE_LABEL_ITEM_2: Placeholder(SYSTEM_NAME, "another implementor-name than SUITE-LABEL-ITEM's that the same clause accepts, with an "
+                                                 "alphanumeric literal or a data-name"),
 }
 
 #: The placeholders whose promise is about the characters CHAR gives under the native sequence. A program that writes one may read
@@ -181,6 +185,8 @@ def problems(names: object) -> list[str]:
     for k in OTHER_LOCALES:
         if first is not None and k in names and first[1:-1].casefold() == names[k][1:-1].casefold():
             out.append(f"implementor-names: {SUITE_LOCALE} and {k} name two different locales")
+    if SUITE_LABEL_ITEM in names and names[SUITE_LABEL_ITEM].casefold() == names.get(SUITE_LABEL_ITEM_2, "").casefold():
+        out.append(f"implementor-names: {SUITE_LABEL_ITEM} and {SUITE_LABEL_ITEM_2} are two different implementor-names")
     return out
 
 

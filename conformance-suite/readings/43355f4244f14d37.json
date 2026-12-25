@@ -1,0 +1,8 @@
+{"rule-digest": "43355f4244f14d37",
+ "parts": [
+  {"id": "characters", "text": "integer-2 CHARACTERS, and without the word", "observable": "yes", "restricts": "no"},
+  {"id": "records", "text": "integer-2 RECORDS", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "integer-1 TO integer-2 with both", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_10_2", "test-digest": "4c3d61de4c59881e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c02_block_contains_forms", "test-digest": "c198f058742d0736", "shows": ["characters", "records", "range"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "113b5b6842cca7d5",
+ "parts": [
+  {"id": "row", "text": "a report line is one row, its character positions beneath those of the line above", "observable": "yes", "restricts": "no"},
+  {"id": "number", "text": "lines are numbered from 1, by 1, from the top of the page", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p159", "test-digest": "b008b9774f415ad3", "shows": ["row", "number"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p258", "test-digest": "238b06fee0953954", "shows": [], "how": "read", "reader": "opus"}]}

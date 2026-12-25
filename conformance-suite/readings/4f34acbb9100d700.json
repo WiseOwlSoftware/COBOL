@@ -1,0 +1,6 @@
+{"rule-digest": "4f34acbb9100d700",
+ "parts": [
+  {"id": "same", "text": "same length as argument-1 where the correspondence is one to one", "observable": "yes", "restricts": "no"},
+  {"id": "varies", "text": "length may differ where not one to one", "observable": "implementor", "restricts": "no", "clause": "§2023:15.57.4", "quote": "depends on the content of argument-1 and the correspondence rules that are in effect"}],
+ "pairs": [
+  {"test": "RV-15_57_4-5", "test-digest": "e78b403b42e7c814", "shows": ["same"], "how": "read", "reader": "sonnet"}]}

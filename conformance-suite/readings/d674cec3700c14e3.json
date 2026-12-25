@@ -1,0 +1,10 @@
+{"rule-digest": "d674cec3700c14e3",
+ "parts": [
+  {"id": "lead", "text": "first format: optional leading sign, spaces, currency, digits", "observable": "yes", "restricts": "no"},
+  {"id": "trail", "text": "second format: trailing + - CR DB", "observable": "yes", "restricts": "no"},
+  {"id": "crdb", "text": "CR and DB in any mix of case", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "CR and DB of a national argument-1 are national characters", "observable": "yes", "restricts": "no"},
+  {"id": "comma", "text": "period and comma are the decimal and grouping separators, exchanged under DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_55_2-5", "test-digest": "a9e961638d1e007c", "shows": ["lead", "trail", "crdb"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "4a6ca9682dd43ce2", "shows": ["lead", "trail", "crdb", "national", "comma"], "how": "read", "reader": "sonnet"}]}

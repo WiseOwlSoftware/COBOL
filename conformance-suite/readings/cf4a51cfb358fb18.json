@@ -1,0 +1,14 @@
+{"rule-digest": "cf4a51cfb358fb18",
+ "parts": [
+  {"id": "object", "text": "shall not reference a data item of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "index", "text": "class index", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "class pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "variable-length", "text": "nor a variable-length group", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_8_4_1_3_2-1", "test-digest": "a99260676fa47f59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "class-condition-on-a-pointer", "test-digest": "a38377d9ad99acd9", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "class-condition-on-an-index-data-item", "test-digest": "02adb28945dc5932", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "class_condition_operand_classes_control", "test-digest": "067961bfc9269b39", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-class-condition-object", "test-digest": "3df733ba61adc675", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "suite14-class-condition-variable-group", "test-digest": "163bedcd477e1ca9", "shows": ["variable-length"], "how": "read", "reader": "opus"},
+  {"test": "suite14_class_condition_operand_control", "test-digest": "cdad6468177beb09", "shows": [], "how": "read", "reader": "opus"}]}

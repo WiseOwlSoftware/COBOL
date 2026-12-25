@@ -171,8 +171,13 @@ internal sealed class ReportEntryBinder(DataBinder host, ReportScope scope, Repo
             var group = st.Group;
             if (group is null)
             {
-                Edition.Error(DiagnosticCatalog.ReportGroupBefore01, $"RD '{model.DisplayName}': report group entry before any 01-level entry"
-                    + Edition.Edition.Cite(" (§1985:XIII.3.9.3 SR4a: \"The first entry that describes a report group must be a format 1 entry\")", "", y2002: "", y2014: ""));
+                // The rule is about the FIRST entry: one report, at that entry, for every entry that stands before the first level 1.
+                if (at.Index == 0 && ordinal == 0)
+                    Edition.Error(DiagnosticCatalog.ReportGroupBefore01, $"RD '{model.DisplayName}': report group entry before any 01-level entry ("
+                        + Edition.Edition.CiteRule("§1985:XIII.3.9.3 SR4a: \"The first entry that describes a report group must be a format 1 entry\"",
+                            "§2023:13.15.3 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\"",
+                            y2002: "§2002:13.13.2 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\"",
+                            y2014: "§2014:13.15.2 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\"") + ")");
                 return;
             }
             var chain = st.Chain;

@@ -1,0 +1,5 @@
+{"rule-digest": "a9a0a75f7a125029",
+ "parts": [
+  {"id": "rule", "text": "LINAGE-COUNTER is a special register: used without a declaration", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_2_2_1_3_3_1-2", "test-digest": "5e5c9c90a31b88df", "shows": ["rule"], "how": "read", "reader": "opus"}]}

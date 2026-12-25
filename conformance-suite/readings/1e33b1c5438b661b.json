@@ -1,0 +1,8 @@
+{"rule-digest": "1e33b1c5438b661b",
+ "parts": [
+  {"id": "each", "text": "the program address is placed in each receiver, in the order written", "observable": "yes", "restricts": "no"},
+  {"id": "identified", "text": "Item identification of the receiver is done immediately before its value is changed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-16", "test-digest": "6366542e314d4767", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8120_set_program_pointer_order", "test-digest": "1534995dbd8d79e6", "shows": ["each", "identified"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

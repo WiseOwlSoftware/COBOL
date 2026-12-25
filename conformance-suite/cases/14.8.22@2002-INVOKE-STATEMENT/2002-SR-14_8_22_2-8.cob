@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_22_2-8
-      *> rules: [2002-SR-14.8.22.2-8]
+      *> rules: [2002-SR-14.8.22.2-8, 2014-SR-14.9.22.2-8,
+      *>    SR-14.9.23.3-8]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-14_8_22_2-8-control
       *>---
       *> §2002:14.8.22.2 SR8 (INVOKE statement). A refusal: the rule
       *> forbids line 9 of the program below, and WiseOwl refuses it at
@@ -17,5 +19,5 @@
        01 MNAME PIC 9(4) VALUE 1.
        01 MNAMEX PIC X(10) VALUE "M".
        PROCEDURE DIVISION.
-           INVOKE OBJ MNAME
+<<         INVOKE OBJ MNAME
            STOP RUN.

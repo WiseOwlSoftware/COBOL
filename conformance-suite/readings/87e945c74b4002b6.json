@@ -1,0 +1,5 @@
+{"rule-digest": "87e945c74b4002b6",
+ "parts": [
+  {"id": "rule", "text": "MESSAGE and SEGMENT, NO DATA, WITH DATA, END-RECEIVE, each written and left out", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_receive_forms_accepted", "test-digest": "c15369f2edacf142", "shows": ["rule"], "how": "read", "reader": "opus"}]}

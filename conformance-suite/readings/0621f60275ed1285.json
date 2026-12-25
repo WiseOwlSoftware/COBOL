@@ -1,0 +1,6 @@
+{"rule-digest": "0621f60275ed1285",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_41_4-4", "test-digest": "40407b3a0c8f112a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

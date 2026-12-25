@@ -1,0 +1,18 @@
+{"rule-digest": "a239d94bc326844c",
+ "parts": [
+  {"id": "lock", "text": "a successful OPEN sets a file lock that refuses incompatible opens", "observable": "yes", "restricts": "no"},
+  {"id": "close", "text": "an explicit CLOSE removes it", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "an implicit CLOSE removes it", "observable": "yes", "restricts": "no"},
+  {"id": "commit", "text": "under APPLY COMMIT the lock of a closed file goes with the COMMIT", "observable": "yes", "restricts": "no"},
+  {"id": "rollback", "text": "under APPLY COMMIT the lock of a file opened since goes with the ROLLBACK", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_14-p8", "test-digest": "066908aab358aa1a", "shows": ["lock", "close"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_14-p8-2", "test-digest": "697adcce777f113e", "shows": ["lock", "close"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_1_15-p8", "test-digest": "d5ee4127d5e619f5", "shows": ["lock", "commit", "rollback"], "how": "read", "reader": "opus"},
+  {"test": "implicit_close_removes_the_file_lock", "test-digest": "234404d4a6f4fa2e", "shows": ["lock", "implicit"], "how": "read", "reader": "opus"},
+  {"test": "pb7903_rollback_open_state_indexed", "test-digest": "b7eb611bf6b2dcfd", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"},
+  {"test": "pb7903_rollback_open_state_line_sequential", "test-digest": "183c9454d7883a0a", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"},
+  {"test": "pb7903_rollback_open_state_of_several_files", "test-digest": "bc78957c3aa9bf59", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"},
+  {"test": "pb7903_rollback_open_state_relative", "test-digest": "91bb53e32cbeab38", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"},
+  {"test": "pb7903_rollback_open_state_sequential", "test-digest": "4c5c37a8086608ac", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"},
+  {"test": "pb7903_rollback_reopen_refused", "test-digest": "29cc087e5ba491b6", "shows": ["lock", "rollback"], "how": "read", "reader": "opus"}]}

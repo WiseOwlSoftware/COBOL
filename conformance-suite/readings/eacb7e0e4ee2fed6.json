@@ -1,0 +1,9 @@
+{"rule-digest": "eacb7e0e4ee2fed6",
+ "parts": [
+  {"id": "no-other-end", "text": "A boolean expression shall end with one of the following", "observable": "yes", "restricts": "yes"},
+  {"id": "ends", "text": "the symbol ), an identifier that references a boolean data item, a boolean literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_8_2-2-legal", "test-digest": "d3985d57dee3001f", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "boolean-expression-ends-with-binary-operator", "test-digest": "678fcc6b2192884b", "shows": ["no-other-end"], "how": "read", "reader": "opus"},
+  {"test": "boolean-expression-ends-with-numeric-item", "test-digest": "7853597bf5387e39", "shows": ["no-other-end"], "how": "read", "reader": "opus"},
+  {"test": "boolean_expression_first_and_last_control", "test-digest": "1f99a53da9753129", "shows": [], "how": "read", "reader": "opus"}]}

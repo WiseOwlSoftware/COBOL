@@ -1,0 +1,4 @@
+{"rule-digest": "2f10e29ff7f8bc50",
+ "parts": [
+  {"id": "rule", "text": "the value of ACTIVATING from a nested program", "observable": "implementor", "restricts": "no", "clause": "§2023:15.65.4 RV6", "quote": "it is implementor defined what value is returned"}],
+ "pairs": []}

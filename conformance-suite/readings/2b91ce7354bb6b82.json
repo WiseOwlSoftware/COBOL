@@ -1,0 +1,5 @@
+{"rule-digest": "2b91ce7354bb6b82",
+ "parts": [
+  {"id": "path", "text": "a record whose alternate key is suppressed is not reached through that key", "observable": "yes", "restricts": "no"},
+  {"id": "duplicates", "text": "it is placed in the file as though the key were not checked for duplicates", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,6 @@
+{"rule-digest": "1695f8f734f14f85",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rc09_intermediate_rounding_without_is", "test-digest": "9a773d6c0c186eea", "shows": ["rule"], "how": "read", "reader": "opus"}]}

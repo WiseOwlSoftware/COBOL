@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_36_2-6-legal
-      *> rules: [2002-SR-14.8.36.2-6]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.36.2-6, SR-14.9.40.3-6,
+      *>    2014-SR-14.9.36.2-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.36.2 SR6 (SORT statement). An output test: the

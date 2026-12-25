@@ -1,0 +1,5 @@
+{"rule-digest": "5eb4dae38fa27a5a",
+ "parts": [
+  {"id": "value", "text": "under standard arithmetic PI is (3 + .14159265358979323846264338327950)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-RV-15_68_2-2", "test-digest": "e172178db71f8eb4", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

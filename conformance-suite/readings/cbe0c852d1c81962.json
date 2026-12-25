@@ -1,0 +1,5 @@
+{"rule-digest": "cbe0c852d1c81962",
+ "parts": [
+  {"id": "rule", "text": "the sequence number area may hold any characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "c232f2aa66b622f9",
+ "parts": [
+  {"id": "rule", "text": "the range may lie in one or more non-independent segments", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_3_3_2-1", "test-digest": "bd84a6fc1fca8ac4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-1-control", "test-digest": "12abf860377f151b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-L2_1", "test-digest": "5e06218f7d5028f1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-L2_1-control", "test-digest": "1addbd4c722cdb8f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5442-unreached-section-s2", "test-digest": "0a0f3dace4e1fcd1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5442-unreached-section-s4", "test-digest": "a6c1e7050ba635fd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb6007-detour-out-of-the-named-procedures-s1", "test-digest": "a673c0cfa6582dbf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6007-perform-reach-out-and-back-85", "test-digest": "9c7cab0cbf037ef7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6007-perform-reach-out-and-back-85-control", "test-digest": "1f55d2b6b8875b8d", "shows": [], "how": "read", "reader": "opus"}]}

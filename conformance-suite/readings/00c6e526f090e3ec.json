@@ -1,0 +1,9 @@
+{"rule-digest": "00c6e526f090e3ec",
+ "parts": [
+  {"id": "figurative-and-other", "text": "when one of the operands is a figurative constant, the class of the other operand", "observable": "yes", "restricts": "no"},
+  {"id": "both-figurative", "text": "when both are figurative constants, alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "the same class as the operands", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_3_3-1", "test-digest": "8d05d1a2acc8b343", "shows": ["figurative-and-other"], "how": "read", "reader": "opus"},
+  {"test": "concatenation_operand_classes", "test-digest": "94776943d5ffc482", "shows": ["both-figurative", "same"], "how": "read", "reader": "opus"},
+  {"test": "g2002_concat_class_figurative_pairs", "test-digest": "2b5e9419b097511e", "shows": ["figurative-and-other", "both-figurative", "same"], "how": "read", "reader": "opus"}]}

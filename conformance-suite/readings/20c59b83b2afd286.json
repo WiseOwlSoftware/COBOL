@@ -1,0 +1,9 @@
+{"rule-digest": "20c59b83b2afd286",
+ "parts": [
+  {"id": "start", "text": "The alignment of the start of a strongly-typed group item relative to the first item within that group is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2002:8.5.1.5.5", "quote": "The alignment of the start of a strongly-typed group item relative to the first item within that group is defined by the implementor"},
+  {"id": "boolean", "text": "The alignment of the group shall be coincident with the first item when that item is a data item of class boolean", "observable": "yes", "restricts": "no"},
+  {"id": "national-object-pointer", "text": "coincident with the first item when that item is a national group item or a data item of class object or pointer", "observable": "no", "restricts": "no", "clause": "§2002:13.16.27.2 SR1", "quote": "The GROUP-USAGE clause may be specified only if the subject of the entry is a group item that is not strongly typed."},
+  {"id": "essential", "text": "the essential characteristics of the type, as defined in 8.5.3, Types, is preserved", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_5_5-p2", "test-digest": "693e534f9abc1037", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong_group_starts_at_its_boolean_item", "test-digest": "ca33fec3ae6de837", "shows": ["boolean", "essential"], "how": "read", "reader": "claude-opus-5-6"}]}

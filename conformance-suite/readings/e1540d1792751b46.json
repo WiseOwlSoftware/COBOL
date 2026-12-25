@@ -1,0 +1,9 @@
+{"rule-digest": "e1540d1792751b46",
+ "parts": [
+  {"id": "relative", "text": "a) the relative key item", "observable": "yes", "restricts": "no"},
+  {"id": "indexed", "text": "b) the record key item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_4_5_5_3-3", "test-digest": "2b368fdb33ed50d5", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "g2acc03_subscripted_key_access", "test-digest": "b481121cf8dc9db4", "shows": ["relative", "indexed"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["relative", "indexed"], "how": "read", "reader": "opus"},
+  {"test": "l1c12_access_mode_random_dynamic", "test-digest": "f008d2075688c08d", "shows": ["relative", "indexed"], "how": "read", "reader": "opus"}]}

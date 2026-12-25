@@ -1,0 +1,10 @@
+{"rule-digest": "067a1cf76f5e3f70",
+ "parts": [
+  {"id": "concat", "text": "a) in a concatenation expression the length is one character", "observable": "yes", "restricts": "no"},
+  {"id": "associated", "text": "b) in a VALUE clause or in association with an item the string is repeated and truncated to the size of the item, whatever JUSTIFIED says", "observable": "yes", "restricts": "no"},
+  {"id": "single", "text": "a figurative constant other than ALL literal has one character where nothing else gives a length", "observable": "yes", "restricts": "no"},
+  {"id": "all-literal", "text": "the length is that of literal-1 for ALL literal where nothing else gives one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_2_5_3-2", "test-digest": "c4f57b597e99d996", "shows": ["associated", "single", "all-literal"], "how": "read", "reader": "opus"},
+  {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["concat", "associated", "single", "all-literal"], "how": "read", "reader": "opus"},
+  {"test": "pb7710_all_literal_value_of_dynamic_length_item", "test-digest": "14bc09efeb7aea4a", "shows": ["associated", "all-literal"], "how": "read", "reader": "opus"}]}

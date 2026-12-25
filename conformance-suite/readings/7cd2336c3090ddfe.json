@@ -1,0 +1,11 @@
+{"rule-digest": "7cd2336c3090ddfe",
+ "parts": [
+  {"id": "neither", "text": "no phrase: the whole item takes part", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "identifier-4 of length zero", "observable": "yes", "restricts": "no"},
+  {"id": "before", "text": "BEFORE: up to the first occurrence of the delimiter", "observable": "yes", "restricts": "no"},
+  {"id": "before-absent", "text": "BEFORE without an occurrence: as if not specified", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "AFTER: from the position after the delimiter", "observable": "yes", "restricts": "no"},
+  {"id": "after-absent", "text": "AFTER without an occurrence: nothing takes part", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_21_3-8", "test-digest": "9cb0d63d15136c46", "shows": ["before", "before-absent", "after", "after-absent"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["neither", "zero-length", "before", "before-absent", "after", "after-absent"], "how": "read", "reader": "claude-opus-5-6"}]}

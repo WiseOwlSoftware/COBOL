@@ -1,0 +1,16 @@
+{"rule-digest": "5b4c35addc87646e",
+ "parts": [
+  {"id": "perform", "text": "a WHEN phrase of an exception-checking PERFORM that matches comes before the declarative; without a match the declarative is executed", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "an AT END, INVALID KEY or like phrase comes before the declarative", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "the declarative naming the file is executed", "observable": "yes", "restricts": "no"},
+  {"id": "input", "text": "ON INPUT serves a file open in, or being opened in, the input mode", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "ON OUTPUT serves the output mode", "observable": "yes", "restricts": "no"},
+  {"id": "i-o", "text": "ON I-O serves the I-O mode", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "ON EXTEND serves the extend mode", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["input", "output", "i-o", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["phrase", "file"], "how": "read", "reader": "opus"},
+  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["perform", "input"], "how": "read", "reader": "opus"},
+  {"test": "pb344_use_mode_invalid_key_2023", "test-digest": "dd8fa4aa1a627692", "shows": ["phrase", "file", "input", "i-o"], "how": "read", "reader": "opus"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["phrase", "file"], "how": "read", "reader": "opus"},
+  {"test": "pb9242_when_open_mode_enables_no_other_mode", "test-digest": "56c601578a61676e", "shows": ["perform", "file"], "how": "read", "reader": "opus"}]}

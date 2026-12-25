@@ -1,0 +1,8 @@
+{"rule-digest": "8cefb930e6cea29a",
+ "parts": [
+  {"id": "low", "text": "argument-1 is greater than zero", "observable": "yes", "restricts": "no"},
+  {"id": "high", "text": "argument-1 is at most the number of positions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_14_2-2", "test-digest": "fb20ced2daf32b99", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_16_3-2", "test-digest": "6d2a55408446a8e6", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_char_national_position", "test-digest": "145072fb1aab991c", "shows": [], "how": "read", "reader": "sonnet"}]}

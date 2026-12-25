@@ -1,0 +1,9 @@
+{"rule-digest": "80e8289e9399f3fd",
+ "parts": [
+  {"id": "alphanumeric", "text": "alphanumeric data on the medium are in the character set of alphabet-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "national data are in that of alphabet-name-2", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The CODE-SET clause is dependent upon a device capable of supporting the specified code."}],
+ "pairs": [
+  {"test": "2002-GR-13_16_13_3-2", "test-digest": "dbc1bfb0776651d1", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb110_code_set_identity", "test-digest": "db321f1a45cdda71", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb4544_code_set_for_alphanumeric", "test-digest": "b6d723a32c3d5656", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_code_set_every_item_both_ways", "test-digest": "63598bdbc46a9095", "shows": ["alphanumeric"], "how": "read", "reader": "sonnet"}]}

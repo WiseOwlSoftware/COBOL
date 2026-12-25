@@ -1,0 +1,6 @@
+{"rule-digest": "aad1bde5d5c203e0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_implicit_commit_at_the_end", "test-digest": "310db8fefdd3bc46", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -2,7 +2,7 @@
       *> id: pb7031_rerun_every_forms_85
       *> rules: [1985-FMT-VII.2.12.2, 1985-SR-VII.2.12.3-1,
       *>     1985-SR-VII.2.12.3-2, 1985-SR-VII.2.12.3-3,
-      *>     1985-SR-VII.2.12.3-4]
+      *>     1985-SR-VII.2.12.3-4, 1985-FMT-VII.2.10.2]
       *> accept: [85]
       *> requires: [A.3-28]
       *> source-format: fixed

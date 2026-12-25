@@ -1,0 +1,7 @@
+{"rule-digest": "54fb2006802a0fa2",
+ "parts": [
+  {"id": "length", "text": "the length of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "letters", "text": "each uppercase letter becomes the lowercase letter", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is alphanumeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_22_1-p1", "test-digest": "a6233c83570487b1", "shows": ["length", "letters", "type"], "how": "read", "reader": "opus"}]}

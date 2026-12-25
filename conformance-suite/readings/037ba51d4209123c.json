@@ -1,0 +1,16 @@
+{"rule-digest": "037ba51d4209123c",
+ "parts": [
+  {"id": "transfer", "text": "all records of file-name-2 and file-name-3 are transferred", "observable": "yes", "restricts": "no"},
+  {"id": "open-mode", "text": "a USING file in the open mode: EC-SORT-MERGE-FILE-OPEN and the MERGE terminates", "observable": "yes", "restricts": "no"},
+  {"id": "initiation", "text": "a) each file is opened as by OPEN INPUT, its USE procedure executed", "observable": "yes", "restricts": "no"},
+  {"id": "size-kept", "text": "b) a record written to a variable-length file-name-1 keeps the size it had when read", "observable": "yes", "restricts": "no"},
+  {"id": "size-range", "text": "b) a record larger or smaller than file-name-1 allows: EC-SORT-MERGE-RELEASE (syntax rule 3 keeps a consistently described USING file within that range, so only a fixed-attribute conflict reaches it)", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.26.3 GR8", "quote": "The implementor defines which of the fixed-file attributes are validated"},
+  {"id": "termination", "text": "c) each file is closed as by CLOSE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_23_3-11", "test-digest": "af5fa9e2f995d650", "shows": ["transfer"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_23_3-7", "test-digest": "a7b3ba04ba2d6a26", "shows": ["initiation"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_closes_its_using_files", "test-digest": "a90e4ef5e6d8cc47", "shows": ["transfer", "termination"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_keeps_each_record_size", "test-digest": "c49abb355556653c", "shows": ["transfer", "size-kept"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_of_an_open_using_file", "test-digest": "a1a8a66e1b063430", "shows": ["open-mode"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "14aa44ac7c80e8c4", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb5612_merge_using_open_fatal_2002", "test-digest": "0eed8ece138b568c", "shows": ["open-mode"], "how": "read", "reader": "sonnet"}]}

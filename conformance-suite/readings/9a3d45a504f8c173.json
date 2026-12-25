@@ -1,0 +1,8 @@
+{"rule-digest": "9a3d45a504f8c173",
+ "parts": [
+  {"id": "difference", "text": "the value to be subtracted is subtracted from literal-2 or identifier-2 and the result is stored in every GIVING item", "observable": "yes", "restricts": "no"},
+  {"id": "sum", "text": "several operands before FROM are added first", "observable": "yes", "restricts": "no"},
+  {"id": "std", "text": "under standard-decimal or standard-binary arithmetic the result equals that of the arithmetic expression in standard intermediate form", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb134_giving_sending_operands", "test-digest": "770bc83a7b3df33a", "shows": ["difference"], "how": "read", "reader": "opus"},
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["difference", "sum", "std"], "how": "read", "reader": "sonnet"}]}

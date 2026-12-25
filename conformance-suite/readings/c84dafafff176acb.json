@@ -1,0 +1,6 @@
+{"rule-digest": "c84dafafff176acb",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2_relop_format1_simple", "test-digest": "ff75ea3b82709b5f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb333_start_general_relation_operators", "test-digest": "a058c75bf73d6999", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "b8455c49a29acfec",
+ "parts": [
+  {"id": "used", "text": "the sequence is the one the rules below give", "observable": "yes", "restricts": "no"},
+  {"id": "validated", "text": "what a later OPEN with another sequence does", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4 GR10", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement."}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_6_3-1", "test-digest": "9761686658dc6490", "shows": ["used"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["used"], "how": "read", "reader": "opus"},
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": ["used"], "how": "read", "reader": "opus"}]}

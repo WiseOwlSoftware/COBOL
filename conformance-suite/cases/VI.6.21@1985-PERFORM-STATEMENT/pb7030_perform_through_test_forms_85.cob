@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7030_perform_through_test_forms_85
-      *> rules: [1985-FMT-VI.6.21.2, 2014-FMT-14.9.27.1]
-      *> accept: [85, 2014]
+      *> rules: [1985-FMT-VI.6.21.2, 2014-FMT-14.9.27.1,
+      *>    2002-FMT-14.8.27.1, FMT-14.9.28.2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.21.2 - the words THROUGH and THRU are alternatives

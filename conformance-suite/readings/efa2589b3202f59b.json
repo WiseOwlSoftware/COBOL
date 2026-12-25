@@ -1,0 +1,5 @@
+{"rule-digest": "efa2589b3202f59b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_lock_mode_without_effect", "test-digest": "4b269760d529b9b1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

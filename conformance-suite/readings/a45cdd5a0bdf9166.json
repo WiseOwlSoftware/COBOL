@@ -1,0 +1,8 @@
+{"rule-digest": "a45cdd5a0bdf9166",
+ "parts": [
+  {"id": "optional", "text": "the separator space may follow any separator but the opening delimiter of a literal", "observable": "yes", "restricts": "no"},
+  {"id": "in-literal", "text": "a space after the opening delimiter is part of the literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_2-9", "test-digest": "7dbe043ddeab9dac", "shows": ["optional", "in-literal"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_3_5-9", "test-digest": "da41bde0ed292932", "shows": ["optional", "in-literal"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_separator_spaces", "test-digest": "0f4dddadc450eec2", "shows": ["optional", "in-literal"], "how": "read", "reader": "opus"}]}

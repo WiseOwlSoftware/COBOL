@@ -1,0 +1,11 @@
+{"rule-digest": "2d1c8a2cb87f2d57",
+ "parts": [
+  {"id": "program", "text": "END PROGRAM of a program definition", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "END PROGRAM and END FUNCTION of a prototype", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "END FUNCTION of a function definition", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "END CLASS, END FACTORY and END OBJECT", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "END METHOD with and without the method-name", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "END INTERFACE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-10_7_2", "test-digest": "d8fe763490c75346", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["program", "prototype", "function", "class", "method", "interface"], "how": "read", "reader": "opus"}]}

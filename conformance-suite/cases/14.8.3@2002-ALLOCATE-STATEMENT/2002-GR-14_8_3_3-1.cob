@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_3_3-1
       *> rules: [2002-GR-14.8.3.3-1, 2014-GR-14.9.3.3-1,
-      *>    2014-FMT-14.9.3.1]
-      *> accept: [2002, 2014]
+      *>    2014-FMT-14.9.3.1, GR-14.9.3.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.3.3 GR1 (ALLOCATE statement). An output test: the
@@ -12,14 +12,15 @@
       *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK: GR1:
       *> "If arithmetic-expression-1 does not evaluate to an integer,
       *> the result is rounded up to the next whole number." GR2: 0 or
-      *> negative gives NULL; by scripts/spec/place_witnesses.py
+      *> negative gives NULL. 0.4 is rounded up to 1; truncated or
+      *> rounded to the nearest it is 0, NULL. By scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALLOC1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 PTR USAGE POINTER.
-       01 N PIC 9V9 VALUE 0.5.
+       01 N PIC 9V9 VALUE 0.4.
        01 BUF PIC X BASED.
        PROCEDURE DIVISION.
            ALLOCATE N * 1 CHARACTERS RETURNING PTR

@@ -1,0 +1,8 @@
+{"rule-digest": "0bfd3937d457b349",
+ "parts": [
+  {"id": "delete", "text": "END-DELETE", "observable": "yes", "restricts": "no"},
+  {"id": "receive", "text": "END-RECEIVE", "observable": "yes", "restricts": "no"},
+  {"id": "subtract", "text": "END-SUBTRACT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_receive_forms_accepted", "test-digest": "c15369f2edacf142", "shows": ["receive"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_scope_terminators", "test-digest": "f5791c4211c29338", "shows": ["delete", "subtract"], "how": "read", "reader": "opus"}]}

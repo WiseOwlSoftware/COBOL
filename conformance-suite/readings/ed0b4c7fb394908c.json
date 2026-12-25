@@ -1,0 +1,9 @@
+{"rule-digest": "ed0b4c7fb394908c",
+ "parts": [
+  {"id": "numeric", "text": "a numeric item is compared as two numeric operands", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "an index data item is compared as two index data items", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "another item is compared as two nonnumeric operands", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf35_01", "test-digest": "43ddf9bc76c450f3", "shows": ["other"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5774_control_index_data_item_85", "test-digest": "6f61215e5a5b751d", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "pb5782_numeric_control_signed_zero", "test-digest": "c6f5f184feccc994", "shows": ["numeric"], "how": "read", "reader": "sonnet"}]}

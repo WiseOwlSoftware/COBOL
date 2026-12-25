@@ -1,0 +1,6 @@
+{"rule-digest": "22e0652e30a25a26",
+ "parts": [
+  {"id": "object", "text": "what follows the OBJECT paragraph is the instance definition: its methods are those of the instance objects", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_7-p1", "test-digest": "0ffe728c81747a57", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_8_4-1", "test-digest": "71ce446848ff975a", "shows": ["object"], "how": "read", "reader": "opus"}]}

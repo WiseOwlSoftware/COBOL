@@ -1,0 +1,4 @@
+{"rule-digest": "eb7cf57b2ae91d44",
+ "parts": [
+  {"id": "record-key", "text": "without KEY the comparison uses the RECORD KEY item", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

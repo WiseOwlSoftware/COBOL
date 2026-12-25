@@ -1,0 +1,10 @@
+{"rule-digest": "ced7a808bb65e09a",
+ "parts": [
+  {"id": "value", "text": "the content of the argument with the greatest value", "observable": "yes", "restricts": "no"},
+  {"id": "collate", "text": "alphanumeric and national values compare as simple conditions do, by the collating sequence in effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "max_and_min_by_the_collating_sequence", "test-digest": "8bb03c76f40ba5f9", "shows": ["value", "collate"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3839_max_min_round_once", "test-digest": "3ac015add7f140ed", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4622_float_item_function_value_standard_decimal", "test-digest": "da4570040595a680", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_selection_alignment", "test-digest": "82e84234ab220bf0", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8560_max_min_content_sign", "test-digest": "a3eb4db7d6c7b691", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

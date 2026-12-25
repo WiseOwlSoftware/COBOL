@@ -1,0 +1,5 @@
+{"rule-digest": "41fa4237a312ddf7",
+ "parts": [
+  {"id": "rule", "text": "DEBUG-CONTENTS is large enough for the data", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XV_3_2_4-15", "test-digest": "220057495689a98c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "5a4174f93b0bea13",
+ "parts": [
+  {"id": "overrides", "text": "the SHARING phrase overrides the SHARING clause", "observable": "yes", "restricts": "no"},
+  {"id": "clause", "text": "without the phrase the SHARING clause decides", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "with neither, the sharing mode is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4", "quote": "the implementor shall define the sharing mode that is established for each file connector"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_26_3-22", "test-digest": "b5036954478ee449", "shows": ["overrides", "clause"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_27_4-23", "test-digest": "2c32c6cc3f11cb2a", "shows": ["overrides"], "how": "read", "reader": "opus"},
+  {"test": "suite14_open_without_sharing", "test-digest": "b580a754df619531", "shows": [], "how": "read", "reader": "opus"}]}

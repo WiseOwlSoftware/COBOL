@@ -1,0 +1,7 @@
+{"rule-digest": "d27092e029c0860f",
+ "parts": [
+  {"id": "independent", "text": "each entry establishes an independent temporary integer data item", "observable": "yes", "restricts": "no"},
+  {"id": "large", "text": "large enough to contain the maximum expected value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_62_3-1", "test-digest": "8dbccff04e5096cd", "shows": ["large"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["independent"], "how": "read", "reader": "opus"}]}

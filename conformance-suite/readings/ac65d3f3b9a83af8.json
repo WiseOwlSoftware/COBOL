@@ -1,0 +1,7 @@
+{"rule-digest": "ac65d3f3b9a83af8",
+ "parts": [
+  {"id": "literal-2", "text": "If literal-2 is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-name-2", "text": "If literal-2 is not specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7833-interface-literal-names-nothing", "test-digest": "cd59ba1b8db41bdf", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "pb7833-interface-name-names-nothing", "test-digest": "21e4438f50209b82", "shows": ["interface-name-2"], "how": "read", "reader": "opus"}]}

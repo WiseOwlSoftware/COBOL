@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: use-before-reporting-perform-initiate-85
       *> rules: [1985-SR-XIII.4.9.3-3]
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85],
+      *>    conflict: "the PERFORM and the INITIATE statement in its
+      *>    range"}
       *> control: use-before-reporting-perform-initiate-85-ok
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -39,7 +41,7 @@
        ERR-USE SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON RPT-FILE.
        GEN-PARA.
-           INITIATE RPT.
+<<         INITIATE RPT.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.

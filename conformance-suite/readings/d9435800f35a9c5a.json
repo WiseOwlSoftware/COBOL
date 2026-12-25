@@ -1,0 +1,5 @@
+{"rule-digest": "d9435800f35a9c5a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_l1c30_stop_run_from_called_program", "test-digest": "5d63db9993af976a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

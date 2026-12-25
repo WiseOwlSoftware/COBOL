@@ -1,0 +1,7 @@
+{"rule-digest": "551e8660f6531e0c",
+ "parts": [
+  {"id": "used", "text": "the class of the class-specifier is the one used", "observable": "yes", "restricts": "no"},
+  {"id": "how", "text": "how the repository is used", "observable": "implementor", "restricts": "no", "clause": "§2014:12.3.7.3", "quote": "It is implementor-defined how the information in the class specifier and the external repository are used to determine which class is used"}],
+ "pairs": [
+  {"test": "pb7686_group_class_named_base", "test-digest": "6d2440ae4e05eafe", "shows": ["used"], "how": "read", "reader": "opus"},
+  {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": [], "how": "read", "reader": "opus"}]}

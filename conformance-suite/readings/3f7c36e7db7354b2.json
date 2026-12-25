@@ -1,0 +1,11 @@
+{"rule-digest": "3f7c36e7db7354b2",
+ "parts": [
+  {"id": "true", "text": "condition-1 true: the entry takes effect", "observable": "yes", "restricts": "no"},
+  {"id": "false", "text": "otherwise the entry is ignored for the current VALIDATE statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_61_3-22", "test-digest": "36488e946340c8af", "shows": ["true", "false"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-activates-checking-off", "test-digest": "6c88c49682a6d249", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-condition-reads-default", "test-digest": "d4c852fd80c83628", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-condition-reads-many-defaults", "test-digest": "68f9fd5de1eb862e", "shows": ["true"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["true", "false"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["true", "false"], "how": "read", "reader": "opus"}]}

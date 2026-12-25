@@ -1,0 +1,10 @@
+{"rule-digest": "3b021e52f25e4b43",
+ "parts": [
+  {"id": "copy", "text": "'COPY'", "observable": "yes", "restricts": "yes"},
+  {"id": "directive-indicator", "text": "the compiler directive indicator", "observable": "yes", "restricts": "yes"},
+  {"id": "comment-indicator", "text": "or the comment indicator", "observable": "no", "restricts": "yes", "clause": "§2014:6.4.3", "quote": "All characters following the comment indicator up to the end of the line are comment-text."}],
+ "pairs": [
+  {"test": "g2-copy-replacing-word-operands", "test-digest": "70f907bfabecae3c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-copy-replacing-copy-by-word", "test-digest": "1be7a18a46bea217", "shows": ["copy"], "how": "read", "reader": "opus"},
+  {"test": "suite14-copy-replacing-directive-indicator-by-word", "test-digest": "8069890bea04525c", "shows": ["directive-indicator"], "how": "read", "reader": "opus"},
+  {"test": "suite14_copy_replacing_words", "test-digest": "3e020c54a8414a77", "shows": [], "how": "read", "reader": "opus"}]}

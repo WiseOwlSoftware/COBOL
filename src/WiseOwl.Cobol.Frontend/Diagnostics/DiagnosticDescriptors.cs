@@ -168,11 +168,11 @@ public static class DiagnosticDescriptors
     // the search is the DOC-A.1-40 determination); COBOL3621 a circular include; COBOL3622 over-deep nesting.
     // ══════════════════════════════════════
     public static readonly DiagnosticDescriptor COBOL3620 = new("COBOL3620",
-        "COPY copybook '{0}' not found. Searched: {1}");
+        "COPY copybook '{0}' not found ({2}). Searched: {1}");
     public static readonly DiagnosticDescriptor COBOL3621 = new("COBOL3621",
-        "Circular COPY: copybook '{0}' is already being included");
+        "Circular COPY: copybook '{0}' is already being included ({1})");
     public static readonly DiagnosticDescriptor COBOL3622 = new("COBOL3622",
-        "COPY nesting too deep (limit {0}); possible recursive include");
+        "COPY nesting too deep (limit {0}); possible recursive include ({1})");
 
     // COBOL9743: a text past a limit of the compiler (Parsing/SourceLimits.cs composes the message).
     public static readonly DiagnosticDescriptor COBOL9743 = new("COBOL9743",

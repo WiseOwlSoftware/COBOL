@@ -10,5 +10,6 @@
   {"test": "c13r-picture-cr-not-rightmost-flagged", "test-digest": "e01d9f37b5a766c6", "shows": ["cr-db-rightmost"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-currency-in-middle-flagged", "test-digest": "6bceb3c5ce230d37", "shows": ["currency-leftmost"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["sign-place"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-currency-symbols-flagged", "test-digest": "2439839999422b2a", "shows": ["one-currency"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-sign-symbols-flagged", "test-digest": "c5e045d2a5d9ba98", "shows": ["one-sign"], "how": "read", "reader": "opus"}]}

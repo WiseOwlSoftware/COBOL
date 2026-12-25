@@ -1,0 +1,8 @@
+{"rule-digest": "89aa8fdcad251311",
+ "parts": [
+  {"id": "set", "text": "SET with USER-DEFAULT as sending operand makes the user default locale current for the categories named", "observable": "yes", "restricts": "no"},
+  {"id": "manner", "text": "the manner in which the user default locale is defined, and one for an environment without it", "observable": "implementor", "restricts": "no", "clause": "§2023:8.2.1", "quote": "The implementor shall specify the manner in which the user default locale is defined"}],
+ "pairs": [
+  {"test": "2002-GR-8_2-p6", "test-digest": "5e41d20743969a7d", "shows": [], "how": "mutation", "reader": "opus"},
+  {"test": "locale_defaults_and_switches", "test-digest": "0751f8cf3676c5b9", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "set_locale_of_a_category_to_the_user_default", "test-digest": "9860bf976b881118", "shows": [], "how": "read", "reader": "opus"}]}

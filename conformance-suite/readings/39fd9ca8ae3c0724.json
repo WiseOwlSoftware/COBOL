@@ -1,0 +1,8 @@
+{"rule-digest": "39fd9ca8ae3c0724",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XI_4_3_2", "test-digest": "139586d60a624dab", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-FMT-14_8_32_1", "test-digest": "5ada108cac10d2ee", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2mrg-format-arms", "test-digest": "c0fd13fc01b8711e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

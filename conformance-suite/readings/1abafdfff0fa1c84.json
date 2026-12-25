@@ -1,0 +1,6 @@
+{"rule-digest": "1abafdfff0fa1c84",
+ "parts": [
+  {"id": "size", "text": "a character position is the storage of one DISPLAY character", "observable": "yes", "restricts": "no"},
+  {"id": "physical", "text": "further characteristics of the storage", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "Further characteristics of the physical storage are defined by the implementor."}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p24", "test-digest": "dffdf2218c431f3f", "shows": ["size"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "e37b0f61aad1edd2",
+ "parts": [
+  {"id": "rule", "text": "an uncontained conditional statement is ended by a separator period", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_5_3_3-3", "test-digest": "d6c6de1d119d8944", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

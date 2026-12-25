@@ -1,0 +1,10 @@
+{"rule-digest": "517dd298cf05bd47",
+ "parts": [
+  {"id": "start", "text": "the alignment of the start relative to the first item", "observable": "implementor", "restricts": "no", "clause": "§2023:8.5.1.6.5", "quote": "The alignment of the start of a strongly-typed group item relative to the first item within that group is defined by the implementor"},
+  {"id": "national", "text": "coincident with a national group item that is first; a strongly-typed group cannot contain one", "observable": "no", "restricts": "no", "clause": "§2023:13.18.29.3", "quote": "The GROUP-USAGE clause may be specified only if the subject of the entry is a group item that is not strongly typed and not a variable-length group."},
+  {"id": "boolean", "text": "coincident with a first item of class boolean", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "coincident with a first item of class message-tag, object or pointer; its address cannot be taken", "observable": "no", "restricts": "no", "clause": "§2023:8.4.3.11.3", "quote": "Identifier-1 shall not reference an object reference or an elementary item subordinate to a strongly-typed group item."},
+  {"id": "characteristics", "text": "the elementary items keep the characteristics of the type", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_5_1_6_5-p2-boolean-first", "test-digest": "20f8fd5884ad5b96", "shows": ["boolean", "characteristics"], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_start_with_first_item", "test-digest": "d2be0f08d8153071", "shows": ["characteristics"], "how": "read", "reader": "opus"}]}

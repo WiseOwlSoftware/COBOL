@@ -1,0 +1,6 @@
+{"rule-digest": "58ef2a24eabd076d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb137_commit_inert", "test-digest": "0c683aa367df0f49", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

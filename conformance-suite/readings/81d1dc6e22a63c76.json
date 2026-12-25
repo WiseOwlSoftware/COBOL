@@ -1,0 +1,8 @@
+{"rule-digest": "81d1dc6e22a63c76",
+ "parts": [
+  {"id": "overrides", "text": "an object of the subclass runs the overriding method, also through a reference of the superclass", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": ["overrides"], "how": "read", "reader": "opus"},
+  {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["overrides"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["overrides"], "how": "read", "reader": "opus"},
+  {"test": "pb6804_second_arm_overrides_new", "test-digest": "f0388d9d2c38c94c", "shows": ["overrides"], "how": "read", "reader": "opus"}]}

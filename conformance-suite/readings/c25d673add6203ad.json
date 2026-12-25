@@ -1,0 +1,8 @@
+{"rule-digest": "c25d673add6203ad",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-exit-raising-last-function-outside-decl", "test-digest": "6eb3f3ab1b3c6bd5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-exit-raising-last-method-outside-decl", "test-digest": "69bc861a63bd9303", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-exit-raising-last-program-outside-decl", "test-digest": "16c2b1a5fc6a0bbc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb410-goback-raising-last-out-of-place", "test-digest": "b3cb3a9f56161e4c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

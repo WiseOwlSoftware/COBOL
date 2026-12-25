@@ -1,5 +1,10 @@
 {"rule-digest": "2dd75fd94fc1fb9e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "first-not-all", "text": "The first operand shall not be the figurative constant ALL literal", "observable": "yes", "restricts": "yes"},
+  {"id": "second-integer", "text": "The second operand shall be an integer operand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "boolean_expression_formation", "test-digest": "aa04fc647e2a457a", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "boolean-shift-of-all-literal", "test-digest": "afa7d83d98e644e6", "shows": ["first-not-all"], "how": "read", "reader": "opus"},
+  {"test": "boolean_expression_formation", "test-digest": "aa04fc647e2a457a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean_shift_operands_control", "test-digest": "7ff7dbb655995d4e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1413-shift-count-compound", "test-digest": "cbc92bfa1c2b86c1", "shows": ["second-integer"], "how": "read", "reader": "opus"},
+  {"test": "pb1413-shift-count-not-integer", "test-digest": "63acd34656d114ae", "shows": ["second-integer"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "dfefe079d83c367c",
+ "parts": [
+  {"id": "identifier", "text": "ADDRESS OF PROGRAM an identifier", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "a literal", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "a program-prototype-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_4_3_13_2", "test-digest": "f34f3751b20ea65c", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
+  {"test": "pb817_restricted_program_pointer", "test-digest": "3db1980605d2bab6", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "d3f99628ab4d119d",
+ "parts": [
+  {"id": "value", "text": "the null value itself", "observable": "implementor", "restricts": "no", "clause": "§2023:8.4.3.7.4", "quote": "this is a unique value defined by the implementor such that it is guaranteed to never reference an object"},
+  {"id": "never-real", "text": "NULL never references an object", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_7_4-1", "test-digest": "726d1df469d66d20", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "oo_universal_relation", "test-digest": "d157281b31ebe400", "shows": ["never-real"], "how": "read", "reader": "opus"}]}

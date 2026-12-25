@@ -1,0 +1,9 @@
+{"rule-digest": "b3ae9bd785e24937",
+ "parts": [
+  {"id": "code-set", "text": "SELECT WHEN is evaluated for READ, REWRITE and WRITE when CODE-SET is specified", "observable": "yes", "restricts": "no"},
+  {"id": "format", "text": "it is evaluated when FORMAT is specified", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "it has no effect for other statements, nor for a file without both clauses", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_49_3-4", "test-digest": "1506bfb2e0f98bfe", "shows": ["code-set"], "how": "read", "reader": "opus"},
+  {"test": "select_when_selects_record_2002", "test-digest": "b0534adf536635ea", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "suite02_select_when_without_effect", "test-digest": "e8cc83ed81eb61f0", "shows": ["others"], "how": "read", "reader": "sonnet"}]}

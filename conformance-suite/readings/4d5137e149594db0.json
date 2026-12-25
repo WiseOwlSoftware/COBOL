@@ -1,0 +1,6 @@
+{"rule-digest": "4d5137e149594db0",
+ "parts": [
+  {"id": "not-written", "text": "an unsuccessful WRITE adds no record", "observable": "yes", "restricts": "no"},
+  {"id": "area", "text": "it leaves the record area as it was", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status tells the cause", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,9 @@
+{"rule-digest": "dc376a5302357dd3",
+ "parts": [
+  {"id": "name", "text": "EC-RAISING-NOT-SPECIFIED is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_70-2", "test-digest": "c4ce115644842ae5", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["name", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

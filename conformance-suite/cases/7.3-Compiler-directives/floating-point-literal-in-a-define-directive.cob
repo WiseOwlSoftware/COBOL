@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: floating-point-literal-in-a-define-directive
-      *> rules: [SR-7.3.3-10, 2014-SR-7.3.2-10, 2002-SR-7.2.2-10]
+      *> rules: [SR-7.3.3-10, 2014-SR-7.3.2-10, 2002-SR-7.2.2-10,
+      *>    SR-7.3.6.2-1, 2014-SR-7.3.5.1-1, 2002-SR-7.2.5.1-1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: literals_in_a_define_directive
       *> source-format: fixed

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_picture_floating_exponent_forms
-      *> rules: [GR-13.18.40.4-13, 2014-GR-13.18.40.3-12]
+      *> rules: [GR-13.18.40.4-13, 2014-GR-13.18.40.3-12,
+      *>    2014-GR-13.18.40.3-13]
       *> accept: {from: 2014}
       *> requires: [A.3-1]
       *> source-format: fixed

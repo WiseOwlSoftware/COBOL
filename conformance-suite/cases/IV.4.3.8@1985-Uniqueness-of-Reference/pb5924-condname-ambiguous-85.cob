@@ -2,7 +2,8 @@
       *> id: pb5924-condname-ambiguous-85
       *> rules: [1985-SR-IV.4.3.8.6-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5924-condname-ambiguous-85-control
       *>---
       *> kb/Work PB5924. §1985:IV.4.3.8.6 (cite.py: OK): "a condition-name must be unique or be made unique through qualification and/or subscripting"
       *> IS-ON is a condition-name of V1 and of V2; the unqualified reference is not unique: refused.
@@ -21,5 +22,5 @@
                88  E-ON  VALUE 1.
        PROCEDURE DIVISION.
        P1.
-           IF IS-ON DISPLAY "ON".
+<<         IF IS-ON DISPLAY "ON".
            STOP RUN.

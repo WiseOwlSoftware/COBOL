@@ -1,0 +1,7 @@
+{"rule-digest": "c5436362cef23d4a",
+ "parts": [
+  {"id": "anycase", "text": "with ANYCASE the currency match ignores case", "observable": "yes", "restricts": "no"},
+  {"id": "sensitive", "text": "without ANYCASE it is case-sensitive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_55_2-3-2", "test-digest": "472bc72adb9e16d1", "shows": ["anycase", "sensitive"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "16ce26502f629c72", "shows": ["anycase", "sensitive"], "how": "read", "reader": "sonnet"}]}

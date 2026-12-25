@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: obsolete-2023-content-validation-entry-control
-      *> rules: [FMT-13.18.63.2]
+      *> rules: [FMT-13.18.63.2, FMT-13.16.2]
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed

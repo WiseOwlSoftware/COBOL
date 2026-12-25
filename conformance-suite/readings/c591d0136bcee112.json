@@ -1,0 +1,10 @@
+{"rule-digest": "c591d0136bcee112",
+ "parts": [
+  {"id": "conflict", "text": "the record operation conflict condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status shows it, 51 or 52", "observable": "yes", "restricts": "no"},
+  {"id": "retry", "text": "the RETRY phrase gives more attempts", "observable": "yes", "restricts": "no"},
+  {"id": "not-removed", "text": "the record is not removed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_10_4-6", "test-digest": "4140b0d21cd34650", "shows": ["conflict", "not-removed"], "how": "read", "reader": "opus"},
+  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict"], "how": "read", "reader": "sonnet"},
+  {"test": "file_sharing_mutate", "test-digest": "be183530b687bfe8", "shows": ["conflict", "status"], "how": "read", "reader": "sonnet"}]}

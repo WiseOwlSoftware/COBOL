@@ -1,0 +1,8 @@
+{"rule-digest": "92ad324bdcb0cfcf",
+ "parts": [
+  {"id": "section", "text": "Identifier-1 shall reference a data item described in the file, linkage, local-storage, or working-storage section", "observable": "yes", "restricts": "yes"},
+  {"id": "no-reference-modification", "text": "Identifier-1 shall not be reference modified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "validate-linage-counter", "test-digest": "0b675e4130abb6e4", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "validate-ref-modified-item", "test-digest": "a171e98da94b4a6c", "shows": ["no-reference-modification"], "how": "read", "reader": "opus"},
+  {"test": "validate-report-section-item", "test-digest": "502e18c9aafdf6fd", "shows": ["section"], "how": "read", "reader": "opus"}]}

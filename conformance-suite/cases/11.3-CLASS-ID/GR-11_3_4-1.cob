@@ -3,7 +3,6 @@
 *> rules: [GR-11.3.4-1, FMT-11.3.2]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:11.3.4 GR1: literal-1 is the name of the class that is externalized; the REPOSITORY entry CLASS P7K AS "p7two"
 *> therefore names the class declared P7L, not the class declared P7K.

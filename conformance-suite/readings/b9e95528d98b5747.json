@@ -1,0 +1,5 @@
+{"rule-digest": "b9e95528d98b5747",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb334-read-previous-line-sequential", "test-digest": "f3fc4164341b7786", "shows": ["rule"], "how": "read", "reader": "opus"}]}

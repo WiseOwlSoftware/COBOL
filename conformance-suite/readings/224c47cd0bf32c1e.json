@@ -1,0 +1,5 @@
+{"rule-digest": "224c47cd0bf32c1e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "allocate-non-based", "test-digest": "426622175fdbb91a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

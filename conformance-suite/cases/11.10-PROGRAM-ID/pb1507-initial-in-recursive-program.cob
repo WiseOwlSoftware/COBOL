@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1507-initial-in-recursive-program
-*> rules: [SR-11.10.3-5, 2014-SR-11.10.2-5]
+*> rules: [SR-11.10.3-5, 2014-SR-11.10.2-5, 2002-SR-11.9.2-5]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1507-initial-in-recursive-program-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1507 - 11.10.3 SR5: "The INITIAL clause shall not be specified if any program that directly or
       *>   indirectly contains this program is a recursive program." S5I1507 is INITIAL and is contained in the
@@ -14,7 +15,7 @@
            CALL "S5I1507"
            STOP RUN.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S5I1507 IS INITIAL.
+       PROGRAM-ID. S5I1507 IS INITIAL. *> <<
        PROCEDURE DIVISION.
            DISPLAY "SHOULD NOT COMPILE"
            GOBACK.

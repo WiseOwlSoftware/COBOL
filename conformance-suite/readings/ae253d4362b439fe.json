@@ -1,0 +1,12 @@
+{"rule-digest": "ae253d4362b439fe",
+ "parts": [
+  {"id": "identifier", "text": "INVOKE identifier-1 literal-1 ... RETURNING temp-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "object-class", "text": "INVOKE object-class-name-1 (class-name-1) literal-1 ... RETURNING temp-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "arguments", "text": "arguments are the operands specified within parentheses in the inline method invocation, if any", "observable": "yes", "restricts": "no"},
+  {"id": "description", "text": "temp-identifier has the same description, class, and category as the RETURNING parameter", "observable": "yes", "restricts": "no"},
+  {"id": "temporary", "text": "temp-identifier is a temporary item that exists for no other purpose", "observable": "no", "restricts": "no", "clause": "§2023:8.4.3.4.4", "quote": "temp-identifier is a temporary item that exists for the purpose of effecting the inline invocation in this way and for no other purpose."}],
+ "pairs": [
+  {"test": "pb1425_computed_object_reference_operands", "test-digest": "b098ac1cd9e13679", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb8257_one_storage_area_every_activation", "test-digest": "7c25df1fc953ad94", "shows": ["object-class", "arguments"], "how": "read", "reader": "opus"},
+  {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9174_result_count_of_another_description", "test-digest": "100b380ca9c1f7cb", "shows": ["identifier", "object-class", "arguments", "description"], "how": "read", "reader": "opus"}]}

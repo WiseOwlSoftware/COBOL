@@ -1,0 +1,10 @@
+{"rule-digest": "ca40c888d8c13fde",
+ "parts": [
+  {"id": "entries", "text": "report-description-entry followed by constant-entry and report-group-description-entry", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "the group repeated", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_7-p1", "test-digest": "dc527e3e52225ca5", "shows": ["entries", "several"], "how": "read", "reader": "sonnet"},
+  {"test": "constants_among_the_report_groups", "test-digest": "816ac7c9f1840d5b", "shows": ["entries"], "how": "read", "reader": "opus"},
+  {"test": "suite02_entries_of_the_report_section", "test-digest": "8e66e2ab358a5231", "shows": ["entries", "several"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_report_section_without_entries", "test-digest": "8ab2dd4f0e90d586", "shows": ["none"], "how": "read", "reader": "sonnet"}]}

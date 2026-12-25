@@ -1,0 +1,6 @@
+{"rule-digest": "1e0361dbf9fdd287",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1073-alternate-key-variable-table-2002-85", "test-digest": "25e3d1dfba5a5b04", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1073-record-key-variable-table-2002", "test-digest": "a5fca31836c7b0b6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

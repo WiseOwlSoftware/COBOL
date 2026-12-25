@@ -105,6 +105,39 @@ public sealed class SocketTransportTests : IDisposable
     }
 
     [Fact]
+    public void ALinkDroppedWhileAnotherThreadWritesOrReadsItIsAnEndAndNeverAFault()
+    {
+        // The pump's thread drops a link while the run unit's thread writes on it, and the run unit closes one while the pump reads it. A write under
+        // the drop answers false and a read ends quietly. The place in the call where the drop falls is the scheduler's, so the drop is made on many links.
+        using var listener = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+        var entry = new UnixDomainSocketEndPoint(Path.Combine(_sockets.Path, "drop"));
+        listener.Bind(entry);
+        listener.Listen();
+        for (int round = 0; round < 400; round++)
+        {
+            var near = new Socket(AddressFamily.Unix, SocketType.Stream, ProtocolType.Unspecified);
+            near.Connect(entry);
+            var written = new PeerLink(new PeerLinkId(1), near, _ => { }, (where, fault) => _faults.Enqueue((where, fault)));
+            var read = new PeerLink(new PeerLinkId(2), listener.Accept(), _ => { }, (where, fault) => _faults.Enqueue((where, fault)));
+            read.StartPump();
+            using var writing = new ManualResetEventSlim(false);
+            Exception? thrown = null;
+            var writer = new Thread(() =>
+            {
+                try { while (written.Write(McsFrameKind.Offer, [1])) writing.Set(); }
+                catch (Exception e) { thrown = e; writing.Set(); }
+            }) { IsBackground = true };
+            writer.Start();
+            Assert.True(writing.Wait(Guard), "the writer never wrote");
+            if (round % 2 == 0) { written.Abort(); read.Close(); }
+            else { read.Close(); written.Abort(); }
+            Assert.True(writer.Join(Guard), "the write never ended");
+            Assert.Null(thrown);
+        }
+        Assert.Empty(_faults);
+    }
+
+    [Fact]
     public void APublishedListenerIsEnumeratedConnectedAndExchangesFramesBothWays()
     {
         var (server, serverWake, serverRun) = Run();

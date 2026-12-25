@@ -1,0 +1,4 @@
+{"rule-digest": "d4f81d096d44af91",
+ "parts": [
+  {"id": "release", "text": "the record is released and can be accessed by any of its keys", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

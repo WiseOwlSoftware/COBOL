@@ -1,0 +1,9 @@
+{"rule-digest": "509bd396927d586d",
+ "parts": [
+  {"id": "before", "text": "may be specified only before the first IDENTIFICATION DIVISION within a compilation group", "observable": "yes", "restricts": "yes"},
+  {"id": "no-limit", "text": "There is no limit to the number of COBOL-WORDS directives", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1373_cobol_words_separators_header_populations", "test-digest": "08f60918f73115b6", "shows": ["no-limit"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6439-cobol-words-before-spaced-header", "test-digest": "9f87f95a9a76c8ee", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23-cobol-words-inside-the-program", "test-digest": "c45683254a6e26c2", "shows": ["before"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_cobol_words_undefine_and_reserve", "test-digest": "bd68552eddb3010c", "shows": ["no-limit"], "how": "read", "reader": "claude-opus-5-6"}]}

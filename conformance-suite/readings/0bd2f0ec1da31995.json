@@ -1,0 +1,5 @@
+{"rule-digest": "0bd2f0ec1da31995",
+ "parts": [
+  {"id": "reference", "text": "the definition of the term, with a reference to the PICTURE clause", "observable": "no", "restricts": "no", "clause": "§2023:8.3.4", "quote": "An explanation of the picture character-string and the rules that govern its use are given in 13.18.40, PICTURE clause."}],
+ "pairs": [
+  {"test": "FMT-13_18_40_2", "test-digest": "438bdec48cbb3b4f", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "78cc729f1b891913",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION ACOS with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_7_1-legal", "test-digest": "549ef1ce682dfb12", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-acos-range-both-arithmetic-modes", "test-digest": "5770a20343a053ba", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f34_01", "test-digest": "9c593393e204d530", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "17c85f691bafc8b5",
+ "parts": [
+  {"id": "added", "text": "The current content of each addend is implicitly added into the sum counter during execution of GENERATE and TERMINATE statements", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "in the case of an arithmetic expression, the COMPUTE statement with the ON SIZE ERROR phrase", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "Any algebraic sign of the addend is taken into account", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "if a size error occurs, the EC-REPORT-SUM-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": ["expression", "sign"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb5643_sum_size_error_raise_time", "test-digest": "fd784c9743d0dbe2", "shows": ["size-error"], "how": "read", "reader": "opus"},
+  {"test": "pb8090_sum_counter_keeps_every_digit", "test-digest": "faeb12ca49f6e8d9", "shows": ["added"], "how": "read", "reader": "opus"},
+  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["expression", "sign"], "how": "read", "reader": "claude-sonnet-5-6"}]}

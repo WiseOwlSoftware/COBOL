@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: receive_from_a_tag_of_no_requestor_2023
-*> rules: [GR-14.9.31.4-1]
+*> rules: [GR-14.9.31.4-1, GR-14.9.31.4-5]
 *> accept: {from: 2023}
 *> requires: [A.3-4, A.3-46]
 *> source-format: free

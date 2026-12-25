@@ -1,0 +1,5 @@
+{"rule-digest": "2d33fe9bfdf5991f",
+ "parts": [
+  {"id": "rule", "text": "NESTED: the running, most recently nested program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "module_name_nested_two_levels", "test-digest": "bc1f2ed9cd224c49", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "b572065325b968b4",
+ "parts": [
+  {"id": "letter", "text": "every other user-defined word must contain an alphabetic character", "observable": "yes", "restricts": "yes"},
+  {"id": "digits", "text": "section-names and paragraph-names may consist of digits", "observable": "yes", "restricts": "no"},
+  {"id": "repeat", "text": "segment-numbers and level-numbers need not be unique", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_1_1-p4", "test-digest": "7503d6bf229a423f", "shows": ["repeat"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-udw-digit-procedure-names-85", "test-digest": "0ef2f31de141c6b8", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-udw-no-letter-85", "test-digest": "8a0dbc23ed6c985c", "shows": ["letter"], "how": "read", "reader": "opus"}]}

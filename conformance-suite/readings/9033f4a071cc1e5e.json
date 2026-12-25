@@ -1,0 +1,9 @@
+{"rule-digest": "9033f4a071cc1e5e",
+ "parts": [
+  {"id": "invalid", "text": "INVALID KEY phrase on an invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid", "text": "NOT INVALID KEY phrase on success", "observable": "yes", "restricts": "no"},
+  {"id": "absent", "text": "without the phrases: the USE procedure or the end of the statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_33_3-18", "test-digest": "cd610fea972dbfc0", "shows": ["invalid", "not-invalid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c26_rewrite_indexed_prime_key", "test-digest": "90e5a489526f4789", "shows": ["invalid", "not-invalid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["invalid", "not-invalid", "absent"], "how": "read", "reader": "sonnet"}]}

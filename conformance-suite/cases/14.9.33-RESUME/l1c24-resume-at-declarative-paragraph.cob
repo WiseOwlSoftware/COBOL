@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: l1c24-resume-at-declarative-paragraph
-      *> rules: [SR-14.9.33.3-3, 2014-SR-14.9.31.2-3]
+      *> rules: [SR-14.9.33.3-3, 2014-SR-14.9.31.2-3,
+      *>    2002-SR-14.8.31.2-3]
+      *> requires: [A.4.12]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c24-resume-at-declarative-paragraph-control
       *>---
       *> ISO §2023:14.9.33.3 SR3 — RESUME AT a DECLARATIVE paragraph
       *> "Procedure-name-1 shall be a procedure-name in the
@@ -22,7 +25,7 @@
        DECLARATIVES.
        HZ SECTION. USE AFTER EXCEPTION CONDITION EC-USER-RZ.
        HZ-P.
-           RESUME AT HZ-Q.
+<<         RESUME AT HZ-Q.
        HZ-Q.
            DISPLAY "HZ-Q".
        END DECLARATIVES.

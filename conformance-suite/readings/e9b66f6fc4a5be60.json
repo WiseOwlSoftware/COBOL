@@ -1,0 +1,7 @@
+{"rule-digest": "e9b66f6fc4a5be60",
+ "parts": [
+  {"id": "qualified", "text": "PAGE-COUNTER and LINE-COUNTER IN and OF a report-name", "observable": "yes", "restricts": "no"},
+  {"id": "unqualified", "text": "each counter alone", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_4_3_15_2", "test-digest": "13a2c056b7bf4dc5", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "report_counters_over_pages", "test-digest": "70feee3f20f88f4d", "shows": ["unqualified"], "how": "read", "reader": "opus"}]}

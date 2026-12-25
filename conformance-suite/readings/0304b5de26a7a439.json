@@ -1,0 +1,5 @@
+{"rule-digest": "0304b5de26a7a439",
+ "parts": [
+  {"id": "legend", "text": "the letters of the Type column of the table", "observable": "no", "restricts": "no", "clause": "§1989:A.2.4", "quote": "The Type column defines the type of the function as follows"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_4-p5", "test-digest": "56ed8e367df1586c", "shows": [], "how": "read", "reader": "opus"}]}

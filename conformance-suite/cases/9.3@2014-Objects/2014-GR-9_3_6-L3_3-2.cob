@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2014-GR-9_3_6-L3_3-2
-      *> rules: [2014-GR-9.3.6-L3.3]
-      *> accept: [2014]
-      *> requires: [A.3-23, A.4.12]
+      *> rules: [2014-GR-9.3.6-L3.3, GR-9.3.6-L3.3, 2014-GR-9.3.5.2-6,
+      *>    GR-9.3.5.3-6]
+      *> accept: {from: 2014}
+      *> requires: [A.3-23, A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:9.3.6 GRL3.3 (Objects). An output test: the program must
       *> translate and run at 2014 and DISPLAY exactly the lines its
@@ -28,7 +28,7 @@
        01 KO USAGE OBJECT REFERENCE MUC ONLY.
        01 IFR USAGE OBJECT REFERENCE MUI.
        01 A  PIC ZZ9.
-       01 B  PIC 9(3) BLANK WHEN ZERO.
+       01 B  PIC ZZ9 BLANK WHEN ZERO.
        01 J  PIC X(4) JUSTIFIED.
        01 X4 PIC X(4).
        01 S  PIC S9(3) SIGN LEADING SEPARATE.
@@ -109,7 +109,7 @@
        METHOD-ID. TB.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 P PIC 9(3) BLANK WHEN ZERO.
+       01 P PIC ZZ9 BLANK WHEN ZERO.
        PROCEDURE DIVISION USING P.
            DISPLAY " bound TB".
        END METHOD TB.

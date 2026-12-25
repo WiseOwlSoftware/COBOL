@@ -1,0 +1,10 @@
+{"rule-digest": "0db81e2fb44f6063",
+ "parts": [
+  {"id": "neither", "text": "a) neither phrase: eligible from the leftmost position", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "a) identifier-4 a zero-length item: as without the phrase", "observable": "yes", "restricts": "no"},
+  {"id": "before", "text": "b) BEFORE: up to the first occurrence of literal-2, found before the first cycle", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "c) AFTER: from the position right of the first occurrence of literal-2", "observable": "yes", "restricts": "no"},
+  {"id": "absent", "text": "no occurrence of literal-2: BEFORE has no effect, AFTER leaves nothing eligible", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_21_3-8", "test-digest": "9cb0d63d15136c46", "shows": ["before", "after", "absent"], "how": "read", "reader": "opus"},
+  {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["neither", "zero", "before", "after", "absent"], "how": "read", "reader": "opus"}]}

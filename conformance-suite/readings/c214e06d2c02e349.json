@@ -1,0 +1,12 @@
+{"rule-digest": "c214e06d2c02e349",
+ "parts": [
+  {"id": "simple", "text": "a) In format 1, by using all of the operands in the statement", "observable": "yes", "restricts": "yes"},
+  {"id": "giving", "text": "b) In format 2, all of the operands excluding the data items that follow the word GIVING", "observable": "yes", "restricts": "no"},
+  {"id": "pairs", "text": "c) In format 3, the two corresponding operands for each separate pair", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_2_2-1", "test-digest": "a298c274a3039b47", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "add-composite-of-all-operands", "test-digest": "8dbb3e7c098363f6", "shows": ["simple"], "how": "read", "reader": "sonnet"},
+  {"test": "add-giving-composite-before-giving", "test-digest": "815f13e166842fed", "shows": ["giving"], "how": "read", "reader": "sonnet"},
+  {"test": "add_composite_of_31_digits", "test-digest": "7aae2b7ae6078b18", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "add_corresponding_composite_for_each_pair", "test-digest": "6b8cb5bc023c47a0", "shows": ["pairs"], "how": "read", "reader": "sonnet"},
+  {"test": "add_giving_composite_without_receiver", "test-digest": "ab3fdb38cfaa30cb", "shows": ["giving"], "how": "read", "reader": "sonnet"}]}

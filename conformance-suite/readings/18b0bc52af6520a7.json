@@ -1,0 +1,7 @@
+{"rule-digest": "18b0bc52af6520a7",
+ "parts": [
+  {"id": "rule", "text": "BYTE requires source-format HEX", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_19_3-9", "test-digest": "f8c3285024a554d1", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "convert-to-byte-from-a-format-other-than-hex", "test-digest": "9b5f7ca96b12e969", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

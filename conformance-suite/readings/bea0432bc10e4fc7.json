@@ -1,0 +1,10 @@
+{"rule-digest": "bea0432bc10e4fc7",
+ "parts": [
+  {"id": "bound", "text": "one object reference that holds objects of different classes at different times invokes the method of the object it holds", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-11_7_3-9", "test-digest": "3b3372306d132309", "shows": ["bound"], "how": "read", "reader": "opus"},
+  {"test": "oo_inherit", "test-digest": "30f037e7840735fa", "shows": ["bound"], "how": "read", "reader": "opus"},
+  {"test": "oo_self_polymorphic", "test-digest": "7c5e0846de3724b1", "shows": ["bound"], "how": "read", "reader": "opus"},
+  {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": ["bound"], "how": "read", "reader": "opus"},
+  {"test": "pb7811_redefined_and_overridden_methods", "test-digest": "7e83655c3cecdfd3", "shows": ["bound"], "how": "read", "reader": "opus"},
+  {"test": "pb7811_redefinition_by_signature", "test-digest": "7e6fdf970bfe2bcb", "shows": ["bound"], "how": "read", "reader": "opus"}]}

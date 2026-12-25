@@ -1,0 +1,7 @@
+{"rule-digest": "1820a4dba48af8ee",
+ "parts": [
+  {"id": "basic", "text": "basic letters, digits, hyphen and underscore are permitted in user-defined words", "observable": "yes", "restricts": "no"},
+  {"id": "extended", "text": "the remaining characters (extended letters) are permitted in user-defined words", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-C-p3", "test-digest": "ad004e4bc5c86f3e", "shows": ["basic"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": ["basic"], "how": "read", "reader": "sonnet"}]}

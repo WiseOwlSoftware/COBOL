@@ -1,10 +1,13 @@
-*>--- conformance-case
-*> id: pb929-set-sr10-class-sender-not-implementing
-*> rules: [SR-14.9.39.3-10, GR-9.3.8.2.1-p1, 2014-SR-14.9.35.2-10,
-*>    2014-GR-13.18.60.3-21]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb929-set-sr10-class-sender-not-implementing
+      *> rules: [SR-14.9.39.3-10, GR-9.3.8.2.1-p1,
+      *>    2014-SR-14.9.35.2-10, 2014-GR-13.18.60.3-21,
+      *>    2002-SR-14.8.35.2-10]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the violation is in the words the source writes"}
+      *> control: pb929-set-sr10-class-sender-not-implementing-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 10 b) 2.: for an interface-name receiver, a sender described with an
       *> object-class-name and WITHOUT a FACTORY phrase is permitted only if "the objects of the specified class shall
       *> implement int-1".  OX is described with the class P9B2C, whose instance definition carries no IMPLEMENTS
@@ -24,7 +27,8 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE P9B2C "NEW" RETURNING OX.
-           SET RI TO OX.
+<<         SET RI TO OX.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM P9B2.
 

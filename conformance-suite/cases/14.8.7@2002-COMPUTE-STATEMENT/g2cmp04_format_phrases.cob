@@ -4,7 +4,6 @@
       *>    2014-GR-14.9.7.3-3, 2014-GR-14.9.7-p1]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.7.1 -- Format 1 "COMPUTE { identifier-1
       *> [ ROUNDED ] } ... = arithmetic-expression-1", the choice-
@@ -47,6 +46,8 @@
        01 Z PIC 9 VALUE 7.
        01 B1 PIC 1(4) VALUE B"1100".
        01 B2 PIC 1(4).
+       01 B2-X PIC X(4).
+       01 B3-X PIC X(4).
        01 B3 PIC 1(4).
        01  X-E PIC Z9.
        01  Y-E PIC Z9.
@@ -88,7 +89,10 @@
                DISPLAY "F6 SE " X-E " " Z-E
            END-COMPUTE
            COMPUTE B2 B3 = B-NOT B1 B-OR B"0001" END-COMPUTE
-           DISPLAY "F7 " B2 " " B3
+           MOVE B2 TO B2-X
+           MOVE B3 TO B3-X
+           DISPLAY "F7 " B2-X " " B3-X
            COMPUTE B2 = B1 B-XOR B"1010".
-           DISPLAY "F8 " B2
+           MOVE B2 TO B2-X
+           DISPLAY "F8 " B2-X
            STOP RUN.

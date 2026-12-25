@@ -1,0 +1,6 @@
+{"rule-digest": "416895ac5e213bb9",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "lower_case_locale_keyword_two_locales", "test-digest": "132d06239b0eea03", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_classification_of_a_named_locale", "test-digest": "681aba18be62ca56", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

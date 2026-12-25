@@ -1,0 +1,8 @@
+{"rule-digest": "29ae88d100d9a3a9",
+ "parts": [
+  {"id": "only", "text": "only in WRITE", "observable": "yes", "restricts": "yes"},
+  {"id": "write", "text": "permitted in WRITE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14-feature-mnemonic-in-accept", "test-digest": "468f336ec238cf61", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14-feature-mnemonic-in-display", "test-digest": "35c49ea7485214bf", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["write"], "how": "read", "reader": "opus"}]}

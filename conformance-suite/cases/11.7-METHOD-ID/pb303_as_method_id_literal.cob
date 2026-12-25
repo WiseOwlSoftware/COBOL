@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb303_as_method_id_literal
 *> rules: [SR-11.7.3-1, 2014-SR-11.7.2-1]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb303_as_method_id_literal-control
 *> source-format: free
-*> portable: unverified
 *>---
        *> kb/Work PB303 - the AS-phrase literal screen is ONE screen serving five
        *> clauses that state one rule.  Each paragraph gets its own negative so a
@@ -16,7 +17,7 @@
        OBJECT.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
-       METHOD-ID. PB303MQM AS "".
+       METHOD-ID. PB303MQM AS "". *> <<
        PROCEDURE DIVISION.
        MQ-P.
            GOBACK.

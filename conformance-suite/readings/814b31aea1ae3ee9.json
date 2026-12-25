@@ -1,0 +1,7 @@
+{"rule-digest": "814b31aea1ae3ee9",
+ "parts": [
+  {"id": "new-page", "text": "the group is on a new page", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "it begins on the indicated line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf36_07", "test-digest": "0e6408d08507e110", "shows": ["new-page", "line"], "how": "read", "reader": "opus"},
+  {"test": "g85_f30_04", "test-digest": "77b55a785da7f10f", "shows": ["new-page"], "how": "read", "reader": "opus"}]}

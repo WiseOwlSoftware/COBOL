@@ -1,0 +1,12 @@
+{"rule-digest": "384e57af26b1ed7b",
+ "parts": [
+  {"id": "digits", "text": "the digits are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "letters", "text": "the listed letters and the space are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "characters", "text": "the listed special characters are refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite02-currency-sign-digit-flagged", "test-digest": "14eedfdb272d4159", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "suite02-currency-sign-e-control", "test-digest": "52a939d8878d7a3f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-currency-sign-e-flagged", "test-digest": "db4923f8b0bc3bcf", "shows": ["letters"], "how": "read", "reader": "opus"},
+  {"test": "suite02-currency-sign-n-control", "test-digest": "1c6910fc76933c4f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-currency-sign-n-flagged", "test-digest": "f27a85d16b196af4", "shows": ["letters"], "how": "read", "reader": "opus"},
+  {"test": "suite02-currency-sign-plus-flagged", "test-digest": "2ae3614ed1d0a041", "shows": ["characters"], "how": "read", "reader": "opus"}]}

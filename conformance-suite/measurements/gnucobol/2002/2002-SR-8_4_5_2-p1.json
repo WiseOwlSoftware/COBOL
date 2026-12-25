@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.5@2002-Scope-of-names", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.2 p1", "defects": ["PB9473"]}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.5@2002-Scope-of-names", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.5.2 p1", "defects": ["PB9473"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.5@2002-Scope-of-names"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.5@2002-Scope-of-names"}}}

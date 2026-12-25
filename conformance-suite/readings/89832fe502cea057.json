@@ -1,0 +1,8 @@
+{"rule-digest": "89832fe502cea057",
+ "parts": [
+  {"id": "accept", "text": "an ordering-name from SPECIAL-NAMES is taken as the argument", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "it shall be an ordering-name defined in SPECIAL-NAMES", "observable": "yes", "restricts": "yes"},
+  {"id": "table", "text": "the associated ordering table may be used", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.7.4 GR17", "quote": "The implementor specifies the allowable content of literal-9"}],
+ "pairs": [
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "type-ordering-name-a-data-item", "test-digest": "e4e61706b8a4c1b1", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}

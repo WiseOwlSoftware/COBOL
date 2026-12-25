@@ -1,0 +1,5 @@
+{"rule-digest": "a9471bbaf0d6c1d6",
+ "parts": [
+  {"id": "rule", "text": "the categories of files of a later rule", "observable": "no", "restricts": "no", "clause": "§1985:XIII.4.2.4", "quote": "For the purpose of showing the effect of various types of CLOSE statements"}],
+ "pairs": [
+  {"test": "w85_pb7024_report_no_rewind", "test-digest": "c21c706f3f9015b1", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "b0938f9c5a2baac0",
+ "parts": [
+  {"id": "invalid", "text": "INVALID KEY takes control when the key is invalid", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid", "text": "NOT INVALID KEY takes control after success", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "without the phrase the USE procedure or the next statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["invalid", "no-phrase"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "start_leaves_the_record_area", "test-digest": "806bc88806b3dee0", "shows": ["invalid", "not-invalid"], "how": "read", "reader": "claude-opus-5-6"}]}

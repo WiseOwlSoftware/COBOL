@@ -1,0 +1,5 @@
+{"rule-digest": "bc0ac496d8583031",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation."}],
+ "pairs": [
+  {"test": "pb5069_external_entries_agree", "test-digest": "27e78a67ff6d1f99", "shows": [], "how": "read", "reader": "opus"}]}

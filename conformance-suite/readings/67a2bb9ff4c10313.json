@@ -1,0 +1,13 @@
+{"rule-digest": "67a2bb9ff4c10313",
+ "parts": [
+  {"id": "operand", "text": "Pseudo-text is an operand in the REPLACE statement and in the REPLACING phrase of the COPY statement", "observable": "no", "restricts": "no", "clause": "§2023:7.2.2.4", "quote": "Pseudo-text is an operand in the REPLACE statement and in the REPLACING phrase of the COPY statement"},
+  {"id": "text-words", "text": "any sequence of zero or more text-words", "observable": "yes", "restricts": "no"},
+  {"id": "comments", "text": "comments", "observable": "yes", "restricts": "no"},
+  {"id": "space", "text": "the separator space", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-7_1_1_3-p1", "test-digest": "12611baa4482dc41", "shows": ["text-words"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_2_4-p1-comments", "test-digest": "8016f943542440e6", "shows": ["text-words", "comments"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_3_3-12", "test-digest": "8d0e43d5505c6ec3", "shows": ["text-words"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_3_3-7", "test-digest": "0d0fb20d55caa7e3", "shows": ["text-words", "space"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6963-pseudo-text-2-separator-space-2002", "test-digest": "f2a54ee94956c3a7", "shows": ["text-words", "space"], "how": "read", "reader": "claude-opus-5-6"}]}

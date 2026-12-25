@@ -1,0 +1,9 @@
+{"rule-digest": "ee41ebf8d61a6c85",
+ "parts": [
+  {"id": "digits", "text": "eight digits, each pair in its range", "observable": "yes", "restricts": "no"},
+  {"id": "now", "text": "hours, minutes, seconds and hundredths since midnight, in this order", "observable": "yes", "restricts": "no"},
+  {"id": "leap", "text": "seconds from 60 when LEAP-SECOND ON", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.1.3", "quote": "where nn is defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_1_3-11", "test-digest": "60e3ab06002687b4", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_1_3-11", "test-digest": "e6c6b6564361ab5d", "shows": ["digits", "now"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_9_1_4-11", "test-digest": "55a3c9d078e9f089", "shows": ["digits"], "how": "read", "reader": "opus"}]}

@@ -504,6 +504,7 @@ public sealed class ReferenceResolver
             && _data.Symbols.Identify(dref.cobolWord(), NameClasses.DebugRegister, report) is { Symbol: var dbg })
         {
             if (!RefMods.ScreenRefModCount(written.RefModCount, dref, name)) return Ends(Refused());
+            if (Site is not null) _data.State.ResolvedOperands.RecordItem(dref, dbg.RegisterItem);   // the register, also where an entry takes its name in error
             return new Identified(null, dbg.RegisterItem, written, [], dbg);
         }
 
@@ -692,7 +693,6 @@ public sealed class ReferenceResolver
         var written = ReadWritten(dref);
         var named = WrittenQualifiedName.OfRead(dref, written.Qualifiers);
         if (Names.FindReportedItem(dref, named) is not { } item) return null;
-        if (Site is not null) _data.State.ResolvedOperands.RecordItem(dref, item);   // as Identify records it
         // The subscripts AS WRITTEN, split by the ONE declaration-informed splitter — the same
         // reading SR8/SR9 already demand of a Format-2 key subscript, for the same reason: the RENDERED index
         // expression has erased how many operands the programmer wrote.

@@ -1,0 +1,14 @@
+{"rule-digest": "1803139e48203850",
+ "parts": [
+  {"id": "strong", "text": "neither a strongly-typed group item", "observable": "yes", "restricts": "yes"},
+  {"id": "index", "text": "nor a data item of class index", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag", "text": "message-tag", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-accept-sr1-object", "test-digest": "8c59aef0199173cf", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "g2-accept-sr1-pointer", "test-digest": "32f1b1f7e8bbfddf", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "g2-accept-sr1-strong-group", "test-digest": "5bda0f78c26f2774", "shows": ["strong"], "how": "read", "reader": "opus"},
+  {"test": "message-tag-refused-accept", "test-digest": "86b9437a919a3210", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "strong14-accept-sr1-index", "test-digest": "2df77bcf72cbc6c0", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "strong14-accept-sr1-program-pointer", "test-digest": "ed69770ac9d85aed", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

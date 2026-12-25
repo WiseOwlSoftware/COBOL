@@ -1,0 +1,6 @@
+{"rule-digest": "2eb7f77d07ffbbc3",
+ "parts": [
+  {"id": "rule", "text": "refers to the rules for each category", "observable": "no", "restricts": "no", "clause": "§2023:14.6.8.1", "quote": "Unless specified elsewhere in rules, information is aligned and transferred into receiving data items in a manner dependent on the category"}],
+ "pairs": [
+  {"test": "GR-14_6_8_2-3", "test-digest": "60f0f7300c49fd88", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_8_2-5", "test-digest": "e46e194347a7ae8f", "shows": [], "how": "read", "reader": "sonnet"}]}

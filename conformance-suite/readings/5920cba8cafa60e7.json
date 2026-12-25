@@ -1,0 +1,6 @@
+{"rule-digest": "5920cba8cafa60e7",
+ "parts": [
+  {"id": "largest", "text": "the implicit clause has the largest record description as its record size or its maximum", "observable": "yes", "restricts": "no"},
+  {"id": "smallest", "text": "under an implicit format 2 the smallest record description is the minimum", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.43.3 GR5", "quote": "This implicit RECORD clause is defined by the implementor with the following characteristics"}],
+ "pairs": [
+  {"test": "2014-GR-13_18_43_3-5", "test-digest": "5da0c61a1104ff89", "shows": ["largest"], "how": "read", "reader": "opus"}]}

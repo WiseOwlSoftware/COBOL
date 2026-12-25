@@ -1,0 +1,6 @@
+{"rule-digest": "c4005bcb86d62876",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_4_2_2_1-6", "test-digest": "9b6b6f7277f2df10", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb466_procedure_name_uniqueness", "test-digest": "705d64a6fe134528", "shows": ["rule"], "how": "read", "reader": "opus"}]}

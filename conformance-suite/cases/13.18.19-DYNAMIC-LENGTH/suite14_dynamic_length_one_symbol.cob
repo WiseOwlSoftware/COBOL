@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_dynamic_length_one_symbol
-      *> rules: [SR-13.18.19.3-1, 2014-SR-13.18.19.2-1]
+      *> rules: [SR-13.18.19.3-1, 2014-SR-13.18.19.2-1,
+      *>    GR-8.5.1.10.1-p1, 2014-GR-8.5.1.7-p1, 2014-GR-13.18.19.3-1]
       *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed

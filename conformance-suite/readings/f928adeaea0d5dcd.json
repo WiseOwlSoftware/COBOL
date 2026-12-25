@@ -1,0 +1,4 @@
+{"rule-digest": "f928adeaea0d5dcd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:14.9.29.3", "quote": "Whether record locking is in effect is determined by the rules specified in 12.4.4.8, LOCK MODE clause."}],
+ "pairs": []}

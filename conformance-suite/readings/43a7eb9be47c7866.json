@@ -1,0 +1,7 @@
+{"rule-digest": "43a7eb9be47c7866",
+ "parts": [
+  {"id": "labels", "text": "how the labels are checked and written", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.3.4 GR7", "quote": "the labels to be checked in accordance with the implementor's specified conventions for input label checking"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_4_4-7", "test-digest": "e0fcc7d0939b7682", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_4_4_4-7", "test-digest": "7dccaadf4375f742", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_3_4-7", "test-digest": "2da4914658f13534", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "f42033ecb822f1bb",
+ "parts": [
+  {"id": "kinds", "text": "a dynamic table is moved to and from dynamic, occurs-depending and fixed tables", "observable": "yes", "restricts": "no"},
+  {"id": "copy", "text": "the receiving table becomes a copy of the sending table, its old capacity and content gone", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_6_9_2-2", "test-digest": "14290a2a2ae77009", "shows": ["kinds", "copy"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c20_move_dyn_table_superfluous", "test-digest": "9cbba25d85c0ec46", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_tables_moved_between_the_kinds", "test-digest": "65ebea8e0c1941cc", "shows": ["copy"], "how": "read", "reader": "sonnet"}]}

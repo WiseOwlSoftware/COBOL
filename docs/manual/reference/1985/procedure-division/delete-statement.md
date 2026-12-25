@@ -188,8 +188,9 @@ REMAINS C03CLARK
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
+36 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access`
 - `conformance-suite/cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access-ok`
 - `conformance-suite/cases/14.9.10-DELETE/delete_removes_the_record_read`

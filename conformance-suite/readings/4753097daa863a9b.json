@@ -1,0 +1,7 @@
+{"rule-digest": "4753097daa863a9b",
+ "parts": [
+  {"id": "prime", "text": "syntax accepted: SOURCE phrase of RECORD KEY", "observable": "yes", "restricts": "no"},
+  {"id": "alternate", "text": "syntax accepted: SOURCE phrase of ALTERNATE RECORD KEY", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_4_5_12_4-2", "test-digest": "e891dcfb6a5b5fda", "shows": ["prime"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-12_4_5_6_4-2", "test-digest": "adaa03ebd5a530a6", "shows": ["alternate"], "how": "read", "reader": "sonnet"}]}

@@ -1,5 +1,10 @@
 {"rule-digest": "57e33df6571e3e89",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "index", "text": "Identifier-1 shall not reference a data item of class index", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "Identifier-1 shall not reference a data item of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "Identifier-1 shall not reference a data item of class pointer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb8103-class-condition-class-list", "test-digest": "40fe06b63f621b46", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3568-validate-index-operand", "test-digest": "c0c4a6f84d687717", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "pb3568-validate-object-operand", "test-digest": "3bc391ba2964c371", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "pb3568-validate-pointer-operand", "test-digest": "49738e423122eec8", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb8103-class-condition-class-list", "test-digest": "40fe06b63f621b46", "shows": ["index", "object", "pointer"], "how": "read", "reader": "opus"}]}

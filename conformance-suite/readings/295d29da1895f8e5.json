@@ -1,0 +1,5 @@
+{"rule-digest": "295d29da1895f8e5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7693-file-status-based", "test-digest": "e7c0100c53f3b1ac", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,7 @@
       *> id: l1c12_access_mode_random_dynamic
       *> rules: [GR-12.4.5.5.3-3, GR-12.4.5.5.3-4, FMT-12.4.5.5.1,
       *>    2014-GR-12.4.4.4.3-4, 2014-GR-12.4.4.4.3-3]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:12.4.5.5.1 / §2023:12.4.5.5.3 GR3/GR4 — ACCESS MODE

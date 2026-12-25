@@ -1,0 +1,8 @@
+{"rule-digest": "917fd47ae0dd8071",
+ "parts": [
+  {"id": "format", "text": "ORD-MAX ( {argument-1} ... ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_58_2-1-legal", "test-digest": "5f67b7c0a7aa35c9", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-ord-max-class-and-position", "test-digest": "ef48a6239e232b83", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf42_01", "test-digest": "6077a52c63cb5d12", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1_intrinsic_formats", "test-digest": "e16ea0714c8d633c", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

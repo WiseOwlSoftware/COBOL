@@ -1,0 +1,6 @@
+{"rule-digest": "4fee12d4fc63c57f",
+ "parts": [
+  {"id": "rule", "text": "introduces how a locale is identified", "observable": "no", "restricts": "no", "clause": "§2023:14.6.6", "quote": "Locale identification is the process of identifying a specific locale for use in locale-based processing."}],
+ "pairs": [
+  {"test": "2002-GR-14_5_6-p1", "test-digest": "ca76b1140958bc75", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_6-1", "test-digest": "bc73f305af7f0ffb", "shows": [], "how": "read", "reader": "sonnet"}]}

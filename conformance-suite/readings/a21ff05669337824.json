@@ -1,0 +1,8 @@
+{"rule-digest": "a21ff05669337824",
+ "parts": [
+  {"id": "numeric", "text": "numeric operands are compared algebraically", "observable": "yes", "restricts": "no"},
+  {"id": "alnum", "text": "alphanumeric operands are compared by the simple-condition rules: program collating sequence, shorter one extended with spaces", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "national operands are compared by the national collating sequence in force", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ord_max_min_by_the_sequence_in_force", "test-digest": "8ddc88e07ce6c74e", "shows": ["numeric", "alnum", "national"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_selection_alignment", "test-digest": "82e84234ab220bf0", "shows": ["numeric"], "how": "read", "reader": "sonnet"}]}

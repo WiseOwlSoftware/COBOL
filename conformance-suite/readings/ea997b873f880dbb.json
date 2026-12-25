@@ -1,0 +1,10 @@
+{"rule-digest": "ea997b873f880dbb",
+ "parts": [
+  {"id": "pcs", "text": "the position is that in the program collating sequence", "observable": "yes", "restricts": "no"},
+  {"id": "one-based", "text": "the lowest position is 1", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "the value is an integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_57-p1", "test-digest": "5b6a5c602b2cdd0a", "shows": ["one-based"], "how": "read", "reader": "sonnet"},
+  {"test": "integer_functions_as_arguments_of_mod", "test-digest": "81ef9d1586b7bceb", "shows": ["one-based", "integer"], "how": "read", "reader": "sonnet"},
+  {"test": "ord_and_char_positions_by_program_alphabet", "test-digest": "df8744249e9bb412", "shows": ["pcs", "one-based", "integer"], "how": "read", "reader": "sonnet"},
+  {"test": "ord_of_an_alphabetic_and_a_national_character", "test-digest": "678b51776758134a", "shows": ["pcs"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "56c14a68b6cd5ff9",
+ "parts": [
+  {"id": "rule", "text": "behaviour of a fatal exception condition that is not checked is the implementor's, documented", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "Fatal exception condition (whether or not execution will continue, how it will continue"}],
+ "pairs": [
+  {"test": "pb77_move_past_the_carrier", "test-digest": "63fd965af7dfaec9", "shows": [], "how": "read", "reader": "sonnet"}]}

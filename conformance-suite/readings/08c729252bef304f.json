@@ -1,0 +1,11 @@
+{"rule-digest": "08c729252bef304f",
+ "parts": [
+  {"id": "source", "text": "lines introduced for text on a source line are source lines", "observable": "yes", "restricts": "no"},
+  {"id": "debug", "text": "lines introduced for text that begins on a debugging line are debugging lines", "observable": "yes", "restricts": "no"},
+  {"id": "hyphen", "text": "if that line has a hyphen the introduced line has a space", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "a literal continued onto an introduced line gets a hyphen", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XII_2_4-11", "test-digest": "58db46ce52e3541a", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "copy-replacing-on-a-continuation-line-85", "test-digest": "095cb8c8bca5ae9b", "shows": ["hyphen"], "how": "read", "reader": "opus"},
+  {"test": "pb5382-copy-debugging-introduced-lines", "test-digest": "84174f57d0a5d2cc", "shows": ["source", "debug"], "how": "read", "reader": "opus"},
+  {"test": "pb5471-identifier-2-over-debugging-line", "test-digest": "c2d0ed8af9620b2c", "shows": ["source"], "how": "read", "reader": "opus"}]}

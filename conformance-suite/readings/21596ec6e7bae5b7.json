@@ -1,0 +1,11 @@
+{"rule-digest": "21596ec6e7bae5b7",
+ "parts": [
+  {"id": "group-value", "text": "a VALUE clause on the entry of the whole table initializes it", "observable": "yes", "restricts": "no"},
+  {"id": "hierarchy", "text": "the lower entries show the structure of the table", "observable": "no", "restricts": "no", "clause": "§1985:II.4.2", "quote": "The lower level entries will show the hierarchical structure of the table"},
+  {"id": "no-lower-value", "text": "the lower entries must not contain VALUE clauses", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f33_08", "test-digest": "524a5a9a942fe00e", "shows": ["group-value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb206_value_size_alphanumeric", "test-digest": "abf3fe0af39fb158", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb207_group_value_area_85", "test-digest": "61eddc2b4a36fa44", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table85-initial-values-ok", "test-digest": "224db478825b8aec", "shows": ["group-value"], "how": "read", "reader": "sonnet"},
+  {"test": "table85-value-under-a-group-value", "test-digest": "babcf8866ffa0495", "shows": ["no-lower-value"], "how": "read", "reader": "sonnet"}]}

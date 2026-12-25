@@ -1,0 +1,8 @@
+{"rule-digest": "e1c2967ab0cbdd34",
+ "parts": [
+  {"id": "user-word", "text": "one word may be a compilation-variable-name and another type of user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "one word may be a compilation-variable-name and a system-name, a context-sensitive word or an intrinsic-function name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_1-p2", "test-digest": "811df5312f840c8c", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_3_2_2-1", "test-digest": "a77a818ffbfa5c94", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "compilation_variable_named_as_another_kind_of_word", "test-digest": "3504f36270d858cf", "shows": ["user-word", "others"], "how": "read", "reader": "opus"}]}

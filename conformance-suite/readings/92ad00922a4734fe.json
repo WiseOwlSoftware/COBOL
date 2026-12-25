@@ -1,0 +1,5 @@
+{"rule-digest": "92ad00922a4734fe",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002_arithmetic_native_standard", "test-digest": "79f3ce2e2724839c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

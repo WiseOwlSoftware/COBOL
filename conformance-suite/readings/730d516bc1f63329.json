@@ -1,0 +1,8 @@
+{"rule-digest": "730d516bc1f63329",
+ "parts": [
+  {"id": "fill", "text": "a record of a file with RECORD VARYING is validated as though extended on the right with spaces", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_46_3-8", "test-digest": "fb265828e2ac42ab", "shows": [], "how": "mutation", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-record-varying-fill", "test-digest": "8ff2ac9009f1212d", "shows": ["fill"], "how": "read", "reader": "sonnet"}]}

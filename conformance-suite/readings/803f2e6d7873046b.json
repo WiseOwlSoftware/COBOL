@@ -1,0 +1,6 @@
+{"rule-digest": "803f2e6d7873046b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb485-level-77-filler", "test-digest": "fc37e2050e7a374a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-unnamed", "test-digest": "2e3e6b2dfa3d3125", "shows": ["rule"], "how": "read", "reader": "opus"}]}

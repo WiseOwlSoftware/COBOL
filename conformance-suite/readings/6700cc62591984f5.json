@@ -1,0 +1,4 @@
+{"rule-digest": "6700cc62591984f5",
+ "parts": [
+  {"id": "form", "text": "TERMINATE is followed by one or more report names", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

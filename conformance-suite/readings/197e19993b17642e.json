@@ -1,0 +1,15 @@
+{"rule-digest": "197e19993b17642e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:12.3.1", "quote": "The configuration section specifies aspects of the data processing system that are dependent on the specific system"}],
+ "pairs": [
+  {"test": "2002-GR-12_2-p1", "test-digest": "f36d481e337ad9da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-12_2_4-p1", "test-digest": "103b2762426f8041", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-11_6_4-1", "test-digest": "f61c6d2bdcbb48ba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_7_4-1", "test-digest": "f0c718eab69222b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_7_4-9", "test-digest": "5f7de6e5ef21fe17", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_3_6_4-10", "test-digest": "d1e92b11b12dec76", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_8_3-1", "test-digest": "6be32cbf42b03c0d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-classid-as-externalized", "test-digest": "ce135ed9b3a8b6ea", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002_currency_string_and_symbol", "test-digest": "6928c7c96ff154d7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2obj01_object_computer_contained", "test-digest": "9ec52c5697a1e30a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb490_simple_insertion_comma_mode", "test-digest": "6a78d3a042504957", "shows": [], "how": "read", "reader": "opus"}]}

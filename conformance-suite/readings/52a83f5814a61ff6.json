@@ -1,0 +1,8 @@
+{"rule-digest": "52a83f5814a61ff6",
+ "parts": [
+  {"id": "highest", "text": "FINAL is the highest level", "observable": "yes", "restricts": "no"},
+  {"id": "once", "text": "its value does not change, so that its groups are presented once", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_16_4-2", "test-digest": "e6fbfa1f8880534e", "shows": ["highest", "once"], "how": "read", "reader": "opus"},
+  {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["highest", "once"], "how": "read", "reader": "opus"},
+  {"test": "pb483_control_final_first", "test-digest": "179f6e764a3992ae", "shows": ["highest", "once"], "how": "read", "reader": "opus"}]}

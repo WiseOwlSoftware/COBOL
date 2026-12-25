@@ -1,0 +1,5 @@
+{"rule-digest": "9811275e736aac2f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

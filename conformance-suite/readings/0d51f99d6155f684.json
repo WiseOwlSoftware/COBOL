@@ -1,0 +1,12 @@
+{"rule-digest": "0d51f99d6155f684",
+ "parts": [
+  {"id": "partial", "text": "If the preceding READ transferred only part of the record, the REWRITE is unsuccessful and the I-O status is '44'", "observable": "yes", "restricts": "no"},
+  {"id": "greater", "text": "number of bytes greater than the record being replaced: unsuccessful, '44'", "observable": "yes", "restricts": "no"},
+  {"id": "less", "text": "number of bytes less than the record being replaced: space characters are appended to its length", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "If specified as national, a space is defined to be the national space character", "observable": "yes", "restricts": "no"},
+  {"id": "character", "text": "If the record area contains characters that are not in the implementor-defined character set, unsuccessful and '71'", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.35.4", "quote": "implementor-defined character set"}],
+ "pairs": [
+  {"test": "pb1168_ls_rewrite_gr17", "test-digest": "853dc11a24e6fa3b", "shows": ["greater", "less"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6070_rewrite_line_sequential_past_description", "test-digest": "538c52cbd9bb4b24", "shows": ["greater", "less"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8135_line_sequential_operand_size_depending", "test-digest": "095bcb80a2772f1f", "shows": ["greater", "less"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rewrite_line_partial_and_national_fill", "test-digest": "9c7de4d2d172bfe6", "shows": ["partial", "national"], "how": "read", "reader": "claude-opus-5-6"}]}

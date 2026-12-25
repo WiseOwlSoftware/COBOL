@@ -1,0 +1,10 @@
+{"rule-digest": "62aa3a14cddd790f",
+ "parts": [
+  {"id": "exception", "text": "a WHEN phrase with an exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "a WHEN phrase with a file-name", "observable": "yes", "restricts": "no"},
+  {"id": "mode", "text": "a WHEN phrase with an open option", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["exception"], "how": "read", "reader": "opus"},
+  {"test": "pb442_f3_when_io_enablement", "test-digest": "4bebe93dbb24a472", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "pb442_f3_when_method_scope", "test-digest": "79fb40c3f8d5d277", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "when_phrase_with_an_open_option", "test-digest": "9582b0fcdbf3864c", "shows": ["mode"], "how": "read", "reader": "opus"}]}

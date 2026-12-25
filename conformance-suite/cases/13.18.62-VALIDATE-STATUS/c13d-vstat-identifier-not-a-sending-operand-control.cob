@@ -18,7 +18,7 @@
        01  N PIC 9 VALUE 1.
        01  Y PIC A VALUE "E".
        01  M PIC A VALIDATE-STATUS
-               Y WHEN ERROR FOR A.
+<<             Y WHEN ERROR FOR A.
        PROCEDURE DIVISION.
        MAIN-P.
            VALIDATE R

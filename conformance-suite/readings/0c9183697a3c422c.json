@@ -1,0 +1,6 @@
+{"rule-digest": "0c9183697a3c422c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_2_2-9", "test-digest": "79101466071f3e73", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2use02-eo-interface-not-in-repository", "test-digest": "0dd3cc78529a4d36", "shows": ["rule"], "how": "read", "reader": "opus"}]}

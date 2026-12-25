@@ -1,0 +1,13 @@
+{"rule-digest": "5c5772a5d18772c1",
+ "parts": [
+  {"id": "fixed", "text": "Floating indicators may be used in fixed-form reference format", "observable": "yes", "restricts": "no"},
+  {"id": "free", "text": "or free-form reference format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-6_1_2-p1", "test-digest": "0e6d3288af78ebe1", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_2_3_2-1", "test-digest": "a1ff87a21b925a47", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["free"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1361_directive_in_format_in_effect_2023", "test-digest": "5795706ced64dea7", "shows": ["fixed", "free"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_free", "test-digest": "883872c9cf6892ae", "shows": ["free"], "how": "read", "reader": "claude-opus-5-6"}]}

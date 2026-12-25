@@ -1,0 +1,7 @@
+{"rule-digest": "52a6c70bacc6116b",
+ "parts": [
+  {"id": "same-length", "text": "with a one-to-one correspondence the length is that of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "with another correspondence the length depends on content and locale", "observable": "implementor", "restricts": "no", "clause": "§2002:15.78.3", "quote": "depends on the content of argument-1 and the locale specification"}],
+ "pairs": [
+  {"test": "2002-RV-15_51-T1_5", "test-digest": "ff0ca196c96c4c98", "shows": ["same-length"], "how": "read", "reader": "sonnet"},
+  {"test": "upper_case_of_basic_letters_keeps_the_length", "test-digest": "ccb5e891645131cd", "shows": ["same-length"], "how": "read", "reader": "sonnet"}]}

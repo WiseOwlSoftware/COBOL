@@ -1,0 +1,6 @@
+{"rule-digest": "d39c94398236b2c4",
+ "parts": [
+  {"id": "tally-final", "text": "the TALLYING item ends at its initial value plus the number of identifier-4 items accessed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c35_unstring_tallying_accessed", "test-digest": "e087297df01f01c6", "shows": ["tally-final"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb337-read-into-not-admissible
-*> rules: [SR-14.9.30.3-1, 2014-SR-14.9.29.2-1]
+*> rules: [SR-14.9.30.3-1, 2014-SR-14.9.29.2-1, 2002-SR-14.8.29.2-1]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb337-read-into-not-admissible-control
 *>---
 *> ISO 1989:2023 14.9.30.3 syntax rule 1: "The INTO phrase may be specified in a READ statement:
 *> a) If no record description entry or only one record description is subordinate to the file
@@ -40,7 +41,7 @@ WORKING-STORAGE SECTION.
 PROCEDURE DIVISION.
 MAIN.
     OPEN INPUT SQF
-    READ SQF INTO WS-NUM
+    READ SQF INTO WS-NUM  *> <<
         AT END CONTINUE
     END-READ
     CLOSE SQF

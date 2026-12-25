@@ -1,0 +1,5 @@
+{"rule-digest": "076af152fa24c0f0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "address_of_a_commit_argument_changed", "test-digest": "8346e5dca32aad40", "shows": ["rule"], "how": "read", "reader": "opus"}]}

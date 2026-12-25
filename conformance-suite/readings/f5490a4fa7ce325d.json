@@ -1,0 +1,10 @@
+{"rule-digest": "f5490a4fa7ce325d",
+ "parts": [
+  {"id": "positive", "text": "If the POSITIVE phrase is specified, the result is true if the sign is positive, regardless of a ZERO sign test", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "If the NEGATIVE phrase is specified, the result is true if the sign is negative", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "If the ZERO phrase is specified, the result is true if the content is a valid representation of zero", "observable": "yes", "restricts": "no"},
+  {"id": "not-numeric", "text": "regardless of whether the content of that item would evaluate to true in a NUMERIC class test", "observable": "yes", "restricts": "no"},
+  {"id": "negative-zero", "text": "regardless of whether the sign of the content of data-name-1 is positive or negative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_7_4-2", "test-digest": "124be72faf30eb27", "shows": ["positive", "negative", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb1471_sign_condition_float_partition", "test-digest": "2a40f0d51924c323", "shows": ["not-numeric"], "how": "read", "reader": "opus"}]}

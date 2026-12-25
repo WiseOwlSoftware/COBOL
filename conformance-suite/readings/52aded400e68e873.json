@@ -1,0 +1,6 @@
+{"rule-digest": "52aded400e68e873",
+ "parts": [
+  {"id": "tables", "text": "corresponding tables are compared as described in Comparing two tables", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-length", "text": "the length of dynamic-length elementary items is determined as described there", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["tables", "dynamic-length"], "how": "read", "reader": "opus"}]}

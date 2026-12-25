@@ -1,0 +1,10 @@
+{"rule-digest": "87da3c5f1ca74103",
+ "parts": [
+  {"id": "order", "text": "the order of presentation of the divisions", "observable": "yes", "restricts": "yes"},
+  {"id": "terms", "text": "the generic terms represent the divisions, a source program and an end program header", "observable": "no", "restricts": "no", "clause": "§1985:X.2.3", "quote": "represent a COBOL Identification Division, a COBOL Environment Division, a COBOL Data Division, a COBOL Procedure Division, a COBOL source program, and a COBOL end program header, respectively."}],
+ "pairs": [
+  {"test": "1985-SR-X_2_2-p1", "test-digest": "87e6a7e836b30fa0", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_2_2-p1-control", "test-digest": "d659e3ed470e0734", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_2_3-p1", "test-digest": "d7d36e4fa04723a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "data-division-after-procedure-division-85", "test-digest": "200f4bdf4e58adea", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "data-division-after-procedure-division-85-control", "test-digest": "35ca84c3ab1900da", "shows": [], "how": "read", "reader": "opus"}]}

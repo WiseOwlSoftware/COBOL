@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_line_sequential_permanent_order
-*> rules: [GR-12.4.5.10.3-2]
+*> rules: [GR-12.4.5.10.3-2, FMT-12.4.5.10.2]
 *> accept: {from: 2023}
 *> requires: [A.3-34]
 *> source-format: free

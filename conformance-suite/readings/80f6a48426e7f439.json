@@ -1,0 +1,15 @@
+{"rule-digest": "80f6a48426e7f439",
+ "parts": [
+  {"id": "name", "text": "the paragraph with a class-name only", "observable": "yes", "restricts": "no"},
+  {"id": "as", "text": "the AS phrase", "observable": "yes", "restricts": "no"},
+  {"id": "final", "text": "the FINAL phrase", "observable": "yes", "restricts": "no"},
+  {"id": "inherits", "text": "INHERITS with one and with several class-names", "observable": "yes", "restricts": "no"},
+  {"id": "using-one", "text": "USING with one parameter-name", "observable": "yes", "restricts": "no"},
+  {"id": "using-several", "text": "USING with several parameter-names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_3_4-1", "test-digest": "9ff3d1f0cd339bf0", "shows": ["as"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-11_3_4-3", "test-digest": "565148766532a251", "shows": ["final"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-11_7_4-3", "test-digest": "09af3147f3348b5a", "shows": ["name"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "class_expanded_using_an_interface", "test-digest": "2a275bf8fdf42bae", "shows": ["using-one"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["using-several"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["inherits"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "6c316d28e52d3c35",
+ "parts": [
+  {"id": "clause", "text": "a) with a SHARING clause no lock is set", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "b 1) with a SHARING phrase of OPEN no lock is set", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "b 2) otherwise", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.9.4 GR1", "quote": "the type of record locking for that opening of a shared file associated with that file connector is defined by the implementor"}],
+ "pairs": [
+  {"test": "GR-12_4_5_9_4-1", "test-digest": "a61c843633b9dd20", "shows": ["clause"], "how": "read", "reader": "opus"},
+  {"test": "l1_lock_mode_omitted_sets_no_lock", "test-digest": "b91af8fc54a54804", "shows": ["clause", "open"], "how": "read", "reader": "opus"}]}

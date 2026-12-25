@@ -1,0 +1,12 @@
+{"rule-digest": "d5ad9c18026ab931",
+ "parts": [
+  {"id": "next-page", "text": "a) NEXT PAGE: no test, page fit unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "absolute", "text": "b) absolute: integer-1 against LINE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "trial", "text": "c) relative: the trial sum against the lower limit", "observable": "yes", "restricts": "no"},
+  {"id": "occurs", "text": "c) OCCURS and DEPENDING count for each occurrence", "observable": "yes", "restricts": "no"},
+  {"id": "present", "text": "c) PRESENT WHEN counts, and decides which LINE is first", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_33_3-4-2", "test-digest": "5510428d94d59322", "shows": ["trial", "occurs", "present"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-type-page-groups-page-limit", "test-digest": "00f9c2e43a508afe", "shows": ["absolute"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "page_fit_at_the_limit_and_over_occurs", "test-digest": "548db6b3c787002a", "shows": ["absolute", "trial", "occurs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["next-page", "absolute", "trial", "present"], "how": "read", "reader": "claude-opus-5-6"}]}

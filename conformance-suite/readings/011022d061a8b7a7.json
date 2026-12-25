@@ -1,0 +1,13 @@
+{"rule-digest": "011022d061a8b7a7",
+ "parts": [
+  {"id": "identifier-1", "text": "identifier-1 shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-2", "text": "identifier-2 shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-3", "text": "identifier-3 shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-4", "text": "identifier-4 shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-5", "text": "identifier-5 shall not reference a variable-length group", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_44_2-10", "test-digest": "253416041fbffa1e", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_44_2-10-2", "test-digest": "6bfe0ad539f6be95", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "unstring-variable-group-delimiter", "test-digest": "058ae862f9f3b44a", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "unstring-variable-group-delimiter-in", "test-digest": "2d3ebd59a95d8b76", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "unstring-variable-group-second-delimiter", "test-digest": "bce83dfe85861f87", "shows": ["identifier-3"], "how": "read", "reader": "opus"}]}

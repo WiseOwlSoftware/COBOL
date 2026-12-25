@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb458-set-capacity-literal-below-minimum
-*> rules: [SR-14.9.39.3-30, 2014-SR-14.9.35.2-30]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb458-set-capacity-literal-below-minimum
+      *> rules: [SR-14.9.39.3-30, 2014-SR-14.9.35.2-30]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: pb458-set-capacity-literal-below-minimum-control
+      *> requires: [A.4.4]
+      *> source-format: fixed
+      *>---
       *> ISO 14.9.39.3 SR30 - "Integer-1 shall be nonnegative and, if TO is specified, integer-1 shall be not
       *> less than the minimum capacity defined in the corresponding OCCURS clause and not greater than the
       *> expected capacity, if specified." 13.18.38.4 GR16 names the minimum capacity ("Integer-4 is the minimum
@@ -22,9 +24,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-T.
-          05 WS-E PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CAP FROM 2 TO 10.
+          05 WS-E PIC 9(3) OCCURS DYNAMIC CAPACITY IN WS-CAP FROM 2 TO
+              10.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET WS-CAP TO 1
-           DISPLAY WS-CAP
+<<         SET WS-CAP TO 1
+           DISPLAY "DONE"
            STOP RUN.

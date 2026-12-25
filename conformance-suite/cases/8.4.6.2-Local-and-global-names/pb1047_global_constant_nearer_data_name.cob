@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1047_global_constant_nearer_data_name
-      *> rules: [GR-8.4.6.2.1-3, SR-8.4.6.2.1-p2, 2014-GR-8.4.5.1.1-p1]
+      *> rules: [GR-8.4.6.2.1-3, SR-8.4.6.2.1-p2, 2014-GR-8.4.5.1.1-p1,
+      *>    2002-GR-8.4.5.1.1-p1, GR-8.4.6.2.2-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

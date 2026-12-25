@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2mid03-override-final-method
-      *> rules: [2002-SR-11.6.2-3]
+      *> rules: [2002-SR-11.6.2-3, SR-11.7.3-3, 2014-SR-11.7.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2mid03-override-final-method-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.2 SR3 - "The method in the superclass shall not be
       *> defined with the FINAL clause." G2MIDF's M is IS FINAL; its
@@ -35,7 +36,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. M OVERRIDE.
+<<     METHOD-ID. M OVERRIDE.
        PROCEDURE DIVISION.
            DISPLAY "G-M".
        END METHOD M.

@@ -1,0 +1,11 @@
+{"rule-digest": "4404846ce95f49a6",
+ "parts": [
+  {"id": "class", "text": "invocation on a class-name", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "invocation on an identifier", "observable": "yes", "restricts": "no"},
+  {"id": "expressions", "text": "arithmetic and boolean expressions as arguments", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-literal", "text": "an identifier and a literal as arguments", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "OMITTED as an argument", "observable": "yes", "restricts": "no"},
+  {"id": "no-arguments", "text": "the invocation without parentheses", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1430_operator_separator_spaces", "test-digest": "c420b9dcc4c4b239", "shows": ["identifier", "no-arguments"], "how": "read", "reader": "opus"},
+  {"test": "suite14_inline_invocation_arguments", "test-digest": "2480baf20b86283a", "shows": ["class", "identifier", "expressions", "identifier-literal", "omitted"], "how": "read", "reader": "opus"}]}

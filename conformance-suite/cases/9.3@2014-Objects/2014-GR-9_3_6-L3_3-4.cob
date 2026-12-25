@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-9_3_6-L3_3-4
-      *> rules: [2014-GR-9.3.6-L3.3]
-      *> accept: [2014]
-      *> requires: [A.4.12]
+      *> rules: [2014-GR-9.3.6-L3.3, GR-9.3.6-L3.3]
+      *> accept: {from: 2014}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:9.3.6 GRL3.3 (Objects). An output test: the program must
       *> translate and run at 2014 and DISPLAY exactly the lines its

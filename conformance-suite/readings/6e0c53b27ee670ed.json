@@ -1,0 +1,6 @@
+{"rule-digest": "6e0c53b27ee670ed",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION BOOLEAN-OF-INTEGER with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_11_3-1", "test-digest": "06a0a3b1f430a670", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "intrinsics_boolean_conv", "test-digest": "c70115a92fc4c70a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

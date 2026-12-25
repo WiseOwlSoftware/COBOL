@@ -1,0 +1,15 @@
+{"rule-digest": "797f864650fea27f",
+ "parts": [
+  {"id": "tallying", "text": "Format 1 with CHARACTERS, ALL and LEADING, and the repetitions of the tallying-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "replacing", "text": "Format 2 with CHARACTERS BY, ALL, FIRST, and the repetitions of the replacing-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "replacing-leading", "text": "Format 2 with LEADING", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "Format 3: TALLYING tallying-phrase REPLACING replacing-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "converting", "text": "Format 4: CONVERTING literal-4 TO literal-5 [ after-before-phrase ]", "observable": "yes", "restricts": "no"},
+  {"id": "identifiers", "text": "identifier-3 to identifier-7 in place of the literals", "observable": "yes", "restricts": "no"},
+  {"id": "delimiters", "text": "AFTER INITIAL and BEFORE INITIAL, one or both, in any order", "observable": "yes", "restricts": "no"},
+  {"id": "backward", "text": "[ BACKWARD ]", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "inspect_formats_with_identifiers", "test-digest": "426882bf84a00c5e", "shows": ["replacing-leading", "both", "identifiers"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c14_inspect_backward_after", "test-digest": "e03373c6e721e8e3", "shows": ["backward"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1125_inspect_printed_format_shapes", "test-digest": "c205087933651fb6", "shows": ["replacing", "converting", "delimiters"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1125_inspect_tallying_next_counter_extent", "test-digest": "b227f3d5ee06d746", "shows": ["tallying"], "how": "read", "reader": "claude-opus-5-6"}]}

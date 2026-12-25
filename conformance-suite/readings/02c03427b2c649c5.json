@@ -1,0 +1,6 @@
+{"rule-digest": "02c03427b2c649c5",
+ "parts": [
+  {"id": "time", "text": "the lines are formatted just before the presentation of the group", "observable": "yes", "restricts": "no"},
+  {"id": "move", "text": "the SOURCE item is moved then", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf09_08", "test-digest": "1a521cfa0e1c1f01", "shows": ["time", "move"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "2074348bdb32a622",
+ "parts": [
+  {"id": "created", "text": "each formal parameter is replaced by its actual parameter", "observable": "yes", "restricts": "no"},
+  {"id": "number", "text": "as many parameters as the CLASS-ID paragraph has", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
+ "pairs": [
+  {"test": "GR-12_3_8_4-5", "test-digest": "72d903cd5d089a11", "shows": ["created"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["created"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "977b34699081badb",
+ "parts": [
+  {"id": "value", "text": "each identifier, literal or arithmetic expression gives its value and class", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "ZERO as an object takes the class of the subject", "observable": "yes", "restricts": "no"},
+  {"id": "truth", "text": "conditions and TRUE or FALSE give a truth value", "observable": "yes", "restricts": "no"},
+  {"id": "any", "text": "ANY is not further evaluated", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "THROUGH includes both bounds and what lies between", "observable": "yes", "restricts": "no"},
+  {"id": "not", "text": "NOT selects every other value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_13_4-1", "test-digest": "251458c83a424e19", "shows": ["truth", "range", "not"], "how": "read", "reader": "opus"},
+  {"test": "pb5183_every_object_evaluated_85", "test-digest": "476c1bf0adf81130", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb9161_numeric_edited_content_copied_85", "test-digest": "35a6e67486e827f5", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "r85-evaluate-zero-and-any", "test-digest": "142a8b6891ff30fb", "shows": ["zero", "any"], "how": "read", "reader": "opus"}]}

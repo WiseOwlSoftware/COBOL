@@ -1,0 +1,5 @@
+{"rule-digest": "f28025a6ea2e7dfd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:8.4.2.1.2", "quote": "Qualified-report-counter-1 is defined in 8.4.1.1, Qualification."}],
+ "pairs": [
+]}

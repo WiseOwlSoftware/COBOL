@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_group_formal_shorter_than_argument
-      *> rules: [SR-14.8.2.2-1, 2014-SR-14.8.1.1-1, 2002-SR-14.7.1.1-1]
+      *> rules: [SR-14.8.2.2-1, 2014-SR-14.8.1.1-1, 2002-SR-14.7.1.1-1,
+      *>    SR-14.8.2.1-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

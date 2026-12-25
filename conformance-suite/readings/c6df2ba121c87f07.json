@@ -1,0 +1,6 @@
+{"rule-digest": "c6df2ba121c87f07",
+ "parts": [
+  {"id": "rule", "text": "there are two cases to consider: operands of equal length and operands of unequal length", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.2.7", "quote": "there are two cases to consider: operands of equal length and operands of unequal length"}],
+ "pairs": [
+  {"test": "GR-8_8_4_2_7-1", "test-digest": "4aefd4c0b4a19476", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_7-2", "test-digest": "5b5e7da0b4f42f3c", "shows": [], "how": "read", "reader": "opus"}]}

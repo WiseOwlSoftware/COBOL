@@ -1,0 +1,6 @@
+{"rule-digest": "af1ea81ec02a164f",
+ "parts": [
+  {"id": "order", "text": "position j holds the character from n - j + 1", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "the result has length n", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_78_4-1", "test-digest": "6f5b51b7d23347a1", "shows": ["order", "length"], "how": "read", "reader": "sonnet"}]}

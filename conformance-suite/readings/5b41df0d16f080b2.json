@@ -1,0 +1,9 @@
+{"rule-digest": "5b41df0d16f080b2",
+ "parts": [
+  {"id": "align", "text": "aligned at the rightmost position, spaces to the left", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "zeros to the left of boolean positions, usage display and bit", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "national spaces or zeros for usage national", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_30_3-2", "test-digest": "aaf369c8254d96f6", "shows": ["align"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["align"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02_justified_national_and_boolean", "test-digest": "479d125263e79b35", "shows": ["boolean", "national"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,4 @@
+{"rule-digest": "a843d44f05d0045a",
+ "parts": [
+  {"id": "rule", "text": "the value of a function without an equivalent arithmetic expression", "observable": "implementor", "restricts": "no", "clause": "§2023:15.4.1", "quote": "its returned value is implementor-defined unless otherwise specified in the function definition"}],
+ "pairs": []}

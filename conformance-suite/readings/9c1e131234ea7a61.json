@@ -1,0 +1,9 @@
+{"rule-digest": "9c1e131234ea7a61",
+ "parts": [
+  {"id": "invalid", "text": "a reference while the address is not NULL and not a valid address sets EC-BOUND-PTR to exist", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_8", "test-digest": "ac8a3a224f3fdb80", "shows": ["invalid"], "how": "read", "reader": "opus"},
+  {"test": "g2-based-invalid-address", "test-digest": "9e393cb9bba2cc6d", "shows": ["invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_ls_and_cancel_pointer_lifetime", "test-digest": "945eb5332eb85c33", "shows": ["invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_method_pointer_lifetime", "test-digest": "8f581e274bef97f1", "shows": ["invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_recursive_initial_pointer_lifetime", "test-digest": "1888a5b42397d2bc", "shows": ["invalid"], "how": "read", "reader": "opus"}]}

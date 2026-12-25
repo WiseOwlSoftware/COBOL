@@ -1,5 +1,8 @@
 {"rule-digest": "b0a3cda8548e06bb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "program", "text": "a program known by its prototype and one known by its definition have the same signature in the repository", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "so have two functions", "observable": "yes", "restricts": "no"},
+  {"id": "term", "text": "the information without the externalized name is called the signature", "observable": "no", "restricts": "no", "clause": "§2023:8.13", "quote": "is called its signature"}],
  "pairs": [
-  {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": [], "how": "read", "reader": "reread-B-verdicts"}]}
+  {"test": "repository_of_a_function_prototype_and_definition", "test-digest": "24480d4e1c1221a1", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": ["program"], "how": "read", "reader": "opus"}]}

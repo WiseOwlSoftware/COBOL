@@ -1,0 +1,8 @@
+{"rule-digest": "85214e1b2cb9d1f4",
+ "parts": [
+  {"id": "record", "text": "a record-name is global if its record description entry, or its file description entry, has the GLOBAL clause", "observable": "yes", "restricts": "no"},
+  {"id": "data-name", "text": "a data-name is global by its own entry or an entry to which it is subordinate", "observable": "yes", "restricts": "no"},
+  {"id": "condition-name", "text": "a condition-name is global if its entry is subordinate to an entry with GLOBAL", "observable": "yes", "restricts": "no"},
+  {"id": "prohibited", "text": "specific rules sometimes prohibit the GLOBAL clause", "observable": "no", "restricts": "no", "clause": "§1985:X.1.3.3", "quote": "However, specific rules sometimes prohibit specification of the GLOBAL clause for certain data description, file description, or record description entries."}],
+ "pairs": [
+  {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["record", "data-name", "condition-name"], "how": "read", "reader": "opus"}]}

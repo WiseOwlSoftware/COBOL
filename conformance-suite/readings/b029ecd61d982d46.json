@@ -1,0 +1,6 @@
+{"rule-digest": "b029ecd61d982d46",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-8_8_1_3_1_3_3-p1", "test-digest": "5d625d17c438daaa", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-rt-std-arith-prohibited-exact-32-digits", "test-digest": "54e13d437d857d99", "shows": [], "how": "read", "reader": "opus"}]}

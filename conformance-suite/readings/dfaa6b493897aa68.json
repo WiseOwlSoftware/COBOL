@@ -1,0 +1,8 @@
+{"rule-digest": "dfaa6b493897aa68",
+ "parts": [
+  {"id": "sequential", "text": "a report file has sequential organization", "observable": "yes", "restricts": "yes"},
+  {"id": "elsewhere", "text": "the clauses are described in the Sequential I-O module", "observable": "no", "restricts": "no", "clause": "§1985:XIII.2.3.4", "quote": "Thus all clauses within the file control entry for a report file shown in the general format"}],
+ "pairs": [
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-file-clauses-ok", "test-digest": "7c6026e1cf08c17c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-file-relative", "test-digest": "3c84580cf6fb1596", "shows": ["sequential"], "how": "read", "reader": "sonnet"}]}

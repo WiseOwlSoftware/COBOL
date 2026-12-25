@@ -1,0 +1,12 @@
+{"rule-digest": "9ff0db1a708dd3de",
+ "parts": [
+  {"id": "kinds", "text": "literal-1 may be alphanumeric, boolean or national, or a concatenation expression", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-literal", "text": "literal-1 is not a numeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "literal-1 is not a figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-length", "text": "literal-1 is not a zero-length literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "all-literal-of-an-alphanumeric-literal", "test-digest": "f6f87055a0a8d92f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["kinds"], "how": "read", "reader": "opus"},
+  {"test": "pb71-all-literal-zero-length", "test-digest": "c8bb68760e2be41b", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "pb9231-all-numeric-literal", "test-digest": "f99add19539b0bc6", "shows": ["numeric-literal"], "how": "read", "reader": "opus"},
+  {"test": "pb9231-all-of-an-all-literal", "test-digest": "5befcfafc4577fe7", "shows": ["figurative"], "how": "read", "reader": "opus"}]}

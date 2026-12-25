@@ -1,0 +1,5 @@
+{"rule-digest": "fbe2c5242b8396bb",
+ "parts": [
+  {"id": "six", "text": "hhmmss, six characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["six"], "how": "read", "reader": "sonnet"}]}

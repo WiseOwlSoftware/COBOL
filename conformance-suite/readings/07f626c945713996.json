@@ -1,0 +1,6 @@
+{"rule-digest": "07f626c945713996",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-RV-A_2_43_1-p1", "test-digest": "85d7d3a97aff0a01", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_tan_format", "test-digest": "ada76beffa3b90c0", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "9b083c036663a802",
+ "parts": [
+  {"id": "alph-alnum", "text": "an alphabetic and an alphanumeric argument together are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national-mix", "text": "a national argument with one of another class is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_85_3-3", "test-digest": "1c2074277728ed11", "shows": ["alph-alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_85_4-3", "test-digest": "7d6ea0653a89f8e8", "shows": ["national-mix"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-stdcmp-argument-classes", "test-digest": "4238ea09bf0037d2", "shows": ["alph-alnum", "national-mix"], "how": "read", "reader": "sonnet"},
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": [], "how": "read", "reader": "sonnet"}]}

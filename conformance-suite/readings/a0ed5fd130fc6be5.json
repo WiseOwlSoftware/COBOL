@@ -1,0 +1,17 @@
+{"rule-digest": "a0ed5fd130fc6be5",
+ "parts": [
+  {"id": "default", "text": "a) without the clause NEAREST-AWAY-FROM-ZERO is implied", "observable": "yes", "restricts": "no"},
+  {"id": "away", "text": "b) NEAREST-AWAY-FROM-ZERO", "observable": "yes", "restricts": "no"},
+  {"id": "even", "text": "c) NEAREST-EVEN", "observable": "yes", "restricts": "no"},
+  {"id": "prohibited", "text": "d) PROHIBITED sets EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"},
+  {"id": "truncation", "text": "e) TRUNCATION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb145_round_away", "test-digest": "649d3d0b42315737", "shows": ["away"], "how": "read", "reader": "opus"},
+  {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": ["even"], "how": "read", "reader": "opus"},
+  {"test": "pb145_round_prohib", "test-digest": "77e59bd69584d96c", "shows": ["prohibited"], "how": "read", "reader": "opus"},
+  {"test": "pb145_round_trunc", "test-digest": "2451e9748ce856d8", "shows": ["truncation"], "how": "read", "reader": "opus"},
+  {"test": "pb1510_intermediate_rounding_nearest_signed_tail", "test-digest": "7e44aec93aa83157", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "pb1510_intermediate_rounding_truncation_signed_tail", "test-digest": "a4caa88373debaa4", "shows": ["truncation"], "how": "read", "reader": "opus"},
+  {"test": "pb74_sdidi_intermediate_prohibited_ec", "test-digest": "1106b8af97d823c7", "shows": ["prohibited"], "how": "read", "reader": "opus"},
+  {"test": "pb9104_standard_decimal_default_rounded", "test-digest": "891eeae0e94b2436", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "suite14_intermediate_rounding_prohibited", "test-digest": "423f5a5520a666c4", "shows": ["prohibited"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "33ea146e60a1015d",
+ "parts": [
+  {"id": "order", "text": "The clauses that follow report-name-1 may appear in any order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_12_2-2", "test-digest": "cde242d128fc28ca", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_14_3-2", "test-digest": "454c42534fd9262c", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb483_control_final_first", "test-digest": "179f6e764a3992ae", "shows": ["order"], "how": "read", "reader": "opus"}]}

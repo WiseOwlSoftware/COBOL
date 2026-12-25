@@ -1,0 +1,8 @@
+{"rule-digest": "6961254196a5a15f",
+ "parts": [
+  {"id": "operands", "text": "identifiers and literals in a series", "observable": "yes", "restricts": "no"},
+  {"id": "upon", "text": "UPON mnemonic-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "no-advancing", "text": "[WITH] NO ADVANCING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_10_2", "test-digest": "5ab0d6406291763d", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "r85-display-upon-mnemonic-name", "test-digest": "0a7eec2029280f97", "shows": ["upon", "no-advancing"], "how": "read", "reader": "opus"}]}

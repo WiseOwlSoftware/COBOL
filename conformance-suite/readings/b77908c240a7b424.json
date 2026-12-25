@@ -1,0 +1,16 @@
+{"rule-digest": "b77908c240a7b424",
+ "parts": [
+  {"id": "class", "text": "CLASSIFICATION IS with one and two locale phrases", "observable": "yes", "restricts": "no"},
+  {"id": "class-for", "text": "CLASSIFICATION FOR ALPHANUMERIC, FOR NATIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "SEQUENCE IS with one and two alphabet-names", "observable": "yes", "restricts": "no"},
+  {"id": "sequence-for", "text": "SEQUENCE FOR ALPHANUMERIC, FOR NATIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "user-default", "text": "USER-DEFAULT", "observable": "yes", "restricts": "no"},
+  {"id": "locale-name", "text": "a locale-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-12_2_5_2-3", "test-digest": "e8a45381a79699ac", "shows": ["class-for", "locale-name"], "how": "read", "reader": "opus"},
+  {"test": "2014-FMT-12_3_5_1", "test-digest": "3b0e6c8ca3cf25b0", "shows": ["class-for"], "how": "read", "reader": "opus"},
+  {"test": "2014-FMT-12_3_5_1-2", "test-digest": "0ac1b6662ba0fa08", "shows": ["sequence-for"], "how": "read", "reader": "opus"},
+  {"test": "figuratives_of_special_names_are_native", "test-digest": "0e0085987d516db8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2obj01_object_computer_contained", "test-digest": "9ec52c5697a1e30a", "shows": ["sequence"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "initial_sequences_of_literal_alphabets", "test-digest": "79061517e934f7d2", "shows": ["class", "sequence"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "object_computer_for_phrases_and_locale_forms", "test-digest": "c805a304885b9694", "shows": ["class", "class-for", "sequence", "sequence-for", "user-default"], "how": "read", "reader": "claude-opus-5-6"}]}

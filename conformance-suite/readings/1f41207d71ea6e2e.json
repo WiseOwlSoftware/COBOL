@@ -1,0 +1,13 @@
+{"rule-digest": "1f41207d71ea6e2e",
+ "parts": [
+  {"id": "no-update", "text": "no logical record updating takes place", "observable": "yes", "restricts": "no"},
+  {"id": "area", "text": "the content of the record area is unaffected", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status is updated as indicated in other general rules", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf26_01-use-85", "test-digest": "a27bdd5ef4f8ec2c", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf26_03-use-85", "test-digest": "f285e67b776faafc", "shows": ["no-update", "area", "status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c26_rewrite_relative_invalid_key-bounds-use-85", "test-digest": "8013ee2cff9b8e7c", "shows": ["area", "status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c26_rewrite_relative_invalid_key-use-85", "test-digest": "c79814b4e95916c4", "shows": ["no-update", "area", "status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c26_rewrite_relative_invalid_key-use2-85", "test-digest": "2bb276d1af5919a6", "shows": ["no-update", "area", "status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["no-update", "area", "status"], "how": "read", "reader": "claude-opus-5-6"}]}

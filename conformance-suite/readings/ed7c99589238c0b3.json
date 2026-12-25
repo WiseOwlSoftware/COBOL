@@ -1,0 +1,5 @@
+{"rule-digest": "ed7c99589238c0b3",
+ "parts": [
+  {"id": "rule", "text": "references are resolved by the description in the called program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb6842_linkage_description_governs_reference_85", "test-digest": "c691efb20ae72ac3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

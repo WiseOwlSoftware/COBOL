@@ -1,0 +1,14 @@
+{"rule-digest": "fa04f8c0b9563b37",
+ "parts": [
+  {"id": "operands", "text": "an identifier referencing a boolean data item, a boolean literal, the figurative constant ZERO, the figurative constant ALL literal", "observable": "yes", "restricts": "no"},
+  {"id": "unary-binary-parentheses", "text": "a boolean expression preceded by a unary operator, two separated by a binary operator, one enclosed in parentheses", "observable": "yes", "restricts": "no"},
+  {"id": "shift", "text": "a boolean expression and an integer operand separated by a boolean shift operator", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_2-7", "test-digest": "289f1d9850616445", "shows": ["unary-binary-parentheses"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_2-1", "test-digest": "8cf17fdc69a2027f", "shows": ["unary-binary-parentheses"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_2-4", "test-digest": "575e2c971e952ad3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": ["shift"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7922-inline-invocation-boolean-operand", "test-digest": "805956d447f500e8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8050_operand_a_word_or_an_invocation_begins", "test-digest": "30ff62f4b4689d6e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8051_zero_enclosed_in_parentheses", "test-digest": "420d026aa669330e", "shows": ["operands"], "how": "read", "reader": "opus"}]}

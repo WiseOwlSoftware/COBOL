@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6804_second_arm_overrides_new
-      *> rules: [2002-GR-11.2.3-2, 2002-GR-11.6.3-2]
+      *> rules: [2002-GR-11.2.3-2, 2002-GR-11.6.3-2, 2002-GR-9.3.5-L2.2]
       *> accept: [2002]
       *> source-format: fixed
       *>---

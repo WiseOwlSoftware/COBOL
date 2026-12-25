@@ -1,0 +1,5 @@
+{"rule-digest": "178eb8272b786886",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
+ "pairs": [
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": [], "how": "read", "reader": "opus"}]}

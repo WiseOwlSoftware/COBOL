@@ -1,0 +1,11 @@
+{"rule-digest": "4e3f6eb61ef8082a",
+ "parts": [
+  {"id": "symbols", "text": "the character-string of a numeric item is made of 9, P, S and V", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "from 1 to 18 digit positions can be described", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "the number of digit positions must not exceed 18", "observable": "yes", "restricts": "yes"},
+  {"id": "content", "text": "an unsigned item holds numeric characters, a signed item may also hold an operational sign", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_9_4-3", "test-digest": "44c133f7c54e9b0a", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["symbols", "content"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-numeric-19-digits", "test-digest": "941a2e01d69db8cc", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-numeric-19-digits-control", "test-digest": "843f82f69c831d7a", "shows": [], "how": "read", "reader": "opus"}]}

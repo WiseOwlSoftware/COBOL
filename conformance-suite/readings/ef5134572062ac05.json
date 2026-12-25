@@ -1,0 +1,8 @@
+{"rule-digest": "ef5134572062ac05",
+ "parts": [
+  {"id": "through", "text": "THROUGH data-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "thru", "text": "THRU data-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "alone", "text": "RENAMES data-name-2 without the bracketed phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_43_1", "test-digest": "f179841feba466f0", "shows": ["alone"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "l1_renames_through_thru", "test-digest": "e24d88e3a33aff47", "shows": ["through", "thru"], "how": "read", "reader": "opus"}]}

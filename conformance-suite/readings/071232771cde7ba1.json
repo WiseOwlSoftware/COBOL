@@ -1,0 +1,5 @@
+{"rule-digest": "071232771cde7ba1",
+ "parts": [
+  {"id": "rule", "text": "the positioning follows the category of the receiving item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_6-p1", "test-digest": "c35301e97a7a6dcd", "shows": ["rule"], "how": "read", "reader": "opus"}]}

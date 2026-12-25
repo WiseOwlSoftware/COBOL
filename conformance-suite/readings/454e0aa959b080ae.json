@@ -1,0 +1,5 @@
+{"rule-digest": "454e0aa959b080ae",
+ "parts": [
+  {"id": "term", "text": "says what the paragraph allows", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.2.1 p1", "quote": "The FILE-CONTROL paragraph allows specification of file-related information"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_2_2_2", "test-digest": "8f29bb44dc7419f8", "shows": [], "how": "read", "reader": "opus"}]}

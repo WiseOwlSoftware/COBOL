@@ -1,0 +1,9 @@
+{"rule-digest": "2cd47b79a9aeb71b",
+ "parts": [
+  {"id": "a", "text": "A file-name must not appear in more than one SAME RECORD AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "b", "text": "A file-name that represents a sort or merge file must not appear in more than one SAME SORT AREA or SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "c", "text": "all of the files named in that SAME clause must be named in that SAME SORT AREA or SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85-same-area-partly-in-same-sort-area", "test-digest": "96349fb79f06fb24", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "g85-sort-file-in-two-same-sort-areas", "test-digest": "4f115f0b7ad7ca78", "shows": ["b"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-sort-file-two-record-areas-85", "test-digest": "1d04bdbd4eb0b5fc", "shows": ["a"], "how": "read", "reader": "opus"}]}

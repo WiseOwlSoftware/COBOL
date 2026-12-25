@@ -1,0 +1,10 @@
+{"rule-digest": "3edf03740ab06fae",
+ "parts": [
+  {"id": "range", "text": "the range of the procedure takes in what CALL, GO TO, PERFORM and declaratives reach", "observable": "yes", "restricts": "no"},
+  {"id": "active", "text": "a sort statement in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_36_3-9", "test-digest": "a4936aaa1abd9733", "shows": ["range"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-14_9_36_3-10", "test-digest": "33fb52445f0701b5", "shows": ["active"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-14_9_36_3-10-2", "test-digest": "3f19d180ed20b428", "shows": ["active"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["range"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5612_nested_sort_in_input_procedure_fatal_2002", "test-digest": "cd92745d4ea6bca7", "shows": ["active"], "how": "read", "reader": "claude-opus-5-6"}]}

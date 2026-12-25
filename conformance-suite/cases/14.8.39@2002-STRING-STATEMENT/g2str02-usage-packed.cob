@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: g2str02-usage-packed
-      *> rules: [2002-SR-14.8.39.2-1]
+      *> rules: [2002-SR-14.8.39.2-1, SR-14.9.43.3-1,
+      *>    2014-SR-14.9.39.2-1, 1985-SR-VI.6.25.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: g2str02-usage-packed-control
+      *> requires: [A.3-23]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.39.2 SR1 - "All literals shall be described as
       *>   alphanumeric, boolean, or national literals, and all identifiers,
@@ -22,6 +25,7 @@
        01  R               PIC X(6).
        PROCEDURE DIVISION.
        MAIN-P.
-           STRING "A" P DELIMITED BY SIZE INTO R
+           MOVE SPACES TO R
+<<         STRING "A" P DELIMITED BY SIZE INTO R
            DISPLAY R
            STOP RUN.

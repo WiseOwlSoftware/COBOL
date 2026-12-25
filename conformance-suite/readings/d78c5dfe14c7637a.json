@@ -1,0 +1,8 @@
+{"rule-digest": "d78c5dfe14c7637a",
+ "parts": [
+  {"id": "detail", "text": "DETAIL", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "CH, CONTROL FOOTING and a data-name", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "REPORT HEADING, RH, PAGE HEADING, PH, CONTROL HEADING, DE, CF, FINAL, PAGE FOOTING, PF, REPORT FOOTING and RF", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5573_qualified_control_name_85", "test-digest": "51a54a3e769e1b18", "shows": ["detail", "control"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": ["detail", "control", "others"], "how": "read", "reader": "sonnet"}]}

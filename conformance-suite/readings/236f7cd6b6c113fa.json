@@ -1,0 +1,8 @@
+{"rule-digest": "236f7cd6b6c113fa",
+ "parts": [
+  {"id": "position", "text": "the position is that of the last record by the primary key", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "the key of reference becomes the primary key", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "no record: status 23 and the invalid key condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb356_start_first_last_indexed", "test-digest": "506d5a9b6591676a", "shows": ["position", "reference", "empty"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb356_start_first_last_suppressed", "test-digest": "c622cb1eb5be792a", "shows": ["position", "reference"], "how": "read", "reader": "claude-opus-5-6"}]}

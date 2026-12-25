@@ -1,5 +1,8 @@
 {"rule-digest": "6d7564164d1500e0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "All literals shall be of class alphanumeric, national, or numeric", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-8_8_4_2_3-3", "test-digest": "27a0a0005d705d6a", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "2002-SR-8_8_4_1_1_2-3", "test-digest": "16829a19e0d6f294", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_2_3-3", "test-digest": "27a0a0005d705d6a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c32-relation-boolean-literal", "test-digest": "749d03445c2e1d0d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "relation_literal_class_control", "test-digest": "6fef21c2ee8b1ebd", "shows": [], "how": "read", "reader": "opus"}]}

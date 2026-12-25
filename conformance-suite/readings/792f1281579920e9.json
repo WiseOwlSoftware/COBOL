@@ -1,0 +1,7 @@
+{"rule-digest": "792f1281579920e9",
+ "parts": [
+  {"id": "out-transfer", "text": "a transfer of control out of the input or output procedure", "observable": "yes", "restricts": "no"},
+  {"id": "in-transfer", "text": "a transfer of control into it from the rest of the Procedure Division", "observable": "yes", "restricts": "no"},
+  {"id": "paragraph-name", "text": "a paragraph-name in INPUT PROCEDURE or OUTPUT PROCEDURE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-B_2_1-97", "test-digest": "551b635ce8ab5423", "shows": ["out-transfer", "in-transfer", "paragraph-name"], "how": "read", "reader": "opus"}]}

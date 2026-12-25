@@ -1,0 +1,10 @@
+{"rule-digest": "526c1874c073b68c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c29_sort_through_thru_equivalent", "test-digest": "c61f2535944c3e9e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c30_thru_through_equivalent", "test-digest": "a3200cb9f8b6cfbb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-data-description-entry-forms-85", "test-digest": "45cb54fae60a5d95", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

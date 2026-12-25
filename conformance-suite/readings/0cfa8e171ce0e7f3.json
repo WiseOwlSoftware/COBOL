@@ -1,0 +1,9 @@
+{"rule-digest": "0cfa8e171ce0e7f3",
+ "parts": [
+  {"id": "page", "text": "data-name-1 and integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "footing", "text": "WITH FOOTING AT data-name-2 and integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "top", "text": "LINES AT TOP data-name-3 and integer-3", "observable": "yes", "restricts": "no"},
+  {"id": "bottom", "text": "LINES AT BOTTOM data-name-4 and integer-4", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_32_1-legal", "test-digest": "1bc0302ad29c120a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb489_linage_qualified_operands", "test-digest": "e7dc952f08503bb1", "shows": ["page", "footing", "top", "bottom"], "how": "read", "reader": "claude-opus-5-6"}]}

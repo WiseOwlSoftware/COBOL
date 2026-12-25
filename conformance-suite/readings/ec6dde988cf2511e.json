@@ -1,0 +1,7 @@
+{"rule-digest": "ec6dde988cf2511e",
+ "parts": [
+  {"id": "invalid-key", "text": "The INVALID KEY", "observable": "yes", "restricts": "yes"},
+  {"id": "not-invalid-key", "text": "the NOT INVALID KEY phrases", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "rewrite-invalid-key-relative-seq-access", "test-digest": "9ce08220a2432ad4", "shows": ["invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-not-invalid-key-relative-seq-access", "test-digest": "b64e229b4bc79372", "shows": ["not-invalid-key"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "8026735ff5d79709",
+ "parts": [
+  {"id": "rule", "text": "a UTC format reflects the adjustment by argument-4", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "1eb42a769e047776", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

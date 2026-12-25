@@ -1,0 +1,6 @@
+{"rule-digest": "09bdfb77913ad066",
+ "parts": [
+  {"id": "factory", "text": "there is at most one factory object of a class in a run unit", "observable": "yes", "restricts": "no"},
+  {"id": "instances", "text": "there may be any number of instance objects at a time", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "objects_9_3_1-p2", "test-digest": "ee8450b468cbcfc0", "shows": ["factory", "instances"], "how": "read", "reader": "opus"}]}

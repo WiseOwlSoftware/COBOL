@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3.5-Separators", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.2 SR6", "defects": ["PB9474"]}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3.5-Separators", "cause": "gnucobol-nonconformance", "citation": "§2002:8.3.2 SR6", "defects": ["PB9474"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3.5-Separators"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3.5-Separators"}}}

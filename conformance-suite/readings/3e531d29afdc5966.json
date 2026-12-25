@@ -1,0 +1,19 @@
+{"rule-digest": "3e531d29afdc5966",
+ "parts": [
+  {"id": "f1-file", "text": "Format 1 naming files, with EXCEPTION or ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "f1-mode", "text": "Format 1 with INPUT, OUTPUT, I-O and EXTEND", "observable": "yes", "restricts": "no"},
+  {"id": "f1-global", "text": "the GLOBAL phrase of format 1", "observable": "yes", "restricts": "no"},
+  {"id": "f2-global", "text": "the GLOBAL phrase of format 2", "observable": "yes", "restricts": "no"},
+  {"id": "f2-reporting", "text": "Format 2: BEFORE REPORTING a report group", "observable": "yes", "restricts": "no"},
+  {"id": "f3-name", "text": "Format 3: EXCEPTION CONDITION or EC with exception names", "observable": "yes", "restricts": "no"},
+  {"id": "f3-file", "text": "Format 3 with exception names and the FILE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "f4-object", "text": "Format 4: EXCEPTION OBJECT or EO with a class or interface name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["f1-mode"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_use_mixed_org_format3", "test-digest": "88251dda466dc3d0", "shows": ["f3-name", "f3-file"], "how": "read", "reader": "sonnet"},
+  {"test": "pb332_use_ec_after_optional", "test-digest": "39876a901955907c", "shows": ["f3-name"], "how": "read", "reader": "sonnet"},
+  {"test": "pb365_report_group_qualified", "test-digest": "529f0e7d26e1ccef", "shows": ["f2-reporting"], "how": "read", "reader": "sonnet"},
+  {"test": "pb365_use_eo_interface_two_pass", "test-digest": "bbcf2e63f9880c5f", "shows": ["f4-object"], "how": "read", "reader": "sonnet"},
+  {"test": "pb369_global_report_use_selection", "test-digest": "ebb4574b95002414", "shows": ["f2-global", "f2-reporting"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-debugging-removed-control", "test-digest": "034223524c78862c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "use_global_and_file_name_2023", "test-digest": "73f1800860dfb338", "shows": ["f1-file", "f1-global"], "how": "read", "reader": "sonnet"}]}

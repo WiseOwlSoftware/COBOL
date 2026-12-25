@@ -1,0 +1,10 @@
+{"rule-digest": "c819e8db9bfd605d",
+ "parts": [
+  {"id": "file", "text": "the procedure of the file-name", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "the OUTPUT procedure for a file open in the output mode", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "the EXTEND procedure for a file open in the extend mode", "observable": "yes", "restricts": "no"},
+  {"id": "except", "text": "a file with its own USE does not get the procedure of the mode", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf26_09-use-85", "test-digest": "071810293e673a63", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_09-use2-85", "test-digest": "d5c45bb16f9ad975", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_09-use3-85", "test-digest": "9181575f17eef1d6", "shows": ["file", "except"], "how": "read", "reader": "opus"}]}

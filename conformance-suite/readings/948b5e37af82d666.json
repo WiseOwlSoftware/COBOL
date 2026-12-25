@@ -1,0 +1,9 @@
+{"rule-digest": "948b5e37af82d666",
+ "parts": [
+  {"id": "declared", "text": "the mnemonic-name is one of the SPECIAL-NAMES paragraph", "observable": "yes", "restricts": "yes"},
+  {"id": "device", "text": "it is associated with a device that provides data", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_1_2-2", "test-digest": "47127db13058a921", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-accept-from-undeclared-mnemonic", "test-digest": "74ecf77f74728e23", "shows": ["declared"], "how": "read", "reader": "opus"},
+  {"test": "suite14-switch-mnemonic-in-accept", "test-digest": "4f075f395d0499ee", "shows": ["device"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_device_mnemonic_in_accept", "test-digest": "bc55e6bbcc1effa1", "shows": [], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "8beb6bc881744f20",
+ "parts": [
+  {"id": "over", "text": "rounding past the largest SBIDI/SDIDI value: EC-SIZE-OVERFLOW, size error, unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "under", "text": "rounding nearer to zero than the SBIDI/SDIDI allows: EC-SIZE-UNDERFLOW, size error, unchanged", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7712_rounded_past_the_sdidi", "test-digest": "9f2fa2cdfe3fdb2c", "shows": ["over"], "how": "read", "reader": "sonnet"}]}

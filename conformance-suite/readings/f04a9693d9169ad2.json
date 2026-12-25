@@ -1,0 +1,6 @@
+{"rule-digest": "f04a9693d9169ad2",
+ "parts": [
+  {"id": "list", "text": "introduces the list of values", "observable": "no", "restricts": "no", "clause": "§1985:VIII.1.3.4", "quote": "The following is a list of the values placed in the I-O status"},
+  {"id": "several", "text": "which value when several apply", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.1.3.4", "quote": "the implementor determines which of the applicable values to place in the I-O status"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "975463760be368ae", "shows": [], "how": "read", "reader": "opus"}]}

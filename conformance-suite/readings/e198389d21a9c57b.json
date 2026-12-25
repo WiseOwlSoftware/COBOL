@@ -1,0 +1,8 @@
+{"rule-digest": "e198389d21a9c57b",
+ "parts": [
+  {"id": "converted", "text": "fixed-form lines are processed as though converted to free form", "observable": "yes", "restricts": "no"},
+  {"id": "longer", "text": "lines after conversion may be longer", "observable": "yes", "restricts": "no"},
+  {"id": "retained", "text": "all characters are retained in literals", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6-2-2", "test-digest": "87e6ccfb5662c104", "shows": ["converted", "longer"], "how": "read", "reader": "opus"},
+  {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["retained"], "how": "read", "reader": "opus"}]}

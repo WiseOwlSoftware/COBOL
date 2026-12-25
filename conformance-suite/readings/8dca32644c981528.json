@@ -1,0 +1,5 @@
+{"rule-digest": "8dca32644c981528",
+ "parts": [
+  {"id": "rule", "text": "an input or output statement refers to one logical record at a time", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "files_9_1_1-p3", "test-digest": "99ee58c25339d015", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,14 @@
+{"rule-digest": "8e4dd8c8514f83ec",
+ "parts": [
+  {"id": "anum", "text": "alphabetic or alphanumeric arguments are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ind", "text": "an index argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the ordinal position of the maximum argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_53", "test-digest": "a3b94baaeed51f0f", "shows": ["anum", "num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_58-p2-2", "test-digest": "7b6a585ac22a29a1", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-arg-index-pointer", "test-digest": "0a7e9b8282f675d1", "shows": ["ind", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-ord-max-class-and-position", "test-digest": "ef48a6239e232b83", "shows": ["anum", "nat", "num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["anum", "num", "value"], "how": "read", "reader": "sonnet"}]}

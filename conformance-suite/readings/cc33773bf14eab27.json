@@ -1,0 +1,18 @@
+{"rule-digest": "cc33773bf14eab27",
+ "parts": [
+  {"id": "size", "text": "the size is the number of symbols that represent character positions", "observable": "yes", "restricts": "no"},
+  {"id": "repetition", "text": "an integer in parentheses after A , X 9 P Z * B / 0 + - or the currency symbol gives the consecutive occurrences", "observable": "yes", "restricts": "no"},
+  {"id": "once", "text": "S, V, period, CR and DB may appear only once", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_9_4-7", "test-digest": "66f148790f9ee84b", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-cr-twice", "test-digest": "a93dc2fb30197e23", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-cr-twice-control", "test-digest": "986e52c8cccb196a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-db-twice", "test-digest": "2e20c01ac581f34b", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-db-twice-control", "test-digest": "fb4f324a0fed73cf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-period-twice", "test-digest": "8156a4bf9a770aac", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-period-twice-control", "test-digest": "3dd456d90bd5bf8e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-repetition-of-each-symbol", "test-digest": "eb7f0653e4fc5928", "shows": ["size", "repetition"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-s-twice", "test-digest": "0c2b534213684353", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-s-twice-control", "test-digest": "5e58512f815d3fa6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-v-twice", "test-digest": "b30142384cbee88e", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-v-twice-control", "test-digest": "d385bbf90ead6fca", "shows": [], "how": "read", "reader": "opus"}]}

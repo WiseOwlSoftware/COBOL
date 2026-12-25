@@ -1,0 +1,59 @@
+      *>--- conformance-case
+      *> id: e85-merge-proc-other-independent-segment-control
+      *> rules: [1985-GR-XI.4.1.4-13]
+      *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
+      *> source-format: fixed
+      *>---
+      *> §1985:XI.4.1.4 GR13b: "If a MERGE statement appears in an
+      *> independent segment, then any output procedure referenced by
+      *> that MERGE statement must be contained" totally within
+      *> non-independent segments, or "Wholly within the same
+      *> independent segment as that MERGE statement." The MERGE is in
+      *> the independent segment 60. Its output procedure is in segment
+      *> 60 too. The control of
+      *> e85-merge-proc-other-independent-segment.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. E85DGC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F1 ASSIGN TO "E85DGCA.DAT".
+           SELECT F2 ASSIGN TO "E85DGCB.DAT".
+           SELECT SF ASSIGN TO "E85DGCW.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F1.
+       01  R1 PIC X.
+       FD  F2.
+       01  R2 PIC X.
+       SD  SF.
+       01  S-R.
+           05 S-K PIC X.
+       PROCEDURE DIVISION.
+       MAIN SECTION 10.
+       M1.
+           OPEN OUTPUT F1 F2.
+           MOVE "2" TO R1.
+           WRITE R1.
+           MOVE "1" TO R2.
+           WRITE R2.
+           CLOSE F1 F2.
+           GO TO S1.
+       MERGING SECTION 60.
+       S1.
+           MERGE SF ON ASCENDING KEY S-K
+               USING F1 F2
+<<             OUTPUT PROCEDURE IS OUT-1.
+           STOP RUN.
+<<     OUT-1 SECTION 60.
+       O1.
+           RETURN SF AT END DISPLAY "EARLY END".
+           DISPLAY "FIRST " S-K.
+           RETURN SF AT END DISPLAY "EARLY END".
+           DISPLAY "SECOND " S-K.

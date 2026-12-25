@@ -1,0 +1,6 @@
+{"rule-digest": "65965191ee1065a9",
+ "parts": [
+  {"id": "modules", "text": "the run unit is the highest unit and contains one or more runtime modules (STOP RUN in any of them ends it)", "observable": "yes", "restricts": "no"},
+  {"id": "independent", "text": "independence from other run units", "observable": "no", "restricts": "no", "clause": "§2023:14.6.1", "quote": "A run unit is an independent entity that may be executed without communicating with, or being coordinated with, any other run unit"}],
+ "pairs": [
+  {"test": "suite14_run_unit_of_two_programs", "test-digest": "281125f843cd51b2", "shows": ["modules"], "how": "read", "reader": "sonnet"}]}

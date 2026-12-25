@@ -1,0 +1,7 @@
+{"rule-digest": "d47b1a16ed17d5f6",
+ "parts": [
+  {"id": "trailing", "text": "trailing spaces are truncated from the operands", "observable": "yes", "restricts": "no"},
+  {"id": "all-spaces", "text": "an operand consisting of all spaces is truncated to a single space", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "national_locale_comparison_truncates_trailing_spaces", "test-digest": "58a9a8accf99ed18", "shows": ["trailing"], "how": "read", "reader": "opus"},
+  {"test": "suite14_national_locale_all_spaces", "test-digest": "14a84b8fc761f4c4", "shows": ["all-spaces"], "how": "read", "reader": "claude-opus-5-6"}]}

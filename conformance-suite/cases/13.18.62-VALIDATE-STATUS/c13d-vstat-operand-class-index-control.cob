@@ -17,7 +17,7 @@
            05 A PIC 9.
            05 X USAGE INDEX.
        01  M PIC X VALIDATE-STATUS "E" WHEN ERROR FOR
-               A.
+<<             A.
        PROCEDURE DIVISION.
            VALIDATE R
            DISPLAY "OK"

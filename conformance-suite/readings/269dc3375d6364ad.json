@@ -1,5 +1,7 @@
 {"rule-digest": "269dc3375d6364ad",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "maximum", "text": "53 when the run unit holds the maximum number of locks", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.12.7", "quote": "this run unit holds the maximum number of locks allowed by this implementation"}],
  "pairs": [
-  {"test": "suite23_record_lock_refusals", "test-digest": "0ba2c4fff8e098d4", "shows": ["rule"], "how": "read", "reader": "reread-B-verdicts"}]}
+  {"test": "2002-GR-9_1_12_7-3", "test-digest": "d3550f679066dbe0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_run_unit_lock_maximum", "test-digest": "2d3e30f7a0576fc1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_lock_refusals", "test-digest": "0ba2c4fff8e098d4", "shows": [], "how": "read", "reader": "reread-B-verdicts"}]}

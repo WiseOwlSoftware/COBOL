@@ -1,0 +1,8 @@
+{"rule-digest": "4cb2829e5651a720",
+ "parts": [
+  {"id": "released", "text": "allocated storage is released and the pointer set to NULL", "observable": "yes", "restricts": "no"},
+  {"id": "null", "text": "a NULL pointer: no action", "observable": "yes", "restricts": "no"},
+  {"id": "not-allocated", "text": "any other address: EC-STORAGE-NOT-ALLOC", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_15_4-1", "test-digest": "36463ed43e42c032", "shows": ["released", "null"], "how": "read", "reader": "opus"},
+  {"test": "l1c10_free_multi_operand_arms", "test-digest": "7c2d75beeddd3cfa", "shows": ["released", "null", "not-allocated"], "how": "read", "reader": "sonnet"}]}

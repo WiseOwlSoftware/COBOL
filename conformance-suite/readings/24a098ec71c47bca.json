@@ -1,0 +1,8 @@
+{"rule-digest": "24a098ec71c47bca",
+ "parts": [
+  {"id": "input", "text": "the input procedure in an independent segment starts in its initial state for each SORT", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "so does the output procedure of a SORT", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "and of a MERGE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XVI_1_4_3-2", "test-digest": "c749c6a05784078a", "shows": ["input"], "how": "read", "reader": "opus"},
+  {"test": "sort-merge-output-procedures-in-independent-segments-85", "test-digest": "495f3e73f3375e56", "shows": ["output", "merge"], "how": "read", "reader": "opus"}]}

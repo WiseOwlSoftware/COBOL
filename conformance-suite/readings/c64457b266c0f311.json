@@ -1,0 +1,7 @@
+{"rule-digest": "c64457b266c0f311",
+ "parts": [
+  {"id": "numeric", "text": "any data item described as numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "edited", "text": "for which editing is specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_18_32_2-3-2", "test-digest": "1384b9af7dbc57cc", "shows": ["edited"], "how": "read", "reader": "opus"},
+  {"test": "justified-on-a-numeric-item", "test-digest": "ae17580ddd0f48e3", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

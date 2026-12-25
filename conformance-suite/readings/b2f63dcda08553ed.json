@@ -1,0 +1,7 @@
+{"rule-digest": "b2f63dcda08553ed",
+ "parts": [
+  {"id": "rule", "text": "a condition-name of a Communication Section may be referenced only in that program", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-X_1_3_8-L3_1", "test-digest": "8940f3c88b9ee3ff", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-L3_1-control", "test-digest": "00a38bb488745fa5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_cd_names_local_85", "test-digest": "55f3db3a9dc8d3d0", "shows": [], "how": "read", "reader": "opus"}]}

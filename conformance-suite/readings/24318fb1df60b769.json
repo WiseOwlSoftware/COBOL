@@ -1,0 +1,5 @@
+{"rule-digest": "24318fb1df60b769",
+ "parts": [
+  {"id": "rule", "text": "all COPY statements are processed before the resultant program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf34_01", "test-digest": "45cdf8752f3d9e27", "shows": ["rule"], "how": "read", "reader": "opus"}]}

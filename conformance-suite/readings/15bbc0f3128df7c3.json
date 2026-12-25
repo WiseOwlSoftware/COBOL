@@ -1,0 +1,6 @@
+{"rule-digest": "15bbc0f3128df7c3",
+ "parts": [
+  {"id": "rule", "text": "The instance of the program, function, or method that executes the INVOKE statement is the activating runtime element", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2inv08-activating-runtime-element", "test-digest": "39b261ad2b523c61", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb36_module_name_invoke_activation", "test-digest": "a389db12d7d535f7", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

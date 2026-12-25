@@ -1,0 +1,5 @@
+{"rule-digest": "320971d9d0ee6cdc",
+ "parts": [
+  {"id": "rule", "text": "ALL and the word after it are two character-strings, any other figurative constant is one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_2_3-p1", "test-digest": "a7994004e3dad77d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

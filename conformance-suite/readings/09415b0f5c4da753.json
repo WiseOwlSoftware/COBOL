@@ -1,0 +1,6 @@
+{"rule-digest": "09415b0f5c4da753",
+ "parts": [
+  {"id": "any", "text": "a comment-entry may be any combination of characters", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "it is an obsolete element", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.2.2.4", "quote": "Comment-entry is an obsolete element in Standard COBOL"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_4-p1", "test-digest": "e9a8e67435fa0537", "shows": ["any"], "how": "read", "reader": "opus"}]}

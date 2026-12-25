@@ -1,0 +1,8 @@
+{"rule-digest": "1eac7e56852dfd52",
+ "parts": [
+  {"id": "each", "text": "the address is placed in each receiver, in the order written", "observable": "yes", "restricts": "no"},
+  {"id": "identified", "text": "Item identification of identifier-5 is done immediately before the value of that data item is changed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-12", "test-digest": "507300cc502cd87c", "shows": ["each"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb450_set_format7_receiving_list", "test-digest": "2cea0bc2c8176c23", "shows": ["each"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8120_set_pointer_order", "test-digest": "5224412a24c8c503", "shows": ["identified"], "how": "read", "reader": "claude-opus-5-6"}]}

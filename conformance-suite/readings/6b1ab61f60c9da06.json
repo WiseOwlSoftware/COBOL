@@ -1,0 +1,13 @@
+{"rule-digest": "6b1ab61f60c9da06",
+ "parts": [
+  {"id": "arithmetic-expression-1", "text": "arithmetic-expression-1", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-1", "text": "literal-1", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"},
+  {"id": "compilation-variable-name-1", "text": "compilation-variable-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "constant-dup-byte-length-operand", "test-digest": "9908199146e36749", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "constant-dup-compilation-variable", "test-digest": "816ccf079e8a6ce2", "shows": ["compilation-variable-name-1"], "how": "read", "reader": "opus"},
+  {"test": "constant-dup-length-operand", "test-digest": "23d7b34817bb5419", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "constant-dup-mismatch", "test-digest": "ee36a9afa8d4b6d1", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1230-constant-dup-same-value", "test-digest": "d077e5c3bbcd877f", "shows": ["arithmetic-expression-1"], "how": "read", "reader": "opus"}]}

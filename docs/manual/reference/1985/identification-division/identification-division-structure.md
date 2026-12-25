@@ -146,13 +146,15 @@ PAYROLL RUNS
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.6.1.3@1985-Structure/1985-FMT-IV_6_1_3_1`
 - `conformance-suite/cases/IV.6.1.3@1985-Structure/pb7198_comment_entry_repeated_85`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/1985-GR-IV_6_1_1-p1`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/1985-SR-IV_6_1_2-p1`
+- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/1985-SR-IV_6_1_2-p1-control`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/pb5924-program-id-first-85`
+- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/pb5924-program-id-first-85-control`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/pb7028_identification_paragraphs_85`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/1985-FMT-VI_3_2_1_1`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/1985-SR-VI_3_2_1_2-1`
@@ -161,7 +163,13 @@ PAYROLL RUNS
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb7197-comment-entries-on-two-lines-85`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/suite02-id-comment-removed-flagged`
 - `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1`
+- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-control-85`
+- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-division-85`
+- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-header-85`
 - `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p1`
+- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p1-control-85`
+- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p1-first-85`
+- `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p1-order-85`
 - `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_2-p2`
 - `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-author`
 - `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/obsolete-85-author-control`

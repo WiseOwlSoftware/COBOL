@@ -1,0 +1,6 @@
+{"rule-digest": "346fb8485dccfd33",
+ "parts": [
+  {"id": "implied", "text": "a group subordinate to a national group has an implied GROUP-USAGE NATIONAL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_14_3-2", "test-digest": "41fddf93d57535d2", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "group_usage_implied_for_subordinate_groups", "test-digest": "60e831496c1dc7fb", "shows": ["implied"], "how": "read", "reader": "opus"}]}

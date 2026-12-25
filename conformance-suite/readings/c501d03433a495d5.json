@@ -1,0 +1,12 @@
+{"rule-digest": "c501d03433a495d5",
+ "parts": [
+  {"id": "program", "text": "static data in a program without the initial attribute", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "static data in a function", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "static data in a factory", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "static data in an object", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_4_3-1-2", "test-digest": "60b04ed98fda62b4", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["object"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": ["factory"], "how": "read", "reader": "sonnet"},
+  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["function"], "how": "read", "reader": "opus"}]}

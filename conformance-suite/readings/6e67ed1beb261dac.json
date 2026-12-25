@@ -1,0 +1,7 @@
+{"rule-digest": "6e67ed1beb261dac",
+ "parts": [
+  {"id": "standard", "text": "STANDARD-1", "observable": "yes", "restricts": "no"},
+  {"id": "feature", "text": "feature-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["feature"], "how": "read", "reader": "opus"},
+  {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["standard"], "how": "read", "reader": "opus"}]}

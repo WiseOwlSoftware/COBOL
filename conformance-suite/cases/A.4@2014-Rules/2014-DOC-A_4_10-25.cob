@@ -2,15 +2,20 @@
       *> id: 2014-DOC-A_4_10-25
       *> rules: [2014-DOC-A.4.10-25]
       *> accept: [2014]
-      *> requires: [A.4.11, A.4.12]
+      *> requires: [A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:A.4.10 item 25 (?). An output test: the program must
-      *> translate and run at 2014 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2014 r3 by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2014:A.4.10 item 25: the exception conditions EC-REPORT and
+      *> EC-FLOW-REPORT "in the RAISING phrase of the EXIT and GOBACK
+      *> statements, the RAISING phrase of the procedure division
+      *> header, the USE statement, the RAISE statement, and the TURN
+      *> compiler directive". Each of the places is written: the
+      *> directive, the USE statement, RAISE, GOBACK, EXIT PROGRAM,
+      *> EXIT FUNCTION and EXIT METHOD; the declarative shows the
+      *> condition that each statement sets to exist in the program
+      *> that activates it. The header is not written: "Exception-
+      *> name-1 shall be a level-3 exception-name for EC-USER"
+      *> (§2014:14.2.2 SR7), so no header names these conditions.
        >>TURN EC-REPORT EC-FLOW-REPORT CHECKING ON
        IDENTIFICATION DIVISION.
        FUNCTION-ID. FNX.

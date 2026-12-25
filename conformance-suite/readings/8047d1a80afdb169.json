@@ -1,0 +1,10 @@
+{"rule-digest": "8047d1a80afdb169",
+ "parts": [
+  {"id": "identifier-5", "text": "Identifier-5 is a sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "in-expression", "text": "any identifier specified in arithmetic-expression-1 or boolean-expression-1 is a sending operand", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_23_3-21", "test-digest": "158cfd63cba7c506", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2inv-sr20-cd-sending-operands", "test-digest": "403336e980390e0c", "shows": ["identifier-5", "in-expression"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["identifier-5", "in-expression"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["identifier-5"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

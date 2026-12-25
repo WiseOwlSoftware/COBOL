@@ -1,0 +1,7 @@
+{"rule-digest": "8a54cbbe203a70d0",
+ "parts": [
+  {"id": "with", "text": "SD file-name-1 record-clause", "observable": "yes", "restricts": "no"},
+  {"id": "without", "text": "SD file-name-1 without a record-clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "sd_record_varying_sets_the_length", "test-digest": "305dfac1429f95ef", "shows": ["with"], "how": "read", "reader": "opus"},
+  {"test": "sd_with_and_without_record_clause", "test-digest": "707de956111b2db0", "shows": ["with", "without"], "how": "read", "reader": "opus"}]}

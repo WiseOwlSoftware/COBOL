@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
 /// ⛔ THE RUN UNIT'S RULES FOR AN EXTERNAL FILE CONNECTOR'S FILE CONTROL ENTRIES, ASKED OF THE COMPILATION GROUP. Every edition says that the entries of the run unit that describe one external file connector agree, and that
@@ -35,6 +36,13 @@ using WiseOwl.Cobol.Runtime;
 /// under strict, a warning under --permissive), the contract the continuity witnesses need: an 85 NIST program that
 /// violates the new rule (IC227A, two differently-named non-external FILE STATUS items) still compiles under permissive.</item>
 /// </list>
+/// <para>⛔ WHERE TWO DESCRIBERS DISAGREE AND THE RUN TIME CAN RAISE THE CONDITION, THE RUN TIME ANSWERS. From COBOL-2023 a disagreement of two
+/// runtime elements is a fatal exception condition: which one, the one table of the run time says
+/// (<see cref="ExternalFileDescriptor.ConditionsOf"/>). "If checking is not enabled for a fatal exception condition and
+/// the exception condition is detected by the compiler, the implementor is not required to produce executable code"
+/// (§2023:14.6.13.1.3), and a check is made only when it "is enabled in both the activating and activated runtime elements" (§2023:14.8.4.1). So a disagreement is
+/// refused here unless an activation of one of the two can raise one of its conditions (<see cref="ExternalActivationChecks.CanRaise"/>); then it is the activation's
+/// (<c>ExternalTable</c>). A rule that has no condition (the file description entry's, the LINAGE items excepted) and an item that is not external are refused always.</para>
 /// The compile-time reach is the group's source elements, its programs and its classes' OBJECT and FACTORY files (<see cref="Connectors"/>);
 /// cross-compilation sameness is the run time's
 /// (<c>ExternalTable</c>, EC-EXTERNAL-DATA-MISMATCH and EC-EXTERNAL-FILE-MISMATCH).
@@ -71,13 +79,17 @@ internal static class ExternalFileConnectorRules
 
     public static void Check(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, EditionContext edition)
     {
+        var checks = new ExternalActivationChecks(units, classes, edition.Edition);
         var byExternalName = Connectors(units, classes);
         bool itemsShallBeExternal = edition.Edition.ExternalFileItemsShallBeExternal;
         var newIn2023 = EditionSeverityPolicy.For(ConstructAvailability.Removed, edition.Edition);
         foreach (var group in byExternalName)
         {
             string externalName = group.Key.ToUpperInvariant();   // the name as the diagnostics show it; equality was the fold's above
-            var conns = group.ToList();
+            // A describer whose kind of file was refused where it is described agrees or disagrees with nothing: the rules would compare
+            // clauses its entry may not keep (a refused REPORT clause as an absent one).
+            var conns = group.Where(f => !f.KindUndecided).ToList();
+            if (conns.Count == 0) continue;
             // ⛔ AN OPERAND REFUSED WHERE ITS CLAUSE IS WRITTEN IS NOT JUDGED AGAIN HERE: a FILE STATUS, RELATIVE KEY
             // or LINAGE operand that names no item was reported by its resolution, and "shall be an external data item" about it
             // would be a second verdict about the same operand; the agreement rules below compare the describers whose operand
@@ -111,14 +123,14 @@ internal static class ExternalFileConnectorRules
             // record descriptions are one length (§1985:VII.3.8.4 GR2).
             if (conns.Count < 2)
             {
-                if (edition.Edition.ExternalFileRecordsAreOneLength) CheckFileDescriptions(edition, externalName, conns);
+                if (edition.Edition.ExternalFileRecordsAreOneLength) CheckFileDescriptions(edition, checks, externalName, conns);
                 continue;
             }
 
             // FILE STATUS (VCR 18, new in 2023): if ANY corresponding SELECT specifies FILE STATUS, ALL shall, each naming
             // the same corresponding external data item (§2023:12.4.5.3 GR1i).
             if (itemsShallBeExternal && conns.Any(f => f.FileStatusOperand is not null))
-                SameItem(edition, [.. conns.Where(f => !f.FileStatusRefused)], f => f.FileStatusItem?.ExternalItemIdentity(f.FileStatusOccurrence), f => f.ClauseOrEntryAt(f.FileStatusAt),
+                SameItem(edition, checks, ExternalFileItem.FileStatus, [.. conns.Where(f => !f.FileStatusRefused)], FileEntryIdentity.FileStatusRef, f => f.ClauseOrEntryAt(f.FileStatusAt),
                     DiagnosticCatalog.ExternalFileStatusConsistency, newIn2023,
                     $"external file '{externalName}': all corresponding SELECT statements in the run unit shall "
                     + "specify FILE STATUS naming the same corresponding external data item, the same storage: the same "
@@ -131,7 +143,7 @@ internal static class ExternalFileConnectorRules
             // item's character positions in the external record, and never a name below the record: not the
             // groups between, not the item's own.
             if (conns.Any(f => f.Organization == FileOrganization.Relative) && conns.Any(f => f.RelativeKeyOperand is not null))
-                SameItem(edition, [.. conns.Where(f => !f.RelativeKeyRefused)], f => f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeyOccurrence), f => f.ClauseOrEntryAt(f.RelativeKeyAt),
+                SameItem(edition, checks, ExternalFileItem.RelativeKey, [.. conns.Where(f => !f.RelativeKeyRefused)], FileEntryIdentity.RelativeKeyRef, f => f.ClauseOrEntryAt(f.RelativeKeyAt),
                     DiagnosticCatalog.ExternalRelativeKeyConsistency, DiagnosticSeverity.Error,
                     $"external relative file '{externalName}': all corresponding SELECT statements in the run unit "
                     + "shall specify RELATIVE KEY naming the same external data item, the same storage: the same character "
@@ -145,13 +157,14 @@ internal static class ExternalFileConnectorRules
             // segment's own agreement (FileEntrySegment.Agrees). Pairwise, because the RECORD DELIMITER item's agreement is not
             // transitive (an omitted clause agrees with STANDARD-1 and with BINARY-SEQUENTIAL, which disagree),
             // so agreeing with the first describer proves nothing about the second; the run time compares pairwise too.
-            var seen = new List<IReadOnlyList<FileEntrySegment>>();
+            var seen = new List<(FileModel File, IReadOnlyList<FileEntrySegment> Entry)>();
             foreach (var f in conns)
             {
                 var mine = FileEntryIdentity.Segments(f);
-                var differing = seen.SelectMany(earlier => Enumerable.Range(0, mine.Count).Where(i => !mine[i].Agrees(earlier[i])))
+                var differing = seen.Where(earlier => !checks.CanRaise(ExternalFileDescriptor.ConditionsOf(ExternalFileItem.Entry, itemsCompared: false), earlier.File, f))
+                    .SelectMany(earlier => Enumerable.Range(0, mine.Count).Where(i => !mine[i].Agrees(earlier.Entry[i])))
                     .Select(i => (int?)i).FirstOrDefault();
-                seen.Add(mine);
+                seen.Add((f, mine));
                 if (differing is not { } d) continue;   // one report per entry: the first clause that differs
                 using (edition.At(f.EntryAt))
                     edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,
@@ -162,7 +175,7 @@ internal static class ExternalFileConnectorRules
                             "§2023:12.4.5.3 GR1", y2002: "§2002:12.3.4.3 GR1",
                             y2014: "§2014:12.4.4.3 GR1") + ")");
             }
-            CheckFileDescriptions(edition, externalName, conns);
+            CheckFileDescriptions(edition, checks, externalName, conns);
             if (edition.Edition.ExternalFileRecordsAreOneLength) continue;
             CheckRecordSizes(edition, externalName, conns);
             CheckFormat(edition, externalName, conns);
@@ -222,14 +235,14 @@ internal static class ExternalFileConnectorRules
     /// <summary>The agreement rules of the file DESCRIPTION entries (<see cref="FileDescriptionIdentity"/>: X3.23-1985's, one per clause, or the later
     /// editions' own rule of the entry), asked in the same pass
     /// as the file control entries' and reported the same way (COBOL6847), at the clause the entry writes. Each rule compares the clauses the entries WRITE:
-    /// an entry is compared with the first entry of the run unit that writes the clause. A rule whose entries must all write the clause once one does
+    /// an entry is compared with every earlier entry of the run unit that writes the clause. A rule whose entries must all write the clause once one does
     /// (<see cref="FileDescriptionIdentity.Rule.AbsentCite"/>: LINAGE, REPORT) also reports, at its file description entry, every entry that writes none
     /// while another writes one, wherever the two stand in the group.</summary>
-    private static void CheckFileDescriptions(EditionContext edition, string externalName, List<FileModel> conns)
+    private static void CheckFileDescriptions(EditionContext edition, ExternalActivationChecks checks, string externalName, List<FileModel> conns)
     {
         foreach (var rule in edition.Edition.ExternalFileRecordsAreOneLength ? FileDescriptionIdentity.Rules : FileDescriptionIdentity.LaterRules(edition.Edition))
         {
-            FdClauseValue? reference = null;
+            var writers = new List<(FileModel File, FdClauseValue Value)>();
             var writer = rule.AbsentCite is null ? null : conns.Select(f => FileDescriptionIdentity.Of(f, rule)).FirstOrDefault(v => v is not null);
             foreach (var f in conns)
             {
@@ -243,9 +256,10 @@ internal static class ExternalFileConnectorRules
                                 + $"({EditionInfo.Designated(rule.AbsentCite!)})");
                     continue;
                 }
-                if (reference is not { } first)
+                var earlier = writers.ToList();
+                writers.Add((f, mine));
+                if (earlier.Count == 0)
                 {
-                    reference = mine;
                     if (rule.Agree(mine.Value, mine.Value)) continue;
                     using (edition.At(f.ClauseOrEntryAt(mine.At)))
                         edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,
@@ -253,12 +267,17 @@ internal static class ExternalFileConnectorRules
                             + $"(\"{mine.Written}\") — the entries of an external file connector agree in it ({EditionInfo.Designated(rule.Cite)})");
                     continue;
                 }
-                if (rule.Agree(first.Value, mine.Value)) continue;
+                if (earlier.Where(e => !rule.Agree(e.Value.Value, mine.Value) && !IsRunTimeLinage(e.File, e.Value)).Select(e => (FdClauseValue?)e.Value).FirstOrDefault() is not { } first) continue;
                 using (edition.At(f.ClauseOrEntryAt(mine.At)))
                     edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,
-                        $"external file '{externalName}': this file description entry and the first one in the run unit that writes {rule.Clause} "
+                        $"external file '{externalName}': this file description entry and an earlier one in the run unit that writes {rule.Clause} "
                         + $"differ in what they specify (\"{mine.Written}\" against \"{first.Written}\") — the entries of an external file connector agree "
                         + $"in it ({EditionInfo.Designated(rule.Cite)})");
+
+                // The two LINAGE clauses differ in their data items alone, which the activation answers for (§2023:14.8.4.2).
+                bool IsRunTimeLinage(FileModel other, FdClauseValue theirs) =>
+                    rule.Key == FdClause.Linage && FileDescriptionIdentity.LiteralOperandsAgree(theirs.Value, mine.Value)
+                    && checks.CanRaise(ExternalFileDescriptor.ConditionsOf(ExternalFileItem.Linage, itemsCompared: true), other, f);
             }
         }
     }
@@ -273,18 +292,20 @@ internal static class ExternalFileConnectorRules
                 $"external file '{ext}'", cite));
     }
 
-    /// <summary>"If any specifies it, all shall, naming the same item": report the first describer that names no external
-    /// item, else the first whose item differs from the first describer's.</summary>
-    private static void SameItem(EditionContext edition, List<FileModel> conns, Func<FileModel, ExternalDataItemIdentity?> identity,
+    /// <summary>"If any specifies it, all shall, naming the same item", of the pairs of describers whose difference no activation can raise: report the first of their
+    /// describers that names no external item, else the later one of the first pair.</summary>
+    private static void SameItem(EditionContext edition, ExternalActivationChecks checks, ExternalFileItem item, List<FileModel> conns, Func<FileModel, string?> reference,
         Func<FileModel, Editions.DiagnosticCursor> at, DiagnosticDescriptor code, DiagnosticSeverity severity, string message,
         string cite, string externalName)
     {
-        // The identities are values compared part by part (record equality of ExternalDataItemIdentity).
-        if (conns.Count == 0) return;   // every describer's operand was refused where it is written: nothing left to agree
-        var ids = conns.Select(identity).ToList();
-        if (!ids.Any(id => id is null) && ids.Distinct().Count() <= 1) return;
-        int odd = ids.FindIndex(id => id is null);
-        if (odd < 0) odd = ids.FindIndex(id => id != ids[0]);
+        var refs = conns.Select(reference).ToList();
+        var pairs = (from i in Enumerable.Range(0, refs.Count)
+                     from j in Enumerable.Range(i + 1, refs.Count - i - 1)
+                     let violated = ExternalFileDescriptor.ConditionsOfReferences(item, refs[i], refs[j])
+                     where violated != ExternalChecks.None && !checks.CanRaise(violated, conns[i], conns[j])
+                     select (Earlier: i, Later: j)).ToList();
+        if (pairs.Count == 0) return;
+        int odd = pairs.SelectMany(p => new[] { p.Earlier, p.Later }).Where(i => refs[i] is null or ExternalFileDescriptor.NotExternal).DefaultIfEmpty(pairs[0].Later).Min();
         using (edition.At(at(conns[odd])))
             edition.Report(new EditionDiagnostic(code.Code, severity, code.Id, message, $"external file '{externalName}'", cite));
     }

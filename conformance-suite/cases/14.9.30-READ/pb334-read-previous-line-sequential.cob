@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb334-read-previous-line-sequential
-*> rules: [SR-14.9.30.3-7, GR-14.9.30.4-19]
+*> rules: [GR-14.9.30.4-19,
+*>    SR-14.9.30.3-7]
+*> requires: [A.3-39]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}, why: "SR7 of READ"}
+*> control: pb334-read-previous-line-sequential-control
 *>---
       *> kb/Work PB334 — ISO 14.9.30.3 SR7: "The phrase PREVIOUS shall not be specified if FILE
       *> ORGANIZATION LINE SEQUENTIAL is specified in the file control entry for file-name-1."
@@ -29,7 +32,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN INPUT LSF
-           READ LSF PREVIOUS RECORD
+           READ LSF PREVIOUS RECORD  *> <<
                AT END CONTINUE
            END-READ
            CLOSE LSF

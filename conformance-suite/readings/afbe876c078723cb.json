@@ -1,0 +1,6 @@
+{"rule-digest": "afbe876c078723cb",
+ "parts": [
+  {"id": "relation", "text": "several records in a physical unit are read one by one", "observable": "yes", "restricts": "no"},
+  {"id": "unit", "text": "the relation to the unit", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.3.1.2", "quote": "the implementor's hardware and/or software system"}],
+ "pairs": [
+  {"test": "pb5924-logical-records-in-blocks-85", "test-digest": "cc1fa7fabe634cc0", "shows": ["relation"], "how": "read", "reader": "opus"}]}

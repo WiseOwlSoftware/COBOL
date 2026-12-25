@@ -1,0 +1,7 @@
+{"rule-digest": "41af6ac7dd43fb2d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1-subtract-sr4-giving-alphanumeric", "test-digest": "e7a56db4a0b9bd13", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb236-add-giving-alphanumeric", "test-digest": "9ba91cbb46392354", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb236-add-giving-reference-modified", "test-digest": "ccad555f19e7632d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

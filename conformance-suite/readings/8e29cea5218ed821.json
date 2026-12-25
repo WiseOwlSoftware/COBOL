@@ -1,0 +1,11 @@
+{"rule-digest": "8e29cea5218ed821",
+ "parts": [
+  {"id": "left-to-right", "text": "evaluated in order from left to right", "observable": "yes", "restricts": "no"},
+  {"id": "terminates", "text": "evaluation of a level terminates as soon as a truth value for it is determined", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_3-1", "test-digest": "b15af59a050706a4", "shows": ["left-to-right", "terminates"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_13-1", "test-digest": "3319400eebf733da", "shows": ["left-to-right", "terminates"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf15_02", "test-digest": "88ddee8ad5c51586", "shows": ["left-to-right", "terminates"], "how": "read", "reader": "opus"},
+  {"test": "hierarchical_levels_evaluated_in_order", "test-digest": "baa16f168e1476ec", "shows": ["left-to-right", "terminates"], "how": "read", "reader": "opus"},
+  {"test": "pb7905_xor_operands_in_order", "test-digest": "04ae959497bba0fd", "shows": ["left-to-right"], "how": "read", "reader": "opus"},
+  {"test": "udf_per_eval", "test-digest": "f6d5af351dcfcff2", "shows": ["left-to-right", "terminates"], "how": "read", "reader": "opus"}]}

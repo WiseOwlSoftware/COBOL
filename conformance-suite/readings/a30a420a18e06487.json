@@ -1,0 +1,11 @@
+{"rule-digest": "a30a420a18e06487",
+ "parts": [
+  {"id": "arg", "text": "argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "optional locale-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "argument-1 is required", "observable": "yes", "restricts": "yes"},
+  {"id": "max", "text": "no further argument", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "FMT-15_54_2", "test-digest": "8902b9c191cd1ae6", "shows": ["arg"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-locale-time-from-seconds-no-arguments", "test-digest": "4806b1a8109f306a", "shows": ["required"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-locale-time-from-seconds-three-arguments", "test-digest": "1fa652cc417df9ef", "shows": ["max"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_phrase_formats", "test-digest": "1ed488cb298ae9ae", "shows": ["arg", "locale"], "how": "read", "reader": "sonnet"}]}

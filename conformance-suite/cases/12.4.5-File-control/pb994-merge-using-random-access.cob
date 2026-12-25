@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: pb994-merge-using-random-access
       *> rules: [SR-12.4.5.5.2-1, SR-14.9.24.3-13, 2014-SR-12.4.4.4.2-1,
-      *>    2014-GR-14.9.26.3-4, 2014-SR-14.9.23.2-13]
+      *>    2014-SR-14.9.23.2-13, 2002-SR-14.8.23.2-13]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb994-merge-using-random-access-control
       *>---
       *> kb/Work PB994 - AN INDEXED FILE DESCRIBED WITH ACCESS MODE RANDOM IS REFUSED AS A MERGE USING FILE.
       *>   cite.py --check 14.9.24.3 "If file-name-2 or file-name-3 references a relative or an indexed file, its access
@@ -29,7 +30,7 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 SK PIC XX.
+          05 SK PIC 99.
           05 SV PIC XX.
        FD F1.
        01 FR1.
@@ -46,5 +47,5 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           MERGE SW ASCENDING KEY SK USING F1 F2 GIVING R1
+<<         MERGE SW ASCENDING KEY SK USING F1 F2 GIVING R1
            STOP RUN.

@@ -1,0 +1,10 @@
+{"rule-digest": "0436f7803b9dea2b",
+ "parts": [
+  {"id": "content", "text": "hours, minutes and seconds of argument-1 in the text", "observable": "yes", "restricts": "no"},
+  {"id": "tfmt", "text": "in the format of the locale's t_fmt", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_53_4-2", "test-digest": "e7a35164c42be87f", "shows": ["content"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_54_4-2", "test-digest": "932c4745defcaa8e", "shows": ["content"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_from_seconds_of_default_locales", "test-digest": "7ee48c337941bd26", "shows": ["content"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": ["content", "tfmt"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_time_from_seconds_by_locale_name", "test-digest": "0da43bce49005b92", "shows": ["tfmt"], "how": "read", "reader": "sonnet"}]}

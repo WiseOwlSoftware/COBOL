@@ -1,0 +1,6 @@
+{"rule-digest": "70e0a64ce853269b",
+ "parts": [
+  {"id": "one", "text": "the clauses of two elements act on the one external connector", "observable": "yes", "restricts": "no"},
+  {"id": "half", "text": "an element without the clause beside one with it: no result is stated", "observable": "no", "restricts": "no", "clause": "§2023:12.4.6.3.4 GR2", "quote": "then all or none of the runtime elements shall have an associated APPLY COMMIT clause in effect for that file connector and that file connector shall be an external file connector"}],
+ "pairs": [
+  {"test": "pb3338_apply_commit_external_two_elements", "test-digest": "72e59c5cf6cbb03e", "shows": ["one"], "how": "read", "reader": "opus"}]}

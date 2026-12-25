@@ -1,0 +1,7 @@
+{"rule-digest": "3f33d106a11d4bad",
+ "parts": [
+  {"id": "a", "text": "based unassociated item or type declaration: receiving-item length", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "otherwise sending-item length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_39_3-4", "test-digest": "9a263c5ff05b3113", "shows": ["b"], "how": "read", "reader": "sonnet"},
+  {"test": "length_of_a_based_entry_and_a_type_with_depending", "test-digest": "c9b3245da3d7d9a9", "shows": ["a", "b"], "how": "read", "reader": "sonnet"}]}

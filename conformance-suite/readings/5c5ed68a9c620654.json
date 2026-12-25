@@ -1,0 +1,11 @@
+{"rule-digest": "5c5ed68a9c620654",
+ "parts": [
+  {"id": "relation", "text": "a relational operator", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "a class condition without the identifier", "observable": "yes", "restricts": "no"},
+  {"id": "sign-identifier", "text": "a sign condition without the identifier", "observable": "yes", "restricts": "no"},
+  {"id": "sign-expression", "text": "a sign condition without the arithmetic expression", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["relation", "class", "sign-identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb5179_partial_expression_object_2002", "test-digest": "778751ad33f4acf9", "shows": ["relation", "class"], "how": "read", "reader": "opus"},
+  {"test": "pb6329_evaluate_sign_numeric_subjects", "test-digest": "c0fa3fb4d50edc19", "shows": ["sign-identifier", "sign-expression"], "how": "read", "reader": "opus"},
+  {"test": "pb843_evaluate_symbol_decided_objects", "test-digest": "192ac772dbbc46cc", "shows": ["class"], "how": "read", "reader": "opus"}]}

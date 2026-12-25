@@ -1,0 +1,6 @@
+{"rule-digest": "3994031d837a8971",
+ "parts": [
+  {"id": "ratio", "text": "the ratio of an annuity paid at the end of each period to an investment of one", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is numeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_6_1-p1", "test-digest": "291ae3b22fa77a72", "shows": ["ratio", "type"], "how": "read", "reader": "opus"}]}

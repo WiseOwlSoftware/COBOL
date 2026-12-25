@@ -1,5 +1,10 @@
 {"rule-digest": "fd60b46b763bb9de",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "legal", "text": "qualifiers remove the ambiguity", "observable": "yes", "restricts": "no"},
+  {"id": "must", "text": "a reference without them is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["must"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_1_2-1-control", "test-digest": "8722077ea2df7b5c", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "pb5972-condition-data-name-one-set-85", "test-digest": "71cab787d7e26ac7", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "pb6498-goto-alter-paragraph-of-duplicated-section-85", "test-digest": "22f2c4451748aa9d", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "pb6498-perform-paragraph-of-duplicated-section-85", "test-digest": "e7e3d768868594ae", "shows": ["legal"], "how": "read", "reader": "opus"}]}

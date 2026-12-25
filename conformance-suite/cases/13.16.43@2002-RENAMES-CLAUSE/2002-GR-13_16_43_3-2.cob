@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_43_3-2
       *> rules: [2002-GR-13.16.43.3-2, 2014-GR-13.18.45.3-2,
-      *>    2014-FMT-13.18.45.1]
-      *> accept: [2002, 2014]
+      *>    2014-FMT-13.18.45.1, GR-13.18.45.4-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.43.3 GR2 (RENAMES clause). An output test: the

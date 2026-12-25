@@ -1,0 +1,10 @@
+{"rule-digest": "d460f26114b03dca",
+ "parts": [
+  {"id": "operands", "text": "arithmetic-expression-1, boolean-expression-1, literal-1, PARAMETER, repeated", "observable": "yes", "restricts": "no"},
+  {"id": "upon", "text": "UPON LISTING", "observable": "yes", "restricts": "no"},
+  {"id": "devices", "text": "UPON compile-time-device-1, one or more, with LISTING or without", "observable": "implementor", "restricts": "no", "clause": "§2023:A.1", "quote": "DISPLAY directive (meaning of compile-time-device-1)"}],
+ "pairs": [
+  {"test": "pb725_push_pop_display", "test-digest": "0824494e8fb54b43", "shows": ["operands"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8017_display_directive_signed_operands", "test-digest": "0c7b86f10d459c50", "shows": ["operands"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8050_display_directive_operands_before_a_boolean_expression", "test-digest": "f4b37b47b57d9156", "shows": ["operands"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb807_display_directive_operands", "test-digest": "3a4afa8d33d324df", "shows": ["operands", "upon"], "how": "read", "reader": "claude-opus-5-6"}]}

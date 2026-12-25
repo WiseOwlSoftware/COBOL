@@ -1,0 +1,10 @@
+{"rule-digest": "8ebe7600fd3c8ea3",
+ "parts": [
+  {"id": "latin", "text": "the pairs of the Latin letters, 00C0-024F and 1E00-1EF9", "observable": "yes", "restricts": "no"},
+  {"id": "greek", "text": "the pairs of the Greek and Coptic letters, 0386-03EF and 1F08-1FFC", "observable": "yes", "restricts": "no"},
+  {"id": "cyrillic-armenian", "text": "the pairs of the Cyrillic and the Armenian letters", "observable": "yes", "restricts": "no"},
+  {"id": "compatibility", "text": "the pairs of the ohm and angstrom signs and of the Roman numerals", "observable": "yes", "restricts": "no"},
+  {"id": "basic-letter", "text": "the pairs whose lower-case letter is a basic one, (0130,0069) and (212A,006B): the rule on words folds to an extended letter only", "observable": "no", "restricts": "no", "clause": "§2014:8.1.2.1 GR4c", "quote": "An uppercase extended letter is treated as though it were folded to its corresponding lowercase extended letter, if any"}],
+ "pairs": [
+  {"test": "2014-GR-C_2-p1", "test-digest": "6474379f54315f5b", "shows": ["latin", "greek", "cyrillic-armenian", "compatibility"], "how": "read", "reader": "opus"},
+  {"test": "pb4420-dotted-capital-i-name-is-a-word-of-its-own", "test-digest": "e51632a3dd012224", "shows": [], "how": "read", "reader": "opus"}]}

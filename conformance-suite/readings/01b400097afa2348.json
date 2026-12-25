@@ -1,0 +1,8 @@
+{"rule-digest": "01b400097afa2348",
+ "parts": [
+  {"id": "sequence", "text": "Comparison is made with respect to the current national program collating sequence", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "The length of an operand is the number of national character positions in the operand", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.2.9", "quote": "The length of an operand is the number of national character positions in the operand"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_8-p1", "test-digest": "70d6f9bccea749ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_1-5", "test-digest": "5314f0a093b33e29", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_6_3-2", "test-digest": "019a4a84b99f9f60", "shows": ["sequence"], "how": "read", "reader": "opus"}]}

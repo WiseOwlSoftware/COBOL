@@ -1,0 +1,9 @@
+{"rule-digest": "bd54c06c2e780a8a",
+ "parts": [
+  {"id": "context", "text": "NORMAL is reserved in the context: STOP statement", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_10-T1_36", "test-digest": "3ab83630ca7dd66a", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_42_3-3", "test-digest": "81b68788a112d0a5", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

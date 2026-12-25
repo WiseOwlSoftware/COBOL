@@ -1,0 +1,6 @@
+{"rule-digest": "1c84d8d1bfec7a8b",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION BYTE-LENGTH with and without PHYSICAL with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4308_length_physical_2014", "test-digest": "1009d96a2e920de1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "f2c27dd9cea8f17d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

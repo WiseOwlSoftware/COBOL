@@ -3,7 +3,7 @@
       *> rules: [2014-SR-14.9.12.2-9, SR-14.9.13.3-9]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: 2014-SR-14_9_12_2-9-ok
-      *> requires: [A.4.4, A.4.5]
+      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> §2023:14.9.13.3 SR9 (§2014:14.9.12.2 SR9): neither identifier-3

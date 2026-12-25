@@ -208,7 +208,7 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4`
 - `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4-control`
@@ -223,6 +223,8 @@ JIH
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-1`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-3`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-5`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/alphabetic_reference_modified_alphabetic_test_85`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/edited_item_in_reference_modification`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf04_04`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf05_01`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_f04_09`
@@ -234,6 +236,8 @@ JIH
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modification-of-a-computational-item-control`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modified-item-as-a-numeric-operand`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modified-item-as-a-numeric-operand-control`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference_modified_item_is_elementary_alphanumeric_85`
+- `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_01`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb6230_initialize_receiver_identified_at_store_85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7952_content_slice_of_numeric`
 <!-- /generated:proven-by -->

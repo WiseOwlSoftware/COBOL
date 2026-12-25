@@ -1,0 +1,20 @@
+{"rule-digest": "ce3981788b65811b",
+ "parts": [
+  {"id": "rule", "text": "argument-1 is a national or alphanumeric literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_48_3-1", "test-digest": "4a4f905ab6e81943", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "formatted-current-date-format-in-a-data-item", "test-digest": "e49eacce7dbb4f6f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted-date-format-in-a-data-item", "test-digest": "941544a68cfc606d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted-datetime-format-in-a-data-item", "test-digest": "8b0e2be469233b5e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted-time-format-in-a-data-item", "test-digest": "53d7a1ffbecc6cd5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_date_and_time_argument_classes", "test-digest": "78a761e672b89844", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_time_literal_types", "test-digest": "c3d66e4a6d75cd20", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "integer-of-formatted-date-format-in-a-data-item", "test-digest": "3ce2819c9dcb47b8", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_fdt_argument1_literal_kinds", "test-digest": "1ffe05f268e5b473", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_formatted_date_integer_date_form", "test-digest": "6ff37615256f7026", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_iofd_national_literal_arg1", "test-digest": "2c955c9a41e4adb5", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "seconds-from-formatted-time-format-in-a-data-item", "test-digest": "2719363a3f8ac3f6", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "seconds_from_formatted_time_literal_formats", "test-digest": "4022edf8395dd55c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "test-formatted-datetime-format-in-a-data-item", "test-digest": "240be6df5aa2adeb", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

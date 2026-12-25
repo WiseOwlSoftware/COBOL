@@ -1,0 +1,5 @@
+{"rule-digest": "292d5779fe9b8d7f",
+ "parts": [
+  {"id": "transfer", "text": "the intermediate value is transferred to the resultant by the alignment rules", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": ["transfer"], "how": "read", "reader": "sonnet"}]}

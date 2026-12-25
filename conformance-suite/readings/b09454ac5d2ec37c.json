@@ -1,0 +1,6 @@
+{"rule-digest": "b09454ac5d2ec37c",
+ "parts": [
+  {"id": "rule", "text": "If the same character appears more than once in the data item referenced by identifier-6 or in literal-4, the first occurrence of the character is used for replacement.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_21_3-22", "test-digest": "752a13610cdcfe59", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c15_inspect_converting_duplicate_first", "test-digest": "aff4c6c2fb14acbe", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

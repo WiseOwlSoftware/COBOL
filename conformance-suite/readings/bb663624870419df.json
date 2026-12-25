@@ -1,0 +1,7 @@
+{"rule-digest": "bb663624870419df",
+ "parts": [
+  {"id": "set", "text": "SET with SYSTEM-DEFAULT as sending operand makes the system default locale current for the categories named", "observable": "yes", "restricts": "no"},
+  {"id": "manner", "text": "the manner in which the system default locale is defined, and one for an environment without it", "observable": "implementor", "restricts": "no", "clause": "§2023:8.2.1", "quote": "The implementor shall specify the manner in which the system default locale is defined"}],
+ "pairs": [
+  {"test": "2002-GR-8_2-p7", "test-digest": "2df086c6ae5a9319", "shows": [], "how": "mutation", "reader": "opus"},
+  {"test": "locale_defaults_and_switches", "test-digest": "0751f8cf3676c5b9", "shows": ["set"], "how": "read", "reader": "opus"}]}

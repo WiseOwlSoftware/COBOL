@@ -1,0 +1,6 @@
+{"rule-digest": "39d2927b0b9abe76",
+ "parts": [
+  {"id": "form", "text": "FUNCTION MOD (argument-1 argument-2)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_64_2", "test-digest": "498bbbbac0624ac4", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f38_02", "test-digest": "6d185f2a599f56e6", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

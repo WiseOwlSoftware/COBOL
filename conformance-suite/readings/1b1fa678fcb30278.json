@@ -1,0 +1,7 @@
+{"rule-digest": "1b1fa678fcb30278",
+ "parts": [
+  {"id": "kept", "text": "the called program cannot change the value the caller sees", "observable": "yes", "restricts": "no"},
+  {"id": "may-change", "text": "the called program may change its own item", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "the descriptions must be the same", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."}],
+ "pairs": [
+  {"test": "1985-GR-X_5_2_4-14", "test-digest": "61b22cb045ccf510", "shows": ["kept", "may-change", "same"], "how": "read", "reader": "opus"}]}

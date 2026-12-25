@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1304_typedef_renames
 *> rules: [GR-13.18.58.4-1, 2014-GR-13.18.58.3-1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1304 - §2002:13.16.56.3 GR1: "Subordinate data description entries, condition-name entries, and

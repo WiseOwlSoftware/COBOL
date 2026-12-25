@@ -1,0 +1,10 @@
+{"rule-digest": "26ebf5856295dcaa",
+ "parts": [
+  {"id": "ascending", "text": "lowest first", "observable": "yes", "restricts": "no"},
+  {"id": "descending", "text": "highest first", "observable": "yes", "restricts": "no"},
+  {"id": "next-key", "text": "equal keys: the next key decides", "observable": "yes", "restricts": "no"},
+  {"id": "comparison", "text": "by the rules for a relation condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_40_4-8", "test-digest": "50d5af94e45ceaf4", "shows": ["ascending", "descending", "next-key"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f27_04", "test-digest": "c2d2081a53f4e175", "shows": ["ascending", "descending", "next-key", "comparison"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8480_sort_merge_national_numeric_key", "test-digest": "65940e8875fc53a0", "shows": ["ascending", "descending", "comparison"], "how": "read", "reader": "claude-opus-5-6"}]}

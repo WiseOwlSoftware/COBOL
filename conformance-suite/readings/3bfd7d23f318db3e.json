@@ -1,0 +1,12 @@
+{"rule-digest": "3bfd7d23f318db3e",
+ "parts": [
+  {"id": "verb", "text": "a verb of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "new", "text": "a word that this edition adds to the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb301-column-reserved-at-every-edition-control", "test-digest": "5f06a6c70fd1d6cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-address-as-data-name", "test-digest": "eb2440ff41345708", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-divide-as-data-name", "test-digest": "c1787ad11906dda4", "shows": ["verb"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-evaluate-as-data-name", "test-digest": "b6ec0612c4e61d57", "shows": ["verb"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-farthest-from-zero-as-data-name", "test-digest": "5e54fb7f17f0431b", "shows": ["new"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_words_of_other_editions_as_names", "test-digest": "8b76eb6dfca1c659", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "words_that_begin_like_reserved_words_control", "test-digest": "91cceb6930002dc3", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

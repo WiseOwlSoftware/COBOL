@@ -1,0 +1,6 @@
+{"rule-digest": "308bc99f6536e9b5",
+ "parts": [
+  {"id": "synonym", "text": "EOP does what END-OF-PAGE does", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_47_3-24", "test-digest": "694f39e301cfc7b5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_linage_end_of_page", "test-digest": "9a97d6b83a595f7b", "shows": [], "how": "read", "reader": "opus"}]}

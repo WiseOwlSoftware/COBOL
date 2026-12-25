@@ -1,0 +1,8 @@
+{"rule-digest": "3b2c731bca1e8869",
+ "parts": [
+  {"id": "ends", "text": "what follows the end marker of a unit is no part of that unit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10_6_3-1", "test-digest": "b3e94e3cf9f04296", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-10_7_4-1", "test-digest": "14b5478ee9dfb781", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c08_end_marker_closes_unit", "test-digest": "8f8cc90dd16926fc", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["ends"], "how": "read", "reader": "opus"}]}

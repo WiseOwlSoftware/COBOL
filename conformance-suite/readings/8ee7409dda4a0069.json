@@ -1,0 +1,10 @@
+{"rule-digest": "8ee7409dda4a0069",
+ "parts": [
+  {"id": "elementary-rules", "text": "in accordance with the rules for comparison of elementary items", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "in the order in which the elementary items are specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_9-p1", "test-digest": "5d4902f80eaf9ab6", "shows": ["elementary-rules"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_4_1_1_9-p2", "test-digest": "a6e07e99a0cbb3f8", "shows": ["elementary-rules", "order"], "how": "read", "reader": "opus"},
+  {"test": "pb7914_strong_group_dynamic_table", "test-digest": "123616198796e87b", "shows": ["elementary-rules", "order"], "how": "read", "reader": "opus"},
+  {"test": "pb7914_strong_group_table_positions", "test-digest": "7f4acc1b0a556db3", "shows": ["elementary-rules"], "how": "read", "reader": "opus"},
+  {"test": "strong_group_element_order", "test-digest": "f7d2da9f8398faf9", "shows": ["elementary-rules"], "how": "read", "reader": "opus"}]}

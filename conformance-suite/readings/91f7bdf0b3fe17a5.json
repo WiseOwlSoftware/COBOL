@@ -1,5 +1,8 @@
 {"rule-digest": "91f7bdf0b3fe17a5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "next", "text": "no next record exists", "observable": "yes", "restricts": "no"},
+  {"id": "previous", "text": "no previous record exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_no_next_or_previous_record", "test-digest": "df63c03a2caa42aa", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "2002-GR-9_1_11-3", "test-digest": "850360168af22a6b", "shows": ["next"], "how": "read", "reader": "opus"},
+  {"test": "read_previous_of_no_record", "test-digest": "c8a3abf3520281f9", "shows": ["next", "previous"], "how": "read", "reader": "opus"},
+  {"test": "suite23_no_next_or_previous_record", "test-digest": "df63c03a2caa42aa", "shows": ["next", "previous"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "2bde27439cce957f",
+ "parts": [
+  {"id": "args", "text": "argument-1 with and without PHYSICAL", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "argument-1 is required (the form with no argument is refused)", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb4308_length_physical_2014", "test-digest": "1009d96a2e920de1", "shows": ["args"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-length-no-arguments", "test-digest": "709e0c8559205650", "shows": ["required"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_format_argument_counts", "test-digest": "3f18af12b1ae5e74", "shows": ["args"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_length_physical", "test-digest": "58e0818f1e255345", "shows": ["args"], "how": "read", "reader": "sonnet"}]}

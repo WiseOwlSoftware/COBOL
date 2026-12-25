@@ -1,0 +1,5 @@
+{"rule-digest": "d28f326d37e4afa8",
+ "parts": [
+  {"id": "rule", "text": "a common program may be called from programs other than that containing it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c21_common_program_visibility", "test-digest": "1046aa6f7f4013ba", "shows": ["rule"], "how": "read", "reader": "opus"}]}

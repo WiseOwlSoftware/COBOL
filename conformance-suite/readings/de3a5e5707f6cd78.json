@@ -1,0 +1,6 @@
+{"rule-digest": "de3a5e5707f6cd78",
+ "parts": [
+  {"id": "form", "text": "FUNCTION FORMATTED-CURRENT-DATE (argument-1)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_38_3-2", "test-digest": "c0f2faa8581d4a7f", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

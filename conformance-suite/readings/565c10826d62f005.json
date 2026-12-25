@@ -1,0 +1,5 @@
+{"rule-digest": "565c10826d62f005",
+ "parts": [
+  {"id": "reserved", "text": "the bytes reserved in the physical record may differ", "observable": "implementor", "restricts": "no", "clause": "§2002:9.1.7.2", "quote": "may be different from the number of bytes in the description of that record in the data division"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_7_2-p3", "test-digest": "84b8d85e248d28a3", "shows": [], "how": "read", "reader": "opus"}]}

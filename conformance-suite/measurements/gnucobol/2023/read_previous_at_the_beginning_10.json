@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: READ PREVIOUS not allowed for this file type", "cause": "gnucobol-nonconformance", "citation": "§2023:9.1.13.4 GR1", "defects": ["PB9114"]}

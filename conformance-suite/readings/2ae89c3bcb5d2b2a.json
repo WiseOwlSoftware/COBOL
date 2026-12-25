@@ -1,0 +1,6 @@
+{"rule-digest": "2ae89c3bcb5d2b2a",
+ "parts": [
+  {"id": "rule", "text": "The data item referenced by identifier-1 is the receiving operand.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_20_3-7", "test-digest": "1c7ec840703dc66c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "6638aaf556df2bca",
+ "parts": [
+  {"id": "scope", "text": "usable throughout the scope, in contained programs too", "observable": "yes", "restricts": "no"},
+  {"id": "parameterized", "text": "one with the USING phrase only in the REPOSITORY paragraph", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
+ "pairs": [
+  {"test": "GR-12_3_8_4-7", "test-digest": "1346830a2c7967bd", "shows": ["scope"], "how": "read", "reader": "opus"}]}

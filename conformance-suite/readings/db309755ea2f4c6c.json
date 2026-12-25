@@ -1,0 +1,6 @@
+{"rule-digest": "db309755ea2f4c6c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-compute-receiver-alphanumeric", "test-digest": "c0ce86dd36917893", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-receiver-group", "test-digest": "b33012494996031b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

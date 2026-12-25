@@ -1,0 +1,7 @@
+{"rule-digest": "48274178c1869824",
+ "parts": [
+  {"id": "statements", "text": "DELETE, READ, REWRITE, START and WRITE meet the condition", "observable": "yes", "restricts": "no"},
+  {"id": "unaffected", "text": "the statement is unsuccessful and the file is not affected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_13-p1", "test-digest": "e803717e23c160ab", "shows": ["unaffected"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_13-p1-2", "test-digest": "094cab005dfbfff2", "shows": ["statements", "unaffected"], "how": "read", "reader": "opus"}]}

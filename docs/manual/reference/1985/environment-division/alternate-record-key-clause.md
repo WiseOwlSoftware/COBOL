@@ -74,6 +74,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **D-KWV** (determination): the byte positions of a key that follows a variable-length member of its record
 - **DOC-A.1-129** (Annex A.1, implementor-defined): OPEN statement — validation of fixed file attributes
 - **DOC-A.1-149** (Annex A.1, implementor-defined): RECORD DELIMITER clause — consistency rules when used with external file connectors
+- **DOC-A.1-69** (Annex A.1, implementor-defined): Fatal exception conditions — which are detected at compile time, and when
 - **DOC-A.1-72** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — consistency rules for external file connectors
 - **DOC-A.1-73** (Annex A.1, implementor-defined): FILE-CONTROL entry, ASSIGN clause — USING phrase meaning and rules
 <!-- /generated:specifics -->
@@ -179,7 +180,7 @@ NEXT: 003 SMITH    00
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_external_file_85`
@@ -194,6 +195,10 @@ NEXT: 003 SMITH    00
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf25_06-use-85`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf29_04`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_f17_07`
+- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb1025-alternate-key-beyond-minimum-85`
+- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb1025-alternate-key-beyond-minimum-85-control`
+- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb1073-alternate-key-variable-table-2002-85`
+- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb1073-alternate-key-variable-table-2002-85-control`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb5361-alternate-key-sum-counter-85`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb5566-alternate-key-ambiguous`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb6770_alternate_key_past_smallest_record_under_record_contains`

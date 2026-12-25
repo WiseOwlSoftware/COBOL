@@ -1,0 +1,6 @@
+{"rule-digest": "a8253cd2772db744",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-A_2_6_2-4-2", "test-digest": "d4884442922cfcb8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-advancing-alphanumeric", "test-digest": "46c06c7e34c0bc69", "shows": ["rule"], "how": "read", "reader": "opus"}]}

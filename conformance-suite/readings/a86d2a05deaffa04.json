@@ -1,7 +1,11 @@
 {"rule-digest": "a86d2a05deaffa04",
  "parts": [
-  {"id": "data-name-1", "text": "Data-name-1 shall not be subscripted.", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-2", "text": "Data-name-2 shall not be subscripted.", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-1", "text": "Data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-12_4_4_11_2-1", "test-digest": "450ca0567359918a", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_11_2-1-2", "test-digest": "a2821fabbb1c6ead", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_5_2-1", "test-digest": "ed80cb07853831e6", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_5_2-1-2", "test-digest": "a26f21764db41a8c", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-subscripted", "test-digest": "f2e7c9a43cdcd51d", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-subscripted", "test-digest": "7041b9512774fdef", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}

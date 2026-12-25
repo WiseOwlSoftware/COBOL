@@ -1,0 +1,5 @@
+{"rule-digest": "05b49975b2c93c82",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "record_delimiter_method_of_a_feature_name", "test-digest": "b1ad66aa38aeb4d2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "f1280b6d2bc07211",
+ "parts": [
+  {"id": "term", "text": "The category of an elementary data item depends upon its description. The class of an elementary data item is related to its category, as shown in Table 2, Class and category relationships for elementary data items.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.2.1", "quote": "The category of an elementary data item depends upon its description. The class of an elementary data item is related to its category, as shown in Table 2, Class and category relationships for elementary data items."}],
+ "pairs": [
+  {"test": "GR-8_5_2_10-1", "test-digest": "7fddcfb4c638e49a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_12-1", "test-digest": "95efd8416985c4d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_3-1", "test-digest": "fda60de6bd2a41f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_5-1", "test-digest": "430b07ab6c87757c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "222107594f14e915",
+ "parts": [
+  {"id": "rule", "text": "Additional rules affecting the execution of the MERGE statement are given in 12.4.5, File control entry, General rules 3 and 4.", "observable": "no", "restricts": "no", "clause": "§2023:14.9.24.4", "quote": "Additional rules affecting the execution of the MERGE statement are given in 12.4.5, File control entry, General rules 3 and 4."}],
+ "pairs": [
+  {"test": "GR-14_9_24_4-14", "test-digest": "a7c6d5993b1e51f6", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

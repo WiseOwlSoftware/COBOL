@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: sharing-all-no-lockmode
-*> rules: [SR-14.9.27.3-8]
+*> rules: [SR-14.9.27.3-8, 2002-SR-14.8.26.2-6, 2014-SR-14.9.26.2-6]
+*> requires: [A.4.7]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: sharing-all-no-lockmode-control
 *>---
 *> THE FILE CONTROL CLAUSE ARM of ISO 14.9.27.3 SR8 - disjunct 1: "if the sharing phrase is
 *> omitted from the OPEN statement and the ALL phrase is specified in the SHARING clause of the
@@ -30,6 +32,6 @@ FD F.
 01 R PIC X(8).
 PROCEDURE DIVISION.
 MAIN.
-    OPEN OUTPUT F
+    OPEN OUTPUT F  *> <<
     CLOSE F
     STOP RUN.

@@ -1,0 +1,8 @@
+{"rule-digest": "3dde527c522f8d7f",
+ "parts": [
+  {"id": "display", "text": "one character in DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "string", "text": "one character in STRING", "observable": "yes", "restricts": "no"},
+  {"id": "unstring", "text": "one character in UNSTRING", "observable": "yes", "restricts": "no"},
+  {"id": "stop", "text": "one character in STOP", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.24.4", "quote": "literal-1 is communicated to the operator"}],
+ "pairs": [
+  {"test": "g85_bf02_01", "test-digest": "33cd06b7ee0e326c", "shows": ["display", "string", "unstring"], "how": "read", "reader": "opus"}]}

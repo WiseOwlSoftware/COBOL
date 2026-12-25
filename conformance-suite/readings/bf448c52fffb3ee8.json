@@ -1,0 +1,12 @@
+{"rule-digest": "bf448c52fffb3ee8",
+ "parts": [
+  {"id": "available", "text": "the records are made available by RELEASE or USING", "observable": "yes", "restricts": "no"},
+  {"id": "using-open", "text": "a USING file that is open: the EC and no phase runs", "observable": "yes", "restricts": "no"},
+  {"id": "sequenced", "text": "the records are sequenced", "observable": "yes", "restricts": "no"},
+  {"id": "returned", "text": "they are made available by RETURN or GIVING", "observable": "yes", "restricts": "no"},
+  {"id": "giving-open", "text": "a GIVING file that is open: the EC", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-14_9_36_3-9", "test-digest": "78bd418c62c6701b", "shows": ["using-open"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-14_9_40_3-5", "test-digest": "1272bce50ed36ad7", "shows": ["available", "sequenced", "returned"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5612_sort_file_open_fatal_2002", "test-digest": "1483898d178362ae", "shows": ["giving-open"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5612_sort_file_open_fatal_by_edition", "test-digest": "521ef0dd02aeda80", "shows": ["giving-open"], "how": "read", "reader": "claude-opus-5-6"}]}

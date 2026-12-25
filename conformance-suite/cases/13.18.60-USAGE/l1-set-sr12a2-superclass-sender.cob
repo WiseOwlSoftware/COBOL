@@ -1,9 +1,12 @@
       *>--- conformance-case
       *> id: l1-set-sr12a2-superclass-sender
       *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-12, GR-9.3.8.2.1-p1,
-      *>    2014-SR-14.9.35.2-12, 2014-GR-13.18.60.3-21]
+      *>    2014-SR-14.9.35.2-12, 2014-GR-13.18.60.3-21,
+      *>    2002-SR-14.8.35.2-12]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the violation is in the words the source writes"}
+      *> control: l1-set-sr12a2-superclass-sender-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.39.3 SR12a.2. — "if the data item referenced by
       *> identifier-3 is described without an ONLY phrase, the
@@ -55,7 +58,8 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE L1A2NB "NEW" RETURNING B.
-           SET D TO B.
+<<         SET D TO B.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM L1SETA2N.
 

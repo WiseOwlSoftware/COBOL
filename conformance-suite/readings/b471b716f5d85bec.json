@@ -1,0 +1,6 @@
+{"rule-digest": "b471b716f5d85bec",
+ "parts": [
+  {"id": "detail", "text": "a detail group is processed by GENERATE", "observable": "yes", "restricts": "no"},
+  {"id": "automatic", "text": "the other groups are processed automatically", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["detail", "automatic"], "how": "read", "reader": "opus"}]}

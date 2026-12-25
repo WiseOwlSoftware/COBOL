@@ -1,5 +1,9 @@
 {"rule-digest": "567fdea0a28c0ac5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "source", "text": "the separators are those of LC_MONETARY of the locale, not those of the program", "observable": "yes", "restricts": "no"},
+  {"id": "inserted", "text": "the grouping separator is inserted although the character-string has none", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "the number of digits in a group is that of the locale", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "locale_picture_separators_are_the_locales", "test-digest": "99a86693d899599e", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"}]}
+  {"test": "locale_picture_has_the_locale_signs", "test-digest": "a77d33c4756e8ac5", "shows": ["inserted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "locale_picture_separators_are_the_locales", "test-digest": "99a86693d899599e", "shows": ["source"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "5f287f2a07716d83", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

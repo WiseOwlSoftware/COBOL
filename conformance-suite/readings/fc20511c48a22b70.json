@@ -1,0 +1,6 @@
+{"rule-digest": "fc20511c48a22b70",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:15.6", "quote": "The 'Value returned' column gives a synopsis of the value returned; additional details are specified in the definition of the function."}],
+ "pairs": [
+  {"test": "2002-GR-15_5-p6", "test-digest": "e5cc5da599be7d56", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_8_3-1", "test-digest": "94b3a3279bf81ea9", "shows": [], "how": "read", "reader": "sonnet"}]}

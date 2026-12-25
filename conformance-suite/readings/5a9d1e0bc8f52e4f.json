@@ -1,0 +1,15 @@
+{"rule-digest": "5a9d1e0bc8f52e4f",
+ "parts": [
+  {"id": "bitgroup", "text": "bit group item accepted", "observable": "yes", "restricts": "no"},
+  {"id": "expr", "text": "boolean expression accepted", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "boolean literal accepted", "observable": "yes", "restricts": "no"},
+  {"id": "elem", "text": "elementary boolean item accepted", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "size used", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "shall be boolean", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "bit_and_national_groups_as_arguments", "test-digest": "26a066a19c407f4a", "shows": ["bitgroup", "expr", "elem", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-arg-boolean", "test-digest": "e845ad3f5a6e0021", "shows": ["bitgroup", "expr", "literal", "elem", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "pb124_boolean_argument_boundary", "test-digest": "75021a481676513e", "shows": ["expr", "elem"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4635_parenthesized_boolean_argument", "test-digest": "fae93a63b86a2c7f", "shows": ["expr", "literal", "elem", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8050_boolean_argument_in_numeric_operand", "test-digest": "476c59af416dca09", "shows": ["expr", "literal", "elem", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "type-boolean-an-alphanumeric-literal", "test-digest": "d8a62e8da3cde17e", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}

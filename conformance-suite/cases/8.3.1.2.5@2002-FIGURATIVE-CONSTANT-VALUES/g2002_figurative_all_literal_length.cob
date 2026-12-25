@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002_figurative_all_literal_length
       *> rules: [2002-SR-8.3.1.2.5.2-2, 2002-GR-8.3.1.2.5.3-2,
-      *>    2014-GR-8.3.1.2.5.3-2, SR-8.3.3.6.3-2]
+      *>    2014-GR-8.3.1.2.5.3-2, SR-8.3.3.6.3-2, GR-8.3.3.6.4-2,
+      *>    GR-8.3.3.6.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,0 +1,5 @@
+{"rule-digest": "2020fb7835a9302e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_compute_composite_exempt", "test-digest": "8091408de45eecea", "shows": ["rule"], "how": "read", "reader": "opus"}]}

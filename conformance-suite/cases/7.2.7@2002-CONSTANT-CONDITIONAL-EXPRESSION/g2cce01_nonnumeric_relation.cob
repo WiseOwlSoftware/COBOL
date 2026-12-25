@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2cce01_nonnumeric_relation
-      *> rules: [2002-GR-7.2.7.2-2, 2014-GR-7.3.7.2-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-7.2.7.2-2, 2014-GR-7.3.7.2-2, GR-7.3.8.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:7.2.7.2 GR2 - "For a simple relation condition where the

@@ -2,7 +2,7 @@
       *> id: pb2024-required-word-omitted
       *> rules: [SR-8.3.2.4.2-1, SR-8.3.2.4.2-p1, GR-8.3.2.4.1-p2,
       *>    2014-SR-8.3.1.1.3.1-1, 2014-SR-8.3.1.1.3.1-p1,
-      *>    2002-SR-8.3.1.1.3.1-p1]
+      *>    2002-SR-8.3.1.1.3.1-p1, 2002-SR-8.3.1.1.3.1-1]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the general format
       *>    of MOVE underlines TO, so the omission is seen in the text"}
       *> control: pb2024-required-word-written

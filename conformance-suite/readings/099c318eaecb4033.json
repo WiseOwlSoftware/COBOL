@@ -1,0 +1,6 @@
+{"rule-digest": "099c318eaecb4033",
+ "parts": [
+  {"id": "spaces", "text": "for a program not scheduled by the MCS data-name-3 is set to spaces before the first statement", "observable": "yes", "restricts": "no"},
+  {"id": "scheduled", "text": "for a program scheduled by the MCS it holds the name of the terminal", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.2.2.4", "quote": "must have been previously defined to the message control system (MCS)."}],
+ "pairs": [
+  {"test": "1985-GR-XIV_2_2_4-28", "test-digest": "a99bf9ccb25dab4b", "shows": ["spaces"], "how": "read", "reader": "opus"}]}

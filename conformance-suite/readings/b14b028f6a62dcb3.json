@@ -1,0 +1,11 @@
+{"rule-digest": "b14b028f6a62dcb3",
+ "parts": [
+  {"id": "format-1", "text": "format 1: THEN statement-1 ELSE statement-2 END-IF", "observable": "yes", "restricts": "no"},
+  {"id": "then-statement", "text": "format 2 with statement-1", "observable": "yes", "restricts": "no"},
+  {"id": "then-next", "text": "format 2 with NEXT SENTENCE in the THEN phrase", "observable": "yes", "restricts": "no"},
+  {"id": "else-statement", "text": "format 2 with ELSE statement-2", "observable": "yes", "restricts": "no"},
+  {"id": "else-next", "text": "format 2 with ELSE NEXT SENTENCE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_19_2", "test-digest": "c09f18ebdfeff474", "shows": ["format-1", "then-next", "else-statement"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-14_9_19_4-6", "test-digest": "e226370b8737412c", "shows": ["then-statement", "else-next"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_if_format2_arms", "test-digest": "bdf1390d35d00f51", "shows": ["then-statement", "else-statement"], "how": "read", "reader": "sonnet"}]}

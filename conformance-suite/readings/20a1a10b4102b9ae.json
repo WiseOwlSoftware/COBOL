@@ -1,0 +1,7 @@
+{"rule-digest": "20a1a10b4102b9ae",
+ "parts": [
+  {"id": "dynamic", "text": "in dynamic access the prime key selects the record to replace", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "in random access the prime key selects it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c26_rewrite_indexed_prime_key", "test-digest": "90e5a489526f4789", "shows": ["dynamic"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_relative_invalid_key-indexed-use-85", "test-digest": "495027a4f70af345", "shows": ["random"], "how": "read", "reader": "sonnet"}]}

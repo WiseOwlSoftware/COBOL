@@ -1,0 +1,11 @@
+{"rule-digest": "dd3255bf9fdd24ad",
+ "parts": [
+  {"id": "control", "text": "organization and access mode belong to each file connector", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "the open mode belongs to each file connector", "observable": "yes", "restricts": "no"},
+  {"id": "state", "text": "file position indicator, key of reference and I-O status belong to each file connector", "observable": "yes", "restricts": "no"},
+  {"id": "locks", "text": "lock mode, locking mode, sharing mode and locks belong to each file connector", "observable": "yes", "restricts": "no"},
+  {"id": "concept", "text": "report file connector and current volume pointer", "observable": "no", "restricts": "no", "clause": "§2023:9.1.10", "quote": "The current volume pointer is a conceptual entity used in this document to facilitate exact specification of the current physical volume of a sequential file."}],
+ "pairs": [
+  {"test": "2002-GR-9_1_3-p2", "test-digest": "af6980650ee7325a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["state", "locks"], "how": "read", "reader": "opus"},
+  {"test": "suite23_attributes_of_each_file_connector", "test-digest": "52785464b3259a75", "shows": ["control", "open", "state"], "how": "read", "reader": "opus"}]}

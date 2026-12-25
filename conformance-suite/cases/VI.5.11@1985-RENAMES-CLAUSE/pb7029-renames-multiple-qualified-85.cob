@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-renames-multiple-qualified-85
-      *> rules: [1985-SR-VI.5.11.3-1, 1985-SR-VI.5.11.3-3, 1985-SR-VI.5.11.3-7]
+      *> rules: [1985-SR-VI.5.11.3-1, 1985-SR-VI.5.11.3-3, 1985-SR-VI.5.11.3-7,
+      *>    1985-FMT-VI.5.11.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

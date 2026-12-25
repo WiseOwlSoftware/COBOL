@@ -1,0 +1,7 @@
+{"rule-digest": "24f5818c410b8fa6",
+ "parts": [
+  {"id": "literal-1", "text": "Neither literal-1", "observable": "yes", "restricts": "yes"},
+  {"id": "expression", "text": "nor any of the literals in arithmetic-expression-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "const-figurative-arithmetic-operand", "test-digest": "4846a34ceb9e064c", "shows": ["expression"], "how": "read", "reader": "opus"},
+  {"test": "constant-figurative", "test-digest": "c3093bc35dbef1aa", "shows": ["literal-1"], "how": "read", "reader": "opus"}]}

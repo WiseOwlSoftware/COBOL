@@ -1,0 +1,10 @@
+{"rule-digest": "9318af9ccfa5f49d",
+ "parts": [
+  {"id": "id-header", "text": "the next statement may be an Identification Division header", "observable": "yes", "restricts": "no"},
+  {"id": "end-header", "text": "or another end program header which terminates the containing program", "observable": "yes", "restricts": "no"},
+  {"id": "nothing-else", "text": "it must be one of these", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_5_4-3", "test-digest": "f2db473c74256443", "shows": ["id-header", "end-header"], "how": "read", "reader": "opus"},
+  {"test": "paragraph-after-contained-end-program-85", "test-digest": "fec28e991ca71376", "shows": ["nothing-else"], "how": "read", "reader": "opus"},
+  {"test": "paragraph-after-contained-end-program-85-control", "test-digest": "5cd08a570573a5f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": ["end-header"], "how": "read", "reader": "opus"}]}

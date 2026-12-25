@@ -1286,6 +1286,10 @@ def case_entry_convention_and_record_delimiter_names_are_placeholders(expect):
     expect.equal("the VALUE OF clause takes its placeholder, and no other implementor-name (§1985:C.2 item 59)",
                  [issues(("85",), *label, f"           VALUE OF {n} IS \"A\".") for n in ("SUITE-LABEL-ITEM", "FILE-ID")],
                  [[], [("VALUE OF FILE-ID", 4)]])
+    expect.equal("each implementor-name of a series in the VALUE OF clause is judged, and no word of an operand or a later clause",
+                 [issues(("85",), *label, "           VALUE OF SUITE-LABEL-ITEM IS N OF G (1)", f"           {n} \"A\" DATA RECORD R.")
+                  for n in ("SUITE-LABEL-ITEM-2", "OWNER")],
+                 [[], [("VALUE OF OWNER", 5)]])
     expect.equal("the name of a VALUE OF clause is refused as any other name",
                  issues(("85",), *label, "           DATA RECORD IS SUITE-LABEL-ITEM."), [("SUITE-LABEL-ITEM", 4)])
 

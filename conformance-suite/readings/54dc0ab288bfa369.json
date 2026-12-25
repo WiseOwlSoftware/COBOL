@@ -1,0 +1,8 @@
+{"rule-digest": "54dc0ab288bfa369",
+ "parts": [
+  {"id": "phrase", "text": "a, first the COLLATING SEQUENCE phrase of the MERGE statement", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "b, second the program collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-merge-collating-order", "test-digest": "761eaa63fda2d9cc", "shows": ["program"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_1985-GR-XI_4_1_4-5a", "test-digest": "522ae39a1e36ad2c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-GR-XI_4_1_4-5b", "test-digest": "8037e3d7021acada", "shows": ["phrase"], "how": "read", "reader": "opus"}]}

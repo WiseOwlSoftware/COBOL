@@ -1,0 +1,7 @@
+{"rule-digest": "76d85a2b02447328",
+ "parts": [
+  {"id": "unique", "text": "Data-name-1 to data-name-6 shall be unique within the CD entry", "observable": "yes", "restricts": "yes"},
+  {"id": "filler", "text": "Within this series any data-name may be replaced by the reserved word FILLER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-A_1_2_2-15", "test-digest": "4e44b668e49ba310", "shows": ["filler"], "how": "read", "reader": "opus"},
+  {"test": "cd-io-duplicate-name", "test-digest": "506e542847d57b3f", "shows": ["unique"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "c29d108144dd415d",
+ "parts": [
+  {"id": "first", "text": "FIRST", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "LAST", "observable": "yes", "restricts": "no"},
+  {"id": "key-data-name", "text": "KEY relational-operator data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "key-record-key-name", "text": "KEY relational-operator record-key-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "WITH LENGTH", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY, END-START", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-14_8_37_1", "test-digest": "de0bf229766df16c", "shows": ["first", "last", "key-data-name", "length", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["key-data-name", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "record_key_name_collating_sequence", "test-digest": "18af9519a6c53ee8", "shows": ["key-record-key-name"], "how": "read", "reader": "claude-opus-5-6"}]}

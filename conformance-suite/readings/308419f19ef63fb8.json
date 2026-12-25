@@ -1,0 +1,6 @@
+{"rule-digest": "308419f19ef63fb8",
+ "parts": [
+  {"id": "rule", "text": "the level-2 exception-name covers the level-3 names under it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_35", "test-digest": "079a7942386a198d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_dns_a1_99_ec_imp_level2_valid", "test-digest": "5fbe480807e1ef1b", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "bff21e3f0bacf805",
+ "parts": [
+  {"id": "level", "text": "lists the capabilities of level 2; the rules of each statement state them", "observable": "no", "restricts": "no", "clause": "§1985:XIV.1.2", "quote": "Within the Procedure Division, Communication level 2 provides full capabilities for the ACCEPT MESSAGE COUNT, DISABLE, ENABLE, PURGE, RECEIVE, and SEND statements."}],
+ "pairs": [
+  {"test": "1985-GR-XIV_3_6_4-1", "test-digest": "fe36c9294e1a7164", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "f062b49fe31b85be",
+ "parts": [
+  {"id": "name", "text": "each record-name must be the same in the programs", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."},
+  {"id": "size", "text": "the records must define the same number of characters", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."},
+  {"id": "redefines", "text": "a program may redefine the complete external record", "observable": "yes", "restricts": "no"},
+  {"id": "only-one", "text": "the redefinition need not occur in the other programs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_4_5_4-2", "test-digest": "c5db2a10bd52b45f", "shows": ["name", "size", "redefines", "only-one"], "how": "read", "reader": "opus"}]}

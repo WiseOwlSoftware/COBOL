@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb84_sdidi_intermediate_consumers
-*> rules: [GR-14.9.12.4-6, GR-14.9.12.4-7]
+*> rules: [GR-14.9.12.4-6, GR-14.9.12.4-7, GR-14.9.12.4-1]
 *> accept: {from: 2023}
 *> requires: [A.3-22]
 *> source-format: free

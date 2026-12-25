@@ -1,0 +1,5 @@
+{"rule-digest": "6f8c31ec7da611f3",
+ "parts": [
+  {"id": "rule", "text": "functionality, which the item itself names: a zero-length record of a relative or sequential file is specified, written and read", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb721_zero_length_record", "test-digest": "4797bad27bb5b6fc", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

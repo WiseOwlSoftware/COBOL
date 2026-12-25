@@ -1,0 +1,12 @@
+{"rule-digest": "b4465839098969ae",
+ "parts": [
+  {"id": "by-value", "text": "the parameter of the method is specified BY VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "OMITTED matches only an OPTIONAL parameter", "observable": "no", "restricts": "no", "clause": "§2023:14.9.23.3", "quote": "neither the BY CONTENT nor the BY VALUE phrase shall be specified"},
+  {"id": "set", "text": "an index, object or pointer parameter matches when a SET statement could store the argument in it", "observable": "yes", "restricts": "no"},
+  {"id": "move", "text": "any other parameter matches when a MOVE statement could store the argument in it, whatever its description", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "a literal that would be truncated does not match in this step", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1051-by-value-argument-by-reference-formal", "test-digest": "07e66c2053594e87", "shows": ["by-value"], "how": "read", "reader": "opus"},
+  {"test": "pb1051-by-value-argument-by-reference-formal-control", "test-digest": "a3d9c6ca81227f91", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_index_parameter_by_content", "test-digest": "f7729c64118bf0f1", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "suite14_truncated_literal_binds", "test-digest": "398504ab2db8a070", "shows": ["move"], "how": "read", "reader": "opus"}]}

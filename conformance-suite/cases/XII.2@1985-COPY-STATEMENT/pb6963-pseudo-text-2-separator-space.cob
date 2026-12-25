@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6963-pseudo-text-2-separator-space
-      *> rules: [1985-SR-XII.2.3-4]
+      *> rules: [1985-SR-XII.2.3-4, 1985-GR-XII.2.4-10]
       *> accept: [85, 2002]
       *> files: [PB6963LB.cpy]
       *> source-format: fixed

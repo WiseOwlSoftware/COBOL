@@ -1,0 +1,9 @@
+{"rule-digest": "bdfe7a2620dbd8bd",
+ "parts": [
+  {"id": "native", "text": "native arithmetic: dividend - subsidiary quotient * divisor", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "standard-decimal arithmetic: the same as an arithmetic expression", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["native"], "how": "read", "reader": "opus"},
+  {"test": "pb2923_divide_remainder_float_edited_standard_decimal", "test-digest": "990169fdc9123114", "shows": ["standard"], "how": "read", "reader": "opus"},
+  {"test": "pb84_sdidi_intermediate_consumers", "test-digest": "617f32954a664232", "shows": ["native"], "how": "read", "reader": "opus"},
+  {"test": "pb84_standard_decimal_intermediate_consumers", "test-digest": "a4f82b003a5b863e", "shows": ["standard"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "33338c1a82d0f746",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_9_3-1", "test-digest": "4ec5352ba782d130", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2cc01_default_cobol_on_overflow", "test-digest": "6c0ec7d62c0d5ab1", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c02_call_convention_default", "test-digest": "9dd658f408b79211", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

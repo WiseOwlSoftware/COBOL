@@ -1,0 +1,5 @@
+{"rule-digest": "7b5699646c9071e6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-call-returning-report-item", "test-digest": "e4ad9c7acb818f27", "shows": ["rule"], "how": "read", "reader": "opus"}]}

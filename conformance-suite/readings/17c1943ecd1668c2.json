@@ -1,0 +1,6 @@
+{"rule-digest": "17c1943ecd1668c2",
+ "parts": [
+  {"id": "check", "text": "the labels are checked", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.4.4.4", "quote": "in accordance with the implementor's specific conventions for input-output label checking"},
+  {"id": "write", "text": "the new labels are written", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.4.4.4", "quote": "in accordance with the implementor's specified conventions for input-output label writing"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_4_4_4-14", "test-digest": "95325f11cfdb7e8d", "shows": [], "how": "read", "reader": "opus"}]}

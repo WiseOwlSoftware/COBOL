@@ -1,0 +1,10 @@
+{"rule-digest": "d66afa2b5cdf1a21",
+ "parts": [
+  {"id": "context", "text": "AUTOMATIC is reserved in the context: LOCK MODE clause", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_10-T1_4", "test-digest": "d75ee82820eeeaf8", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_10-T1_4-2", "test-digest": "a404b7ceed8de2a3", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["context"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

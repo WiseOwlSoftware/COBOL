@@ -1,0 +1,12 @@
+{"rule-digest": "bcbc66b90209431a",
+ "parts": [
+  {"id": "unique", "text": "the prime key of each record is unique", "observable": "yes", "restricts": "no"},
+  {"id": "unchanged", "text": "the prime key is not changed when a record is updated", "observable": "yes", "restricts": "no"},
+  {"id": "by-key", "text": "a record is inserted, changed or deleted by the value of its prime key alone", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_7_3-p2", "test-digest": "97759bbd1b73ddf1", "shows": ["unique", "by-key"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_7_3-p2-2", "test-digest": "2ad92664395deb9c", "shows": ["unchanged"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_12_4-1", "test-digest": "625d094e95bcb61c", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_10_4-5", "test-digest": "7f9fc2399552c098", "shows": ["by-key"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_indexed_prime_key", "test-digest": "90e5a489526f4789", "shows": ["unchanged", "by-key"], "how": "read", "reader": "opus"},
+  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["unchanged", "by-key"], "how": "read", "reader": "opus"}]}

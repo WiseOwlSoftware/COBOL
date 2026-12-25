@@ -1,0 +1,5 @@
+{"rule-digest": "087cdea9e56833fa",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "2e21272e947d0088", "shows": ["rule"], "how": "read", "reader": "opus"}]}

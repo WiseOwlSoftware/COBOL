@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: open_files_closed_at_termination
-      *> rules: [GR-14.6.11-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.11-2, 2014-GR-14.6.10-1, 2002-GR-14.5.10-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> output-file: {name: TERMKEPT.DAT, expected: open_files_closed_at_termination.dat}
-      *> portable: unverified
       *>---
       *> §2023:14.6.11 2): "An implicit CLOSE statement without any
       *> phrases is executed for each file that is in the open mode ...

@@ -1,0 +1,9 @@
+{"rule-digest": "e0d856067e7ba70a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-12_3_5_2-1", "test-digest": "f0fac98248a30800", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_6_2-1", "test-digest": "38deb35a929bd302", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c18-merge-collating-alnum-is-national", "test-digest": "5410c244068ef394", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-collating-for-alnum-national", "test-digest": "a6e8c07ec039e11f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-collating-slot1-national", "test-digest": "7cd5ea06c88ad1bd", "shows": ["rule"], "how": "read", "reader": "opus"}]}

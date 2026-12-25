@@ -1,0 +1,11 @@
+{"rule-digest": "963ceedcd4b5281f",
+ "parts": [
+  {"id": "multiple", "text": "a report file in a MULTIPLE FILE TAPE clause", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "a report file in a SAME AREA clause", "observable": "yes", "restricts": "no"},
+  {"id": "same-sort", "text": "a report file in a SAME SORT AREA or SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "a report file is not in a SAME RECORD AREA clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5250_same_sort_area_report_file_85", "test-digest": "082333da1e1806e8", "shows": ["same-sort"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["multiple", "same"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-file-clauses-ok", "test-digest": "7c6026e1cf08c17c", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-file-same-record-area", "test-digest": "c83b2809a74cbd14", "shows": ["record"], "how": "read", "reader": "sonnet"}]}

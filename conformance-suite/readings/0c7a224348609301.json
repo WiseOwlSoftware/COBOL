@@ -1,0 +1,8 @@
+{"rule-digest": "0c7a224348609301",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "flag_native_arithmetic_comparison_control", "test-digest": "2e11c9a7fc62dd01", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "flag_native_arithmetic_function_control", "test-digest": "7d9817dc6069beb4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "flag_native_arithmetic_off_control", "test-digest": "607837172fc4af7a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5600-flag-native-arithmetic-onoff", "test-digest": "7b647d5c0cdd4705", "shows": ["rule"], "how": "read", "reader": "opus"}]}

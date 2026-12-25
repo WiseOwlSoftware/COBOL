@@ -1,0 +1,6 @@
+{"rule-digest": "f8b65bdeb3a7f45a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_24_2-11", "test-digest": "d43d9aecc3bfa183", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2mov19_cd_move_corresponding-ws", "test-digest": "75fbeb175ce4726d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

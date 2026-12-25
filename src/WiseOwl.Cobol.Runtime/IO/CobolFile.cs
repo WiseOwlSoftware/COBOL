@@ -116,6 +116,9 @@ public static class CobolFile
     [GeneratedCodeCallable]
     public static bool IsOpen(string name) => _reg.IsOpen(name);
 
+    /// <summary>The CLOSE of a file a terminated SORT left open (<see cref="FileRegistry.CloseLeftOpen"/>).</summary>
+    internal static void CloseLeftOpen(string name) => _reg.CloseLeftOpen(name);
+
     /// <summary>CLOSE … WITH LOCK — close, then prevent reopen (a subsequent OPEN is status 38).</summary>
     [GeneratedCodeCallable]
     public static void CloseWithLock(string name) => _reg.CloseWithLock(name);

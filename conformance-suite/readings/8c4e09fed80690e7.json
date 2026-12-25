@@ -1,0 +1,5 @@
+{"rule-digest": "8c4e09fed80690e7",
+ "parts": [
+  {"id": "rule", "text": "the arguments are evaluated from left to right and may be functions, the same one included", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_function_reference", "test-digest": "a91e5abeb07f887b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

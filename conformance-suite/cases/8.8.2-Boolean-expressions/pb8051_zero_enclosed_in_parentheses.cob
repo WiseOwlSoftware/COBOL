@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb8051_zero_enclosed_in_parentheses
 *> rules: [SR-8.8.2-p1, FMT-8.8.4.2.2, GR-8.3.3.6.4-4, 2002-SR-8.8.2-p1, 2002-FMT-8.8.4.1.1.1,
-*>    2014-FMT-8.8.4.1.1.1]
+*>    2014-FMT-8.8.4.1.1.1, 2002-SR-8.8.2-5, 2014-SR-8.8.2-5,
+*>    SR-8.8.2-6]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

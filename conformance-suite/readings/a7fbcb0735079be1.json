@@ -1,0 +1,12 @@
+{"rule-digest": "a7fbcb0735079be1",
+ "parts": [
+  {"id": "footing", "text": "a reference to a control item in a control footing yields the value before the break", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "so does a reference in the USE BEFORE REPORTING section of the footing", "observable": "yes", "restricts": "no"},
+  {"id": "page", "text": "and one in the page heading or page footing of a page advance that the footing causes", "observable": "yes", "restricts": "no"},
+  {"id": "restored", "text": "after the footings the control items have their new values", "observable": "yes", "restricts": "no"},
+  {"id": "no-footing", "text": "without a control footing the new values become the prior controls", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_15_3-4", "test-digest": "b774ce34e45cf0cf", "shows": ["declarative", "restored"], "how": "read", "reader": "opus"},
+  {"test": "g2-control-forms-cd", "test-digest": "a3d03b4c580a38c6", "shows": ["footing", "restored", "no-footing"], "how": "read", "reader": "opus"},
+  {"test": "pb5128_footing_page_groups_control_values", "test-digest": "bf47222014870d2e", "shows": ["footing", "declarative", "page", "restored"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_control_values_in_a_break", "test-digest": "7e4564af45675a1e", "shows": ["footing", "restored", "no-footing"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "f4ae02cd8e81bb1a",
+ "parts": [
+  {"id": "explicit", "text": "a procedure with no statements reached explicitly acts as CONTINUE", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "so does one reached implicitly", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["explicit", "implicit"], "how": "read", "reader": "sonnet"}]}

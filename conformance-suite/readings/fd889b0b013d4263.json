@@ -1,0 +1,7 @@
+{"rule-digest": "fd889b0b013d4263",
+ "parts": [
+  {"id": "direct", "text": "a source unit may be contained directly", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "and indirectly", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10_3-p1", "test-digest": "82454d62116976ef", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
+  {"test": "SR-11_10_3-3", "test-digest": "401182c0cc2134dc", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"}]}

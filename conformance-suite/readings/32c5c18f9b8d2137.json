@@ -1,0 +1,9 @@
+{"rule-digest": "32c5c18f9b8d2137",
+ "parts": [
+  {"id": "group", "text": "a group with a variable occurrence item is initialized at the maximum number of occurrences", "observable": "yes", "restricts": "no"},
+  {"id": "item", "text": "so is a variable occurrence item", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "so is an item subordinate to it", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "the VALUE of the DEPENDING ON item is placed after the variable occurrence item is initialized", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_15_6-5", "test-digest": "3d568cc1c4903429", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "pb577_odo_value_initial_state", "test-digest": "82ab4402f56d62bb", "shows": ["item", "subordinate", "depending"], "how": "read", "reader": "opus"}]}

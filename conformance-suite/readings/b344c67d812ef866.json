@@ -1,0 +1,8 @@
+{"rule-digest": "b344c67d812ef866",
+ "parts": [
+  {"id": "zeros", "text": "two alphanumeric zeros when the last status is no EC-I-O", "observable": "yes", "restricts": "no"},
+  {"id": "raise", "text": "two spaces for an EC-I-O raised by RAISE, EXIT or GOBACK RAISING", "observable": "yes", "restricts": "no"},
+  {"id": "io", "text": "otherwise the status and the file-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_23_2-1", "test-digest": "949b65e06f2a60a7", "shows": ["zeros"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_file_of_a_raised_io_condition", "test-digest": "f1a72ea91819657c", "shows": ["zeros", "raise", "io"], "how": "read", "reader": "sonnet"}]}

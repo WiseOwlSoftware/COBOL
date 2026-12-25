@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: GR-14_8_4_2-p1
-      *> rules: [GR-14.8.4.2-p1]
+      *> rules: [GR-14.8.4.2-p1, GR-14.9.4.4-3, GR-13.4.5.4-2]
       *> accept: {from: 2023}
-      *> requires: [A.4.11]
+      *> requires: [A.3-46, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:14.8.4.2 (External items). An output test: the program
       *> must translate and run at 2023 and DISPLAY exactly the lines

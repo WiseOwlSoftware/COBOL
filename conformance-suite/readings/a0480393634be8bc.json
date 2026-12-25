@@ -1,0 +1,8 @@
+{"rule-digest": "a0480393634be8bc",
+ "parts": [
+  {"id": "next", "text": "with NEXT, 02 when the record that follows has the same alternate key", "observable": "yes", "restricts": "no"},
+  {"id": "previous", "text": "with PREVIOUS, 02 when the record before has the same alternate key", "observable": "yes", "restricts": "no"},
+  {"id": "else", "text": "otherwise not 02", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_start_dup_set_entry", "test-digest": "e8e441c28ee55353", "shows": ["previous"], "how": "read", "reader": "opus"},
+  {"test": "pb5117_random_read_dup_status", "test-digest": "e896f35ff32a5d93", "shows": ["next", "else"], "how": "read", "reader": "opus"}]}

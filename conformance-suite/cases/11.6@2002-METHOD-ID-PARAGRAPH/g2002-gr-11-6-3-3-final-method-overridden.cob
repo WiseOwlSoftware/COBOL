@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: g2002-gr-11-6-3-3-final-method-overridden
-      *> rules: [2002-GR-11.6.3-3, 2014-GR-11.7.3-3, 2014-GR-11.7-p1]
+      *> rules: [2002-GR-11.6.3-3, 2014-GR-11.7.3-3, 2014-GR-11.7-p1,
+      *>    GR-11.7.4-3]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the two method
+      *>    definitions stand in the source text"}
+      *> control: g2002-gr-11-6-3-3-final-method-overridden-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.3 GR3 - "The FINAL clause indicates that this method
       *> shall not be overridden in any subclasses." REFUSED leg (beside
@@ -36,8 +39,7 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. M1 OVERRIDE.
+<<     METHOD-ID. M1 OVERRIDE.
        PROCEDURE DIVISION.
            DISPLAY "D-M1".
        END METHOD M1.

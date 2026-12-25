@@ -1,0 +1,9 @@
+{"rule-digest": "cf9e806293c2c943",
+ "parts": [
+  {"id": "data-name", "text": "ALTERNATE RECORD KEY IS data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "record-key-name-1 SOURCE IS data-name-2 ...", "observable": "yes", "restricts": "no"},
+  {"id": "duplicates", "text": "WITH DUPLICATES", "observable": "yes", "restricts": "no"},
+  {"id": "suppress", "text": "SUPPRESS WHEN literal-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-12_4_5_6_2", "test-digest": "733328fedfd2f6f4", "shows": ["source", "duplicates"], "how": "read", "reader": "opus"},
+  {"test": "suite23_suppress_when_literals", "test-digest": "2636428c08d254a7", "shows": ["data-name", "duplicates", "suppress"], "how": "read", "reader": "opus"}]}

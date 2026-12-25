@@ -1,0 +1,7 @@
+{"rule-digest": "eee3823c761ccb97",
+ "parts": [
+  {"id": "in-key", "text": "shall be neither referenced in the KEY phrase of the OCCURS clause associated with identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "uses-index", "text": "nor subscripted by the first index-name associated with identifier-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb445-search-all-sending-is-key", "test-digest": "e5a28cc6276d95f8", "shows": ["in-key"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-sending-uses-index", "test-digest": "4851146e23abd933", "shows": ["uses-index"], "how": "read", "reader": "opus"}]}

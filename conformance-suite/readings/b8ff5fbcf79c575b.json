@@ -1,0 +1,10 @@
+{"rule-digest": "b8ff5fbcf79c575b",
+ "parts": [
+  {"id": "no-header", "text": "the header may be omitted", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "the header is written", "observable": "yes", "restricts": "no"},
+  {"id": "paragraphs", "text": "the function-id, class-id, factory, object, method-id and interface-id paragraphs", "observable": "yes", "restricts": "no"},
+  {"id": "options", "text": "the options paragraph", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-11_8_5_2-1", "test-digest": "c2f769a952cc674f", "shows": ["header", "options"], "how": "read", "reader": "opus"},
+  {"test": "pb829_identification_header_optional", "test-digest": "464feea7c8a0ae5a", "shows": ["no-header"], "how": "read", "reader": "opus"},
+  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["header", "paragraphs"], "how": "read", "reader": "opus"}]}

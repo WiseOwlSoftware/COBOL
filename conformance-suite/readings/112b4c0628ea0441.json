@@ -1,0 +1,9 @@
+{"rule-digest": "112b4c0628ea0441",
+ "parts": [
+  {"id": "single-same", "text": "single record locking: a lock on the record replaced is released at completion unless WITH LOCK is specified", "observable": "yes", "restricts": "no"},
+  {"id": "single-other", "text": "single record locking: a lock on another record is released at the beginning", "observable": "yes", "restricts": "no"},
+  {"id": "multiple", "text": "multiple record locking: the lock is released at completion only when WITH NO LOCK is specified", "observable": "yes", "restricts": "no"},
+  {"id": "with-lock", "text": "If the WITH LOCK phrase is specified, the record lock is set at completion", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_33_3-11", "test-digest": "50331aa91bd41b0a", "shows": ["single-same", "single-other", "multiple", "with-lock"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["single-same", "single-other", "multiple", "with-lock"], "how": "read", "reader": "claude-opus-5-6"}]}

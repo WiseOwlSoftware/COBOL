@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 8.4.6.3-Scope-of-program-names", "cause": "gnucobol-nonconformance", "citation": "§2023:11.10.4 GR4", "defects": ["PB8803"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.6.3-Scope-of-program-names"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 8.4.6.3-Scope-of-program-names"}}}
+{"verdict": "FAIL", "bucket": "output: 8.4.6.3-Scope-of-program-names", "cause": "gnucobol-nonconformance", "citation": "§2023:11.10.4 GR4", "defects": ["PB8803"]}

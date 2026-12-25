@@ -1,0 +1,6 @@
+{"rule-digest": "a890dc465ed1e156",
+ "parts": [
+  {"id": "none", "text": "OPEN does not read or write a record: the first READ takes the first record", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf24_11", "test-digest": "d635252df35180f7", "shows": ["none"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_l1_open_no_first_record", "test-digest": "3359d906573f92ff", "shows": [], "how": "read", "reader": "opus"}]}

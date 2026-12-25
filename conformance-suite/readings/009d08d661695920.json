@@ -1,0 +1,18 @@
+{"rule-digest": "009d08d661695920",
+ "parts": [
+  {"id": "numeric", "text": "ALL literal-1 longer than one character is not associated with a numeric item", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-edited", "text": "nor with a numeric-edited item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_2_5_2-3", "test-digest": "b1166ebc279e2150", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "all-literal-of-two-characters-moved-to-a-numeric-item", "test-digest": "e58a2002aa6d65a8", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "all_literal_of_two_characters_moved_to_an_alphanumeric_item", "test-digest": "09c36f9eecb0f174", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7790-value-all-multichar-condition-name", "test-digest": "44d8390b75a41740", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7790-value-all-multichar-condition-name-through", "test-digest": "b01b7f2a8b6f8516", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7790-value-all-multichar-item", "test-digest": "54c6891accc4b3c7", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7790-value-all-multichar-national-edited-item", "test-digest": "00fc3916d6e630a6", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7790-value-all-multichar-occurs", "test-digest": "83fab4694b95dca0", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7790-value-all-multichar-report-item", "test-digest": "34ad1ce9faa4e87f", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7790-value-all-multichar-set-to-false", "test-digest": "bfebdd24191e1828", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7790-value-all-multichar-table-format", "test-digest": "6c2530d50676efb6", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb7790_value_all_one_character_edited", "test-digest": "f5911852cb311c70", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-all-literal-removed-control", "test-digest": "f5f8470c371aa07f", "shows": [], "how": "read", "reader": "opus"}]}

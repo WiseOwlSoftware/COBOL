@@ -1,0 +1,11 @@
+{"rule-digest": "c98ddaa1bbd45f19",
+ "parts": [
+  {"id": "order", "text": "operations in parentheses come before operations on the parenthesized expression, whose result is one operand", "observable": "yes", "restricts": "no"},
+  {"id": "nested", "text": "nested parentheses are executed from the innermost out", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf14_01", "test-digest": "f6826ff6811833c8", "shows": ["order", "nested"], "how": "read", "reader": "opus"},
+  {"test": "nested_parentheses_innermost_first", "test-digest": "b1078d6fe50bc86d", "shows": ["nested"], "how": "read", "reader": "opus"},
+  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb4641_float_edited_narrow_receiver_quotient", "test-digest": "55d632f1e9ff7c99", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4641_float_edited_receiver_quotient", "test-digest": "157f996ecda77de8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4975_float_edited_wide_significand_quotient", "test-digest": "b7d74f42746b9bf8", "shows": [], "how": "read", "reader": "opus"}]}

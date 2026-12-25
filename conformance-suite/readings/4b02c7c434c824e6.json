@@ -1,0 +1,12 @@
+{"rule-digest": "4b02c7c434c824e6",
+ "parts": [
+  {"id": "subject-group", "text": "the subject of the entry shall not be a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "subject-item", "text": "the subject of the entry shall not be a dynamic-length elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "object-group", "text": "data-name-2 shall not be a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "object-item", "text": "data-name-2 shall not be a dynamic-length elementary item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb177-redefines-dynamic-length-target", "test-digest": "791f9d67d261007c", "shows": ["object-item"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite14-redefines-by-dynamic-length-item", "test-digest": "61988079acee1e86", "shows": ["subject-item"], "how": "read", "reader": "opus"},
+  {"test": "suite14-redefines-by-variable-length-group", "test-digest": "66d8b129ec0117f3", "shows": ["subject-group"], "how": "read", "reader": "opus"},
+  {"test": "suite14-redefines-group-below-a-record", "test-digest": "06fdbb45e0bc30f6", "shows": ["object-group"], "how": "read", "reader": "opus"},
+  {"test": "suite14-redefines-variable-length-group", "test-digest": "6b344914b9ac7d9d", "shows": ["object-group"], "how": "read", "reader": "opus"}]}

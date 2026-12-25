@@ -1,0 +1,9 @@
+{"rule-digest": "7ace2778256c5b1d",
+ "parts": [
+  {"id": "alnum", "text": "alphanumeric groups are D1/D2 group items", "observable": "yes", "restricts": "no"},
+  {"id": "bit", "text": "bit groups too, processed as groups", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "national groups too, processed as groups", "observable": "yes", "restricts": "no"},
+  {"id": "strong", "text": "strongly-typed groups too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_5-p1", "test-digest": "a0d7ef0d8baff28a", "shows": ["national"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_corresponding_of_each_kind_of_group", "test-digest": "66c3483dfda423a2", "shows": ["alnum", "bit", "strong"], "how": "read", "reader": "sonnet"}]}

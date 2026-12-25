@@ -1,0 +1,23 @@
+{"rule-digest": "e14786dff922bd20",
+ "parts": [
+  {"id": "range", "text": "procedure-name-1 alone, THRU and THROUGH", "observable": "yes", "restricts": "no"},
+  {"id": "times", "text": "TIMES with an identifier and with an integer", "observable": "yes", "restricts": "no"},
+  {"id": "until", "text": "UNTIL with TEST BEFORE and TEST AFTER, and UNTIL EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "varying", "text": "VARYING identifiers and index-names, FROM and BY with literals and identifiers, BY omitted", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "AFTER phrases", "observable": "yes", "restricts": "no"},
+  {"id": "exception-checking", "text": "format 3: LOCATION, WHEN with EXCEPTION file-name, open mode, exception-name and FILE, OTHER, COMMON, FINALLY", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exception_location_in_function_method_and_perform", "test-digest": "5bfbfb2957b98910", "shows": ["exception-checking"], "how": "read", "reader": "opus"},
+  {"test": "g2prf21_varying_sequence", "test-digest": "19b435d640b41ced", "shows": ["varying", "after"], "how": "read", "reader": "opus"},
+  {"test": "integers_in_occurs_and_perform", "test-digest": "6198353b58f27e2a", "shows": ["times"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_test_before_default", "test-digest": "522e4bd6293cfea5", "shows": ["until"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_thru_through_equivalent", "test-digest": "47d5dbd598409836", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "pb4305_inline_perform_after_2002", "test-digest": "41235ae2df78fe72", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "pb436_varying_after_from_outer", "test-digest": "24eec00c6ace0938", "shows": ["varying", "after"], "how": "read", "reader": "opus"},
+  {"test": "pb442_f3_when_io_enablement", "test-digest": "4bebe93dbb24a472", "shows": ["exception-checking"], "how": "read", "reader": "opus"},
+  {"test": "pb6260_f3_when_other_skips_unenabled_io", "test-digest": "e7af1d7d45cd9a73", "shows": ["exception-checking"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_perform_through_test_forms_85", "test-digest": "463177958052d941", "shows": ["range", "times", "until"], "how": "read", "reader": "opus"},
+  {"test": "pb86_perform_times_function_count", "test-digest": "17b6afd9b7dfd088", "shows": ["times"], "how": "read", "reader": "opus"},
+  {"test": "pb9242_when_open_mode_enables_no_other_mode", "test-digest": "56c601578a61676e", "shows": ["exception-checking"], "how": "read", "reader": "opus"},
+  {"test": "perform_exception_in_handlers_2023", "test-digest": "23580350db7ab0d7", "shows": ["exception-checking"], "how": "read", "reader": "opus"},
+  {"test": "perform_until_exit", "test-digest": "b933fc2abacc5f70", "shows": ["until"], "how": "read", "reader": "opus"}]}

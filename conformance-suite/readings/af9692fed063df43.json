@@ -1,0 +1,14 @@
+{"rule-digest": "af9692fed063df43",
+ "parts": [
+  {"id": "status", "text": "the I-O status is 10", "observable": "yes", "restricts": "no"},
+  {"id": "ec", "text": "if enabled, EC-I-O-AT-END exists", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "no next or previous record exists for the following READ", "observable": "yes", "restricts": "no"},
+  {"id": "at-end", "text": "the AT END phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "no other exception processing is executed beside the AT END phrase", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "without the phrase the applicable USE procedure is executed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_read_at_end_ec", "test-digest": "93db3408b8c639ae", "shows": ["status", "ec", "at-end"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_at_end_transfer", "test-digest": "6429be5524c0caee", "shows": ["position", "only"], "how": "read", "reader": "opus"},
+  {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "cb594d032d6b28fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5076_sequential_read_without_at_end_covered_by_use", "test-digest": "fab714858ca97359", "shows": ["status", "use"], "how": "read", "reader": "opus"},
+  {"test": "pb5413_use_extend_covers_sequential_access_file", "test-digest": "e0857f096b2f6776", "shows": [], "how": "read", "reader": "opus"}]}

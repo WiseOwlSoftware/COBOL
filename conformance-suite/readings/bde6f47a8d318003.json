@@ -1,0 +1,13 @@
+{"rule-digest": "bde6f47a8d318003",
+ "parts": [
+  {"id": "names", "text": "several exception-names", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "file-name-1, one and several", "observable": "yes", "restricts": "no"},
+  {"id": "on-with-location", "text": "ON WITH LOCATION", "observable": "yes", "restricts": "no"},
+  {"id": "on", "text": "ON, written or omitted, without LOCATION", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1365_turn_checking_implied_on", "test-digest": "a300f2dd603ef1b6", "shows": ["on"], "how": "read", "reader": "opus"},
+  {"test": "pb1365_turn_checking_location_optional_with", "test-digest": "272d67111e0da70f", "shows": ["on-with-location"], "how": "read", "reader": "opus"},
+  {"test": "pb1365_turn_checking_with_location_implied_on", "test-digest": "8a4df08bb0cc0afa", "shows": ["on-with-location"], "how": "read", "reader": "opus"},
+  {"test": "turn_directive_with_a_file_name", "test-digest": "ba3627b40eff2cf1", "shows": ["files", "on"], "how": "read", "reader": "opus"},
+  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": ["names", "on", "off"], "how": "read", "reader": "opus"}]}

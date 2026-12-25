@@ -1,0 +1,8 @@
+{"rule-digest": "894e4f3e9bb94a50",
+ "parts": [
+  {"id": "alphanumeric", "text": "the added positions are spaces", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the added positions of a national item are national spaces", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb458_set_size_qualified_bare", "test-digest": "271dc0f333e43ab4", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_size_national_spaces", "test-digest": "51924a0c19e64af0", "shows": ["national"], "how": "read", "reader": "claude-opus-5-6"}]}

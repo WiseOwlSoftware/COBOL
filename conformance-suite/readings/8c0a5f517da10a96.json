@@ -1,0 +1,10 @@
+{"rule-digest": "8c0a5f517da10a96",
+ "parts": [
+  {"id": "item", "text": "the operational sign for the numeric item to which it applies", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "or for each numeric item subordinate to the group to which it applies", "observable": "yes", "restricts": "no"},
+  {"id": "only-s", "text": "The SIGN clause applies only to numeric items whose picture character-string contains the symbol S", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_50_3-1", "test-digest": "6deb390578ec30af", "shows": ["group", "only-s"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_50_3-6", "test-digest": "13b9e95a8b02beb9", "shows": ["item"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_52_3-1", "test-digest": "bc4e50ee5e7e04f2", "shows": ["item", "group"], "how": "read", "reader": "opus"},
+  {"test": "pb3682_set_restricted_pointer_to_typedef_group_clauses", "test-digest": "b09d7e786f646347", "shows": [], "how": "read", "reader": "opus"}]}

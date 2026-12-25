@@ -1,0 +1,10 @@
+{"rule-digest": "c4ee919bb8518dc5",
+ "parts": [
+  {"id": "operands", "text": "may be compared to another operand of class alphanumeric or to another operand treated as class alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "Comparison is made with respect to the collating sequence of characters specified for the current alphanumeric program collating sequence", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "The length of an operand is the number of alphanumeric character positions in the operand", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.2.7", "quote": "The length of an operand is the number of alphanumeric character positions in the operand"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1_6-p1", "test-digest": "6785067bc8d3cf67", "shows": ["collating"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_6_4-12", "test-digest": "98f356d0a76448af", "shows": ["collating"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_1-7", "test-digest": "1153e34ae0770800", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "l1c32_relation_alphabetic_alphanumeric", "test-digest": "83de572658dcaa06", "shows": ["operands"], "how": "read", "reader": "opus"}]}

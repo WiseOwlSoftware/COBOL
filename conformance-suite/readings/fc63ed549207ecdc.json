@@ -1,0 +1,15 @@
+{"rule-digest": "fc63ed549207ecdc",
+ "parts": [
+  {"id": "value-null", "text": "the sending-operand is the predefined address NULL; the predefined object reference NULL", "observable": "yes", "restricts": "no"},
+  {"id": "value-literal", "text": "the sending-operand is determined by the literal in the VALUE clause specified in the data description entry of the data item", "observable": "yes", "restricts": "no"},
+  {"id": "value-table", "text": "the literal in the VALUE clause that corresponds to the occurrence being initialized determines the sending-operand", "observable": "yes", "restricts": "no"},
+  {"id": "replacing", "text": "the sending-operand is the literal-1 or identifier-2 associated with the category specified in the REPLACING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "default-fill", "text": "the sending-operand used depends on the category of the receiving-operand: SPACES, national SPACES or ZEROES", "observable": "yes", "restricts": "no"},
+  {"id": "default-null", "text": "the sending-operand used depends on the category of the receiving-operand: predefined address, content or object reference NULL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "initialize_value_sent_to_each_category", "test-digest": "a527f7fd59bad1b3", "shows": ["value-null", "value-literal", "value-table", "default-fill", "default-null"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["value-null", "replacing"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4512_initialize_to_value_numeric_literal_in_edited", "test-digest": "2c87f0ac55d4a99f", "shows": ["value-literal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8032_edited_items_without_value", "test-digest": "0dc4d5997d60c0a2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8104_initialize_replacing_by_address", "test-digest": "eb188a456544cbf6", "shows": ["replacing"], "how": "read", "reader": "claude-opus-5-6"}]}

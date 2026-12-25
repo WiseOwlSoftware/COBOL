@@ -1,0 +1,10 @@
+{"rule-digest": "c6a859b9ae5ec711",
+ "parts": [
+  {"id": "pad", "text": "a short line is padded with alphanumeric spaces", "observable": "yes", "restricts": "no"},
+  {"id": "pad-national", "text": "a national record area is padded with national spaces", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.10.3 GR2", "quote": "The range of allowable characters in a line sequential file is implementor-defined"},
+  {"id": "long", "text": "a long line is truncated on the right to the maximum size", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the READ is then successful with status 06", "observable": "yes", "restricts": "no"},
+  {"id": "rest", "text": "the next READ gives the rest of the line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb6070_line_sequential_varying_max_above_descriptions", "test-digest": "1f20eb1a645b7dee", "shows": ["long", "status", "rest"], "how": "read", "reader": "opus"},
+  {"test": "read_line_sequential_pads_a_short_line", "test-digest": "606361e4a4c2bbd8", "shows": ["pad"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "0ddc052fe49a5b87",
+ "parts": [
+  {"id": "converted", "text": "the content of a literal is converted when another character set is in effect at runtime", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "The coded character set used during compilation may be the same as or different from the coded character set used during execution of the resultant runtime elements."},
+  {"id": "hexadecimal", "text": "a hexadecimal literal gives the bit patterns to be used at runtime", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_5_1_1-p2-hexadecimal", "test-digest": "febae927f08ffe79", "shows": ["hexadecimal"], "how": "read", "reader": "opus"},
+  {"test": "da3_hex_literal_operand", "test-digest": "b4d45b0df24381e5", "shows": [], "how": "read", "reader": "opus"}]}

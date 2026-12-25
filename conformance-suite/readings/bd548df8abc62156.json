@@ -1,0 +1,12 @@
+{"rule-digest": "bd548df8abc62156",
+ "parts": [
+  {"id": "anum", "text": "an alphabetic or alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "bool", "text": "a boolean argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the class and category of the data item that results", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the concatenation of the arguments, argument-2 repeatable", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_string_2023", "test-digest": "2a5f6542f7532aa9", "shows": ["anum", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb124_boolean_argument_boundary", "test-digest": "75021a481676513e", "shows": ["anum", "bool", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_of_2023", "test-digest": "51aec25bbeffcb94", "shows": ["anum", "nat", "bool", "int", "type", "value"], "how": "read", "reader": "sonnet"}]}

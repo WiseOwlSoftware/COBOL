@@ -1,0 +1,6 @@
+{"rule-digest": "971c6e055755bc23",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:7.3.13.3", "quote": "For descriptive purposes in these syntax rules, operand-1 refers to literal-1, arithmetic-expression-1, or boolean-expression-1 in format 1"}],
+ "pairs": [
+  {"test": "SR-7_3_13_3-1", "test-digest": "65acc3af41a9630b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "directive_expressions", "test-digest": "87f26b780b10a10a", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

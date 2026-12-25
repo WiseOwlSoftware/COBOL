@@ -1,0 +1,9 @@
+{"rule-digest": "394dd06a1d642318",
+ "parts": [
+  {"id": "pairs", "text": "each corresponding pair of ADD CORRESPONDING is added as by a separate ADD", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_2_4-5", "test-digest": "316ab733d754b869", "shows": ["pairs"], "how": "read", "reader": "sonnet"},
+  {"test": "pb228_add_corresponding_values", "test-digest": "e167de6814b14151", "shows": ["pairs"], "how": "read", "reader": "sonnet"},
+  {"test": "pb229_corresponding_filler_group_rule4", "test-digest": "5da5b2fc9abf1579", "shows": ["pairs"], "how": "read", "reader": "sonnet"},
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["pairs"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["pairs"], "how": "read", "reader": "sonnet"}]}

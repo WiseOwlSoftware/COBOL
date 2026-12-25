@@ -1,0 +1,7 @@
+{"rule-digest": "a0f07813b885ec2e",
+ "parts": [
+  {"id": "rule", "text": "a cd-name may be referenced only in the program that declares it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-X_1_3_8-1", "test-digest": "fbea68a9afa3670b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-1-control", "test-digest": "613b130c7a7bce5a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_cd_names_local_85", "test-digest": "55f3db3a9dc8d3d0", "shows": [], "how": "read", "reader": "opus"}]}

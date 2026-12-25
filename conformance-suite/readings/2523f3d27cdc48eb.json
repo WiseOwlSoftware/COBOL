@@ -1,0 +1,11 @@
+{"rule-digest": "2523f3d27cdc48eb",
+ "parts": [
+  {"id": "nat", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "cur", "text": "argument-2 as a currency string is used", "observable": "yes", "restricts": "no"},
+  {"id": "loc", "text": "LOCALE as argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "any", "text": "ANYCASE as argument-3 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the numeric value of the string", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_68_3-5", "test-digest": "eef3e5a647e8a449", "shows": ["nat", "loc", "any", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["cur", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["cur", "value"], "how": "read", "reader": "sonnet"}]}

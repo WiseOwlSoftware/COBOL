@@ -1,0 +1,18 @@
+{"rule-digest": "5212dcf7c1c547ec",
+ "parts": [
+  {"id": "data", "text": "format 1: data-name with data qualifiers", "observable": "yes", "restricts": "no"},
+  {"id": "file-report", "text": "formats 1 to 3: the file-name or report-name as the last qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "format 2: qualified condition-name", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "format 3: qualified index-name", "observable": "yes", "restricts": "no"},
+  {"id": "procedure", "text": "format 4: paragraph-name IN or OF section-name", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "formats 5 and on: qualified screen-name, record-key-name, LINAGE-COUNTER, PAGE-COUNTER and LINE-COUNTER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "names_qualified_by_a_file_name", "test-digest": "bec6899fa1591aa2", "shows": ["file-report"], "how": "read", "reader": "opus"},
+  {"test": "names_qualified_by_a_report_name", "test-digest": "e23615bea21728c9", "shows": ["file-report"], "how": "read", "reader": "opus"},
+  {"test": "pb466_procedure_name_uniqueness", "test-digest": "705d64a6fe134528", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["data", "condition"], "how": "read", "reader": "opus"},
+  {"test": "pb919_index_name_qualified", "test-digest": "b01268fed76bc77f", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "qualified_record_key_name", "test-digest": "e4ab3ae3baf0b210", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "screen_name_qualified_by_a_screen_name", "test-digest": "5b9f250ee149b935", "shows": ["others"], "how": "read", "reader": "opus"}]}

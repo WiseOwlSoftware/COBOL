@@ -1,0 +1,5 @@
+{"rule-digest": "1703df3594e903e1",
+ "parts": [
+  {"id": "rule", "text": "external data are not changed when the program is cancelled", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf31_09", "test-digest": "dc4a7a77e1230fc3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

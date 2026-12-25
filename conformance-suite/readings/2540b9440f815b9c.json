@@ -1,0 +1,6 @@
+{"rule-digest": "2540b9440f815b9c",
+ "parts": [
+  {"id": "regions", "text": "the RD entry specifies the regions of the page for the types of group", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "it specifies the control data items, and a change of their values controls the report", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_1_1-p1", "test-digest": "f7ad31e552c9b07c", "shows": ["regions", "control"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "c65ac37e40a0d232",
+ "parts": [
+  {"id": "fixed", "text": "an attribute set when the file is created is not changed by a later OPEN", "observable": "yes", "restricts": "no"},
+  {"id": "list", "text": "the list of the attributes", "observable": "no", "restricts": "no", "clause": "§2002:9.1.6", "quote": "Other fixed attributes of the physical file provided through COBOL are"},
+  {"id": "sharing", "text": "whether sharing is a fixed attribute", "observable": "implementor", "restricts": "no", "clause": "§2002:9.1.6", "quote": "The implementor shall specify whether the ability to share a physical file is a fixed file attribute"}],
+ "pairs": [
+  {"test": "a_later_open_leaves_the_record_size_of_the_file", "test-digest": "535daeaa60348659", "shows": ["fixed"], "how": "read", "reader": "opus"}]}

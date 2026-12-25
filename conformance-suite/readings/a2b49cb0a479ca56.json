@@ -1,0 +1,10 @@
+{"rule-digest": "a2b49cb0a479ca56",
+ "parts": [
+  {"id": "next", "text": "RETURN makes the next record in the order of the keys available", "observable": "yes", "restricts": "no"},
+  {"id": "at-end", "text": "no next record: AT END is executed", "observable": "yes", "restricts": "no"},
+  {"id": "not-at-end", "text": "and NOT AT END is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "transfer", "text": "an explicit transfer of control in imperative-statement-1 follows its own rules", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.3.4", "quote": "control is transferred according to the rules for that statement"},
+  {"id": "undefined", "text": "then the record area is undefined", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.3.4", "quote": "the contents of the record area associated with file-name-1 are undefined"},
+  {"id": "no-more", "text": "no RETURN may be executed after AT END, which a program must not do", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.3.4", "quote": "no RETURN statement may be executed as part of the current output procedure"}],
+ "pairs": [
+  {"test": "1985-GR-XI_4_3_4-2", "test-digest": "db1c8945c14c3d62", "shows": ["next", "at-end", "not-at-end"], "how": "read", "reader": "opus"}]}

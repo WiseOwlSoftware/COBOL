@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_define_parameter_without_a_value
-      *> rules: [GR-7.3.11.4-4]
+      *> rules: [GR-7.3.11.4-4, FMT-7.3.11.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

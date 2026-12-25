@@ -1,0 +1,10 @@
+{"rule-digest": "7ceb8a49267c75b5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_1_3_1_3-p1", "test-digest": "b9ef58ab5b063f70", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_3_2-3", "test-digest": "23cfbb62ea259cae", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_3_2-p1", "test-digest": "da9ccf9387ab1d4a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_3_3-p1", "test-digest": "5d625d17c438daaa", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-rt-std-arith-prohibited-exact-32-digits", "test-digest": "54e13d437d857d99", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7714_truncation_rounds_as_rounded_does", "test-digest": "590ce41fd944c2d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

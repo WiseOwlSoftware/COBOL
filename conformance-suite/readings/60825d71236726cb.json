@@ -1,0 +1,8 @@
+{"rule-digest": "60825d71236726cb",
+ "parts": [
+  {"id": "equality", "text": "a character by character comparison for equality based on the binary value of each character", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "If the literals are of unequal length they are not equal", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "literal-1 is a national literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_13_4-7", "test-digest": "d4074640941a3c14", "shows": ["equality", "length"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c07_evaldir_alnum_equality", "test-digest": "dc653df86c545174", "shows": ["equality", "length", "national"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -114,18 +114,19 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
                 // width, GR2b) leaves the report UNPAGED. GR5 — "If integer-2 is omitted, a value of 999 is assumed
                 // for the page width": ReportModel.PageWidth already holds that default (none at COBOL-85).
                 // Every integer of the clause is a literal position, so an integer constant-name stands there
-                // (§2023:13.10.3 SR2) — read through the ONE reader; a refused constant reads as 1, the
-                // recovery value no range rule below trips on (the compile has already failed).
+                // (§2023:13.10.3 SR2) — read through the ONE reader; a refused integer is no page dimension
+                // (ReportModel.PageRefused, or no page width), so no rule measures a line or a column by it.
                 int? writtenLimit = null;   // null: not written, or refused (the compile has already failed)
                 if (page.integerOperand() is { } limit)
                 {
                     model.Paged = true;
                     writtenLimit = _d.IntegerOperands.IntegerOperandValue(limit, rdWhere);
                     model.PageLimit = writtenLimit ?? IntegerOperandConstants.RecoveredIntegerOperand;
+                    model.PageRefused = writtenLimit is null;
                 }
                 if (page.reportPageWidth() is { } width)
                 {
-                    model.PageWidth = _d.IntegerOperands.IntegerOperandValue(width.integerOperand(), rdWhere) ?? IntegerOperandConstants.RecoveredIntegerOperand;
+                    model.PageWidth = _d.IntegerOperands.IntegerOperandValue(width.integerOperand(), rdWhere);
                     model.PageWidthWritten = true;
                 }
                 // §2023:13.18.39.2 prints each phrase in its own bracket with no ellipsis; SR4 licenses any ORDER,
@@ -153,6 +154,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
                     int? written = _d.IntegerOperands.IntegerOperandValue(sub.integerOperand(), rdWhere);
                     int v = written ?? IntegerOperandConstants.RecoveredIntegerOperand;
                     if (written is { } w) writtenPhrases.Add((PagePhraseOf(sub), w, sub));
+                    else model.PageRefused = true;
                     switch (PagePhraseOf(sub))
                     {
                         case PagePhrase.Heading: model.Heading = v; heading = true; break;
@@ -194,6 +196,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
     {
         if (limit is > MaxPageLimit && page.integerOperand() is { } limitCtx)
         {
+            model.PageRefused = true;
             using var at = Edition.At(limitCtx);
             Edition.Error(DiagnosticCatalog.ReportPageClauseRule, $"RD '{model.DisplayName}': the page limit {limit} exceeds "
                 + $"{MaxPageLimit}; " + Edition.Edition.Cite(
@@ -205,6 +208,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
         // §1985:XIII.3.8.3 SR2 — "Integer-1 must not exceed three significant digits in length."
         else if (limit is { } written && ExceedsThreeSignificantDigits85(written) && page.integerOperand() is { } limit85Ctx)
         {
+            model.PageRefused = true;
             using var at = Edition.At(limit85Ctx);
             Edition.Error(DiagnosticCatalog.ReportPageClauseRule, $"RD '{model.DisplayName}': the page limit {limit} has more than "
                 + "three significant digits; integer-1 must not exceed three significant digits in length (§1985:XIII.3.8.3 SR2)");
@@ -226,6 +230,7 @@ internal sealed class ReportDescriptionBinder(DataBinder host, ReportScope scope
             }
             else if (limit is { } l) { nextWords = "the page limit"; next = l; }
             if (nextWords is null || value <= next) continue;
+            model.PageRefused = true;
             using var at = Edition.At(ctx);
             Edition.Error(DiagnosticCatalog.ReportPageClauseRule, $"RD '{model.DisplayName}': the {PagePhraseWords(phrase)} integer "
                 + $"{value} is greater than {nextWords} {next}; the PAGE clause's integers shall be in ascending order, "

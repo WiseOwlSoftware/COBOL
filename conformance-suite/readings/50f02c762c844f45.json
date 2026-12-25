@@ -1,0 +1,6 @@
+{"rule-digest": "50f02c762c844f45",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_10", "test-digest": "2e1f4611758664e2", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

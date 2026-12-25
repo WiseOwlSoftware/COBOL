@@ -1,0 +1,7 @@
+{"rule-digest": "c03d89064fedb9f3",
+ "parts": [
+  {"id": "content", "text": "neither the BY CONTENT", "observable": "yes", "restricts": "yes"},
+  {"id": "value", "text": "nor the BY VALUE phrase shall be specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_22_2-6", "test-digest": "721d1d012eb578d2", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "invoke-universal-by-value", "test-digest": "6e792bd952b3dca6", "shows": ["value"], "how": "read", "reader": "opus"}]}

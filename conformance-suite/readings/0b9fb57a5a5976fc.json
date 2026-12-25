@@ -1,0 +1,7 @@
+{"rule-digest": "0b9fb57a5a5976fc",
+ "parts": [
+  {"id": "left", "text": "HIGH-ORDER-LEFT", "observable": "yes", "restricts": "no"},
+  {"id": "right", "text": "HIGH-ORDER-RIGHT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "float_binary_default_high_order_left", "test-digest": "c1d8eca970bd2499", "shows": ["left"], "how": "read", "reader": "opus"},
+  {"test": "float_binary_default_high_order_right", "test-digest": "5a262d26897b347b", "shows": ["right"], "how": "read", "reader": "opus"}]}

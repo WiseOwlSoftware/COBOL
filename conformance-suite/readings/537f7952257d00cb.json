@@ -1,0 +1,12 @@
+{"rule-digest": "537f7952257d00cb",
+ "parts": [
+  {"id": "factory", "text": "one copy of each static item in the factory object of each class, described in it or inherited", "observable": "yes", "restricts": "no"},
+  {"id": "instance", "text": "one copy of each static item in each instance object", "observable": "yes", "restricts": "no"},
+  {"id": "instance-inherited", "text": "an instance object has its own copy of the items it inherits", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_6_3-p8", "test-digest": "8c5cef94634c5ac3", "shows": ["instance"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_6_4-p6", "test-digest": "f6c1989fbba984b4", "shows": ["factory", "instance-inherited"], "how": "read", "reader": "opus"},
+  {"test": "oo_object_file_two_instances", "test-digest": "7643349d28cc8886", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "pb1086_inherited_factory_file_is_distinct", "test-digest": "fa6262d0150d1e6a", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "scope_8_6_3-p8", "test-digest": "a8d8f615a60da5dc", "shows": ["instance"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: GR-8_5_2_7-p1
-      *> rules: [GR-8.5.2.7-p1, GR-8.5.2.15-p1]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.5.2.7-p1, GR-8.5.2.15-p1, 2014-GR-8.5.2.6-p1]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.5.2.7 (GR-8.5.2.7-p1): "An elementary data item
       *> explicitly or implicitly described as usage function-pointer

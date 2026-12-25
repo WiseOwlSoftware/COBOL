@@ -1,0 +1,8 @@
+{"rule-digest": "166e423f44152c96",
+ "parts": [
+  {"id": "separate", "text": "one CLOSE for each file-name", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "in the order written", "observable": "yes", "restricts": "no"},
+  {"id": "resume", "text": "RESUME NEXT STATEMENT goes on at the next implicit CLOSE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_close_multi_file", "test-digest": "a5fe5daae0bd118f", "shows": ["separate", "resume"], "how": "read", "reader": "opus"},
+  {"test": "pb893_close_report_completes", "test-digest": "6a52cc3c7ed516dc", "shows": ["separate", "order"], "how": "read", "reader": "opus"}]}

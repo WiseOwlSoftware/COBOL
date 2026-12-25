@@ -1,0 +1,5 @@
+{"rule-digest": "1ed6593360fffc43",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "r02-inspect-converting-literal-sizes", "test-digest": "8b8fc9cca84848d1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

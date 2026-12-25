@@ -1,0 +1,5 @@
+{"rule-digest": "09d12c0356969a25",
+ "parts": [
+  {"id": "rule", "text": "says which rules give the terminal values", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.10.2", "quote": "are specified by the final LINE-COUNTER setting rules"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_2-p11", "test-digest": "bd6c0d1e2c8c757f", "shows": [], "how": "read", "reader": "opus"}]}

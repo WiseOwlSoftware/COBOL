@@ -1,0 +1,6 @@
+{"rule-digest": "5a2a5b4221f39a00",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_18_32_2-3-2", "test-digest": "1384b9af7dbc57cc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "justified-on-a-numeric-item", "test-digest": "ae17580ddd0f48e3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

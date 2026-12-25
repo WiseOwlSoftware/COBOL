@@ -1,0 +1,14 @@
+{"rule-digest": "3bb3a541fa8b72e9",
+ "parts": [
+  {"id": "absolute", "text": "a) absolute: the integer, or FOOTING and the saved next group integer", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "b) relative: the trial sum, or FOOTING", "observable": "yes", "restricts": "no"},
+  {"id": "next-page", "text": "c) NEXT PAGE: FOOTING", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "d) the last line of the group", "observable": "yes", "restricts": "no"},
+  {"id": "nonprintable", "text": "e) a nonprintable group leaves LINE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "unpaged", "text": "f) no PAGE clause: the sum; and a control footing below the highest break in a, b, c, f", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_8-6", "test-digest": "a9e102c0e44de0d1", "shows": ["relative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["absolute", "relative", "next-page", "none", "nonprintable", "unpaged"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["relative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["none"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6025_relative_next_group_past_page_limit_85", "test-digest": "1f16364707c60c47", "shows": ["relative"], "how": "read", "reader": "claude-opus-5-6"}]}

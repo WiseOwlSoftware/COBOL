@@ -4,7 +4,6 @@
       *>    2002-SR-12.2.7.2-15]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7833. §2023:12.3.8.3 SR15 (§2014:12.3.7.2,
       *> §2002:12.2.7.2): a specifier of the program that contains it

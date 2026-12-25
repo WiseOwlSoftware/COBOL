@@ -1,0 +1,11 @@
+{"rule-digest": "f499a06a22a1e1f0",
+ "parts": [
+  {"id": "any", "text": "a relative or indexed file may be used in any access mode, whatever mode created it", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "a file with sequential organization may be accessed only in sequential mode", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_8-p2", "test-digest": "9bad0d5568be614a", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_8-p2-legal", "test-digest": "549b8182a782e5dd", "shows": ["any"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_8-p2-ok", "test-digest": "21572e54d406a157", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["any"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["any"], "how": "read", "reader": "opus"},
+  {"test": "pb338_random_read_conflict_position", "test-digest": "82b6d8abbf5be260", "shows": ["any"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "d40d735da9ad5a34",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb3338_apply_commit_sr7_object_reference", "test-digest": "fecccfbaf4fc521b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

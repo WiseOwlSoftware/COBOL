@@ -1,0 +1,10 @@
+{"rule-digest": "fc0a3f59f961e36d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-7_3_3-2", "test-digest": "a49eb83ead83d60f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "define_directive_on_one_line", "test-digest": "9dbfbc06f137909a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2cd01_one_line_directives", "test-digest": "041fb962eeb6a537", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c13-if-directive-mid-line", "test-digest": "d964f53f0da99d82", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1690-directive-after-program-text-fixed", "test-digest": "51e8f2b8da3b0b8c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

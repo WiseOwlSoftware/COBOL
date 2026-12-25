@@ -1,0 +1,6 @@
+{"rule-digest": "fdf6270b6c75dfde",
+ "parts": [
+  {"id": "value", "text": "an index data item holds a value that corresponds to an occurrence number", "observable": "yes", "restricts": "no"},
+  {"id": "representation", "text": "alignment, representation and the actual value", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.5.14.4", "quote": "Each implementor specifies the precise effect of the USAGE IS INDEX clause upon the alignment and representation of the data item in the storage of the computer"}],
+ "pairs": [
+  {"test": "g85_bf13_02", "test-digest": "685c0691f43980ea", "shows": ["value"], "how": "read", "reader": "opus"}]}

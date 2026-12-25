@@ -1,0 +1,6 @@
+{"rule-digest": "5fc83be87d14f6c1",
+ "parts": [
+  {"id": "i-o", "text": "the file must be open in the I-O mode", "observable": "yes", "restricts": "no"},
+  {"id": "mass-storage", "text": "it must be a mass storage file, a property of the device", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.3.4", "quote": "must be a mass storage file"}],
+ "pairs": [
+  {"test": "g85_bf30_03-use-85", "test-digest": "05803c138c5d528e", "shows": ["i-o"], "how": "read", "reader": "opus"}]}

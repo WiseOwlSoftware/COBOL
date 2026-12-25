@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: c13d-rgd-format2-level-49-control
-      *> rules: [1985-SR-XIII.3.9.3-3]
+      *> rules: [1985-SR-XIII.3.9.3-4]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

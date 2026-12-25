@@ -1,0 +1,10 @@
+{"rule-digest": "32273b35038821bb",
+ "parts": [
+  {"id": "equality", "text": "A character by character comparison for equality based on the binary value of each character is used: uppercase and lowercase are not equivalent", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "If the literals are of unequal length they are not equal", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the operands are not numeric or boolean: national literals too", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "no collating sequence is used for the comparison", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_8_3-2", "test-digest": "1be3afc39b08f022", "shows": ["equality", "length"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "constant_condition_uses_no_collating_sequence", "test-digest": "613ab86bf9ba4555", "shows": ["collating"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2cce01_nonnumeric_relation", "test-digest": "c20ebafb6017e93a", "shows": ["equality", "length", "national"], "how": "read", "reader": "claude-opus-5-6"}]}

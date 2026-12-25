@@ -1,10 +1,13 @@
-*>--- conformance-case
-*> id: pb548-set-unrestricted-into-restricted
-*> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19, 2014-SR-14.9.35.2-19,
-*>    2014-GR-13.18.60.3-22]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb548-set-unrestricted-into-restricted
+      *> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19,
+      *>    2014-SR-14.9.35.2-19, 2014-GR-13.18.60.3-22,
+      *>    2002-SR-14.8.35.2-19]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the violation is
+      *>    in the words the source writes"}
+      *> control: pb548-set-unrestricted-into-restricted-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB548 - THE THIRD ARM of SET Format 7. `SET P TO R`, a plain pointer-item sender, reaches
       *> the binder through setToValueStatement (SetPointerBinder.BindSetPointer), not setAddressStatement
       *> (PtrBinder.BindSetAddress), and it used to check only the operands' CATEGORY: the unrestricted
@@ -28,12 +31,14 @@
        01 PT IS TYPEDEF USAGE POINTER TO TT.
        01 P TYPE PT.
        01 R USAGE POINTER.
+       01 V TYPE TT.
        01 C PIC X(8) VALUE "12345678".
        01 L TYPE TT BASED.
        PROCEDURE DIVISION.
        MAIN-P.
+           MOVE "ABCD" TO F1 OF V
            SET R TO ADDRESS OF C
-           SET P TO R
+<<         SET P TO R
            SET ADDRESS OF L TO P
            DISPLAY "L=[" F1 OF L "]"
            STOP RUN.

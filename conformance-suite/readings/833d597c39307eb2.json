@@ -1,0 +1,6 @@
+{"rule-digest": "833d597c39307eb2",
+ "parts": [
+  {"id": "zero", "text": "a zero sign requires zero hours and minutes", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-15_3_1_2_4_1-3", "test-digest": "55b0603f55db3cef", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "offset_zero_sign_requires_zero_offset", "test-digest": "299e1ddea5cd25d1", "shows": ["zero"], "how": "read", "reader": "sonnet"}]}

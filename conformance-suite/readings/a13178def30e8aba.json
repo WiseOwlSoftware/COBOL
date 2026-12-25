@@ -1,5 +1,8 @@
 {"rule-digest": "a13178def30e8aba",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "alphanumeric", "text": "the native alphanumeric sequence", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the native national sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-12_3_6_4-10", "test-digest": "b8c69407b8e63462", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "GR-12_3_6_4-10", "test-digest": "b8c69407b8e63462", "shows": ["alphanumeric", "national"], "how": "read", "reader": "refute-tests-a1-c9-12"},
+  {"test": "national_sequence_without_a_clause_is_native", "test-digest": "f6107b8b1389c41b", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

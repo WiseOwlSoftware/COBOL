@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: l1c17-paren-unclosed
-      *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4, 2014-SR-8.8.1.1-5]
+      *> rules: [SR-8.3.5-4, 2014-SR-8.3.2-4, 2014-SR-8.8.1.1-5,
+      *>    GR-8.8.1.2-5]
+      *> flag: {kind: syntax, at: {from: 2014}, why: "the
+      *>    parentheses of an expression are read in the text"}
+      *> control: paren_closed_control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:8.3.5 SR4 — an unclosed left parenthesis
       *> "Except in pseudo-text, parentheses may appear only in
@@ -27,5 +30,5 @@
        01 W-S PIC X(5) VALUE "ABCDE".
        PROCEDURE DIVISION.
        MAIN.
-           COMPUTE N-A = (N-B + 1.
+<<         COMPUTE N-A = (N-B + 1.
            STOP RUN.

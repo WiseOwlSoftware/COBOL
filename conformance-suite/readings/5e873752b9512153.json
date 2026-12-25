@@ -1,0 +1,16 @@
+{"rule-digest": "5e873752b9512153",
+ "parts": [
+  {"id": "argument-exception", "text": "an exception in an argument: no function is activated", "observable": "yes", "restricts": "no"},
+  {"id": "argument-values", "text": "the values of the arguments reach the function", "observable": "yes", "restricts": "no"},
+  {"id": "not-found", "text": "EC-FUNCTION-NOT-FOUND when the function is not found", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-null", "text": "EC-FUNCTION-PTR-NULL for a NULL pointer", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "an exception, propagated ones included, runs its declarative", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase", "text": "a WHEN phrase of a PERFORM is executed for the exception", "observable": "yes", "restricts": "no"},
+  {"id": "resources", "text": "the runtime resources that are checked", "observable": "implementor", "restricts": "no", "clause": "§2023:8.4.3.2.4 GR6c", "quote": "The runtime resources that are checked in order to determine the availability of the function for execution are defined by the implementor"}],
+ "pairs": [
+  {"test": "GR-8_4_3_2_4-6", "test-digest": "3e16826522e04edd", "shows": ["argument-values"], "how": "read", "reader": "opus"},
+  {"test": "function_that_is_not_found", "test-digest": "9f183bdeefac4146", "shows": ["not-found"], "how": "read", "reader": "opus"},
+  {"test": "pb8330_no_function_is_activated", "test-digest": "df1c8d218198725c", "shows": ["argument-exception", "declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["argument-exception"], "how": "read", "reader": "opus"},
+  {"test": "pb847_function_pointer_call", "test-digest": "b81582129e4ddb72", "shows": ["pointer-null"], "how": "read", "reader": "opus"},
+  {"test": "pb9228_when_enables_operand_conditions", "test-digest": "edf7b64e627a436b", "shows": ["when-phrase"], "how": "read", "reader": "opus"}]}

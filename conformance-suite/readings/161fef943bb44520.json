@@ -1,0 +1,6 @@
+{"rule-digest": "161fef943bb44520",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_4_5_12_4-4", "test-digest": "c25ba31ccaac6b42", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb354_start_generic_key_ok", "test-digest": "fe6e6aa5e1143a2f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

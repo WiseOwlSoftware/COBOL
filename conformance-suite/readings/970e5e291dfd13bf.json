@@ -1,0 +1,9 @@
+{"rule-digest": "970e5e291dfd13bf",
+ "parts": [
+  {"id": "epoch", "text": "based on Monday 1 January 1601 as date 1", "observable": "yes", "restricts": "no"},
+  {"id": "monday", "text": "integer date 1 is DAY-OF-WEEK 1", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "positive and at most 3067671", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_formatted_date_integer_date_form", "test-digest": "6ff37615256f7026", "shows": ["epoch", "range"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["epoch", "range"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["monday"], "how": "read", "reader": "sonnet"}]}

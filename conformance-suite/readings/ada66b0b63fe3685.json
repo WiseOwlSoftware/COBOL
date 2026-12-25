@@ -1,0 +1,9 @@
+{"rule-digest": "ada66b0b63fe3685",
+ "parts": [
+  {"id": "set-invoked", "text": "The value of the property is assigned as though the associated set property method were invoked, passing the content of temp-2", "observable": "yes", "restricts": "no"},
+  {"id": "description", "text": "The data description of temp-2 is the same as that of the USING parameter of the set property method", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_2_9_3-2", "test-digest": "f8f8ae90fca38b45", "shows": ["set-invoked", "description"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_9_4-2", "test-digest": "15b4a2ee43395740", "shows": ["set-invoked", "description"], "how": "read", "reader": "opus"},
+  {"test": "pb1448_group_valued_property", "test-digest": "6c2b0d2ec279fa40", "shows": ["set-invoked", "description"], "how": "read", "reader": "opus"},
+  {"test": "pb7818_property_through_interface", "test-digest": "095e4a5f1f114de3", "shows": ["set-invoked"], "how": "read", "reader": "opus"}]}

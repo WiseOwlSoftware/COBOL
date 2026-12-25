@@ -1,0 +1,8 @@
+{"rule-digest": "c89d5ff8238dcfac",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_53_2-2", "test-digest": "03601702193e8bf0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "FMT-13_18_55_2", "test-digest": "5795aa53c8e46635", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-synchronized-elementary-85", "test-digest": "feec49365141e43e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85_sync_abbreviates_synchronized", "test-digest": "90ba193e322bad20", "shows": ["rule"], "how": "read", "reader": "opus"}]}

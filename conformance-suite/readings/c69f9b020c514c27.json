@@ -1,0 +1,6 @@
+{"rule-digest": "c69f9b020c514c27",
+ "parts": [
+  {"id": "class", "text": "class polymorphism: a method is selected among several of the same name by the class of the object", "observable": "yes", "restricts": "no"},
+  {"id": "parametric", "text": "parametric polymorphism", "observable": "implementor", "restricts": "no", "clause": "§2023:9.3.5.3", "quote": "Parametric polymorphism is an optional feature in this Working Draft International Standard"}],
+ "pairs": [
+  {"test": "GR-9_3_5_3-1", "test-digest": "36ca10c70f363ea1", "shows": ["class"], "how": "read", "reader": "opus"}]}

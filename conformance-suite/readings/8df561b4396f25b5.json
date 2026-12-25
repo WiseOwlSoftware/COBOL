@@ -1,0 +1,5 @@
+{"rule-digest": "8df561b4396f25b5",
+ "parts": [
+  {"id": "open", "text": "UNLOCK of a file connector that is not in an open mode is unsuccessful", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_43_3-2", "test-digest": "7542c5f4c2a44060", "shows": [], "how": "read", "reader": "opus"}]}

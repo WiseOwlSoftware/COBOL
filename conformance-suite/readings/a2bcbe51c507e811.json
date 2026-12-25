@@ -1,0 +1,8 @@
+{"rule-digest": "a2bcbe51c507e811",
+ "parts": [
+  {"id": "retry", "text": "with the RETRY phrase a conflicting OPEN is retried and ends with the I-O status of 14.7.9", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_26_3-23", "test-digest": "87e295b6a0953785", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_26_3-23-2", "test-digest": "4f66f2ae827d1b68", "shows": ["retry"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb142_retry_conflict_class_ec", "test-digest": "dd919857b2410bc5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

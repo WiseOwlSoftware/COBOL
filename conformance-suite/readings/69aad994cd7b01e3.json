@@ -1,0 +1,6 @@
+{"rule-digest": "69aad994cd7b01e3",
+ "parts": [
+  {"id": "larger", "text": "a record longer than the largest size allowed makes the WRITE unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "smaller", "text": "so does a record shorter than the smallest size allowed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "format_write_longer_than_record_clause_allows", "test-digest": "943e3d05995df48f", "shows": ["larger"], "how": "read", "reader": "opus"}]}

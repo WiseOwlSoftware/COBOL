@@ -1,0 +1,5 @@
+{"rule-digest": "cc1e9e1646180a69",
+ "parts": [
+  {"id": "rule", "text": "a fatal condition under checking with no applicable declarative ends the run abnormally", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_2-4", "test-digest": "789678b93dfd515c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

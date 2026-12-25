@@ -181,6 +181,11 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// but the oracle's asks it.</summary>
     internal bool VerifiesStorePairing { get; init; }
 
+    /// <summary>Where the statement funnel lists each data reference a statement writes that its bind recorded as nothing
+    /// (<see cref="ResolvedOperands.Records"/>): a rule asked of the record would pass over it in silence. Null except in the
+    /// conformance tests, whose every compile asks it (<c>CompiledProgramCache.CompileCold</c>).</summary>
+    internal ICollection<string>? UnrecordedReferences { get; init; }
+
     /// <summary>The compilation's §2023:4.2.10 warning mechanism is ON — the CLI's <c>--flag-extensions</c>: "An implementation shall provide a warning mechanism that optionally may be invoked by the user at
     /// compile time to indicate use of a nonstandard extension in a compilation group". Orthogonal to
     /// <see cref="Edition"/> and to <see cref="Permissive"/> (a user can flag extensions at any edition, strict or
@@ -422,13 +427,13 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// answering for anything: the question a probe asks (R30 purity — a probe records nothing). Two records say so: the ledger
     /// (<see cref="NoteEntryRefusalReported"/>), and the marker a refused declaration itself carries: a refused description on the item, which
     /// the end of the group bind holds to a report (<c>BinderDriver.Bind</c>), a class or interface name of its USAGE clause that names
-    /// nothing, a file whose kind is undecided (<see cref="Model.FileModel.KindUndecided"/>), and a refused INHERITS clause on a class or interface. ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
+    /// nothing, a file whose kind is undecided (<see cref="Model.FileModel.KindUndecided"/>), a report described twice (<see cref="ReportModel.DescribedTwice"/>), and a refused INHERITS clause on a class or interface. ⛔ BOTH ARE READ HERE, or a REDEFINES class that a refused description leaves
     /// without an area would answer each reference to its members with the internal-error net COBOL2362 (kb/Work PB8596).</summary>
     internal bool IsEntryRefusalReported(object entry) =>
         _entryRefusalsReported.Contains(entry)
         || entry is Model.DataItem { Pic.IsRecovery: true } or Model.DataItem { Pic.ObjectRef.NameRefused: true }
             or Model.DataItem { DescriptionRefused: true } or Model.DataItem { OccursRefused: true } or Model.DataItem { LevelRefused: true }
-            or Model.FileModel { KindUndecided: true }
+            or Model.FileModel { KindUndecided: true } or ReportModel { DescribedTwice: true }
             or Model.OoClassSymbol { LineageUndecided: true } or Model.OoInterfaceSymbol { ClosureUndecided: true };
 
     private readonly List<string> _unbuilt = [];

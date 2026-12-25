@@ -1,0 +1,6 @@
+{"rule-digest": "d456c394900e5339",
+ "parts": [
+  {"id": "rule", "text": "the whole item", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "The internal procedure employed by the implementor does not have to be documented"}],
+ "pairs": [
+  {"test": "l1_native_arithmetic_intermediate", "test-digest": "c179ecda2a1277b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1143_native_product_beyond_scaled_int128", "test-digest": "79898d02917b8729", "shows": [], "how": "read", "reader": "opus"}]}

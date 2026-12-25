@@ -1,0 +1,7 @@
+{"rule-digest": "7d2a54b69f36df6f",
+ "parts": [
+  {"id": "typedef", "text": "TYPEDEF, with and without IS", "observable": "yes", "restricts": "no"},
+  {"id": "strong", "text": "STRONG", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002-cd-typedef-no-storage", "test-digest": "7fe74d28cab16811", "shows": ["typedef"], "how": "read", "reader": "opus"},
+  {"test": "l1c34_typedef_format_spellings", "test-digest": "ec614e8525f931ac", "shows": ["typedef", "strong"], "how": "read", "reader": "opus"}]}

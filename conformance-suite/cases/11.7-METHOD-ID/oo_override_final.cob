@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: oo_override_final
 *> rules: [GR-11.7.4-2, FMT-11.7.2, 2002-FMT-11.6.1, 2014-SR-11.7.2-3,
-*>    2014-GR-11.7.3-2]
-*> accept: [2002, 2014]
+*>    2014-GR-11.7.3-2, 2002-FMT-10.5.1, 2002-FMT-11.2.1, 2014-FMT-11.3.1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 1989:2023 §2023:11.7.3 SR3/SR4a/GR3 + §2023:11.3 (OVERRIDE / IS FINAL — the attribute wave, DEVLOG 605):

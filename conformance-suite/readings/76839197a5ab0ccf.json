@@ -1,0 +1,7 @@
+{"rule-digest": "76839197a5ab0ccf",
+ "parts": [
+  {"id": "class", "text": "Literal-1 shall be of class alphanumeric or national", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-invoke-cd-receiving-operands", "test-digest": "4c2d85b2ed1cef59", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-invoke-boolean-literal", "test-digest": "c51d1e37e1c81580", "shows": ["class"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_invoke_literal_class_control", "test-digest": "19582420b1956c82", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

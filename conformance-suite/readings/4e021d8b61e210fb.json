@@ -1,0 +1,13 @@
+{"rule-digest": "4e021d8b61e210fb",
+ "parts": [
+  {"id": "numeric", "text": "Each identifier must refer to a numeric elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "giving", "text": "In format 2, each identifier following the word GIVING must refer to either an elementary numeric item or an elementary numeric edited item", "observable": "yes", "restricts": "yes"},
+  {"id": "group-1", "text": "In format 3, identifier-1 must refer to a group item", "observable": "yes", "restricts": "yes"},
+  {"id": "group-2", "text": "In format 3, identifier-2 must refer to a group item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1-subtract-sr2-format2-minuend-alphanumeric", "test-digest": "6772c569f8792c45", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "l1-subtract-sr2-receiver-numeric-edited", "test-digest": "1d7fae1db58bc916", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "l1-subtract-sr2-sending-alphanumeric", "test-digest": "5195a4abe1c5e35b", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "l1-subtract-sr4-giving-alphanumeric", "test-digest": "e7a56db4a0b9bd13", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "subtract-corresponding-elementary-receiver-85", "test-digest": "cb71789069d87ad0", "shows": ["group-2"], "how": "read", "reader": "opus"},
+  {"test": "subtract-corresponding-elementary-sender-85", "test-digest": "95b863f584933609", "shows": ["group-1"], "how": "read", "reader": "opus"}]}

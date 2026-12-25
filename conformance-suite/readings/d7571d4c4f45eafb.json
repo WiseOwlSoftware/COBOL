@@ -3,4 +3,6 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "alnum-hex-literal-non-hex-digit", "test-digest": "2b61a9aac8d04737", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "hexadecimal-literal-with-the-letter-g", "test-digest": "5e3daa8220608d45", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "hexadecimal_literal_of_digits_control", "test-digest": "ddedd7d3353f2315", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "w73a-hex-national-literal-non-hex-digit", "test-digest": "8b541670168570e8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

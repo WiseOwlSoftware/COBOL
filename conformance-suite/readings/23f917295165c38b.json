@@ -1,0 +1,5 @@
+{"rule-digest": "23f917295165c38b",
+ "parts": [
+  {"id": "rule", "text": "storage allocated and not freed is released at normal termination", "observable": "no", "restricts": "no", "clause": "§2014:14.6.10", "quote": "Any storage obtained with an ALLOCATE statement and not yet released by a FREE statement is released."}],
+ "pairs": [
+  {"test": "2002-GR-14_5_10-3", "test-digest": "1a5531e2e87a3920", "shows": [], "how": "read", "reader": "sonnet"}]}

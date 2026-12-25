@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1080-file-status-dynamic-length
       *> rules: [SR-12.4.5.8.3-3, 2014-SR-12.4.4.7.2-3]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: pb1080-file-status-dynamic-length-control
+      *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1080. §2023:12.4.5.8.3 SR3 (§2014:12.4.4.7.2 SR3) -
       *> "Data-name-1 shall not reference a dynamic-length elementary
@@ -14,7 +16,7 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F1 ASSIGN TO "pb1080dl.dat" FILE STATUS IS FS-1.
+<<         SELECT F1 ASSIGN TO "pb1080dl.dat" FILE STATUS IS FS-1.
        DATA DIVISION.
        FILE SECTION.
        FD F1.

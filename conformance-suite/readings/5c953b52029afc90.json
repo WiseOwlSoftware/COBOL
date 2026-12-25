@@ -1,0 +1,6 @@
+{"rule-digest": "5c953b52029afc90",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c26_rewrite_relative_invalid_key-use-85", "test-digest": "c79814b4e95916c4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c26_rewrite_relative_invalid_key-use2-85", "test-digest": "2bb276d1af5919a6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "5f62fde281d4165b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_2_3-1", "test-digest": "f5af22e63359422a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-classid-as-externalized", "test-digest": "ce135ed9b3a8b6ea", "shows": ["rule"], "how": "read", "reader": "opus"}]}

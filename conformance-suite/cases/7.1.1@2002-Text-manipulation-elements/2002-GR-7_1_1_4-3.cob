@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1_1_4-3
-      *> rules: [2002-GR-7.1.1.4-3, 2014-GR-7.2.1.4-p1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-7.1.1.4-3, 2014-GR-7.2.1.4-p1, GR-7.2.2.5-3,
+      *>    2014-GR-7.2.1.4-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:7.1.1.4 GR3 (Text manipulation elements). An output test:

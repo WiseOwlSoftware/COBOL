@@ -1,0 +1,13 @@
+{"rule-digest": "0bc5b41ac05c2dc3",
+ "parts": [
+  {"id": "grouped", "text": "items of a hierarchy must be grouped into records", "observable": "yes", "restricts": "yes"},
+  {"id": "single", "text": "an item may be a record alone", "observable": "yes", "restricts": "no"},
+  {"id": "clauses", "text": "the PICTURE, USAGE, SIGN, OCCURS, SYNCHRONIZED, JUSTIFIED and VALUE clauses of a File Section record may be used", "observable": "yes", "restricts": "no"},
+  {"id": "redefines-blank", "text": "so may REDEFINES and BLANK WHEN ZERO", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_5_3_2", "test-digest": "608aec3102b02b08", "shows": ["redefines-blank"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_2-p1", "test-digest": "ea6ec15a3853a504", "shows": ["single"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_5_2_2-p1-no-record-85", "test-digest": "e1caa818ae68dd54", "shows": ["grouped"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_5_3_3-1-control-85", "test-digest": "224e6ced09791105", "shows": ["single"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-ws-record-85", "test-digest": "970bb19db843843f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7029-data-description-entry-forms-85", "test-digest": "45cb54fae60a5d95", "shows": ["clauses"], "how": "read", "reader": "opus"}]}

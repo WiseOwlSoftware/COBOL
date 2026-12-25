@@ -1,0 +1,5 @@
+{"rule-digest": "570642046d763398",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb330-open-multi-file-imp1", "test-digest": "832e1afde5e23195", "shows": ["rule"], "how": "read", "reader": "opus"}]}

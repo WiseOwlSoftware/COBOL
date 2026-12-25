@@ -1,0 +1,4 @@
+{"rule-digest": "9abd10177426e7c2",
+ "parts": [
+  {"id": "rule", "text": "part of the definition of a conforming run unit", "observable": "no", "restricts": "no", "clause": "§2002:3.3", "quote": "complies with the explicitly stated provisions and specifications of standard COBOL with respect to the runtime behavior of that run unit."}],
+ "pairs": []}

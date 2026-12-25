@@ -1,0 +1,5 @@
+{"rule-digest": "f95a0dd980b1a346",
+ "parts": [
+  {"id": "move", "text": "any other returning item matches a returning item that a MOVE statement could send to it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb2076_universal_returning_move_match", "test-digest": "794a876cfe149283", "shows": ["move"], "how": "read", "reader": "opus"}]}

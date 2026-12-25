@@ -2,8 +2,8 @@
 *> id: pb142_retry_open_sharing
 *> rules: [GR-14.9.10.4-6, GR-14.9.27.4-24, DOC-A.1-109, 2002-GR-14.8.9.3-6, 2002-GR-14.8.26.3-23,
 *>    2014-GR-14.7.8.2-4, 2014-DOC-A.4.6-6, 2014-DOC-A.1-100,
-*>    2014-GR-14.9.26.3-23]
-*> accept: [2002, 2014]
+*>    2014-GR-14.9.26.3-23, 2014-FMT-14.9.26.1]
+*> accept: {from: 2002}
 *> requires: [A.4.7, A.4.12]
 *> source-format: free
 *>---
@@ -14,10 +14,11 @@
       *> through 14.7.9, whose GR4a and closing paragraph both land "the
       *> appropriate value ... according to the rules for 9.1.13".
       *> 9.1.13.9 item 1 defines that value as '61' and defines NO deadlock
-      *> value for a file sharing conflict, so EVERY retry form answers 61.
+      *> value for a file sharing conflict, so a retry that ends answers 61.
       *> The compiler used to manufacture '52' (9.1.13.8's RECORD-conflict
-      *> deadlock) on the SECONDS/FOREVER arm; nothing in the suite wrote
-      *> OPEN with a RETRY phrase, so that arm was silently wrong.
+      *> deadlock) on the SECONDS/FOREVER arm. FOREVER may wait for ever
+      *> for a file this run unit holds, so it stands in
+      *> open_retry_forever_on_a_file_of_the_own_run_unit.
       *>
       *> The OPN35* legs guard the rule's OTHER edge: a status that is not
       *> a conflict at all. 14.7.9.3 GR4 opens "if the I/O operation is
@@ -30,7 +31,8 @@
       *> FOREVER KEEPS 52, because 9.1.13.8 item 2 is a record-conflict
       *> value whose detection conditions the implementor defines (A.1
       *> item 109), where 9.1.13.9 defines none -- is pinned end-to-end by
-      *> file_sharing_seq (READD5=52) and file_sharing_mutate (REWQFV=52),
+      *> file_sharing_seq (READD5=52) and
+      *> retry_forever_on_a_record_of_the_own_run_unit,
       *> and cell by cell by the unit drift test
       *> CobolFileLockTests.RetryLoop_LandsTheConflictsOwnStatus_ByClass.
       *> Those must STAY GREEN: this fix is class-scoped, not a blanket
@@ -87,8 +89,6 @@
            DISPLAY "OPNNONE=" B-ST.
            OPEN INPUT SHARING WITH NO OTHER RETRY 2 TIMES F-B.
            DISPLAY "OPNTIMES=" B-ST.
-           OPEN INPUT SHARING WITH NO OTHER RETRY FOREVER F-B.
-           DISPLAY "OPNFOREVER=" B-ST.
            OPEN INPUT SHARING WITH NO OTHER RETRY FOR 0 SECONDS F-B.
            DISPLAY "OPNSEC0=" B-ST.
            OPEN INPUT SHARING WITH NO OTHER RETRY FOR 30 SECONDS F-B.

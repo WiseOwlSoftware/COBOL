@@ -1,0 +1,5 @@
+{"rule-digest": "fc82988a5947d422",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-goback-raise-resume-formats", "test-digest": "53f5f985cb90803f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

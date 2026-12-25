@@ -1,0 +1,5 @@
+{"rule-digest": "47c20e409dd4703d",
+ "parts": [
+  {"id": "labels", "text": "the label records without the clause", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.3.6.3 GR3", "quote": "label records for that file must conform to the implementor's label specifications"}],
+ "pairs": [
+  {"test": "1985-GR-VII_3_6_3-3", "test-digest": "46639bd902c5c9e9", "shows": [], "how": "read", "reader": "opus"}]}

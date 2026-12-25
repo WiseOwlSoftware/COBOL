@@ -1,0 +1,11 @@
+{"rule-digest": "dabaf5cf3d2db617",
+ "parts": [
+  {"id": "unsuccessful", "text": "a permanent error makes the statement unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "procedures", "text": "the exception procedures are executed", "observable": "yes", "restricts": "no"},
+  {"id": "remains", "text": "the condition remains in effect", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.12", "quote": "unless an implementor-defined technique is invoked to correct the permanent error condition"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_5_4-18", "test-digest": "df5cfe5aa6a37f83", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12-T1_3", "test-digest": "f9c5b0aefb1a4ab8", "shows": ["unsuccessful", "procedures"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf25_01", "test-digest": "b359fdfa05f30912", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f20_02-use-85", "test-digest": "95c55741a90bd6e0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7034_open_attribute_conflict_85", "test-digest": "6ec4c870cc971ee7", "shows": [], "how": "read", "reader": "opus"}]}

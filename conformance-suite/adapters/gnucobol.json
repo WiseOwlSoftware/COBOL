@@ -27,6 +27,12 @@
     "ERROR with 1 (cobc/parser.y, stop_returning), and a fatal run-time error ends in cob_hard_failure, which calls exit (EXIT_FAILURE),",
     "1 (libcob/common.c); it raises SIGABRT only where COB_CORE_ON_ERROR asks for it, which the harness never sets. 3.2.0 measured alike.",
     "",
+    "crash-report: cobc catches its own fatal signals and internal errors, prints 'cobc: Please report this!' or names an",
+    "internal compiler error, and exits with 1 as for a refused program (measured on 4.0-early-dev r5825): the text tells",
+    "the two apart.",
+    "compiler-remark: 'X is not implemented' [-Wpending] and 'X is unfinished' [-Wunfinished] are cobc's remarks on itself,",
+    "printed wherever the source uses X, legal or not.",
+    "",
     "OPTIONS THE STANDARD NEEDS. -std alone leaves some facilities an edition requires turned off. The adapter turns them on,",
     "each measured on 3.2.0, 3.3-dev r5825 and 4.0-early-dev r5825; none of them relaxes a check. They are a user's to choose",
     "and no part of -std, so a program compiled with -std alone does not have them.",
@@ -70,7 +76,8 @@
                         "SUITE-LOCALE-MISSING": "\"xx-NOWHERE\"",
                         "SUITE-RECORD-DELIMITER": "LINE-SEQUENTIAL",
                         "SUITE-ENTRY-CONVENTION": "COBOL",
-                        "SUITE-LABEL-ITEM": "FILE-ID"},
+                        "SUITE-LABEL-ITEM": "FILE-ID",
+                        "SUITE-LABEL-ITEM-2": "VOL-ID"},
   "variables": {"cobc": "cobc"},
   "source-extension": ".cob",
   "name-limit": 31,
@@ -83,5 +90,7 @@
   "flag": ["{cobc}", "-std={std}", "{source-format}", "{edition-options}", "-Wall", "-Wno-archaic", "-Wno-obsolete", "-fsyntax-only", "-I", ".", "{source}"],
   "elements": ["{cobc}", "-std={std}", "{source-format}", "{edition-options}", "-Warchaic", "-Wobsolete", "-fsyntax-only", "-I", ".", "{source}"],
   "termination": {"normal": [0], "error": [1]},
-  "diagnostic": "^(?P<file>[^:\\s][^:]*):(?P<line>[0-9]+): (?P<severity>error|warning):"
+  "diagnostic": "^(?P<file>[^:\\s][^:]*):(?P<line>[0-9]+): (?P<severity>error|warning):",
+  "crash-report": "^cobc: (?:Please report this!|.*internal compiler error)",
+  "compiler-remark": "^[^:\\s][^:]*:[0-9]+: warning: .*\\[-W(?:pending|unfinished)\\]$"
 }

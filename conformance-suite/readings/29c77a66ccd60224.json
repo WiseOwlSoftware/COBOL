@@ -1,0 +1,9 @@
+{"rule-digest": "29c77a66ccd60224",
+ "parts": [
+  {"id": "absolute", "text": "a) the NEXT GROUP integer", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "b) the last line plus the integer", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "c) the last line of the page footing", "observable": "yes", "restricts": "no"},
+  {"id": "nonprintable", "text": "d) a nonprintable group leaves LINE-COUNTER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": ["absolute", "relative", "none", "nonprintable"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5244_report_footing_after_page_footing_next_group", "test-digest": "95446f847617c87d", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

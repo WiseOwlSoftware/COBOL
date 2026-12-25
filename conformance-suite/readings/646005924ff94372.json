@@ -1,0 +1,15 @@
+{"rule-digest": "646005924ff94372",
+ "parts": [
+  {"id": "exists", "text": "the exception exists when an operation exceeds the expected capacity", "observable": "yes", "restricts": "no"},
+  {"id": "already", "text": "no exception when an implicit change starts above the expected capacity", "observable": "yes", "restricts": "no"},
+  {"id": "unchecked", "text": "without checking the operation continues", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "a declarative with RESUME NEXT STATEMENT lets the operation continue", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "a WHEN phrase of PERFORM with RESUME NEXT STATEMENT lets the operation continue", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_5_1_9_6-1", "test-digest": "1f633011cf26d51d", "shows": ["unchecked"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_9_6-1-already-exceeded", "test-digest": "451104d11105e3a0", "shows": ["exists", "already", "declarative"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_9_6-1-when-phrase", "test-digest": "fa9a091da39f9bf4", "shows": ["exists", "when"], "how": "read", "reader": "opus"},
+  {"test": "nonfatal_use_procedure_ends_the_statement", "test-digest": "2710bdef24fbe446", "shows": ["exists", "declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb8040_call_overflow", "test-digest": "94854ceba6607520", "shows": ["exists", "declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb8201_table_overflow_at_2023", "test-digest": "559e971323b1c557", "shows": ["exists", "declarative"], "how": "read", "reader": "opus"},
+  {"test": "table_overflow_skips_the_not_phrase", "test-digest": "8ffb6d8abe08f9d5", "shows": ["exists"], "how": "read", "reader": "opus"}]}

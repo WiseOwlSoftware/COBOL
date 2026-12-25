@@ -1,0 +1,5 @@
+{"rule-digest": "0390a498e76fbb1e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:8.5.1", "quote": "Each implementor shall provide a complete specification of the possible representations on the computer for which COBOL is implemented."}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1-p1", "test-digest": "758793a70c2e00a2", "shows": [], "how": "read", "reader": "opus"}]}

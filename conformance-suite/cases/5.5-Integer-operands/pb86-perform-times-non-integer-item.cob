@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb86-perform-times-non-integer-item
       *> rules: [SR-5.5-2, SR-14.9.28.3-2, 2014-SR-5.5-2,
-      *>    2014-SR-14.9.27.2-2]
+      *>    2014-SR-14.9.27.2-2, 2002-SR-5.4-2]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: integers_in_occurs_and_perform
       *> source-format: fixed

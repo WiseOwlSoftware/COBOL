@@ -1,0 +1,5 @@
+{"rule-digest": "2486277ab2a42e29",
+ "parts": [
+  {"id": "rule", "text": "the square root of the mean of the squared differences from the mean", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["rule"], "how": "read", "reader": "opus"}]}

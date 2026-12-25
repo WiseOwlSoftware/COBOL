@@ -1,0 +1,7 @@
+{"rule-digest": "0ac9c2ff9563af91",
+ "parts": [
+  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-RV-A_2_37_1-p1", "test-digest": "22ece695dd48bc74", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f37_07", "test-digest": "2a7c6b386140ec69", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f39_02", "test-digest": "19cefdd23bdeaaa3", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

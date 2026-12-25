@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_symbols_of_national_and_display_items
       *> rules: [GR-13.18.40.4-1, 2002-GR-13.16.38.3-1,
-      *>    2014-GR-13.18.40.3-1]
+      *>    2014-GR-13.18.40.3-1, 2014-GR-13.18.40.3-13]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

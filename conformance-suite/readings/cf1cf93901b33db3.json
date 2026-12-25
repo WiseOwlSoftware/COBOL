@@ -1,0 +1,17 @@
+{"rule-digest": "cf1cf93901b33db3",
+ "parts": [
+  {"id": "dummy", "text": "PAGE-COUNTER and LINE-COUNTER are not affected by the processing of a dummy report group", "observable": "yes", "restricts": "no"},
+  {"id": "suppressed", "text": "nor by the processing of a report group whose printing is suppressed by means of the SUPPRESS statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_8-6", "test-digest": "a9e102c0e44de0d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIII_3_20_4-11", "test-digest": "74545a820ad599f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIII_3_20_4-9", "test-digest": "4dfd31d676136440", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_15_4-5", "test-digest": "bf9f8ee7ab466c4f", "shows": ["suppressed"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["dummy"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["dummy"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": ["dummy"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["suppressed"], "how": "read", "reader": "opus"},
+  {"test": "l1m8_counters_dummy_suppressed", "test-digest": "7d6ef52f834326e5", "shows": ["dummy", "suppressed"], "how": "read", "reader": "opus"},
+  {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": ["dummy"], "how": "read", "reader": "opus"},
+  {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "8af101befc8020b1",
+ "parts": [
+  {"id": "positive", "text": "POSITIVE: true if the sign of the content is positive, also of zero, infinity, NaN", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "NEGATIVE: true if the sign of the content is negative, also of infinity, NaN", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "ZERO: true if the content is the value zero, and false otherwise", "observable": "yes", "restricts": "no"},
+  {"id": "negative-zero", "text": "a zero with a negative sign is NEGATIVE and ZERO, not POSITIVE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c32_sign_condition_format2", "test-digest": "d0a28e522b309fab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "negative_zero_of_a_standard_float", "test-digest": "d26b676ab250b460", "shows": ["negative-zero"], "how": "read", "reader": "opus"},
+  {"test": "pb1471_sign_condition_float_partition", "test-digest": "2a40f0d51924c323", "shows": ["positive", "negative", "zero"], "how": "read", "reader": "opus"}]}

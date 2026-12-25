@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-8_6_4-p11
-      *> rules: [GR-8.6.4-p11]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.6.4-p11,
+      *>    2002-GR-8.6.3-p11, 2014-GR-8.6.3-p11]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.6.4: "A table index is treated as a static item if the

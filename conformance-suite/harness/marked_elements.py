@@ -40,7 +40,7 @@ def _directive(name: str) -> str:
 #: Edition -> element -> what it is written with: a pattern of the entry or statement as `reach.stream` spells it, or a fact of its lines.
 ELEMENTS: dict[str, dict[str, str]] = {
     "85": {
-        "obsolete: C.1(2)": r"ALL <A:(?!1:)[^>]*>",
+        "obsolete: C.1(2)": r"^(?!INSPECT |UNSTRING )(?:.* )?ALL <A:(?!1:)[^>]*>",   # there ALL is a word of the statement's format
         "obsolete: C.1(3)": r"(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY)",
         "obsolete: C.1(4)": r"MEMORY (?:SIZE )?<#:",
         "obsolete: C.1(5)": r"RERUN",
@@ -96,7 +96,8 @@ _PATTERNS = {e: {name: re.compile(rf"(?<!\S)(?:{p})(?!\S)" if not p.endswith(("<
                  for name, p in of.items()} for e, of in ELEMENTS.items()}
 #: The elements that are a MOVE "to numeric items": an entry of an alphanumeric receiver alone holds none.
 _TO_NUMERIC = {("2002", "archaic: G.1(2)"), ("2014", "archaic: F.1(2)"), ("2014", "obsolete: F.2(3)"), ("2023", "obsolete: F.2(2)")}
-_FLOATING_DEBUGGING = re.compile(r"\s*>>D(?:\s|$)", re.I)
+#: The indicator wherever it stands outside a literal: a line that breaks the rule of its place holds it after other text.
+_FLOATING_DEBUGGING = re.compile(r"""(?:[^"']|"[^"]*"|'[^']*')*?(?<!\S)>>D(?:\s|$)""", re.I)
 #: The clauses that only a validation entry has (§2023:13.16, format 4), in a data description of any section, and those a report
 #: description has too.
 _VALIDATION_CLAUSES = frozenset({"CLASS", "DEFAULT", "DESTINATION", "INVALID", "VALID"})

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5703_defined_condition_flag_85
-      *> rules: [SR-7.3.8.4.3-1, 2014-SR-7.3.7.3.2-1]
+      *> rules: [SR-7.3.8.4.3-1, 2014-SR-7.3.7.3.2-1, FMT-7.3.8.4.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

@@ -1,0 +1,12 @@
+{"rule-digest": "cb1107093089fa69",
+ "parts": [
+  {"id": "value", "text": "a condition-name identifies a value", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "it identifies a set of values", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "it identifies a range of values", "observable": "yes", "restricts": "no"},
+  {"id": "switch-status", "text": "it identifies the on or the off status of a switch", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1_6-p1", "test-digest": "4104deec7270dc62", "shows": ["value", "set", "range"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_7_4-2", "test-digest": "322aeb80ff81bda6", "shows": ["switch-status"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["switch-status"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_63_3-24", "test-digest": "498e92cf14944d8a", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "pb5215_group_condition_name_alphanumeric", "test-digest": "ce059e2dcf3976d0", "shows": ["value", "set"], "how": "read", "reader": "opus"}]}

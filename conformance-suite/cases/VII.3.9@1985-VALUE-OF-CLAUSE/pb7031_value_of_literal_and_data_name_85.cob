@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7031_value_of_literal_and_data_name_85
       *> rules: [1985-FMT-VII.3.9.2, 1985-SR-VII.3.9.3-1,
-      *>     1985-SR-VII.3.9.3-2]
+      *>     1985-SR-VII.3.9.3-2, 1985-FMT-VII.3.2.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

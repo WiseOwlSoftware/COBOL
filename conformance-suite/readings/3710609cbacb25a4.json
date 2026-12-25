@@ -1,0 +1,9 @@
+{"rule-digest": "3710609cbacb25a4",
+ "parts": [
+  {"id": "entries", "text": "the 77-level, constant, record and type-declaration entries, repeated in any order", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_7_2", "test-digest": "6f5fc472511ee1d5", "shows": ["entries"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_3_2-2", "test-digest": "c3de55438443ceec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_2_2-1", "test-digest": "4353185e7418fc28", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["none"], "how": "read", "reader": "opus"}]}

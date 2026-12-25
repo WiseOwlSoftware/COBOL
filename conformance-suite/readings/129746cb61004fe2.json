@@ -1,0 +1,8 @@
+{"rule-digest": "129746cb61004fe2",
+ "parts": [
+  {"id": "global", "text": "the entry with GLOBAL gives the record and its items global names", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "without GLOBAL the names are local", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "the same in the File Section", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "names-not-global-in-the-middle-program-85", "test-digest": "4a436fa7030176bb", "shows": ["local", "file"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_global_data_rules_85", "test-digest": "e537982f6b61710f", "shows": ["global"], "how": "read", "reader": "opus"}]}

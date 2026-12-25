@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002_constant_entries_under_cd
       *> rules: [2002-SR-13.9.2-2, 2002-SR-13.9.2-7, 2002-GR-13.9.3-2,
-      *>    2002-GR-13.9.3-4, 2002-GR-13.9.3-5, 2002-GR-13.9.3-6]
+      *>    2002-GR-13.9.3-4, 2002-GR-13.9.3-5, 2002-GR-13.9.3-6,
+      *>    2002-SR-13.9.2-3]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

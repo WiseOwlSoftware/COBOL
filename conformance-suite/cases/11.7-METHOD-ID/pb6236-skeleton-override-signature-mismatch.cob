@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb6236-skeleton-override-signature-mismatch
-      *> rules: [SR-11.7.3-9, 2014-SR-11.7.2-9]
+      *> rules: [SR-11.7.3-9, 2014-SR-11.7.2-9, 2002-SR-11.6.2-9]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb6236-skeleton-override-signature-mismatch-control
+      *> requires: [A.4.10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB6236 - ISO/IEC 1989:2023 section 11.7.3 SR9: when the
       *> method-name is the same as a method-name inherited or
@@ -37,7 +39,7 @@
        LINKAGE SECTION.
        01 V PIC 9(4).
        PROCEDURE DIVISION USING V.
-           DISPLAY V.
+           DISPLAY "V".
        END METHOD PUT.
        END OBJECT.
        END CLASS P6236BB.
@@ -52,12 +54,12 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
-       METHOD-ID. PUT OVERRIDE.
+<<     METHOD-ID. PUT OVERRIDE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 V PIC X(4).
        PROCEDURE DIVISION USING V.
-           DISPLAY V.
+           DISPLAY "V".
        END METHOD PUT.
        END OBJECT.
        END CLASS P6236BS.

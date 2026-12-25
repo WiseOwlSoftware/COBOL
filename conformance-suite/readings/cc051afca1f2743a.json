@@ -1,0 +1,6 @@
+{"rule-digest": "cc051afca1f2743a",
+ "parts": [
+  {"id": "rule", "text": "a program named in CANCEL must not refer to a program that has been called and has not exited", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."}],
+ "pairs": [
+  {"test": "1985-GR-X_5_3_4-5", "test-digest": "6bfe080c8ab523d3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5241_cancel_main_program_85", "test-digest": "947e5264000aa3be", "shows": [], "how": "read", "reader": "opus"}]}

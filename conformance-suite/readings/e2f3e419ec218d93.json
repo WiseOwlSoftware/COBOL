@@ -1,0 +1,12 @@
+{"rule-digest": "e2f3e419ec218d93",
+ "parts": [
+  {"id": "footing", "text": "end-of-page when LINAGE-COUNTER equals or exceeds integer-2; the WRITE and then imperative-statement-1 are executed", "observable": "yes", "restricts": "no"},
+  {"id": "footing-item", "text": "the same with data-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "overflow", "text": "page overflow, with or without END-OF-PAGE, when the WRITE would exceed integer-1; the next logical page follows", "observable": "yes", "restricts": "no"},
+  {"id": "overflow-item", "text": "the same with data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "imperative-statement-1 is executed after the record is written and the device repositioned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VII_4_7_4-18", "test-digest": "ae46169fb0ea677a", "shows": ["footing", "overflow", "after"], "how": "read", "reader": "opus"},
+  {"test": "pb6854-seq-linage-footing-operands-85", "test-digest": "02baa5985e450911", "shows": ["footing-item"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["overflow-item"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7142_rd_absent_linage_counter", "test-digest": "84d5da0b120553bc", "shows": ["footing", "overflow"], "how": "read", "reader": "opus"}]}

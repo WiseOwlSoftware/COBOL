@@ -1,0 +1,7 @@
+{"rule-digest": "42a857f1138b4c9e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7030_relation_numeric_alnum_85", "test-digest": "2aab99b6a9df9a05", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-noninteger-compared-with-alphanumeric", "test-digest": "96a01de4d03232d3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-noninteger-compared-with-alphanumeric-control", "test-digest": "b778e2b6c6cc498e", "shows": [], "how": "read", "reader": "opus"}]}

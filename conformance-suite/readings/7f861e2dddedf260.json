@@ -1,0 +1,7 @@
+{"rule-digest": "7f861e2dddedf260",
+ "parts": [
+  {"id": "zero", "text": "ZERO, ZEROS and ZEROES stand for a numeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "no other figurative constant does", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_2_3-L3_1", "test-digest": "fa33c24586c70673", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_literal_types_85", "test-digest": "a4b8927e1b539feb", "shows": ["zero"], "how": "read", "reader": "opus"}]}

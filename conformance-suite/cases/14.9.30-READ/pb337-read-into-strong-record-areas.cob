@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb337-read-into-strong-record-areas
-*> rules: [SR-14.9.30.3-2, 2014-SR-14.9.29.2-2]
+*> rules: [SR-14.9.30.3-2, 2014-SR-14.9.29.2-2, 2002-SR-14.8.29.2-3]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb337-read-into-strong-record-areas-control
 *>---
 *> ISO 1989:2023 14.9.30.3 syntax rule 2: "If identifier-1 is a strongly-typed group item, there
 *> shall be at most one record area subordinate to the FD for file-name-1.  This record area, if
@@ -37,7 +38,7 @@ WORKING-STORAGE SECTION.
 PROCEDURE DIVISION.
 MAIN.
     OPEN INPUT SQF
-    READ SQF INTO WS-STRONG
+    READ SQF INTO WS-STRONG  *> <<
         AT END CONTINUE
     END-READ
     CLOSE SQF

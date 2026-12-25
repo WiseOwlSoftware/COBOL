@@ -1,0 +1,17 @@
+{"rule-digest": "c4d46805d46bf595",
+ "parts": [
+  {"id": "one", "text": "Pseudo-text-1 shall contain one or more text-words", "observable": "yes", "restricts": "yes"},
+  {"id": "not-separator", "text": "at least one of which shall be neither a separator comma nor a separator semicolon", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-7_2_3_2-3", "test-digest": "7930bd74d68f7405", "shows": ["one"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_3_3-6", "test-digest": "c23d6880842d3482", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_4_3-3", "test-digest": "fdf3e63873987819", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-empty-pseudo-text-1", "test-digest": "de41c81895433634", "shows": ["one"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_replacing_without_a_directive", "test-digest": "b789d8d0d07ddfe3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-debugging-line-no-mode", "test-digest": "000017572f332c33", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-replace-debugging-line-no-mode", "test-digest": "353481945a80c393", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1353-copy-operand-content", "test-digest": "b97e542079ec8f8c", "shows": ["not-separator"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1353-replace-operand-content", "test-digest": "986db4af9404bb83", "shows": ["not-separator"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_a_word_by_display", "test-digest": "8eac68107b98da6a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_after_a_space_without_a_directive", "test-digest": "76a57c6c2c693d67", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-replace-the-word-copy", "test-digest": "23b3993bfccdd66c", "shows": ["one"], "how": "read", "reader": "claude-opus-5-6"}]}

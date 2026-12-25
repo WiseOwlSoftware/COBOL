@@ -52,12 +52,12 @@ public sealed record ExternalRecordDescriptor(
 
 /// <summary>The description of an EXTERNAL file connector (§2023:14.8.4.2, §2023:14.8.4.4). <see cref="FileStatusRef"/>,
 /// <see cref="RelativeKeyRef"/> and <see cref="LinageRef"/> are the corresponding-external-item identities of the
-/// file-referencing control items (the compiler's length-prefixed identity key, "!" in the place of an item that exists but is
+/// file-referencing control items (the compiler's length-prefixed identity key, <see cref="NotExternal"/> in the place of an item that exists but is
 /// NOT external, null when the clause is absent), compared ONLY for equality and never split or searched, because an
 /// <c>AS literal-1</c> record name inside a key may hold any character, ';' and '!' included;
 /// <see cref="NonExternalItem"/> is whether any of the three names an item that is NOT an external data item (§2023:14.8.4.2
 /// conjunct 1), its own field so no reader parses text. <see cref="SelectFingerprint"/> is the §2023:12.4.5.3 GR1 a–m canonical
-/// fingerprint of the file control entry, every item an entry compares by equality; <see cref="RecordDelimiter"/> is GR1 c),
+/// fingerprint of the file control entry, every item an entry compares by equality (h) and i) are the references above); <see cref="RecordDelimiter"/> is GR1 c),
 /// the RECORD DELIMITER clause's written arm (STANDARD-1 or the implementor-name), null when the entry writes no such clause.
 /// GR1 c) is the one item whose agreement is not an equality, so it travels beside the fingerprint and is compared by
 /// <see cref="RecordDelimitersAgree"/>.</summary>
@@ -71,21 +71,51 @@ public sealed record ExternalFileDescriptor(
     string? RecordDelimiter = null,
     bool NonExternalItem = false) : ExternalDescriptor
 {
-    /// <summary>§2023:14.8.4.2: "For each external file connector, the file status, linage and relative key data items shall be
-    /// external data items and shall refer to the same corresponding storage in each runtime element". Either describer's
-    /// <see cref="NonExternalItem"/> mark is the violation of the first conjunct, so two non-external describers never compare
-    /// equal and pass (the both-"!" false negative); the second is the equality of the three identities.</summary>
-    public bool ControlItemsDisagree(ExternalFileDescriptor other) =>
-        NonExternalItem || other.NonExternalItem
-        || FileStatusRef != other.FileStatusRef || RelativeKeyRef != other.RelativeKeyRef || LinageRef != other.LinageRef;
+    /// <summary>The token of a data item that is NOT an external data item in the place of its identity key. A key begins with a length, so no key equals it.</summary>
+    public const string NotExternal = "!";
 
-    /// <summary>§2023:14.8.4.4: "For each external file connector, the rules specified in 12.4.5, File control entry General
-    /// rule 1 apply": the entries' fingerprints are equal and their RECORD DELIMITER clauses agree.</summary>
-    public bool EntriesDisagree(ExternalFileDescriptor other) =>
-        SelectFingerprint != other.SelectFingerprint || !RecordDelimitersAgree(RecordDelimiter, other.RecordDelimiter);
+    /// <summary>⛔ THE ONE TABLE OF WHICH CONDITION A DIFFERENCE OF TWO DESCRIPTIONS IS, read by the run time's check
+    /// (<see cref="Violated"/>) and by the compile-time one (<c>ExternalFileConnectorRules</c>). §2023:14.8.4.4 makes every item a) to m) of
+    /// §2023:12.4.5.3 GR1 EC-EXTERNAL-FILE-MISMATCH; §2023:14.8.4.2 makes the file status, linage and relative key data items that are not the same
+    /// external storage EC-EXTERNAL-DATA-MISMATCH (Table 13: "the linage, file status or relative key references are not to the same item in storage").
+    /// <list type="table">
+    /// <item><term>a) to g), j) to m)</term><description>the entry's rule alone: FILE</description></item>
+    /// <item><term>h) RELATIVE KEY, i) FILE STATUS, written in one entry only</term><description>the entry's rule alone, for no two items are there to be compared: FILE</description></item>
+    /// <item><term>h), i), both written, for other storage or an item that is not external</term><description>both rules: FILE and DATA</description></item>
+    /// <item><term>LINAGE</term><description>no item of GR1 (the clause is the file description entry's, §2023:13.4.5.4 GR2): DATA</description></item>
+    /// </list></summary>
+    /// <param name="item">What the two descriptions differ in.</param>
+    /// <param name="itemsCompared">True when each of the two names a data item, or one names an item that is not external, so that the rule of the items is broken too.</param>
+    public static Exceptions.ExternalChecks ConditionsOf(ExternalFileItem item, bool itemsCompared) => item switch
+    {
+        ExternalFileItem.Entry => Exceptions.ExternalChecks.FileMismatch,
+        ExternalFileItem.RelativeKey or ExternalFileItem.FileStatus => itemsCompared
+            ? Exceptions.ExternalChecks.FileMismatch | Exceptions.ExternalChecks.DataMismatch
+            : Exceptions.ExternalChecks.FileMismatch,
+        ExternalFileItem.Linage => Exceptions.ExternalChecks.DataMismatch,
+        _ => throw new ArgumentOutOfRangeException(nameof(item), item, "no item of an external file's description"),
+    };
+
+    /// <summary>The conditions of two references to the RELATIVE KEY or the FILE STATUS item: none when both name one external data item or neither names any.
+    /// A reference is the item's identity key, <see cref="NotExternal"/>, or null when the clause is absent.</summary>
+    public static Exceptions.ExternalChecks ConditionsOfReferences(ExternalFileItem item, string? a, string? b) =>
+        a == b && a != NotExternal ? Exceptions.ExternalChecks.None
+        : ConditionsOf(item, itemsCompared: (a is not null && b is not null) || a == NotExternal || b == NotExternal);
+
+    /// <summary>The conditions of §2023:14.8.4.2 and §2023:14.8.4.4 that hold between this description and <paramref name="other"/>, whether or not checking for them is
+    /// enabled (<see cref="ConditionsOf"/>). An item that is not external breaks the rule in either description, so two of them never pass as equal.</summary>
+    public Exceptions.ExternalChecks Violated(ExternalFileDescriptor other)
+    {
+        var violated = ConditionsOfReferences(ExternalFileItem.FileStatus, FileStatusRef, other.FileStatusRef)
+            | ConditionsOfReferences(ExternalFileItem.RelativeKey, RelativeKeyRef, other.RelativeKeyRef);
+        if (LinageRef != other.LinageRef || NonExternalItem || other.NonExternalItem) violated |= ConditionsOf(ExternalFileItem.Linage, itemsCompared: true);
+        if (SelectFingerprint != other.SelectFingerprint || !RecordDelimitersAgree(RecordDelimiter, other.RecordDelimiter))
+            violated |= ConditionsOf(ExternalFileItem.Entry, itemsCompared: false);
+        return violated;
+    }
 
     /// <summary>⛔ THE ONE AGREEMENT RELATION of two entries' RECORD DELIMITER clauses, read by the compile-time
-    /// check (<c>FileEntrySegment.Agrees</c>) and the run-time one (<see cref="EntriesDisagree"/>). Two WRITTEN clauses agree
+    /// check (<c>FileEntrySegment.Agrees</c>) and the run-time one (<see cref="Violated"/>). Two WRITTEN clauses agree
     /// when they say the same thing: §1985:VII.2.8.4 GR6, "all RECORD DELIMITER clauses in the run unit which are associated with
     /// that file connector must have the same specifications", so STANDARD-1 differs from every implementor-name, and two
     /// implementor-names agree when they name the same method (each name names its own, so the same name). An entry that writes
@@ -93,4 +123,18 @@ public sealed record ExternalFileDescriptor(
     /// STANDARD-1 and BINARY-SEQUENTIAL leave in force, and a method it cannot share is the organization's
     /// difference, which the fingerprint compares. The relation is therefore not transitive, which is why it is checked pairwise.</summary>
     public static bool RecordDelimitersAgree(string? a, string? b) => a is null || b is null || string.Equals(a, b, StringComparison.Ordinal);
+}
+
+/// <summary>What two descriptions of one external file connector can differ in, as the conditions of §2023:14.8.4 divide it (<see cref="ExternalFileDescriptor.ConditionsOf"/>).</summary>
+public enum ExternalFileItem
+{
+    /// <summary>§2023:12.4.5.3 GR1 a) OPTIONAL, b) ASSIGN, c) RECORD DELIMITER, d) RESERVE, e) organization, f) access mode, g) COLLATING SEQUENCE, j) RECORD KEY,
+    /// k) ALTERNATE RECORD KEY, l) sharing mode and m) lock mode.</summary>
+    Entry,
+    /// <summary>§2023:12.4.5.3 GR1 h), the RELATIVE KEY clause and its data item.</summary>
+    RelativeKey,
+    /// <summary>§2023:12.4.5.3 GR1 i), the FILE STATUS clause and its data item.</summary>
+    FileStatus,
+    /// <summary>§2023:13.4.5.4 GR2 c), the LINAGE clause and its data items.</summary>
+    Linage,
 }

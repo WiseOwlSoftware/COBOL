@@ -2,7 +2,7 @@
       *> id: l1_lock_mode_omitted_sets_no_lock
       *> rules: [GR-12.4.5.9.4-1, 2002-GR-12.3.4.8.3-1,
       *>    2014-GR-12.4.4.8.3-1]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> requires: [A.4.7]
       *> source-format: fixed
       *>---

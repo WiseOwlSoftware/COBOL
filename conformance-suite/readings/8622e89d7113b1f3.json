@@ -1,0 +1,15 @@
+{"rule-digest": "8622e89d7113b1f3",
+ "parts": [
+  {"id": "nat", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "cur", "text": "argument-2 as a currency string is used", "observable": "yes", "restricts": "no"},
+  {"id": "loc", "text": "LOCALE as argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "any", "text": "ANYCASE as argument-3 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "0 or the position of the first character in error", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_94_4-1", "test-digest": "dda8e0c57b952e84", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_test_numval_c_national_currency", "test-digest": "632d692eae6983a5", "shows": ["nat", "cur", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["cur", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_numeric_strings", "test-digest": "b8949218de337f6c", "shows": ["nat", "cur", "any", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_locale_forms", "test-digest": "b1733b836a252af9", "shows": ["loc", "value"], "how": "read", "reader": "sonnet"}]}

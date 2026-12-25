@@ -66,7 +66,8 @@
                         "SUITE-LOCALE-NATIONAL": "N\"tr-TR\"",
                         "SUITE-ORDER-TABLE-NATIONAL": "N\"ISO14651_2010_TABLE1\"",
                         "SUITE-CODE-NAME": "EBCDIC",
-                        "SUITE-LABEL-ITEM": "FILE-ID"},
+                        "SUITE-LABEL-ITEM": "FILE-ID",
+                        "SUITE-LABEL-ITEM-2": "VOL-ID"},
   "variables": {"cobol": "cobol"},
   "source-extension": ".cob",
   "compile": ["{cobol}", "{source}", "--std", "{std}", "{source-format}", "-o", "{program}.dll", "{repository-options}"],
@@ -81,6 +82,6 @@
   "diagnostic": "^\\s*(?P<file>[^\\s(][^(]*)\\((?P<line>[0-9]+),[0-9]+\\): (?P<severity>[a-z]+) (?P<code>[A-Z]+[0-9]+):",
   "termination": {"normal": [0], "error": [1]},
   "default-locales": {"user": {"WISEOWL_COBOL_USER_LOCALE": "{locale}"}, "system": {"WISEOWL_COBOL_SYSTEM_LOCALE": "{locale}"}},
-  "crash-exit-codes": [3762504530, 3221225477, 3221225725, 4294967295],
+  "crash-exit-codes": [70, 3762504530, 3221225477, 3221225725, 4294967295],
   "environment": {"WISEOWL_COBOL_USER_LOCALE": "INVARIANT", "WISEOWL_COBOL_SYSTEM_LOCALE": "INVARIANT", "WISEOWL_COBOL_MCS": "{work}"}
 }

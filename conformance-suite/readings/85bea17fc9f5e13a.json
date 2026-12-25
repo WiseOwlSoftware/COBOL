@@ -1,0 +1,11 @@
+{"rule-digest": "85bea17fc9f5e13a",
+ "parts": [
+  {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "address_of_a_commit_argument_changed", "test-digest": "8346e5dca32aad40", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3338_ec_flow_apply_commit_under_recursive_element", "test-digest": "d4f9d0a2cb07e9f1", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3338_ec_flow_apply_commit_under_sort", "test-digest": "47b8d6757936560c", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3540_ec_flow_apply_commit_under_method", "test-digest": "569a1a73ef238bc3", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "a32562e7c7749212",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:11.10.4 GR5", "quote": "Additional rules concerning initial and recursive programs are given in 8.6.6"}],
+ "pairs": [
+  {"test": "GR-11_10_4-5", "test-digest": "b93517e7bee9126f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1133_recursive_attribute_scope", "test-digest": "137a7125ac16c947", "shows": [], "how": "read", "reader": "opus"}]}

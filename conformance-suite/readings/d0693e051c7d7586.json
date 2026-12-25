@@ -1,0 +1,8 @@
+{"rule-digest": "d0693e051c7d7586",
+ "parts": [
+  {"id": "rule", "text": "the length of the result depends on the format of the locale", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "locale_date_in_every_locale", "test-digest": "8e4c9c7525557212", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_from_seconds_length_and_missing_locale", "test-digest": "70fcf8dcd7ea35ed", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_from_seconds_of_default_locales", "test-digest": "7ee48c337941bd26", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "837fee84215f257c",
+ "parts": [
+  {"id": "program", "text": "EXIT PROGRAM in the range of a GLOBAL declarative of the same program", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "EXIT METHOD in the range of one of the same method", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "EXIT FUNCTION in the range of one of the same function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-14_9_13_3-2", "test-digest": "14355aa4c6078872", "shows": ["function"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5715_exit_program_global_declarative_range", "test-digest": "e851a359e2f1aac7", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "pb5715_exit_program_main_global_declarative_is_continue", "test-digest": "9d61866af9c0c617", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8101_exit_method_global_declarative_range", "test-digest": "b661719639bb2860", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "pb8101_goback_in_method_global_declarative_range", "test-digest": "9af1f9f3c0725607", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14_exit_in_a_global_declarative_is_fatal", "test-digest": "f23372c0f93018d1", "shows": ["program"], "how": "read", "reader": "sonnet"}]}

@@ -122,6 +122,7 @@ internal sealed record FromPhraseRules(
         null,
         RecordAreaVerb.Write,
         FilePhrase: new(
+            From: new("ISO §2023:14.9.51.3 SR7", Iso2002: "ISO §2002:14.8.47.2 SR7", Iso2014: "ISO §2014:14.9.47.2 SR7"),
             Literal: new("ISO §2023:14.9.51.3 SR7b", Iso2002: "ISO §2002:14.8.47.2 SR7b", Iso2014: "ISO §2014:14.9.47.2 SR7b"),
             ObjectReference: new("ISO §2023:14.9.51.3 SR8", Iso2002: "ISO §2002:14.8.47.2 SR8", Iso2014: "ISO §2014:14.9.47.2 SR8")));
 
@@ -141,6 +142,7 @@ internal sealed record FromPhraseRules(
         RecordAreaVerb.Rewrite,
         IntrinsicOnlyBefore2014: true,
         FilePhrase: new(
+            From: new("ISO §2023:14.9.35.3 SR10", Iso2002: "ISO §2002:14.8.33.2 SR10", Iso2014: "ISO §2014:14.9.33.2 SR9"),
             Literal: new("ISO §2023:14.9.35.3 SR10b", Iso2002: "ISO §2002:14.8.33.2 SR10b", Iso2014: "ISO §2014:14.9.33.2 SR9b"),
             ObjectReference: new("ISO §2023:14.9.35.3 SR12", Iso2002: "ISO §2002:14.8.33.2 SR12", Iso2014: "ISO §2014:14.9.33.2 SR11")));
 
@@ -165,9 +167,9 @@ internal sealed record FromPhraseRules(
         IntrinsicOnlyBefore2014: true);
 }
 
-/// <summary>The citations of one statement's FILE phrase syntax rules: literal-1's class, and no USAGE OBJECT REFERENCE item
+/// <summary>The citations of one statement's FILE phrase syntax rules: the FROM phrase it requires, literal-1's class, and no USAGE OBJECT REFERENCE item
 /// in identifier-1's description.</summary>
-internal sealed record FilePhraseCites(EditionCite Literal, EditionCite ObjectReference);
+internal sealed record FilePhraseCites(EditionCite From, EditionCite Literal, EditionCite ObjectReference);
 
 /// <summary>The MOVE verb binder (P7 Step 10e — a real collaborator over <see cref="BinderContext"/>;
 /// absorbs the former <c>StatementBinder.MoveFigurative</c> partial WHOLE: the SR1 class-index errors, the
@@ -565,7 +567,8 @@ internal sealed class MoveBinder(BinderContext ctx, StatementBinder host, Corres
         if (from?.sendingOperand() is not { } send)
         {
             ctx.Edition.Error(DiagnosticCatalog.FilePhraseRequiresFrom,
-                $"{rules.Statement[..^" FROM".Length]} file-name-1 on '{file.DisplayName}' has no FROM phrase");
+                $"{rules.Statement[..^" FROM".Length]} file-name-1 on '{file.DisplayName}' has no FROM phrase "
+                + $"({rules.FilePhrase!.From.At(ctx.Edition.DialectLevel, file.Organization)})");
             return null;
         }
         BoundOperand source = host.SendingId.Bind(send, rules.Statement, out var functionName);

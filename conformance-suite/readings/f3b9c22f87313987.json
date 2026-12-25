@@ -1,0 +1,7 @@
+{"rule-digest": "f3b9c22f87313987",
+ "parts": [
+  {"id": "rule", "text": "INVALID KEY is required when no applicable USE procedure is specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IX_4_9_3-3", "test-digest": "7cd842cc5ef58884", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": [], "how": "read", "reader": "sonnet"}]}

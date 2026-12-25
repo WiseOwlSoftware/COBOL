@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: locale_categories_at_run_time
-*> rules: [GR-8.2.1-p1, GR-8.2.1-p2, GR-8.2.1-T1.4, GR-8.2.1-T1.7, GR-8.2.1-p14, GR-8.1.5-p2]
+*> rules: [GR-8.2.1-p1, GR-8.2.1-p2, GR-8.2.1-T1.4, GR-8.2.1-T1.7, GR-8.2.1-p14, GR-8.1.5-p2, GR-8.2.1-T1.1]
 *> accept: {from: 2023}
 *> requires: [A.4.9]
 *> source-format: free

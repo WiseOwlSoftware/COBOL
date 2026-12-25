@@ -1,0 +1,8 @@
+{"rule-digest": "5924a5c2d1243c4c",
+ "parts": [
+  {"id": "level-3", "text": "Exception-name-1 shall be a level-3 exception-name", "observable": "yes", "restricts": "yes"},
+  {"id": "ec-user", "text": "If exception-name-1 is a level-3 exception-name for EC-USER, exception-name-1 shall be specified in the RAISING phrase of the procedure division header", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "exit-raising-level1-name", "test-digest": "a8ff6c5805a5661c", "shows": ["level-3"], "how": "read", "reader": "opus"},
+  {"test": "l1-exit-raising-ecuser-not-in-pd", "test-digest": "d9e50b52246f7775", "shows": ["ec-user"], "how": "read", "reader": "opus"},
+  {"test": "l1-exit-raising-level2-name", "test-digest": "6294c30f6b5c786c", "shows": ["level-3"], "how": "read", "reader": "opus"}]}

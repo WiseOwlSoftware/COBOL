@@ -1,0 +1,11 @@
+{"rule-digest": "17b710fdba51bb9a",
+ "parts": [
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_16_1-p1", "test-digest": "b3891b15c47f5819", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_36-p2", "test-digest": "cffe11d27c5674a0", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_12", "test-digest": "11b6c9bbad42adfa", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table21_40_type_accepted", "test-digest": "5027e0b35276b7ec", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"}]}

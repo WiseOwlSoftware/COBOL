@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-8_8_1_5_3-2
-      *> rules: [2014-GR-8.8.1.5.3-2]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.8.1.5.3-2, GR-8.8.1.5.4-2]
+      *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:8.8.1.5.3 GR2 (Standard-decimal arithmetic). An output
       *> test: the program must translate and run at 2014 and DISPLAY
@@ -24,6 +23,10 @@
        01 N3 PIC 999 VALUE 0.
        01 N4 PIC 999 VALUE 0.
        01 D4 PIC 999 VALUE 0.
+       01 X1 PIC X(3).
+       01 X2 PIC X(3).
+       01 X3 PIC X(3).
+       01 X4 PIC X(3).
        PROCEDURE DIVISION.
            PERFORM VARYING I FROM 1 BY 1 UNTIL I > 50
              ADD .010101010101010101010101010101 TO X
@@ -33,6 +36,10 @@
              IF X ** 4 NOT = (X * X) * (X * X) ADD 1 TO N4 END-IF
              IF X ** 4 NOT = ((X * X) * X) * X ADD 1 TO D4 END-IF
            END-PERFORM
-           DISPLAY N1 " " N2 " " N3 " " N4
+           MOVE N1 TO X1
+           MOVE N2 TO X2
+           MOVE N3 TO X3
+           MOVE N4 TO X4
+           DISPLAY X1 " " X2 " " X3 " " X4
            IF D4 > 0 DISPLAY "DISCRIMINATES" END-IF
            STOP RUN.

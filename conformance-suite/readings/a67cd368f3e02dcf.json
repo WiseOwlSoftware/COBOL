@@ -1,0 +1,10 @@
+{"rule-digest": "a67cd368f3e02dcf",
+ "parts": [
+  {"id": "expressions", "text": "arithmetic expressions", "observable": "yes", "restricts": "no"},
+  {"id": "statements", "text": "arithmetic statements", "observable": "yes", "restricts": "no"},
+  {"id": "sum", "text": "the SUM clause", "observable": "yes", "restricts": "no"},
+  {"id": "functions", "text": "integer and numeric functions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_8_4_2-2", "test-digest": "38240240de459934", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_3_1-p3-2", "test-digest": "96865ceb6b6540f2", "shows": ["functions"], "how": "read", "reader": "opus"},
+  {"test": "pb7713_standard_report_transfers_2002", "test-digest": "29b9344734854c60", "shows": ["expressions", "statements", "sum"], "how": "read", "reader": "opus"}]}

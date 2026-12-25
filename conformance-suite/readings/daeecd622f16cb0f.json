@@ -1,0 +1,8 @@
+{"rule-digest": "daeecd622f16cb0f",
+ "parts": [
+  {"id": "order", "text": "the characters in reverse order", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "exactly the length of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is alphanumeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-RV-A_2_38_1-p1", "test-digest": "d28eb6dba468f5c2", "shows": ["order", "type"], "how": "read", "reader": "opus"},
+  {"test": "g85_f33_01", "test-digest": "3dfe0dfdec472366", "shows": ["length"], "how": "read", "reader": "sonnet"}]}

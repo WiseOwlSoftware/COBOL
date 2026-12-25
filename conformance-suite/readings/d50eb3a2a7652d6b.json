@@ -1,0 +1,4 @@
+{"rule-digest": "d50eb3a2a7652d6b",
+ "parts": [
+  {"id": "order", "text": "the access mode gives the order of access", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

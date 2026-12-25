@@ -1,0 +1,9 @@
+{"rule-digest": "813eb8b879cd0d17",
+ "parts": [
+  {"id": "interface", "text": "A procedure division in an interface definition", "observable": "yes", "restricts": "yes"},
+  {"id": "instance", "text": "an instance definition", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "a factory definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c22-factory-pd-not-format3", "test-digest": "137edd3020071fd9", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "l1c22-interface-pd-not-format3", "test-digest": "75afca929182a408", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "l1c22-object-pd-not-format3", "test-digest": "eb2777b44486f834", "shows": ["instance"], "how": "read", "reader": "opus"}]}

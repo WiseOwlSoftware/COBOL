@@ -1,0 +1,7 @@
+{"rule-digest": "05162d9fd950a2c1",
+ "parts": [
+  {"id": "qualified", "text": "LINAGE-COUNTER IN file-name-1 and LINAGE-COUNTER OF file-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "bare", "text": "LINAGE-COUNTER without the qualifier", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-8_4_2_13_1", "test-digest": "ed952786d77c42d5", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "g2lct04_linage_counter_format_forms", "test-digest": "a8e0054ca72ada78", "shows": ["qualified", "bare"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "b383ac06528e14c3",
+ "parts": [
+  {"id": "split", "text": "a report group is not split between two pages", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "a group that does not fit on one page sets EC-REPORT-PAGE-LIMIT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_33_3-4-2", "test-digest": "5510428d94d59322", "shows": ["split"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "multiple_line_clause_and_page_fit", "test-digest": "124d6d75360d57ac", "shows": ["split"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5078-group-cannot-fit-page-legal", "test-digest": "67d6b06475fd48e1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["split"], "how": "read", "reader": "sonnet"}]}

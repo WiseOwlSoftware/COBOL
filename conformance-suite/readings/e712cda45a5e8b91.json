@@ -1,0 +1,7 @@
+{"rule-digest": "e712cda45a5e8b91",
+ "parts": [
+  {"id": "disagree", "text": "a dynamic-capacity table whose internal format disagrees with the OCCURS clause raises EC-DATA-INCOMPATIBLE", "observable": "yes", "restricts": "no"},
+  {"id": "malformed", "text": "a format that is not correctly formed, as the implementor defines it", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.2", "quote": "When the internal format of a dynamic-capacity table, as defined by the implementor, is not correctly formed"}],
+ "pairs": [
+  {"test": "dynamic_table_disagrees_with_clause", "test-digest": "31faf923c8f63b60", "shows": ["disagree"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6017_dyn_table_external_2023", "test-digest": "58400591b3542176", "shows": ["disagree"], "how": "read", "reader": "sonnet"}]}

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: varying_value_persists_in_its_occurrence
       *> rules: [SR-13.18.64.3-3, GR-13.18.63.4-23,
-      *>    2002-GR-13.16.62.3-4, 2002-GR-13.16.61.3-19]
+      *>    2002-GR-13.16.62.3-4, 2002-GR-13.16.61.3-19,
+      *>    GR-13.18.64.4-3, 2002-GR-13.16.62.3-3,
+      *>    2014-GR-13.18.64.3-3]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

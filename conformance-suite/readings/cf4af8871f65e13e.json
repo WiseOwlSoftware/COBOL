@@ -1,0 +1,12 @@
+{"rule-digest": "cf4af8871f65e13e",
+ "parts": [
+  {"id": "characters", "text": "When the CHARACTERS phrase is specified, each character matched is replaced by literal-3", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "When the adjective ALL is specified, each occurrence of literal-1 matched is replaced by literal-3", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "When the adjective LEADING is specified, the first and each successive contiguous occurrence of literal-1 matched is replaced by literal-3, provided that the first such occurrence encountered is at the point where comparison began in the first comparison cycle", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "When the adjective FIRST is specified, the leftmost occurrence of literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "first-backward", "text": "if BACKWARD is specified, the rightmost occurrence of literal-1 matched is replaced by literal-3", "observable": "yes", "restricts": "no"},
+  {"id": "first-each", "text": "This rule applies to each successive specification of the FIRST phrase regardless of the value of literal-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "inspect_replacing_first_repeated", "test-digest": "d4b95522c04446be", "shows": ["characters", "all", "first", "first-backward", "first-each"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["leading"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["first-backward"], "how": "read", "reader": "claude-opus-5-6"}]}

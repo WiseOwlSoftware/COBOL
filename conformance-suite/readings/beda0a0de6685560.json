@@ -1,0 +1,7 @@
+{"rule-digest": "beda0a0de6685560",
+ "parts": [
+  {"id": "sort", "text": "under a SORT", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "under a MERGE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "apply_commit_program_called_under_a_merge", "test-digest": "ad8cbf3ec2f60a4a", "shows": ["merge"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_ec_flow_apply_commit_under_sort", "test-digest": "47b8d6757936560c", "shows": ["sort"], "how": "read", "reader": "opus"}]}

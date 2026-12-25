@@ -1,0 +1,10 @@
+{"rule-digest": "b26985a606012d25",
+ "parts": [
+  {"id": "usage", "text": "Binary boolean operations shall be performed without regard for the usage of the operands", "observable": "yes", "restricts": "no"},
+  {"id": "equal-length", "text": "operation on boolean values in corresponding boolean positions", "observable": "yes", "restricts": "no"},
+  {"id": "unequal-length", "text": "the shorter operand extended on the right by boolean zeros", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "operands of zero length: the result is of zero length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_2-7", "test-digest": "009a381de3df6ea0", "shows": ["unequal-length"], "how": "read", "reader": "opus"},
+  {"test": "boolean_operation_on_zero_length_operands", "test-digest": "92b10a4b4b6adb5b", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "suite14_boolean_operands_of_each_usage", "test-digest": "b1b37ec8f5f00469", "shows": ["usage", "equal-length", "unequal-length"], "how": "read", "reader": "opus"}]}

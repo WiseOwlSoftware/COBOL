@@ -1,0 +1,9 @@
+{"rule-digest": "57e2cffade603417",
+ "parts": [
+  {"id": "named", "text": "an ordering-name of the ORDER TABLE clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "without ordering-name-1 the default ISO/IEC 14651 table is used", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "a name not associated with a table in ORDER TABLE is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_69_2-4", "test-digest": "b557720aae30ca2d", "shows": ["default"], "how": "read", "reader": "sonnet"},
+  {"test": "standard-compare-alphabet-as-ordering-name", "test-digest": "9c8dcafc06da4ccf", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["named"], "how": "read", "reader": "sonnet"}]}

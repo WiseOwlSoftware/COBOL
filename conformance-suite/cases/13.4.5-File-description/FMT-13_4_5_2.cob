@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-27, A.4.8, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:13.4.5.2 format 1: FORMAT with its three alternatives in any order (§2023:5.2.6.4), EXTERNAL AS, GLOBAL, BLOCK
 *> integer-1 TO integer-2, RECORD, LINAGE, CODE-SET FOR ALPHANUMERIC, in any order (§2023:13.4.5.3 SR2).

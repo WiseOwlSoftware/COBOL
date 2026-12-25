@@ -1,0 +1,11 @@
+{"rule-digest": "b576a03141329d68",
+ "parts": [
+  {"id": "alph", "text": "alphabetic arguments", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "alphanumeric arguments", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "index arguments", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "national arguments", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "numeric arguments", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_54", "test-digest": "da7335a52c0b455c", "shows": ["anum", "num"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-arg-index-pointer", "test-digest": "0a7e9b8282f675d1", "shows": ["index"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-ord-min-class-and-position", "test-digest": "0bb6a5414b0fa99c", "shows": ["alph", "anum", "nat", "num"], "how": "read", "reader": "sonnet"}]}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_26_3-23-2
-      *> rules: [2002-GR-14.8.26.3-23, 2002-GR-14.6.8.2-4]
-      *> accept: [2002]
-      *> requires: [A.4.7]
+      *> rules: [2002-GR-14.8.26.3-23, 2002-GR-14.6.8.2-4,
+      *>    2014-GR-14.9.26.3-23, GR-14.9.27.4-24]
+      *> accept: {from: 2002}
+      *> requires: [A.4.7, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.3 GR23: "The RETRY phrase is used to control
@@ -25,7 +26,9 @@
       *> the file sharing or record operation conflict had never
       *> occurred" (GR4). The status is 00 and FB is open. A compiler
       *> that ignores the phrase never references the function and
-      *> ends with 61.
+      *> ends with 61. The later texts have the same rules:
+      *> §2014:14.9.26.3 GR23, §2023:14.9.27.4 GR24, and
+      *> §2014:14.7.8.2, §2023:14.7.9.3 for the phrase.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. FREEFA.
        ENVIRONMENT DIVISION.

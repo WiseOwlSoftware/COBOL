@@ -1,0 +1,10 @@
+{"rule-digest": "ae51bf0a0aec3d8b",
+ "parts": [
+  {"id": "alphanumeric", "text": "without PICTURE an alphanumeric literal implies PICTURE X(length)", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "a boolean literal implies PICTURE 1(length)", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national literal implies PICTURE N(length)", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "not for a zero-length literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite14-value-zero-length-literal-without-picture", "test-digest": "ff43c149c3d36e2e", "shows": ["zero-length"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_value_literal_without_picture", "test-digest": "f4f71d2b3320f223", "shows": ["alphanumeric"], "how": "read", "reader": "sonnet"},
+  {"test": "value_literal_implies_picture", "test-digest": "387973cd22e89afd", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"}]}

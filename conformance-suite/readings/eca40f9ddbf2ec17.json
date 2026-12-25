@@ -1,0 +1,12 @@
+{"rule-digest": "eca40f9ddbf2ec17",
+ "parts": [
+  {"id": "away", "text": "NEAREST-AWAY-FROM-ZERO is written", "observable": "yes", "restricts": "no"},
+  {"id": "even", "text": "NEAREST-EVEN is written", "observable": "yes", "restricts": "no"},
+  {"id": "prohibited", "text": "PROHIBITED is written", "observable": "yes", "restricts": "no"},
+  {"id": "truncation", "text": "TRUNCATION is written", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb145_round_away", "test-digest": "649d3d0b42315737", "shows": ["away"], "how": "read", "reader": "opus"},
+  {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": ["even"], "how": "read", "reader": "opus"},
+  {"test": "pb145_round_prohib", "test-digest": "77e59bd69584d96c", "shows": ["prohibited"], "how": "read", "reader": "opus"},
+  {"test": "pb145_round_trunc", "test-digest": "2451e9748ce856d8", "shows": ["truncation"], "how": "read", "reader": "opus"},
+  {"test": "rc09_intermediate_rounding_without_is", "test-digest": "9a773d6c0c186eea", "shows": ["away", "even", "prohibited", "truncation"], "how": "read", "reader": "opus"}]}

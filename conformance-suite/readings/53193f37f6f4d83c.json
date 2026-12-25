@@ -1,0 +1,7 @@
+{"rule-digest": "53193f37f6f4d83c",
+ "parts": [
+  {"id": "released", "text": "every record lock of the file connector is released", "observable": "yes", "restricts": "no"},
+  {"id": "success", "text": "UNLOCK succeeds with or without record locks", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_47_4-1", "test-digest": "12bcb578599914d8", "shows": ["success"], "how": "read", "reader": "opus"},
+  {"test": "unlock_not_open_42", "test-digest": "18907fec32f5924e", "shows": ["success"], "how": "read", "reader": "opus"}]}

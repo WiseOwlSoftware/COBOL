@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2inv41-fmt-every-argument-form
-      *> rules: [2002-FMT-14.8.22.1, 2014-FMT-14.9.22.1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-FMT-14.8.22.1, 2014-FMT-14.9.22.1, FMT-14.9.23.2,
+      *>    2014-SR-14.9.22.2-21, SR-14.9.23.3-21]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.22.1 - the INVOKE general format: INVOKE

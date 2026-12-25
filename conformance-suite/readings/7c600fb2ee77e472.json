@@ -1,0 +1,7 @@
+{"rule-digest": "7c600fb2ee77e472",
+ "parts": [
+  {"id": "same", "text": "same length when the correspondence is one to one", "observable": "yes", "restricts": "no"},
+  {"id": "differs", "text": "longer or shorter when not one to one", "observable": "implementor", "restricts": "no", "clause": "§2023:15.97.4", "quote": "depends on the content of argument-1 and the correspondence rules that are in effect"}],
+ "pairs": [
+  {"test": "2002-RV-15_51-T1_5", "test-digest": "ff0ca196c96c4c98", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_97_4-5", "test-digest": "988bef3809b66365", "shows": ["same"], "how": "read", "reader": "sonnet"}]}

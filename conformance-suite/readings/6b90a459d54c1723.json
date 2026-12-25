@@ -1,0 +1,5 @@
+{"rule-digest": "6b90a459d54c1723",
+ "parts": [
+  {"id": "common", "text": "local formats hold only the common information", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["common"], "how": "read", "reader": "sonnet"}]}

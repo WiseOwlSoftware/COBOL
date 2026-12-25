@@ -1,0 +1,21 @@
+{"rule-digest": "32075a4474033ed3",
+ "parts": [
+  {"id": "absolute", "text": "a) absolute: integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "next-page", "text": "a) a report footing with NEXT PAGE starts a new page", "observable": "yes", "restricts": "no"},
+  {"id": "heading", "text": "b1, b2) relative report heading and page heading, with and without a report heading on the page", "observable": "yes", "restricts": "no"},
+  {"id": "body", "text": "b3) relative body group: FIRST DETAIL when first, else LINE-COUNTER plus integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "footing", "text": "b4, b5) relative page footing and report footing, with and without a page footing", "observable": "yes", "restricts": "no"},
+  {"id": "unpaged", "text": "c) not divided into pages: LINE-COUNTER plus integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "present", "text": "PRESENT WHEN decides which LINE clause is the first", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_8-4", "test-digest": "16eb45abcd0d16af", "shows": ["body"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-GR-XIII_3_10_9-3", "test-digest": "25becde716a5f2cb", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-GR-XIII_3_20_4-9", "test-digest": "4dfd31d676136440", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["absolute", "heading", "unpaged"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": ["footing"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5853_unpaged_report_heading_line_zero_85", "test-digest": "034a967aca5d1b7b", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6778_report_footing_next_page_empty_page", "test-digest": "671528ec19effeff", "shows": ["next-page"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_line_of_each_report_group", "test-digest": "f9397cf090255918", "shows": ["next-page", "heading", "body", "footing", "unpaged"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["present"], "how": "read", "reader": "sonnet"}]}

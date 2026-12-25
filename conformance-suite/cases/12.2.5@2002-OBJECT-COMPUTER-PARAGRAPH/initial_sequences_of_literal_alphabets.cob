@@ -2,8 +2,10 @@
       *> id: initial_sequences_of_literal_alphabets
       *> rules: [2002-FMT-12.2.5.1, 2002-GR-12.2.5.3-9,
       *>    2002-GR-12.2.5.3-11, 2002-GR-12.2.5.3-12,
-      *>    2002-SR-12.2.6.2-13]
-      *> accept: [2002]
+      *>    2002-SR-12.2.6.2-13, GR-12.3.6.4-11, 2014-GR-12.3.5.3-11,
+      *>    2014-FMT-12.3.5.1]
+      *> accept: {from: 2002}
+      *> requires: [A.4.9, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:12.2.5: both clauses of the paragraph, the

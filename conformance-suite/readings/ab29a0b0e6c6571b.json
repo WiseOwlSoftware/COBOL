@@ -1,0 +1,7 @@
+{"rule-digest": "ab29a0b0e6c6571b",
+ "parts": [
+  {"id": "working", "text": "noncontiguous working storage items", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "noncontiguous linkage items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_2_1-2", "test-digest": "0980f1ed4caf3872", "shows": ["working"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_6_3_2_1-p4", "test-digest": "c80ebf6c62b868ae", "shows": ["linkage"], "how": "read", "reader": "opus"}]}

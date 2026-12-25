@@ -1,6 +1,14 @@
 {"rule-digest": "53b106a59a712026",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "statements", "text": "an index data item may be referenced in SEARCH, SET and a relation condition", "observable": "yes", "restricts": "no"},
+  {"id": "arguments", "text": "in an intrinsic function argument, an inline method argument and the USING phrase of CALL, INVOKE and the procedure division header", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "it shall not be referenced in another place", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "usage-index-item-as-sort-key", "test-digest": "3219a4dcc316c16f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "usage-index-record-written", "test-digest": "176eabac488649ca", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-arg-index-pointer", "test-digest": "0a7e9b8282f675d1", "shows": ["arguments"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002-cd-index-data-item-contexts", "test-digest": "d0a9e98443bc87d8", "shows": ["statements"], "how": "read", "reader": "opus"},
+  {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": ["arguments"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-control-index-data-item-control", "test-digest": "cab03f70e4c4c2cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-control-index-data-item-flagged", "test-digest": "3949748f23f4a366", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite02_index_data_items_as_arguments", "test-digest": "a27a8ba7d19fe42d", "shows": ["arguments"], "how": "read", "reader": "sonnet"},
+  {"test": "usage-index-item-as-sort-key", "test-digest": "3219a4dcc316c16f", "shows": ["statements", "arguments", "only"], "how": "read", "reader": "opus"},
+  {"test": "usage-index-record-written", "test-digest": "176eabac488649ca", "shows": ["statements", "arguments", "only"], "how": "read", "reader": "opus"}]}

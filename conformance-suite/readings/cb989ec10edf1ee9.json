@@ -1,0 +1,12 @@
+{"rule-digest": "cb989ec10edf1ee9",
+ "parts": [
+  {"id": "serial-varying", "text": "SEARCH identifier-1 VARYING identifier-2 | index-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "serial-phrases", "text": "AT END, several WHEN phrases, END-SEARCH", "observable": "yes", "restricts": "no"},
+  {"id": "serial-next", "text": "WHEN condition-1 NEXT SENTENCE", "observable": "yes", "restricts": "no"},
+  {"id": "all-comparison", "text": "WHEN data-name IS EQUAL TO | = identifier, literal, expression", "observable": "yes", "restricts": "no"},
+  {"id": "all-names", "text": "condition-name-1 and the AND phrases", "observable": "yes", "restricts": "no"},
+  {"id": "all-next", "text": "SEARCH ALL ... NEXT SENTENCE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_37_2", "test-digest": "727beb9a28fcbe36", "shows": ["serial-varying", "serial-phrases", "all-comparison"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_search_all_gr5_preconditions", "test-digest": "938bbade7cfa55aa", "shows": ["all-names"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7030_search_forms_85", "test-digest": "5858ff0488a7bc23", "shows": ["serial-phrases", "serial-next", "all-comparison", "all-names", "all-next"], "how": "read", "reader": "claude-opus-5-6"}]}

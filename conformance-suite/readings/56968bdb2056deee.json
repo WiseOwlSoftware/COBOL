@@ -1,0 +1,11 @@
+{"rule-digest": "56968bdb2056deee",
+ "parts": [
+  {"id": "as-move", "text": "passed by content, the argument is converted and padded as by a MOVE statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-a-move", "text": "an argument that no MOVE statement could send does not conform", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1_1-2", "test-digest": "72a9e1d8ab5396a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7651-noninteger-numeric-to-group", "test-digest": "2c7de13165ad113d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb878_invoke_content_move_rules", "test-digest": "35e07500e33519f4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-group-formal-pointer-by-content", "test-digest": "e6da552b1c4913e0", "shows": ["not-a-move"], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_formal_by_content", "test-digest": "12c86cc158abff63", "shows": ["as-move"], "how": "read", "reader": "opus"}]}

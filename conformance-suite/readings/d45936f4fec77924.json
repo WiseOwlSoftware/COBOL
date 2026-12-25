@@ -1,0 +1,6 @@
+{"rule-digest": "d45936f4fec77924",
+ "parts": [
+  {"id": "null", "text": "an implicit data-address pointer is created with an initial value of NULL", "observable": "yes", "restricts": "no"},
+  {"id": "life-cycle", "text": "its life cycle", "observable": "no", "restricts": "no", "clause": "§2002:13.16.5.3", "quote": "The life cycle of this implicit data-address pointer is described in 8.6.4"}],
+ "pairs": [
+  {"test": "automatic_data_and_based_items", "test-digest": "b0c8e78f649c3e42", "shows": ["null"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "f0617192f5b0f4f4",
+ "parts": [
+  {"id": "rule", "text": "identifier-4 must be set to a value greater than zero before the statement", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.25.4", "quote": "must be set to an initial value greater than zero prior to the execution of the STRING statement"}],
+ "pairs": [
+  {"test": "g85_f14_01", "test-digest": "0e3149b4a21f864a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

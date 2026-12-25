@@ -1,0 +1,9 @@
+{"rule-digest": "5419ea4c44bd6c80",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_27", "test-digest": "0864cff966787e90", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_family_notes", "test-digest": "e810e8cf732b41fc", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table21_fraction_part_type_control", "test-digest": "ad9692431b159c5c", "shows": ["num"], "how": "read", "reader": "sonnet"}]}

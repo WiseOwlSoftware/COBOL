@@ -1,5 +1,9 @@
 {"rule-digest": "d08924dca5c30e59",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "retrieval", "text": "a record can be read through its alternate key", "observable": "yes", "restricts": "no"},
+  {"id": "duplicates", "text": "with DUPLICATES several records may have the same value of the key", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "83fa83847c4903ee", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "2002-GR-9_1_12_4-2-2", "test-digest": "373c4af4745f8d48", "shows": ["duplicates"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_7_3-p1", "test-digest": "2f0680573c432b3d", "shows": ["retrieval"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_51_4-42", "test-digest": "f4e7fcf647227a48", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_fixed_file_attributes_persist", "test-digest": "83fa83847c4903ee", "shows": ["retrieval", "duplicates"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "92428e2542cd8b32",
+ "parts": [
+  {"id": "copy", "text": "not affected by the replacing action of a COPY statement", "observable": "yes", "restricts": "no"},
+  {"id": "replace", "text": "or a REPLACE statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_3-1", "test-digest": "46a7a3e4f50b3f0d", "shows": ["replace"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_3_4-1", "test-digest": "418baec4b4df6f27", "shows": ["replace"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7902_copy_replacing_selected_lines_2002", "test-digest": "f5b69ae174c56e60", "shows": ["copy"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7902_define_within_replaced_text", "test-digest": "9fe60e169ea7c915", "shows": ["copy", "replace"], "how": "read", "reader": "claude-opus-5-6"}]}

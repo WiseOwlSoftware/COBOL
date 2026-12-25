@@ -1,0 +1,5 @@
+{"rule-digest": "1ce4fc59a4dc7597",
+ "parts": [
+  {"id": "rule", "text": "segments 50 through 99 are independent", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XVI_3_2_4-3", "test-digest": "94a00f674f06c51f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

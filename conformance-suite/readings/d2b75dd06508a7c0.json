@@ -1,0 +1,7 @@
+{"rule-digest": "d2b75dd06508a7c0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_19_2-3", "test-digest": "6d0544e955167d72", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "turn-one-exception-name-twice", "test-digest": "e6028e41e8942f13", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"}]}

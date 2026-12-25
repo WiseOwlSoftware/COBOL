@@ -1,0 +1,4 @@
+{"rule-digest": "0b093cc55ed8cfef",
+ "parts": [
+  {"id": "same", "text": "every entry of the run unit has the same record key", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+ "pairs": []}

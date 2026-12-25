@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1-1-2
-      *> rules: [2002-GR-7.1-1]
-      *> accept: [2002]
+      *> rules: [2002-GR-7.1-1, 2014-GR-7.2-p6, GR-7.2.1-p7,
+      *>    GR-7.2.1-p8]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:7.1 GR1 (Compiler directing facility). An output test:
       *> the program must translate and run at 2002 and DISPLAY exactly

@@ -1,5 +1,7 @@
 {"rule-digest": "9ac50e3671d7b537",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:8.5.1", "quote": "Each implementor shall provide a complete specification of the possible representations"}],
  "pairs": [
-  {"test": "clauses_determine_the_representation", "test-digest": "aee44864b63c122e", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "2002-GR-8_5_1-p1", "test-digest": "758793a70c2e00a2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "clauses_determine_the_representation", "test-digest": "aee44864b63c122e", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"},
+  {"test": "suite14_occurs_clauses_of_each_occurrence", "test-digest": "94e0f4715dc88dbb", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

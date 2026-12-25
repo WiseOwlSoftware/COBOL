@@ -1,0 +1,23 @@
+{"rule-digest": "fbb94369e4caceaa",
+ "parts": [
+  {"id": "string", "text": "the string, its simple insertion characters and its limits", "observable": "yes", "restricts": "no"},
+  {"id": "partial", "text": "to the left of the point only", "observable": "yes", "restricts": "no"},
+  {"id": "whole", "text": "every position: as before, and spaces for zero", "observable": "yes", "restricts": "no"},
+  {"id": "signs", "text": "+ and - by the sign of the value", "observable": "yes", "restricts": "no"},
+  {"id": "character", "text": "character-1 with NEGATIVE and with POSITIVE", "observable": "yes", "restricts": "no"},
+  {"id": "truncation", "text": "the value after truncation is edited", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb2639_floating_char1_digit_positions", "test-digest": "8f480e67d17b3920", "shows": ["partial", "whole", "truncation"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4514_deedit_embedded_char1_sign", "test-digest": "e073d3940c363732", "shows": ["string", "partial", "signs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4621_deedit_char1_outside_floating_string", "test-digest": "91d448377f71d12c", "shows": ["partial", "signs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4703_deedit_for_floating_embedded_landing", "test-digest": "452200962c626283", "shows": ["string", "partial", "character"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4755_deedit_for_floating_blank_landing_before_z", "test-digest": "8a28c116095aa24d", "shows": ["partial"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4799_implied_point_ends_suppression", "test-digest": "0fb22542d2bcf513", "shows": ["whole"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["string"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb490_simple_insertion_comma_mode", "test-digest": "6a78d3a042504957", "shows": ["string"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb490_simple_insertion_strings_2023", "test-digest": "8ab3467a891738cb", "shows": ["string", "partial", "signs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["partial"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6116_picture_one_extended_floating_string_2023", "test-digest": "69e070f462d9a5e3", "shows": ["partial"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6177_picture_floating_extended_after_insertion_2023", "test-digest": "af6d81e1966f3cd5", "shows": ["partial"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7860_extended_floating_across_implied_point", "test-digest": "c9dbed4693f5db3c", "shows": ["whole", "character", "truncation"], "how": "read", "reader": "claude-opus-5-6"}]}

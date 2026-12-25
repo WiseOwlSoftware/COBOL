@@ -1,0 +1,4 @@
+{"rule-digest": "a11b2d2ed515e5de",
+ "parts": [
+  {"id": "reference", "text": "further details are in 9.3", "observable": "no", "restricts": "no", "clause": "§2023:8.6.4", "quote": "Further details are specified in 9.3.1, Objects and classes, 9.3.9, Class inheritance, and 9.3.14, Object life cycle."}],
+ "pairs": []}

@@ -57,7 +57,7 @@ public sealed class CopyProcessor(
         var loc = mapped.LocateAt(pos);   // the SOURCE position
         int line = loc.Line + 1;
         _diagnostics.Report(verdict, "a non-pseudo-text COPY REPLACING operand (identifier/literal/word) was removed in "
-            + "COBOL-2023 (Annex E.2 item 1 bullet 4) — use ==pseudo-text==; first use at line " + line, loc, default);
+            + "COBOL-2023 (ISO §2023:E.2 item 1 bullet 4) — use ==pseudo-text==; first use at line " + line, loc, default);
     }
 
     // One report per compilation for the archaic identifier operand (text-1 / text-2, §2002:7.1.2.2 SR9 / §2014:7.2.2.2 SR9).
@@ -146,6 +146,13 @@ public sealed class CopyProcessor(
     private void Report(DiagnosticDescriptor descriptor, SourceLocation at, params object[] args)
         => _diagnostics?.Report(descriptor, at, TextSpan.Empty, args);
 
+    private EditionInfo Edition => EditionInfo.Of(dialectLevel, permissive);
+
+    /// <summary>The rule of a COPY statement inside library text in the edition in force. From COBOL-2002 one general rule forbids a statement
+    /// that copies itself and asks for the nesting of at least 5 levels; COBOL-85 admits no COPY statement in library text at all.</summary>
+    private string LibraryTextCopyRule =>
+        Edition.CiteRule("§1985:XII.2.4 GR12", "§2023:7.2.3.4 GR12", y2002: "§2002:7.1.2.3 GR14", y2014: "§2014:7.2.2.3 GR13");
+
     /// <summary>The disposition of one resolved COPY statement.</summary>
     internal enum CopyOutcome { Found, NotFound, Circular }
 
@@ -217,14 +224,17 @@ public sealed class CopyProcessor(
             // provide access to the library text": text that cannot be located is an error at every edition and on
             // every path — never a silently omitted COPY.
             string named = statement.LibraryName is { } lib ? $"{libraryName} OF {lib}" : libraryName;
-            Report(DiagnosticDescriptors.COBOL3620, at, named, string.Join("; ", _locator.LibraryPlaces()));
+            Report(DiagnosticDescriptors.COBOL3620, at, named, string.Join("; ", _locator.LibraryPlaces()),
+                statement.LibraryName is null
+                    ? Edition.CiteRule("§1985:XII.2.4 GR2", "§2023:7.2.3.4 GR1", y2002: "§2002:7.1.2.3 GR1", y2014: "§2014:7.2.2.3 GR1")
+                    : Edition.CiteRule("§1985:XII.2.4 GR2", "§2023:7.2.3.4 GR2", y2002: "§2002:7.1.2.3 GR2", y2014: "§2014:7.2.2.3 GR2"));
             return new OneCopyResult(CopyOutcome.NotFound, $"{TextCarrier.CopyNote.Text}{named} — library text not found", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
         }
         if (!alreadyIncluded.Add(copybookPath))
         {
             // ISO §2023:7.2.3.4 GR12: "The library text being copied shall not cause the processing of a COPY statement
             // that directly or indirectly copies itself."
-            Report(DiagnosticDescriptors.COBOL3621, at, libraryName);
+            Report(DiagnosticDescriptors.COBOL3621, at, libraryName, LibraryTextCopyRule);
             return new OneCopyResult(CopyOutcome.Circular, $"{TextCarrier.CopyNote.Text}{libraryName} — circular include skipped", null, TextName: libraryName, LibraryName: statement.LibraryName, Suppress: statement.Suppress);
         }
 
@@ -647,7 +657,7 @@ public sealed class CopyProcessor(
         string text = mapped.Text;
         if (depth > MaxCopyDepth)
         {
-            Report(DiagnosticDescriptors.COBOL3622, mapped.LocateAt(0), MaxCopyDepth);
+            Report(DiagnosticDescriptors.COBOL3622, mapped.LocateAt(0), MaxCopyDepth, LibraryTextCopyRule);
             return mapped;
         }
         // A block of ONE EMPTY LINE (a blank line between two directives) holds no COPY statement, and the writer below,

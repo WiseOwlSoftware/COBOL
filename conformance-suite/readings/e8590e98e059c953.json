@@ -1,0 +1,9 @@
+{"rule-digest": "e8590e98e059c953",
+ "parts": [
+  {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"},
+  {"id": "indirect", "text": "indirectly", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "constant-byte-length-cycle", "test-digest": "d4612af51d02c7e2", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "constant-length-indirect-cycle", "test-digest": "4e9575da1fc477f9", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "pb1231-constant-length-cycle", "test-digest": "a03a5dab8de0d8cd", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}

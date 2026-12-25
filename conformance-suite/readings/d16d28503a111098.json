@@ -1,0 +1,4 @@
+{"rule-digest": "d16d28503a111098",
+ "parts": [
+  {"id": "not-eop", "text": "a successful WRITE without the end-of-page condition executes the NOT END-OF-PAGE phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,20 @@
+{"rule-digest": "849049d89d694f28",
+ "parts": [
+  {"id": "thru", "text": "a range written with THRU", "observable": "yes", "restricts": "no"},
+  {"id": "through", "text": "a range written with THROUGH", "observable": "yes", "restricts": "no"},
+  {"id": "times", "text": "TIMES with an identifier and with an integer", "observable": "yes", "restricts": "no"},
+  {"id": "until", "text": "UNTIL without and with TEST BEFORE and TEST AFTER", "observable": "yes", "restricts": "no"},
+  {"id": "varying", "text": "VARYING an identifier, FROM and BY with literals and identifiers, BY omitted", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "index-names in VARYING, AFTER and FROM", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "AFTER phrases", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "the inline format with TIMES, UNTIL and VARYING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-14_8_27_1", "test-digest": "bf895ebf929ec920", "shows": ["thru", "after"], "how": "read", "reader": "opus"},
+  {"test": "g2prf20_inline_outofline_set", "test-digest": "8c31d22f5ff71eed", "shows": ["thru", "inline"], "how": "read", "reader": "opus"},
+  {"test": "g2prf21_varying_sequence", "test-digest": "19b435d640b41ced", "shows": ["varying", "after"], "how": "read", "reader": "opus"},
+  {"test": "integers_in_occurs_and_perform", "test-digest": "6198353b58f27e2a", "shows": ["times"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_test_before_default", "test-digest": "522e4bd6293cfea5", "shows": ["until", "inline"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_thru_through_equivalent", "test-digest": "47d5dbd598409836", "shows": ["thru", "through"], "how": "read", "reader": "opus"},
+  {"test": "pb436_varying_after_from_outer", "test-digest": "24eec00c6ace0938", "shows": ["varying", "index", "after"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_perform_through_test_forms_85", "test-digest": "463177958052d941", "shows": ["thru", "through", "times", "until"], "how": "read", "reader": "opus"},
+  {"test": "pb86_perform_times_function_count", "test-digest": "17b6afd9b7dfd088", "shows": ["thru", "times"], "how": "read", "reader": "opus"}]}

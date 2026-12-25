@@ -1,0 +1,8 @@
+{"rule-digest": "7745b5f10006b48b",
+ "parts": [
+  {"id": "read", "text": "after the successful execution of a READ statement", "observable": "yes", "restricts": "no"},
+  {"id": "return", "text": "after the successful execution of a RETURN statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["read", "return"], "how": "read", "reader": "opus"},
+  {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["read", "return"], "how": "read", "reader": "opus"},
+  {"test": "pb721_zero_length_record", "test-digest": "4797bad27bb5b6fc", "shows": ["read"], "how": "read", "reader": "opus"}]}

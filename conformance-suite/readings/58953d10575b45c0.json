@@ -1,0 +1,11 @@
+{"rule-digest": "58953d10575b45c0",
+ "parts": [
+  {"id": "persistence", "text": "a variable-length item persists as any other item of its section", "observable": "yes", "restricts": "no"},
+  {"id": "revert", "text": "it reverts to its initial state under the same circumstances as other items", "observable": "yes", "restricts": "no"},
+  {"id": "capacity", "text": "the initial capacity of a dynamic-capacity table is that of 8.5.1.9", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the VALUE clause defines the initial length of a dynamic-length item", "observable": "yes", "restricts": "no"},
+  {"id": "no-value", "text": "without VALUE its initial length is zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_6_4-p12", "test-digest": "b79b1a6cac85abce", "shows": ["persistence", "revert", "capacity", "value"], "how": "read", "reader": "opus"},
+  {"test": "l1_vldi_initial_program_reverts", "test-digest": "1f8f56dcf308da65", "shows": ["persistence", "revert", "capacity", "no-value"], "how": "read", "reader": "opus"},
+  {"test": "suite14_local_storage_variable_length_items", "test-digest": "760b0ae0c918968a", "shows": ["revert", "capacity", "value", "no-value"], "how": "read", "reader": "opus"}]}

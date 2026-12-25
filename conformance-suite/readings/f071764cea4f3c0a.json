@@ -1,0 +1,10 @@
+{"rule-digest": "f071764cea4f3c0a",
+ "parts": [
+  {"id": "named", "text": "the named locale is used", "observable": "yes", "restricts": "no"},
+  {"id": "current", "text": "otherwise the current locale", "observable": "yes", "restricts": "no"},
+  {"id": "missing", "text": "an unavailable locale sets EC-LOCALE-MISSING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_52_4-1", "test-digest": "c5a952b646aeebfd", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "locale_date_in_every_locale", "test-digest": "8e4c9c7525557212", "shows": ["named", "current", "missing"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_date_by_locale_name", "test-digest": "eaac14fa9a0a403e", "shows": ["named", "current"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_set_to_a_missing_locale", "test-digest": "b907844a485764aa", "shows": ["missing"], "how": "read", "reader": "sonnet"}]}

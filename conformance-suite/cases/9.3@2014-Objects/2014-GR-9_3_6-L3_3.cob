@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-9_3_6-L3_3
-      *> rules: [2014-GR-9.3.6-L3.3, 2014-FMT-12.3.6.1]
-      *> accept: [2014]
-      *> requires: [A.4.9, A.4.12]
+      *> rules: [2014-GR-9.3.6-L3.3, 2014-FMT-12.3.6.1, GR-9.3.6-L3.3]
+      *> accept: {from: 2014}
+      *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:9.3.6 GRL3.3 (Objects). An output test: the program must
       *> translate and run at 2014 and DISPLAY exactly the lines its
@@ -18,8 +17,8 @@
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            CURRENCY SIGN IS "USD" WITH PICTURE SYMBOL "$"
-           LOCALE LA IS "en-US"
-           LOCALE LB IS "de-DE".
+           LOCALE LA IS SUITE-LOCALE
+           LOCALE LB IS SUITE-LOCALE-2.
        REPOSITORY.
            CLASS MXC
            CLASS MXD.
@@ -64,7 +63,7 @@
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            CURRENCY SIGN IS "USD" WITH PICTURE SYMBOL "$"
-           LOCALE LX IS "en-US".
+           LOCALE LX IS SUITE-LOCALE.
        REPOSITORY.
            CLASS BASE.
        IDENTIFICATION DIVISION.

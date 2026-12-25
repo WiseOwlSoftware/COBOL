@@ -1,0 +1,7 @@
+{"rule-digest": "cf34cfbe49fb3cf8",
+ "parts": [
+  {"id": "random", "text": "random", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic", "text": "dynamic", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "rewrite-invalid-key-missing-relative", "test-digest": "900b375462db874f", "shows": ["random"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-invalid-key-missing-relative-dynamic", "test-digest": "7e3bd73875d66b70", "shows": ["dynamic"], "how": "read", "reader": "opus"}]}

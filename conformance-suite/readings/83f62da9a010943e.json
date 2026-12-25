@@ -1,0 +1,10 @@
+{"rule-digest": "83f62da9a010943e",
+ "parts": [
+  {"id": "class", "text": "AS a class-name", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "FACTORY OF", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "ONLY", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "AS an interface-name", "observable": "yes", "restricts": "no"},
+  {"id": "universal", "text": "AS UNIVERSAL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_4_3_5_2", "test-digest": "f003be6daf8b5eba", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["class", "factory", "only", "interface"], "how": "read", "reader": "opus"}]}

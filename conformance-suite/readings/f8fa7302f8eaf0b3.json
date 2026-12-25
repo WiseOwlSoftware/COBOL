@@ -1,0 +1,7 @@
+{"rule-digest": "f8fa7302f8eaf0b3",
+ "parts": [
+  {"id": "omission", "text": "subject and relational operator are omitted", "observable": "yes", "restricts": "no"},
+  {"id": "not", "text": "the optional NOT phrase before the object", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f11_02", "test-digest": "16372bfafded905d", "shows": ["omission"], "how": "read", "reader": "opus"},
+  {"test": "pb5861_not_not_relation_sweep_85", "test-digest": "185cf4c901bd0ef4", "shows": ["not"], "how": "read", "reader": "opus"}]}

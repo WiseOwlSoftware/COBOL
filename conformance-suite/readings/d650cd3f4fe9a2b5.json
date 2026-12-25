@@ -1,0 +1,11 @@
+{"rule-digest": "d650cd3f4fe9a2b5",
+ "parts": [
+  {"id": "body-group", "text": "identifier-1 is evaluated at the start of the processing of each body group", "observable": "yes", "restricts": "no"},
+  {"id": "page", "text": "during the page advance when there is one, so that the new page has the new value", "observable": "yes", "restricts": "no"},
+  {"id": "until", "text": "the value is used until the next evaluation", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_12_3-3", "test-digest": "0024edefb6a495b7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6349_ec_argument_function_report_operands", "test-digest": "73a9bdab2cf39c68", "shows": ["body-group"], "how": "read", "reader": "opus"},
+  {"test": "pb9018_code_identifier_evaluated_once_for_each_group", "test-digest": "65509cd35d888054", "shows": ["body-group"], "how": "read", "reader": "opus"},
+  {"test": "pb9018_code_identifier_with_headings", "test-digest": "2a624a172c09e5b4", "shows": ["body-group"], "how": "read", "reader": "opus"},
+  {"test": "suite02_code_identifier_over_a_page_advance", "test-digest": "656e10f223bc944e", "shows": ["body-group", "page", "until"], "how": "read", "reader": "sonnet"}]}

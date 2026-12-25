@@ -1,0 +1,14 @@
+{"rule-digest": "82a444f1eb6c0764",
+ "parts": [
+  {"id": "positions", "text": "Reference format is described in terms of character positions on a line", "observable": "no", "restricts": "no", "clause": "§2023:6.1", "quote": "Reference format is described in terms of character positions on a line on an input-output medium"},
+  {"id": "source", "text": "A COBOL compiler shall accept source text written in reference format", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "and library text written in reference format", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "The implementor shall specify the meaning of lines and character positions", "observable": "implementor", "restricts": "no", "clause": "§2023:6.1", "quote": "The implementor shall specify the meaning of lines and character positions"},
+  {"id": "first", "text": "the first character-string of a compilation group is treated as though it were preceded by a separator space", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "the last character-string of a compilation group is treated as though it were followed by a separator space", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6-1-last-string", "test-digest": "992aceab0b91ac0b", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-6_1-1", "test-digest": "5266d67308ede4f3", "shows": ["source"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["library"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["source"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["source", "first"], "how": "read", "reader": "claude-opus-5-6"}]}

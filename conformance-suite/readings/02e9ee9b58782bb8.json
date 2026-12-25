@@ -1,0 +1,15 @@
+{"rule-digest": "02e9ee9b58782bb8",
+ "parts": [
+  {"id": "local-storage", "text": "a based entry may stand in the local-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "a based entry may stand in the linkage section", "observable": "yes", "restricts": "no"},
+  {"id": "unassociated", "text": "a based entry is not associated with data at first", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "assigning the address of a data item to its implicit pointer associates it", "observable": "yes", "restricts": "no"},
+  {"id": "allocate", "text": "an ALLOCATE statement associates it", "observable": "yes", "restricts": "no"},
+  {"id": "address-of", "text": "ADDRESS OF data-name references the implicit pointer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_6_4-p1", "test-digest": "7edcb988c69c9ca0", "shows": ["set", "address-of"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_5_4-2", "test-digest": "28b014694f20a268", "shows": ["unassociated", "set", "address-of"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_3_4-10", "test-digest": "53c02ff514e48730", "shows": ["allocate"], "how": "read", "reader": "opus"},
+  {"test": "based_entry_of_the_local_storage_section", "test-digest": "f9e6edb960660707", "shows": ["local-storage", "unassociated", "set", "allocate", "address-of"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_linkage_based_access", "test-digest": "0576d8e1f49dd2c4", "shows": ["linkage", "unassociated", "set", "allocate", "address-of"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_recursive_initial_pointer_lifetime", "test-digest": "1888a5b42397d2bc", "shows": ["local-storage", "set"], "how": "read", "reader": "opus"}]}

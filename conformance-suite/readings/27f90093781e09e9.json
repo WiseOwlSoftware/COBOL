@@ -1,0 +1,6 @@
+{"rule-digest": "27f90093781e09e9",
+ "parts": [
+  {"id": "clause", "text": "the LOCALE clause of SPECIAL-NAMES", "observable": "yes", "restricts": "no"},
+  {"id": "alphabet", "text": "the LOCALE phrases of the ALPHABET clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "alphabet_of_two_locales_orders_a_table", "test-digest": "78ec8c3c61ecf820", "shows": ["clause", "alphabet"], "how": "read", "reader": "sonnet"}]}

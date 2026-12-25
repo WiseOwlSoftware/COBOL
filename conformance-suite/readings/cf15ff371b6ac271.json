@@ -1,0 +1,6 @@
+{"rule-digest": "cf15ff371b6ac271",
+ "parts": [
+  {"id": "strong", "text": "If identifier-1 is a strongly-typed group item, the data-address-identifier is restricted to the type of identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "If identifier-1 is a restricted data-pointer, the data-address-identifier is restricted to the type of identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1408_address_of_restricted_pointer", "test-digest": "0dd2529128a9c632", "shows": ["strong", "pointer"], "how": "read", "reader": "opus"}]}

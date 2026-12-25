@@ -134,15 +134,20 @@ FOUR DIVISIONS
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/IV.4.4@1985-EXPLICIT-AND-IMPLICIT-SPECIFICATIONS/1985-GR-IV_4_4_2-p1`
 - `conformance-suite/cases/IV.5.3@1985-STRUCTURE/1985-FMT-IV_5_3_1`
 - `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-IV_5_2-p2`
 - `conformance-suite/cases/IV.5@1985-A-COBOL-SOURCE-PROGRAM/1985-SR-IV_5_2-p1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-FMT-VI_2_3_1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2`
+- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-control-85`
+- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-no-end-header-85`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-SR-VI_2_3_2-1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/g85_f05_01`
 - `conformance-suite/cases/VI.2@1985-A-COBOL-SOURCE-PROGRAM/1985-GR-VI_2_2-p2`
+- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1`
+- `conformance-suite/cases/X.2@1985-NESTED-SOURCE-PROGRAMS/1985-SR-X_2_2-p1-control`
 <!-- /generated:proven-by -->

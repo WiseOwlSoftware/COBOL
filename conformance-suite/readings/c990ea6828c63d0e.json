@@ -1,0 +1,7 @@
+{"rule-digest": "c990ea6828c63d0e",
+ "parts": [
+  {"id": "relative", "text": "If the organization of the write file is relative, format 2 shall be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed", "text": "If the organization of the write file is indexed, format 2 shall be specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "w-advancing-on-indexed", "test-digest": "e892e2630bd5c623", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "w-advancing-on-relative", "test-digest": "88b4271363bb9e92", "shows": ["relative"], "how": "read", "reader": "opus"}]}

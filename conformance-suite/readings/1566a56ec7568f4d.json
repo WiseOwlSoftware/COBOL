@@ -1,0 +1,7 @@
+{"rule-digest": "1566a56ec7568f4d",
+ "parts": [
+  {"id": "num1", "text": "argument-1 numeric", "observable": "yes", "restricts": "no"},
+  {"id": "num2", "text": "argument-2, repeated, numeric", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "a numeric present value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_74_3-1", "test-digest": "a7ff4c5318bdc5b3", "shows": ["num1", "num2", "value"], "how": "read", "reader": "sonnet"}]}

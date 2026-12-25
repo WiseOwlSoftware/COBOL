@@ -1,0 +1,17 @@
+{"rule-digest": "e93aa6ff967aed73",
+ "parts": [
+  {"id": "fixed", "text": "format 1: OCCURS integer-2 TIMES", "observable": "yes", "restricts": "no"},
+  {"id": "keys", "text": "ASCENDING and DESCENDING KEY, several data-names, the phrase repeated", "observable": "yes", "restricts": "no"},
+  {"id": "indexed", "text": "INDEXED BY one and several index-names", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "format 2: integer-1 TO integer-2 DEPENDING ON", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "format 3: TO, DEPENDING ON, STEP", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "format 4: DYNAMIC, CAPACITY IN, FROM, TO, INITIALIZED, KEY, INDEXED BY", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_38_2", "test-digest": "199bb3e2ff56f138", "shows": ["fixed", "depending"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-13_18_38_4-17", "test-digest": "3332a1878e7925b9", "shows": ["dynamic"], "how": "read", "reader": "sonnet"},
+  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["fixed", "keys", "indexed", "depending"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["dynamic"], "how": "read", "reader": "sonnet"},
+  {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["keys"], "how": "read", "reader": "sonnet"},
+  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["report"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_occurs_keys_and_indexes_repeated", "test-digest": "7ca4b8d6b418a19a", "shows": ["keys", "indexed"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_dynamic_table_with_keys_and_indexes", "test-digest": "31b6e47136e6032f", "shows": ["keys", "dynamic"], "how": "read", "reader": "sonnet"}]}

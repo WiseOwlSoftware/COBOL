@@ -1,0 +1,6 @@
+{"rule-digest": "13adf9c13eb6350e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb485_level_number_legal_forms", "test-digest": "1f1745b9ad69b58c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_14_2-6
-      *> rules: [2014-SR-13.18.14.2-6]
+      *> rules: [2014-SR-13.18.14.2-6, 2002-SR-13.16.14.2-6,
+      *>    SR-13.18.14.3-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: suite14_column_equal_to_page_width
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.14.2 SR6 (COLUMN clause). A refusal: the rule
       *> forbids line 16 of the program below, and WiseOwl refuses it at
@@ -24,8 +27,7 @@
        RD  R1 PAGE LIMIT IS 20 LINES 20 COLUMNS.
        01  D1 TYPE DE.
            03  LINE PLUS 1.
-               05  COLUMN PLUS 21 PIC X VALUE "A".
-               05  COLUMN 20 PIC X VALUE "B".
+<<             05  COLUMN PLUS 21 PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.

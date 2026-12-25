@@ -1,0 +1,6 @@
+{"rule-digest": "1f6457b605074781",
+ "parts": [
+  {"id": "never", "text": "a tag that no RECEIVE gave: the SEND is unsuccessful and the exception condition is raised", "observable": "yes", "restricts": "no"},
+  {"id": "answered", "text": "a requestor already responded to: unsuccessful", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other"}],
+ "pairs": [
+  {"test": "send-response-no-requester", "test-digest": "fe9d70e2fa623889", "shows": ["never"], "how": "read", "reader": "claude-opus-5-6"}]}

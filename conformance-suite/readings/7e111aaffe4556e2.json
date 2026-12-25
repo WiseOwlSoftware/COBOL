@@ -1,0 +1,8 @@
+{"rule-digest": "7e111aaffe4556e2",
+ "parts": [
+  {"id": "name", "text": "The report description entry names a report", "observable": "yes", "restricts": "no"},
+  {"id": "describes", "text": "its general physical and logical structure", "observable": "no", "restricts": "no", "clause": "§2023:13.14.1", "quote": "describes its general physical and logical structure"}],
+ "pairs": [
+  {"test": "2002-GR-13_12-p1", "test-digest": "de4f3595f0c7c04a", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_7_5-p1", "test-digest": "35382e721fe6dbed", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["name"], "how": "read", "reader": "opus"}]}

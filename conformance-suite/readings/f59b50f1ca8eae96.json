@@ -1,0 +1,7 @@
+{"rule-digest": "f59b50f1ca8eae96",
+ "parts": [
+  {"id": "forms", "text": "format 1 and every phrase of format 2 but the mnemonic-name", "observable": "yes", "restricts": "no"},
+  {"id": "mnemonic", "text": "ADVANCING mnemonic-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "send-advancing-mnemonic-name-85", "test-digest": "fabfaddd3de96cd9", "shows": ["mnemonic"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_send_forms_accepted", "test-digest": "6ca9c3283471e7b6", "shows": ["forms"], "how": "read", "reader": "opus"}]}

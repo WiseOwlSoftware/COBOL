@@ -1,0 +1,10 @@
+{"rule-digest": "d084fda659fdb6e9",
+ "parts": [
+  {"id": "record", "text": "RECORD SEQUENTIAL and SEQUENTIAL", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "LINE SEQUENTIAL", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "RELATIVE", "observable": "yes", "restricts": "no"},
+  {"id": "indexed", "text": "INDEXED", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb706_organization_record_sequential", "test-digest": "cc4803beae9a8ded", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "suite23_line_sequential_permanent_order", "test-digest": "61efaab149c7c21c", "shows": ["line"], "how": "read", "reader": "opus"},
+  {"test": "suite23_organization_of_a_file", "test-digest": "1f0e7056e0a4d4b0", "shows": ["relative", "indexed"], "how": "read", "reader": "opus"}]}

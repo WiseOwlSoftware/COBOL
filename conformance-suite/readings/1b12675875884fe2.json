@@ -1,0 +1,6 @@
+{"rule-digest": "1b12675875884fe2",
+ "parts": [
+  {"id": "rule", "text": "CURRENT: the outermost program of the running compilation unit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "module_name_nested_two_levels", "test-digest": "bc1f2ed9cd224c49", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb36_module_name_invoke_activation", "test-digest": "a389db12d7d535f7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

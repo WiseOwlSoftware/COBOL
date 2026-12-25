@@ -1,0 +1,17 @@
+{"rule-digest": "9eae3248b788babf",
+ "parts": [
+  {"id": "delimited", "text": "DELIMITED BY with ALL and OR", "observable": "yes", "restricts": "no"},
+  {"id": "delimited-all", "text": "DELIMITED BY ALL: the ALL before the first delimiter", "observable": "yes", "restricts": "no"},
+  {"id": "delimiter-count", "text": "DELIMITER IN and COUNT IN", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-tallying", "text": "WITH POINTER and TALLYING IN", "observable": "yes", "restricts": "no"},
+  {"id": "overflow", "text": "ON OVERFLOW and NOT ON OVERFLOW, in either order, END-UNSTRING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf02_05", "test-digest": "873609659c047c00", "shows": ["delimited", "delimited-all"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c35_unstring_not_on_overflow", "test-digest": "1dc9aeac00fe2d3e", "shows": ["pointer-tallying"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c35_unstring_or_delimiter_sequence", "test-digest": "b515b18d8e3b4481", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c35_unstring_or_operands_equal", "test-digest": "5d3cb028e49dae58", "shows": ["delimited", "delimiter-count"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c35_unstring_receiving_operands", "test-digest": "a962656aebd65ffc", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c35_unstring_tallying_accessed", "test-digest": "e087297df01f01c6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["delimited", "delimited-all"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7993_statement_operands_left_to_right", "test-digest": "067a2e5a089cb721", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["overflow"], "how": "read", "reader": "claude-opus-5-6"}]}

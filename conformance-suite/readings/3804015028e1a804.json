@@ -1,0 +1,19 @@
+{"rule-digest": "3804015028e1a804",
+ "parts": [
+  {"id": "object-reference", "text": "Identifier-1 shall be an object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "class", "text": "the class identified by that object-class-name or one of the superclasses of that class shall be specified in the RAISING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "class-factory", "text": "a) the presence or absence of the FACTORY phrase is the same in the data description entry of identifier-1 as in the RAISING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "the interface referenced by that interface-name shall conform to an interface specified in the RAISING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-factory", "text": "b) the presence or absence of the FACTORY phrase in the data description entry of identifier-1 and in the RAISING phrase", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.60.2", "quote": "[ FACTORY OF ] object-class-name-1 [ ONLY ]"},
+  {"id": "active-class", "text": "c) the class of the object containing the statement, or one of its superclasses, in the RAISING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "active-class-factory", "text": "c) the presence or absence of the FACTORY phrase shall be the same as that specified in the RAISING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "universal", "text": "Identifier-1 shall not be a universal object reference", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_17_2-4-2", "test-digest": "28ab7cce4e693001", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_17_2-4-3", "test-digest": "7d78996312d22292", "shows": ["class-factory"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_17_2-4-4", "test-digest": "a91c67ba3476fc14", "shows": ["active-class"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_17_2-4-5", "test-digest": "f060ff5cfbfc476e", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "pb4722-goback-raising-non-object-position", "test-digest": "698de93903a85680", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "pb5716-goback-raising-active-class-factory", "test-digest": "38995c9290b0ef05", "shows": ["active-class-factory"], "how": "read", "reader": "opus"},
+  {"test": "pb815-raising-factory-presence-mismatch", "test-digest": "97bdab9cf887f971", "shows": ["class-factory"], "how": "read", "reader": "opus"},
+  {"test": "strong14-goback-raising-interface", "test-digest": "2496dd8ed8ab43c9", "shows": ["interface"], "how": "read", "reader": "opus"}]}

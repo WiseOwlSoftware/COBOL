@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6888-rel-write-size-large-85
-      *> rules: [1985-GR-VIII.4.9.4-8]
+      *> rules: [1985-GR-VIII.4.9.4-8, 1985-GR-VIII.1.3.4-L2.5]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

@@ -1,0 +1,14 @@
+{"rule-digest": "4a7f23e991606caa",
+ "parts": [
+  {"id": "none", "text": "no exception: one space", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "runtime element name followed by semicolon and space", "observable": "yes", "restricts": "no"},
+  {"id": "prop", "text": "propagated condition: name of the element where it occurred", "observable": "yes", "restricts": "no"},
+  {"id": "pa", "text": "no paragraph or section form", "observable": "yes", "restricts": "no"},
+  {"id": "pbc", "text": "paragraph OF section and section-only forms", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "implementor line identifier appended", "observable": "yes", "restricts": "no"},
+  {"id": "case", "text": "names exactly as written in the source (letter case preserved)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_25_2-2", "test-digest": "85d7673d51da68a9", "shows": ["none", "name", "pbc"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_location_names_as_written", "test-digest": "8fad6692fed2463b", "shows": ["none", "name", "prop", "pa", "pbc", "line", "case"], "how": "read", "reader": "sonnet"},
+  {"test": "g2tn05_with_location", "test-digest": "e1900417adfccb70", "shows": ["name", "line"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_exception_location_section_only", "test-digest": "42137c7a5fb60366", "shows": ["pbc", "line"], "how": "read", "reader": "sonnet"}]}

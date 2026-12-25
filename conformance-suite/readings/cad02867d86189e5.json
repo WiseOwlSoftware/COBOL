@@ -1,0 +1,5 @@
+{"rule-digest": "cad02867d86189e5",
+ "parts": [
+  {"id": "rule", "text": "the greatest integer not greater than argument-1: -1.5 gives -2, +1.5 gives +1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_l1_integer_floor_85", "test-digest": "6258b2a073ade514", "shows": ["rule"], "how": "read", "reader": "opus"}]}

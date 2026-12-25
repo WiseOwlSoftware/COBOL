@@ -91,6 +91,9 @@ def case_05_the_indicator_area(expect):
     floating = {"2002": ["obsolete: G.2(2)"]}
     for name, held in (("free form", _run("<<  >>D DISPLAY A")), ("fixed form", _held(*top, "<<         >>d DISPLAY A.", form="fixed"))):
         expect.equal(f"a floating debugging indicator in {name}", {e: n for e, n in held.items() if e != "85"}, floating)
+    after_text = _held(*top, '<<         DISPLAY "A" >>D DISPLAY "B".', form="fixed")
+    expect.equal("a floating debugging indicator after text", {e: n for e, n in after_text.items() if e != "85"}, floating)
+    expect.equal("its characters in a literal", _held(*top, '<<         DISPLAY "A >>D B".', form="fixed"), {})
     expect.equal("another directive", _run("<<>>DEFINE A AS 1"), {})
 
 
@@ -111,6 +114,8 @@ def case_07_a_move_of_a_figurative_constant_to_a_numeric_item(expect):
         expect.equal(operand, move(operand), archaic)
     expect.equal("ALL of a literal", move("ALL \"AB\""), {"85": ["obsolete: C.1(2)"], **archaic})
     expect.equal("ALL of a symbolic character", move("ALL SC"), {**archaic, "2023": ["obsolete: F.2(2)"]})
+    expect.equal("ALL in INSPECT and UNSTRING, a word of the format", [_run(s) for s in (
+        "<<INSPECT X REPLACING ALL \"AB\" BY \"CD\"", "<<UNSTRING X DELIMITED BY ALL \"AB\" INTO Y")], [{}, {}])
     expect.equal("QUOTES", move("QUOTES"), {"2002": ["archaic: G.1(2)"], "2014": ["obsolete: F.2(3)"]})
     for operand in ("ZERO", "ALL ZEROS", "X", "\"AB\""):
         expect.equal(f"{operand} is none", move(operand), {})

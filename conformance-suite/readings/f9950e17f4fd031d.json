@@ -1,0 +1,10 @@
+{"rule-digest": "f9950e17f4fd031d",
+ "parts": [
+  {"id": "definition", "text": "a function definition", "observable": "yes", "restricts": "no"},
+  {"id": "definition-as", "text": "with the AS phrase", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "a function prototype", "observable": "yes", "restricts": "no"},
+  {"id": "prototype-as", "text": "with the AS phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-11_5_2", "test-digest": "8de43b581fd66475", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_5_4-2", "test-digest": "46c8501465c11a09", "shows": ["definition-as", "prototype-as"], "how": "read", "reader": "opus"},
+  {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": ["definition", "prototype"], "how": "read", "reader": "opus"}]}

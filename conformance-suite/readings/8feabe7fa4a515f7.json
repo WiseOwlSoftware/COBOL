@@ -1,0 +1,6 @@
+{"rule-digest": "8feabe7fa4a515f7",
+ "parts": [
+  {"id": "identified", "text": "the function to be activated is identified by function-prototype-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "characteristics", "text": "function-prototype-name-1 is used to determine the characteristics of the activated function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1100_class_repository_function_program", "test-digest": "86c66fbd7028f674", "shows": ["identified", "characteristics"], "how": "read", "reader": "opus"}]}

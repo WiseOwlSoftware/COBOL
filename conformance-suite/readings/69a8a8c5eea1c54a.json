@@ -1,0 +1,8 @@
+{"rule-digest": "69a8a8c5eea1c54a",
+ "parts": [
+  {"id": "external", "text": "LINAGE and EXTERNAL: the LINAGE-COUNTER data item is an external data item", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "LINAGE and GLOBAL: LINAGE-COUNTER is a global name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_4_5_4-3", "test-digest": "0e051881da4da735", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "l1c11_linage_counter_external_global", "test-digest": "c66add94fc4f5b00", "shows": ["external", "global"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_linage_counter_scope_85", "test-digest": "44c839d92cb07abe", "shows": ["external", "global"], "how": "read", "reader": "opus"}]}

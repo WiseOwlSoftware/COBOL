@@ -1,0 +1,7 @@
+{"rule-digest": "76559735294fe49c",
+ "parts": [
+  {"id": "attempts", "text": "Arithmetic-expression-1 specifies the number of times after the initial failure that access is attempted", "observable": "implementor", "restricts": "no", "clause": "§2023:14.7.9.3", "quote": "The implementor determines the interval between these attempts"},
+  {"id": "rounded", "text": "the value of arithmetic-expression-1 is rounded up to the next whole number", "observable": "implementor", "restricts": "no", "clause": "§2023:14.7.9.3", "quote": "The implementor determines the interval between these attempts"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_8_2-1", "test-digest": "f2a3aad4d007ce7b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "retry_times_and_seconds_2023", "test-digest": "4efa5ebe9d84d32b", "shows": [], "how": "read", "reader": "opus"}]}

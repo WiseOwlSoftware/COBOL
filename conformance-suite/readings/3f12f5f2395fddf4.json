@@ -1,0 +1,6 @@
+{"rule-digest": "3f12f5f2395fddf4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c09-factory-implements-not-in-class-repository", "test-digest": "56b6e3cf40f9d755", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c19-object-implements-not-in-class-repository", "test-digest": "572fd45609b50a71", "shows": ["rule"], "how": "read", "reader": "opus"}]}

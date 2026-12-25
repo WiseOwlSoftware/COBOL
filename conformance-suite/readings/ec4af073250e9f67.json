@@ -1,0 +1,7 @@
+{"rule-digest": "ec4af073250e9f67",
+ "parts": [
+  {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
+  {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "constant-byte-length-report-group", "test-digest": "04519306d8a48850", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "pb1226-constant-length-report-group", "test-digest": "37145b2e91473f1c", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}

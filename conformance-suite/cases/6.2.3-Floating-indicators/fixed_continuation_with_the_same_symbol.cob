@@ -15,7 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X PIC X(80) VALUE "ABC                                        
-      -    "DEF".
+<<    -    "DEF".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "DONE".

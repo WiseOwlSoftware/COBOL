@@ -1,0 +1,11 @@
+{"rule-digest": "d13f8a162f09f823",
+ "parts": [
+  {"id": "go-to", "text": "statements reached by GO TO, which need not be consecutive", "observable": "yes", "restricts": "no"},
+  {"id": "call", "text": "statements reached by CALL", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "statements reached by PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "declaratives", "text": "declarative procedures executed as a result of a statement in the range", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_21_4-11", "test-digest": "58331c203d85c1f6", "shows": ["go-to"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_21_4-14", "test-digest": "1463acbb16f6b7c7", "shows": ["perform"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-range-with-a-declarative", "test-digest": "67d1d478474d64ca", "shows": ["declaratives"], "how": "read", "reader": "opus"},
+  {"test": "r85_perform_range_reaches_another_program_by_call", "test-digest": "c1cee1359b9079ee", "shows": ["call"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "1035a2a1e148584e",
+ "parts": [
+  {"id": "item", "text": "alphabetic or alphanumeric data item accepted", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "alphanumeric literal accepted", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "size used", "observable": "yes", "restricts": "no"},
+  {"id": "strong", "text": "strongly-typed group treated as alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "shall be alphabetic or alphanumeric", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_2-2", "test-digest": "6791903f0ef1c441", "shows": ["item", "literal", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": ["item", "literal", "size", "strong"], "how": "read", "reader": "sonnet"},
+  {"test": "strongly_typed_group_as_alphanumeric_argument", "test-digest": "039a8986a156d5e2", "shows": ["size", "strong"], "how": "read", "reader": "sonnet"},
+  {"test": "type-alphanumeric-a-numeric-item", "test-digest": "c36336b0a48d36ed", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}

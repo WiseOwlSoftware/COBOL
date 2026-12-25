@@ -1,0 +1,14 @@
+{"rule-digest": "83f18f2609998450",
+ "parts": [
+  {"id": "add", "text": "For ADD statements when none of the operands is one of the listed kinds, the composite of operands shall not contain more than 31 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "divide", "text": "For DIVIDE statements when none of the operands is one of the listed kinds, the composite of operands shall not contain more than 31 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "multiply", "text": "For MULTIPLY statements when none of the operands is one of the listed kinds, the composite of operands shall not contain more than 31 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "subtract", "text": "For SUBTRACT statements when none of the operands is one of the listed kinds, the composite of operands shall not contain more than 31 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "beside", "text": "When any of the operands is one of the listed kinds, the composite of all other operands shall not contain more than 31 digits", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-composite-add", "test-digest": "a05d5d187f3766b8", "shows": ["add"], "how": "read", "reader": "opus"},
+  {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["beside"], "how": "read", "reader": "opus"},
+  {"test": "s14-composite-divide", "test-digest": "2b6e3588c555feea", "shows": ["divide"], "how": "read", "reader": "opus"},
+  {"test": "s14-composite-multiply", "test-digest": "c9739d7e1279cf7b", "shows": ["multiply"], "how": "read", "reader": "opus"},
+  {"test": "s14-composite-subtract", "test-digest": "6cbe353bc2f36248", "shows": ["subtract"], "how": "read", "reader": "opus"},
+  {"test": "strong14_composite_leaves_out_floating_point", "test-digest": "3db316c9768122f0", "shows": [], "how": "read", "reader": "sonnet"}]}

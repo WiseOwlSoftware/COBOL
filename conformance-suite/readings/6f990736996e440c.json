@@ -1,0 +1,7 @@
+{"rule-digest": "6f990736996e440c",
+ "parts": [
+  {"id": "legal", "text": "the entry has indicator or number, name, clauses and a period", "observable": "yes", "restricts": "no"},
+  {"id": "period", "text": "without the period it is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_7_4-p1", "test-digest": "e795caf47eb3b05a", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "entry-without-its-period-85", "test-digest": "41ef462d083d4a93", "shows": ["period"], "how": "read", "reader": "opus"}]}

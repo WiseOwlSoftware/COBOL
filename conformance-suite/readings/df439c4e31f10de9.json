@@ -1,0 +1,4 @@
+{"rule-digest": "df439c4e31f10de9",
+ "parts": [
+  {"id": "same", "text": "the specifications of the RECORD clause of the Sequential I-O module hold for an indexed file", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

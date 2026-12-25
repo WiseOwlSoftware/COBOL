@@ -1,0 +1,9 @@
+{"rule-digest": "64ac352eded24e64",
+ "parts": [
+  {"id": "normal", "text": "the procedure ends normally: the statement goes on", "observable": "yes", "restricts": "no"},
+  {"id": "not-normal", "text": "no normal end: the SORT is over", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb367b_sort_use_not_normal", "test-digest": "b5719d5f36ee5b65", "shows": ["not-normal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5760-release-resume-ends-sort", "test-digest": "c2b5a0f2393ec25e", "shows": ["not-normal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8080_declarative_completion_sort", "test-digest": "0dae6a007f064629", "shows": ["normal", "not-normal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sort_use_not_normal_2023", "test-digest": "982ee3cadd0d9d1b", "shows": ["normal", "not-normal"], "how": "read", "reader": "claude-opus-5-6"}]}

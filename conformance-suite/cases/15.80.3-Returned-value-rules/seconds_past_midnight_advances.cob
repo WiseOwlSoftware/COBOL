@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: seconds_past_midnight_advances
-      *> rules: [RV-15.80.3-2, RV-15.4.1-p3]
+      *> rules: [RV-15.80.3-2, RV-15.4.1-p3, GR-14.9.9.4-1]
       *> accept: {from: 2023}
       *> requires: [A.3-3]
       *> source-format: fixed

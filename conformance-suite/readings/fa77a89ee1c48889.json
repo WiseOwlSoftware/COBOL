@@ -1,0 +1,7 @@
+{"rule-digest": "fa77a89ee1c48889",
+ "parts": [
+  {"id": "literal-1", "text": "Neither literal-1", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2", "text": "nor literal-2 shall be zero-length literals", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb445-search-all-zero-length-literal", "test-digest": "77f54cf6ee8ca6f9", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-literal-zero-length", "test-digest": "0deeee11c7700a39", "shows": ["literal-2"], "how": "read", "reader": "opus"}]}

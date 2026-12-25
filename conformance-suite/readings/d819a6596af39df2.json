@@ -1,0 +1,10 @@
+{"rule-digest": "d819a6596af39df2",
+ "parts": [
+  {"id": "explicit", "text": "explicitly described as usage data-pointer", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "implicitly described as usage data-pointer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2_5-p1", "test-digest": "509d70f010288dc7", "shows": ["explicit"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_5_4-2", "test-digest": "28b014694f20a268", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_11_4-2", "test-digest": "1ba39eef004ac582", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_39_3-24", "test-digest": "b7138c93b54f5c9f", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "pb153_restricted_pointer", "test-digest": "89dc99df5e617d35", "shows": ["implicit"], "how": "read", "reader": "opus"}]}

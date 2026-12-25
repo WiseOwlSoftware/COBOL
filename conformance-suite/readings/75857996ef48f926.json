@@ -1,0 +1,13 @@
+{"rule-digest": "75857996ef48f926",
+ "parts": [
+  {"id": "order", "text": "the order in which report groups are defined is not significant", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "The first entry of each report group description has level number 1 and a TYPE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "name", "text": "a data-name identifies the report group", "observable": "yes", "restricts": "no"},
+  {"id": "further", "text": "further subordinate group and elementary entries may be specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_7_4-p2-legal", "test-digest": "34e333aa1a21add8", "shows": ["order", "name", "further"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-first-entry-not-level-1", "test-digest": "67102bddff108c5e", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "c13d-rgd-level-1-without-type", "test-digest": "131e5c8fa3bd9bb1", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "report_group_definition_order", "test-digest": "8b8c2c89232f1718", "shows": ["order", "name", "further"], "how": "read", "reader": "opus"},
+  {"test": "rw_present_when", "test-digest": "c236be33ece0cdc8", "shows": ["name", "further"], "how": "read", "reader": "opus"}]}

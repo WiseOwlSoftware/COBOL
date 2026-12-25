@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1502-interface-inherits-same-name-twice
 *> rules: [SR-11.6.3-6, 2014-SR-11.6.2-6]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb1502-interface-inherits-same-name-twice-control
+*> requires: [A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 11.6.3 SR6 (cite.py --check 11.6.3 "A given interface-name shall not appear more than once in an
       *> INHERITS clause" -> OK 11.6.3 6)): N6B writes N6A twice -- once in capitals, once not, which are ONE
@@ -24,7 +26,7 @@
        END INTERFACE N6A.
 
        IDENTIFICATION DIVISION.
-       INTERFACE-ID. N6B INHERITS FROM N6A n6a.
+       INTERFACE-ID. N6B INHERITS FROM N6A n6a. *> <<
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.

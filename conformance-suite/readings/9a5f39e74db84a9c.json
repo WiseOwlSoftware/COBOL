@@ -1,0 +1,7 @@
+{"rule-digest": "9a5f39e74db84a9c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:14.9.12.3 GR2", "quote": "The manner of determining the range of values specified by the THROUGH phrase is described in"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_12_3-2", "test-digest": "680b51eabfbe58ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb398_range_in_alphabet", "test-digest": "fd3d6824e5f9210f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb401_range_invalid_by_class", "test-digest": "38b7255cadbac3c6", "shows": [], "how": "read", "reader": "opus"}]}

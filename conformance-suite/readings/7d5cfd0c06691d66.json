@@ -1,0 +1,8 @@
+{"rule-digest": "7d5cfd0c06691d66",
+ "parts": [
+  {"id": "recv", "text": "zero offset in a receiving field has a plus sign", "observable": "yes", "restricts": "no"},
+  {"id": "send", "text": "a sending field may have 0 with zero hours and minutes", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_fdt_offset_omitted_is_zero", "test-digest": "36cbc0b23034d291", "shows": ["recv"], "how": "read", "reader": "sonnet"},
+  {"test": "offset_zero_sign_requires_zero_offset", "test-digest": "299e1ddea5cd25d1", "shows": ["send"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["recv"], "how": "read", "reader": "sonnet"}]}

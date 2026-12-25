@@ -1,0 +1,8 @@
+{"rule-digest": "8eb50c9032d986df",
+ "parts": [
+  {"id": "attempts", "text": "the further attempts to open the file", "observable": "implementor", "restricts": "no", "clause": "§2014:14.7.8.2 GR2", "quote": "The implementor shall specify the techniques used to determine the frequency of retries during the timeout period"},
+  {"id": "status", "text": "the I-O status that indicates that the file is unavailable, or the success", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_26_3-23", "test-digest": "87e295b6a0953785", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_26_3-23-2", "test-digest": "4f66f2ae827d1b68", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb142_retry_open_sharing", "test-digest": "760a29674adab360", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"}]}

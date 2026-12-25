@@ -1,0 +1,6 @@
+{"rule-digest": "98684e9bf7f899a5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_54_4-9", "test-digest": "f73ee7be91ef9a1f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2sum01_sum_cd_addends_timing", "test-digest": "abdce4fe149c9d46", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "1da5f7e703994539",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "853d7fa02d2dae8e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

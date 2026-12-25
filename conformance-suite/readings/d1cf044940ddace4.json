@@ -1,0 +1,13 @@
+{"rule-digest": "d1cf044940ddace4",
+ "parts": [
+  {"id": "pointer", "text": "function-pointer-name-1 as the name", "observable": "yes", "restricts": "no"},
+  {"id": "names", "text": "function-prototype-name-1 and intrinsic-function-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "word", "text": "the word FUNCTION written and omitted", "observable": "yes", "restricts": "no"},
+  {"id": "arguments", "text": "the parenthesized list absent, empty, and with argument-1 repeated", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "OMITTED as an argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_2_7_3-14", "test-digest": "6ec85d0e44c79167", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_3_2_3-7", "test-digest": "968111631a2250e8", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb7805_function_pointer_name", "test-digest": "665e7e7dc5babd2b", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb969_empty_argument_list", "test-digest": "ed35b7bda3f7a76f", "shows": ["names", "word", "arguments"], "how": "read", "reader": "opus"}]}

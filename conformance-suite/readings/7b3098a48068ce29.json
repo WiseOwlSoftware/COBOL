@@ -1,0 +1,8 @@
+{"rule-digest": "7b3098a48068ce29",
+ "parts": [
+  {"id": "standard", "text": "standard arithmetic: the value argument-1 represents", "observable": "yes", "restricts": "no"},
+  {"id": "decimal", "text": "standard-decimal arithmetic: likewise", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_56_3-2", "test-digest": "7b3d8a3cf59b9ea0", "shows": ["standard"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_56_3-2-2", "test-digest": "0c4b0c32d3b558b8", "shows": ["standard"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_f_is_exact_in_standard_decimal", "test-digest": "f9e1df53bd81685d", "shows": ["decimal"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "3510e809e039ec96",
+ "parts": [
+  {"id": "stop", "text": "a) no further data is transferred", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "b) EC-OVERFLOW-STRING is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "c) ON OVERFLOW: imperative-statement-1, then the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "d) no ON OVERFLOW phrase: execution continues", "observable": "yes", "restricts": "no"},
+  {"id": "not-phrase", "text": "e) NOT ON OVERFLOW is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_57-2", "test-digest": "1c295812c71426d7", "shows": ["stop", "condition", "no-phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_39_3-8", "test-digest": "fee76ce578906bbe", "shows": ["stop", "phrase", "not-phrase"], "how": "read", "reader": "opus"}]}

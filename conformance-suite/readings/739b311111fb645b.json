@@ -1,0 +1,5 @@
+{"rule-digest": "739b311111fb645b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:7.1.1", "quote": "have the meaning defined in 8, Language fundamentals"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_1-p1", "test-digest": "defc51a0ef146287", "shows": [], "how": "read", "reader": "opus"}]}

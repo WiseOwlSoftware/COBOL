@@ -1,0 +1,6 @@
+{"rule-digest": "337107cffdd27531",
+ "parts": [
+  {"id": "rule", "text": "each hex-character-sequence-1 has the implementor-specified number of digits", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-hex-national-literal-misgrouped", "test-digest": "c9221026d79555cc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002-hex-national-literal-misgrouped-control", "test-digest": "ae6aed4709ca0a53", "shows": [], "how": "read", "reader": "sonnet"}]}

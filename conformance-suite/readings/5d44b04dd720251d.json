@@ -1,0 +1,13 @@
+{"rule-digest": "5d44b04dd720251d",
+ "parts": [
+  {"id": "divisions", "text": "environment-division and data-division before the rest, each optional", "observable": "yes", "restricts": "no"},
+  {"id": "no-procedure", "text": "the procedure-division left out before a contained program", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "a contained source-program", "observable": "yes", "restricts": "no"},
+  {"id": "repeated", "text": "more than one contained source-program (…)", "observable": "yes", "restricts": "no"},
+  {"id": "end-header", "text": "the end-program-header", "observable": "yes", "restricts": "no"},
+  {"id": "no-end-header", "text": "the end-program-header left out", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-X_2_3_1", "test-digest": "c6f73f78107bf8ff", "shows": ["contained", "end-header"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-X_2_5_4-3", "test-digest": "f2db473c74256443", "shows": ["contained", "repeated", "end-header"], "how": "read", "reader": "opus"},
+  {"test": "pb5239_contained_without_procedure_division", "test-digest": "5f344493dc92fa51", "shows": ["divisions", "no-procedure"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-number-indentation-85", "test-digest": "39eda2e8d62c08ac", "shows": ["no-end-header"], "how": "read", "reader": "opus"}]}

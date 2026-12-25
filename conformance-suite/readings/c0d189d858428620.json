@@ -1,0 +1,8 @@
+{"rule-digest": "c0d189d858428620",
+ "parts": [
+  {"id": "accepted", "text": "a report footing on the last line of the page", "observable": "yes", "restricts": "no"},
+  {"id": "below", "text": "a line after the page limit is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1003_report_footing_after_page_footing_85", "test-digest": "e9252153c8937f6d", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "rw85-footings-within-the-limits-ok", "test-digest": "7e8d151888619f1f", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-footing-past-the-page", "test-digest": "4f8fccee077c5193", "shows": ["below"], "how": "read", "reader": "sonnet"}]}

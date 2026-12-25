@@ -1,0 +1,7 @@
+{"rule-digest": "1ab6e3ad810728d7",
+ "parts": [
+  {"id": "line", "text": "the characters of the code are not in the description of the line", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "they are in the logical record size", "observable": "implementor", "restricts": "no", "clause": "§2023:A.1", "quote": "Report file (record structure). This item is required."}],
+ "pairs": [
+  {"test": "2002-GR-13_16_12_3-2", "test-digest": "f1e08aa86794f7b5", "shows": ["line"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": ["line"], "how": "read", "reader": "sonnet"}]}

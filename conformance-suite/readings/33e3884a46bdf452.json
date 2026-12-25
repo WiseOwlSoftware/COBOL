@@ -1,0 +1,7 @@
+{"rule-digest": "33e3884a46bdf452",
+ "parts": [
+  {"id": "external", "text": "external items are not initialized", "observable": "yes", "restricts": "no"},
+  {"id": "constant", "text": "except those with the CONSTANT RECORD clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "external_constant_record_is_initialized", "test-digest": "a17ed82339a9dba6", "shows": ["external", "constant"], "how": "read", "reader": "opus"},
+  {"test": "rc09_initialize_external_untouched", "test-digest": "c236cc2a8a62b312", "shows": ["external"], "how": "read", "reader": "opus"}]}

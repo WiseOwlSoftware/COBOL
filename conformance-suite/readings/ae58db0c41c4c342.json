@@ -1,0 +1,11 @@
+{"rule-digest": "ae58db0c41c4c342",
+ "parts": [
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the result is a boolean item", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the binary value of argument-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_6", "test-digest": "3a857bd64edba0c1", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "boolean_of_integer_is_a_boolean_operand", "test-digest": "d5ec6561636acd05", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_boolean_wide", "test-digest": "014ccc272bc13d52", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb68_boolean_function_operand_contexts", "test-digest": "b3011066733f1a9c", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table21_boolean_of_integer_argument_control", "test-digest": "e743144939bb5bbd", "shows": ["int"], "how": "read", "reader": "sonnet"}]}

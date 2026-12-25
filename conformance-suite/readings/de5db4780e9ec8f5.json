@@ -1,0 +1,7 @@
+{"rule-digest": "de5db4780e9ec8f5",
+ "parts": [
+  {"id": "rule", "text": "with FOREVER the attempts go on until the input-output operation has been completed", "observable": "no", "restricts": "no", "clause": "§2023:14.7.9.3 GR3", "quote": "until the input-output operation has been completed"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_8_2-3", "test-digest": "e5a320cf52ea5228", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "file_lock_of_a_closed_file_ends_at_the_commit", "test-digest": "f5e385446ea9de11", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3340_retry_forever_own_run_unit_hold", "test-digest": "74e7fdb34ad85f3d", "shows": [], "how": "read", "reader": "opus"}]}

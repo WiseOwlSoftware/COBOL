@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb994_sort_giving_indexed_io_warning
-*> rules: [GR-14.9.40.4-15]
+*> rules: [GR-14.9.40.4-15, GR-14.9.49.4-12]
 *> accept: {from: 2023}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB994 - THE EXECUTED WITNESS FOR THE SUCCESSFUL AS-IF WRITE'S EC-I-O-WARNING HOOK OF A SORT GIVING
       *> FILE (kb/Work PB749 emitted the hook; no sequential GIVING file can produce a nonzero successful status).
@@ -14,10 +13,10 @@
       *> GR15's closing paragraph performs the implicit functions "such that any associated USE AFTER EXCEPTION/ERROR
       *> procedures are executed". The GIVING file IXG is INDEXED with an ALTERNATE RECORD KEY WITH DUPLICATES, so the
       *> as-if WRITE of a record whose alternate key already exists succeeds with status 02.
-      *> WHY THE LEG CAN FAIL (expected values derived from the rules): the records A1x, B2x, C3y reach IXG in prime-key
-      *> order (SR9: the first key SK is ASCENDING over the prime key's bytes). Only B2x repeats an alternate key
-      *> (AK 'x' after A1x), so exactly ONE write has status 02 and the declarative runs ONCE, DURING the SORT, with
-      *> the FILE STATUS item holding 02. A1x and C3y are 00 and run nothing. After the statement the implicit CLOSE has
+      *> WHY THE LEG CAN FAIL (expected values derived from the rules): the records 11x, 12x, 13y reach IXG in prime-key
+      *> order (SR9: the first key SK is ASCENDING over the prime key). Only 12x repeats an alternate key
+      *> (AK 'x' after 11x), so exactly ONE write has status 02 and the declarative runs ONCE, DURING the SORT, with
+      *> the FILE STATUS item holding 02. 11x and 13y are 00 and run nothing. After the statement the implicit CLOSE has
       *> set the status back to 00. An implementation whose hook was never reached prints no DECL line.
        >>TURN EC-I-O-WARNING CHECKING ON
        IDENTIFICATION DIVISION.
@@ -35,7 +34,7 @@
        FILE SECTION.
        SD SRT.
        01 SRT-REC.
-          05 SK PIC XX.
+          05 SK PIC 99.
           05 SA PIC X.
        FD IXG.
        01 IXG-REC.
@@ -59,9 +58,9 @@
            STOP RUN.
        FEED SECTION.
        FEED-P.
-           MOVE "C3y" TO SRT-REC
+           MOVE "13y" TO SRT-REC
            RELEASE SRT-REC
-           MOVE "A1x" TO SRT-REC
+           MOVE "11x" TO SRT-REC
            RELEASE SRT-REC
-           MOVE "B2x" TO SRT-REC
+           MOVE "12x" TO SRT-REC
            RELEASE SRT-REC.

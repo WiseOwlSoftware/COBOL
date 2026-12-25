@@ -1,0 +1,9 @@
+{"rule-digest": "aa71d812cd05406d",
+ "parts": [
+  {"id": "accept", "text": "integers are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-mod-argument-1-with-a-fraction", "test-digest": "2688594b3a0a08c1", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-mod-argument-2-with-a-fraction", "test-digest": "8381b49a86c453d3", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f33_07", "test-digest": "c994f6bc31bb4fc8", "shows": ["accept"], "how": "read", "reader": "opus"}]}

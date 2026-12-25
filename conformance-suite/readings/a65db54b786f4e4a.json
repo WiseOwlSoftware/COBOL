@@ -1,0 +1,6 @@
+{"rule-digest": "a65db54b786f4e4a",
+ "parts": [
+  {"id": "definition", "text": "what a report file is", "observable": "no", "restricts": "no", "clause": "§2023:9.1.22", "quote": "A report file is an output file having sequential organization whose file description entry contains a REPORT clause"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_19-p1", "test-digest": "8db20613bd76a82c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_46_4-1", "test-digest": "02c37a4c25096f2e", "shows": [], "how": "read", "reader": "opus"}]}

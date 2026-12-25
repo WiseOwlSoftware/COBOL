@@ -1,0 +1,10 @@
+{"rule-digest": "67f74721f0cf59c2",
+ "parts": [
+  {"id": "turn-use-raise", "text": "the names in TURN, USE and RAISE", "observable": "yes", "restricts": "no"},
+  {"id": "exit-goback", "text": "the names in the RAISING phrase of EXIT and GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "the names in the RAISING phrase of the procedure division header", "observable": "no", "restricts": "no", "clause": "§2014:14.2.2", "quote": "Exception-name-1 shall be a level-3 exception-name for EC-USER."}],
+ "pairs": [
+  {"test": "2014-DOC-A_4_3-1", "test-digest": "0259d97ef6f96f63", "shows": ["turn-use-raise"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "ec_bound_overflow", "test-digest": "5a47c91f5177920c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "raising_the_optional_exception_names", "test-digest": "850e18d3b348bccc", "shows": ["exit-goback"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_expected_capacity_exceeded", "test-digest": "94e995ed8889174d", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

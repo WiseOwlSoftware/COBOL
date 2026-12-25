@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7028_literal_types_85
       *> rules: [1985-GR-IV.4.2.2.2-p1, 1985-SR-IV.4.2.2.2.2-1,
-      *>    1985-SR-IV.4.2.2.2.3-L3.1, 1985-GR-IV.4.2.2.2.3-7]
+      *>    1985-SR-IV.4.2.2.2.3-L3.1, 1985-GR-IV.4.2.2.2.3-7,
+      *>    1985-SR-IV.4.2.2.2.2-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

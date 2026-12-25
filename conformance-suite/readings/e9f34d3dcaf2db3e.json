@@ -1,0 +1,9 @@
+{"rule-digest": "e9f34d3dcaf2db3e",
+ "parts": [
+  {"id": "empty", "text": "without a sequence the literal is a zero-length literal", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "each character has the bit configuration of one sequence; the number of its digits is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.3.2.3", "quote": "the number of hexadecimal digits that the implementor has specified as the number of hexadecimal digits that map to an alphanumeric character"}],
+ "pairs": [
+  {"test": "alphanumeric_literal_forms_compared", "test-digest": "6f54cfebc9794991", "shows": ["empty"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1545_hex_alphanumeric_literal_2023", "test-digest": "ecba70cbf54b3516", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_hex_alphanumeric_literal", "test-digest": "bf30fb2315fcd29a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "zero_length_literals", "test-digest": "2965d47966657503", "shows": ["empty"], "how": "read", "reader": "opus"}]}

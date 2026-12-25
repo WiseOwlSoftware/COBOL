@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: redefinition of program ID 'N'", "cause": "gnucobol-nonconformance", "citation": "§1985:X.5.2.4 GR4", "defects": ["PB8654"]}

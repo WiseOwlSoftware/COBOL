@@ -1,0 +1,8 @@
+{"rule-digest": "954c4883736df5cb",
+ "parts": [
+  {"id": "defined", "text": "IS DEFINED", "observable": "yes", "restricts": "no"},
+  {"id": "not", "text": "IS NOT DEFINED", "observable": "yes", "restricts": "no"},
+  {"id": "without-is", "text": "the optional word IS omitted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_7_3_1", "test-digest": "dc136d695fa4af1e", "shows": ["defined", "not"], "how": "read", "reader": "opus"},
+  {"test": "pb725_directive_facility", "test-digest": "940153d73aaa8c14", "shows": ["without-is"], "how": "read", "reader": "opus"}]}

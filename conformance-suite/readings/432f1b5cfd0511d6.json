@@ -1,0 +1,10 @@
+{"rule-digest": "432f1b5cfd0511d6",
+ "parts": [
+  {"id": "literal-1", "text": "a figurative constant sends one character", "observable": "yes", "restricts": "no"},
+  {"id": "literal-2", "text": "a figurative constant delimits by one character", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the character is national with a national receiver", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_25_4-3", "test-digest": "525c98bb771cd5f6", "shows": ["literal-1"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-14_9_43_3-2", "test-digest": "95d9e9205b5ea0eb", "shows": ["literal-1", "literal-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["literal-1", "literal-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1179_string_into_national_receiver", "test-digest": "ac0292c384f8f87c", "shows": ["national"], "how": "read", "reader": "claude-opus-5-6"}]}

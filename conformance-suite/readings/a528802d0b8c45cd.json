@@ -1,0 +1,5 @@
+{"rule-digest": "a528802d0b8c45cd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

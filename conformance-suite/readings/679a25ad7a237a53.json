@@ -1,0 +1,12 @@
+{"rule-digest": "679a25ad7a237a53",
+ "parts": [
+  {"id": "active-self", "text": "a) argument described with the ACTIVE-CLASS phrase, method invoked with SELF", "observable": "yes", "restricts": "no"},
+  {"id": "active-super", "text": "a) method invoked with SUPER", "observable": "yes", "restricts": "no"},
+  {"id": "active-reference", "text": "a) method invoked with an object reference described with the ACTIVE-CLASS phrase", "observable": "yes", "restricts": "no"},
+  {"id": "only-name", "text": "b) argument described with a class-name and the ONLY phrase, method invoked with that name", "observable": "yes", "restricts": "no"},
+  {"id": "only-reference", "text": "b) method invoked with an object reference described with that name and the ONLY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "one of the conditions shall be true, with the same presence or absence of the FACTORY phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1_2_1-4-legal", "test-digest": "9d386f42a45e1594", "shows": ["only-reference"], "how": "read", "reader": "opus"},
+  {"test": "argument_of_active_class_each_invocation", "test-digest": "b318357582fc857d", "shows": ["active-self", "active-super", "active-reference", "only-name"], "how": "read", "reader": "sonnet"},
+  {"test": "pb496_active_class_positions", "test-digest": "d5c8ea6065f7f296", "shows": ["active-self"], "how": "read", "reader": "opus"}]}

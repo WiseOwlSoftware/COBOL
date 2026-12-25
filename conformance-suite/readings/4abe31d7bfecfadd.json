@@ -1,0 +1,14 @@
+{"rule-digest": "4abe31d7bfecfadd",
+ "parts": [
+  {"id": "own", "text": "by an IMPLEMENTS clause that names the interface", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "by implementing an interface that inherits it", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "by inheriting a class whose object implements it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_7_3-2", "test-digest": "c7547fc6faba0bc2", "shows": ["own", "interface", "class"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_8_4-2", "test-digest": "8be9f09d55c2918c", "shows": ["own", "class"], "how": "read", "reader": "opus"},
+  {"test": "pb451_set_format5_self_sender", "test-digest": "5d745ecc417c0878", "shows": ["interface", "class"], "how": "read", "reader": "opus"},
+  {"test": "pb7686_base_interfaces", "test-digest": "771af4828ad850c6", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb7686_implementing_superclass", "test-digest": "cf9b76b7b32c7270", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb7686_inherited_method_implements", "test-digest": "dd086fbbed741241", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb7686_inherited_prototype_active_class", "test-digest": "62a5ea609e07a03d", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "pb7686_interfaces_beside_base", "test-digest": "d8da1a14608e8c7a", "shows": ["interface"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "f05287650f4ccf0a",
+ "parts": [
+  {"id": "file", "text": "the file connector referenced by file-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "the file connector referenced by the file-name associated with record-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_33_3-1", "test-digest": "64c615dde818f1b3", "shows": ["file", "record"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["record"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb348_from_into_move_rules_2023", "test-digest": "5bc55f8c6ea086d3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": ["file"], "how": "read", "reader": "claude-opus-5-6"}]}

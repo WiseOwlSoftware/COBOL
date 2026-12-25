@@ -1,0 +1,12 @@
+{"rule-digest": "3cdd834668f7c278",
+ "parts": [
+  {"id": "receivers", "text": "{ object-class-name-1 / identifier-1 }", "observable": "yes", "restricts": "no"},
+  {"id": "method-name", "text": "literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "method-identifier", "text": "identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "by-reference", "text": "[ BY REFERENCE ] { identifier-3 / OMITTED }", "observable": "yes", "restricts": "no"},
+  {"id": "by-content", "text": "[ BY CONTENT ] { arithmetic-expression-1 / boolean-expression-1 / identifier-5 / literal-2 }", "observable": "yes", "restricts": "no"},
+  {"id": "by-value", "text": "[ BY VALUE ] { arithmetic-expression-1 / identifier-5 / literal-2 }", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "[ RETURNING identifier-4 ]", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["receivers", "method-name", "method-identifier", "by-reference", "by-content", "by-value", "returning"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8442_argument_unary_operator_literal", "test-digest": "3323f8f26610192e", "shows": ["receivers", "method-name", "returning"], "how": "read", "reader": "claude-opus-5-6"}]}

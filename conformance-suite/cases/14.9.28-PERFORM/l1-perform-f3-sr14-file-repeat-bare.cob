@@ -2,7 +2,8 @@
       *> id: l1-perform-f3-sr14-file-repeat-bare
       *> rules: [SR-14.9.28.3-14]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: l1-perform-f3-sr14-file-repeat-bare-control
       *>---
       *> ISO §2023:14.9.28.3 SR14 — "If file-name-1 or file-name-2 is
       *> specified in a WHEN phrase, it shall not be specified more
@@ -34,7 +35,7 @@
                CONTINUE
            WHEN EXCEPTION F1
                CONTINUE
-           WHEN EXCEPTION F1
+<<         WHEN EXCEPTION F1
                CONTINUE
            END-PERFORM.
            STOP RUN.

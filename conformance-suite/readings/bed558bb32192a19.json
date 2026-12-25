@@ -1,0 +1,9 @@
+{"rule-digest": "bed558bb32192a19",
+ "parts": [
+  {"id": "accept", "text": "zero and a positive integer are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "a negative value makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "fn85-factorial-argument-with-a-fraction", "test-digest": "16db26d6da62208d", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f36_01", "test-digest": "577bb133cbda0319", "shows": ["accept"], "how": "read", "reader": "opus"}]}

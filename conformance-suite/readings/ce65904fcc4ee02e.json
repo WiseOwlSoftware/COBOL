@@ -1,0 +1,5 @@
+{"rule-digest": "ce65904fcc4ee02e",
+ "parts": [
+  {"id": "refers", "text": "the general formats are shown below", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.1", "quote": "The general formats of the Procedure Division in the Nucleus are shown below."}],
+ "pairs": [
+  {"test": "1985-SR-VI_6_1-p2", "test-digest": "735d90a52a244353", "shows": [], "how": "read", "reader": "opus"}]}

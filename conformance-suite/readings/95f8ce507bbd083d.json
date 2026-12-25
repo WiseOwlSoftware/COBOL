@@ -1,0 +1,9 @@
+{"rule-digest": "95f8ce507bbd083d",
+ "parts": [
+  {"id": "rerun-records", "text": "RERUN ON implementor-name-1 EVERY integer-1 RECORDS OF file-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "rerun-other", "text": "the other RERUN forms; the implementor provides at least one of the forms (General Rule 2)", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.12.4", "quote": "The implementor must provide at least one of the specified forms of the RERUN clause."},
+  {"id": "same", "text": "SAME with and without RECORD", "observable": "yes", "restricts": "no"},
+  {"id": "multiple", "text": "MULTIPLE FILE TAPE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_2_10_2", "test-digest": "3c9abcb69877fdf6", "shows": ["same", "multiple"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_rerun_every_forms_85", "test-digest": "d0a3dafe242b871d", "shows": ["rerun-records"], "how": "read", "reader": "sonnet"}]}

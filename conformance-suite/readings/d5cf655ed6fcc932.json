@@ -1,0 +1,8 @@
+{"rule-digest": "d5cf655ed6fcc932",
+ "parts": [
+  {"id": "free-form", "text": "the resulting text is in logical free form", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "no space is introduced where there was none", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_3_3-10", "test-digest": "95f635bc5f864045", "shows": ["free-form"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-7_2_3_3-10", "test-digest": "eefc6b0a56e58dc6", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "l1c24_replace_free_form_result", "test-digest": "52935cd2fceb01cf", "shows": ["free-form"], "how": "read", "reader": "opus"}]}

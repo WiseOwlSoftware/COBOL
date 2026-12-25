@@ -1,0 +1,5 @@
+{"rule-digest": "22a2a751750e4e63",
+ "parts": [
+  {"id": "rule", "text": "the USE statement only gives the condition of the procedures", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb365_report_group_qualified_85", "test-digest": "cc7c20e673ac81ec", "shows": ["rule"], "how": "read", "reader": "opus"}]}

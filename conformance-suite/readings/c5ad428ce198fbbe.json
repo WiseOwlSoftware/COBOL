@@ -1,0 +1,10 @@
+{"rule-digest": "c5ad428ce198fbbe",
+ "parts": [
+  {"id": "procedure", "text": "the procedure takes the records one at a time by RELEASE", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "its range includes the statements reached by CALL, EXIT, GO TO and PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "and those of declarative procedures executed because of it", "observable": "yes", "restricts": "no"},
+  {"id": "not-executed", "text": "no MERGE, RETURN or SORT statement may be executed in the range", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XI.4.4.4", "quote": "must not cause the execution of any"}],
+ "pairs": [
+  {"test": "1985-GR-XI_4_4_4-7", "test-digest": "dd9c46c0f55d483e", "shows": ["procedure", "range"], "how": "read", "reader": "opus"},
+  {"test": "e85-sort-merge-range-has-declaratives", "test-digest": "75e1c0eb40f03236", "shows": ["declarative"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5274_sort_written_in_sort_merge_procedures", "test-digest": "75e5a991d2efa72b", "shows": ["procedure", "not-executed"], "how": "read", "reader": "opus"}]}

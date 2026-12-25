@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb64t1-alphabet-locale-name-undeclared
       *> rules: [SR-12.3.7.3-24, GR-8.3.2.2.14-p1, 2014-SR-12.3.6.2-24,
-      *>    2014-GR-8.3.1.1.1.14-p1]
-      *> flag: {kind: syntax, at: {from: 2014}, why: "SR24 is a syntax
+      *>    2014-GR-8.3.1.1.1.14-p1, 2002-GR-8.3.1.1.1.14-p1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "SR24 is a syntax
       *>    rule; the paragraph on the locale-name says where one is
       *>    defined, and the use of a word defined nowhere breaks both"}
       *> control: alphabet_of_the_current_locale

@@ -1,0 +1,9 @@
+{"rule-digest": "5e3fb4e6c015c295",
+ "parts": [
+  {"id": "seed", "text": "Int1 seeds the sequence", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "the value is a random number (successive values differ)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_35_1-p1", "test-digest": "4d4f74614a227a82", "shows": ["seed"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf38_03", "test-digest": "2ab96059ff8659d4", "shows": ["seed"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f38_07", "test-digest": "020c908bc59d8826", "shows": ["seed"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_random_rectangular_distribution", "test-digest": "7a5211e03595c6df", "shows": ["random"], "how": "read", "reader": "sonnet"}]}

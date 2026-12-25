@@ -1,0 +1,10 @@
+{"rule-digest": "6561e01becf160e4",
+ "parts": [
+  {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_18", "test-digest": "92151d3bd0e990e1", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_13_1_6-T13_34", "test-digest": "fe187b4d486269c2", "shows": ["name", "category", "condition"], "how": "read", "reader": "sonnet"},
+  {"test": "g2_goback_global_declarative_range", "test-digest": "b0f9e4b2aff1a0b4", "shows": ["condition"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_goback_in_a_global_declarative_is_fatal", "test-digest": "17f69f079abd59d6", "shows": ["name", "category", "condition"], "how": "read", "reader": "sonnet"}]}

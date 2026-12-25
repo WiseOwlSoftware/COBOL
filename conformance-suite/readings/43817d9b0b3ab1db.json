@@ -1,0 +1,8 @@
+{"rule-digest": "43817d9b0b3ab1db",
+ "parts": [
+  {"id": "arithmetic", "text": "the arithmetic clause, or none", "observable": "yes", "restricts": "no"},
+  {"id": "entry-convention", "text": "the entry-convention clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-11_8_1", "test-digest": "2c8c4c7c00b88f38", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-11_8_5_2-1", "test-digest": "c2f769a952cc674f", "shows": ["entry-convention"], "how": "read", "reader": "opus"},
+  {"test": "g2opt01-options-arithmetic-standard", "test-digest": "62efc0ac7d6fb523", "shows": ["arithmetic"], "how": "read", "reader": "opus"}]}

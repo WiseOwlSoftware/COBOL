@@ -2,8 +2,8 @@
 *> id: search_outcomes
 *> rules: [GR-14.9.37.4-1]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.37.4 GR1: a) the index stays at the occurrence that satisfied WHEN; the subscripting of a WHEN phrase is evaluated
 *> at each test (E2 (N), N varied by the search); a GO TO in imperative-statement-2 leaves the statement; NEXT SENTENCE goes to the
@@ -36,14 +36,15 @@ M.
     MOVE "12345678" TO T.
     SET RI TO 2. SET J TO 3. SET I TO 1.
     SEARCH E WHEN E(RI I) = 7 DISPLAY "FOUND" END-SEARCH.
-    SET D TO I. DISPLAY "I=" D.
-    SET D TO J. DISPLAY "J=" D.
-    SET D TO RI. DISPLAY "RI=" D.
+    SET D TO I. DISPLAY "I=" D(1:1).
+    SET D TO J. DISPLAY "J=" D(1:1).
+    SET D TO RI. DISPLAY "RI=" D(1:1).
     MOVE 3 TO N. SET I TO 1.
-    SEARCH E VARYING N WHEN E2(N) = "e" DISPLAY "N=" N END-SEARCH.
+    SEARCH E VARYING N WHEN E2(N) = "e" DISPLAY "N=" N(1:1) END-SEARCH.
     SET I TO 1.
     SEARCH E WHEN E(1 I) = 9 DISPLAY "BAD" END-SEARCH.
     DISPLAY "END 1".
+    SET I TO 5.
     SEARCH E WHEN E(1 I) = 1 DISPLAY "BAD" END-SEARCH.
     DISPLAY "END 2".
     SET I TO 1.
@@ -57,5 +58,5 @@ M.
     END-SEARCH.
     DISPLAY "BAD".
 OUT-P.
-    SET D TO I. DISPLAY "OUT I=" D.
+    SET D TO I. DISPLAY "OUT I=" D(1:1).
     STOP RUN.

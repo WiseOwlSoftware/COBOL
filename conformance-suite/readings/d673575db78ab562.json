@@ -1,0 +1,7 @@
+{"rule-digest": "d673575db78ab562",
+ "parts": [
+  {"id": "section", "text": "only in data description entries in the linkage section, in the working-storage section, and in the local-storage section", "observable": "yes", "restricts": "yes"},
+  {"id": "level", "text": "The level number of such data description entries shall be 1 or 77", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "based-level-05", "test-digest": "f57ab1f6ed240b17", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "pb516-based-in-file-section", "test-digest": "72d0dddf270809fe", "shows": ["section"], "how": "read", "reader": "opus"}]}

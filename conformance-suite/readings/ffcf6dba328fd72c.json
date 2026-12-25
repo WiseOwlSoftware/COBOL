@@ -1,0 +1,9 @@
+{"rule-digest": "ffcf6dba328fd72c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "format_odo_table_roundtrip_2002", "test-digest": "86fb527e3bf351e6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "format_roundtrip_bit", "test-digest": "02bdc8681bc615d8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "format_roundtrip_bit_2002", "test-digest": "d56bae0695414f5b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "format_roundtrip_character_numeric_2002", "test-digest": "1e4e6f4cd149c73d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8241_format_restores_signed_values", "test-digest": "c42b2c13d3b8678d", "shows": ["rule"], "how": "mutation", "reader": "claude-opus-5-6"}]}

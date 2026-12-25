@@ -1,0 +1,5 @@
+{"rule-digest": "0dbd36a8e3e6fdd8",
+ "parts": [
+  {"id": "feature", "text": "a system-name that refers to a feature of the implementor's system", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "a particular feature available on that implementor's computing system"}],
+ "pairs": [
+  {"test": "pb7028_glossary_words_85", "test-digest": "864e7d8abdc48f06", "shows": [], "how": "read", "reader": "opus"}]}

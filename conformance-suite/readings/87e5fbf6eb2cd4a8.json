@@ -1,0 +1,6 @@
+{"rule-digest": "87e5fbf6eb2cd4a8",
+ "parts": [
+  {"id": "successive", "text": "as a format 1 statement followed by a format 2 statement", "observable": "yes", "restricts": "no"},
+  {"id": "once", "text": "subscripting is evaluated only once, before the format 1 statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_18_4-17", "test-digest": "5b6d64320add4093", "shows": ["successive", "once"], "how": "read", "reader": "opus"}]}

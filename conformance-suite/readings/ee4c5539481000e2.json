@@ -1,0 +1,11 @@
+{"rule-digest": "ee4c5539481000e2",
+ "parts": [
+  {"id": "picture", "text": "sending and receiving items shall have the same PICTURE", "observable": "yes", "restricts": "yes"},
+  {"id": "clauses", "text": "they shall have the same BLANK WHEN ZERO, JUSTIFIED, USAGE and SIGN clauses", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_2_2-p2", "test-digest": "0391787eaef49669", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_8_3_3-p2-2", "test-digest": "7bcc8e08cd671dc8", "shows": ["clauses"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_8_3_3-p2-4", "test-digest": "5dfbb381f1200bf7", "shows": ["clauses"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_8_3_3-p2-5", "test-digest": "3a234cfe4ac8465c", "shows": ["clauses"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_8_3_3-p2-6", "test-digest": "d09384c83be77e3d", "shows": ["clauses"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_8_3_3-p2-7", "test-digest": "40906edd455da692", "shows": ["picture"], "how": "read", "reader": "sonnet"}]}

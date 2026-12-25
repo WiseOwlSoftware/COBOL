@@ -1,0 +1,7 @@
+{"rule-digest": "01d65669be85cc45",
+ "parts": [
+  {"id": "directly", "text": "directly", "observable": "yes", "restricts": "yes"},
+  {"id": "indirectly", "text": "indirectly", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-class-inherits-itself-through-two-classes", "test-digest": "811940308a87d3da", "shows": ["indirectly"], "how": "read", "reader": "opus"},
+  {"test": "l1-class-id-inherits-cycle-direct", "test-digest": "17314003f7d7ea2c", "shows": ["directly"], "how": "read", "reader": "opus"}]}

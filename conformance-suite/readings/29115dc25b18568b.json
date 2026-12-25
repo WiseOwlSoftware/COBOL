@@ -1,0 +1,6 @@
+{"rule-digest": "29115dc25b18568b",
+ "parts": [
+  {"id": "implied", "text": "a group subordinate to a bit group has an implied GROUP-USAGE BIT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_14_3-1", "test-digest": "30c80791b7b49721", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "group_usage_implied_for_subordinate_groups", "test-digest": "60e831496c1dc7fb", "shows": ["implied"], "how": "read", "reader": "opus"}]}

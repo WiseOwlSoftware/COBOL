@@ -1,0 +1,6 @@
+{"rule-digest": "0ba78820994709e7",
+ "parts": [
+  {"id": "before", "text": "the program must specify the terminal before the first statement", "observable": "implementor", "restricts": "yes", "clause": "§1985:II.7.1", "quote": "The implementation of the communication facility requires that a message control system (MCS) be present in the COBOL object program's operating environment."},
+  {"id": "changed", "text": "if data-name-3 is changed after the first statement the next statement is unsuccessful with the unknown status", "observable": "implementor", "restricts": "no", "clause": "§1985:II.7.1", "quote": "The implementation of the communication facility requires that a message control system (MCS) be present in the COBOL object program's operating environment."}],
+ "pairs": [
+  {"test": "1985-GR-XIV_2_2_4-31-changed-terminal", "test-digest": "f47fa67d06fa37e8", "shows": [], "how": "read", "reader": "opus"}]}

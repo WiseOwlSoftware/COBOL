@@ -3,7 +3,6 @@
       *> rules: [SR-8.6.3-p6]
       *> accept: {from: 2023}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:8.6.3 (SR-8.6.3-p6): "External and internal data items
       *> and file connectors may have either global or local names."

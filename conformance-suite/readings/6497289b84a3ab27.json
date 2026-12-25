@@ -1,0 +1,7 @@
+{"rule-digest": "6497289b84a3ab27",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:7.2.14.3 GR1", "quote": "a LEAP-SECOND directive with the OFF phrase is implied before the first compilation unit in the compilation group"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_14_3-1", "test-digest": "3d0995a15dd255ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_fdt_argument3_time_form", "test-digest": "9153938fcc5c30c5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1378_leap_second_between_units", "test-digest": "e3aafff69ad4107f", "shows": [], "how": "read", "reader": "opus"}]}

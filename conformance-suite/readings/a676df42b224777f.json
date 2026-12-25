@@ -1,0 +1,5 @@
+{"rule-digest": "a676df42b224777f",
+ "parts": [
+  {"id": "summary", "text": "Table 22, Table of functions, summarizes the functions that are available.", "observable": "no", "restricts": "no", "clause": "§2002:15.5", "quote": "summarizes the functions that are available"}],
+ "pairs": [
+  {"test": "2002-GR-15_5-p1", "test-digest": "b915525c8a81bdd2", "shows": [], "how": "read", "reader": "sonnet"}]}

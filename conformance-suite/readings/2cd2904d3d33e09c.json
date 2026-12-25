@@ -1,5 +1,7 @@
 {"rule-digest": "2cd2904d3d33e09c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "access", "text": "the library text is found in the library named", "observable": "yes", "restricts": "no"},
+  {"id": "selects", "text": "library-name-1 chooses between libraries that hold the same text-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_copy_library_name_gives_the_library", "test-digest": "5a9dfdcb9b62bfb8", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "2002-GR-7_1_2_3-2", "test-digest": "69468aacb9177cd0", "shows": ["access"], "how": "read", "reader": "opus"},
+  {"test": "suite23_copy_library_name_gives_the_library", "test-digest": "5a9dfdcb9b62bfb8", "shows": ["selects"], "how": "read", "reader": "opus"}]}

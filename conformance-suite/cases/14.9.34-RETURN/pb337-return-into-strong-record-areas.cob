@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb337-return-into-strong-record-areas
-*> rules: [SR-14.9.34.3-3, 2014-SR-14.9.32.2-3]
+*> rules: [SR-14.9.34.3-3, 2014-SR-14.9.32.2-3, 2002-SR-14.8.32.2-4]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb337-return-into-strong-record-areas-control
 *>---
 *> ISO 1989:2023 14.9.34.3 syntax rule 3: "If identifier-1 is a strongly-typed group item, there
 *> shall be exactly one record area subordinate to the SD for file-name-1.  This record area shall
@@ -39,7 +40,7 @@ FEED.
     MOVE "1ONE  " TO S-REC
     RELEASE S-REC.
 DRAIN.
-    RETURN SF INTO WS-RECV
+    RETURN SF INTO WS-RECV  *> <<
         AT END CONTINUE
     END-RETURN
     DISPLAY "INTO=" TA-K OF WS-RECV.

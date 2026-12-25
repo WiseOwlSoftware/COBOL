@@ -1,0 +1,10 @@
+{"rule-digest": "c80a9aef234bddc1",
+ "parts": [
+  {"id": "count", "text": "the number of arguments equals the number of parameters", "observable": "yes", "restricts": "no"},
+  {"id": "optional", "text": "fewer arguments match when the parameters to the right are all OPTIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "extra-returning", "text": "an invocation with a returning item does not match a method without one", "observable": "yes", "restricts": "no"},
+  {"id": "no-returning", "text": "an invocation without a returning item does not match a method with one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["optional"], "how": "read", "reader": "opus"},
+  {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": ["no-returning"], "how": "read", "reader": "opus"},
+  {"test": "w67q_pb1500_universal_no_match", "test-digest": "42e38277f9a283a8", "shows": ["count", "extra-returning"], "how": "read", "reader": "opus"}]}

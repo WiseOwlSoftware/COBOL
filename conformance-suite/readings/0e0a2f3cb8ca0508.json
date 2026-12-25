@@ -1,0 +1,14 @@
+{"rule-digest": "0e0a2f3cb8ca0508",
+ "parts": [
+  {"id": "permanent", "text": "the changes made to the files become permanent", "observable": "yes", "restricts": "no"},
+  {"id": "record-locks", "text": "the record locks of those files are released", "observable": "yes", "restricts": "no"},
+  {"id": "deactivate-canceled", "text": "the clauses of canceled elements are deactivated", "observable": "yes", "restricts": "no"},
+  {"id": "deactivate-initial", "text": "the clauses of exited initial programs are deactivated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "commit_deactivates_clause_of_initial_program", "test-digest": "73815015c117ce5f", "shows": ["deactivate-initial"], "how": "read", "reader": "sonnet"},
+  {"test": "commit_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "a7bb2b63dde53d68", "shows": ["deactivate-initial"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["permanent"], "how": "read", "reader": "opus"},
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["permanent"], "how": "read", "reader": "opus"},
+  {"test": "pb3340_sequential_holding_exception_paths", "test-digest": "585d35648d9a9919", "shows": ["permanent", "record-locks"], "how": "read", "reader": "opus"},
+  {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": ["permanent"], "how": "read", "reader": "opus"},
+  {"test": "pb3541_deactivated_clause_releases_its_file", "test-digest": "d2b1a1c5a8e0c326", "shows": ["deactivate-canceled"], "how": "read", "reader": "opus"}]}

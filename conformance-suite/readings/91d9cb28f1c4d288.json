@@ -1,0 +1,6 @@
+{"rule-digest": "91d9cb28f1c4d288",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_85_4-2", "test-digest": "7838cfba66a9ffae", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_85_4-5", "test-digest": "26d9f72921d04530", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

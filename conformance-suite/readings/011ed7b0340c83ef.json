@@ -1,0 +1,7 @@
+{"rule-digest": "011ed7b0340c83ef",
+ "parts": [
+  {"id": "name", "text": "LOWEST-ALGEBRAIC ( argument-1 )", "observable": "yes", "restricts": "no"},
+  {"id": "word", "text": "written with the word FUNCTION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb65_repository_r5_intrinsic_names", "test-digest": "85a48cda49df3a50", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_integer_functions_in_integer_position", "test-digest": "8e286a657392e555", "shows": ["name", "word"], "how": "read", "reader": "sonnet"}]}

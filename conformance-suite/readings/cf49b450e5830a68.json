@@ -1,0 +1,7 @@
+{"rule-digest": "cf49b450e5830a68",
+ "parts": [
+  {"id": "value", "text": "the numeric value represented by argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "31 digits are kept", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_55_3-1", "test-digest": "a115ddc6535be7e5", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_55_3-1-2", "test-digest": "e1b3890f443c2701", "shows": ["value", "digits"], "how": "read", "reader": "sonnet"}]}

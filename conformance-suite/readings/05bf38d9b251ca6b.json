@@ -1,0 +1,22 @@
+{"rule-digest": "05bf38d9b251ca6b",
+ "parts": [
+  {"id": "function-data-modified", "text": "formats 1 to 3", "observable": "yes", "restricts": "no"},
+  {"id": "inline-invocation", "text": "format 4", "observable": "yes", "restricts": "no"},
+  {"id": "object-view", "text": "format 5", "observable": "yes", "restricts": "no"},
+  {"id": "predefined-object", "text": "format 6", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "format 7", "observable": "yes", "restricts": "no"},
+  {"id": "address-and-counter", "text": "formats 8 to 11", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-8_4_3_10_2", "test-digest": "022c9511c24b52c9", "shows": ["address-and-counter"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_11_2", "test-digest": "131eff0b000ea0f3", "shows": ["address-and-counter"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_13_2", "test-digest": "f34f3751b20ea65c", "shows": ["address-and-counter"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_14_2", "test-digest": "11082ee2acb7c8ae", "shows": ["address-and-counter"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_15_2", "test-digest": "13a2c056b7bf4dc5", "shows": ["address-and-counter"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_1_2", "test-digest": "b4f1827a45bc3e62", "shows": ["function-data-modified"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_4_2", "test-digest": "0c1948d7bd8da5fc", "shows": ["inline-invocation"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_6_2", "test-digest": "d364ba7ae44d00e0", "shows": ["predefined-object"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_7_2", "test-digest": "198c2d24bc8df65a", "shows": ["predefined-object"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_8_2", "test-digest": "42fb7b5561c0ec71", "shows": ["predefined-object"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_4_3_9_2", "test-digest": "85b907c6bd0d7b66", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_property_identifier", "test-digest": "6061a10dfd44f6bc", "shows": ["predefined-object", "property"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["inline-invocation", "object-view"], "how": "read", "reader": "opus"}]}

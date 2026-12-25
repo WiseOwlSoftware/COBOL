@@ -1,0 +1,7 @@
+{"rule-digest": "b8636c9124a34638",
+ "parts": [
+  {"id": "identifier-1", "text": "the data item referenced by identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "record-names", "text": "all record-names associated with file-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb337-read-into-not-admissible", "test-digest": "58321fdf251f88c1", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "read-into-numeric-record-beside-alphanumeric", "test-digest": "89e0b7b18c9cd53d", "shows": ["record-names"], "how": "read", "reader": "opus"}]}

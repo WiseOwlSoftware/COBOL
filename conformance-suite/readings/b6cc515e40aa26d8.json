@@ -1,0 +1,17 @@
+{"rule-digest": "b6cc515e40aa26d8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_2_11_3-3-off", "test-digest": "e647a546e4f2710f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002_flag_85_off", "test-digest": "05fdb2efe8a3b559", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2002_flag_85_off_control", "test-digest": "ec1cad15e429e1ec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_flag_02_all_off", "test-digest": "dd293922c287fca4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_flag_02_all_off_control", "test-digest": "88e09e30181b5160", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_flag_02_off", "test-digest": "0090bb7a4f6aba5e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_flag_02_off_control", "test-digest": "10f255fb1abe2cb3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_02_on_to_the_end_of_the_group", "test-digest": "bf3ae41fd10d5321", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_02_on_to_the_end_of_the_group_control", "test-digest": "9c235db9f62eb4a2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_14_all_off", "test-digest": "07904b22789008b7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_14_all_off_control", "test-digest": "9652c133894686ab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_14_on_to_the_end_of_the_group", "test-digest": "487889672d4eca4f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_14_on_to_the_end_of_the_group_control", "test-digest": "f7123e540e2894bb", "shows": [], "how": "read", "reader": "opus"}]}

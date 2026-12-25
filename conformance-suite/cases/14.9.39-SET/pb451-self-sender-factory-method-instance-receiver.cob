@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb451-self-sender-factory-method-instance-receiver
-*> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb451-self-sender-factory-method-instance-receiver
+      *> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
+      *>    2002-SR-14.8.35.2-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb451-self-sender-factory-method-instance-receiver-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 12 c)3.: "if the data item referenced by identifier-3 is
       *> described without a FACTORY phrase, the method containing the SET statement shall be
       *> defined in the instance definition of its containing class."  Inside a FACTORY method
@@ -26,6 +28,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB451N5C "MK".
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB451N5.
 
@@ -45,7 +48,7 @@
        01 R USAGE OBJECT REFERENCE PB451N5C.
        PROCEDURE DIVISION.
        MAIN.
-           SET R TO SELF.
+<<         SET R TO SELF.
        END METHOD MK.
        END FACTORY.
        IDENTIFICATION DIVISION.

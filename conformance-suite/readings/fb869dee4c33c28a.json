@@ -1,0 +1,16 @@
+{"rule-digest": "fb869dee4c33c28a",
+ "parts": [
+  {"id": "verb", "text": "a verb may not be a user-defined word or system-name", "observable": "yes", "restricts": "yes"},
+  {"id": "clause-word", "text": "nor a word of a clause, one new in this edition", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "nor a figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "register", "text": "nor a special register", "observable": "yes", "restricts": "yes"},
+  {"id": "withdrawn", "text": "nor a word that a later edition withdrew", "observable": "yes", "restricts": "yes"},
+  {"id": "formats", "text": "it may be used only as the formats show", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_1_3-p1", "test-digest": "95293a9b8c65f850", "shows": ["verb"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "linage-counter-as-a-data-name-85", "test-digest": "bbbe02749c997ec2", "shows": ["register"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "memory-as-a-data-name-85", "test-digest": "99f95f43d4a8a352", "shows": ["withdrawn"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb382-class-as-data-name-at-85", "test-digest": "12a2aec956ad7254", "shows": ["clause-word"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7028_general_format_words_85", "test-digest": "747f81a7e7cb48b1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-in-no-place-of-the-format-85", "test-digest": "4a5d44a916b24d30", "shows": ["formats"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "zero-as-a-data-name-85", "test-digest": "c00a591f32484eb2", "shows": ["figurative"], "how": "read", "reader": "claude-opus-5-6"}]}

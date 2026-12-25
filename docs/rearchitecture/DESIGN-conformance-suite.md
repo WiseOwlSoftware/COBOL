@@ -407,6 +407,9 @@ place, or the flag leaves out the edition, a report of the element alone passes 
 of a syntax rule: "Specific rules governing the number, class, category, and type of argument-1 are given for intrinsic functions in the
 definition of that intrinsic function" (§2023:8.4.3.2.3 SR8, §2014:8.4.2.2.2 SR8, §2002:8.4.2.2.2 SR6; §1985:IV.4.3.8.3.3 SR1 names "number,
 class, and category"). An argument rule on the value, content, length or usage of an argument is no such condition and takes no flag.
+**So may a returned-value rule, with its `why`**, where it states the class or category of the value: the syntax rules of the statement that
+takes the value read it, and some rules show nowhere else (§2023:15.18.4 RV3, CONCAT of alphabetic arguments is alphabetic, shows only in a
+refused MOVE to a boolean item).
 
 **Which rows may be `syntax` flags.** FMT rows, and SR rows `identified-as` syntax rules by the heading they sit under:
 1,310 SR rows sit under "Syntax rules" and 65 under other headings (`review-fidelity/sr_headings.py`). For those 65, as
@@ -443,6 +446,14 @@ mark. A compile that refuses the program, its control translated, in words that 
 UNLOCATED says nothing of what the diagnostic is about: its exact lines are kept, in the results (`diagnostics`) and in the measurement, for a
 reader to see whether the compiler spoke of something else.
 The in-process runner judges WiseOwl alone and says FAIL where `run.py` says UNLOCATED.
+
+*As built, what a compiler says of itself.* A compiler that has not implemented or not finished a facility may say so wherever the source uses
+it, legal or not (`TYPEDEF STRONG is not implemented`). Such a line reports no violation. The adapter names them (`compiler-remark`), and one is
+no diagnostic of the source: it flags nothing, at the marked line or away from it, so a program accepted with nothing but such remarks is a
+FAIL at step 5, not a PASS and not UNLOCATED. Every other warning is a diagnostic wherever it stands, because a compiler that warns has flagged
+(decision 2): one away from the mark is UNLOCATED whether the program was accepted or refused, unless the control draws as many of its severity
+and code (step 4's count). Warnings alone do not make a FAIL: a report of the violation made elsewhere as a warning (a prototype that does not
+match its definition) is a diagnostic away from the marked site.
 
 *As built, kinds `directive` and `repository`:* the test names the editions in `accept` and in `flag: {kind: directive, at: ...}`, marks one line, and names its
 `control`, an accepted test that marks the same place and in which the flagged text or the enabled option is missing: the directive is
@@ -716,6 +727,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-ORDER-TABLE-NATIONAL` | a national literal the ORDER TABLE clause accepts, of the table `SUITE-ORDER-TABLE` names |
   | `SUITE-CODE-NAME` | a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose coded character set represents each of A, B, 1 to 4, + and - by another character code than the native set (§2023:12.3.7.3 SR15); the sets the standard names may all be the native one (§2023:12.3.7.4 GR7), so only such a name shows that a CODE-SET clause converts |
   | `SUITE-LABEL-ITEM` | an implementor-name the VALUE OF clause of a sequential file accepts with an alphanumeric literal |
+  | `SUITE-LABEL-ITEM-2` | another implementor-name than `SUITE-LABEL-ITEM`'s that the same clause accepts, with an alphanumeric literal or a data-name |
 
   Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
   a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
@@ -743,7 +755,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   other system-names a test can write: a computer-name, a SPECIAL-NAMES implementor-name entry, `implementor-name IS mnemonic-name` or its
   ON STATUS and OFF STATUS phrases ("Implementor-name is a system-name; thus the formation of an implementor-name is
   defined by the implementor", §1985:C.2 item 12: a switch, a device or a feature reaches the program only through one);
-  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14) other than by `SUITE-CODE-NAME`; a VALUE OF clause of an implementor-name (§1985:C.2 item 59) other than `SUITE-LABEL-ITEM`; an ENTRY-CONVENTION clause of a name written
+  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14) other than by `SUITE-CODE-NAME`; a VALUE OF clause of an implementor-name (§1985:C.2 item 59) other than `SUITE-LABEL-ITEM` and `SUITE-LABEL-ITEM-2`; an ENTRY-CONVENTION clause of a name written
   out (§2002:B.1 item 44; from 2014 COBOL is a word of the format); and `RECORD DELIMITER IS` an implementor-name
   (§1985:C.2 item 53) or STANDARD-1, which names a magnetic tape file's method (§1985:VII.2.8.3 SR2; §2023:12.4.5.11.4
   GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). From 2002 that element
@@ -1446,7 +1458,9 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 - **An adapter is configuration**: command templates for compile, run, flag-mode, `elements` (the compile that indicates the use of obsolete and
   archaic elements, §3.2; the ordinary one where the compiler always does) and `conformance` (absent, the
   `conformance` tests are NOT APPLICABLE); how a diagnostic's file and line are read; ASSIGN mapping; file-name limits;
-  crash exit codes; the arguments that state a test's reference format (`source-formats`, a list for each of `fixed`, `free` and `default`, §3.1, which replaces the
+  crash exit codes, and the report by which a compiler that catches its own fault says so (`crash-report`: cobc exits with 1 on its own
+  SIGSEGV, as for a refused program), either of which makes the compile NO VERDICT; the lines in which it speaks of itself
+  (`compiler-remark`, §3.2); the arguments that state a test's reference format (`source-formats`, a list for each of `fixed`, `free` and `default`, §3.1, which replaces the
   `{source-format}` argument of the compile commands); how the user default and the system default locale of a run are set (`default-locales`: for each, the environment variables, whose
   value holds `{locale}`, the adapter's name for the placeholder the test gives; absent, the tests with `default-locales` are NOT APPLICABLE); the exit statuses that indicate a normal and an error termination (`termination`, §3.2); the way a compiler makes the compilations of a test that is several (`repository`: the
   command that compiles a unit that is not the test's program, and the arguments that ask for the update of the external repository and
@@ -1499,13 +1513,16 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   NO VERDICT (`its compile worker ended (exit N)`, or the hang guard's reason), and the next request starts a fresh worker. A flagged
   test's control is compiled once per edition and run, however many flagged tests name it: only whether it translated is read of it.
   The WiseOwl adapter's worker is `cobol serve`.
-- **No process of a test can fill a disk or the harness's memory.** Each compile, run or worker request gets a temporary
+- **No process of a test can fill a disk or take the machine's memory.** Each compile, run or worker request gets a temporary
   directory (`TMPDIR`, `TMP`, `TEMP`) inside the test's working directory, so its temporary files are the test's files. While it
-  runs, `run.py` keeps each output stream to `OUTPUT_LIMIT` (64 MiB) and the files under the working directory to `FILE_LIMIT`
-  (1 GiB); a process past either is ended (on POSIX with every process it started, since it leads its own session) and the test
-  is NO VERDICT, the reason naming the limit (`wrote more than 1024 MiB of files (a runaway)`). The working directory goes with
-  the test. The case is a GnuCOBOL preprocessor loop on a REPLACE test, which wrote about 100 GB of temporary file in the
-  600 s of the hang guard.
+  runs, `run.py` keeps each output stream to `OUTPUT_LIMIT` (64 MiB), the files under the working directory to `FILE_LIMIT`
+  (1 GiB), and the memory the process and its children hold to `MEMORY_LIMIT` (4 GiB; `harness/process_memory.py`: measured,
+  never set as a limit of the process, which would keep a .NET runtime from starting). A process past any of them is ended (on
+  POSIX with every process it started, since it leads its own session) and the test is NO VERDICT, the reason naming the limit
+  (`wrote more than 1024 MiB of files (a runaway)`, `held more than 4096 MiB of memory (a runaway)`), as a crash is, and the
+  hang guard is the limit of its time. The working directory goes with the test. The cases are a GnuCOBOL preprocessor loop on a
+  REPLACE test, which wrote about 100 GB of temporary file in the 600 s of the hang guard, and two compiles of a partial-word
+  REPLACING test (kb/Work PB8658), which came to hold 46 GiB.
 - **A case file runs in three steps** (17d, 17g), so one failing test never hides another or fails the file. (1) Compile
   the profile's grouped program (§4), which holds only tests the profile can apply; if it does not translate, compile
   each of them solo, since "Translation may be unsuccessful due to factors other than lack of conformance of a
@@ -1568,21 +1585,20 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   A population is wider than the edition's suite: a test clears into the suite only once its verdict is recorded (§8
   Stage 2). `run.py --population` runs every `cases/` test the wiseowl manifest holds at each chosen edition, cleared or
   not, and `record` keeps the population of what that run gives.
-  **No test is added unmeasured:** the first `record` that covers an edition's whole population names the edition in the
+  **A test lands before it is measured:** the first `record` that covers an edition's whole population names the edition in the
   record's `complete` list (`measurements/<compiler>/record.json`, beside the compiler's version line; `record` keeps it and
   nothing writes it by hand), and from then on
-  `generate.py --check` reports each test of the population with no recorded verdict (`measurements.unrecorded_verdicts`),
-  naming the test and the command: like a stale record it leaves the tree RED but the generator still writes the suites,
-  because `run.py` needs the new test's suite to measure it (a refusal would stop the suites and make the test unmeasurable). The verdict is therefore recorded by the one who adds the test, in the change that adds it,
-  at the same step as its golden (conformance-suite/README.md, 'Adding a test'); a host with no `cobc` records nothing and
-  its test is refused until a host that has one does (the Windows host runs `cobc` under WSL; CI only reads the record). Two
+  `generate.py --check` counts what the measurement owes, and `--owed` names it with its command: a test of the population with no recorded verdict (`measurements.unrecorded_verdicts`), a
+  verdict that no longer fits the test's applicability (`misapplied`), a failure with no cause or link beyond the stored count (`over_ceiling`) and a cleared test
+  the baseline lacks (`unbaselined_verdicts`). Another compiler's result says nothing about WiseOwl, so none of these is a fault of the tree and no test
+  waits for them: they are measured together, in a change of their own (the Windows host runs `cobc` under WSL; CI only reads the record). Two
   branches that record different tests merge with plain git; two that record one test differently conflict on its file,
   which the later one resolves by re-running that test (§8). `harness/measurements.py record` writes the tests' files
   from `run.py`'s `results.json` (a whole run is fine: `select` takes the edition's population out of it and counts the rest as set aside; keeping a cause already adjudicated for the same bucket) and the cleared tests' verdicts
-  into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and a suite test whose recorded verdict its baseline does not carry (no entry, or another verdict: `measurements.unbaselined_verdicts`) as stale against the baseline file, and refuses a failure with no bucket
+  into the baseline; `generate.py --check` reports a measurement naming a test of no population as stale (`measurements.stale_records`, as a baseline's), and a suite test whose recorded verdict its baseline does not carry (no entry, or another verdict: `measurements.unbaselined_verdicts`) as owed, and refuses a failure with no bucket
   or cause, a cause outside the list above and a citation off its own edition's text. An edition's records may join runs over
   an unchanged tree: the 85 records hold one whole run's 1,624 tests and a run of the 138 tests the header repair added
-  to the population; a changed test's record is stale until `record` is run again. A run of some
+  to the population; a changed test's record is owed until `record` is run again. A run of some
   tests re-measures those and keeps every other recorded verdict (a test that left the population goes), so a clearing that
   rewrote a test re-measures it with a run of that test alone.
 - **WiseOwl's own failures are recorded the same way, failures only** (kb/Work PB7194): `measurements/wiseowl/<edition>/<test id>.json`

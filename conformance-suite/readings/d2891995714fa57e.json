@@ -1,0 +1,7 @@
+{"rule-digest": "d2891995714fa57e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.4.1.2.2 SR1", "quote": "Qualified-data-name-1 and qualified-condition-name-1 are defined in 8.4.1.1, Qualification."}],
+ "pairs": [
+  {"test": "2002-SR-8_4_1_2_2-1", "test-digest": "a493345854fa48df", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-qual-cd-name-two-cds", "test-digest": "b6e2125f41cffe30", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c32_subscript_qualified_names", "test-digest": "a8c9d9bc1e6e8f6f", "shows": [], "how": "read", "reader": "opus"}]}

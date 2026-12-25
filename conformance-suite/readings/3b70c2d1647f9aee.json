@@ -1,0 +1,7 @@
+{"rule-digest": "3b70c2d1647f9aee",
+ "parts": [
+  {"id": "eight", "text": "YYYYWwwD, eight characters", "observable": "yes", "restricts": "no"},
+  {"id": "w", "text": "the uppercase W appears in the data", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["eight", "w"], "how": "read", "reader": "sonnet"},
+  {"test": "week_date_letter_and_day_bounds", "test-digest": "a29829b50d4ec618", "shows": ["eight", "w"], "how": "read", "reader": "sonnet"}]}

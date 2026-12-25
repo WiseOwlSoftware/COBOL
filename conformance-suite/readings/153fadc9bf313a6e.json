@@ -1,0 +1,9 @@
+{"rule-digest": "153fadc9bf313a6e",
+ "parts": [
+  {"id": "specified", "text": "the key of the KEY phrase is the key of reference: the order of the records", "observable": "yes", "restricts": "no"},
+  {"id": "leftmost", "text": "a data item that shares the leftmost character with a key makes that key the key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "subsequent", "text": "sequential READ statements after it use that key", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-14_9_37_3-16", "test-digest": "e4e304275987d628", "shows": ["leftmost", "subsequent"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["specified", "subsequent"], "how": "read", "reader": "sonnet"},
+  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

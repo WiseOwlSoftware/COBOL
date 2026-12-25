@@ -1,0 +1,8 @@
+{"rule-digest": "9b06cded7ed54e71",
+ "parts": [
+  {"id": "key", "text": "the record to be replaced is specified by the prime record key", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "If not equal to the key of the last record read, unsuccessful and '21'", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_35_4-22", "test-digest": "6ad1a7837f485f43", "shows": ["key", "other"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c26_rewrite_indexed_prime_key", "test-digest": "90e5a489526f4789", "shows": ["key", "other"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["key", "other"], "how": "read", "reader": "claude-opus-5-6"}]}

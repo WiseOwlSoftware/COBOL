@@ -1,0 +1,6 @@
+{"rule-digest": "87b4ac034c9bb6ad",
+ "parts": [
+  {"id": "nonfatal", "text": "after the USE procedure, control goes to the statement after the input-output statement when the I-O status is not fatal", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "the action for a fatal I-O status", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.45.3 GR7", "quote": "the implementor determines what action is taken"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_45_3-7", "test-digest": "ce9420d888c661c4", "shows": ["nonfatal"], "how": "read", "reader": "claude-opus-5-6"}]}

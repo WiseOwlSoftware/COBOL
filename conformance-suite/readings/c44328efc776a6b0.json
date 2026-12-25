@@ -1,0 +1,7 @@
+{"rule-digest": "c44328efc776a6b0",
+ "parts": [
+  {"id": "describes", "text": "describes the reports", "observable": "no", "restricts": "no", "clause": "§2023:13.8.1", "quote": "The report section describes the reports to be written to report files"},
+  {"id": "order", "text": "The description of each report begins with an RD entry and is followed by one or more report group descriptions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_7-p1", "test-digest": "dc527e3e52225ca5", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["order"], "how": "read", "reader": "opus"}]}

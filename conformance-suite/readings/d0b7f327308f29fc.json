@@ -1,0 +1,8 @@
+{"rule-digest": "d0b7f327308f29fc",
+ "parts": [
+  {"id": "corresponds", "text": "for each dynamic-capacity table in either group there is a corresponding table in the other group", "observable": "yes", "restricts": "no"},
+  {"id": "none-refused", "text": "groups in which a dynamic-capacity table has no corresponding table are not compatible", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "pb2689-dynamic-table-inside-shorter-group", "test-digest": "badca95361455289", "shows": ["none-refused"], "how": "read", "reader": "opus"},
+  {"test": "variable_length_group_to_a_shorter_group", "test-digest": "4687303a507b9a0b", "shows": [], "how": "read", "reader": "opus"}]}

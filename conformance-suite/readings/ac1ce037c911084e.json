@@ -1,0 +1,4 @@
+{"rule-digest": "ac1ce037c911084e",
+ "parts": [
+  {"id": "same", "text": "the LINAGE clauses, integers and external data-names of the run unit agree", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+ "pairs": []}

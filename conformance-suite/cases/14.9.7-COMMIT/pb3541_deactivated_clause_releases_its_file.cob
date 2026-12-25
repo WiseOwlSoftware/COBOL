@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3541_deactivated_clause_releases_its_file
-*> rules: [GR-14.9.7.4-3, GR-12.4.6.3.4-5, GR-14.9.36.4-3]
+*> rules: [GR-14.9.7.4-3, GR-12.4.6.3.4-5, GR-14.9.36.4-3, GR-9.1.16-p7,
+*>    GR-9.1.18.2-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free

@@ -1,0 +1,7 @@
+{"rule-digest": "e69e546c11749425",
+ "parts": [
+  {"id": "type", "text": "the result is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the exception-name of the last exception", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_23-legal", "test-digest": "a1a241bebda55ac8", "shows": ["type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_status_value", "test-digest": "feb916f59f2fbf52", "shows": ["type", "value"], "how": "read", "reader": "sonnet"}]}

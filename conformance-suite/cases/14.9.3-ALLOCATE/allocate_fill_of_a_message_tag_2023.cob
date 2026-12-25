@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: allocate_fill_of_a_message_tag_2023
-*> rules: [GR-14.9.3.4-9]
+*> rules: [GR-14.9.3.4-9, FMT-14.9.3.2]
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free

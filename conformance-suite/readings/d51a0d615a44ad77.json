@@ -1,0 +1,4 @@
+{"rule-digest": "d51a0d615a44ad77",
+ "parts": [
+  {"id": "extend", "text": "in the extend mode the records are added after the last record of the file", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

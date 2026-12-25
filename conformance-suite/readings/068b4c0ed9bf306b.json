@@ -1,0 +1,13 @@
+{"rule-digest": "068b4c0ed9bf306b",
+ "parts": [
+  {"id": "bare", "text": "STOP RUN alone", "observable": "yes", "restricts": "no"},
+  {"id": "error", "text": "WITH ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "normal", "text": "WITH NORMAL", "observable": "yes", "restricts": "no"},
+  {"id": "status-identifier", "text": "STATUS identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "status-literal", "text": "STATUS literal-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_42_3-3", "test-digest": "81b68788a112d0a5", "shows": ["normal", "status-literal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7995_stop_status_function_identifier", "test-digest": "4aa29fc32ba11158", "shows": ["error", "status-identifier"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "stop_run_with_error", "test-digest": "d83951814372330f", "shows": ["error"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "stop_run_with_normal", "test-digest": "f7f71c8063a67f62", "shows": ["normal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02-stop-literal-removed-control", "test-digest": "11298b586185162e", "shows": ["bare"], "how": "read", "reader": "claude-opus-5-6"}]}

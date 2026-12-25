@@ -1,0 +1,4 @@
+{"rule-digest": "9b94cbf8927e603f",
+ "parts": [
+  {"id": "unique", "text": "a second record with the same prime key is not accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

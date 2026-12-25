@@ -1,0 +1,9 @@
+{"rule-digest": "c854c87cb9b0cd7f",
+ "parts": [
+  {"id": "non-independent", "text": "a PERFORM in a section outside the independent segments may have procedures of non-independent segments in its range", "observable": "yes", "restricts": "no"},
+  {"id": "independent", "text": "or procedures of one independent segment", "observable": "yes", "restricts": "no"},
+  {"id": "only-one", "text": "and only one of the two", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_21_4-15", "test-digest": "6b32ababdcec97bf", "shows": ["non-independent", "independent"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-range-of-two-independent-segments", "test-digest": "af3610a5eaf91c26", "shows": ["only-one"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-range-of-two-independent-segments-control", "test-digest": "08db3d8c67d8683b", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: value size exceeds data size [-Wothers]", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.4.4.4 GR3a", "defects": ["PB3919"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "compile: value size exceeds data size [-Wothers]"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "compile: value size exceeds data size [-Wothers]"}}}
+{"verdict": "FAIL", "bucket": "compile: value size exceeds data size [-Wothers]", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.4.4.4 GR3a", "defects": ["PB3919"]}

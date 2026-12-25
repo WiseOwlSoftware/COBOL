@@ -1,0 +1,5 @@
+{"rule-digest": "967a229c91953e8e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_display_figurative_once", "test-digest": "67636e0a7638a7ef", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_5_2-3
-      *> rules: [2002-SR-12.2.5.2-3]
+      *> rules: [2002-SR-12.2.5.2-3, 2002-FMT-12.2.6.1,
+      *>    2002-FMT-12.2.5.1, 2014-FMT-12.3.5.1]
       *> accept: [2002, 2014]
       *> requires: [A.4.9]
       *> source-format: fixed

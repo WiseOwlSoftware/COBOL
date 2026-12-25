@@ -1,0 +1,16 @@
+{"rule-digest": "9acd08f9ca5e2922",
+ "parts": [
+  {"id": "legal", "text": "the moves the table shows as legal", "observable": "yes", "restricts": "no"},
+  {"id": "illegal", "text": "the moves the table shows as not legal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f13_04", "test-digest": "5473b7f41ba83457", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "r85-move-alphabetic-to-numeric", "test-digest": "6c12c4efde28ba70", "shows": ["illegal"], "how": "read", "reader": "opus"},
+  {"test": "r85-move-alphabetic-to-numeric-control", "test-digest": "814eb2fbbeed0635", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-move-alphanumeric-edited-to-numeric-edited", "test-digest": "ab6d3ea3238e481e", "shows": ["illegal"], "how": "read", "reader": "opus"},
+  {"test": "r85-move-alphanumeric-edited-to-numeric-edited-control", "test-digest": "0eab9453849aa0d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-move-noninteger-to-alphanumeric-edited", "test-digest": "61f6e4c69f064ef3", "shows": ["illegal"], "how": "read", "reader": "opus"},
+  {"test": "r85-move-noninteger-to-alphanumeric-edited-control", "test-digest": "4876d0147de577e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-move-numeric-edited-to-alphabetic", "test-digest": "e0c93ecdf5b9a8ea", "shows": ["illegal"], "how": "read", "reader": "opus"},
+  {"test": "r85-move-numeric-edited-to-alphabetic-control", "test-digest": "5a76072b2e5ed8b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-move-numeric-to-alphabetic", "test-digest": "fe198bcd7492c403", "shows": ["illegal"], "how": "read", "reader": "opus"},
+  {"test": "r85-move-numeric-to-alphabetic-control", "test-digest": "d8c49a6054fd8f64", "shows": [], "how": "read", "reader": "opus"}]}

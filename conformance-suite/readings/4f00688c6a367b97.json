@@ -1,0 +1,13 @@
+{"rule-digest": "4f00688c6a367b97",
+ "parts": [
+  {"id": "performed", "text": "the declarative is performed each time the report group is processed", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "a) after the control break processing, for a detail", "observable": "yes", "restricts": "no"},
+  {"id": "sum", "text": "b) after the adding that increments sum counters of the group", "observable": "yes", "restricts": "no"},
+  {"id": "page", "text": "c) before the page fit processing", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "d) before the LINE clauses and the printable items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_20_4-11", "test-digest": "74545a820ad599f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIII_3_20_4-9", "test-digest": "4dfd31d676136440", "shows": ["performed"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_45_3-9", "test-digest": "a43bb8ff2f5b5655", "shows": ["performed", "control", "page", "line"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-13_16_15_2-5", "test-digest": "b4b9525cb8ce231d", "shows": ["performed"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-14_9_45_3-9", "test-digest": "58e86060053429b3", "shows": ["performed", "sum"], "how": "read", "reader": "sonnet"}]}

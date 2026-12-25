@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_delete_after_rewrite_and_start
       *> rules: [2002-GR-14.8.9.3-2, 2014-GR-14.9.9.3-2,
-      *>    GR-14.9.10.4-2]
+      *>    GR-14.9.10.4-2, 2002-GR-9.1.12-p1, 2014-GR-9.1.12-p1]
       *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-32, A.3-35, A.4.12]
       *> source-format: fixed

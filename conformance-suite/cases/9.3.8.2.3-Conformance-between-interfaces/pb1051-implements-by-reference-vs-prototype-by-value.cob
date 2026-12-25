@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb1051-implements-by-reference-vs-prototype-by-value
 *> rules: [GR-9.3.8.2.3-1, SR-11.8.3-2, 2014-SR-11.8.2-2,
-*>    2014-GR-9.3.8.1.2-1]
+*>    2014-GR-9.3.8.1.2-1, 2002-SR-11.7.2-2]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "the violation stands in the source text of the paragraph"}
+*> control: pb1051-implements-by-reference-vs-prototype-by-value-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1051 -- ISO 9.3.8.2.3 rule 1 (cite.py --check 9.3.8.2.3 "The number of parameters are
       *> the same, with consistent BY REFERENCE and BY VALUE specifications" -> OK 9.3.8.2.3 1)):
@@ -15,7 +17,7 @@
        METHOD-ID. M.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 A PIC S9(4) COMP-5.
+       01 A PIC S9(4).
        PROCEDURE DIVISION USING BY VALUE A.
        END METHOD M.
        END INTERFACE IBVN7.
@@ -30,10 +32,10 @@
        IDENTIFICATION DIVISION.
        OBJECT. IMPLEMENTS IBVN7.
        PROCEDURE DIVISION.
-       METHOD-ID. M.
+       METHOD-ID. M. *> <<
        DATA DIVISION.
        LINKAGE SECTION.
-       01 A PIC S9(4) COMP-5.
+       01 A PIC S9(4).
        PROCEDURE DIVISION USING BY REFERENCE A.
            CONTINUE.
        END METHOD M.

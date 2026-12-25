@@ -1,5 +1,11 @@
 {"rule-digest": "b056e6baf4588f9f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "paragraph", "text": "a paragraph-name is referenced only in the element that declares it", "observable": "yes", "restricts": "yes"},
+  {"id": "section", "text": "a section-name is referenced only in the element that declares it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_5-p4-2", "test-digest": "687ca7e0313547f2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_5-p4", "test-digest": "34dc8b0472cbc1f4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5-p4-2", "test-digest": "687ca7e0313547f2", "shows": ["paragraph"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5-p4-2-control", "test-digest": "db7de047c3ba81d5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_1-p3", "test-digest": "e723c2786c2575c7", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_1-p3-control", "test-digest": "be3f0808f61eb2a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_1-p3-paragraph", "test-digest": "4cef76b46047618c", "shows": ["paragraph"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "eb5172bde7d3796e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_4-6", "test-digest": "f4cbcdea12ebe57e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4241_omitted_branch_division_header", "test-digest": "54e47cd7b54533e7", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4241_selected_branch_division_header", "test-digest": "24e011aed257bfe6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4241_when_other_word_is_not_the_default", "test-digest": "bddfc2b7d2931dc4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4281_disagreeing_branches_paragraph_after_group", "test-digest": "1fd9e9c69ca8a8e7", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4281_program_text_paragraph_after_group_is_read_by_copy_and_replace", "test-digest": "f1e3e5ce52918e54", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

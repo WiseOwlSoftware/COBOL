@@ -1,0 +1,8 @@
+{"rule-digest": "4b87f3cebbb3595e",
+ "parts": [
+  {"id": "numeric-item", "text": "the test cannot be used with an item described as numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "result", "text": "true when the content is the uppercase letters and space alone", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3_1_2-p8", "test-digest": "eb8a5a854d2d1abf", "shows": ["numeric-item"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_2-p8-control", "test-digest": "97f63065a10dd2fb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_class_tests_alnum_85", "test-digest": "8fc3da566f7f282f", "shows": ["result"], "how": "read", "reader": "opus"}]}

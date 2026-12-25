@@ -1,0 +1,9 @@
+{"rule-digest": "abecdd210bd26065",
+ "parts": [
+  {"id": "value", "text": "lowercase letters set to uppercase", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_73", "test-digest": "ab1172734c1aa77b", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_78-T1_1", "test-digest": "f23b4ff45e6f4d5a", "shows": ["value", "alphabetic"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_78_3-4", "test-digest": "c7071ed7d2612545", "shows": ["value", "national"], "how": "read", "reader": "sonnet"}]}

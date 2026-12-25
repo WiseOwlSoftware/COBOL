@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: integers_in_occurs_and_perform
       *> rules: [SR-5.5-1, 2014-SR-5.5-1, SR-5.5-2, SR-14.9.28.3-2,
-      *>    2014-SR-5.5-2, 2014-SR-14.9.27.2-2]
+      *>    2014-SR-5.5-2, 2014-SR-14.9.27.2-2, 2002-FMT-14.8.27.1,
+      *>    FMT-14.9.28.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

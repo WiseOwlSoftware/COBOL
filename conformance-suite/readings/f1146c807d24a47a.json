@@ -1,0 +1,10 @@
+{"rule-digest": "f1146c807d24a47a",
+ "parts": [
+  {"id": "common", "text": "argument and formal parameter are one data item, so that a change by either name is seen by the other at once", "observable": "yes", "restricts": "no"},
+  {"id": "names", "text": "the two units may use different names for it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_6_6-3", "test-digest": "e984bf27f98898fb", "shows": ["names"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_6_7-3", "test-digest": "1b0187ff672721f8", "shows": ["names"], "how": "read", "reader": "opus"},
+  {"test": "argument_and_formal_parameter_are_one_item", "test-digest": "64a12a711ae2958b", "shows": ["common"], "how": "read", "reader": "opus"},
+  {"test": "pb1418_function_argument_manner", "test-digest": "f66dccca491d2a41", "shows": ["common", "names"], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["names"], "how": "read", "reader": "opus"}]}

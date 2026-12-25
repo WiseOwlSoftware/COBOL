@@ -1,0 +1,8 @@
+{"rule-digest": "6cb5eeb603333236",
+ "parts": [
+  {"id": "may", "text": "called programs may contain CALL statements", "observable": "yes", "restricts": "no"},
+  {"id": "recursive", "text": "a called program must not call its caller, directly or indirectly", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."},
+  {"id": "declarative", "text": "a CALL in a declarative must not reference an active program", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable."}],
+ "pairs": [
+  {"test": "1985-GR-X_5_2_4-15", "test-digest": "64f4ec99d6bf7c27", "shows": ["may", "recursive"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-X_5_4_4-4", "test-digest": "1f909444c013f7d9", "shows": ["declarative"], "how": "read", "reader": "opus"}]}

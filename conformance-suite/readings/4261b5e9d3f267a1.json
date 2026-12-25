@@ -1,0 +1,7 @@
+{"rule-digest": "4261b5e9d3f267a1",
+ "parts": [
+  {"id": "relation", "text": "relation conditions", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "condition-name conditions", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "the CONTROL clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["relation", "condition", "control"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "e7062fb6cdbae8fc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-X_5_2_3-4", "test-digest": "8efc368a7c764aac", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "call-85-using-by-reference-function", "test-digest": "b43e57250ba324da", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7985-call-content-function-identifier", "test-digest": "40aaad1a12194417", "shows": ["rule"], "how": "read", "reader": "opus"}]}

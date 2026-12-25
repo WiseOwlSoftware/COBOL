@@ -1,0 +1,5 @@
+{"rule-digest": "4443c73c5a52b059",
+ "parts": [
+  {"id": "rule", "text": "ALL before another figurative constant changes nothing", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_2_3-L3_3", "test-digest": "21c9e9750648f326", "shows": ["rule"], "how": "read", "reader": "opus"}]}

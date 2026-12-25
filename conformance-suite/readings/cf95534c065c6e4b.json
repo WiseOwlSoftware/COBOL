@@ -1,0 +1,15 @@
+{"rule-digest": "cf95534c065c6e4b",
+ "parts": [
+  {"id": "indexed", "text": "the clauses of format 1", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "the clauses of format 2", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "the clauses of format 3 but RECORD DELIMITER", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge", "text": "format 4", "observable": "yes", "restricts": "no"},
+  {"id": "assign-using", "text": "ASSIGN USING data-name", "observable": "yes", "restricts": "no"},
+  {"id": "to-using", "text": "ASSIGN TO ... USING", "observable": "implementor", "restricts": "no", "clause": "§2002:12.3.4.2 SR6", "quote": "The allowable and required syntactical combinations of data-name-1 with device-name-1 and of data-name-1 with literal-1 are defined by the implementor"},
+  {"id": "device-name", "text": "ASSIGN TO device-name, and more than one", "observable": "implementor", "restricts": "no", "clause": "§2002:12.3.4.2 SR5", "quote": "The meaning and rules for the allowable specification of device-name-1 and the value of literal-1 are defined by the implementor"},
+  {"id": "record-delimiter", "text": "RECORD DELIMITER IS STANDARD-1 and feature-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "every_clause_of_the_four_formats", "test-digest": "39aea76f5cc0a19c", "shows": ["indexed", "relative", "sequential", "sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "g2asg01_assign_using_content", "test-digest": "3d8a44e3d9fac3a6", "shows": ["assign-using"], "how": "read", "reader": "opus"},
+  {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["record-delimiter"], "how": "read", "reader": "opus"},
+  {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["record-delimiter"], "how": "read", "reader": "opus"}]}

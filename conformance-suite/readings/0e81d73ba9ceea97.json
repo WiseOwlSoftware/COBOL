@@ -1,0 +1,6 @@
+{"rule-digest": "0e81d73ba9ceea97",
+ "parts": [
+  {"id": "instance", "text": "an object reference that identifies an instance object resolves to an instance method", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_5-2", "test-digest": "8b11f27649b31d4b", "shows": ["instance"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_3_6-2", "test-digest": "16f83cd93e865036", "shows": [], "how": "read", "reader": "opus"}]}

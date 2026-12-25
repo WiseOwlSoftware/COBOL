@@ -1,0 +1,8 @@
+{"rule-digest": "4c1db686fce43299",
+ "parts": [
+  {"id": "explicit", "text": "an item of USAGE NATIONAL is operated on as national", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "an item national through its group is too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_3_4-3", "test-digest": "5ddbf473ef8628e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "numeric_item_of_usage_national_in_reference_modification", "test-digest": "3383faa91acbee4f", "shows": ["explicit", "implicit"], "how": "read", "reader": "opus"},
+  {"test": "pb7952_slice_of_a_native_item_every_activation", "test-digest": "d575dc26c7db0cf2", "shows": [], "how": "read", "reader": "opus"}]}

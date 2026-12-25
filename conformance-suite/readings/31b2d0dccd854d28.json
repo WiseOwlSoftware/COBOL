@@ -1,0 +1,16 @@
+{"rule-digest": "31b2d0dccd854d28",
+ "parts": [
+  {"id": "one-kind", "text": "all instances of an externalized name identify the same kind of entity", "observable": "yes", "restricts": "yes"},
+  {"id": "same-instance", "text": "source elements that identify something with the same externalized name refer to the same instance", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "methods, and properties, of one name are instances of their own", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1-p10", "test-digest": "d65b0c7d82924a7c", "shows": ["same-instance"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_1-p7", "test-digest": "a73acbf68cbdf318", "shows": ["same-instance"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_2_2-L2_2", "test-digest": "1ebaf680c32d5378", "shows": ["same-instance"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_2_2-p10-control", "test-digest": "60f85f46ddd21cff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "one-external-name-for-a-class-and-a-property", "test-digest": "18f341caea6322bc", "shows": ["one-kind"], "how": "read", "reader": "opus"},
+  {"test": "one-external-name-for-a-program-and-an-item", "test-digest": "639030230f17bfc1", "shows": ["one-kind"], "how": "read", "reader": "opus"},
+  {"test": "pb1404_external_same_kind_is_one_instance", "test-digest": "9752dbd073b470e6", "shows": ["same-instance"], "how": "read", "reader": "opus"},
+  {"test": "pb8150_externalized_names_of_one_kind", "test-digest": "19d074465a444ae8", "shows": ["exception"], "how": "read", "reader": "opus"},
+  {"test": "two_external_names_for_a_class_and_a_property", "test-digest": "34f006e64fa41c3a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "two_external_names_for_a_program_and_an_item", "test-digest": "49e0ec4c3b84112a", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_32_3-3
-      *> rules: [2002-GR-14.8.32.3-3]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.32.3-3, 2014-GR-14.9.32.3-3]
+      *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2002:14.8.32.3 GR3: the RETURN makes available "the next

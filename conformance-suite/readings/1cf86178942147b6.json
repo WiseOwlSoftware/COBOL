@@ -1,0 +1,11 @@
+{"rule-digest": "1cf86178942147b6",
+ "parts": [
+  {"id": "vary", "text": "the length varies", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "the minimum length is zero", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "the picture symbol determines the class", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_19_4-1", "test-digest": "4282bbcb31b18faf", "shows": ["vary", "zero"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": ["vary", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb7710_all_literal_value_of_dynamic_length_item", "test-digest": "14bc09efeb7aea4a", "shows": ["vary", "class"], "how": "read", "reader": "opus"},
+  {"test": "pb8024_flag14_value_dynamic_length", "test-digest": "03153b34d9dcc88d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_length_one_symbol", "test-digest": "9f04ec20b45fe838", "shows": ["vary", "class"], "how": "read", "reader": "sonnet"}]}

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb303_as_class_id_literal
-*> rules: [SR-11.3.3-1, FMT-11.3.2, 2014-SR-11.3.2-1]
+*> rules: [SR-11.3.3-1, FMT-11.3.2, 2014-SR-11.3.2-1, 2002-SR-11.2.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb303_as_class_id_literal-control
 *> source-format: free
-*> portable: unverified
 *>---
        *> kb/Work PB303 - the AS-phrase literal screen is ONE screen serving five
        *> clauses that state one rule.  Each paragraph gets its own negative so a
@@ -13,7 +14,7 @@
        *> it DOES state is pinned here; 2023/pb303_as_class_id_zero_length_accepted pins
        *> the half it omits, so the asymmetry is observable from both sides.
        IDENTIFICATION DIVISION.
-       CLASS-ID. PB303CQ AS ZERO.
+       CLASS-ID. PB303CQ AS ZERO. *> <<
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.

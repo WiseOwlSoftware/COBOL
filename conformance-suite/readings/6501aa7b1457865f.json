@@ -1,0 +1,5 @@
+{"rule-digest": "6501aa7b1457865f",
+ "parts": [
+  {"id": "ref", "text": "the forbidden argument is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "pb9182_standard_mode_algebraic_range", "test-digest": "969386d3225f5880", "shows": [], "how": "read", "reader": "opus"}]}

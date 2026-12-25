@@ -1,0 +1,13 @@
+{"rule-digest": "35c3a938500e2239",
+ "parts": [
+  {"id": "data", "text": "working-storage items of a program keep their value to the next activation", "observable": "yes", "restricts": "no"},
+  {"id": "cancel", "text": "they persist to the execution of a CANCEL statement of a program that directly or indirectly contains the items", "observable": "yes", "restricts": "no"},
+  {"id": "connector", "text": "file connectors are static items", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "object data is initialized with the object and persists to the end of its life cycle", "observable": "yes", "restricts": "no"},
+  {"id": "communication", "text": "the communication section", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "screen item attributes", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_2_2-p1", "test-digest": "0007c944c23354bb", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_6_3-p6", "test-digest": "ca21026495083e0d", "shows": ["data", "cancel"], "how": "read", "reader": "opus"},
+  {"test": "cd_record_initial_and_static", "test-digest": "36ff0d832b2645fb", "shows": ["communication"], "how": "read", "reader": "opus"},
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector"], "how": "read", "reader": "opus"}]}

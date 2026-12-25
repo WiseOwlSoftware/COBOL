@@ -1,0 +1,7 @@
+{"rule-digest": "45fae75220cb056f",
+ "parts": [
+  {"id": "range", "text": "offset hours 00 to 23: 23 accepted, 24 rejected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "offset_hours_bounds", "test-digest": "9f84c4a2c2596aa7", "shows": ["range"], "how": "read", "reader": "sonnet"},
+  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": [], "how": "read", "reader": "sonnet"}]}

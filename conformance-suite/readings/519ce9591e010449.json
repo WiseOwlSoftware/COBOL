@@ -1,0 +1,9 @@
+{"rule-digest": "519ce9591e010449",
+ "parts": [
+  {"id": "format-3", "text": "Format 3 is the file description entry for a report file", "observable": "yes", "restricts": "yes"},
+  {"id": "no-record", "text": "No record description entries shall be associated with the file description entry for a report file", "observable": "yes", "restricts": "yes"},
+  {"id": "no-constant", "text": "No constant entries shall be associated with the file description entry for a report file", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "fd-constant-entry-under-report-file", "test-digest": "5947e4b76956e1a5", "shows": ["no-constant"], "how": "read", "reader": "opus"},
+  {"test": "fd-linage-on-a-report-file", "test-digest": "69dbdb3b3b5c3d10", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "pb1171-report-fd-record-entry", "test-digest": "366157adfae4cd60", "shows": ["no-record"], "how": "read", "reader": "opus"}]}

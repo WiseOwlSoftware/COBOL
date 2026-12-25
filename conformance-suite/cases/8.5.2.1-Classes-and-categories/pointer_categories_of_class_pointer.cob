@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pointer_categories_of_class_pointer
-      *> rules: [GR-8.5.2.1-T2.9]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.5.2.1-T2.9,
+      *>    2014-GR-8.5.2-T3.8]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:8.5.2.1, Table 2: class Pointer has the categories

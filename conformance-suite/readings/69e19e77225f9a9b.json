@@ -1,0 +1,4 @@
+{"rule-digest": "69e19e77225f9a9b",
+ "parts": [
+  {"id": "tally", "text": "the TALLYING item goes up by one for each identifier-4 accessed", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

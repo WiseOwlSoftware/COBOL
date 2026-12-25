@@ -1,0 +1,38 @@
+      *>--- conformance-case
+      *> id: SR-8_4_6_10-p1-interface-control
+      *> rules: [SR-8.4.6.10-p1]
+      *> accept: {from: 2023}
+      *> requires: [A.4.10]
+      *> source-format: fixed
+      *>---
+      *> §2023:8.4.6.10: "Parameter-names may be referenced only within
+      *> the class definition or interface definition in which they are
+      *> specified in the USING phrase". ELEM is the parameter-name of
+      *> the interface IFP, whose method references it; the program
+      *> after it does not.
+      *> The control of SR-8_4_6_10-p1-interface.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IFP USING ELEM.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ELEM.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. PUT.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  X USAGE OBJECT REFERENCE ELEM.
+       PROCEDURE DIVISION USING X.
+       END METHOD PUT.
+       END INTERFACE IFP.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PNI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  X USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "DONE".
+           STOP RUN.
+       END PROGRAM PNI.

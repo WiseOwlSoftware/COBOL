@@ -1,0 +1,8 @@
+{"rule-digest": "d7322dd3b1c69e03",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_8_3-1", "test-digest": "94b3a3279bf81ea9", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_acos_domain_accept", "test-digest": "a264da6e6a863c83", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}

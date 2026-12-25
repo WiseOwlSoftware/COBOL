@@ -1,0 +1,8 @@
+{"rule-digest": "3ca3693349460cfb",
+ "parts": [
+  {"id": "written", "text": "an entry with the level-number its format prints is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "the specific level-number of the format is required", "observable": "yes", "restricts": "yes"},
+  {"id": "notation", "text": "the form 01, 02, ... , 09 indicates level-numbers 1 through 9", "observable": "no", "restricts": "no", "clause": "§1985:IV.2.1.3", "quote": "is used to indicate level-numbers 1 through 9"}],
+ "pairs": [
+  {"test": "pb5924-level-number-legal-85", "test-digest": "23c21fe0a53ea3b0", "shows": ["written"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-number-refused-85", "test-digest": "f9a46a784a5daf0e", "shows": ["required"], "how": "read", "reader": "opus"}]}

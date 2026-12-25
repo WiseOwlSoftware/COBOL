@@ -1,0 +1,11 @@
+{"rule-digest": "57215d092bc9de03",
+ "parts": [
+  {"id": "search", "text": "with no exact match the inherited classes are searched upward in INHERITS order for a method that matches", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-9_3_6-L2_4", "test-digest": "9965d971a1af1eb9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_levels_and_factory", "test-digest": "3ae9f4d77675ce27", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_through_interface", "test-digest": "4bf5e1b1662125b3", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_two_superclasses", "test-digest": "5a9e8148a627d226", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7817_returning_kind_two_superclasses", "test-digest": "7c3a5dd27a195f90", "shows": ["search"], "how": "read", "reader": "opus"}]}

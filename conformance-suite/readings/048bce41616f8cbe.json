@@ -1,0 +1,6 @@
+{"rule-digest": "048bce41616f8cbe",
+ "parts": [
+  {"id": "rule", "text": "all arguments integer: the function is integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_23_1-T1_3", "test-digest": "e233ada96aad27c2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1989-GR-A_2_27_1-T1_3", "test-digest": "b0c7634174795c62", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "08a0306196931f71",
+ "parts": [
+  {"id": "one-entry", "text": "Within a single program, the INITIAL clause may be specified in only one CD entry", "observable": "yes", "restricts": "yes"},
+  {"id": "using", "text": "The INITIAL clause shall not be used in a program that specifies the USING phrase of the procedure division header", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-A_1_2_2-2-2", "test-digest": "4fe3921d0e810196", "shows": ["using"], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-in-input-and-io-entries", "test-digest": "7bfb114a525bf968", "shows": ["one-entry"], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-in-two-input-entries", "test-digest": "0af818008653ac1b", "shows": ["one-entry"], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-io-with-using", "test-digest": "2016c1c46ebcde57", "shows": ["using"], "how": "read", "reader": "opus"}]}

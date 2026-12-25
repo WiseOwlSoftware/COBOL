@@ -1,0 +1,10 @@
+{"rule-digest": "3dc7d7eed4338b2a",
+ "parts": [
+  {"id": "identifier", "text": "identifier-1 is moved to the record by the rules of MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "so is literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "then the record is released", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb348_from_into_move_rules_2023", "test-digest": "5bc55f8c6ea086d3", "shows": ["release"], "how": "read", "reader": "opus"},
+  {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": ["release"], "how": "read", "reader": "opus"},
+  {"test": "suite14_release_from_converts", "test-digest": "4fe154ba77d5da3f", "shows": ["identifier", "release"], "how": "read", "reader": "opus"},
+  {"test": "suite14_release_from_literal_converts", "test-digest": "f041c9b8f617a913", "shows": ["identifier", "literal", "release"], "how": "read", "reader": "opus"}]}

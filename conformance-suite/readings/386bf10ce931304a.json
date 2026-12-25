@@ -1,0 +1,12 @@
+{"rule-digest": "386bf10ce931304a",
+ "parts": [
+  {"id": "single-value", "text": "All referenced condition-names shall be defined as having only a single value", "observable": "yes", "restricts": "yes"},
+  {"id": "first-index", "text": "shall be subscripted by the first index-name associated with identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "in-key", "text": "The data-name associated with each condition-name shall be specified in the KEY phrase in the OCCURS clause associated with identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "no-increment", "text": "The index-name subscript shall not be followed by a '+' or a '", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb445-search-all-condition-name-index-plus", "test-digest": "78006eb46e5e72ca", "shows": ["no-increment"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-condition-name-multivalue", "test-digest": "1624126afcf423ce", "shows": ["single-value"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-condition-name-not-key", "test-digest": "093801b07aa91c7a", "shows": ["in-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-condition-name-literal-subscript", "test-digest": "c414a99dd9d10319", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "search-all-condition-name-second-index", "test-digest": "3d7315ac8d59c211", "shows": ["first-index"], "how": "read", "reader": "opus"}]}

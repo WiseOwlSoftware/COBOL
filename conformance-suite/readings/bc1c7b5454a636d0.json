@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-12_3_3-1", "test-digest": "8761cf328214af82", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2obj01_object_computer_contained", "test-digest": "9ec52c5697a1e30a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_entries_apply_to_contained_units", "test-digest": "e6c65bf0010f8b5c", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}

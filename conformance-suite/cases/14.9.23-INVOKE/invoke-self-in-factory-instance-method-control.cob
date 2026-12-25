@@ -1,0 +1,106 @@
+      *>--- conformance-case
+      *> id: invoke-self-in-factory-instance-method-control
+      *> rules: [2002-SR-14.8.22.2-4, 2014-SR-14.9.22.2-4,
+      *>    SR-14.9.23.3-4]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      *> The control of
+      *> invoke-self-in-factory-instance-method:
+      *> the same program with the violation removed.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IV4FI.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. IM1.
+       PROCEDURE DIVISION.
+       END METHOD IM1.
+       END INTERFACE IV4FI.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. IV4FA INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE IV4FI.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. FM1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "FACTORY METHOD".
+       END METHOD FM1.
+       END FACTORY.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS IV4FI.
+       PROCEDURE DIVISION.
+       METHOD-ID. IM1.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "INSTANCE METHOD".
+       END METHOD IM1.
+       METHOD-ID. IM2.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "SECOND INSTANCE METHOD".
+       END METHOD IM2.
+       END OBJECT.
+       END CLASS IV4FA.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. IV4FB INHERITS FROM IV4FA.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS IV4FA.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. FACT.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 A USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       01 F USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SET F TO SELF.
+           INVOKE F "NEW" RETURNING A.
+           INVOKE SELF "FM1".
+           DISPLAY "FACT".
+       END METHOD FACT.
+       END FACTORY.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. OWN.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           DISPLAY "OWN".
+       END METHOD OWN.
+       END OBJECT.
+       END CLASS IV4FB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. IV4FP-C.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS IV4FA
+           CLASS IV4FB
+           INTERFACE IV4FI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 F USAGE OBJECT REFERENCE FACTORY OF IV4FA.
+       01 O USAGE OBJECT REFERENCE IV4FA.
+       01 B USAGE OBJECT REFERENCE IV4FB.
+       01 I USAGE OBJECT REFERENCE IV4FI.
+       01 X PIC X(3) VALUE "IM1".
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           SET F TO IV4FA.
+           INVOKE F "NEW" RETURNING O.
+           SET I TO O.
+           INVOKE IV4FB "NEW" RETURNING B.
+           INVOKE IV4FB "FACT".
+           INVOKE B "OWN".
+           STOP RUN.
+       END PROGRAM IV4FP-C.
