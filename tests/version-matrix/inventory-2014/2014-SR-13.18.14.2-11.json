@@ -3,6 +3,6 @@
  "rule-digest": "f1f62a527afd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenColumnClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#PositionOf",
- "test-ref": "unit:ScreenModelTests.LineAndColumn_KeepTheirKindAndTheirIntegerOrOperand",
- "notes": "The word MINUS and the sign - are one alternative of the clause and one kind of position. The runtime test LineAndColumn_KeepTheirKindAndTheirIntegerOrOperand shows it on the engine. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
+ "test-ref": "unit:ScreenModelTests.LineAndColumn_KeepTheirKindAndTheirIntegerOrOperand; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-show-minus-and-its-sign",
+ "notes": "The word MINUS and the sign - are one alternative of the clause and one kind of position. The program scr-show-minus-and-its-sign shows it through what it prints. The runtime test LineAndColumn_KeepTheirKindAndTheirIntegerOrOperand shows it on the engine. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }
