@@ -3,7 +3,7 @@
  "rule-digest": "df6ac2cb01bd",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatGrammar.cs#DateTimeFormatGrammar.Describe",
- "test-ref": "conformance:cases/15.38.3-Argument-rules/pb11-format-kind-chimera; conformance:cases/15.3.3.7-Combined-date-and-time-formats/basic_date_with_extended_time_refused; conformance:cases/15.3.3.7-Combined-date-and-time-formats/basic_date_with_basic_time_control",
+ "test-ref": "conformance:cases/15.3.3.7-Combined-date-and-time-formats/basic_date_with_extended_time_refused; conformance:cases/15.3.3.7-Combined-date-and-time-formats/basic_date_with_basic_time_control; conformance:cases/15.40.3-Argument-rules/pb11-format-kind-chimera",
  "editions": "2014,2023",
- "notes": "§2023:15.3.3.7. A basic date with an extended time is refused (basic_date_with_extended_time_refused)."
+ "notes": "§2023:15.3.3.7. A basic date with an extended time is refused (basic_date_with_extended_time_refused). retired-witness: conformance:cases/15.38.3-Argument-rules/pb11-format-kind-chimera (pb11-format-kind-chimera is now in the folder of the clause it shows)"
 }

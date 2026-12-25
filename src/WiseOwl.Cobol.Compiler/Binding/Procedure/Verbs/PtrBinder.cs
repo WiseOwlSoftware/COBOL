@@ -521,7 +521,11 @@ internal sealed class PtrBinder(BinderContext ctx, StatementBinder host)
     {
         // A counter register writes no data-name, so it names no declaration to look up.
         DataItem? item = dref.ChildCount == 1 && dref.Register() == SpecialRegister.None ? ctx.Refs.Names.DeclarationOf(dref) : null;
-        if (item is { IsBased: true }) return item;
+        if (item is { IsBased: true })
+        {
+            ctx.Data.State.ResolvedOperands.RecordItem(dref, item);   // as ReferenceResolver.Identify records it
+            return item;
+        }
         // A name no declaration in scope carries — or one several carry — is an §2023:8.4.2.1/§2023:8.4.2.2.1 failure the
         // resolver has already stated precisely. Adding "shall be a BASED level-01/77 item" on top of it would
         // send the reader hunting a BASED clause for a name that is not declared at all (the undeclared-name shape).

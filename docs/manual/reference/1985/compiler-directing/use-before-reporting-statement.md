@@ -235,18 +235,30 @@ TOTAL  400  AVG 133
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+44 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-group-twice`
+- `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-not-a-group`
+- `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-10`
+- `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-10-2`
+- `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-11`
+- `conformance-suite/cases/14.9.49-USE/pb363-control-item-altered`
+- `conformance-suite/cases/14.9.49-USE/pb363-generate-in-before-reporting`
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
+- `conformance-suite/cases/14.9.49-USE/pb5808-control-item-redefines-altered`
+- `conformance-suite/cases/14.9.49-USE/use-before-reporting-refusal-control`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-X_5_6_3-1`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/pb7033_global_use_declaratives_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-FMT-XIII_4_9_2`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-GR-XIII_4_9_4-2`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-GR-XIII_4_9_4-5`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-XIII_4_9_3-3`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-XIII_4_9_3-3-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/g85_f06_08`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5254-perform-range-generate-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5254-perform-range-generate-85-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5254-perform-range-transitive-terminate-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5254-perform-range-transitive-terminate-85-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5775-use-before-reporting-homonym-85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5885-random-read-relative-key-control-85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5885-read-control-record-area-85`
@@ -254,5 +266,19 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_control_item_altered_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_other_item_altered_85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-initiate-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-initiate-85-ok`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-perform-initiate-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-perform-initiate-85-ok`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-perform-range-refusal-control-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-performs-generate-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-performs-initiate-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-performs-terminate-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-terminate-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-terminate-85-ok`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-reporting-not-after-header-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-reporting-not-alone-in-sentence-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-reporting-outside-declaratives-85`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-reporting-placement-refusal-control-85`
 - `conformance-suite/wiseowl/cases/XIII.4.9@1985-USE-BEFORE-REPORTING/pb6746-use-before-reporting-not-a-report-group`
 <!-- /generated:proven-by -->

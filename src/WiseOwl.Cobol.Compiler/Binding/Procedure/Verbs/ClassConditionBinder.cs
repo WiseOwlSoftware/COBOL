@@ -35,6 +35,7 @@ internal sealed class ClassConditionBinder(BinderContext ctx, RelationConditionB
     {
         // The rules are about the operand the program wrote, not the item that holds an EVALUATE subject's value for the statement.
         op = relation.Written(op);
+        using var _ = ctx.Edition.On(op);   // the rules are about the operand, an EVALUATE subject too: a refusal stands on it
         // §2023:8.8.4.4.3 SR1 (data-model D17): a strongly-typed group item may not appear in a class condition — it has
         // its own unique class and category (the type-name), not one of the general classes a class condition tests.
         // This arm keeps the COBOL1533 strong-typing family's own code; SR1's other two arms are COBOL2200.
