@@ -346,7 +346,7 @@ TOTAL  400
 ## Proven by
 
 <!-- generated:proven-by -->
-94 conformance-suite test(s) name a rule of this entry in their header:
+95 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content`
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content-control`
@@ -440,6 +440,7 @@ TOTAL  400
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-over-no-printable-item`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-usage-over-no-printable-item-control`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/r85-value-entry-without-picture`
+- `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/report_group_format_2_levels_02_and_48_85`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/suite85-line-entry-level-49`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/suite85-line-entry-level-49-control`
 <!-- /generated:proven-by -->

@@ -22,6 +22,9 @@
       *>   P2 TOP 3           S 6        5 10 11
       *>   P3 BOTTOM 2        S 5        2  6  7
       *>   P4 TOP 3, BOTTOM 2 S 8        5 12 13
+      *>   P5 as P4, and FOOTING 2: the sum leaves the FOOTING phrase
+      *>      out, so S is 8 and the lines are those of P4. With the 2
+      *>      counted S would be 10, and B and C on 14 and 15.
       *> GR1 also: with no FOOTING phrase the only end-of-page
       *> condition is the page overflow, so of A, B and C B alone has it.
       *> D goes to line 3 of P1, the last of the page. §2023:14.9.51.4
@@ -49,6 +52,7 @@
            SELECT P2 ASSIGN TO "s23lpag2.prt".
            SELECT P3 ASSIGN TO "s23lpag3.prt".
            SELECT P4 ASSIGN TO "s23lpag4.prt".
+           SELECT P5 ASSIGN TO "s23lpag5.prt".
            SELECT CHK ASSIGN USING W-NAME.
        DATA DIVISION.
        FILE SECTION.
@@ -60,6 +64,9 @@
        01  R3 PIC X.
        FD  P4 LINAGE IS 3 LINES LINES AT TOP 3 LINES AT BOTTOM 2.
        01  R4 PIC X.
+       FD  P5 LINAGE IS 3 LINES WITH FOOTING AT 2
+           LINES AT TOP 3 LINES AT BOTTOM 2.
+       01  R5 PIC X.
        FD  CHK.
        01  CHK-REC PIC X.
        WORKING-STORAGE SECTION.
@@ -72,7 +79,7 @@
            05  W-AT PIC ZZ9 OCCURS 3.
        PROCEDURE DIVISION.
        MAIN-P.
-           OPEN OUTPUT P1 P2 P3 P4.
+           OPEN OUTPUT P1 P2 P3 P4 P5.
            MOVE SPACES TO W-EOP.
            MOVE "A" TO R1.
            WRITE R1 AFTER ADVANCING 1 LINE
@@ -91,19 +98,22 @@
                DISPLAY "FOOTING ON THE LAST LINE"
            ELSE
                DISPLAY "NO FOOTING ON THE LAST LINE".
-           MOVE "A" TO R2 R3 R4.
+           MOVE "A" TO R2 R3 R4 R5.
            WRITE R2 AFTER ADVANCING 1 LINE.
            WRITE R3 AFTER ADVANCING 1 LINE.
            WRITE R4 AFTER ADVANCING 1 LINE.
-           MOVE "B" TO R2 R3 R4.
+           WRITE R5 AFTER ADVANCING 1 LINE.
+           MOVE "B" TO R2 R3 R4 R5.
            WRITE R2 AFTER ADVANCING 2 LINES.
            WRITE R3 AFTER ADVANCING 2 LINES.
            WRITE R4 AFTER ADVANCING 2 LINES.
-           MOVE "C" TO R2 R3 R4.
+           WRITE R5 AFTER ADVANCING 2 LINES.
+           MOVE "C" TO R2 R3 R4 R5.
            WRITE R2 AFTER ADVANCING 1 LINE.
            WRITE R3 AFTER ADVANCING 1 LINE.
            WRITE R4 AFTER ADVANCING 1 LINE.
-           CLOSE P1 P2 P3 P4.
+           WRITE R5 AFTER ADVANCING 1 LINE.
+           CLOSE P1 P2 P3 P4 P5.
            MOVE "s23lpag1.prt" TO W-NAME.
            PERFORM READ-BACK.
            DISPLAY "NO MARGINS" W-SHOW.
@@ -116,6 +126,9 @@
            MOVE "s23lpag4.prt" TO W-NAME.
            PERFORM READ-BACK.
            DISPLAY "BOTH      " W-SHOW.
+           MOVE "s23lpag5.prt" TO W-NAME.
+           PERFORM READ-BACK.
+           DISPLAY "FOOTING 2 " W-SHOW.
            STOP RUN.
        READ-BACK.
            MOVE SPACES TO W-SHOW.
