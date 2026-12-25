@@ -16,7 +16,12 @@
       *> directive" (cite.py: OK for both), so at 2002 and 2014 the same
       *> directive is refused, COBOL0718
       *> (wiseowl/diagnostics/pb5725-turn-exception-name-repeated.json).
+      *> The second directive names F1 twice, under two exception-names:
+      *> no combination repeats either.
+      *> Fails if an exception-name or a file-name that is written
+      *> twice is refused.
        >>TURN EC-I-O F1 EC-I-O F2 CHECKING ON
+       >>TURN EC-I-O-AT-END F1 EC-I-O-INVALID-KEY F1 CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5725TF.
        ENVIRONMENT DIVISION.

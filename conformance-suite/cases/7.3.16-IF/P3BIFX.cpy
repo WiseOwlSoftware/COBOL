@@ -1,0 +1,2 @@
+           DISPLAY "COPIED"
+<<     >>END-IF

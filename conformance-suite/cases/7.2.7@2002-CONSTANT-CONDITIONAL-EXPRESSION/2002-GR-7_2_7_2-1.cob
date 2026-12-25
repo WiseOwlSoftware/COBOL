@@ -24,6 +24,11 @@
        >>ELSE
            DISPLAY "WRONG-2"
        >>END-IF
+       >>IF NOT VAL = 1 AND VAL = 2
+           DISPLAY "WRONG-4"
+       >>ELSE
+           DISPLAY "NOT-OF-ONE-RELATION"
+       >>END-IF
        >>IF (VAL = 1 OR VAL = 2) AND VAL = 3
            DISPLAY "WRONG-3"
        >>ELSE

@@ -13,7 +13,8 @@
       *> checked, §2023:7.3.25.4 GR1), after it (checked: the
       *> declarative runs), in the PERFORM (its WHEN phrase runs),
       *> after it (checked still) and after the directive with OFF (not
-      *> checked).
+      *> checked). An in-line PERFORM without a WHEN phrase is no such
+      *> statement: the directive in it is legal and acts (checked).
       *> Fails if a directive next to the statement is refused or has
       *> no effect, or if the end of the PERFORM turns off the checking
       *> that the TURN directive before it turned on.
@@ -47,4 +48,9 @@
        >>TURN EC-OVERFLOW-STRING CHECKING OFF
            STRING "ABCD" DELIMITED BY SIZE INTO W-S
            DISPLAY "5"
+           PERFORM 1 TIMES
+       >>TURN EC-OVERFLOW-STRING CHECKING ON
+               STRING "ABCD" DELIMITED BY SIZE INTO W-S
+           END-PERFORM
+           DISPLAY "6"
            STOP RUN.
