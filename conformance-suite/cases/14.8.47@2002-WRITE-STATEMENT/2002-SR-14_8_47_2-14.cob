@@ -1,31 +1,50 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_47_2-14
-      *> rules: [2002-SR-14.8.47.2-14, 2014-SR-14.9.47.2-14]
+      *> rules: [SR-14.9.51.3-14, 2014-SR-14.9.47.2-14,
+      *>     2002-SR-14.8.47.2-14]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: write-advancing-refusal-control
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.47.2 SR14 (WRITE statement). A refusal: the rule
-      *> forbids line 18 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL2365 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> ISO 14.9.51.3: "Identifier-2 shall reference an integer data
+      *> item." The marked line breaks it: identifier-2 is not an
+      *> integer.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRTADV.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SUITE-FEATURE IS TOF.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT OUT-FILE ASSIGN TO "WRTADV.OUT"
-               ORGANIZATION IS SEQUENTIAL.
+           SELECT P ASSIGN TO "WRTADVP.dat".
+           SELECT L ASSIGN TO "WRTADVL.dat".
        DATA DIVISION.
        FILE SECTION.
-       FD OUT-FILE.
-       01 OUT-REC PIC X(10).
+       FD P.
+       01 P-REC PIC X(4).
+       FD L LINAGE IS 20 LINES.
+       01 L-REC PIC X(4).
        WORKING-STORAGE SECTION.
-       01 N-INT PIC 9 VALUE 1.
-       01 N-DEC PIC 9V9 VALUE 1.5.
+       01 NI PIC 9 VALUE 1.
+       01 NV PIC 9V9 VALUE 1.5.
+       01 XN PIC X VALUE "2".
        PROCEDURE DIVISION.
-           OPEN OUTPUT OUT-FILE.
-           MOVE "HELLO" TO OUT-REC.
-           WRITE OUT-REC AFTER ADVANCING N-DEC LINES.
-           CLOSE OUT-FILE.
+       M1.
+           OPEN OUTPUT P L.
+           MOVE "AAAA" TO P-REC L-REC.
+           WRITE P-REC AFTER ADVANCING TOF.
+<<         WRITE P-REC AFTER ADVANCING NV LINES.
+           WRITE P-REC AFTER ADVANCING 1 LINES.
+           WRITE L-REC AFTER ADVANCING PAGE
+           END-WRITE.
+           WRITE L-REC AFTER ADVANCING 1 LINE
+               AT END-OF-PAGE CONTINUE
+           END-WRITE.
+           WRITE L-REC AFTER ADVANCING 1 LINE
+               NOT AT END-OF-PAGE CONTINUE
+           END-WRITE.
+           CLOSE P L.
+           DISPLAY "OK".
            STOP RUN.
