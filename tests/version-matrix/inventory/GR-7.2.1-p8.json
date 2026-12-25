@@ -3,7 +3,7 @@
  "rule-digest": "6469c34e31d0",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/FixedFormConverter.cs#Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/FreeFormConverter.cs#Convert; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Discard; src/WiseOwl.Cobol.Frontend/Preprocessor/LogicalLineBuilder.cs#Join",
- "test-ref": "conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path; conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format",
+ "test-ref": "conformance:cases/6.5-Logical-conversion/pb1067_library_text_source_format; conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-1-2",
  "editions": "2002,2014,2023",
- "notes": "Names the result of step 1; its content is set by GR-7.2.1-p6 and GR-7.2.1-p7. (§2023:7.2.1 \"an expanded compilation group is created\")"
+ "notes": "Names the result of step 1; its content is set by GR-7.2.1-p6 and GR-7.2.1-p7. (§2023:7.2.1 \"an expanded compilation group is created\") retired-witness: conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path (it is free form from its first line, so its SOURCE FREE changes nothing)"
 }

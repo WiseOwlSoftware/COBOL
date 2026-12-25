@@ -3,6 +3,6 @@
  "rule-digest": "0a593cb19461",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#EnabledAtHeader; src/WiseOwl.Cobol.Compiler/Binding/TurnState.cs#Fold",
- "test-ref": "conformance:cases/7.3.25-TURN/pb963_turn_file_name_arms; conformance:cases/7.3.25-TURN/pb1381_turn_at_procedure_header",
- "notes": "Arms: OFF for one file-name (pb963 phases 3 and 4), OFF without a file-name (phase 7), OFF before a procedure division header (pb1381 'B OK'), ON again after OFF (phase 5). Both cases already list 2014."
+ "test-ref": "conformance:cases/7.3.25-TURN/pb963_turn_file_name_arms",
+ "notes": "Arms: OFF for one file-name (pb963 phases 3 and 4), OFF without a file-name (phase 7), ON again after OFF (phase 5). OFF before a procedure division header is read in the code (TurnState.EnabledAtHeader): how execution continues after an unchecked fatal condition is the implementor's. retired-witness: conformance:cases/7.3.25-TURN/pb1381_turn_at_procedure_header (it holds no OFF phrase before a header it activates: what follows an unchecked violation is the implementor's, §2002:14.5.12.1.2 GR5)"
 }

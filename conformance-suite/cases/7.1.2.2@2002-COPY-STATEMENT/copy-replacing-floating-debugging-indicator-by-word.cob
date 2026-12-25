@@ -9,9 +9,9 @@
       *> §2002:7.1.2.2 SR10: "Word-1 or word-2 may be any single COBOL
       *> word except 'COPY', the compiler directive indicator, the
       *> floating debug indicator, or the comment indicator." Word-2 is
-      *> the floating debugging indicator. The control has a debugging
-      *> line at the marked place, so a warning for the obsolete
-      *> indicator is drawn there too.
+      *> the floating debugging indicator. The marked line is itself a
+      *> debugging line, as in the control, so a warning for that
+      *> obsolete element is drawn at both.
       *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WDBGWRD.
@@ -25,5 +25,5 @@
        PROCEDURE DIVISION.
        MAIN-P.
            COPY W14WRD REPLACING WA BY WB
-<<             SHOW BY >>D.
+<<     >>D     SHOW BY >>D.
            STOP RUN.

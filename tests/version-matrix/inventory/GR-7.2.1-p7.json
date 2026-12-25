@@ -3,7 +3,7 @@
  "rule-digest": "5b0dd7af40c1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ConditionalCompilationProcessor.cs#Manipulate; src/WiseOwl.Cobol.Frontend/Preprocessor/CopyProcessor.cs#CheckOmittedCopyStatements",
- "test-ref": "conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path",
+ "test-ref": "conformance:cases/7@2002-Compiler-directing-facility/2002-GR-7_1-1-2",
  "editions": "2002,2014,2023",
- "notes": "SOURCE FORMAT in a false path is processed (pb1006, run at 2023: MATCH; probed in an EVALUATE false branch too). Omitting lines, and not looking up a false-path COPY, are permitted (probe compiles)."
+ "notes": "SOURCE FORMAT in a false path is processed (2002-GR-7_1-1-2, fixed form with text in column 1 after the false path, run at 2023: MATCH; probed in an EVALUATE false branch too). Omitting lines, and not looking up a false-path COPY, are permitted (probe compiles). retired-witness: conformance:cases/7.3.16-IF/pb1006_source_format_in_false_path (it is free form from its first line, so its SOURCE FREE changes nothing)"
 }
