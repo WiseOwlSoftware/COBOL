@@ -11,11 +11,13 @@
       *> to procedure-name-2. Visits: P1 goes to P2 (VISIT P2 1); P2
       *> alters P1 TO PROCEED TO P3 (the optional words) and returns to
       *> START-P, so P1 now goes to P3 (VISIT P3); P3 alters P1 TO P2
-      *> (without PROCEED TO) and, in the same statement, P1B (never
-      *> executed) TO PROCEED TO P2: one statement may alter several
-      *> paragraphs. So the third pass reaches P2 (VISIT P2 2)
-      *> and stops. L fails if the first pass goes to P3 or the altered
-      *> GO TO is not changed back.
+      *> (without PROCEED TO) and, in the same statement, P1B TO PROCEED
+      *> TO P1D: §1985:VI.6.7.2 lets one statement alter several
+      *> paragraphs. So the third pass reaches P2 (VISIT P2 2), which
+      *> goes to P1B, and P1B, whose GO TO names P1C, to P1D
+      *> (P1B ALTERED). Fails if the first pass goes to P3, the altered
+      *> GO TO is not changed back, or only the first pair of a
+      *> statement is carried out (P1B NOT ALTERED).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030I1.
        DATA DIVISION.
@@ -31,12 +33,18 @@
            ADD 1 TO CNT.
            MOVE CNT TO CX.
            DISPLAY "VISIT P2 " CX.
-           IF CNT = 2 STOP RUN.
+           IF CNT = 2 GO TO P1B.
            ALTER P1 TO PROCEED TO P3.
            GO TO START-P.
        P3.
            DISPLAY "VISIT P3".
-           ALTER P1 TO P2 P1B TO PROCEED TO P2.
+           ALTER P1 TO P2 P1B TO PROCEED TO P1D.
            GO TO START-P.
        P1B.
-           GO TO P2.
+           GO TO P1C.
+       P1C.
+           DISPLAY "P1B NOT ALTERED".
+           STOP RUN.
+       P1D.
+           DISPLAY "P1B ALTERED".
+           STOP RUN.

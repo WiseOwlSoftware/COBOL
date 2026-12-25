@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: suite14-condition-surplus-right-parenthesis
       *> rules: [2002-SR-8.8.4.2.3-p2, 2014-SR-8.8.4.2.3-p2,
-      *>    SR-8.8.4.11.3-p2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-8.8.4.11.3-p2, 1985-SR-VI.6.3.2.3-p3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: suite14_condition_parentheses_control
       *> source-format: fixed
       *>---
