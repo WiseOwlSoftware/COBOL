@@ -17,6 +17,9 @@
       *> than 9E32. The floating-point receiver, which could hold
       *> either, shows which one is sent. The fixed-point one has 31
       *> digits.
+      *> N33 and the national literal are the same 33 characters of
+      *> class national, for which a. and c. hold too. Fails if the
+      *> limit of 31 is applied to alphanumeric senders only.
       *> b. of a figurative constant: "the number of digits is the same
       *> as the number of digits in the receiving operand": S has six
       *> digits.
@@ -25,6 +28,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 X33 PIC X(33) VALUE "900000000000000000000000000001234".
+       01 N33 PIC N(33) VALUE N"900000000000000000000000000001234".
        01 F USAGE FLOAT-LONG.
        01 N PIC 9(31).
        01 N-E PIC Z(30)9.
@@ -45,6 +49,14 @@
            MOVE "900000000000000000000000000001234" TO N
            MOVE N TO N-E
            DISPLAY "LITERAL [" N-E "]"
+           MOVE 0 TO F
+           MOVE N33 TO F
+           IF F = 1234 DISPLAY "NATIONAL ITEM FLOAT 1234"
+               ELSE DISPLAY "NATIONAL ITEM FLOAT WRONG" END-IF
+           MOVE 0 TO F
+           MOVE N"900000000000000000000000000001234" TO F
+           IF F = 1234 DISPLAY "NATIONAL LITERAL FLOAT 1234"
+               ELSE DISPLAY "NATIONAL LITERAL FLOAT WRONG" END-IF
            MOVE ALL "3" TO S
            MOVE S TO S-E
            DISPLAY "FIGURATIVE [" S-E "]"

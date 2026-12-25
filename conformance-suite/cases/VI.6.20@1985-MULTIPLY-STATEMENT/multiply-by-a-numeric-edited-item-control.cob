@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: multiply-by-a-numeric-edited-item-control
-      *> rules: [1985-SR-VI.6.20.3-1]
-      *> accept: [85]
+      *> rules: [1985-SR-VI.6.20.3-1, 2002-SR-14.8.25.2-1,
+      *>    2014-SR-14.9.25.2-1, SR-14.9.26.3-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of multiply-by-a-numeric-edited-item: the same

@@ -2,8 +2,8 @@
       *> id: pb7030_multiply_operands_and_forms_85
       *> rules: [1985-SR-VI.6.20.3-1, 1985-SR-VI.6.20.3-2,
       *>     1985-SR-VI.6.20.3-3, 1985-FMT-VI.6.20.2,
-      *>    2014-FMT-14.9.25.1]
-      *> accept: [85, 2014]
+      *>    2014-FMT-14.9.25.1, 2002-FMT-14.8.25.1, FMT-14.9.26.2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.20.3 SR1 - each identifier is a numeric elementary

@@ -13,6 +13,11 @@
       *> The control of the refused cells of the column Type-name: a
       *> strongly-typed group moved to a group of the same type is the
       *> one cell of the column the table admits.
+      *> WEAK-T is a type without STRONG, so W-RCV is no
+      *> strongly-typed group and SR2 (§2023:14.9.25.3) does not bind
+      *> it: a literal and a group of no type are moved to it as to
+      *> any group. Fails if each item with a TYPE clause takes only a
+      *> group of its type.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W730AF2A.
        DATA DIVISION.
@@ -38,6 +43,12 @@
           05 P2 PIC 9(2).
        01 T-SND TYPE PAIR-T.
        01 T-RCV TYPE PAIR-T.
+       01 WEAK-T TYPEDEF.
+          05 W1 PIC X(2).
+          05 W2 PIC X(2).
+       01 W-RCV TYPE WEAK-T.
+       01 W-PLAIN.
+          05 WP PIC X(4) VALUE "WXYZ".
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "AB" TO P1 OF T-SND
@@ -48,4 +59,8 @@
            IF P2 OF T-RCV = 34
               DISPLAY "[" P1 OF T-RCV "]"
            END-IF
+           MOVE "ABCD" TO W-RCV
+           DISPLAY "[" W-RCV "]"
+           MOVE W-PLAIN TO W-RCV
+           DISPLAY "[" W-RCV "]"
            STOP RUN.
