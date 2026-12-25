@@ -125,6 +125,7 @@ The test populations:
   every gate and CI run (recorded once, from an oracle since retired).
 - `tests/external/`: the GnuCOBOL differential, run once per batch against the pinned GnuCOBOL 3.2 test corpus.
 
+`tests/WiseOwl.Cobol.Tests.TerminalDriver` is the process the Unit tests of the screen facility run in a pseudo-terminal.
 Two more projects in the solution measure rather than test. `tests/WiseOwl.Cobol.ArchOracle` runs the architecture
 review's behavior-neutrality oracle outside xunit: `scripts/arch/capture_oracle.py` captures the C# and the diagnostics
 of every compile the file-driven suites perform (with `--parse`, their token streams and parse-tree shapes, the oracle
