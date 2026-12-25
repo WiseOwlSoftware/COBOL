@@ -4,9 +4,9 @@
   {"id": "method", "text": "but not in a method definition", "observable": "yes", "restricts": "yes"},
   {"id": "interface", "text": "shall not be specified within an interface definition", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_7_2-1", "test-digest": "bf59b6ad4ea801be", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "interface_method_without_a_report_section", "test-digest": "99aa9a4837153a00", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-13_7_2-1", "test-digest": "bf59b6ad4ea801be", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "interface_method_without_a_report_section", "test-digest": "99aa9a4837153a00", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1m8-report-section-in-interface", "test-digest": "94d4f3368e1b61b3", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "l1m8-report-section-in-method", "test-digest": "2138ac8a98be3a9a", "shows": ["method"], "how": "read", "reader": "opus"},
-  {"test": "l1m8_report_section_placements", "test-digest": "d0aefbca13b1181f", "shows": ["permitted"], "how": "read", "reader": "sonnet"},
-  {"test": "method_without_a_report_section", "test-digest": "1040bc9e67541e28", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1m8_report_section_placements", "test-digest": "d0aefbca13b1181f", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "method_without_a_report_section", "test-digest": "1040bc9e67541e28", "shows": [], "how": "read", "reader": "opus"}]}

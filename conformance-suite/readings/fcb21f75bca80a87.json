@@ -3,4 +3,4 @@
   {"id": "records", "text": "the size of a block may be given in RECORDS", "observable": "yes", "restricts": "no"},
   {"id": "not-in", "text": "RECORDS is not used in the cases a to c, which are facts of the file", "observable": "implementor", "restricts": "yes", "clause": "§1985:VII.3.3.3 GR2", "quote": "The physical record contains padding (area not contained in a logical record)."}],
  "pairs": [
-  {"test": "g85_f17_03", "test-digest": "6e2d9ae183b11c75", "shows": ["records"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f17_03", "test-digest": "6e2d9ae183b11c75", "shows": ["records"], "how": "read", "reader": "opus"}]}

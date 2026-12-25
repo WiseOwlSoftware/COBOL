@@ -3,4 +3,5 @@
   {"id": "one", "text": "FILE-CONTROL with one file control entry", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "FILE-CONTROL with several file control entries", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VII_2_2_2", "test-digest": "8f29bb44dc7419f8", "shows": ["several"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-FMT-VII_2_2_2", "test-digest": "8f29bb44dc7419f8", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_1_3_1-p1", "test-digest": "701724165fc4add7", "shows": ["one"], "how": "read", "reader": "opus"}]}
