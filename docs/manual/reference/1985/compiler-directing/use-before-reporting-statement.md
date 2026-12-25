@@ -239,7 +239,7 @@ TOTAL  400  AVG 133
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-group-twice`
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-not-a-group`
@@ -283,10 +283,12 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-after-a-paragraph-name-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-alters-control-item`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-alters-control-item-ok`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-alters-minor-control`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-data-item`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-data-item-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-group-twice`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-group-twice-ok`
+- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-item-in-a-group`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-not-a-sentence-by-itself`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-not-a-sentence-by-itself-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-outside-declaratives`
