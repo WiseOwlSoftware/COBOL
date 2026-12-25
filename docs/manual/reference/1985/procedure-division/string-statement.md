@@ -192,8 +192,9 @@ ABCD
 ## Proven by
 
 <!-- generated:proven-by -->
-38 conformance-suite test(s) name a rule of this entry in their header:
+39 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/2002-GR-14_8_39_3-6`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed`
 - `conformance-suite/cases/14.8.39@2002-STRING-STATEMENT/g2str02-usage-packed-control`
 - `conformance-suite/cases/14.9.39@2014-STRING-statement/2014-SR-14_9_39_2-5-2`

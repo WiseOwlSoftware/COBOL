@@ -302,11 +302,12 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-80 conformance-suite test(s) name a rule of this entry in their header:
+88 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9`
+- `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-2`
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-control`
 - `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge`
 - `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge-control`
@@ -320,6 +321,7 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/14.9.24-MERGE/pb994-merge-giving-indexed-first-key-descending`
 - `conformance-suite/cases/14.9.24-MERGE/pb994-merge-giving-indexed-first-key-descending-control`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
+- `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-FMT-XI_4_1_2`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-11`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-13`
@@ -375,6 +377,8 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-closes-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-use-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb7033_merge_forms_85`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/r85-merge-key-qualified-in-the-second-record`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/r85-merge-second-using-file-is-a-sort-file`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_1985-GR-XI_4_1_4-5a`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_1985-GR-XI_4_1_4-5b`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_l1c18_merge_key_order_ties`
@@ -384,4 +388,8 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-range-has-declaratives`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5274_sort_written_in_sort_merge_procedures`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6767-critical-using-open-terminates-85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-keep-sizes-occurs-depending`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-range-by-call-and-exit`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-1-control`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_1-control`
 <!-- /generated:proven-by -->

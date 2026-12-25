@@ -12,7 +12,11 @@ order: 23
 > WHEN clause" (§2023:13.18.28.4 GR1). The standard does not require the clauses to exclude each other, and the
 > conditions of two different clauses may both hold: that is how a conforming program reaches the run-time
 > conditions above (`conformance:cases/13.18.14-COLUMN/pb1059_page_columns_width`, `conformance:cases/13.18.14-COLUMN/pb1188_report_nonfatal_raise`).
-> Two lines **overlap** (SR6 b), §2023:13.18.35.4 GR3) when they have one line number. Absolute lines out of increasing order are the
+> Two lines **overlap** (SR6 b), §2023:13.18.35.4 GR3) when they have one line number, and two groups of lines when
+> a line of one has the number of a line of the other. A group is the lines it prints, not the span from its first to its last: GR7 leaves
+> the lines between "unoccupied", so the groups 3, 7 and 5, 6 do not overlap. No rule limits GR3 to the lines of one presentation, so a
+> group printed twice on a page overlaps itself when a line of the second falls on a line of the first, as LINE 10 followed by LINE 9 does
+> (`conformance:cases/13.18.35-LINE/pb9610_overlap_is_of_lines_not_of_the_space_between`). Absolute lines out of increasing order are the
 > subject of another rule, SR6 a), so with both present a LINE 3 described after a LINE 5 is no overlap: it is printed "on the page at
 > that vertical location" (GR7), above the other (`conformance:cases/13.18.35-LINE/pb9610_line_above_the_line_before_it`). The lines and items compared
 > are the ones the description **defines**, in the order it defines them: every repetition of an OCCURS clause (§2023:13.18.38.4

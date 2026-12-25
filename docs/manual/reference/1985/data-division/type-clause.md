@@ -317,7 +317,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Proven by
 
 <!-- generated:proven-by -->
-69 conformance-suite test(s) name a rule of this entry in their header:
+71 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-body-group-legal`
 - `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-groups-legal`
@@ -339,6 +339,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details`
 - `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_02`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5789_page_heading_nonprintable_85`
 - `conformance-suite/cases/XIII.3.18@1985-SOURCE-CLAUSE/g85_bf09_08`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb5789_generate_report_name_no_detail_85`
@@ -369,6 +370,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5910-type-operand-ref-mod-85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5910-type-operand-subscripted-85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/r85-nonprintable-footing-rolls-forward-and-resets`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-reset-at-a-control-with-no-footing`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-suppressed-footing-is-reset`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/type-85-footing-source-group-holding-control`
