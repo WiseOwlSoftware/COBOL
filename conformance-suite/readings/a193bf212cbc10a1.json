@@ -8,8 +8,10 @@
   {"id": "no-area", "text": "the optional word AREA left out", "observable": "yes", "restricts": "no"},
   {"id": "no-for", "text": "the optional word FOR left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-FMT-12_4_6_1-2", "test-digest": "91dcd8b0dd3a98f3", "shows": ["sort", "no-area", "no-for"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_6_4_4-4", "test-digest": "8af23a2936d1ba2d", "shows": ["sort", "several"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_6_4_3-1", "test-digest": "f47e832c1bc0c993", "shows": ["sort", "sort-merge"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_6_4_3-2", "test-digest": "73a242ecce73e517", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "g2002-sort-file-in-two-same-sort-areas-control", "test-digest": "9b11d97331713a14", "shows": ["record", "sort", "no-for"], "how": "read", "reader": "opus"},
   {"test": "suite02-multiple-file-tape-control", "test-digest": "a3e62a54dbc58787", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "suite02-rerun-control", "test-digest": "6c01ea78bbfe8643", "shows": ["file"], "how": "read", "reader": "opus"}]}

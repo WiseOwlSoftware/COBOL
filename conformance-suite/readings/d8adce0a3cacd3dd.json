@@ -11,4 +11,5 @@
   {"test": "GR-14_2_3-12", "test-digest": "789f94b8d920f752", "shows": ["ec", "goback"], "how": "read", "reader": "opus"},
   {"test": "interface_conforms_to_itself_2023", "test-digest": "f6fc785ec99b94dd", "shows": ["goback", "class", "interface"], "how": "read", "reader": "opus"},
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["goback", "class", "interface"], "how": "read", "reader": "opus"},
+  {"test": "raising_subclass_object", "test-digest": "01538ef053e00a00", "shows": ["ec", "table", "exit", "goback", "class", "subclass"], "how": "read", "reader": "opus"},
   {"test": "suite23_raising_table_name_and_subclass", "test-digest": "c9cd84fbbfeeaf8c", "shows": ["table", "goback", "subclass"], "how": "read", "reader": "opus"}]}

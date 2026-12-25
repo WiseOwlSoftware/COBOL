@@ -15,6 +15,7 @@
   {"test": "1989-RV-A_2_9_4-1", "test-digest": "c5c283a874da1e8f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_1_3-20", "test-digest": "3197e2c5ae63e127", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_6_2-27", "test-digest": "cabbc93018f48ec0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_3", "test-digest": "0e7148fda4b83041", "shows": ["decimal", "locale"], "how": "read", "reader": "opus"},
   {"test": "AR-15_51_3-4", "test-digest": "050ab2e6caea4e0a", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_7_4-9", "test-digest": "5f7de6e5ef21fe17", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_6_3-1", "test-digest": "57707081a045103c", "shows": [], "how": "read", "reader": "opus"},

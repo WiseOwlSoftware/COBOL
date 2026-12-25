@@ -1,8 +1,9 @@
 {"rule-digest": "3433d8e5b8f8eed9",
  "parts": [
   {"id": "level", "text": "an ordering level that is not supported raises EC-ORDER-NOT-SUPPORTED", "observable": "yes", "restricts": "no"},
-  {"id": "table", "text": "an ordering table that is not supported raises it", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "an ordering table that is not supported raises it", "observable": "implementor", "restricts": "no", "clause": "§2002:12.2.6.3 GR17", "quote": "The implementor specifies the allowable content of literal-9."},
   {"id": "fatal", "text": "it is fatal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_54", "test-digest": "11bcdf006af81264", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_5_12_1_5-T14_54-2", "test-digest": "b211d98cb9ad3e18", "shows": ["level", "fatal"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_54-2", "test-digest": "b211d98cb9ad3e18", "shows": ["level", "fatal"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["fatal"], "how": "read", "reader": "opus"}]}

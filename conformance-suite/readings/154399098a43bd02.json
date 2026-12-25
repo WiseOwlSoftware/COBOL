@@ -6,6 +6,8 @@
   {"id": "same-clause", "text": "the other item is already subject to the same APPLY COMMIT clause", "observable": "yes", "restricts": "no"},
   {"id": "another-clause", "text": "the other item is already subject to another APPLY COMMIT clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-12_4_6_3_3-8", "test-digest": "57e10350b557d9d2", "shows": ["both"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_6_3_3-8", "test-digest": "9e1b4604e155f338", "shows": ["both", "neither"], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_sr8_odo_dependency", "test-digest": "dd49b15913217f57", "shows": ["one-only"], "how": "read", "reader": "opus"},
-  {"test": "pb3338_apply_commit_sr8_odo_dependency-control", "test-digest": "e6d3fb9afea80609", "shows": ["both"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3338_apply_commit_sr8_odo_dependency-control", "test-digest": "e6d3fb9afea80609", "shows": ["both"], "how": "read", "reader": "opus"},
+  {"test": "pb8072_odo_object_implicitly_subject", "test-digest": "1477bb3fc19e1434", "shows": ["same-clause"], "how": "read", "reader": "opus"},
+  {"test": "pb8072_odo_object_in_container_clause", "test-digest": "fe95f9dd7505b24f", "shows": ["another-clause"], "how": "read", "reader": "opus"}]}

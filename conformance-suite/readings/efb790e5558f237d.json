@@ -5,5 +5,6 @@
   {"id": "one-sort-merge-area", "text": "in one sort-merge-area SAME clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2002-sort-file-in-two-same-sort-areas", "test-digest": "b62ffb4cf3615b80", "shows": ["one-sort-merge-area"], "how": "read", "reader": "opus"},
+  {"test": "g2002-sort-file-in-two-same-sort-areas-control", "test-digest": "9b11d97331713a14", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-sort-file-file-area", "test-digest": "ab2b2551da97dbea", "shows": ["file-area"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-sort-file-two-record-areas", "test-digest": "af59521ebc8db943", "shows": ["one-record-area"], "how": "read", "reader": "opus"}]}

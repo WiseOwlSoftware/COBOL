@@ -6,4 +6,6 @@
   {"id": "imp", "text": "the same of an EC-IMP condition", "observable": "implementor", "restricts": "no", "clause": "§2002:14.5.12.1 p6", "quote": "The level-3 exception-names for implementor-defined exceptions are defined by the implementor"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_70", "test-digest": "cc0993c4c07468e3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_5_12_1_5-T14_70-2", "test-digest": "c4ce115644842ae5", "shows": ["goback", "fatal"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_70-2", "test-digest": "c4ce115644842ae5", "shows": ["goback", "fatal"], "how": "read", "reader": "opus"},
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["exit"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["fatal"], "how": "read", "reader": "opus"}]}

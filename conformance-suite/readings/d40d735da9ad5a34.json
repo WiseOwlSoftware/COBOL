@@ -4,5 +4,7 @@
   {"id": "containing", "text": "a data item that contains an object reference (a group with a subordinate one) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_6_3_3-7", "test-digest": "b17be991d61ae325", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-group-with-object-reference", "test-digest": "53a7816ca686b4ec", "shows": ["containing"], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-group-with-object-reference-control", "test-digest": "600d3539ab49d305", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_sr7_object_reference", "test-digest": "fecccfbaf4fc521b", "shows": ["itself"], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_sr7_object_reference-control", "test-digest": "b362af1d4c7876f8", "shows": [], "how": "read", "reader": "opus"}]}

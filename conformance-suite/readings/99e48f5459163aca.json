@@ -11,6 +11,8 @@
   {"id": "record-file-section", "text": "a RECORD clause item in the file section: another rule refuses it", "observable": "no", "restricts": "no", "clause": "§2023:13.18.43.3 SR6", "quote": "Data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section"}],
  "pairs": [
   {"test": "SR-12_4_6_3_3-9", "test-digest": "89dfa814217fea7d", "shows": ["auto-status", "auto-linage", "auto-record", "working-storage"], "how": "read", "reader": "opus"},
+  {"test": "apply_commit_items_of_local_storage_and_linkage", "test-digest": "4d2cb8ac2f4583f8", "shows": ["auto-status", "auto-linage", "auto-record", "local-storage", "linkage"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-linage-item-in-file-section", "test-digest": "ed29f84ab265d937", "shows": ["linage-section"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-linage-item-in-file-section-control", "test-digest": "ad74adade9bb8f92", "shows": ["working-storage"], "how": "read", "reader": "opus"},
-  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["auto-status", "working-storage"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["auto-status", "working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb8072_odo_object_implicitly_subject", "test-digest": "1477bb3fc19e1434", "shows": ["auto-record", "working-storage"], "how": "read", "reader": "opus"}]}

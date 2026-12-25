@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "g2002-override-adds-raising", "test-digest": "e5ac865b5a1bec1d", "shows": ["exceptions"], "how": "read", "reader": "opus"},
   {"test": "g2002-override-adds-returning", "test-digest": "87c67b52b24ea523", "shows": ["returning"], "how": "read", "reader": "opus"},
-  {"test": "pb6236-skeleton-override-signature-mismatch", "test-digest": "08ed69ddfeed825e", "shows": ["parameter"], "how": "read", "reader": "opus"}]}
+  {"test": "pb6236-skeleton-override-signature-mismatch", "test-digest": "08ed69ddfeed825e", "shows": ["parameter"], "how": "read", "reader": "opus"},
+  {"test": "pb972_raising_conformance", "test-digest": "2c19432cd769abbb", "shows": [], "how": "read", "reader": "opus"}]}

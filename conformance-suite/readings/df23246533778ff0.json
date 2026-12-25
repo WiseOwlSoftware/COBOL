@@ -6,4 +6,7 @@
   {"test": "2002-SR-12_3_6_2-10", "test-digest": "c935a480b21d8451", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-file-area-partly-in-sort-area", "test-digest": "87c3864d0b161d9f", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-file-area-partly-in-sort-area-control", "test-digest": "1bdfc3fc3b95c043", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5250_same_record_area_partly_in_sort_area", "test-digest": "c1d9aad7afe555bd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1087_same_clauses_legal", "test-digest": "ffc1d4cc03339c79", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5250_same_record_area_partly_in_sort_area", "test-digest": "c1d9aad7afe555bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same-area-file-in-two-sort-areas", "test-digest": "8d55ee9e7de1149a", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "same-area-file-in-two-sort-areas-control", "test-digest": "be04052504cee538", "shows": [], "how": "read", "reader": "opus"}]}
