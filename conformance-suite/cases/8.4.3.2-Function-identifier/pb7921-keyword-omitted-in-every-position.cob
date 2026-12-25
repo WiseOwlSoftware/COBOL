@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7921-keyword-omitted-in-every-position
       *> rules: [SR-8.4.3.2.3-2, SR-14.9.4.3-1, SR-14.9.23.3-8,
-      *>    SR-8.4.3.9.3-2]
+      *>    SR-8.4.3.9.3-2, 2014-SR-8.4.2.2.2-2, 2002-SR-8.4.2.2.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

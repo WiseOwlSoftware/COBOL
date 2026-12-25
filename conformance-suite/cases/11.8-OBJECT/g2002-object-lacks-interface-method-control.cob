@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: g2002-object-lacks-interface-method-control
-*> rules: [SR-11.8.3-2, 2014-SR-11.8.2-2, 2002-SR-11.7.2-2]
+*> rules: [SR-11.8.3-2, 2014-SR-11.8.2-2, 2002-SR-11.7.2-2,
+*>    2014-GR-9.3.8.1.2-p1, GR-9.3.8.2.3-1, 2014-GR-9.3.8.1.2-1,
+*>    2002-GR-9.3.7.1.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
