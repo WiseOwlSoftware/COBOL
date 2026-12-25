@@ -2,10 +2,12 @@
  "parts": [
   {"id": "category", "text": "the key is alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "record", "text": "the key is in a record of the file", "observable": "yes", "restricts": "yes"},
-  {"id": "other-record", "text": "an item in the record of another file is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-record", "text": "an item in the record of another file is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "category-edited", "text": "an item of the class alphanumeric and the category alphanumeric edited is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IX_2_5_3-2", "test-digest": "da62f56be20821bb", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_2_5_3-2-control", "test-digest": "6b645ed27e3a34e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "alternate-key-alphanumeric-edited-85", "test-digest": "800521b4f8aab0cf", "shows": ["category-edited"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alternate-key-in-another-files-record", "test-digest": "9732ad9da223f88d", "shows": ["other-record"], "how": "read", "reader": "opus"},
   {"test": "r85-alternate-key-outside-the-record", "test-digest": "b0aca2539f5aa851", "shows": ["record"], "how": "read", "reader": "opus"},

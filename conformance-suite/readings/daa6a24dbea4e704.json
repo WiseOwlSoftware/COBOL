@@ -1,5 +1,8 @@
 {"rule-digest": "daa6a24dbea4e704",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "named", "text": "a figurative constant written by its name (HIGH-VALUE) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb791-currency-figurative-literal-7-bare", "test-digest": "48704c666d62f9c1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb791-currency-figurative-literal-7-bare", "test-digest": "48704c666d62f9c1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-currency-sign-high-value", "test-digest": "2c9b102d69106a12", "shows": ["named"], "how": "read", "reader": "opus"},
+  {"test": "r85-currency-sign-high-value-control", "test-digest": "289e6228f4c4fe52", "shows": [], "how": "read", "reader": "opus"}]}

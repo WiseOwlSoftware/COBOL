@@ -13,6 +13,8 @@
   {"test": "SR-12_3_6_3-2", "test-digest": "019a4a84b99f9f60", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_24_3-6", "test-digest": "c69932190ab9930c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "alphabet-utf8-collating", "test-digest": "92ef44e2de2ec154", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric-alphabet-as-the-second-sequence", "test-digest": "88f6b15cd80d519b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric-alphabet-as-the-second-sequence-control", "test-digest": "0e58283587fd105a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2col03_national_alphabet_name_2", "test-digest": "4da898da827d3ccb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "key_level_and_national_sequences", "test-digest": "4620d8ddd4dd7723", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c18-merge-collating-national-is-alnum", "test-digest": "2fa6ccf5d30aa5f3", "shows": ["rule"], "how": "read", "reader": "opus"},

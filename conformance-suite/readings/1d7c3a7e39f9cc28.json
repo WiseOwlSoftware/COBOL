@@ -9,6 +9,7 @@
   {"test": "2014-SR-11_4_2-2", "test-digest": "ddad6b9991f97a73", "shows": ["each"], "how": "read", "reader": "opus"},
   {"test": "SR-11_4_3-2", "test-digest": "79163a597acc3be7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "factory-lacks-an-inherited-prototype", "test-digest": "d5c4602a2e49cc85", "shows": ["conforms", "inherited"], "how": "read", "reader": "opus"},
+  {"test": "factory-lacks-an-inherited-prototype-control", "test-digest": "5d44f0ca6850cb37", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-factory-lacks-interface-method", "test-digest": "bce026fd888d54e1", "shows": ["conforms"], "how": "read", "reader": "opus"},
   {"test": "g2002-factory-lacks-interface-method-control", "test-digest": "f0f50c6942e2e691", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2fac01_factory_conforms", "test-digest": "db4ff4edb0a32be3", "shows": [], "how": "read", "reader": "opus"},

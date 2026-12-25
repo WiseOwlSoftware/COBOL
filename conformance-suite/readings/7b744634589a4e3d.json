@@ -7,4 +7,5 @@
   {"id": "phrases-omitted", "text": "the AT END, INVALID KEY and END-READ phrases left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-IX_4_5_2", "test-digest": "3e3824180dbfe6ab", "shows": ["sequential", "random"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["is-omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["is-omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["at-key-omitted", "phrases-omitted"], "how": "read", "reader": "opus"}]}

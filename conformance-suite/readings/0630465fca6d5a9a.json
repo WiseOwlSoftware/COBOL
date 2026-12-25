@@ -1,9 +1,11 @@
 {"rule-digest": "0630465fca6d5a9a",
  "parts": [
   {"id": "data-name", "text": "the key of data-name-1 becomes the key of reference", "observable": "yes", "restricts": "no"},
-  {"id": "record-key-name", "text": "or the key of record-key-name-1", "observable": "yes", "restricts": "no"}],
+  {"id": "record-key-name", "text": "or the key of record-key-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "prime", "text": "the key is the prime record key, also where an alternate key was the key of reference before", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_37_3-15", "test-digest": "71d91b2c12b5263c", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_41_4-15", "test-digest": "7e16574043177a89", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["record-key-name"], "how": "read", "reader": "opus"},
-  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["data-name"], "how": "read", "reader": "opus"}]}
+  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "start_without_key_takes_the_prime_key", "test-digest": "1f7e253da2b93481", "shows": ["data-name", "prime"], "how": "read", "reader": "opus"}]}

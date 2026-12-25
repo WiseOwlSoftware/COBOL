@@ -17,4 +17,5 @@
   {"test": "fixed_continuation_keeps_leading_spaces", "test-digest": "00a64beb022eb5be", "shows": ["fixed", "starts-after", "leading-spaces"], "how": "read", "reader": "opus"},
   {"test": "national-continuation-with-the-other-symbol", "test-digest": "6d0fe7e3f89db4f4", "shows": ["symbol-floating"], "how": "read", "reader": "opus"},
   {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["floating", "floating-skip", "starts-after"], "how": "read", "reader": "opus"},
+  {"test": "pb5160_apostrophe_quotation_symbol", "test-digest": "046a0a4c472461a1", "shows": ["fixed", "starts-after", "apostrophe-fixed"], "how": "read", "reader": "opus"},
   {"test": "suite14_floating_continuation_same_symbol", "test-digest": "b107713be0cb512d", "shows": ["floating", "starts-after"], "how": "read", "reader": "opus"}]}

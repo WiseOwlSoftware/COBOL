@@ -1,4 +1,6 @@
 {"rule-digest": "5ae971d06db28db8",
  "parts": [
   {"id": "rule", "text": "the returned string has the length of argument-1", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1989-RV-A_2_22_4-2", "test-digest": "017741b6e26276b6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1989-RV-A_2_44_4-2", "test-digest": "c29bc89a6a2410b3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

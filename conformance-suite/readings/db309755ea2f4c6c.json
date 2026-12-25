@@ -2,8 +2,10 @@
  "parts": [
   {"id": "numeric", "text": "identifier-1 is a numeric or a numeric edited item", "observable": "yes", "restricts": "yes"},
   {"id": "elementary", "text": "identifier-1 is an elementary item", "observable": "yes", "restricts": "yes"},
-  {"id": "edited", "text": "identifier-1 may be a numeric edited item", "observable": "yes", "restricts": "no"}],
+  {"id": "edited", "text": "identifier-1 may be a numeric edited item", "observable": "yes", "restricts": "no"},
+  {"id": "later-receiver", "text": "a later identifier-1 that is no numeric or numeric edited item is refused though the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "compute-later-receiver-alphanumeric", "test-digest": "254d045d5641c539", "shows": ["numeric", "later-receiver"], "how": "read", "reader": "opus"},
   {"test": "pb7030_compute_receivers_85", "test-digest": "10f73a5c96e69491", "shows": ["edited"], "how": "read", "reader": "opus"},
   {"test": "s14-compute-receiver-alphanumeric", "test-digest": "c0ce86dd36917893", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "s14-compute-receiver-alphanumeric-ok", "test-digest": "dc9f07cf2d93f5a6", "shows": [], "how": "read", "reader": "opus"},

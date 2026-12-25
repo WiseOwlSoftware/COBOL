@@ -1,0 +1,6 @@
+{"rule-digest": "25b1e73bc08c843f",
+ "parts": [
+  {"id": "rule", "text": "mnemonic-names are a disjoint set of their own: a mnemonic-name is no word of another set", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_1_1-L2_8", "test-digest": "66ea8f5011df056a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_1_1-L2_8-control", "test-digest": "337551db5e5824c1", "shows": [], "how": "read", "reader": "opus"}]}

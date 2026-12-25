@@ -1,4 +1,6 @@
 {"rule-digest": "8026735ff5d79709",
  "parts": [
-  {"id": "rule", "text": "a UTC format reflects the adjustment by argument-4", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "a UTC format reflects the adjustment by argument-4", "observable": "yes", "restricts": "no"},
+  {"id": "date", "text": "the returned value is expressed in UTC, its date too: an adjustment over midnight moves the date, forward and backward", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "bf1ae71e3d48301d", "shows": ["rule", "date"], "how": "read", "reader": "opus"}]}

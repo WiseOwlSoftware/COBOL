@@ -9,6 +9,8 @@
   {"test": "SR-11_8_3-2", "test-digest": "76d94a630e47dd96", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-object-lacks-interface-method", "test-digest": "fcfe7d26f07509c2", "shows": ["missing"], "how": "read", "reader": "opus"},
   {"test": "g2002-object-lacks-interface-method-control", "test-digest": "05fbc6f92ed642f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-by-value-vs-prototype-by-reference", "test-digest": "58cdab930c83eb49", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-by-value-vs-prototype-by-reference-control", "test-digest": "0b64e3a0719421b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-second-interface-missing", "test-digest": "b292fe7dc5d356ef", "shows": ["missing", "second-interface"], "how": "read", "reader": "opus"},
   {"test": "implements-second-prototype-missing", "test-digest": "675ca36140508557", "shows": ["missing", "second-prototype"], "how": "read", "reader": "opus"},
   {"test": "implements_two_interfaces_with_every_method", "test-digest": "24a12f513f38ef23", "shows": [], "how": "read", "reader": "opus"},
@@ -16,4 +18,5 @@
   {"test": "pb1051-implements-by-reference-vs-prototype-by-value-control", "test-digest": "bf9cb66dc78d6c19", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1449-implements-without-property-accessor", "test-digest": "57420e598ef92d51", "shows": ["missing", "property"], "how": "read", "reader": "opus"},
+  {"test": "pb1449-implements-without-property-accessor-control", "test-digest": "dfd76fc75be169af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7760_variable_length_group_lengths", "test-digest": "27ec87fd01308446", "shows": [], "how": "read", "reader": "opus"}]}

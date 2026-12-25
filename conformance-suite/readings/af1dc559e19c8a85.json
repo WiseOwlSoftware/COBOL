@@ -2,8 +2,10 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "same", "text": "the same prototype is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "other-same-signature", "text": "another prototype with the same signature is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "other-same-signature", "text": "another prototype with the same signature is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "unrestricted", "text": "outside the rule: an unrestricted program-pointer before AS program-prototype-name-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_4_3-14", "test-digest": "ef906064987c48a2", "shows": ["same", "unrestricted"], "how": "read", "reader": "opus"},
   {"test": "pb609_call_restricted_program_pointer", "test-digest": "0639ce408cfe7978", "shows": ["same", "other-same-signature"], "how": "read", "reader": "opus"},
   {"test": "s14-call-restricted-pointer-signature", "test-digest": "c117183e5ec7fc89", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "s14-call-restricted-pointer-signature-ok", "test-digest": "a6d0c3510796a64f", "shows": ["same"], "how": "read", "reader": "opus"}]}

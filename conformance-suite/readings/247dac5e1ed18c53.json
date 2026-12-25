@@ -16,7 +16,10 @@
   {"id": "comments", "text": "comments are treated as a single space", "observable": "yes", "restricts": "no"},
   {"id": "concatenation-operand", "text": "c 2: one operand of a concatenation expression in the library text is matched and replaced alone", "observable": "yes", "restricts": "no"},
   {"id": "restart", "text": "f: after a match the comparison cycle starts again with the first operand of the REPLACING phrase", "observable": "yes", "restricts": "no"},
-  {"id": "separators-in-pseudo-text", "text": "c 1: each separator comma or semicolon in pseudo-text-1 is a single space", "observable": "yes", "restricts": "no"}],
+  {"id": "separators-in-pseudo-text", "text": "c 1: each separator comma or semicolon in pseudo-text-1 is a single space", "observable": "yes", "restricts": "no"},
+  {"id": "partial-elsewhere", "text": "b: characters equal to partial-word-1 that are not the leftmost (LEADING) or the rightmost (TRAILING) of the text-word do not match", "observable": "yes", "restricts": "no"},
+  {"id": "case-of-partial-words", "text": "c 3: each lowercase letter is equivalent to its uppercase letter when a partial word is matched", "observable": "yes", "restricts": "no"},
+  {"id": "case-of-hexadecimal-national", "text": "c 3: letter case does not matter in the hexadecimal format of a national literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-copy-replacing-match-items", "test-digest": "846662f6594ad284", "shows": ["order", "partial", "separator-comma", "concatenation", "quotation", "doubled", "directive", "concatenation-operand"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-text-word-literal", "test-digest": "2587a89835790f10", "shows": ["order", "case-equivalent", "case-of-literals"], "how": "read", "reader": "opus"},

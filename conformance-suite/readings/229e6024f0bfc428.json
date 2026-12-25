@@ -1,6 +1,10 @@
 {"rule-digest": "229e6024f0bfc428",
  "parts": [
-  {"id": "rule", "text": "the same symbolic-character-1 must appear only once in a SYMBOLIC CHARACTERS clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the same symbolic-character-1 must appear only once in a SYMBOLIC CHARACTERS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "two-groups", "text": "the same name in two groups of names and integers of one clause is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-VI_4_5_3-7", "test-digest": "10dc2fe095dbdbc6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "1985-SR-VI_4_5_3-7-control", "test-digest": "215fd012232c7e22", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-SR-VI_4_5_3-7", "test-digest": "10dc2fe095dbdbc6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_4_5_3-7-control", "test-digest": "215fd012232c7e22", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "b4c7a73221e3a38d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-symbolic-character-in-two-groups", "test-digest": "7a5a29e85b573e93", "shows": ["two-groups"], "how": "read", "reader": "opus"},
+  {"test": "r85-symbolic-character-in-two-groups-control", "test-digest": "cb56c7b77f3b5903", "shows": [], "how": "read", "reader": "opus"}]}

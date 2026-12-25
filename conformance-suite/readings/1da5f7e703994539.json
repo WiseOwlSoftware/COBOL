@@ -1,4 +1,6 @@
 {"rule-digest": "1da5f7e703994539",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "groups", "text": "the pairing by position goes on in a second group of names and integers of one clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "b4c7a73221e3a38d", "shows": ["rule", "groups"], "how": "read", "reader": "opus"}]}

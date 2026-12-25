@@ -19,7 +19,10 @@
   {"id": "separators-in-pseudo-text-1", "text": "c 1: a separator comma or semicolon in pseudo-text-1 is a single space", "observable": "yes", "restricts": "no"},
   {"id": "concatenation-operand-alone", "text": "c 2: one operand of a concatenation expression matches by itself", "observable": "yes", "restricts": "no"},
   {"id": "no-rescan", "text": "f: the text that replaces a match is not compared with a later operand", "observable": "yes", "restricts": "no"},
-  {"id": "restart", "text": "f: after a match the comparison cycle starts again with the first operand of the REPLACING phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "restart", "text": "f: after a match the comparison cycle starts again with the first operand of the REPLACING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "partial-elsewhere", "text": "b: characters equal to partial-word-1 that are not the leftmost (LEADING) or the rightmost (TRAILING) of the text-word do not match", "observable": "yes", "restricts": "no"},
+  {"id": "case-of-partial-words", "text": "c 3: each lowercase letter is equivalent to its uppercase letter when a partial word is matched", "observable": "yes", "restricts": "no"},
+  {"id": "case-of-hexadecimal-national", "text": "c 3: letter case does not matter in the hexadecimal format of a national literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_1_2_3-10", "test-digest": "8b20b861e3cb1e71", "shows": ["order", "case-equivalent"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-pseudo-text-mode", "test-digest": "1a96c82c2fcd8e95", "shows": ["order", "debugging"], "how": "read", "reader": "opus"},

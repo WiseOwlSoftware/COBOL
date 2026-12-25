@@ -10,4 +10,6 @@
   {"test": "1985-GR-XIII_4_9_4-5", "test-digest": "a8f33007899eef0b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "e85-rel-use-within-use", "test-digest": "2e87e7589fd794ce", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "e85-use-within-before-reporting", "test-digest": "84324451dafae1a0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["again"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["again"], "how": "read", "reader": "opus"},
   {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["again"], "how": "read", "reader": "opus"}]}

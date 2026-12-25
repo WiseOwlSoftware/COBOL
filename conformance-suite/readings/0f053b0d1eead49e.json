@@ -1,5 +1,7 @@
 {"rule-digest": "0f053b0d1eead49e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "SPACE is one character: a dynamic-length record rewritten from it has the length 1", "observable": "yes", "restricts": "no", "open-at": ["2002"], "clause": "§2002:14.8.33.2 SR10b", "quote": "literal-1 shall be an alphanumeric, boolean, or national literal and shall not be a figurative constant", "reason": "2002 has no dynamic-length elementary item, and REWRITE FILE, whose record takes the length of literal-1, refuses SPACE: the MOVE of GR6 to the record fills it with spaces, so its result does not show the number of the characters"}],
  "pairs": [
-  {"test": "g2rw07_from_move_then_rewrite", "test-digest": "5449da858d9cfa8d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2014-GR-14_9_33_3-7", "test-digest": "8c6591f3a842b1e5", "shows": ["rule", "one"], "how": "read", "reader": "opus"},
+  {"test": "g2rw07_from_move_then_rewrite", "test-digest": "5449da858d9cfa8d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

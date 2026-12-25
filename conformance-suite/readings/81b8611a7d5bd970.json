@@ -2,10 +2,12 @@
  "parts": [
   {"id": "ascending", "text": "the integers of successive absolute LINE clauses are in ascending order", "observable": "yes", "restricts": "yes"},
   {"id": "not-consecutive", "text": "the integers need not be consecutive", "observable": "yes", "restricts": "no"},
-  {"id": "third", "text": "a third absolute clause out of order is refused, the first two in order", "observable": "yes", "restricts": "yes"}],
+  {"id": "third", "text": "a third absolute clause out of order is refused, the first two in order", "observable": "yes", "restricts": "yes"},
+  {"id": "equal", "text": "two successive absolute LINE clauses with the same integer are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XIII_3_15_3-4", "test-digest": "ad0b7ee3f49c05ec", "shows": ["third"], "how": "read", "reader": "opus"},
   {"test": "absolute-lines-ascending-then-relative-85", "test-digest": "139bf4d3887f489a", "shows": ["not-consecutive"], "how": "read", "reader": "opus"},
+  {"test": "absolute-lines-with-the-same-integer-85", "test-digest": "4b4b442e77e53250", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-clause-paged-legal", "test-digest": "fcfd4169519daa4e", "shows": ["not-consecutive"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-lines-not-increasing-flagged", "test-digest": "974a6811fa64e7e5", "shows": ["ascending"], "how": "read", "reader": "opus"},
   {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["not-consecutive"], "how": "read", "reader": "opus"}]}

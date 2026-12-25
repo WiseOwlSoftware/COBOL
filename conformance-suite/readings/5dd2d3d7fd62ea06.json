@@ -6,4 +6,5 @@
   {"id": "float", "text": "floating items", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_46_3-1", "test-digest": "e64d3fa1dffd11ca", "shows": ["fixed", "edited"], "how": "read", "reader": "sonnet"},
+  {"test": "algebraic_extremes_by_the_description", "test-digest": "f7b320384bc19618", "shows": ["fixed", "edited", "binary"], "how": "read", "reader": "opus"},
   {"test": "extremes_of_a_floating_point_item", "test-digest": "e72ebf88af97f6d8", "shows": ["float"], "how": "read", "reader": "opus"}]}

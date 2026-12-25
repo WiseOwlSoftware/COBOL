@@ -1,8 +1,14 @@
 {"rule-digest": "ec7d8e464b3f38c7",
  "parts": [
   {"id": "rule", "text": "a given character must not be specified more than once in the literal phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "other-clause", "text": "the same character in two ALPHABET clauses is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "other-clause", "text": "the same character in two ALPHABET clauses is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "a character that a THROUGH range specifies is specified again: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "also", "text": "a character that an ALSO phrase specifies is specified again: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "r85-alphabet-also-character-again", "test-digest": "d9b0e869d601de69", "shows": ["rule", "also"], "how": "read", "reader": "opus"},
+  {"test": "r85-alphabet-also-character-again-control", "test-digest": "f08e120aafcc0b8c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-alphabet-character-within-range-again", "test-digest": "384e39c8ba1d7523", "shows": ["rule", "range"], "how": "read", "reader": "opus"},
+  {"test": "r85-alphabet-character-within-range-again-control", "test-digest": "49fa395e91c1f205", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-duplicate-character", "test-digest": "1caddea701a9d4f1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "r85-alphabet-duplicate-character-control", "test-digest": "d23d351e78a9b1c6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["other-clause"], "how": "read", "reader": "opus"},

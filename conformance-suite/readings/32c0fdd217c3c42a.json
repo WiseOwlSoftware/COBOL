@@ -1,5 +1,7 @@
 {"rule-digest": "32c0fdd217c3c42a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "a value in standard numeric time form is numeric: an alphanumeric value is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1_fdt_argument3_time_form", "test-digest": "9153938fcc5c30c5", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "formatted-datetime-with-an-alphanumeric-time", "test-digest": "58a86fc4e0b0a936", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "l1_fdt_argument3_time_form", "test-digest": "9153938fcc5c30c5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

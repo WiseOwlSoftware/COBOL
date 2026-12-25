@@ -14,4 +14,8 @@
   {"test": "2002-SR-8_8_1-p1", "test-digest": "392e19235f5aab58", "shows": ["identifier", "combined", "parenthesized", "unary"], "how": "read", "reader": "opus"},
   {"test": "arithmetic-expression-alphanumeric-operand", "test-digest": "5f1f72bc53c00745", "shows": ["not-numeric-item"], "how": "read", "reader": "opus"},
   {"test": "arithmetic-expression-figurative-space", "test-digest": "11ed6867c617d70d", "shows": ["other-figurative"], "how": "read", "reader": "opus"},
-  {"test": "expression_of_one_literal_or_zero", "test-digest": "a222c007dfe37b33", "shows": ["literal", "zero"], "how": "read", "reader": "opus"}]}
+  {"test": "arithmetic_expression_figurative_zero", "test-digest": "4e18172402c6f97c", "shows": ["zero", "combined"], "how": "read", "reader": "opus"},
+  {"test": "expression_of_one_literal_or_zero", "test-digest": "a222c007dfe37b33", "shows": ["literal", "zero"], "how": "read", "reader": "opus"},
+  {"test": "l1c04-bwz-not-numeric-operand", "test-digest": "585a02e09f48d20c", "shows": ["not-numeric-item"], "how": "read", "reader": "opus"},
+  {"test": "l1c04-bwz-not-numeric-operand-control", "test-digest": "9f0ca6116244b70b", "shows": ["combined"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_bwz_numeric_operand_control", "test-digest": "18af1a7f50acbfd5", "shows": ["combined"], "how": "read", "reader": "opus"}]}

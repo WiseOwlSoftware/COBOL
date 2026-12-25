@@ -2,10 +2,12 @@
  "parts": [
   {"id": "counter", "text": "the counter is an unsigned integer of the size of the LINAGE operand, named LINAGE-COUNTER", "observable": "yes", "restricts": "no"},
   {"id": "pd-only", "text": "it may be referenced only in Procedure Division statements", "observable": "yes", "restricts": "yes"},
-  {"id": "iocs-only", "text": "no statement of the program may change it", "observable": "yes", "restricts": "yes"}],
+  {"id": "iocs-only", "text": "no statement of the program may change it", "observable": "yes", "restricts": "yes"},
+  {"id": "iocs-only-arithmetic", "text": "nor may a statement other than MOVE (an arithmetic statement) have it as its receiving item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VII_1_3_7-p1", "test-digest": "66781fa7a9800e2b", "shows": ["iocs-only"], "how": "read", "reader": "sonnet"},
-  {"test": "1985-GR-VII_1_3_7-p1-control", "test-digest": "654f12d4dfc03835", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "e85-linage-counter-as-report-source", "test-digest": "e92fea20105aaf37", "shows": ["pd-only"], "how": "read", "reader": "sonnet"},
-  {"test": "e85-linage-counter-as-report-source-control", "test-digest": "545eefea3de36fed", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VII_1_3_7-p1", "test-digest": "66781fa7a9800e2b", "shows": ["iocs-only"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_1_3_7-p1-control", "test-digest": "654f12d4dfc03835", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "e85-linage-counter-as-report-source", "test-digest": "e92fea20105aaf37", "shows": ["pd-only"], "how": "read", "reader": "opus"},
+  {"test": "e85-linage-counter-as-report-source-control", "test-digest": "545eefea3de36fed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "linage-counter-receives-add-85", "test-digest": "22b54567f6033009", "shows": ["iocs-only-arithmetic"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_counter_size_85", "test-digest": "687db7d864cbf5dc", "shows": ["counter"], "how": "read", "reader": "opus"}]}

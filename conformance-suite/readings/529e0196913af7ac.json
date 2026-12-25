@@ -7,7 +7,8 @@
   {"id": "lower", "text": "without UPON a sum counter of a lower level report group is accepted", "observable": "yes", "restricts": "no"},
   {"id": "upon-omitted", "text": "without UPON a sum counter of a higher level report group is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "upon-specified", "text": "with UPON a sum counter is not allowed", "observable": "yes", "restricts": "yes"},
-  {"id": "other-report", "text": "without UPON a sum counter of another report is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-report", "text": "without UPON a sum counter of another report is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "upon-any", "text": "with UPON a sum counter is not allowed as a later identifier of the SUM clause, the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-sum-addend-report-item-85", "test-digest": "2cadcd3d1e11877c", "shows": ["sum-counter"], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-addend-report-item-85-ok", "test-digest": "4d14bcc82d7543c6", "shows": [], "how": "read", "reader": "opus"},
@@ -22,4 +23,5 @@
   {"test": "pb5022_report_sum_crossfoot_same_group", "test-digest": "7e410f7b6527e420", "shows": ["same-group"], "how": "read", "reader": "opus"},
   {"test": "pb5253_sum_counter_of_another_report_refused_at_85", "test-digest": "b8385ca346701270", "shows": ["other-report"], "how": "read", "reader": "opus"},
   {"test": "pb7034_sum_counters_roll_forward_85", "test-digest": "cf0639c2a2e04e17", "shows": ["lower"], "how": "read", "reader": "opus"},
+  {"test": "sum-counter-second-addend-with-upon-85", "test-digest": "f1c37db3d2bb9133", "shows": ["upon-any"], "how": "read", "reader": "opus"},
   {"test": "sum-in-a-second-report-of-its-own-addend-85", "test-digest": "117dd9d24cc132d8", "shows": [], "how": "read", "reader": "opus"}]}

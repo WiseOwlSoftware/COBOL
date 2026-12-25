@@ -3,4 +3,6 @@
   {"id": "index", "text": "index data items are not affected", "observable": "yes", "restricts": "no"},
   {"id": "filler", "text": "elementary FILLER data items are not affected", "observable": "yes", "restricts": "no"},
   {"id": "filler-group", "text": "a FILLER that is a group is no elementary item: the named items in it are initialized", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VI_6_17_4-3", "test-digest": "08b93f49019b688c", "shows": ["index", "filler", "filler-group"], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-FMT-VI_6_17_2", "test-digest": "da7b791917886a3d", "shows": ["filler"], "how": "read", "reader": "opus"}]}

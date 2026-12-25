@@ -1,8 +1,10 @@
 {"rule-digest": "8869d664a8cc99a8",
  "parts": [
   {"id": "accept", "text": "arguments of class numeric are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "later-argument", "text": "a later occurrence of argument-2 of another class, the first ones numeric, is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_f32_06", "test-digest": "92b3635baf309f88", "shows": ["accept"], "how": "read", "reader": "opus"},
-  {"test": "present-value-alphanumeric-argument-1", "test-digest": "7d9e458a43c3770c", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "present-value-alphanumeric-argument-2", "test-digest": "b94d67bdc002a97d", "shows": ["class"], "how": "read", "reader": "sonnet"}]}
+  {"test": "present-value-alphanumeric-argument-1", "test-digest": "7d9e458a43c3770c", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "present-value-alphanumeric-argument-2", "test-digest": "b94d67bdc002a97d", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "present-value-alphanumeric-later-argument", "test-digest": "f3d83d6664a7d7de", "shows": ["class", "later-argument"], "how": "read", "reader": "opus"}]}

@@ -3,12 +3,14 @@
   {"id": "operands", "text": "must be specified in the CONTROL clause", "observable": "yes", "restricts": "yes"},
   {"id": "heading", "text": "At most, one control heading report group", "observable": "yes", "restricts": "yes"},
   {"id": "footing", "text": "and one control footing report group", "observable": "yes", "restricts": "yes"},
-  {"id": "not-required", "text": "neither is required", "observable": "yes", "restricts": "no"}],
+  {"id": "not-required", "text": "neither is required", "observable": "yes", "restricts": "no"},
+  {"id": "data-name-2", "text": "data-name-2, the operand of a CONTROL FOOTING, is not in the CONTROL clause: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-type-report-groups-legal", "test-digest": "30151a4399a47568", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-type-report-groups-legal", "test-digest": "30151a4399a47568", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operand-final-not-a-control-flagged", "test-digest": "3174f0e6ae62072c", "shows": ["operands"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operand-not-a-control-flagged", "test-digest": "ae9cfc7c787e5449", "shows": ["operands"], "how": "read", "reader": "opus"},
-  {"test": "c13r-type-report-operands-85-legal", "test-digest": "a967413bffcfc33d", "shows": ["not-required"], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-type-report-operands-85-legal", "test-digest": "a967413bffcfc33d", "shows": ["not-required"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-control-footings-flagged", "test-digest": "484550f020482aa7", "shows": ["footing"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-control-headings-flagged", "test-digest": "52e131c9f2b1b5ba", "shows": ["heading"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "type-control-footing-of-no-control-85", "test-digest": "df0308c4c08bbffd", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}

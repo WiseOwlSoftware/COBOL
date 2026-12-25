@@ -3,8 +3,15 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "statement-operand", "text": "a numeric function is refused at an integer operand of a statement, not only at an argument of a function", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-RV-15_46-T1_4-refuse", "test-digest": "76c24dac6b33579b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_2_2_2-9", "test-digest": "ce24d34565479fd5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_3_2_3-11", "test-digest": "5efdd5efe63d7dd1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "integer_function_as_an_argument_of_mod", "test-digest": "ba123656adc119ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "integer_functions_where_an_integer_is_required", "test-digest": "1c1105f104d236c0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "numeric-function-as-an-integer-argument", "test-digest": "a062fa056d9840d1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "numeric-function-as-an-integer-argument-control", "test-digest": "cac6de2be4c74f95", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1421-goto-depending-numeric-function", "test-digest": "231c1218b1c76512", "shows": ["statement-operand"], "how": "read", "reader": "opus"},
   {"test": "pb1421-goto-depending-numeric-function-control", "test-digest": "2d49ae2f86de6ac0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7653-folded-numeric-function-integer-arg-control", "test-digest": "9629f73a58b52541", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7653-folded-numeric-function-integer-arg-flagged", "test-digest": "fb3f8503a6bc3233", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7653-folded-numeric-function-integer-arg-flagged", "test-digest": "fb3f8503a6bc3233", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "seconds-past-midnight-as-an-integer", "test-digest": "d7c2ccfd7c06d213", "shows": ["rule"], "how": "read", "reader": "opus"}]}

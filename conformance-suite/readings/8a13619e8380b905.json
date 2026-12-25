@@ -26,6 +26,7 @@
   {"test": "arithmetic_expression_binop_binop", "test-digest": "635d0cb7810786e2", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_expression_binop_close", "test-digest": "408a9cfcc8445ac5", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_expression_close_open", "test-digest": "9ec96db37bce5aaa", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "arithmetic_expression_figurative_zero", "test-digest": "4e18172402c6f97c", "shows": ["zero", "combined"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_expression_forms_2023", "test-digest": "98c52bfe99143782", "shows": ["identifier", "combined", "parenthesized", "unary"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_expression_open_binop", "test-digest": "b825449f6694ce0a", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_expression_open_close", "test-digest": "ecc3009a2f28a01c", "shows": ["pairs"], "how": "read", "reader": "opus"},
@@ -34,4 +35,7 @@
   {"test": "arithmetic_expression_unary_binop", "test-digest": "85cfc5498f80ca71", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_symbol_pairs_control", "test-digest": "66dd92498ec3d8f1", "shows": ["unary"], "how": "read", "reader": "opus"},
   {"test": "expression_of_one_literal_or_zero", "test-digest": "a222c007dfe37b33", "shows": ["literal", "zero"], "how": "read", "reader": "opus"},
+  {"test": "l1c04-bwz-not-numeric-operand", "test-digest": "585a02e09f48d20c", "shows": ["not-numeric-item"], "how": "read", "reader": "opus"},
+  {"test": "l1c04-bwz-not-numeric-operand-control", "test-digest": "9f0ca6116244b70b", "shows": ["combined"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_bwz_numeric_operand_control", "test-digest": "18af1a7f50acbfd5", "shows": ["combined"], "how": "read", "reader": "opus"},
   {"test": "pb158-stacked-unary-identifier", "test-digest": "06c9664f8ebdd0c8", "shows": ["pairs"], "how": "read", "reader": "opus"}]}

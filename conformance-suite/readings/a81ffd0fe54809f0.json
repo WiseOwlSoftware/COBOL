@@ -9,7 +9,9 @@
   {"test": "r85-copy-pseudo-text-1-comma-control", "test-digest": "964cf078a56bf4f6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-copy-pseudo-text-1-semicolon", "test-digest": "c659f09a931c9fef", "shows": ["semicolon"], "how": "read", "reader": "opus"},
   {"test": "r85-copy-pseudo-text-1-semicolon-control", "test-digest": "e15164180c1229f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-copy-second-pseudo-text-1-comma", "test-digest": "98ba46d2b366169e", "shows": ["comma"], "how": "read", "reader": "opus"},
   {"test": "r85-replace-pseudo-text-1-comma", "test-digest": "6ec3f84d86fc4048", "shows": ["comma"], "how": "read", "reader": "opus"},
   {"test": "r85-replace-pseudo-text-1-comma-control", "test-digest": "3cbf67c6f3bb6845", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-replace-pseudo-text-1-semicolon", "test-digest": "729f1685335ffe56", "shows": ["semicolon"], "how": "read", "reader": "opus"},
-  {"test": "r85-replace-pseudo-text-1-semicolon-control", "test-digest": "29c66942113dbef6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-replace-pseudo-text-1-semicolon-control", "test-digest": "29c66942113dbef6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-replace-second-pseudo-text-1-comma", "test-digest": "3aa88a6cfe2a903a", "shows": ["comma"], "how": "read", "reader": "opus"}]}

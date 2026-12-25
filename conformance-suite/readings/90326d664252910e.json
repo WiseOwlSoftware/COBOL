@@ -4,6 +4,8 @@
   {"id": "output", "text": "OUTPUT, with NO REWIND", "observable": "yes", "restricts": "no"},
   {"id": "io", "text": "I-O", "observable": "yes", "restricts": "no"},
   {"id": "extend", "text": "EXTEND", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "several file-names and several phrases", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "several file-names and several phrases", "observable": "yes", "restricts": "no"},
+  {"id": "several-io-extend", "text": "I-O and EXTEND each with more than one file-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VII_4_3_2", "test-digest": "3e86bee4808cfab3", "shows": ["input", "output", "io", "extend", "several", "several-io-extend"], "how": "read", "reader": "opus"},
   {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["output"], "how": "read", "reader": "opus"}]}

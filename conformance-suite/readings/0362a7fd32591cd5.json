@@ -4,7 +4,9 @@
   {"id": "message-tag", "text": "an argument of class message-tag is refused", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "an argument of class object is refused", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "an argument of class pointer is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "strong", "text": "a strongly-typed group item is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "strong", "text": "a strongly-typed group item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "group-not-strong", "text": "a group item that is not strongly typed (without a type, or of a type without STRONG) is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "item-of-strong-group", "text": "an elementary item of a strongly-typed group is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_63_3-1", "test-digest": "b73866e519c8fbcc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "arguments_that_are_no_message_tags", "test-digest": "3addda052c0f066f", "shows": [], "how": "read", "reader": "opus", "places": 4},
@@ -12,6 +14,7 @@
   {"test": "classes_of_arguments_of_max_and_ord_functions", "test-digest": "75fb24b175191f03", "shows": [], "how": "read", "reader": "opus", "places": 3},
   {"test": "max-argument-of-class-message-tag", "test-digest": "2f8bd4ec20072a54", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "max_and_min_argument_classes_control", "test-digest": "27e7d7b9624cf26d", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "max_min_ord_of_groups_not_strongly_typed", "test-digest": "034310033e5323e5", "shows": ["group-not-strong", "item-of-strong-group"], "how": "read", "reader": "opus", "places": 4},
   {"test": "min-argument-of-class-boolean", "test-digest": "f0edac2b4876d232", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "min-argument-of-class-message-tag", "test-digest": "4080f7a0bff53bf0", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "min-argument-of-class-object", "test-digest": "9bd30ec3e9e8e3e1", "shows": ["object"], "how": "read", "reader": "opus"},

@@ -3,6 +3,8 @@
   {"id": "zero-base", "text": "zero raised to a power that is not greater than zero is a size error", "observable": "yes", "restricts": "no"},
   {"id": "zero-base-above", "text": "zero raised to a power greater than zero has a value and no size error", "observable": "yes", "restricts": "no"},
   {"id": "positive-root", "text": "of a positive and a negative result the positive is returned", "observable": "yes", "restricts": "no"},
-  {"id": "no-real", "text": "no real result is a size error", "observable": "yes", "restricts": "no"}],
+  {"id": "no-real", "text": "no real result is a size error", "observable": "yes", "restricts": "no"},
+  {"id": "zero-base-negative", "text": "zero raised to a negative power is a size error, as zero raised to zero is", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_2_3-5", "test-digest": "41bc38743aeff9f1", "shows": ["zero-base", "zero-base-above", "positive-root", "zero-base-negative"], "how": "read", "reader": "opus"},
   {"test": "pb5186_negative_base_real_root_85", "test-digest": "cc1d756743008cec", "shows": ["no-real"], "how": "read", "reader": "opus"}]}

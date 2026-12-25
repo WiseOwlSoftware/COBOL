@@ -14,4 +14,5 @@
   {"test": "level-number-50-85", "test-digest": "bb0f47fdd6b30676", "shows": ["above"], "how": "read", "reader": "opus"},
   {"test": "level-number-50-85-control", "test-digest": "028303e02b84f344", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-level-number-no-space-85", "test-digest": "5c330b910986d353", "shows": ["space"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-level-number-no-space-85-control", "test-digest": "a54af60c96eafc45", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-level-number-no-space-85-control", "test-digest": "a54af60c96eafc45", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-level-number-78-in-working-storage", "test-digest": "7cbb1963f5c67060", "shows": ["above"], "how": "read", "reader": "opus"}]}

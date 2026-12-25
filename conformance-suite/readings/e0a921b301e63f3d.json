@@ -15,4 +15,5 @@
   {"test": "g85_bf28_01", "test-digest": "e84aa11ab0c7ee36", "shows": ["error", "exception", "file", "files", "modes", "extend", "standard-out"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["error", "exception", "file", "files", "modes", "extend", "standard-out"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": ["error", "exception", "file", "files", "modes", "extend", "standard-out"], "how": "read", "reader": "opus"},
-  {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["exception", "file", "on-out"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["exception", "file", "on-out"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["error", "file", "on-out"], "how": "read", "reader": "opus"}]}

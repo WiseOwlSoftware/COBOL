@@ -1,5 +1,8 @@
 {"rule-digest": "b263660b9e0d5244",
  "parts": [
-  {"id": "values", "text": "plus, minus or zero and nothing else", "observable": "yes", "restricts": "no"}],
+  {"id": "values", "text": "plus, minus or zero and nothing else", "observable": "yes", "restricts": "no"},
+  {"id": "extended", "text": "in the data of an extended offset format minus is accepted in the sign position and a space rejected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-15_3_1_2_4_1-3", "test-digest": "55b0603f55db3cef", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "2014-GR-15_3_1_2_4_1-3", "test-digest": "55b0603f55db3cef", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_fdt_rules_2014", "test-digest": "97eec3cec8735393", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "offset_sign_characters", "test-digest": "ea023910196ec9ac", "shows": ["values", "extended"], "how": "read", "reader": "opus"}]}

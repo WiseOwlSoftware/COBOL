@@ -9,6 +9,7 @@
   {"id": "length", "text": "d) base and combining characters are counted separately in the length of a word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-D_2_1-1-2", "test-digest": "dc7bbd8136f184f9", "shows": ["set", "fold"], "how": "read", "reader": "opus"},
+  {"test": "character_outside_annex_c_in_a_word", "test-digest": "e591a6380675c510", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "combining_character_at_the_end_of_a_word", "test-digest": "4d8ba9587b2a4eab", "shows": ["edges-combining"], "how": "read", "reader": "opus"},
   {"test": "combining_character_at_the_start_of_a_word", "test-digest": "14eafff49d018bf3", "shows": ["edges-combining"], "how": "read", "reader": "opus"},
   {"test": "combining_characters_count_in_the_length_of_a_word", "test-digest": "fcdc2eb7ff7df17b", "shows": ["length"], "how": "read", "reader": "opus"},

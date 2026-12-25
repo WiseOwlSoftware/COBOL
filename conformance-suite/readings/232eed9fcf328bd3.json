@@ -3,4 +3,5 @@
   {"id": "equal", "text": "operands are equal when all pairs of characters are equal", "observable": "yes", "restricts": "no"},
   {"id": "first-pair", "text": "the first unequal pair from the high order end decides, by the collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb297_figurative_refmod_relation", "test-digest": "77d013913ad668f1", "shows": ["equal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb297_figurative_refmod_relation", "test-digest": "77d013913ad668f1", "shows": ["equal"], "how": "read", "reader": "opus"},
+  {"test": "r85_nonnumeric_comparison_by_character_positions", "test-digest": "92ca74fa671c38ee", "shows": ["equal", "first-pair"], "how": "read", "reader": "opus"}]}

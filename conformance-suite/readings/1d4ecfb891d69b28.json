@@ -1,8 +1,13 @@
 {"rule-digest": "1d4ecfb891d69b28",
  "parts": [
   {"id": "terms", "text": "the first operand is called the subject, the second the object", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.3.1.1", "quote": "is called the subject of the condition; the second operand"},
-  {"id": "variable", "text": "the relation condition contains at least one reference to a variable", "observable": "yes", "restricts": "yes"}],
+  {"id": "variable", "text": "the relation condition contains at least one reference to a variable", "observable": "yes", "restricts": "yes"},
+  {"id": "expression", "text": "an arithmetic expression of literals only is no reference to a variable: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "variable-object", "text": "one variable is enough, and it may be the object: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["variable-object"], "how": "read", "reader": "opus"},
   {"test": "pb7225_conditions_with_a_variable_85", "test-digest": "2ed8f2d969edfa2b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-relation-of-two-literals", "test-digest": "a0999b851ad11a8c", "shows": ["variable"], "how": "read", "reader": "opus"},
-  {"test": "r85-relation-of-two-literals-control", "test-digest": "a85a0b83ef1f3af1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-relation-of-two-literals-control", "test-digest": "a85a0b83ef1f3af1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "relation-of-expressions-without-a-variable-85", "test-digest": "e00fe1b383ef40da", "shows": ["variable", "expression"], "how": "read", "reader": "opus"},
+  {"test": "relation-of-expressions-without-a-variable-85-control", "test-digest": "b8f96829bfe5bdec", "shows": [], "how": "read", "reader": "opus"}]}

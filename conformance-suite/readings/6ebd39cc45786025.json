@@ -1,8 +1,11 @@
 {"rule-digest": "6ebd39cc45786025",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-condition-name", "text": "a later condition-name-1 has no FALSE phrase, the first one has: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-set-false-cd-condition-name-ws", "test-digest": "d9bfea4dd91fd9ad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb555-set-false-no-phrase", "test-digest": "e74b6fa703a3701f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb555-set-false-no-phrase-control", "test-digest": "8ad57bb2e9f4c4da", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb6356-set-condition-false-with-false-phrase", "test-digest": "c4ccf6a0085fd095", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb6356-set-condition-false-with-false-phrase", "test-digest": "c4ccf6a0085fd095", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-false-second-condition-name-without-the-phrase", "test-digest": "7b07f2dd0d04b117", "shows": ["rule", "later-condition-name"], "how": "read", "reader": "opus"},
+  {"test": "set-false-second-condition-name-without-the-phrase-control", "test-digest": "ce76a342942235dc", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
   {"id": "size", "text": "SIZE: the content of the complete data item is moved", "observable": "yes", "restricts": "no"},
   {"id": "figurative", "text": "a figurative constant delimiter is a single character", "observable": "yes", "restricts": "no"},
   {"id": "several-characters", "text": "a delimiter of several characters delimits as a whole", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf02_03", "test-digest": "4cadc387658cc9ce", "shows": ["delimiter", "size", "figurative", "several-characters"], "how": "read", "reader": "opus"}]}

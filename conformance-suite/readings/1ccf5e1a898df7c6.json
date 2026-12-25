@@ -8,7 +8,11 @@
   {"id": "balanced", "text": "they may appear only in balanced pairs: a left one without its right one", "observable": "yes", "restricts": "yes"},
   {"id": "delimiting", "text": "they may appear only where they delimit one of these", "observable": "yes", "restricts": "yes"},
   {"id": "pseudo-text", "text": "except in pseudo-text: an unbalanced parenthesis is accepted there", "observable": "yes", "restricts": "no"},
-  {"id": "balanced-right", "text": "a right one without its left one", "observable": "yes", "restricts": "yes"}],
+  {"id": "balanced-right", "text": "a right one without its left one", "observable": "yes", "restricts": "yes"},
+  {"id": "balanced-subscript", "text": "a left parenthesis without its right one: a subscript", "observable": "yes", "restricts": "yes"},
+  {"id": "balanced-modifier", "text": "a left parenthesis without its right one: a reference modifier", "observable": "yes", "restricts": "yes"},
+  {"id": "balanced-condition", "text": "a left parenthesis without its right one: a condition", "observable": "yes", "restricts": "yes"},
+  {"id": "balanced-arguments", "text": "a left parenthesis without its right one: a list of function arguments", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_4_2_1-4", "test-digest": "591135c3d607c6aa", "shows": ["subscripts", "expressions", "conditions"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-4", "test-digest": "6038f624dd747b11", "shows": ["balanced"], "how": "read", "reader": "opus"},
@@ -17,4 +21,7 @@
   {"test": "parentheses-around-a-move-operand", "test-digest": "c57dc53170ddc3b3", "shows": ["delimiting"], "how": "read", "reader": "opus"},
   {"test": "parentheses-around-a-move-operand-control", "test-digest": "e6b9df08eccf2a4a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5793_list_separator_where_space", "test-digest": "c5530e83c1603ae6", "shows": ["subscripts", "arguments", "modifier"], "how": "read", "reader": "opus"},
-  {"test": "r85-arithmetic-right-parenthesis-unmatched", "test-digest": "bc2f7b6d1ad5194d", "shows": ["balanced-right"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8224-reference-modifier-not-closed", "test-digest": "be3bb7b7ad96cfbd", "shows": ["balanced-modifier"], "how": "read", "reader": "opus"},
+  {"test": "pb8224-subscript-not-closed", "test-digest": "916cd4755943b5a1", "shows": ["balanced-subscript"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-right-parenthesis-unmatched", "test-digest": "bc2f7b6d1ad5194d", "shows": ["balanced-right"], "how": "read", "reader": "opus"},
+  {"test": "r85-condition-left-parenthesis-unmatched", "test-digest": "96ac02d4e9e6bdb7", "shows": ["balanced-condition"], "how": "read", "reader": "opus"}]}

@@ -2,13 +2,21 @@
  "parts": [
   {"id": "required", "text": "with no applicable USE procedure the statement has INVALID KEY", "observable": "yes", "restricts": "yes"},
   {"id": "use", "text": "with an applicable USE procedure the phrase may be left out", "observable": "yes", "restricts": "no"},
-  {"id": "other-file", "text": "a USE procedure that names another file is not applicable: the statement has INVALID KEY", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-file", "text": "a USE procedure that names another file is not applicable: the statement has INVALID KEY", "observable": "yes", "restricts": "yes"},
+  {"id": "use-mode", "text": "a USE procedure for the open mode, which names no file, is an applicable one too", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid-alone", "text": "the NOT INVALID KEY phrase alone does not satisfy the rule: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IX_4_9_3-3", "test-digest": "7cd842cc5ef58884", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VIII_4_9_3-3", "test-digest": "7b369b04a4743ebd", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VIII_4_9_3-3-control", "test-digest": "258d61d2597548de", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["use", "use-mode"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf28_03", "test-digest": "d87d107635f46025", "shows": ["use", "use-mode"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "write-indexed-only-not-invalid-key-85", "test-digest": "21f61eaea01f1cff", "shows": ["required", "not-invalid-alone"], "how": "read", "reader": "opus"},
   {"test": "write-indexed-use-procedure-of-another-file-85", "test-digest": "f92306095a0599ef", "shows": ["required", "other-file"], "how": "read", "reader": "opus"},
   {"test": "write-indexed-use-procedure-of-another-file-85-control", "test-digest": "8169cfca80ee2ca4", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "write-relative-only-not-invalid-key-85", "test-digest": "010659bfdf8d4949", "shows": ["required", "not-invalid-alone"], "how": "read", "reader": "opus"},
   {"test": "write-relative-use-procedure-of-another-file-85", "test-digest": "8e2ed23f1a734d65", "shows": ["required", "other-file"], "how": "read", "reader": "opus"},
   {"test": "write-relative-use-procedure-of-another-file-85-control", "test-digest": "8f48ec3d1c319ba5", "shows": ["use"], "how": "read", "reader": "opus"}]}

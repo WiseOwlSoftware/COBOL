@@ -8,4 +8,6 @@
   {"test": "1985-FMT-IX_4_3_2", "test-digest": "30634a39d3ba674b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VIII_4_3_2", "test-digest": "42ea0d63230e381c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["record-out"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf21_06", "test-digest": "6823cf294cdda8cd", "shows": ["phrases-out", "record-out"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf21_06", "test-digest": "6823cf294cdda8cd", "shows": ["phrases-out", "record-out"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["rule", "phrases-out", "key-out"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["rule", "phrases-out", "key-out"], "how": "read", "reader": "opus"}]}

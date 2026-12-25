@@ -1,7 +1,12 @@
 {"rule-digest": "42a857f1138b4c9e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "the noninteger operand is the object: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "literal", "text": "the noninteger operand is a numeric literal: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7030_relation_numeric_alnum_85", "test-digest": "2aab99b6a9df9a05", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-noninteger-compared-with-alphanumeric", "test-digest": "96a01de4d03232d3", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "r85-noninteger-compared-with-alphanumeric-control", "test-digest": "b778e2b6c6cc498e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-noninteger-compared-with-alphanumeric-control", "test-digest": "b778e2b6c6cc498e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "relation-noninteger-as-the-object-85-control", "test-digest": "db34d6cec24b60b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "relation-noninteger-item-as-the-object-85", "test-digest": "c4fe57aaa95f37dd", "shows": ["rule", "object"], "how": "read", "reader": "opus"},
+  {"test": "relation-noninteger-literal-as-the-object-85", "test-digest": "8bde2fd2634403bc", "shows": ["rule", "object", "literal"], "how": "read", "reader": "opus"}]}

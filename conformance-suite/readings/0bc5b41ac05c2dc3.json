@@ -7,6 +7,9 @@
  "pairs": [
   {"test": "1985-FMT-VI_5_3_2", "test-digest": "608aec3102b02b08", "shows": ["redefines-blank"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_2-p1", "test-digest": "ea6ec15a3853a504", "shows": ["single"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_5_2_2-p1-no-record-85", "test-digest": "a8e58db51654de04", "shows": ["grouped"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_5_3_3-1-control-85", "test-digest": "224e6ced09791105", "shows": ["single"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-l77-subdivided-85", "test-digest": "9cb3c889ea031274", "shows": ["grouped"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-l77-subdivided-85-control", "test-digest": "bcc61e78460b3251", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-ws-record-85", "test-digest": "970bb19db843843f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7029-data-description-entry-forms-85", "test-digest": "45cb54fae60a5d95", "shows": ["clauses"], "how": "read", "reader": "opus"}]}

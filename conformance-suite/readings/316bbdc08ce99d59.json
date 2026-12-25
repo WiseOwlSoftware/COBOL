@@ -3,7 +3,9 @@
   {"id": "file-name-2", "text": "file-name-2 is not a sort-merge file", "observable": "yes", "restricts": "yes"},
   {"id": "file-name-3", "text": "file-name-3 is not a sort-merge file", "observable": "yes", "restricts": "yes"},
   {"id": "using-report", "text": "file-name-2 is not for a report file", "observable": "yes", "restricts": "yes"},
-  {"id": "giving-report", "text": "file-name-3 is not for a report file", "observable": "yes", "restricts": "yes"}],
+  {"id": "giving-report", "text": "file-name-3 is not for a report file", "observable": "yes", "restricts": "yes"},
+  {"id": "later-using", "text": "only a later file of the USING phrase is a sort-merge file", "observable": "yes", "restricts": "yes"},
+  {"id": "later-giving", "text": "only a later file of the GIVING phrase is a sort-merge file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-8", "test-digest": "8245f601043270b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_36_2-8", "test-digest": "9eee8958ac06d494", "shows": ["using-report"], "how": "read", "reader": "opus"},
@@ -12,5 +14,7 @@
   {"test": "pb1171-sort-merge-report-file", "test-digest": "1e55f5aeb345120b", "shows": ["giving-report"], "how": "read", "reader": "opus"},
   {"test": "pb1171-sort-merge-report-file-control", "test-digest": "1ad437de4ffca348", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-giving-sort-merge-file", "test-digest": "95b065f6dee7ae77", "shows": ["file-name-3"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-sort-merge-file-second", "test-digest": "2dc74e484d6df9bf", "shows": ["later-giving"], "how": "read", "reader": "opus"},
   {"test": "sort-using-sort-merge-file", "test-digest": "524deb5e6fbea2c2", "shows": ["file-name-2"], "how": "read", "reader": "opus"},
-  {"test": "sort-using-sort-merge-file-control", "test-digest": "44ee29539f32bb4f", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "sort-using-sort-merge-file-control", "test-digest": "44ee29539f32bb4f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort-using-sort-merge-file-second", "test-digest": "c920da126a9a73f5", "shows": ["later-using"], "how": "read", "reader": "opus"}]}

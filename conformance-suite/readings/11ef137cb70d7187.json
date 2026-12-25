@@ -10,7 +10,8 @@
   {"id": "occurs", "text": "it shall not be described with an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "under-occurs", "text": "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "same-item", "text": "the key may be the data item referenced by data-name-2 itself", "observable": "yes", "restricts": "no"},
-  {"id": "occurs-above", "text": "an OCCURS clause above data-name-2 does not refuse the key", "observable": "yes", "restricts": "no"}],
+  {"id": "occurs-above", "text": "an OCCURS clause above data-name-2 does not refuse the key", "observable": "yes", "restricts": "no"},
+  {"id": "later-key", "text": "the rules hold for each key data-name: only a later one lies outside the table", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-14", "test-digest": "8b3a86cce8d8dda4", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_36_2-14-control", "test-digest": "b8347f1971850419", "shows": [], "how": "read", "reader": "opus"},
@@ -29,5 +30,7 @@
   {"test": "pb1173-sort-table-key-subscripted-control", "test-digest": "12d7cfd825b1fd1b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-variable-group", "test-digest": "2cc10bcce1dd2dd1", "shows": ["variable-length"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-variable-group-control", "test-digest": "c737038704339266", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort-table-second-key-outside-table", "test-digest": "4c2e50b2bae4937f", "shows": ["later-key"], "how": "read", "reader": "opus"},
+  {"test": "sort-table-second-key-outside-table-ok", "test-digest": "c600cba7903de140", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort_table_key_in_an_inner_table", "test-digest": "174a17f425bfbf99", "shows": ["occurs-above"], "how": "read", "reader": "opus"},
   {"test": "sort_table_order_2023", "test-digest": "87c9f2256035cc04", "shows": ["same-item"], "how": "read", "reader": "opus"}]}

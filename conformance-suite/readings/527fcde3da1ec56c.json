@@ -1,10 +1,15 @@
 {"rule-digest": "527fcde3da1ec56c",
  "parts": [
   {"id": "format-2", "text": "format 2 reads a file in random access mode, and a file in dynamic access mode randomly", "observable": "yes", "restricts": "no"},
-  {"id": "format-1-refused", "text": "format 1 for a file in random access mode is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-1-refused", "text": "format 1 for a file in random access mode is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "next-refused", "text": "the NEXT phrase, which format 1 alone has, is refused for a file in random access mode", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85_f21_03", "test-digest": "8c106d2546162e74", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "g85_f21_05", "test-digest": "ef72dfd9f453d69e", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "read-next-on-random-indexed", "test-digest": "31193961bd6fe75b", "shows": ["next-refused"], "how": "read", "reader": "opus"},
+  {"test": "read-next-on-random-indexed-control", "test-digest": "5e582e26e7d752c3", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "read-next-on-random-relative", "test-digest": "d76d4baca4f50a90", "shows": ["next-refused"], "how": "read", "reader": "opus"},
+  {"test": "read-next-on-random-relative-control", "test-digest": "5a705fd7eae0c71c", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "read-random-access-at-end", "test-digest": "99d4b8da42ff0e66", "shows": ["format-1-refused"], "how": "read", "reader": "opus"},
   {"test": "read-random-access-at-end-control", "test-digest": "cd1198bd5a694a33", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "read-random-access-at-end-indexed", "test-digest": "ee874c26477cb53f", "shows": ["format-1-refused"], "how": "read", "reader": "opus"},

@@ -1,5 +1,7 @@
 {"rule-digest": "ff8e38c09109be19",
  "parts": [
   {"id": "undefined", "text": "the result of a reference to incompatible content", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.4.7", "quote": "then the result of such a reference is undefined"},
-  {"id": "class-condition", "text": "a class condition may refer to incompatible content", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "class-condition", "text": "a class condition may refer to incompatible content", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "the ALPHABETIC test of an alphabetic item with incompatible content is false", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_4_7-p1", "test-digest": "72d5915191f6574e", "shows": ["class-condition", "alphabetic"], "how": "read", "reader": "opus"}]}

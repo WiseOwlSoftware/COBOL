@@ -2,5 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "open-extend-indexed-dynamic", "test-digest": "5732260ab057b585", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "open-extend-indexed-random", "test-digest": "833edc6f86d55175", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-relative-dynamic", "test-digest": "55dcbe2e558732ba", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "open-extend-relative-random", "test-digest": "977599041cbe56c6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

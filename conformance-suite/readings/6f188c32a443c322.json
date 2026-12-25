@@ -11,8 +11,11 @@
   {"id": "typ", "text": "a type-name argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "phys", "text": "the keyword PHYSICAL (Key2) is accepted", "observable": "yes", "restricts": "no"},
   {"id": "t-int", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the length in bytes", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the length in bytes", "observable": "yes", "restricts": "no"},
+  {"id": "national-bytes", "text": "the length of a national item is given in bytes, not in national characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "c93c852a4c5da011", "shows": ["anum", "bool", "nat", "typ", "value", "national-bytes"], "how": "read", "reader": "opus"},
   {"test": "lengths_of_handles_and_of_a_type", "test-digest": "f1d2c91bb6a1c878", "shows": ["ind", "obj", "ptr", "typ"], "how": "read", "reader": "opus"},
   {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "273031ec80d633c5", "shows": ["anum", "ind", "nat", "num", "ptr", "typ", "phys", "value"], "how": "read", "reader": "opus"},
-  {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["alph", "t-int", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["alph", "t-int", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_length_functions_by_class", "test-digest": "5d1715084adc6524", "shows": ["alph", "anum", "bool", "ind", "nat", "num", "obj", "ptr", "value", "national-bytes"], "how": "read", "reader": "opus"}]}

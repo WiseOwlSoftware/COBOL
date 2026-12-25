@@ -13,5 +13,6 @@
   {"test": "read-into-own-record-indexed-control", "test-digest": "71205612b65c20c7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-relative", "test-digest": "4672f4fd8c9f7bfd", "shows": ["rule", "other-name"], "how": "read", "reader": "opus"},
   {"test": "read-into-own-record-relative-control", "test-digest": "1c4038c8d7966aa5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-into-the-item-that-is-the-whole-record", "test-digest": "c017c42c4f65f222", "shows": ["other-name"], "how": "read", "reader": "opus"},
   {"test": "return-into-own-record-area", "test-digest": "6551b41c91a6a7e2", "shows": ["rule", "other-name"], "how": "read", "reader": "opus"},
   {"test": "return-into-own-record-area-control", "test-digest": "0b7094ff1fdf5bc0", "shows": [], "how": "read", "reader": "opus"}]}

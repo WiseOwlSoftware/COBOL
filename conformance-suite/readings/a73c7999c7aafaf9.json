@@ -4,4 +4,5 @@
  "pairs": [
   {"test": "1985-SR-VI_6_15_3-3", "test-digest": "646403a2a1aea0f4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "1985-SR-VI_6_15_3-3-control", "test-digest": "b09c7f78ca9f51b8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "go-to-without-name-before-a-sentence", "test-digest": "d666dc3b3c6cd928", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -4,4 +4,5 @@
   {"id": "unique", "text": "the text-names of one library are unique", "observable": "no", "restricts": "yes", "clause": "§1985:I.1.5.2.4", "quote": "An implementation may require specifications outside the source program to interface with the operating environment"}],
  "pairs": [
   {"test": "1985-FMT-XII_2_2-named-libraries", "test-digest": "6ffa7ba73bd20504", "shows": ["qualified"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-XII_2_3-1", "test-digest": "5e68f580d44ccffd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XII_2_3-1", "test-digest": "5e68f580d44ccffd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "copy-unqualified-with-two-libraries-85", "test-digest": "56a9723e37ccaccd", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

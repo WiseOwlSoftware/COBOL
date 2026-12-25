@@ -10,5 +10,7 @@
  "pairs": [
   {"test": "2002-RV-15_46-T1_2", "test-digest": "fa96005a6484c898", "shows": ["value", "int1", "int"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_5-T22_41", "test-digest": "f223379d6bd41bad", "shows": ["value", "int1", "num1"], "how": "read", "reader": "sonnet"},
+  {"test": "algebraic_extremes_by_the_description", "test-digest": "f7b320384bc19618", "shows": ["value", "anum1", "int1", "national", "num1", "num"], "how": "read", "reader": "opus"},
+  {"test": "algebraic_functions_of_edited_items", "test-digest": "688a87ff2ed68e91", "shows": ["value", "anum1", "national", "num1", "num"], "how": "read", "reader": "opus"},
   {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["value", "anum1", "int1", "num1", "num"], "how": "read", "reader": "sonnet"},
   {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["value", "int1", "int"], "how": "read", "reader": "opus"}]}

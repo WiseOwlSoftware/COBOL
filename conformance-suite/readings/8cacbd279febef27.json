@@ -6,6 +6,10 @@
   {"id": "pair-over", "text": "c) a pair whose own composite is too long is refused", "observable": "yes", "restricts": "yes"},
   {"id": "standard", "text": "under standard arithmetic no composite limits the operands", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "add-composite-second-receiving-operand", "test-digest": "92e7c55450648f4f", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "add-composite-second-sending-operand", "test-digest": "b4db096df77c0b6e", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "add-composite-with-second-receiving-operand", "test-digest": "4c3395628709d75a", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "add-composite-with-second-sending-operand", "test-digest": "4d616a98edb45b50", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "add-corresponding-pair-over-31-digits", "test-digest": "ff24732a0d79e388", "shows": ["pair-over"], "how": "read", "reader": "opus"},
   {"test": "add-giving-composite-before-giving", "test-digest": "815f13e166842fed", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "add_corresponding_composite_for_each_pair", "test-digest": "6b8cb5bc023c47a0", "shows": ["pairs"], "how": "read", "reader": "opus"},

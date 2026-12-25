@@ -3,10 +3,13 @@
   {"id": "nonnegative", "text": "Integer-1 shall be nonnegative", "observable": "yes", "restricts": "yes"},
   {"id": "minimum", "text": "integer-1 shall be not less than the minimum capacity defined in the corresponding OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "expected", "text": "not greater than the expected capacity, if specified", "observable": "yes", "restricts": "yes"},
-  {"id": "no-expected", "text": "the expected capacity, if specified: without one a literal at or above the minimum is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "no-expected", "text": "the expected capacity, if specified: without one a literal at or above the minimum is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "integer-1 zero is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "by-below-minimum", "text": "without TO: an integer-1 of UP BY and of DOWN BY below the minimum capacity is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "by-above-expected", "text": "without TO: an integer-1 above the expected capacity is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_39_3-30", "test-digest": "ffe9869c9ffe6812", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": ["by-above-expected"], "how": "read", "reader": "opus"},
   {"test": "l1_vldi_reduce_regrow", "test-digest": "a88e6957d2a4adfd", "shows": ["no-expected"], "how": "read", "reader": "opus"},
   {"test": "pb458-set-capacity-literal-below-minimum", "test-digest": "08687987de9c68fb", "shows": ["minimum"], "how": "read", "reader": "opus"},
   {"test": "pb458-set-capacity-literal-below-minimum-control", "test-digest": "c41f777c103aaa3c", "shows": [], "how": "read", "reader": "opus"},
@@ -14,4 +17,6 @@
   {"test": "pb9186-negative-constant-as-set-capacity-up-by-control", "test-digest": "6d1c4206f3be1525", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9186_constant_as_set_capacity", "test-digest": "20188ff74b857180", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-capacity-literal-above-expected", "test-digest": "63526817a9256c84", "shows": ["expected"], "how": "read", "reader": "opus"},
-  {"test": "set-capacity-literal-above-expected-control", "test-digest": "d7c068c4d72b2d11", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "set-capacity-literal-above-expected-control", "test-digest": "d7c068c4d72b2d11", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_capacity_by_and_to_zero", "test-digest": "359af0c9e85b9234", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_expected_capacity_exceeded", "test-digest": "c50781c5d1691215", "shows": ["by-below-minimum", "by-above-expected"], "how": "read", "reader": "opus"}]}

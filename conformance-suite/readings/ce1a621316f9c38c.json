@@ -4,8 +4,10 @@
   {"id": "native-over", "text": "native arithmetic: more than 31 digits are an incorrect argument of the function itself", "observable": "yes", "restricts": "no"},
   {"id": "standard-31", "text": "standard arithmetic: 31 digits in argument-1 are accepted", "observable": "yes", "restricts": "no"},
   {"id": "standard-over", "text": "standard arithmetic: 32 digits in argument-1 are an incorrect argument", "observable": "yes", "restricts": "no"},
-  {"id": "total", "text": "the digits of argument-1 before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"}],
+  {"id": "total", "text": "the digits of argument-1 before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"},
+  {"id": "leading-zero", "text": "a leading zero counts as a digit: 32 digits of which the first is 0 are an incorrect argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["native-31"], "how": "read", "reader": "opus"},
+  {"test": "numval_family_32_digits_native", "test-digest": "79fb648ccf41d9fb", "shows": ["native-31", "native-over", "total", "leading-zero"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb33_numval_family_digit_cap", "test-digest": "e68677c6a55974f2", "shows": ["native-31"], "how": "read", "reader": "opus"},
   {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["standard-31", "standard-over", "total"], "how": "read", "reader": "opus", "places": 2}]}

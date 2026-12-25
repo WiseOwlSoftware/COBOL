@@ -1,7 +1,9 @@
 {"rule-digest": "b539e06c623f7be5",
  "parts": [
   {"id": "defined", "text": "Each report-name specified in a REPORT clause must be the subject of a report description entry in the Report Section of the same program.", "observable": "yes", "restricts": "yes"},
-  {"id": "order", "text": "The order of appearance of the report-names is not significant.", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "The order of appearance of the report-names is not significant.", "observable": "yes", "restricts": "no"},
+  {"id": "same-program", "text": "the report description entry stands in another program of the compilation: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-report-name-without-rd", "test-digest": "3b95d8e249c03e3f", "shows": ["defined"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "report-of-the-containing-program-85", "test-digest": "ae5259ede386396b", "shows": [], "how": "read", "reader": "opus"}]}

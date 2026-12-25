@@ -2,9 +2,13 @@
  "parts": [
   {"id": "unique", "text": "Data-name-1 to data-name-11 must be unique within the CD entry", "observable": "yes", "restricts": "yes"},
   {"id": "filler", "text": "Within this series any data-name may be replaced by the reserved word FILLER", "observable": "yes", "restricts": "no"},
-  {"id": "other-entry", "text": "the same data-name may stand in another CD entry", "observable": "yes", "restricts": "no"}],
+  {"id": "other-entry", "text": "the same data-name may stand in another CD entry", "observable": "yes", "restricts": "no"},
+  {"id": "unique-series", "text": "the same data-name twice in the series of data-names (the second option of the entry) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "cd-entry-refusal-control-input-names", "test-digest": "a6b72fa1ebc1553a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control-series", "test-digest": "9bdb42441e87d781", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-input-duplicate-name", "test-digest": "ce3abd9706671069", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "cd-input-series-duplicate-name", "test-digest": "e773a1d65c9ce0cc", "shows": ["unique-series"], "how": "read", "reader": "opus"},
   {"test": "cd-same-data-names-in-two-entries", "test-digest": "31763003e9f8a4a7", "shows": ["other-entry"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "ad7c70cc3f5ca1c8", "shows": ["filler"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": [], "how": "read", "reader": "opus"}]}

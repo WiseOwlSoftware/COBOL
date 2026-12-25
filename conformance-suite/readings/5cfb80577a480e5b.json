@@ -6,4 +6,5 @@
   {"id": "other-mode", "text": "READ in the output or extend mode is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_4_5_4-11-use-85", "test-digest": "8a6a108d12b7e5ec", "shows": ["closed", "input"], "how": "read", "reader": "opus"},
-  {"test": "e85-idx-statement-not-permitted-in-mode", "test-digest": "4fb8e45a63ca5f5f", "shows": ["other-mode"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-idx-statement-not-permitted-in-mode", "test-digest": "4fb8e45a63ca5f5f", "shows": ["other-mode"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "fbed7a77090026bc", "shows": ["i-o"], "how": "read", "reader": "opus"}]}

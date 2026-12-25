@@ -2,4 +2,5 @@
  "parts": [
   {"id": "range", "text": "minutes 00 to 59", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-15_3_1_2_1_3-p1", "test-digest": "c972ce5182344d6f", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "common_time_value_bounds", "test-digest": "3d905d5bedae9552", "shows": ["range"], "how": "read", "reader": "sonnet"}]}

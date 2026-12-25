@@ -8,4 +8,6 @@
   {"test": "2014-SR-14_9_39_2-5-2-control", "test-digest": "ae6abbcf3e9fedec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb88-string-into-edited", "test-digest": "abf085d14c67891d", "shows": ["edited"], "how": "read", "reader": "opus"},
-  {"test": "pb88-string-into-edited-control", "test-digest": "f93e69ba238297e8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb88-string-into-edited-control", "test-digest": "f93e69ba238297e8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "string-into-an-alphanumeric-edited-item", "test-digest": "aceeb3c1ebc7405d", "shows": ["alphanumeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "string-into-an-alphanumeric-edited-item-control", "test-digest": "1e60ef28723dca04", "shows": [], "how": "read", "reader": "opus"}]}

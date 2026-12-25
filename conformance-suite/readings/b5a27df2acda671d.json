@@ -2,10 +2,14 @@
  "parts": [
   {"id": "bare", "text": "the file-name twice without an exception-name is refused", "observable": "yes", "restricts": "yes"},
   {"id": "cross-form", "text": "once with and once without an exception-name is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "licensed", "text": "the file-name twice, each time with an exception-name, is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "licensed", "text": "the file-name twice, each time with an exception-name, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "same-phrase", "text": "in any of the WHEN phrases: the file-name twice within one WHEN phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "two-statements", "text": "within the scope of a format 3 PERFORM statement: the same file-name without an exception-name in the WHEN phrases of two PERFORM statements is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1-perform-f3-sr14-file-repeat-bare", "test-digest": "f95e1f12931b485d", "shows": ["bare"], "how": "read", "reader": "opus"},
   {"test": "l1-perform-f3-sr14-file-repeat-bare-control", "test-digest": "148e4b5f61fb0d59", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1-perform-f3-sr14-file-repeat-cross-form", "test-digest": "03ae6ba9df38be4b", "shows": ["cross-form"], "how": "read", "reader": "opus"},
   {"test": "l1-perform-f3-sr14-file-repeat-cross-form-control", "test-digest": "4cec8988a42d6109", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1_perform_f3_when_file_repeat_licensed", "test-digest": "c4df52ada28b5b7b", "shows": ["licensed"], "how": "read", "reader": "opus"}]}
+  {"test": "l1-perform-f3-sr14-file-repeat-same-phrase", "test-digest": "c990a09abb0e783e", "shows": ["bare", "same-phrase"], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_f3_when_file_repeat_licensed", "test-digest": "c4df52ada28b5b7b", "shows": ["licensed"], "how": "read", "reader": "opus"},
+  {"test": "perform_exception_phrases_with_several_names", "test-digest": "ea4c0c398ceefabd", "shows": ["two-statements"], "how": "read", "reader": "opus"}]}

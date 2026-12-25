@@ -1,5 +1,7 @@
 {"rule-digest": "f4b9b6be6dbdeaff",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-operand", "text": "{ condition-name-1 } ...: a later condition-name without a conditional variable is refused, the first complying", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb390-set-switch-status-condition-name", "test-digest": "3a2b4289d3c6c524", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb390-set-switch-status-condition-name", "test-digest": "3a2b4289d3c6c524", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "set-true-later-switch-condition-85", "test-digest": "d3476d09b9260b95", "shows": ["rule", "later-operand"], "how": "read", "reader": "opus"}]}

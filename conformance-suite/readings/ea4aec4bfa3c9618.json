@@ -24,10 +24,15 @@
   {"id": "at-omitted", "text": "END and NOT END without the word AT", "observable": "yes", "restricts": "no"},
   {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY written, and left out", "observable": "yes", "restricts": "no"},
   {"id": "key-omitted", "text": "INVALID and NOT INVALID without the word KEY", "observable": "yes", "restricts": "no"},
-  {"id": "end-read", "text": "END-READ written, and left out", "observable": "yes", "restricts": "no"}],
+  {"id": "end-read", "text": "END-READ written, and left out", "observable": "yes", "restricts": "no"},
+  {"id": "at-end-reversed", "text": "format 1: NOT AT END written before AT END (choice indicators: any order)", "observable": "yes", "restricts": "no"},
+  {"id": "invalid-reversed", "text": "format 2: NOT INVALID KEY written before INVALID KEY (choice indicators: any order)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_29_1", "test-digest": "db1dd8537de72d02", "shows": ["next"], "how": "read", "reader": "opus"},
   {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["next", "previous", "no-direction", "record", "into", "advancing", "ignoring", "retry", "lock", "random-lock", "random-no-lock", "key-data-name", "key-record-key-name", "at-end", "invalid", "end-read"], "how": "read", "reader": "opus"},
   {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": ["next", "on-omitted", "ignoring", "no-lock", "random-ignoring", "random-retry", "random-no-lock", "key-data-name"], "how": "read", "reader": "opus"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["no-direction", "key-data-name", "at-end-reversed", "invalid-reversed"], "how": "read", "reader": "opus"},
   {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["no-direction", "at-omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["next", "record", "no-key", "at-end", "at-omitted", "invalid", "key-omitted", "end-read"], "how": "read", "reader": "opus"},
+  {"test": "read_next_with_lock_and_no_lock", "test-digest": "849e90cfbb7bc4e0", "shows": ["next", "record", "lock", "no-lock", "random-lock", "random-no-lock", "with-omitted", "no-key"], "how": "read", "reader": "opus"},
   {"test": "read_with_the_optional_words_left_out", "test-digest": "1571b48344c05ba1", "shows": ["next", "lock", "no-lock", "random-lock", "random-no-lock", "with-omitted", "key-data-name", "is-omitted", "at-omitted", "key-omitted"], "how": "read", "reader": "opus"}]}

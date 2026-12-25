@@ -8,4 +8,5 @@
   {"id": "end", "text": "END-ADD", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_6_2", "test-digest": "24fde6beb7d2c641", "shows": ["format-1", "format-2", "format-3", "end"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_add_operand_kinds_85", "test-digest": "3ea984f58f588b9f", "shows": ["format-1", "format-2-identifier", "format-3", "end"], "how": "read", "reader": "opus"},
   {"test": "pb7030_add_size_error_forms_85", "test-digest": "b2a1eed0cd30f2bd", "shows": ["size-error", "end"], "how": "read", "reader": "opus"}]}

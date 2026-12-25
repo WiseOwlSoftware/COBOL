@@ -9,6 +9,7 @@
   {"id": "no-is", "text": "FINAL without the optional word IS", "observable": "yes", "restricts": "no"},
   {"id": "property-phrases", "text": "GET PROPERTY and SET PROPERTY with OVERRIDE and IS FINAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "FMT-11_7_2-property-override-final", "test-digest": "ae5d8d9e4e487e41", "shows": ["override", "final", "get", "set", "no-is", "property-phrases"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": ["name", "override"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-3", "test-digest": "09af3147f3348b5a", "shows": ["name", "final"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-6", "test-digest": "0627d74cd0728cef", "shows": ["get"], "how": "read", "reader": "opus"},

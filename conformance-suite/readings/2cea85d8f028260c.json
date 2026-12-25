@@ -5,8 +5,10 @@
   {"id": "numeric", "text": "a numeric item", "observable": "yes", "restricts": "no"},
   {"id": "alphabetic", "text": "an alphabetic item", "observable": "yes", "restricts": "no"},
   {"id": "numeric-edited", "text": "a numeric edited item", "observable": "yes", "restricts": "no"},
-  {"id": "alphanumeric-edited", "text": "an alphanumeric edited item", "observable": "yes", "restricts": "no"}],
+  {"id": "alphanumeric-edited", "text": "an alphanumeric edited item", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "an argument that is neither, a numeric literal, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1989-AR-A_2_19_3-1", "test-digest": "3daafd0efaa2ffa2", "shows": ["literal", "alphanumeric", "numeric"], "how": "read", "reader": "opus"},
   {"test": "g85_bf05_04", "test-digest": "1ce3a6e1fa49f553", "shows": ["literal", "alphanumeric", "numeric", "numeric-edited", "alphanumeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "length-of-a-numeric-literal-85", "test-digest": "03269b3a1d487a1f", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_fn_table", "test-digest": "8d1dd551ddfefff9", "shows": ["alphabetic"], "how": "read", "reader": "opus"}]}

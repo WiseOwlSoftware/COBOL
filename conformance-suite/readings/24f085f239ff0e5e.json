@@ -1,5 +1,7 @@
 {"rule-digest": "24f085f239ff0e5e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "highest-number", "text": "the last logical record is the one with the highest relative record number, where that number is greater than the count of the records", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf21_04", "test-digest": "8a7aee54dbd58ac9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf21_04", "test-digest": "8a7aee54dbd58ac9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open_extend_relative_after_the_highest_number", "test-digest": "37fd6eae4d81ea47", "shows": ["rule", "highest-number"], "how": "read", "reader": "opus"}]}

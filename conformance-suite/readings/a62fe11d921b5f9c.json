@@ -1,5 +1,7 @@
 {"rule-digest": "a62fe11d921b5f9c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "subdivided", "text": "provided they do not need to be further subdivided: a level 77 item that is subdivided is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_5_2-p1", "test-digest": "ea6ec15a3853a504", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_5_2-p1", "test-digest": "ea6ec15a3853a504", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-l77-subdivided-85", "test-digest": "9cb3c889ea031274", "shows": ["subdivided"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
   {"id": "not-greater", "text": "NOT GREATER THAN and NOT > hold for the values that are not greater and for no others", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d37d2bc5bc8c4249", "shows": ["greater", "not-greater"], "how": "read", "reader": "opus"},
-  {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": ["greater"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": ["greater"], "how": "read", "reader": "opus"},
+  {"test": "relation_words_with_equal_operands_85", "test-digest": "79fa257badece4a8", "shows": ["not-greater"], "how": "read", "reader": "opus"}]}

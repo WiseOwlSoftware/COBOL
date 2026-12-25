@@ -1,4 +1,6 @@
 {"rule-digest": "ac82cbf95225ba84",
  "parts": [
   {"id": "rule", "text": "offset format: time of argument-3 direct, offset of argument-4 direct", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "bf1ae71e3d48301d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4524_negative_offset_under_one_hour", "test-digest": "2aaded0644847779", "shows": ["rule"], "how": "read", "reader": "opus"}]}
