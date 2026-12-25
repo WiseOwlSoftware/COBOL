@@ -519,6 +519,7 @@ WRITE, OPEN INPUT     48
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/delete-after-a-rewrite-or-a-start-85`
 - `conformance-suite/cases/VIII.4.3@1985-DELETE-STATEMENT/g85_bf30_03-use-85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/e85-rel-statement-not-permitted-in-mode`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-after-rewrite`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/e85-rel-rewrite-size-not-allowed`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`

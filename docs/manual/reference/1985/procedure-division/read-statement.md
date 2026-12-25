@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-171 conformance-suite test(s) name a rule of this entry in their header:
+172 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -523,6 +523,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-next-on-random-indexed-control`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5197_record_contains_range_documents_1985`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5882_io_status_1985_values`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_sequential`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
