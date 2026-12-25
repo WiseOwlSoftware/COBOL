@@ -11,7 +11,7 @@
   {"id": "incomplete", "text": "c) NOTE: valid but incomplete characters give LENGTH + 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb3952_numval_f_exponent_sign_required", "test-digest": "a6e8ef481f54ef47", "shows": ["zero", "first-error", "unsigned"], "how": "read", "reader": "opus"},
-  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "b9b54f9cf41b3da4", "shows": ["long"], "how": "read", "reader": "opus"},
+  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["long"], "how": "read", "reader": "opus"},
   {"test": "pb5719_numval_f_three_exponent_digits", "test-digest": "8dd81fbd58be1b16", "shows": ["zero", "long-exponent"], "how": "read", "reader": "opus"},
   {"test": "pb7481_testnumvalf_exponent_space_2002", "test-digest": "3e28e7419baa6dac", "shows": ["zero", "first-error", "after-spaces"], "how": "read", "reader": "opus"},
   {"test": "pb7654_testnumvalf_lone_point_2002", "test-digest": "18f545151deb397f", "shows": ["zero", "first-error", "zero-length", "only-spaces", "incomplete"], "how": "read", "reader": "opus"}]}

@@ -18,6 +18,5 @@
   {"test": "g2-type-groups-print-in-generate-terminate", "test-digest": "13b5b9a6f84b8045", "shows": ["report", "no-generate", "pf-rf", "de"], "how": "read", "reader": "opus"},
   {"test": "g85_bf35_05", "test-digest": "7ec082503c1a92ce", "shows": ["report", "page", "page-except", "pf-rf", "de"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["report", "cf-no-generate", "ch", "de", "cf", "order"], "how": "read", "reader": "opus"},
-  {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9110_or_page_heading_next_group", "test-digest": "2f7608eb8e4e3fa2", "shows": ["or-page", "de"], "how": "read", "reader": "opus"},
   {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["page", "order"], "how": "read", "reader": "opus"}]}

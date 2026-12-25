@@ -4,7 +4,6 @@
   {"id": "count", "text": "fewer or more than two arguments are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["args"], "how": "read", "reader": "opus"},
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": ["args"], "how": "read", "reader": "opus"},
   {"test": "suite14-test-formatted-datetime-one-argument", "test-digest": "0fb710305caa5d66", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "suite14-test-formatted-datetime-three-arguments", "test-digest": "7fbcdf855529e314", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "suite14_format_argument_counts", "test-digest": "3f18af12b1ae5e74", "shows": ["args"], "how": "read", "reader": "opus"},

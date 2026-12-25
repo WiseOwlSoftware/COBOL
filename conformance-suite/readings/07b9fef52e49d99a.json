@@ -2,5 +2,4 @@
  "parts": [
   {"id": "intro", "text": "Arguments may be required to have a certain class or a subset of a certain class, to be a keyword, a type declaration, or a mnemonic-name. The types of argument are:", "observable": "no", "restricts": "no", "clause": "§2023:15.3", "quote": "The types of argument are"}],
  "pairs": [
-  {"test": "2002-AR-15_2-p2-legal", "test-digest": "bb0d0d07741659fd", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "argument_classes_of_character_functions", "test-digest": "8c5b1ab202d955e1", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_2-p2-legal", "test-digest": "bb0d0d07741659fd", "shows": [], "how": "read", "reader": "sonnet"}]}

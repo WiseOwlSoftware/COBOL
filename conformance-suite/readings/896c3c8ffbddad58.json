@@ -6,5 +6,4 @@
   {"test": "oo_inherit", "test-digest": "30f037e7840735fa", "shows": ["inherits"], "how": "read", "reader": "opus"},
   {"test": "pb1086_inherited_factory_data_is_distinct", "test-digest": "1a7d8be4a7cbcc1d", "shows": ["inherits"], "how": "read", "reader": "opus"},
   {"test": "pb1086_inherited_factory_file_is_distinct", "test-digest": "b39119086ec3a96a", "shows": ["inherits"], "how": "read", "reader": "opus"},
-  {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "8e42e1707e6fd732", "shows": ["inherits"], "how": "read", "reader": "opus"},
   {"test": "pb7815_groups_of_second_superclass", "test-digest": "b1e085dd2367ebbf", "shows": ["inherits"], "how": "read", "reader": "opus"}]}

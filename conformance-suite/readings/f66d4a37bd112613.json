@@ -5,6 +5,5 @@
   {"id": "common", "text": "with WHEN COMMON, imperative-statement-4 follows", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "a USE declarative that would match is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb438_f3_when_other_nonfatal_resumes_in_place", "test-digest": "46d406b1005e55ba", "shows": ["other", "then", "common"], "how": "read", "reader": "opus"},
   {"test": "pb9242_when_open_mode_enables_no_other_mode", "test-digest": "56c601578a61676e", "shows": ["other", "then", "use"], "how": "read", "reader": "opus"},
   {"test": "when-other-and-when-common-of-a-nonfatal-condition", "test-digest": "27b964cfc888c718", "shows": ["other", "then", "common"], "how": "read", "reader": "opus"}]}

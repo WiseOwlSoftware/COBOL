@@ -21,7 +21,6 @@
   {"test": "numval-c-by-an-undeclared-locale", "test-digest": "ca72f3273ca80bcc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "numval_c_anycase_and_the_currency_code_of_a_locale", "test-digest": "086b8325cdc11e28", "shows": ["named", "anycase", "case-sensitive", "alphanumeric", "currency-code"], "how": "read", "reader": "opus"},
   {"test": "numval_c_by_a_declared_locale_control", "test-digest": "c1aca914bdd8b148", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "numval_c_reads_the_amount_of_a_locale", "test-digest": "d4064190cebaa8d6", "shows": ["named", "current", "missing", "alphanumeric", "decimal", "grouping"], "how": "read", "reader": "opus"},
   {"test": "numval_c_reads_what_the_locale_edits", "test-digest": "2b99a52af69670dc", "shows": ["named", "missing", "national", "currency-symbol", "positive", "negative", "decimal", "grouping"], "how": "read", "reader": "opus"},
   {"test": "pb7990-numval-c-locale-identified-before-argument", "test-digest": "a4ba0a9371f9f018", "shows": ["named", "current", "alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "test_numval_c_of_a_missing_locale", "test-digest": "f31d1b12dc430fb3", "shows": ["named", "missing", "alphanumeric", "no-digit"], "how": "read", "reader": "opus"}]}

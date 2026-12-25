@@ -15,6 +15,4 @@
   {"test": "numval-numeric-argument", "test-digest": "76d2e5db674d3219", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "numval_argument_formats", "test-digest": "bce629615605223f", "shows": ["lead", "trail", "upper", "point-first"], "how": "read", "reader": "opus"},
   {"test": "numval_national_and_mixed_case_signs", "test-digest": "9d8ae3387d9bbd1f", "shows": ["lead", "trail", "lower", "mixed", "point-last", "point-first", "nat"], "how": "read", "reader": "opus"},
-  {"test": "numval_signs_and_letters", "test-digest": "92a6ba2bd09a7857", "shows": ["lead", "trail", "lower", "mixed", "point-last", "point-first", "nat"], "how": "read", "reader": "opus"},
-  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["digits-31"], "how": "read", "reader": "opus"},
-  {"test": "pb7654_testnumval_lone_point_2002", "test-digest": "6848da5250c77566", "shows": ["trail", "point-first"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["digits-31"], "how": "read", "reader": "opus"}]}

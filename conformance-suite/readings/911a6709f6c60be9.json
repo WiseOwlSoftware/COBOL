@@ -2,5 +2,4 @@
  "parts": [
   {"id": "term", "text": "Such an item is referred to as an alphanumeric-edited data item.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.2.4", "quote": "Such an item is referred to as an alphanumeric-edited data item."}],
  "pairs": [
-  {"test": "2002-GR-8_5_2_3-p2", "test-digest": "ef12b55a531740f9", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_2_3-p2", "test-digest": "ef12b55a531740f9", "shows": [], "how": "read", "reader": "opus"}]}

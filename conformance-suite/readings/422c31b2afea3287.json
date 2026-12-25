@@ -11,5 +11,4 @@
   {"test": "pb673_external_assign_executor", "test-digest": "b40fa4b4d4213d45", "shows": ["to", "using", "element"], "how": "read", "reader": "opus"},
   {"test": "pb673_recursive_assign_linage", "test-digest": "22f8e92b27c2cb36", "shows": ["using", "time", "element"], "how": "read", "reader": "sonnet"},
   {"test": "pb746_assign_using_2002", "test-digest": "3ccae8d174f2aadc", "shows": ["to", "using", "time"], "how": "read", "reader": "opus"},
-  {"test": "pb7903_rollback_reopen_refused", "test-digest": "29cc087e5ba491b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23_assign_using_data_item", "test-digest": "852563e4df0e225e", "shows": ["using", "time"], "how": "read", "reader": "opus"}]}

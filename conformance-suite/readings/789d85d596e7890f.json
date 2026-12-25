@@ -21,5 +21,5 @@
   {"test": "2002-FMT-14_8_37_1-2", "test-digest": "ac4db321a5d70c7b", "shows": ["record-key-name", "no-length", "invalid", "both", "end"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_37_2-7", "test-digest": "ef878bbb1369e40b", "shows": ["record-key-name", "no-length", "invalid", "end"], "how": "read", "reader": "opus"},
   {"test": "g2-start-relative-no-key", "test-digest": "84827e7228d6902a", "shows": ["no-position", "not-invalid", "both", "no-key-word", "no-invalid", "end", "no-end"], "how": "read", "reader": "opus"},
-  {"test": "pb332_start_length_optional_with", "test-digest": "1000500010af71f5", "shows": ["key-data-name", "length", "no-length", "no-with", "invalid", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["reversed"], "how": "read", "reader": "opus"}]}
+  {"test": "pb332_start_length_optional_with", "test-digest": "72507e38709f6d85", "shows": ["key-data-name", "length", "no-length", "no-with", "invalid", "end"], "how": "read", "reader": "opus"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "019a3abbaa317142", "shows": ["key-data-name", "no-length", "reversed", "end"], "how": "read", "reader": "opus"}]}

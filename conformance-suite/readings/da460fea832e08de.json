@@ -17,6 +17,5 @@
   {"test": "e85-linage-counter-as-report-source-control", "test-digest": "545eefea3de36fed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["advancing"], "how": "read", "reader": "opus"},
   {"test": "pb7031_linage_counter_size_85", "test-digest": "687db7d864cbf5dc", "shows": ["separate", "advancing"], "how": "read", "reader": "opus"},
-  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["page", "overflow"], "how": "read", "reader": "opus"},
   {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["page", "advancing"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7142_rd_absent_linage_counter", "test-digest": "84d5da0b120553bc", "shows": ["default", "overflow"], "how": "read", "reader": "opus"}]}

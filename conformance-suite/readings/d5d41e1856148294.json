@@ -6,6 +6,5 @@
   {"test": "g2rw06_same_record_area", "test-digest": "1f13e9f6e3feb43e", "shows": ["own", "others"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_bf07_06", "test-digest": "3e7eae1211ea3897", "shows": ["others"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf07_08", "test-digest": "cc62a534cff535ff", "shows": ["own", "others"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["own", "others"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["others"], "how": "read", "reader": "claude-opus-5-6"}]}

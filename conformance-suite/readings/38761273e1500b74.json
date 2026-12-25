@@ -4,5 +4,4 @@
   {"id": "round", "text": "with P low-order positions rounding is relative to that position", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_4_1-p1", "test-digest": "02899ffeff1ed01f", "shows": ["trunc", "round"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_7_4_1-p2", "test-digest": "9ed09ea942d4fa40", "shows": ["trunc", "round"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_7_4_1-p2", "test-digest": "9ed09ea942d4fa40", "shows": ["trunc", "round"], "how": "read", "reader": "sonnet"}]}

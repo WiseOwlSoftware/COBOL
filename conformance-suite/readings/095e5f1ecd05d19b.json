@@ -6,4 +6,4 @@
   {"id": "restrict", "text": "argument shall be of class alphabetic (only alphabetic characters)", "observable": "no", "restricts": "yes", "clause": "§2023:15.6", "quote": "Alph1 or Anum1 or Bool1 or Ind1 or Nat1 or Num1 or Obj1 or Ptr1 or Type1, Key2"}],
  "pairs": [
   {"test": "2002-AR-15_2-1", "test-digest": "b9079fc9af2ed5c8", "shows": ["item", "literal", "size"], "how": "read", "reader": "opus"},
-  {"test": "argument_classes_of_character_functions", "test-digest": "8c5b1ab202d955e1", "shows": ["item", "literal", "size"], "how": "read", "reader": "opus"}]}
+  {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["item", "literal", "size"], "how": "read", "reader": "opus"}]}

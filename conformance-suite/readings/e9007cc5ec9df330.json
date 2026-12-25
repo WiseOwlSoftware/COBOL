@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "superfluous elements are not moved and no exception exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_9_2-1", "test-digest": "d5373e6973a40b75", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c20_move_dyn_table_superfluous", "test-digest": "9cbba25d85c0ec46", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_6_9_2-1", "test-digest": "d5373e6973a40b75", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

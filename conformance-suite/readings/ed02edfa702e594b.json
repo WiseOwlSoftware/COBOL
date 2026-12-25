@@ -4,5 +4,4 @@
   {"id": "never-real", "text": "the null content does not represent a message server or message requestor", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "message-tag-relation", "test-digest": "392c60318ce161b6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "message-tag-usage", "test-digest": "6c3bb550b2f54b4c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "null_content_of_a_message_tag_2023", "test-digest": "ebe773c1ac6ae3d8", "shows": ["never-real"], "how": "read", "reader": "opus"}]}

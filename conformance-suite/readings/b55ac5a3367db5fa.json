@@ -12,7 +12,6 @@
   {"id": "not-invalid", "text": "the NOT INVALID KEY phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-12", "test-digest": "e07318ff21ba4ea5", "shows": ["ignored-invalid", "status", "use", "no-use", "area", "not-invalid"], "how": "read", "reader": "opus"},
-  {"test": "file-record-pointer-keyed-round-trip", "test-digest": "779cdf923ee61cde", "shows": ["status", "area"], "how": "read", "reader": "opus"},
   {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["ignored-at-end", "area", "not-at-end"], "how": "read", "reader": "opus"},
   {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["area", "into", "not-at-end", "not-invalid"], "how": "read", "reader": "opus"},
   {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use", "position", "area"], "how": "read", "reader": "opus"}]}

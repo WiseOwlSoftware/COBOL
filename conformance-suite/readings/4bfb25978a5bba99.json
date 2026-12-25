@@ -11,7 +11,6 @@
   {"test": "GR-14_9_36_4-3", "test-digest": "ff7f4116c51e9d27", "shows": ["state"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-9_1_15-p8", "test-digest": "d5ee4127d5e619f5", "shows": ["state"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-12_4_6_3_3-9", "test-digest": "89dfa814217fea7d", "shows": ["clauses"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb2306_linage_page_rollback", "test-digest": "c4fb9b15be964226", "shows": ["files"], "how": "read", "reader": "sonnet"},
   {"test": "pb3338_apply_commit_external_two_elements", "test-digest": "72e59c5cf6cbb03e", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["files", "items", "status"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
@@ -22,10 +21,6 @@
   {"test": "pb7903_rollback_open_state_of_several_files", "test-digest": "bc78957c3aa9bf59", "shows": ["state"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7903_rollback_open_state_relative", "test-digest": "91bb53e32cbeab38", "shows": ["files", "start", "state"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7903_rollback_open_state_sequential", "test-digest": "4c5c37a8086608ac", "shows": ["files", "state"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7903_rollback_reopen_refused", "test-digest": "29cc087e5ba491b6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7903_rollback_reopens_linage_file", "test-digest": "1e58f0df4c96cc7a", "shows": ["files"], "how": "read", "reader": "sonnet"},
   {"test": "pb7903_rollback_reopens_print_file", "test-digest": "f55ed43ddd6e9076", "shows": ["state"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7903_rollback_restores_key_of_reference", "test-digest": "282ff179b228d911", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7903_rollback_write_position", "test-digest": "61c50a124751ca4b", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "rollback_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "c313106c84ee2ceb", "shows": ["items"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "rollback_releases_record_lock", "test-digest": "88642f5f34970f08", "shows": ["record-locks"], "how": "read", "reader": "claude-opus-5-6"}]}

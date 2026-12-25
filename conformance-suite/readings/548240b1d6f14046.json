@@ -6,7 +6,6 @@
   {"id": "receiving-66", "text": "identifier-5 shall not be described with level-number 66", "observable": "yes", "restricts": "yes"},
   {"id": "kinds", "text": "a national group and a strongly typed group (and, from 2014, a variable-length group) are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_3-4", "test-digest": "f03264f0ac5e4c48", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_2_2-6-legal", "test-digest": "817a4304278e2bbb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_40_2-6-2", "test-digest": "e8b3dec448571614", "shows": ["sending-66"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_40_2-6-3", "test-digest": "32fc1e8606ef4e4d", "shows": ["other"], "how": "read", "reader": "opus"},

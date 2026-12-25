@@ -2,12 +2,12 @@
  "parts": [
   {"id": "literal", "text": "the literal of the FALSE phrase goes to the conditional variable", "observable": "yes", "restricts": "no"},
   {"id": "group-length", "text": "an alphanumeric group with an occurs-depending table: the length of the OCCURS rules", "observable": "yes", "restricts": "no"},
-  {"id": "zero-length", "text": "a zero-length literal", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "a conditional variable of length zero is left unchanged", "observable": "yes", "restricts": "no"},
   {"id": "bit-group", "text": "a bit group with such a table: the same", "observable": "yes", "restricts": "no"},
   {"id": "national-group", "text": "a national group with such a table: the same", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_9_35_3-6", "test-digest": "32cebab40151b2bd", "shows": ["literal", "bit-group", "national-group"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_35_3-6", "test-digest": "94618bdf53af8fe9", "shows": ["literal", "zero-length"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_35_3-7-2", "test-digest": "145345566972fa96", "shows": ["literal", "group-length"], "how": "read", "reader": "opus"},
-  {"test": "pb455_set_false_group_length", "test-digest": "953493c1ed62f56c", "shows": ["literal", "zero-length"], "how": "read", "reader": "opus"},
+  {"test": "pb455_set_false_group_length", "test-digest": "db03538d810e1697", "shows": ["literal", "zero-length"], "how": "read", "reader": "opus"},
   {"test": "pb560_condition_value_numeric_edited_2023", "test-digest": "9aa60fec3698bf43", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set_condition_group_holds_its_count", "test-digest": "0380664128b1377e", "shows": ["group-length", "bit-group", "national-group"], "how": "read", "reader": "opus"}]}

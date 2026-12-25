@@ -3,5 +3,4 @@
   {"id": "unsuccessful", "text": "a conflict of a validated attribute makes OPEN unsuccessful", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.4.4.4 GR8", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"},
   {"id": "which", "text": "which attributes are validated", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.4.4.4 GR8", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"}],
  "pairs": [
-  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite85_length_conflict_indexed", "test-digest": "ecfd746d25b931ae", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": [], "how": "read", "reader": "opus"}]}

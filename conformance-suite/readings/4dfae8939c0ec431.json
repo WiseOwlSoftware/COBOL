@@ -31,7 +31,6 @@
   {"test": "pb451_set_format5_class_name_sender", "test-digest": "97cf4ad3616a60ec", "shows": ["interface", "class-factory", "only"], "how": "read", "reader": "opus"},
   {"test": "pb451_set_format5_self_sender", "test-digest": "5d745ecc417c0878", "shows": ["null", "interface", "class", "class-factory"], "how": "read", "reader": "opus"},
   {"test": "pb496_active_class_positions", "test-digest": "d5c8ea6065f7f296", "shows": ["active"], "how": "read", "reader": "opus"},
-  {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "8e42e1707e6fd732", "shows": ["universal", "interface", "class", "class-factory", "only"], "how": "read", "reader": "opus"},
   {"test": "pb929-set-sr10-class-sender-not-implementing", "test-digest": "3508ab620af4c72b", "shows": ["not-implementing"], "how": "read", "reader": "opus"},
   {"test": "pb929-set-sr10-class-sender-not-implementing-control", "test-digest": "bd88e5cf3ea5a117", "shows": [], "how": "read", "reader": "opus"},
   {"test": "set-reference-to-object-of-an-unrelated-class", "test-digest": "0c302dab6d19fd24", "shows": ["unrelated"], "how": "read", "reader": "opus"},

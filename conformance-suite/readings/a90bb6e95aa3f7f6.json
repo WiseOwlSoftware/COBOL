@@ -8,7 +8,6 @@
   {"test": "2002-GR-13_7_4-p1", "test-digest": "0e70b9c937e4deca", "shows": ["entries"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_7_4-p1-2", "test-digest": "265447c1fb774a3d", "shows": ["entries"], "how": "read", "reader": "opus"},
   {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "GR-13_15_4-3", "test-digest": "bff62ae66819623e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-first-entry-not-level-1", "test-digest": "67102bddff108c5e", "shows": ["level-1"], "how": "read", "reader": "sonnet"},
   {"test": "report_group_placed_whole", "test-digest": "e42db8e9bef2a8fc", "shows": ["entries", "unit"], "how": "read", "reader": "opus"},
   {"test": "rw_present_when", "test-digest": "c236be33ece0cdc8", "shows": ["entries"], "how": "read", "reader": "opus"}]}

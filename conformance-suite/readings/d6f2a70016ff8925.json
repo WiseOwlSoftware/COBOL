@@ -10,7 +10,8 @@
   {"id": "program", "text": "an item of usage program-pointer is ignored", "observable": "yes", "restricts": "no"},
   {"id": "rules", "text": "the rules for compatibility are defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.60.3 GR3", "quote": "Rules for compatibility are implementor-defined"}],
  "pairs": [
-  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["picture"], "how": "read", "reader": "opus"},
-  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["picture", "index", "pointer", "program"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f3a14b7057fa319e", "shows": ["picture", "index", "object", "pointer", "program"], "how": "read", "reader": "opus"},
+  {"test": "validate-ignores-an-object-reference-item", "test-digest": "4d41e53cd6f64d52", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign", "usage"], "how": "read", "reader": "opus"},
   {"test": "validate_passes_over_pointers_and_references", "test-digest": "a12c79fbbcc1d3f2", "shows": ["object", "pointer", "function", "program"], "how": "read", "reader": "opus"}]}

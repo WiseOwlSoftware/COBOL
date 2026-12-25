@@ -18,7 +18,6 @@
   {"test": "2002-SR-14_8_47_2-16", "test-digest": "1fbe5ac3850ad0f9", "shows": ["advancing"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-17", "test-digest": "df6f63b9ee50374a", "shows": ["advancing", "eop"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-19", "test-digest": "e505dfcf9e5fba8e", "shows": ["eop", "eop-word"], "how": "read", "reader": "opus"},
-  {"test": "g2_write_random_lock_phrase_manual", "test-digest": "bf29f57fb32135a8", "shows": ["lock", "invalid"], "how": "read", "reader": "opus"},
   {"test": "g2_write_sequential_lock_phrase_manual", "test-digest": "aa4e00e928c41641", "shows": ["eop", "lock", "lock-word"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative_2002", "test-digest": "585b64aafc195544", "shows": ["record", "invalid"], "how": "read", "reader": "opus"},
   {"test": "pb5620_write_eop_before_lock_2002", "test-digest": "72874e9c0bb914d3", "shows": ["record", "eop", "retry", "lock"], "how": "read", "reader": "opus"},

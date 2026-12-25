@@ -12,7 +12,6 @@
   {"id": "last-bare", "text": "RAISING LAST with the optional word EXCEPTION left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_9_38_2", "test-digest": "fb354cf6feccc4b2", "shows": ["literal", "exception", "to-omitted"], "how": "read", "reader": "opus"},
-  {"test": "send-response-no-requester", "test-digest": "fe9d70e2fa623889", "shows": ["exception", "response"], "how": "read", "reader": "opus"},
   {"test": "send_one_phrase_and_optional_words", "test-digest": "24fac87fc878922b", "shows": ["literal", "exception", "response", "to-omitted", "one-phrase", "on-omitted", "last-bare"], "how": "read", "reader": "opus"},
   {"test": "send_response_raising", "test-digest": "bc42b6ebbe1c46dd", "shows": ["exception", "response", "raising", "to-omitted"], "how": "read", "reader": "opus"},
   {"test": "send_to_server_name_2023", "test-digest": "cbb719c0df997fcd", "shows": ["name"], "how": "read", "reader": "opus"},

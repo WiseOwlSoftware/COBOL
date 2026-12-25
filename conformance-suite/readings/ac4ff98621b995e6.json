@@ -32,7 +32,6 @@
   {"test": "2014-SR-14_9_9_2-2-ok", "test-digest": "19d78df7e2f10cce", "shows": ["f2-invalid-alone"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_51_3-19", "test-digest": "29ca489787b099a3", "shows": ["integer", "at-omitted"], "how": "read", "reader": "opus"},
   {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["record", "eop", "eop-spelling"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["record", "f2", "f2-order"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["file", "f2"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["file", "end-write-omitted"], "how": "read", "reader": "opus"},
   {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["mnemonic"], "how": "read", "reader": "opus"},

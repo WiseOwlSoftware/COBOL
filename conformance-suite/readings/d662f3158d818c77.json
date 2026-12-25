@@ -6,5 +6,4 @@
   {"test": "GR-12_4_5_7_4-6", "test-digest": "6ea1c35e213c934f", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_7_3-5", "test-digest": "9c2c10d08de25870", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "pb703_collating_key_named_twice", "test-digest": "d978730a8b083a26", "shows": ["data-name"], "how": "read", "reader": "opus"},
-  {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "record_key_name_collating_sequence", "test-digest": "18af9519a6c53ee8", "shows": ["key-name"], "how": "read", "reader": "opus"}]}

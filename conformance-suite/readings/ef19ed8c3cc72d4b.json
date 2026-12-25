@@ -2,5 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "cb594d032d6b28fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "13dc5ba85f7c39c9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_indexed_delete_by_key", "test-digest": "5130f9b61106a7e3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

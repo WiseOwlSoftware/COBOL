@@ -8,7 +8,5 @@
   {"test": "2002-GR-14_8_47_3-22", "test-digest": "51677eff4aa453d2", "shows": ["footing"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_47_3-23", "test-digest": "d741b0b919b1a5f8", "shows": ["after-next-page", "before-present-first"], "how": "read", "reader": "sonnet"},
   {"test": "g2_write_linage_end_of_page", "test-digest": "a4eec51c49129095", "shows": ["overflow", "footing"], "how": "read", "reader": "opus"},
-  {"test": "pb2306_linage_page_rollback", "test-digest": "c4fb9b15be964226", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": ["after-next-page"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7903_rollback_reopens_linage_file", "test-digest": "1e58f0df4c96cc7a", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["overflow", "footing"], "how": "read", "reader": "sonnet"}]}

@@ -10,7 +10,8 @@
   {"id": "transfer", "text": "e) to g) control is transferred to the method and comes back, and a condition propagated from it exists for the INVOKE statement", "observable": "yes", "restricts": "no"},
   {"id": "universal-formal", "text": "c) a formal parameter of the method described with ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
   {"id": "universal-checking", "text": "c) the condition is set only if checking for it is enabled in both the activated method and the activating runtime element", "observable": "yes", "restricts": "no"},
-  {"id": "external-checking", "text": "d) an external item is checked only if checking is enabled in both elements", "observable": "yes", "restricts": "no"}],
+  {"id": "external-checking", "text": "d) an external item is checked only if checking is enabled in both elements", "observable": "yes", "restricts": "no"},
+  {"id": "universal-returning", "text": "c) the returning item of the method described with ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "invoke_checks_external_files", "test-digest": "9fa9d5ecabb6c7d5", "shows": ["external-data"], "how": "read", "reader": "opus"},
   {"test": "invoke_checks_the_file_control_entries_of_external_files", "test-digest": "ba5ef72deb053f5f", "shows": ["external-files"], "how": "read", "reader": "opus"},
@@ -20,5 +21,5 @@
   {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": ["not-found", "transfer"], "how": "read", "reader": "opus"},
   {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer"], "how": "read", "reader": "opus"},
   {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["condition-in-argument"], "how": "read", "reader": "opus"},
-  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "b2dd747ea1152f23", "shows": ["universal", "universal-formal"], "how": "read", "reader": "opus"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["universal", "universal-formal", "universal-returning"], "how": "read", "reader": "opus"},
   {"test": "w68r_pb1138_method_external_check", "test-digest": "5f9e65a2cc9fb674", "shows": ["external-format", "external-checking"], "how": "read", "reader": "opus"}]}

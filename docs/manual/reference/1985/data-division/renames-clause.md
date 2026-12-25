@@ -134,7 +134,7 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+56 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-same-name`
 - `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-same-name-ok`

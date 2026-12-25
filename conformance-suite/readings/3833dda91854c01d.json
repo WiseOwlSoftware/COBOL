@@ -3,4 +3,6 @@
   {"id": "operand", "text": "an operand results in the signaling of an 'invalid operation' state: EC-DATA-INCOMPATIBLE is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "combination", "text": "a combination of operands results in it, each of them valid alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "combination_of_infinities_in_sign_condition", "test-digest": "ff34df6b82a55875", "shows": ["combination"], "how": "read", "reader": "opus"},
+  {"test": "infinite_operands_of_arithmetic_statements", "test-digest": "ea525b79ce654108", "shows": ["combination"], "how": "read", "reader": "opus"},
   {"test": "signaling_nan_in_sign_condition", "test-digest": "6b88a755446d8eba", "shows": ["operand"], "how": "read", "reader": "opus"}]}

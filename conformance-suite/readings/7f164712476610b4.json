@@ -7,5 +7,4 @@
  "pairs": [
   {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["object", "edited", "other"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "message-tag-property", "test-digest": "1bdb9ecb415d3ec9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1275_property_set_formats", "test-digest": "1201a5a989adb91d", "shows": ["object"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "property_of_a_message_tag", "test-digest": "34094d8588f710d5", "shows": ["tag"], "how": "read", "reader": "opus"}]}

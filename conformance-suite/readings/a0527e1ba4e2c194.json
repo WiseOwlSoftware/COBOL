@@ -19,7 +19,4 @@
   {"test": "g2-record-contains-odo-maximum", "test-digest": "f1083779d351b615", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5801_record_depending_level66", "test-digest": "0cb3bad5a07da677", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb6993_record_depending_subscripted", "test-digest": "1213dc5dbd4113e2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-division-subscript", "test-digest": "1e96c5f545125427", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-function-subscript", "test-digest": "5561831283b3768a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-varying-subscript", "test-digest": "a42c91c3fdb8f913", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb6993_record_depending_subscripted", "test-digest": "1213dc5dbd4113e2", "shows": [], "how": "read", "reader": "opus"}]}

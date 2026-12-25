@@ -9,5 +9,4 @@
   {"id": "turn", "text": "the TURN directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ec_flow_commit_names_every_position", "test-digest": "9c4fa594908aeed7", "shows": ["exit", "goback", "use", "when", "raise", "turn"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3338_commit_rollback_under_recursive_element", "test-digest": "9f702bfb391b869b", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"},
   {"test": "pb3338_ec_flow_apply_commit_under_recursive_element", "test-digest": "d4f9d0a2cb07e9f1", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"}]}

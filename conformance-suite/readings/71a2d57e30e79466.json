@@ -6,7 +6,5 @@
   {"id": "group-same", "text": "the same usage at a subordinate group item is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_f10_01", "test-digest": "f8e424e37a95dbdd", "shows": ["elementary-same", "group-same"], "how": "read", "reader": "opus"},
-  {"test": "pb5849_comp_under_binary_group_85", "test-digest": "8184876b23174e6d", "shows": ["elementary-same"], "how": "read", "reader": "opus"},
   {"test": "usage-subordinate-contradicts-group", "test-digest": "faa7bcc87d97ca8e", "shows": ["elementary"], "how": "read", "reader": "opus"},
-  {"test": "usage-subordinate-group-contradicts-group", "test-digest": "a26a6bcddf99d7f0", "shows": ["group"], "how": "read", "reader": "opus"},
-  {"test": "usage_group_and_subordinate_group_agree", "test-digest": "7d837d41c327717a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "usage-subordinate-group-contradicts-group", "test-digest": "a26a6bcddf99d7f0", "shows": ["group"], "how": "read", "reader": "opus"}]}

@@ -12,4 +12,4 @@
  "pairs": [
   {"test": "move_all_symbolic_character", "test-digest": "ac976f495623e90b", "shows": ["all-symbolic"], "how": "read", "reader": "opus"},
   {"test": "move_figurative_constant_categories", "test-digest": "0f85ad94646cf8cf", "shows": ["all-literal", "quote", "space", "space-alphabetic", "zero"], "how": "read", "reader": "opus"},
-  {"test": "pb3468_figurative_constant_receivers", "test-digest": "fe3e892534615fd1", "shows": ["all-literal", "quote", "high-value", "low-value", "space", "zero"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3468_figurative_constant_receivers", "test-digest": "40b2981e738e8caa", "shows": ["all-literal", "quote", "high-value", "low-value", "space", "space-alphabetic", "zero"], "how": "read", "reader": "opus"}]}

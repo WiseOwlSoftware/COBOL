@@ -5,5 +5,4 @@
   {"id": "differ", "text": "functionality, which the item itself names: a sequence different from the primary record key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_7_4-2", "test-digest": "98e746e13306288b", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "key_sequence_of_a_locale_and_of_literals", "test-digest": "fb3567e0097cf337", "shows": ["cultural", "multiple", "differ"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": ["multiple", "differ"], "how": "read", "reader": "sonnet"}]}
+  {"test": "key_sequence_of_a_locale_and_of_literals", "test-digest": "fb3567e0097cf337", "shows": ["cultural", "multiple", "differ"], "how": "read", "reader": "sonnet"}]}

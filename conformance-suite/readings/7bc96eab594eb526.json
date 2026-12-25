@@ -3,7 +3,6 @@
   {"id": "occurs", "text": "items subordinate to a subordinate group with OCCURS do not correspond", "observable": "yes", "restricts": "no"},
   {"id": "redefines", "text": "items subordinate to a subordinate group with REDEFINES do not correspond", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_3-4", "test-digest": "f03264f0ac5e4c48", "shows": ["occurs", "redefines"], "how": "read", "reader": "sonnet"},
   {"test": "GR-14_7_6-5", "test-digest": "1b4133ddeb331360", "shows": ["occurs", "redefines"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["occurs", "redefines"], "how": "read", "reader": "sonnet"},
   {"test": "l1c04_corr_occurs_redefines_subordinate", "test-digest": "c5474ab9e4e71c57", "shows": ["occurs", "redefines"], "how": "read", "reader": "sonnet"},
