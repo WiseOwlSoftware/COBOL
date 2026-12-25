@@ -154,7 +154,7 @@ CHOICE 3: NO TRANSFER
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+24 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.14-EXIT/pb397_sequence_placement_legal`
 - `conformance-suite/cases/14.9.16@2014-GO-TO-statement/2014-SR-14_9_16_2-1`
@@ -172,6 +172,8 @@ CHOICE 3: NO TRANSFER
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-GR-VI_6_15_4-3`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-2`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/1985-SR-VI_6_15_3-3`
+- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name`
+- `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/obsolete-85-go-to-without-name-control`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/pb7030_go_to_forms_and_alter_85`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/r85-go-to-before-another-statement`
 - `conformance-suite/cases/VI.6.15@1985-GO-TO-STATEMENT/r85-go-to-depending-on-a-negative-value`

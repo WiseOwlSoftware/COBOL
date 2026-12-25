@@ -320,7 +320,7 @@ diagnostic elsewhere is UNLOCATED, one that also fires on the control NOT DISCRI
 |---|---|---|---|
 | `syntax` | §2023:4.2.2; at 85 §1985:I.1.5.2.5.2, below | `FMT-` rows; `SR-` rows `identified-as` syntax rules | flag-mode compile, a diagnostic at the site; not accepted there |
 | `nonstandard` | §2023:4.2.10: "This warning mechanism shall flag only extensions that are syntactically distinguishable" | a construct outside the edition's window, named in `constructs`; or the mechanism's own row (GR-4.2.10-3 and its older rows), by a word in no edition's format: a compiler that accepts it owes this flag, one that does not owes the §2023:4.2.2 one | as `syntax` |
-| `obsolete` | §2023:4.2.13, F.2 | the element's rows and construct | accepted (compile, run, section) AND flag-mode with a diagnostic at the site |
+| `obsolete` | §2023:4.2.13, F.2; at 85 §1985:I.1.5.2.3 | the element's rows and construct | accepted (compile, run) AND, under the adapter's `elements` command, a diagnostic at the site |
 | `archaic` | §2023:4.2.12, F.1 | as `obsolete` | as `obsolete` |
 | `processor-dependent` | §2023:4.2.6 | an element named in `requires` | flagged where the profile does not claim it; accepted where it does |
 | `conformance` | §2023:4.2.2's suboption for 14.8.2, 14.8.3, 9.3.8.2.3 | those subclauses' rows, general rules included | the adapter's `conformance` command |
@@ -332,7 +332,7 @@ match 2023's (the 2002 `conformance` suboption names 14.7 and 9.3.7.1.2, §2002:
 archaic elements in §2014:F.1 and §2002:G.1). The directives are FLAG-02 and FLAG-14 at 2023, FLAG-02 and the obsolete FLAG-85 and
 FLAG-NATIVE-ARITHMETIC at 2014, FLAG-85 and FLAG-NATIVE-ARITHMETIC at 2002. At 85 the generator refuses
 `conformance`, `archaic` and `directive`. The 1985 text has two mechanisms, for obsolete elements (§1985:I.1.5.2.3) and for
-nonstandard extensions (§1985:I.1.5.2.5.2), and the flag command of an adapter invokes both.
+nonstandard extensions (§1985:I.1.5.2.5.2): the `elements` command of an adapter invokes the first and its `flag` command the second.
 
 **At 85 a violation is flagged as an extension.** The 1985 suite is portable like the others (owner decision); how its text carries that is the suite's reading. The 1985 text names no mechanism for violations. It requires one "to
 indicate, if appropriate, that a program contains nonstandard extensions that are included in the implementation", and calls a nonstandard
@@ -360,6 +360,14 @@ archaic test's output may depend only on the element's own behaviour (§6.1's re
 construct's `obsoleteIn` and `archaicIn`. The 85 obsolete elements are the 18 features §2002:F.1
 item 1 calls "classified as obsolete in the previous COBOL standard", corroborated by NIST's
 40 OBSOLETE annotations.
+
+*As built, kinds `obsolete` and `archaic`:* the test names the editions in `accept` and in `flag: {kind: obsolete, at: ...}`, marks the line that holds
+the element, and names its `control`, an accepted test with the element replaced or taken away, which marks the place where it stood. The runners judge
+the control first, then the test's ordinary compile, then its compile by the adapter's `elements` command, which must report at the marked line a
+diagnostic of a severity or code the control does not draw at its own, then the output. The generator refuses such a test unless the marked place holds
+exactly one element, of the flag's kind, on the list of each edition of the flag, and the place of the control none (`marked_elements.py`). Every row
+that says of the element that it is archaic or obsolete is in the test's `rules`. An element whose status an edition gives in one place and whose
+rows stand in several modules (the RERUN clause of 1985) has one test for all of them.
 
 **The site.** A mark is a label on a line: in free form the floating comment `*> <<a` ends the line; in fixed form the
 sequence number area holds `<<a`, because 85 has no floating comment and margin R "is a fixed position defined by the
@@ -450,7 +458,9 @@ its lines flag.
 
 *As built*, step 2 is judged where the control marks its site, and `run.py` has no verdict NOT DISCRIMINATING: the outcome of step 2 is
 FAIL, whose reason names the lines of the diagnostics reported. Step 4 is the verdict UNLOCATED, of a flagged test alone: a test flagged where
-it is accepted (kind `directive`, below) FAILs, since a compiler that ignores the directive must fail whatever else it reports. "A diagnostic the control's does not" is counted by severity and code away from the
+it is accepted by a mechanism of its own (kinds `directive` and `repository`, below) FAILs, since a compiler that ignores the directive must
+fail whatever else it reports. A test of an obsolete or archaic element is UNLOCATED too, once its program has run as declared: the user invokes
+its mechanism, and the text requires "to indicate use of" the element (§2023:4.2.13), not a place. "A diagnostic the control's does not" is counted by severity and code away from the
 marked lines, a diagnostic of another file (a copybook) among them: the test draws more of some kind than the control draws away from its own
 mark. A compile that refuses the program, its control translated, in words that name no line is a diagnosis too. The judge reads no message, so an
 UNLOCATED says nothing of what the diagnostic is about: its exact lines are kept, in the results (`diagnostics`) and in the measurement, for a
@@ -720,6 +730,11 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-OTHER-LC-COLLATE` | the same for a locale that puts the letters i and I in the other order than `SUITE-LOCALE`'s, and gives a single space another place than no character (LOCALE-COMPARE) |
   | `SUITE-OTHER-LC-CTYPE` | the same for a locale that maps the basic letters in another way than `SUITE-LOCALE`'s, both in UPPER-CASE and in LOWER-CASE |
   | `SUITE-OTHER-LC-MONETARY` | the same for a locale that edits the amount 12 by the picture `$Z9` in another way than `SUITE-LOCALE`'s, and gives TEST-NUMVAL-C another result for `1,234.50`, for the two have other separators; each has a decimal separator |
+  | `SUITE-OTHER-LC-MONETARY-SIGN` | the same for a locale that edits a negative amount by a picture with the symbol `+` in another way than `SUITE-LOCALE`'s; whether a locale has a sign for a positive amount is not promised, a test asks TEST-NUMVAL-C |
+  | `SUITE-OTHER-LC-MONETARY-GROUP` | the same for a locale that edits the amount 1234567 with more than one digit before the first separator, and with another number of them than `SUITE-LOCALE`'s, which has a separator there too |
+  | `SUITE-LOCALE-CURRENCY` | three letters, the first three characters of int_curr_symbol of `SUITE-LOCALE` and not its currency_symbol: TEST-NUMVAL-C accepts them, a space and an amount with `SUITE-LOCALE`, and does not with `SUITE-OTHER-LC-MONETARY`, which has another int_curr_symbol and currency_symbol; it stands as the literal of a VALUE clause |
+  | `SUITE-WIDER-LC-CTYPE` | a literal of a locale whose LC_CTYPE identifies as alphabetic at least one character that CHAR gives under the native alphanumeric collating sequence and that is none of A to Z, a to z and the space |
+  | `SUITE-DISTINCT-LC-NUMERIC` | a literal of a locale whose LC_NUMERIC has another decimal_point than the period and another thousands_sep than the comma. No statement reads the category (§2023:8.2.1), so the promise rests on the locale's data |
   | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives |
   | `SUITE-LOCALE-MISSING` | a literal the LOCALE clause accepts though no locale of it is available when the program runs |
   | `SUITE-ORDER-TABLE` | a literal the ORDER TABLE clause accepts, of an ordering table available when the program runs |
@@ -731,8 +746,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-LOCALE-NATIONAL` | a national literal the LOCALE clause accepts, of the locale `SUITE-LOCALE` gives |
   | `SUITE-ORDER-TABLE-NATIONAL` | a national literal the ORDER TABLE clause accepts, of the table `SUITE-ORDER-TABLE` names |
   | `SUITE-CODE-NAME` | a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose coded character set represents each of A, B, 1 to 4, + and - by another character code than the native set (§2023:12.3.7.3 SR15); the sets the standard names may all be the native one (§2023:12.3.7.4 GR7), so only such a name shows that a CODE-SET clause converts |
-  | `SUITE-OTHER-MONETARY-GROUPS` | a literal of a locale whose LC_MONETARY has a grouping separator and does not put it after the digit 1 of 1234567.89, for its groups are not all of three digits |
-  | `SUITE-OTHER-MONETARY-SIGNS` | the same for a locale that edits -123 by the picture `+9(3)` in another way than `SUITE-LOCALE`'s; whether a locale has a sign for a positive number is not promised, a test asks TEST-NUMVAL-C |
+  | `SUITE-LABEL-ITEM` | an implementor-name the VALUE OF clause of a sequential file accepts with an alphanumeric literal |
+  | `SUITE-LABEL-ITEM-2` | another implementor-name than `SUITE-LABEL-ITEM`'s that the same clause accepts, with an alphanumeric literal or a data-name |
 
   Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
   a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
@@ -760,7 +775,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   other system-names a test can write: a computer-name, a SPECIAL-NAMES implementor-name entry, `implementor-name IS mnemonic-name` or its
   ON STATUS and OFF STATUS phrases ("Implementor-name is a system-name; thus the formation of an implementor-name is
   defined by the implementor", §1985:C.2 item 12: a switch, a device or a feature reaches the program only through one);
-  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14) other than by `SUITE-CODE-NAME`; an ENTRY-CONVENTION clause of a name written
+  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14) other than by `SUITE-CODE-NAME`; a VALUE OF clause of an implementor-name (§1985:C.2 item 59) other than `SUITE-LABEL-ITEM` and `SUITE-LABEL-ITEM-2`; an ENTRY-CONVENTION clause of a name written
   out (§2002:B.1 item 44; from 2014 COBOL is a word of the format); and `RECORD DELIMITER IS` an implementor-name
   (§1985:C.2 item 53) or STANDARD-1, which names a magnetic tape file's method (§1985:VII.2.8.3 SR2; §2023:12.4.5.11.4
   GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). From 2002 that element
@@ -1460,7 +1475,8 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
 ## 5. The harness, the adapters and the results
 
 - **`harness/run.py`, Python 3 standard library only**, runs on Windows, Linux and z/OS, and executes manifests.
-- **An adapter is configuration**: command templates for compile, run, flag-mode and `conformance` (absent, the
+- **An adapter is configuration**: command templates for compile, run, flag-mode, `elements` (the compile that indicates the use of obsolete and
+  archaic elements, §3.2; the ordinary one where the compiler always does) and `conformance` (absent, the
   `conformance` tests are NOT APPLICABLE); how a diagnostic's file and line are read; ASSIGN mapping; file-name limits;
   crash exit codes, and the report by which a compiler that catches its own fault says so (`crash-report`: cobc exits with 1 on its own
   SIGSEGV, as for a refused program), either of which makes the compile NO VERDICT; the lines in which it speaks of itself
@@ -1468,7 +1484,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   `{source-format}` argument of the compile commands); how the user default and the system default locale of a run are set (`default-locales`: for each, the environment variables, whose
   value holds `{locale}`, the adapter's name for the placeholder the test gives; absent, the tests with `default-locales` are NOT APPLICABLE); the exit statuses that indicate a normal and an error termination (`termination`, §3.2); the way a compiler makes the compilations of a test that is several (`repository`: the
   command that compiles a unit that is not the test's program, and the arguments that ask for the update of the external repository and
-  for the flagging of differences, on and off, which replace the `{repository-options}` argument of the three compile commands; absent,
+  for the flagging of differences, on and off, which replace the `{repository-options}` argument of the compile commands; absent,
   the tests with `compilations` are NOT APPLICABLE); the edition map; the names the implementor supplies (`implementor-names`, required, each entry optional:
   the name the harness writes over a test's placeholder, §3.3); how
   its compile command makes a group's driver the entry (§3; S3 verifies it on both compilers). GnuCOBOL: `cobc -std={std} {source-format} {edition-options} -x -I . -o {program} {source}`, `{85: cobol85,
@@ -1476,8 +1492,8 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   nearest the 2023 text, and a 2023 facility cobc lacks is a measured FAIL whose cause cites the 2023 text), base names of at
   most 31 characters. Its flag command enables the
   mechanism its tests need: `-Wall` without the archaic and obsolete warnings and without `-Wextra`, since every flagged test is
-  of a violation and a warning about legal source at the same line would pass for its report (a test of another kind needs
-  them: at `-std=cobol85` cobc is silent on ALTER until they are on). **A compiler gets the options the standard needs.** Where a facility an edition requires stays off until the
+  of a violation and a warning about legal source at the same line would pass for its report. Its `elements` command turns on
+  `-Warchaic -Wobsolete` alone, without which cobc is silent on ALTER at `-std=cobol85`. **A compiler gets the options the standard needs.** Where a facility an edition requires stays off until the
   user asks for it, the adapter asks: with an environment variable (`environment`: cobc's object time switch of 1985,
   `COB_SET_DEBUG`) or with arguments of that edition (`edition-options`, which replace the `{edition-options}` argument of the
   compile and flag commands). It never sets one that relaxes a check, and its comment names each option, the clause that needs it
@@ -1830,7 +1846,7 @@ text one test shows. `harness/readings.py` stores and refuses the readings, `har
   placing it at another edition leaves its readings standing. A control is a test of its own, judged at each run.
 - **A part** is what a reader finds the rule to say: a rule nobody divided has the one part `rule`. `observable` is `yes`, `implementor` or
   `no`; the last two carry the `clause` that leaves the part open and its `quote`, held by the PAIRS arm of
-  `scripts/spec/audit_doc_citations.py`. `restricts` is `yes` when the part forbids or requires a form of the source text. A test that
+  `scripts/spec/audit_doc_citations.py`, and may carry a `reason`, a sentence for a person that says why they leave it open. `restricts` is `yes` when the part forbids or requires a form of the source text. A test that
   shows some of an undivided rule does not show its one part: divide the rule, or record `shows: []`.
 - **A pair** says which parts the test shows (`[]`: read, and it shows nothing), how (`read`, `mutation`, or `screen:<name>@<version>`, a
   script's verdict, which may only say that nothing is shown) and who read it. One test can claim several rows of one text at an edition

@@ -38,8 +38,8 @@ internal interface ISuiteProgram
 /// <param name="ImplementorDefined">An accepted test's Annex A.1 items whose value its output depends on.</param>
 /// <param name="ExpectedOutput">An accepted test's expected output per A.1 value key (<c>""</c> when it has none).</param>
 /// <param name="Line">The line the test marks: a flagged test's, and that of the control of a <c>directive</c> test; 0 for a test that marks none.</param>
-/// <param name="Control">A flagged test's control, the accepted twin without what is flagged; an accepted test has one when a FLAG directive in it
-/// flags its marked line (the flag kind <c>directive</c>, design §3.2), and null otherwise.</param>
+/// <param name="Control">A flagged test's control, the accepted twin without what is flagged; an accepted test has one when it is flagged
+/// too (the kinds <c>directive</c>, <c>repository</c>, <c>obsolete</c> and <c>archaic</c>, design §3.2), and null otherwise.</param>
 /// <param name="InSuite">Whether the per-edition suites carry it (the rest are WiseOwl's own tests).</param>
 /// <param name="Options">A WiseOwl test's WiseOwl compile options (<c>conformance-suite/wiseowl/options/</c>), by
 /// option: <c>sign-encoding</c>, <c>numeric-display</c>, <c>flag-extensions</c>, <c>repository-update</c>, <c>repository-check</c>, <c>repository-definitions</c>, <c>listing</c>; for a portable test of several
@@ -71,6 +71,7 @@ internal interface ISuiteProgram
 /// of its text (design §3.2).</param>
 /// <param name="DefaultLocales">The placeholders of the locales that are to be the <c>user</c> default and the <c>system</c> default of the
 /// test's run (the header's <c>default-locales</c>, design §3.1); null for a test that does not ask.</param>
+/// <param name="Flag">The kind of a flagged test's flag (design §3.2); null for a test that is not flagged.</param>
 internal sealed record SuiteTest(
     string Id, string Clause, string Source, string SourceFormat, IReadOnlyList<string> Files,
     IReadOnlyList<string> Requires, IReadOnlyList<string> Words, string Expect, IReadOnlyList<int> ImplementorDefined,
@@ -80,11 +81,14 @@ internal sealed record SuiteTest(
     IReadOnlyDictionary<string, string>? Environment = null, RecordedFailure? Failure = null,
     OutputComparison Comparison = OutputComparison.Exact, string? Termination = null,
     IReadOnlyDictionary<string, string>? PlaceholdersIn = null, IReadOnlyDictionary<string, IReadOnlyList<int>>? LibraryLines = null,
-    bool Unclosed = false, IReadOnlyDictionary<string, string>? DefaultLocales = null) : ISuiteProgram
+    bool Unclosed = false, IReadOnlyDictionary<string, string>? DefaultLocales = null, string? Flag = null) : ISuiteProgram
 {
     /// <summary>The site the test marks (design §3.2), as <c>run.py</c>'s <c>site_of</c>: each line with its file, <c>""</c> for the test's source.</summary>
     internal IEnumerable<(string File, int Line)> Site =>
         Lines.Select(l => ("", l)).Concat((LibraryLines ?? new Dictionary<string, IReadOnlyList<int>>()).SelectMany(f => f.Value.Select(l => (f.Key, l))));
+
+    /// <summary>The operation that shows a flagged test's flag, as <c>run.py</c>'s <c>mechanism</c>.</summary>
+    internal string Mechanism => Expect == "flag" ? "flag" : Flag is "obsolete" or "archaic" ? "elements" : "compile";
 
     /// <summary>Whether WiseOwl translates this test's source: false only for a recorded failure in the translation. The population of every
     /// test that binds the accepted programs is the tests for which this holds.</summary>
