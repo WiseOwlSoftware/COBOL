@@ -86,7 +86,7 @@ public sealed record BoundInvoke(
     /// which binds by the name (§2002:9.3.5).</summary>
     public InvocationMatch? Invocation { get; init; }
 
-    /// <summary>The first method of the name in the described class, whose CLR member the call names: <see cref="Method"/> itself unless the invocation
+    /// <summary>The first of the described class's methods that share the CLR member of <see cref="Method"/>, which the call names: <see cref="Method"/> itself unless the invocation
     /// binds a later one of the class's methods (<see cref="MethodRoster.Candidates"/>), which the member then selects.</summary>
     public OoMethodSymbol? Presented { get; init; }
 

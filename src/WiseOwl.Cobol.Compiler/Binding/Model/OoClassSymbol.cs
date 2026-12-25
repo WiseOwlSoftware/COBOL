@@ -497,6 +497,17 @@ public sealed class OoClassSymbol
         if (unqualified) RecordUnqualifiedSuperSearch(selected.RosterKey, selected.IsFactory);
     }
 
+    /// <summary>The methods an unqualified SUPER in this class's method bodies resolves to in an object of a class of the compilation, the runtime class, that inherits several methods
+    /// of the name in several CLR members (<c>BoundInvoke.OfSubclasses</c>): the call names the method's SUPER target in that class's derivation.</summary>
+    public IReadOnlyList<(OoClassSymbol RuntimeClass, OoMethodSymbol Method)> SuperSelectionsOfSubclasses => _superSelectionsOfSubclasses;
+    private readonly List<(OoClassSymbol RuntimeClass, OoMethodSymbol Method)> _superSelectionsOfSubclasses = [];
+
+    /// <summary>Record one selection of <see cref="SuperSelectionsOfSubclasses"/>.</summary>
+    internal void RecordSuperSelectionOf(OoClassSymbol runtimeClass, OoMethodSymbol selected)
+    {
+        if (!_superSelectionsOfSubclasses.Contains((runtimeClass, selected))) _superSelectionsOfSubclasses.Add((runtimeClass, selected));
+    }
+
     /// <summary>The method names an UNQUALIFIED SUPER in this class's method bodies searches for, each with its half (§2023:8.4.3.8.4
     /// GR3): the searches whose answer depends on the runtime class, where <c>object-class-name-1 OF SUPER</c>'s does not (GR4). A
     /// source class records them as its bodies bind; an imported class's come from its repository entry

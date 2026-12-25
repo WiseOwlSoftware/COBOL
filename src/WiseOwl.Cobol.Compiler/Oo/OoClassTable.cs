@@ -284,6 +284,8 @@ public sealed class OoClassTable
             {
                 foreach (var selected in stack[i].SuperSelections)
                     Reach(cls, i, selected);
+                foreach (var (runtimeClass, selected) in stack[i].SuperSelectionsOfSubclasses)
+                    RecordTarget(runtimeClass, selected);
                 foreach (var (key, factory) in stack[i].SuperEntries)   // an entry resolves among them where its class's definitions are emitted
                     foreach (var m in stack[i].SuperEntryDefaults(key, factory))
                         Reach(cls, i, m);
