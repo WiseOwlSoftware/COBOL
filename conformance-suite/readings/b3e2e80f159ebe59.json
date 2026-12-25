@@ -1,5 +1,14 @@
 {"rule-digest": "b3e2e80f159ebe59",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "farthest", "text": "FARTHEST-FROM-ZERO is refused for an item whose category is not numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "arithmetic-range", "text": "IN-ARITHMETIC-RANGE is refused for such an item", "observable": "yes", "restricts": "yes"},
+  {"id": "nearest", "text": "NEAREST-TO-ZERO is refused for such an item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-8_8_4_1_3_2-6", "test-digest": "f05d5ef75998f3ea", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_8_4_1_3_2-6", "test-digest": "f05d5ef75998f3ea", "shows": ["arithmetic-range"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_4_1_3_2-6-control", "test-digest": "23542b7515de4511", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_4_3-6", "test-digest": "dd883d5f179d4246", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "farthest-from-zero-of-an-alphanumeric-item", "test-digest": "322b70e992c96463", "shows": ["farthest"], "how": "read", "reader": "opus"},
+  {"test": "farthest-from-zero-of-an-alphanumeric-item-control", "test-digest": "e1db2efdba542def", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "nearest-to-zero-of-an-alphanumeric-item", "test-digest": "0209b5192456c5b9", "shows": ["nearest"], "how": "read", "reader": "opus"},
+  {"test": "nearest-to-zero-of-an-alphanumeric-item-control", "test-digest": "4b7ca9c6561d34b1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "numeric_extreme_class_conditions", "test-digest": "d9632a1a35be1a72", "shows": [], "how": "read", "reader": "opus"}]}

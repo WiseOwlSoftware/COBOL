@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-8_4_6_10-p1-interface-control
-      *> rules: [SR-8.4.6.10-p1, 2014-SR-8.4.5.9-p1]
-      *> accept: {from: 2014}
+      *> rules: [SR-8.4.6.10-p1, 2014-SR-8.4.5.9-p1,
+      *>    2002-SR-8.4.5.9-p1]
+      *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed
       *>---

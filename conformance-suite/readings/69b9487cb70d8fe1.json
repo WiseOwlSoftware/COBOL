@@ -4,6 +4,10 @@
   {"id": "identifier-3", "text": "Identifier-3 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-4", "text": "Identifier-4 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_4_2-10", "test-digest": "bc8daa743d95b4b9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14anycon", "test-digest": "85f252e731950342", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "s14anycon-ok", "test-digest": "105843003bb7d5a5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14anyref", "test-digest": "f7949253c6255d89", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
-  {"test": "s14anyret", "test-digest": "6a787228c242312d", "shows": ["identifier-3"], "how": "read", "reader": "opus"}]}
+  {"test": "s14anyref-ok", "test-digest": "7e0df8bea92bc72f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "s14anyret", "test-digest": "6a787228c242312d", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
+  {"test": "s14anyret-ok", "test-digest": "9fdc2fa6e1786d57", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_23_3-8-4
       *> rules: [2014-GR-14.9.23.3-8, 2014-GR-14.6.12.1.5-T14.118,
-      *>    GR-14.9.24.4-8]
+      *>    GR-14.9.24.4-8, GR-14.6.13.1.6-T13.143]
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

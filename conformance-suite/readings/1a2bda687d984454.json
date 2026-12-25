@@ -17,5 +17,4 @@
   {"test": "c13d-next-group-heading-absolute-range", "test-digest": "c7e7c5a466af820a", "shows": ["a-below-first-detail"], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-heading-absolute-range-control", "test-digest": "cda05cc97eceb2f4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-heading-at-last-line", "test-digest": "13e92f155f310bd2", "shows": ["a-above-last-line"], "how": "read", "reader": "opus"},
-  {"test": "c13d-next-group-heading-at-last-line-control", "test-digest": "3abab785edf036ee", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-next-group-heading-at-last-line-control", "test-digest": "3abab785edf036ee", "shows": [], "how": "read", "reader": "opus"}]}

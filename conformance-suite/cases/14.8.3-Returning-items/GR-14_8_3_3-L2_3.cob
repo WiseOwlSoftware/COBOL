@@ -4,12 +4,15 @@
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
-      *> §2023:14.8.3.3 GRL2.3 (Returning items). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the 2023 hand audit of the WEAK drafts
-      *> (checked against the 2023 text, §2023:14.8.3.3 GRL2.3) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.8.3.3: "Comma picture symbols match if and only if
+      *> the DECIMAL-POINT IS COMMA clause is in effect for both the
+      *> activating and the activated runtime elements or for neither
+      *> of them." It is in effect for neither, so the PICTURE clauses
+      *> of the two returning items, written alike with a comma, are
+      *> the same. The rule applies because the CALL statement has the
+      *> NESTED phrase.
+      *> Fails if the pair is refused, or if the edited value does not
+      *> arrive.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        DATA DIVISION.
@@ -17,7 +20,8 @@
        01 WS-OUT PIC ZZ,ZZ9.99.
        01 WS-V PIC 9(5)V99 VALUE 12345.67.
        PROCEDURE DIVISION.
-           CALL "SUBP" USING WS-V RETURNING WS-OUT
+           CALL "SUBP" AS NESTED USING WS-V
+               RETURNING WS-OUT
            DISPLAY WS-OUT
            STOP RUN.
        IDENTIFICATION DIVISION.

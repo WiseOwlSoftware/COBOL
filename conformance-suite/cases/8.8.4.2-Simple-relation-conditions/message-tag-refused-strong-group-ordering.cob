@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: message-tag-refused-strong-group-ordering
 *> rules: [SR-8.8.4.2.3-4]
+*> requires: [A.3-4]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: message-tag-refused-strong-group-ordering-control
 *>---
       *> kb/Work PB4740 - a message tag (USAGE MESSAGE-TAG, ISO 13.18.60.4 GR9: class and category message-tag) in a position its rules refuse.
       *> ISO 8.8.4.2.3 SR4: "Strongly-typed group items that contain elementary items of class boolean, message-
@@ -21,6 +23,9 @@
        01 G2 TYPE TG.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF G1 > G2 DISPLAY "X" END-IF
+           MOVE "ABC" TO TGA OF G1
+           MOVE "ABD" TO TGA OF G2
+           IF G1 > G2 DISPLAY "X" END-IF  *> <<
+           DISPLAY "DONE"
            STOP RUN.
        END PROGRAM NEGMESSAGETAGREFUSEDSTRONGGROUPOR.

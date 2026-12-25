@@ -1,17 +1,19 @@
 {"rule-digest": "e23f9a3e07e87a71",
  "parts": [
-  {"id": "permitted", "text": "an intrinsic function-name may be a user-defined word of the source element", "observable": "yes", "restricts": "no"},
-  {"id": "length", "text": "LENGTH shall not be a user-defined word", "observable": "yes", "restricts": "yes"},
-  {"id": "random", "text": "RANDOM shall not be a user-defined word", "observable": "yes", "restricts": "yes"},
-  {"id": "sign", "text": "SIGN shall not be a user-defined word", "observable": "yes", "restricts": "yes"},
-  {"id": "sum", "text": "SUM shall not be a user-defined word", "observable": "yes", "restricts": "yes"},
-  {"id": "specifier", "text": "nor a function-name that a function-specifier of the REPOSITORY paragraph names, or that ALL INTRINSIC covers", "observable": "yes", "restricts": "yes"}],
+  {"id": "user-word", "text": "an intrinsic-function-name may be used as a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "system-name", "text": "an intrinsic-function-name may be used as a system-name", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "LENGTH may not be so used", "observable": "yes", "restricts": "yes"},
+  {"id": "random", "text": "RANDOM may not be so used", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "SIGN may not be so used", "observable": "yes", "restricts": "yes"},
+  {"id": "sum", "text": "SUM may not be so used", "observable": "yes", "restricts": "yes"},
+  {"id": "specifier", "text": "a name in a function-specifier of the REPOSITORY paragraph may not be so used", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-8_3_1_1-5", "test-digest": "d8dae4273abed03b", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_1-5-2", "test-digest": "30f31652d3460381", "shows": ["random"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_1-5-3", "test-digest": "604f7d67e19b6a3b", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_1_1-5-4", "test-digest": "c0f3f560405f6d50", "shows": ["sum"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-8_3_1_1-5-control", "test-digest": "5398a7f8da2b8f27", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_1-5-control", "test-digest": "5398a7f8da2b8f27", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "function-name-of-a-function-specifier-as-data-name", "test-digest": "eadd390c15facfd9", "shows": ["specifier"], "how": "read", "reader": "opus"},
-  {"test": "function-name-of-a-function-specifier-as-data-name-control", "test-digest": "722e0c314608f0a9", "shows": ["permitted"], "how": "read", "reader": "opus"},
-  {"test": "pb65_repository_r5_intrinsic_names", "test-digest": "85a48cda49df3a50", "shows": ["permitted"], "how": "read", "reader": "opus"}]}
+  {"test": "function-name-of-a-function-specifier-as-data-name-control", "test-digest": "722e0c314608f0a9", "shows": ["user-word"], "how": "read", "reader": "opus"},
+  {"test": "function_name_as_a_text_name", "test-digest": "15d20297e3b5046d", "shows": ["user-word", "system-name"], "how": "read", "reader": "opus"},
+  {"test": "pb65_repository_r5_intrinsic_names", "test-digest": "85a48cda49df3a50", "shows": ["user-word"], "how": "read", "reader": "opus"}]}

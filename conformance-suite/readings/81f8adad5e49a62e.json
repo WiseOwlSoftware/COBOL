@@ -4,10 +4,13 @@
   {"id": "automatic", "text": "AUTOMATIC", "observable": "yes", "restricts": "no"},
   {"id": "multiple", "text": "WITH LOCK ON MULTIPLE RECORDS", "observable": "yes", "restricts": "no"},
   {"id": "record", "text": "WITH LOCK ON RECORD, without MULTIPLE", "observable": "yes", "restricts": "no"},
+  {"id": "mode-is-omitted", "text": "the optional words MODE and IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "with-omitted", "text": "LOCK ON without the optional word WITH", "observable": "yes", "restricts": "no"},
   {"id": "refused", "text": "one of the two modes is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": ["automatic", "record"], "how": "read", "reader": "opus"},
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},
+  {"test": "pb695_lock_mode_optional_words", "test-digest": "bcf34fc06d9c10e6", "shows": ["with-omitted"], "how": "read", "reader": "opus"},
   {"test": "suite14-lock-mode-third-word", "test-digest": "a6e92dfaee1ec68e", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "suite14-lock-mode-without-a-mode", "test-digest": "29612de29cc5817a", "shows": ["refused"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "ce1111bcb34ed30b", "shows": ["manual"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["manual", "mode-is-omitted"], "how": "read", "reader": "opus"}]}

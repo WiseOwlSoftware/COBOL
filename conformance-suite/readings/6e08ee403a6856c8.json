@@ -3,5 +3,6 @@
   {"id": "any-length", "text": "shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "active-class", "text": "or with the ACTIVE-CLASS phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-8_4_3_4_3-4", "test-digest": "d580b6d1f88901ef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2imi04-inline-invocation-returning-any-length", "test-digest": "8001e05e717e3f58", "shows": ["any-length"], "how": "read", "reader": "opus"},
   {"test": "pb428-inline-invocation-returning-active-class", "test-digest": "c4084eb68515a145", "shows": ["active-class"], "how": "read", "reader": "opus"}]}

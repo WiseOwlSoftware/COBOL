@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: automatic_data_initial_in_function_and_method
-      *> rules: [GR-14.6.2.3.2-p1, GR-14.6.2.3.3-p1]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.2.3.2-p1, GR-14.6.2.3.3-p1,
+      *>    2002-GR-14.5.2.1.2-p1, 2014-GR-14.6.2.1.2-p1,
+      *>    GR-14.6.2.3.1-p1, GR-14.6.2.3.2-1, 2002-GR-14.5.2.1.2.1-p1,
+      *>    2014-GR-14.6.2.1.2.1-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:14.6.2.3.2 p1 (GR-14.6.2.3.2-p1):

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c18-merge-file-not-sort-merge
       *> rules: [SR-14.9.24.3-2, 2014-SR-14.9.23.2-2, 2014-SR-9.1.17-p2,
-      *>    2002-SR-14.8.23.2-2, 1985-SR-XI.4.1.3-2]
+      *>    2002-SR-14.8.23.2-2, 1985-SR-XI.4.1.3-2, 2002-SR-9.1.17-p2,
+      *>    SR-9.1.20-p2]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: l1c18-merge-file-not-sort-merge-control

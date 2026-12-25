@@ -1,5 +1,12 @@
 {"rule-digest": "d8355ecd09a711a8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "formal-parameter", "text": "data-name-1 shall be a formal parameter: another item is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "same-source-element", "text": "defined in the source element in which the condition is specified: a formal parameter of a containing program is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "omitted-condition-of-a-working-storage-item", "test-digest": "e1f714c8ff1f3836", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_4_1_7_2-1", "test-digest": "0e685c693a655fb8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_8_3-1", "test-digest": "3b237a4532351d65", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "omitted-condition-of-a-working-storage-item", "test-digest": "e1f714c8ff1f3836", "shows": ["formal-parameter"], "how": "read", "reader": "opus"},
+  {"test": "omitted-condition-of-a-working-storage-item-control", "test-digest": "4aaee0b0cf85a332", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "omitted-condition-of-an-outer-parameter", "test-digest": "918ae263f370c071", "shows": ["same-source-element"], "how": "read", "reader": "opus"},
+  {"test": "omitted-condition-of-an-outer-parameter-control", "test-digest": "29c3c0a8869a739e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": [], "how": "read", "reader": "opus"}]}

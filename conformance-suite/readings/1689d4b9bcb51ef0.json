@@ -1,7 +1,1 @@
-{"rule-digest": "1689d4b9bcb51ef0",
- "parts": [
-  {"id": "with-is", "text": "CODE-SET IS alphabet-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "without-is", "text": "CODE-SET alphabet-name-1, IS omitted", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "1985-FMT-VII_3_4_2", "test-digest": "3160c8e80d2f8a85", "shows": ["with-is"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "0162e7362692aa69", "shows": ["without-is"], "how": "read", "reader": "opus"}]}
+{"rule-digest": "1689d4b9bcb51ef0", "parts": [{"id": "with-is", "text": "CODE-SET IS alphabet-name-1", "observable": "yes", "restricts": "no"}, {"id": "without-is", "text": "CODE-SET alphabet-name-1, IS omitted", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "1985-FMT-VII_3_4_2", "test-digest": "3160c8e80d2f8a85", "shows": ["with-is"], "how": "read", "reader": "sonnet"}, {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "0162e7362692aa69", "shows": ["without-is"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,10 @@
 {"rule-digest": "abd69ca193c4a6b2",
  "parts": [
-  {"id": "global", "text": "The record-key-name is global if the GLOBAL clause is specified in the file description entry for that file", "observable": "yes", "restricts": "no"},
-  {"id": "local", "text": "otherwise, the record-key-name is local", "observable": "yes", "restricts": "no"}],
+  {"id": "alternate-global", "text": "the record-key-name of an ALTERNATE RECORD KEY clause is global when the file has the GLOBAL clause", "observable": "yes", "restricts": "no"},
+  {"id": "record-global", "text": "the record-key-name of a RECORD KEY clause is global when the file has the GLOBAL clause", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "otherwise the record-key-name is local", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_4_5_1_3-p1", "test-digest": "5f43c7bef0efeb73", "shows": ["global"], "how": "read", "reader": "opus"},
-  {"test": "record_key_name_is_local", "test-digest": "eee2c8f97950251d", "shows": ["local"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_4_5_1_3-p1", "test-digest": "5f43c7bef0efeb73", "shows": ["alternate-global"], "how": "read", "reader": "opus"},
+  {"test": "pb7907_record_key_name_nearest_declaring_element", "test-digest": "f26f57cec4d88650", "shows": ["record-global"], "how": "read", "reader": "opus"},
+  {"test": "record_key_name_is_local", "test-digest": "eee2c8f97950251d", "shows": ["local"], "how": "read", "reader": "opus"},
+  {"test": "record_key_name_local_to_the_middle_program", "test-digest": "0dcad6a357203c4a", "shows": ["alternate-global", "local"], "how": "read", "reader": "opus"}]}

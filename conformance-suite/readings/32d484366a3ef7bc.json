@@ -1,5 +1,6 @@
 {"rule-digest": "32d484366a3ef7bc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "disagree", "text": "an item whose internal format disagrees with the DYNAMIC LENGTH clause sets EC-DATA-INCOMPATIBLE to exist", "observable": "yes", "restricts": "no"},
+  {"id": "malformed", "text": "an internal format that is not correctly formed: the structure is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.19.3 SR3", "quote": "If dynamic-length-structure-name-1 is not specified, the structure of the dynamic-length elementary item is defined by the implementor"}],
  "pairs": [
-  {"test": "dynamic_length_item_disagrees_with_clause", "test-digest": "d35ba965307cb929", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "dynamic_length_item_disagrees_with_clause", "test-digest": "d35ba965307cb929", "shows": ["disagree"], "how": "read", "reader": "opus"}]}

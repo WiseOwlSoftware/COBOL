@@ -2,4 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb157-compute-all-literal", "test-digest": "4e68665f4b12ed8c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_7_2-3", "test-digest": "1ad63b8ffdaeef64", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb157-compute-all-literal", "test-digest": "4e68665f4b12ed8c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb157-compute-all-literal-ok", "test-digest": "294945f73dc75b66", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": [], "how": "read", "reader": "opus"}]}

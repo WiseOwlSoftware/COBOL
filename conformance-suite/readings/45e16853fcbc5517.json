@@ -20,7 +20,11 @@
   {"test": "argument_clauses_are_the_same", "test-digest": "daf90a43084b49eb", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "argument_locale_same", "test-digest": "7d20585182634bef", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb165_repository_prototype_description_check", "test-digest": "066f71ad35596304", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "strong02-argument-period-symbol-differs", "test-digest": "a6d3a20fcec2e77e", "shows": ["point"], "how": "read", "reader": "opus"},
+  {"test": "strong02_argument_period_symbol_the_same", "test-digest": "e2a5335bb46124f2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-argument-dynamic-length-differs", "test-digest": "0b9a06f448ffef68", "shows": ["clauses"], "how": "read", "reader": "opus"},
+  {"test": "strong14_argument_dynamic_length_the_same", "test-digest": "6be09b58f88d6650", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-argument-currency-strings-differ", "test-digest": "39ce2483ee0c6abd", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "suite14-argument-decimal-point-differs", "test-digest": "adf755187b5ad68e", "shows": ["point"], "how": "read", "reader": "opus"},
   {"test": "suite14_argument_currency_strings_equal", "test-digest": "a0a8c669b1de7b1d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": ["group"], "how": "read", "reader": "sonnet"}]}
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["group"], "how": "read", "reader": "sonnet"}]}

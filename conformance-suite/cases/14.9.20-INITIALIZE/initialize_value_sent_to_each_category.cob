@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: initialize_value_sent_to_each_category
-      *> rules: [GR-14.9.20.4-6]
+      *> rules: [GR-14.9.20.4-6, GR-14.9.20.4-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

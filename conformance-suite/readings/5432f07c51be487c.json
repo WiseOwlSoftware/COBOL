@@ -1,6 +1,7 @@
 {"rule-digest": "5432f07c51be487c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "item", "text": "an item with the REDEFINES clause is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "the items subordinate to it are ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-8_5_1_9_2-p1", "test-digest": "51f586758cba1673", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_1_12_1-p3", "test-digest": "3aaf67411cfef404", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "2014-GR-8_5_1_9_2-p1", "test-digest": "51f586758cba1673", "shows": ["item", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_12_1-p3", "test-digest": "3aaf67411cfef404", "shows": ["item"], "how": "read", "reader": "opus"}]}

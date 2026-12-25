@@ -1,14 +1,17 @@
 {"rule-digest": "9a1f396af06e01d6",
  "parts": [
-  {"id": "name", "text": "the paragraph introduces a method and gives it its name", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "the paragraph introduces a method definition and gives the method its name", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "it gives a method prototype its name", "observable": "yes", "restricts": "no"},
   {"id": "attributes", "text": "it assigns the method attributes, such as OVERRIDE or PROPERTY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-11_6-p1", "test-digest": "2767fb7ace4690e8", "shows": ["name"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-11_5_2-3", "test-digest": "1df7453380436e95", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-11_5_2-3", "test-digest": "1df7453380436e95", "shows": ["name", "prototype"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": ["name", "attributes"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-6", "test-digest": "0627d74cd0728cef", "shows": ["attributes"], "how": "read", "reader": "opus"},
   {"test": "GR-11_8_4-1", "test-digest": "71ce446848ff975a", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "g2002-gr-11-6-3-3-final-method-overridden", "test-digest": "07bec6bf0a0d3066", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-gr-11-6-3-3-final-method-overridden-control", "test-digest": "42e95536721190d4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "oo_property_methods", "test-digest": "5111ea6ce0bef614", "shows": ["attributes"], "how": "read", "reader": "opus"},
-  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["name", "attributes"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c18-method-prototype-final", "test-digest": "896bad99137680ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c18-method-prototype-final-control", "test-digest": "5122c88371e7a5c2", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "oo_property_methods", "test-digest": "5111ea6ce0bef614", "shows": ["name", "attributes"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["name", "prototype", "attributes"], "how": "read", "reader": "opus"}]}

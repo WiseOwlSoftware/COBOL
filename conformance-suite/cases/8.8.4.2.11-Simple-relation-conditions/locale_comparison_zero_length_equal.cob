@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: locale_comparison_zero_length_equal
-*> rules: [GR-8.8.4.2.11-p2, 2014-GR-8.8.4.1.1.8.2-p2]
+*> rules: [GR-8.8.4.2.11-p2, 2014-GR-8.8.4.1.1.8.2-p2, FMT-12.3.7.2]
 *> accept: {from: 2014}
 *> requires: [A.4.5, A.4.9]
 *> source-format: free

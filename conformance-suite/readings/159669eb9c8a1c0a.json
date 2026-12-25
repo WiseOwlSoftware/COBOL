@@ -1,5 +1,8 @@
 {"rule-digest": "159669eb9c8a1c0a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "in-place", "text": "a record is updated in place", "observable": "yes", "restricts": "no"},
+  {"id": "same-size", "text": "the replacing record has the size of the replaced one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_sequential_rewrite_in_place", "test-digest": "4ce7a1f072b0d50c", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "pb1168_ls_rewrite_gr17", "test-digest": "853dc11a24e6fa3b", "shows": ["in-place", "same-size"], "how": "read", "reader": "opus"},
+  {"test": "pb1168_rs_rewrite_size_gr16_2023", "test-digest": "e37f478d7a9fa8d0", "shows": ["in-place", "same-size"], "how": "read", "reader": "opus"},
+  {"test": "suite23_sequential_rewrite_in_place", "test-digest": "4ce7a1f072b0d50c", "shows": ["in-place", "same-size"], "how": "read", "reader": "opus"}]}

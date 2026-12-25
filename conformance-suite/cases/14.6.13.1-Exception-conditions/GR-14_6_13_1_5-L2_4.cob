@@ -6,13 +6,17 @@
       *> requires: [A.4.12]
       *> source-format: fixed
       *>---
-      *> §2023:14.6.13.1.5 GRL2.4 (Exception conditions). An output
-      *> test: the program must translate and run at 2023 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by the 2023 hand audit of
-      *> the API drafts (corrected against the 2023 text,
-      *> §2023:14.6.13.1.5 GRL2.4) by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2023:14.6.13.1.5: with no applicable USE statement for the
+      *> object and no PROPAGATE ON directive in the activating
+      *> program, "execution of the EXIT or GOBACK statement in the
+      *> activated element is as if EXCEPTION EC-OO-EXCEPTION were
+      *> specified in the RAISING phrase, instead of an exception
+      *> object." SUBPROG ends with GOBACK RAISING, SUBPROG2 with EXIT
+      *> PROGRAM RAISING; the header of each names the class of the
+      *> object. MAINPROG has a procedure for EC-OO-EXCEPTION alone and
+      *> resumes at the statement after the CALL.
+      *> Fails if the object is dropped: a line EC-OO-EXCEPTION is
+      *> missing.
        >>TURN EC-OO-EXCEPTION CHECKING ON
        IDENTIFICATION DIVISION.
        CLASS-ID. EXCA INHERITS FROM BASE.
@@ -35,6 +39,8 @@
        MAIN-PARA.
            CALL "SUBPROG"
            DISPLAY "RETURNED"
+           CALL "SUBPROG2"
+           DISPLAY "RETURNED FROM EXIT PROGRAM"
            STOP RUN.
        END PROGRAM MAINPROG.
        IDENTIFICATION DIVISION.
@@ -50,3 +56,15 @@
            INVOKE EXCA "New" RETURNING OBJ
            GOBACK RAISING OBJ.
        END PROGRAM SUBPROG.
+       PROGRAM-ID. SUBPROG2.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS EXCA.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 OBJ USAGE OBJECT REFERENCE EXCA.
+       PROCEDURE DIVISION RAISING EXCA.
+           INVOKE EXCA "New" RETURNING OBJ
+           EXIT PROGRAM RAISING OBJ.
+       END PROGRAM SUBPROG2.

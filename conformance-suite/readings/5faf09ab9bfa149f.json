@@ -1,6 +1,9 @@
 {"rule-digest": "5faf09ab9bfa149f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "all", "text": "ALL OTHER", "observable": "yes", "restricts": "no"},
+  {"id": "no", "text": "NO OTHER", "observable": "yes", "restricts": "no"},
+  {"id": "read-only", "text": "READ ONLY", "observable": "yes", "restricts": "no"},
+  {"id": "words-omitted", "text": "the optional words WITH and OTHER left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-12_4_5_15_2", "test-digest": "2983fe6a2d8d11f0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "sharing_clause_each_mode", "test-digest": "12e4b977a6c6ab9c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-12_4_5_15_2", "test-digest": "2983fe6a2d8d11f0", "shows": ["no", "words-omitted"], "how": "read", "reader": "opus"},
+  {"test": "sharing_clause_each_mode", "test-digest": "12e4b977a6c6ab9c", "shows": ["all", "no", "read-only", "words-omitted"], "how": "read", "reader": "opus"}]}

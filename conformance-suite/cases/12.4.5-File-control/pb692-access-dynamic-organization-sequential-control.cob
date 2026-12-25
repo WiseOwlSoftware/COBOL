@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb692-access-dynamic-organization-sequential-control
 *> rules: [SR-12.4.5.5.2-2, 2014-SR-12.4.4.4.2-2,
-*>    2014-GR-9.1.8-p2, 2002-SR-12.3.4.4.2-2]
+*>    2014-GR-9.1.8-p2, 2002-SR-12.3.4.4.2-2, 2002-GR-9.1.8-p2, GR-9.1.8.1-p2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

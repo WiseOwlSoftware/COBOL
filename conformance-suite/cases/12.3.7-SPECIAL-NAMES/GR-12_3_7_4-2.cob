@@ -3,7 +3,7 @@
       *> rules: [GR-12.3.7.4-2, GR-8.3.2.2.4-p1, SR-8.8.4.6.1-p1,
       *>    GR-8.4.4.1-p3, SR-8.4.4.3-1, 2014-GR-12.3.6.3-2,
       *>    2014-SR-8.8.4.1.5-p1, 2002-GR-12.2.6.3-2,
-      *>    2002-SR-8.8.4.1.5-p1]
+      *>    2002-SR-8.8.4.1.5-p1, 2014-FMT-12.3.6.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -12,6 +12,8 @@
       *> condition-name", by which the status is read. Which status
       *> the switch has when the program begins is the implementor's;
       *> it is one of the two, so exactly one condition-name is true.
+      *> SWSTATC has the condition-names without a mnemonic-name, as
+      *> the general format allows (§2014:12.3.6.1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SWSTAT.
        ENVIRONMENT DIVISION.
@@ -42,4 +44,21 @@
            ELSE
                DISPLAY "NOT EXCLUSIVE"
            END-IF
+           CALL "SWSTATC"
            STOP RUN.
+       END PROGRAM SWSTAT.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SWSTATC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SUITE-SWITCH ON STATUS IS C-ON OFF STATUS IS C-OFF.
+       PROCEDURE DIVISION.
+       MAIN-PARA.
+           IF (C-ON AND NOT C-OFF) OR (C-OFF AND NOT C-ON)
+               DISPLAY "CONDITION-NAMES ALONE"
+           ELSE
+               DISPLAY "CONDITION-NAMES ALONE NOT EXCLUSIVE"
+           END-IF
+           GOBACK.
+       END PROGRAM SWSTATC.

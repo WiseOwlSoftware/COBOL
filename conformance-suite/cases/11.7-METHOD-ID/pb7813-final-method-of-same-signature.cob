@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb7813-final-method-of-same-signature
-      *> rules: [2002-SR-11.6.2-3, 2014-SR-11.7.2-3, SR-11.7.3-3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-11.6.2-3, 2014-SR-11.7.2-3, SR-11.7.3-3,
+      *>    2002-GR-11.6.3-3, 2014-GR-11.7.3-3, GR-11.7.4-3]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the violation stands in the source text of the paragraph"}
       *> control: pb7813-final-method-of-same-signature-control
       *> source-format: fixed
       *>---

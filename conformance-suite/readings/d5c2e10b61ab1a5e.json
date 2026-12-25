@@ -6,9 +6,10 @@
   {"id": "rerror", "text": "a remainder that would raise a size error leaves identifier-4 unchanged", "observable": "yes", "restricts": "no"},
   {"id": "late", "text": "identifier-4 is identified after the quotient is stored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_11_3-6", "test-digest": "0b7faee4ef7e63b7", "shows": ["order", "late"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["rerror"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2144_divide_phrase_sending_operands", "test-digest": "f7ea72eb5cf1a5d4", "shows": ["order"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5182-unsigned-quotient-remainder-signed-subsidiary", "test-digest": "5e41cf32b3ce37d9", "shows": ["order", "subsidiary"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5386_arith_receiver_identified_at_store", "test-digest": "ec32a0d9b600d6df", "shows": ["late"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_size_error_phrases", "test-digest": "8f2b1d7b5193d2ec", "shows": ["qerror"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_11_3-6", "test-digest": "0b7faee4ef7e63b7", "shows": ["order", "late"], "how": "read", "reader": "opus"},
+  {"test": "divide_remainder_size_error", "test-digest": "32524ace0354de72", "shows": ["order", "rerror"], "how": "read", "reader": "opus"},
+  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["rerror"], "how": "read", "reader": "opus"},
+  {"test": "pb2144_divide_phrase_sending_operands", "test-digest": "f7ea72eb5cf1a5d4", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb5182-unsigned-quotient-remainder-signed-subsidiary", "test-digest": "5e41cf32b3ce37d9", "shows": ["order", "subsidiary"], "how": "read", "reader": "opus"},
+  {"test": "pb5386_arith_receiver_identified_at_store", "test-digest": "ec32a0d9b600d6df", "shows": ["late"], "how": "read", "reader": "opus"},
+  {"test": "suite14_size_error_phrases", "test-digest": "8f2b1d7b5193d2ec", "shows": ["qerror"], "how": "read", "reader": "opus"}]}

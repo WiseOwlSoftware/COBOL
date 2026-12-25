@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb590-boolean-class-usage-bit
-*> rules: [SR-8.8.4.4.3-3, 2014-SR-8.8.4.1.3.2-3]
+*> rules: [SR-8.8.4.4.3-3, 2014-SR-8.8.4.1.3.2-3, 2002-SR-8.8.4.1.3.2-3]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb590-boolean-class-usage-bit-control
 *>---
       *> ISO 8.8.4.4.3 SR3: "If the alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER,
       *> BOOLEAN, or class-name-1 phrase is specified, identifier-1 shall reference a data-item whose usage
@@ -16,10 +17,10 @@
        PROGRAM-ID. PB590NG3.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 BT PIC 1(4) USAGE BIT.
+       01 BT PIC 1(4) USAGE BIT VALUE B"0101".
        PROCEDURE DIVISION.
        MAIN.
-           IF BT IS BOOLEAN
+           IF BT IS BOOLEAN  *> <<
                DISPLAY "BOOL"
            END-IF
            STOP RUN.

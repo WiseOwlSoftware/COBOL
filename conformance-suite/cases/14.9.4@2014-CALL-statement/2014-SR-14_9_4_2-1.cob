@@ -1,15 +1,20 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_4_2-1
-      *> rules: [2014-SR-14.9.4.2-1]
-      *> accept: [2014]
+      *> rules: [2014-SR-14.9.4.2-1, SR-14.9.4.3-1, 2014-GR-14.9.4.3-3,
+      *>    GR-14.9.4.4-3]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.4.2 SR1 (CALL statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r16 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.4.2 SR1 (§2023:14.9.4.3 SR1): identifier-1 of a CALL
+      *> statement "shall be defined as an alphanumeric, national, or
+      *> program-pointer data item". NN is a national data item and NG a
+      *> national group. Each has the value SR1S, the name of the
+      *> contained program, and the program is identified by "the
+      *> content of the data item referenced by identifier-1"
+      *> (§2014:14.9.4.3 GR3b, §2023:14.9.4.4 GR3b).
+      *> Fails if a national item is refused, or if its characters are
+      *> not taken as the name: no program is found and a line is
+      *> missing.
        identification division.
        program-id. sr1m.
        data division.
@@ -22,9 +27,9 @@
            call ng
            stop run.
        identification division.
-       program-id. sr1s common.
+       program-id. SR1S common.
        procedure division.
            display "called"
            goback.
-       end program sr1s.
+       end program SR1S.
        end program sr1m.

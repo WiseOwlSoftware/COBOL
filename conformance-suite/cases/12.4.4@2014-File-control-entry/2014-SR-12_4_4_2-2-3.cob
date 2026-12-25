@@ -1,21 +1,21 @@
       *>--- conformance-case
       *> id: 2014-SR-12_4_4_2-2-3
-      *> rules: [2014-SR-12.4.4.2-2]
+      *> rules: [2014-SR-12.4.4.2-2, 2002-SR-12.3.4.2-2, SR-12.4.5.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: select_in_a_function_and_in_a_program
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:12.4.4.2 SR2 (File control entry). A refusal: the rule
-      *> forbids line 7 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL2634 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r9 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:12.4.5.2 SR2 (§2014:12.4.4.2 SR2 and §2002:12.3.4.2 SR2
+      *> the same): "A given file-name may be specified in only one
+      *> SELECT clause within a factory, function, object, or program."
+      *> The function selects F twice.
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. S021FN.
+       FUNCTION-ID. S021FNA.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "s021f.dat".
-           SELECT F ASSIGN TO "s021f2.dat".
+<<         SELECT F ASSIGN TO "s021f2.dat".
        DATA DIVISION.
        FILE SECTION.
        FD F.
@@ -24,7 +24,7 @@
        01 R PIC X.
        PROCEDURE DIVISION RETURNING R.
            MOVE "A" TO R.
-       END FUNCTION S021FN.
+       END FUNCTION S021FNA.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S021M4.
        PROCEDURE DIVISION.

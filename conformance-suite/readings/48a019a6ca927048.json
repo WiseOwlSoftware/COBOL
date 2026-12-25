@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1154-delete-file-multi-in-f3", "test-digest": "5bcbd691ee1f0571", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_10_3-4", "test-digest": "6e91e81a29108f94", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1154-delete-file-multi-in-f3", "test-digest": "5bcbd691ee1f0571", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1154-delete-file-multi-in-f3-ok", "test-digest": "50d42726baaf9af1", "shows": [], "how": "read", "reader": "opus"}]}

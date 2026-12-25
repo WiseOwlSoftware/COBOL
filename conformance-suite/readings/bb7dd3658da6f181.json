@@ -1,5 +1,9 @@
 {"rule-digest": "bb7dd3658da6f181",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "limit", "text": "a boolean concatenation of 160 positions is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "over-limit", "text": "a boolean concatenation of 161 positions, just over the limit, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "boolean-concatenation-of-164-positions", "test-digest": "a85af0c2b4114156", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "boolean-concatenation-of-161-positions", "test-digest": "c997698162510f79", "shows": ["over-limit"], "how": "read", "reader": "opus"},
+  {"test": "boolean-concatenation-of-164-positions", "test-digest": "a85af0c2b4114156", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean-concatenation-of-164-positions-control", "test-digest": "61cd7fcc743f012f", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "g2-concat-160-bound", "test-digest": "b34ba451e0bafb08", "shows": ["limit"], "how": "read", "reader": "opus"}]}

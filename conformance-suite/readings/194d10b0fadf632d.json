@@ -1,5 +1,11 @@
 {"rule-digest": "194d10b0fadf632d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "conflict", "text": "without the RETRY phrase the record operation conflict condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status shows that condition", "observable": "yes", "restricts": "no"},
+  {"id": "retry-attempts", "text": "with the RETRY phrase more attempts are made and the record is deleted", "observable": "yes", "restricts": "no"},
+  {"id": "retry-fails", "text": "a RETRY phrase that does not remove the record: the condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "not-removed", "text": "the record is not removed and may be accessed", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful", "text": "the DELETE statement is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict", "status", "retry-attempts"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "status", "retry-fails", "not-removed", "unsuccessful"], "how": "read", "reader": "opus"}]}

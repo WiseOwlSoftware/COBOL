@@ -1,5 +1,13 @@
 {"rule-digest": "04d84ff5037cd1ff",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "the arguments are evaluated individually from left to right", "observable": "yes", "restricts": "no"},
+  {"id": "argument-function", "text": "an argument is itself a function-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "argument-expression", "text": "an argument is an expression containing function-identifiers", "observable": "yes", "restricts": "no"},
+  {"id": "same-function", "text": "the function of an argument is the function the argument is specified for", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb3974_expression_subject_frozen_past_carrier", "test-digest": "e2c5ee982f7d4d1c", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "function_argument_is_the_same_function", "test-digest": "7d702c468ddf18ab", "shows": ["order", "argument-function", "same-function"], "how": "read", "reader": "opus"},
+  {"test": "pb3974_expression_subject_frozen_past_carrier", "test-digest": "e2c5ee982f7d4d1c", "shows": ["order", "argument-function"], "how": "read", "reader": "opus"},
+  {"test": "pb4709_integer_expression_argument", "test-digest": "77b763c87fd783c8", "shows": ["argument-function", "argument-expression"], "how": "read", "reader": "opus"},
+  {"test": "pb5893_argument_fixed_receiver_85", "test-digest": "949f93827bed0f20", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7235_table_all_ref_modified_held", "test-digest": "4f644765aeb01f39", "shows": ["order", "argument-function"], "how": "read", "reader": "opus"},
+  {"test": "pb8001_evaluate_quotient_subject_whole", "test-digest": "e9747ad6c09e5fd3", "shows": ["order", "argument-function"], "how": "read", "reader": "opus"}]}
