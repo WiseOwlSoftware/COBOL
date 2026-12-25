@@ -2620,33 +2620,6 @@
    ]
   },
   {
-   "id": "VCR-7.146",
-   "sources": [
-    "VCR-7.146"
-   ],
-   "verdict": "variant",
-   "change": "alters",
-   "title": "COMPUTE of a boolean stores the value in every position",
-   "rows-older": [
-    "2002-GR-14.8.7.3-3"
-   ],
-   "rows-newer": [
-    "2014-GR-14.9.7.3-3"
-   ],
-   "quotes-older": [
-    [
-     "§2002:14.8.7.3 GR3",
-     "The resulting value is moved to the data item referenced by identifier-2 according to the rules of the MOVE statement."
-    ]
-   ],
-   "quotes-newer": [
-    [
-     "§2014:14.9.7.3 GR3",
-     "The resulting value is then stored in each data item referenced by identifier-2."
-    ]
-   ]
-  },
-  {
    "id": "VCR-7.147",
    "sources": [
     "VCR-7.147"

@@ -1128,15 +1128,11 @@ public sealed record BoundBoolRef(Place Place) : BoundBoolExpr;
 /// Renders as the call's '0'/'1' string image through the ONE string channel.</summary>
 public sealed record BoundBoolCall(BoundIntrinsicCall Call) : BoundBoolExpr;
 
-/// <summary>The figurative <c>ALL B"…"</c> (and figurative ZERO, normalized to <c>ALL B"0"</c> at bind) — a
-/// positionless pattern that materializes to the OTHER operand's length (ISO §2023:8.3.3.6.4 GR2). <c>B-NOT ALL …</c>
-/// constant-folds to the flipped pattern at bind (ALL is positionless).
-/// <para>A positionless boolean value — the figurative ZERO ([ALL] ZERO, §2023:8.3.3.6.2 Format 1), the
-/// Format-6 <c>ALL B"…"</c> literal, or a B-NOT fold of either. <paramref name="IsAllLiteral"/> is true ONLY
-/// for a source-written Format-6 ALL literal — the operand §2023:8.8.2 rules 4/5 and §2023:14.9.8.3 SR3 restrict.
-/// Figurative ZERO is a DISJOINT §2023:8.8.2 alternative (its ALL is Format 1's optional word, §2023:8.3.3.6.3 SR2
-/// excludes figuratives from Format 6), and a fold result is not "the ALL literal" the source wrote —
-/// conflating them would reject `COMPUTE B = ZERO` and `= ALL ZERO` and `= B-NOT ZERO`.</para></summary>
+/// <summary>A figurative constant as a boolean operand, <c>ZERO</c> (<c>[ALL] ZERO</c>, §2023:8.3.3.6.2 Format 1) or the Format 6 <c>ALL B"…"</c>, where another
+/// operand gives it a length (ISO §2023:8.3.3.6.4 GR2): the sibling in a binary operation, the other side of a relation. The operand of a B-NOT or of a shift has the
+/// length of its own rule and is a <see cref="BoundBoolLiteral"/> (<c>BooleanExpressionBinder.AtOwnLength</c>).
+/// <para><paramref name="IsAllLiteral"/> is true for the Format 6 ALL literal, the operand §2023:8.8.2 rules 4 and 5 and §2023:14.9.8.3 SR3 restrict. ZERO is
+/// a DISJOINT §2023:8.8.2 alternative (its ALL is Format 1's optional word, §2023:8.3.3.6.3 SR2 excludes figuratives from Format 6).</para></summary>
 public sealed record BoundBoolAll(string Bits, bool IsAllLiteral = false) : BoundBoolExpr;
 
 /// <summary>A binary boolean operation (<paramref name="Op"/> ∈ <c>'&amp;'</c> B-AND / <c>'|'</c> B-OR /

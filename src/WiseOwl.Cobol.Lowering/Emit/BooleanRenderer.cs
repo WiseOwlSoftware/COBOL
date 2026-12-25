@@ -9,7 +9,7 @@ namespace WiseOwl.Cobol.Lowering.Emit;
 /// <summary>
 /// Builds a bound boolean expression (<see cref="BoundBoolExpr"/>, ISO §2023:8.8.2) as a side-effect-free emit-tree
 /// expression over the runtime <c>CobolBool</c> — a '0'/'1' bit-string value (D-B1).
-/// Rule 4 (§2023:8.8.2 :9364) guarantees at most one <see cref="BoundBoolAll"/> operand of a binary op, so the
+/// The binder leaves at most one <see cref="BoundBoolAll"/> operand in a binary op (<c>BooleanExpressionBinder.MakeBoolBinary</c>), so the
 /// <c>…All</c> runtime forms take the concrete side ONCE (never double-built) and the positionless pattern
 /// as a literal. This is the boolean-operator half of Phase-4 track (a) increment 2. A boolean SHIFT (§2023:8.8.2
 /// rule 8, 2023) carries an integer count, so the build is parameterized by a <see cref="NumericRenderer"/>
@@ -65,19 +65,14 @@ internal static partial class BooleanRenderer
         // have corrupted, so it carries no rule-1 wrap, as a numeric intrinsic's value carries none.
         public EmitExpr Visit(BoundBoolCall n) => num.BooleanFunctionOperand(() => new OperandCharacters(num).AsString(new BoundComputedOperand(n.Call), sending: sending));   // the boolean function's '0'/'1' image
         public EmitExpr Visit(BoundBoolAll n) => Bits(n.Bits);     // materialized at the combine site (…All forms)
-        public EmitExpr Visit(BoundBoolNot n) => Not(n.Operand);
+        public EmitExpr Visit(BoundBoolNot n) => B.Call(RuntimeRefs.CobolBool.Not, null, n.Operand.Accept(this));
         public EmitExpr Visit(BoundBoolBinary n) => Binary(n);
         public EmitExpr Visit(BoundBoolShift n) => Shift(n);
         public EmitExpr Visit(BoundBoolError n) => ConditionNodes.Shared.Loud(Str, n.Feature);
 
-        private EmitExpr Not(BoundBoolExpr op) =>
-            // A B-NOT ALL … already constant-folded at bind (BoundBoolAll); any other operand flips at runtime.
-            op is BoundBoolAll a ? Bits(a.Bits)
-                : B.Call(RuntimeRefs.CobolBool.Not, null, op.Accept(this));
-
         private EmitExpr Binary(BoundBoolBinary b)
         {
-            // Rule 4: at most one side is ALL. When one side is the positionless pattern, use the …All form so the
+            // At most one side is a BoundBoolAll. When one side is the positionless pattern, use the …All form so the
             // concrete side evaluates exactly once (an intrinsic/UDF operand must not double-build — future-proof).
             if (b.Left is BoundBoolAll la)
                 return B.Call(Combine(b.Op, all: true), null, b.Right.Accept(this), Bits(la.Bits));

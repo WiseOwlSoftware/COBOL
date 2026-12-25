@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Text;
 using WiseOwl.Cobol.Runtime.Screens;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -18,7 +19,7 @@ public sealed class VtWriterTests
     private static readonly TerminalSize Small = new(6, 20);
 
     private static int CellsOf(int codePoint) =>
-        codePoint > 0xFFFF ? DeviceWidth.OfPair(char.ConvertFromUtf32(codePoint)[0], char.ConvertFromUtf32(codePoint)[1]) : DeviceWidth.Of((char)codePoint);
+        ScreenCellWidth.Of(codePoint);
 
     private sealed class Device
     {
@@ -287,6 +288,111 @@ public sealed class VtWriterTests
         Assert.Equal(new Ecma48Screen.Cell("Z", ScreenAttributes.None, -1, -1), device.Shows[1, 6]);
     }
 
+    /// <summary>Section 5.6: a field is laid out in the cells of its own columns, so the field after one whose wide characters
+    /// do not fit starts at its column although both fields have one rendition; and the cursor of that field is at its column.</summary>
+    [Fact]
+    public void AFieldAfterWideCharacters_StartsAtItsOwnColumn_AlthoughBothFieldsHaveOneRendition()
+    {
+        var screen = new VirtualScreen(Small);
+        screen.Put(1, 1, "\u4E2D\u6587\u5B57", ScreenAttributes.None, -1, -1);   // three positions; the characters want six cells
+        screen.Put(1, 4, "NEXT", ScreenAttributes.None, -1, -1);
+        screen.CursorLine = 1;
+        screen.CursorColumn = 4;
+        var device = new Device(Small);
+        device.Present(screen);
+
+        Assert.Equal("\u4E2D", device.Shows[1, 1].Text);
+        Assert.Equal(" ", device.Shows[1, 3].Text);   // half of the second character does not fit in the field
+        Assert.Equal("N", device.Shows[1, 4].Text);
+        Assert.Equal("E", device.Shows[1, 5].Text);
+        Assert.Equal("X", device.Shows[1, 6].Text);
+        Assert.Equal("T", device.Shows[1, 7].Text);
+        Assert.Equal((1, 4), (device.Shows.CursorLine, device.Shows.CursorColumn));
+    }
+
+    /// <summary>A put of the characters a line already holds changes no cell of the screen and still divides the run it lands
+    /// in: the second character of the first field no longer has the cells of the spaces after it.</summary>
+    [Fact]
+    public void ARunThatIsDivided_IsLaidOutAgain_AlthoughNoCellChanged()
+    {
+        var screen = new VirtualScreen(Small);
+        screen.Put(1, 1, "\u4E2D\u6587  ", ScreenAttributes.None, -1, -1);
+        var device = new Device(Small);
+        device.Present(screen);
+        Assert.Equal("\u6587", device.Shows[1, 3].Text);
+
+        screen.Put(1, 3, "  ", ScreenAttributes.None, -1, -1);
+        Assert.False(screen.HasChanges);
+        device.Present(screen);
+        Assert.Equal("\u4E2D", device.Shows[1, 1].Text);
+        Assert.Equal(" ", device.Shows[1, 3].Text);
+        Assert.Equal(" ", device.Shows[1, 4].Text);
+
+        Assert.Equal("", device.Present(screen).Replace(Esc + "[1;1H", "", StringComparison.Ordinal));   // nothing more to draw
+    }
+
+    /// <summary>Random screens of runs that hold wide and combining characters, with a fixed seed. After each one, every run
+    /// of the screen stands in the cells of its own columns: a run of one-cell characters is shown cell for cell whatever its
+    /// neighbors hold, and the cells of any other run show characters of that run only, in their order, in its rendition.</summary>
+    [Theory]
+    [InlineData(4711)]
+    [InlineData(2014)]
+    public void EveryRun_IsShownInTheCellsOfItsOwnColumns(int seed)
+    {
+        var random = new Random(seed);
+        var size = new TerminalSize(6, 24);
+        var screen = new VirtualScreen(size);
+        var device = new Device(size);
+        device.Writer.Begin(size);
+        const string Characters = "AB c\u4E2D\u6587\u0301\uFF21 ";
+        for (int step = 0; step < 300; step++)
+        {
+            for (int n = random.Next(1, 4); n > 0; n--)
+            {
+                int line = random.Next(1, size.Lines + 1), column = random.Next(1, size.Columns + 1);
+                if (random.Next(10) == 0) { screen.ClearToEndOfLine(line, column); continue; }
+                char[] text = new char[random.Next(1, 9)];
+                for (int i = 0; i < text.Length; i++) text[i] = Characters[random.Next(Characters.Length)];
+                screen.Put(line, column, text, random.Next(3) == 0 ? ScreenAttributes.Underline : ScreenAttributes.None, -1, -1);
+            }
+            device.Present(screen);
+            AssertRunsShown(screen, device.Shows, step);
+        }
+    }
+
+    private static void AssertRunsShown(VirtualScreen screen, Ecma48Screen device, int step)
+    {
+        for (int line = 1; line <= screen.Size.Lines; line++)
+        {
+            int first = 1;
+            while (first <= screen.Size.Columns)
+            {
+                ScreenCell head = screen[line, first];
+                int end = first + 1;
+                while (end <= screen.Size.Columns && !screen.BeginsRun(line, end) && screen[line, end].Attributes == head.Attributes) end++;
+                string run = "", shown = "";
+                bool even = true;
+                for (int column = first; column < end; column++)
+                {
+                    char c = screen[line, column].Character;
+                    even &= CellsOf(c) == 1;
+                    run += c;
+                    Ecma48Screen.Cell cell = device[line, column];
+                    Assert.True(cell.Attributes == head.Attributes, $"step {step}, line {line}, column {column}: the run from {first} is {head.Attributes}, the device shows {cell}");
+                    shown += cell.Text;
+                }
+                string where = $"step {step}, line {line}, columns {first} to {end - 1}: the run is '{run}', the device shows '{shown}'";
+                if (even) Assert.True(run == shown, where);
+                else Assert.True(Visible(run.TrimStart('\u0301')).StartsWith(Visible(shown), StringComparison.Ordinal), where);
+                first = end;
+            }
+        }
+    }
+
+    /// <summary>The characters of a text without the spaces a layout may leave out or add. The device shows a run's characters
+    /// from its first, in order: a combining character at the start of a run is not drawn, and what does not fit is cut.</summary>
+    private static string Visible(string text) => text.Replace(" ", "", StringComparison.Ordinal);
+
     /// <summary>A line that held a wide character is drawn whole when it changes, so no half of the character stays.</summary>
     [Fact]
     public void ReplacingAWideCharacter_LeavesNothingOfIt()
@@ -388,5 +494,92 @@ public sealed class VtWriterTests
         shows.Write(written.ToString());
         Assert.True(shows.RenditionIsDefault);
         Assert.Equal((3, 1), (shows.CursorLine, shows.CursorColumn));
+    }
+
+    /// <summary>A terminal that left screen mode and enters it again shows the screen it is given then: the screens of two run
+    /// units that used one terminal one after the other.</summary>
+    [Fact]
+    public void AStreamTerminalThatEntersScreenModeAgain_ShowsTheNewScreen()
+    {
+        var written = new StringWriter();
+        var terminal = new StreamTerminal(null, written, Small);
+        var shows = new Ecma48Screen(Small, CellsOf);
+        var first = new VirtualScreen(Small);
+        terminal.EnterScreenMode(first);
+        first.Put(1, 1, "FIRST RUN UNIT", ScreenAttributes.ReverseVideo, -1, -1);
+        first.Put(4, 3, "ITS LAST LINE", ScreenAttributes.None, -1, -1);
+        terminal.Present(first);
+        terminal.LeaveScreenMode();
+
+        var second = new VirtualScreen(Small);
+        terminal.EnterScreenMode(second);
+        second.Put(2, 2, "SECOND", ScreenAttributes.None, -1, -1);
+        second.MarkPresented();   // the second screen's record of changes says nothing of what this device shows
+        terminal.Present(second);
+        shows.Write(written.ToString());
+        AssertShows(second, shows);
+    }
+
+    /// <summary>The reader of the pipe a stream terminal writes to has gone when the run unit ends: leaving screen mode has no
+    /// device to give back, and the run unit ends as it would have.</summary>
+    [Fact]
+    public void LeavingScreenMode_WhenTheWriterIsClosed_IsNoFailureOfTheRunUnit()
+    {
+        var written = new ClosingWriter();
+        var terminal = new StreamTerminal(null, written, Small);
+        var screen = new VirtualScreen(Small);
+        terminal.EnterScreenMode(screen);
+        terminal.Present(screen);
+        written.Closed = true;
+
+        terminal.LeaveScreenMode();
+
+        Assert.Throws<IOException>(() => terminal.Present(screen));   // a statement that draws still meets the failure
+    }
+
+    /// <summary>Row I7: a device that fails is an <see cref="IOException"/> to the statement that shows on it (CRT status 9002),
+    /// also when the failure is a writer its owner closed; and a reader its owner closed is the end of the input.</summary>
+    [Fact]
+    public void AClosedWriter_IsADeviceThatFailed_AndAClosedReader_IsTheEndOfTheInput()
+    {
+        var written = new StreamWriter(new MemoryStream());
+        var keys = new StreamReader(new MemoryStream("AB"u8.ToArray()));
+        var terminal = new StreamTerminal(keys, written, Small);
+        var screen = new VirtualScreen(Small);
+        terminal.EnterScreenMode(screen);
+        Assert.Equal(TerminalKey.Of('A'), terminal.ReadKey());
+        written.Dispose();
+        keys.Dispose();
+
+        screen.Put(1, 1, "X", ScreenAttributes.None, -1, -1);
+        Assert.Throws<IOException>(() => terminal.Present(screen));
+        Assert.Throws<IOException>(() => terminal.Bell());
+        Assert.Null(terminal.ReadKey());
+        terminal.LeaveScreenMode();
+
+        var closed = new StreamTerminal(null, written, Small);
+        Assert.Throws<IOException>(() => closed.EnterScreenMode(screen));
+    }
+
+    private sealed class ClosingWriter : StringWriter
+    {
+        public bool Closed { get; set; }
+
+        public override void Write(char value)
+        {
+            if (Closed) throw new IOException("the pipe is being closed");
+            base.Write(value);
+        }
+
+        public override void Write(StringBuilder? value)
+        {
+            if (Closed) throw new IOException("the pipe is being closed");
+            base.Write(value);
+        }
+
+        public override void Flush()
+        {
+            if (Closed) throw new IOException("the pipe is being closed");
+        }
     }
 }

@@ -120,18 +120,23 @@ public readonly record struct ScreenOperand
 public sealed class ScreenFieldSpec
 {
     /// <summary>One entry. <paramref name="parent"/> is the index of the containing entry, or -1; <paramref name="size"/> is the
-    /// number of character positions, 0 for a group or an item without data; <paramref name="attributes"/>,
+    /// number of character positions, 0 for a group or an item without data; <paramref name="fullDigits"/> is
+    /// <see cref="FullDigits"/>; <paramref name="attributes"/>,
     /// <paramref name="foreground"/> and <paramref name="background"/> hold only what this entry itself writes, because the engine
     /// resolves their hierarchy (§2023:13.17.4 GR1 and GR2) after SET ATTRIBUTE; <paramref name="behavior"/> is already resolved
-    /// through the hierarchy by the compiler; <paramref name="occurs"/> is this entry's own OCCURS integer, or 1.</summary>
+    /// through the hierarchy by the compiler; <paramref name="occurs"/> is the integer of the OCCURS clause this entry itself writes,
+    /// or 0 when it writes none. An entry that writes the clause is one dimension of a table, <c>OCCURS 1 TIMES</c> too, and each
+    /// of its occurrences has a number from 1.</summary>
     [GeneratedCodeCallable]
     public ScreenFieldSpec(int parent, bool isGroup, int size, ScreenFieldCategory category, ScreenAttributes attributes,
         ScreenBehavior behavior, ScreenOperand line, ScreenOperand column, ScreenOperand foreground, ScreenOperand background,
-        int occurs)
+        int occurs, int fullDigits = 0)
     {
+        ArgumentOutOfRangeException.ThrowIfNegative(fullDigits);
         Parent = parent;
         IsGroup = isGroup;
         Size = size;
+        FullDigits = fullDigits;
         Category = category;
         Attributes = attributes;
         Behavior = behavior;
@@ -139,6 +144,7 @@ public sealed class ScreenFieldSpec
         Column = column;
         Foreground = foreground;
         Background = background;
+        ArgumentOutOfRangeException.ThrowIfNegative(occurs);
         Occurs = occurs;
     }
 
@@ -150,6 +156,14 @@ public sealed class ScreenFieldSpec
 
     /// <summary>Character positions.</summary>
     public int Size { get; }
+
+    /// <summary>For a numeric or numeric-edited item, the number of character positions of its PICTURE that hold a digit character
+    /// when zero suppression takes effect in none of them: every digit position (<c>9</c>, <c>Z</c>, <c>*</c>, and all but the
+    /// first symbol of a floating insertion string) on both sides of the decimal point, and every <c>0</c> insertion position.
+    /// <c>-9(3)</c> has 3, <c>99B99</c> 4, <c>ZZ9.99</c> and <c>$$$9.99</c> 5, <c>ZZ00</c> 4, <c>S9(3)V99</c> 5. 0 for every
+    /// other entry. The FULL clause is tested with it (§2023:13.18.26.3 GR3 c): a digit position in which zero suppression has
+    /// taken effect shows no digit, so a number that shows fewer digits than this is not full.</summary>
+    public int FullDigits { get; }
 
     /// <summary>The category.</summary>
     public ScreenFieldCategory Category { get; }
@@ -172,7 +186,7 @@ public sealed class ScreenFieldSpec
     /// <summary>BACKGROUND-COLOR as this entry writes it.</summary>
     public ScreenOperand Background { get; }
 
-    /// <summary>The OCCURS integer, or 1.</summary>
+    /// <summary>The integer of the entry's own OCCURS clause, or 0 when the entry writes none.</summary>
     public int Occurs { get; }
 }
 

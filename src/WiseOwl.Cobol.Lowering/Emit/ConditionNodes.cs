@@ -196,9 +196,6 @@ internal readonly struct ConditionNodes(EmitBuilder b)
     /// <summary><c>CobolBool.IsTrue(value)</c>: a simple boolean condition is true iff the boolean value is 1 (§2023:8.8.4.3.4 GR1).</summary>
     public EmitExpr IsTrue(EmitExpr value) => b.Call(RuntimeRefs.CobolBool.IsTrue, null, value);
 
-    /// <summary><c>CobolBool.Equal(a, b)</c>: the value comparison of two boolean values with right zero-extension (§2023:8.8.4.2.8).</summary>
-    public EmitExpr BoolEqual(EmitExpr a, EmitExpr c) => b.Call(RuntimeRefs.CobolBool.Equal, null, a, c);
-
     // ── class conditions ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
 
     /// <summary><c>CobolClass.IsNumeric(operand)</c>: the content consists entirely of digits (§2023:8.8.4.4.4 GR3 n.2).</summary>
