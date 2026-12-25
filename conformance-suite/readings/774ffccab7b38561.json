@@ -1,10 +1,13 @@
 {"rule-digest": "774ffccab7b38561",
  "parts": [
   {"id": "accept", "text": "a positive integer argument-2 is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "excl", "text": "zero or a negative argument-2 is rejected at execution", "observable": "yes", "restricts": "no"},
-  {"id": "refuse", "text": "a source program that writes a zero, negative or non-integer argument-2 is not permitted", "observable": "yes", "restricts": "yes"}],
+  {"id": "excl-zero", "text": "the value zero is rejected at execution", "observable": "yes", "restricts": "no"},
+  {"id": "excl-neg", "text": "a negative value is rejected at execution", "observable": "yes", "restricts": "no"},
+  {"id": "refuse-nonint", "text": "an argument-2 that is no integer is not permitted", "observable": "yes", "restricts": "yes"},
+  {"id": "refuse-value", "text": "a source program that writes zero or a negative argument-2 is not permitted", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
  "pairs": [
-  {"test": "annuity-argument-2-not-an-integer", "test-digest": "541526a96f88c78a", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
-  {"test": "argument_values_excluded_from_2002", "test-digest": "08e14c3e89777d40", "shows": ["accept", "excl"], "how": "read", "reader": "sonnet"},
-  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["accept", "excl"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-annuity-argument-classes", "test-digest": "96390491537816ba", "shows": ["accept", "excl"], "how": "read", "reader": "sonnet"}]}
+  {"test": "annuity-argument-2-not-an-integer", "test-digest": "541526a96f88c78a", "shows": ["refuse-nonint"], "how": "read", "reader": "opus"},
+  {"test": "annuity_argument_2_not_an_integer_control", "test-digest": "bc8e572a04cd1ba2", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "argument_values_excluded_from_2002", "test-digest": "08e14c3e89777d40", "shows": ["accept", "excl-zero", "excl-neg"], "how": "read", "reader": "opus"},
+  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["accept", "excl-zero", "excl-neg"], "how": "read", "reader": "opus"},
+  {"test": "g2-annuity-argument-classes", "test-digest": "96390491537816ba", "shows": ["accept", "excl-zero", "excl-neg"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,11 @@
 {"rule-digest": "dc4b94b76fa2adc3",
  "parts": [
   {"id": "usage", "text": "a numeric argument is usage display or national", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"},
-  {"id": "int", "text": "a numeric argument is an unsigned integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "int-1", "text": "a numeric argument-1 with decimal places is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "int-2", "text": "a numeric argument-2 with decimal places is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "unsigned", "text": "a signed numeric argument is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
  "pairs": [
   {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "concat-of-an-item-with-decimals", "test-digest": "3cd3bc8c19156fc7", "shows": ["int"], "how": "read", "reader": "opus"},
+  {"test": "concat-of-an-item-with-decimals", "test-digest": "3cd3bc8c19156fc7", "shows": ["int-2"], "how": "read", "reader": "opus"},
+  {"test": "concat-of-an-item-with-decimals-first", "test-digest": "49d2a08e1d34c023", "shows": ["int-1"], "how": "read", "reader": "opus"},
   {"test": "pb5892_concat_p_scaled_integer", "test-digest": "3901d5220fb377a9", "shows": [], "how": "read", "reader": "opus"}]}

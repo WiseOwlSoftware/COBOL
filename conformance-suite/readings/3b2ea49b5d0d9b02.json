@@ -7,5 +7,5 @@
   {"id": "currency", "text": "argument-2 is the currency string matched in argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "numval-c-argument-2-of-another-class", "test-digest": "2a702e25a8425889", "shows": ["same-class"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_separators_and_currency_string", "test-digest": "071f3c01936aa52e", "shows": ["nonspace", "trim", "excluded", "currency"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_separators_and_currency_string", "test-digest": "dd957b792114cad9", "shows": ["nonspace", "trim", "excluded", "currency"], "how": "read", "reader": "sonnet"},
   {"test": "test_numval_c_has_the_argument_rules_of_numval_c", "test-digest": "d4b4d0d4a1ce72f9", "shows": ["nonspace", "trim", "excluded", "currency"], "how": "read", "reader": "sonnet"}]}

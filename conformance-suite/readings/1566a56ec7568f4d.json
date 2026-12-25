@@ -1,7 +1,9 @@
 {"rule-digest": "1566a56ec7568f4d",
  "parts": [
-  {"id": "num1", "text": "argument-1 numeric", "observable": "yes", "restricts": "no"},
-  {"id": "num2", "text": "argument-2, repeated, numeric", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "a numeric present value", "observable": "yes", "restricts": "no"}],
+  {"id": "num1", "text": "a numeric argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "num2", "text": "a numeric argument-2, repeated", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is of type numeric: its value has a fraction", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the present value of the series of amounts at the discount rate", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_74_3-1", "test-digest": "a7ff4c5318bdc5b3", "shows": ["num1", "num2", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_74_3-1", "test-digest": "a7ff4c5318bdc5b3", "shows": ["num1", "num2", "value"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["num1", "num2", "type", "value"], "how": "read", "reader": "opus"}]}

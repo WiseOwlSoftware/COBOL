@@ -6,6 +6,6 @@
   {"test": "2014-GR-7_3_15_3-5", "test-digest": "683f98055aa2c5d9", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "l1_fdt_argument3_time_form", "test-digest": "9153938fcc5c30c5", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "l1_formatted_time_seconds_range_ec", "test-digest": "77727f897e34a07f", "shows": ["implied"], "how": "read", "reader": "opus"},
-  {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "a3530eac3c278a61", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "cd6ca07a6ca4da6d", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "pb1379_time_form_floor_sdidi_carrier", "test-digest": "4b7e797ade8893fd", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "pb65_leap_second_off", "test-digest": "dffe7953f954c686", "shows": [], "how": "read", "reader": "opus"}]}

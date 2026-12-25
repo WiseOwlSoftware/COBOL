@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: arc_functions_and_annuity_values
 *> rules: [RV-15.7.4-1, RV-15.8.4-1, RV-15.10.4-1, RV-15.11.4-1,
-*>    RV-15.9.4-1, 2002-RV-15.8.3-1]
+*>    RV-15.9.4-1, 2002-RV-15.8.3-1, 2014-RV-15.7.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
@@ -58,6 +58,8 @@ MAIN-P.
     DISPLAY "ABS(17.25)     " E
     COMPUTE E = FUNCTION ABS(-4.5)
     DISPLAY "ABS(-4.5)      " E
+    COMPUTE E = FUNCTION ABS(0)
+    DISPLAY "ABS(0)         " E
     COMPUTE E ROUNDED = FUNCTION ANNUITY(0 4)
     DISPLAY "ANNUITY(0 4)   " E
     COMPUTE E ROUNDED = FUNCTION ANNUITY(1 1)

@@ -29,6 +29,8 @@
       *>   T3 TEST-NUMVAL-C of "$" and 32 digits        -> 33
       *>   T4 TEST-NUMVAL-F of 32 significand digits E+1 -> 32
       *>   V1 NUMVAL of the 31 digits is their value
+      *>   V5 NUMVAL-C of "$" and the 31 digits is their value
+      *>   V6 NUMVAL-F of the 31 digits and E+0 is their value
       *>   V2, V3, V4 NUMVAL, NUMVAL-C, NUMVAL-F of the 32-digit forms
       *>     break an argument rule, so EC-ARGUMENT-FUNCTION is set
       *>     (§2002:15.2 AR13 "If the evaluation of an argument results in
@@ -48,6 +50,8 @@
        01 S32 PIC X(32) VALUE "12345678901234567890123456789012".
        01 C32 PIC X(33) VALUE "$12345678901234567890123456789012".
        01 F32 PIC X(35) VALUE "12345678901234567890123456789012E+1".
+       01 C31 PIC X(32) VALUE "$1234567890123456789012345678901".
+       01 F31 PIC X(34) VALUE "1234567890123456789012345678901E+0".
        01 V PIC S9(9).
        01 R PIC 9(31).
        PROCEDURE DIVISION.
@@ -71,6 +75,12 @@
            COMPUTE R = FUNCTION NUMVAL(S31)
            IF R = 1234567890123456789012345678901
                DISPLAY "V1 OK" ELSE DISPLAY "V1 BAD" END-IF
+           COMPUTE R = FUNCTION NUMVAL-C(C31)
+           IF R = 1234567890123456789012345678901
+               DISPLAY "V5 OK" ELSE DISPLAY "V5 BAD" END-IF
+           COMPUTE R = FUNCTION NUMVAL-F(F31)
+           IF R = 1234567890123456789012345678901
+               DISPLAY "V6 OK" ELSE DISPLAY "V6 BAD" END-IF
            DISPLAY "V2"
            COMPUTE R = FUNCTION NUMVAL(S32)
            DISPLAY "V3"

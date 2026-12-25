@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-RV-15_46_3-1
-      *> rules: [2002-RV-15.46.3-1]
+      *> rules: [2002-RV-15.46.3-1, 2002-AR-15.46.2-1]
       *> accept: [2002]
       *> source-format: fixed
       *>---

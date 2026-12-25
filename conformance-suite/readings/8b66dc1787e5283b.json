@@ -6,4 +6,4 @@
   {"id": "value", "text": "the same value in the new base", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "intrinsics_string_2023", "test-digest": "2a5f6542f7532aa9", "shows": ["anum", "bases", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "rv_national_argument_functions", "test-digest": "b47952f1e7897a4a", "shows": ["anum", "nat", "bases", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "rv_national_argument_functions", "test-digest": "5f52da96eb2f083e", "shows": ["anum", "nat", "bases", "value"], "how": "read", "reader": "sonnet"}]}

@@ -25,4 +25,4 @@
   {"test": "pb5108_function_placement_85_legal", "test-digest": "2cb501924d2ec80f", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
   {"test": "pb5833-all-refmod-alphanumeric-max-min", "test-digest": "6f253e9bb4fcea5d", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
   {"test": "substitute", "test-digest": "7204eb9b6525c737", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
-  {"test": "suite23_move_concat_control", "test-digest": "01b7377775542a8d", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite23_move_concat_control", "test-digest": "3ace1ab8f8b01f8e", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"}]}

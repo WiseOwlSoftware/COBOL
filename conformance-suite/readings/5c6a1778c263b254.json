@@ -5,4 +5,5 @@
   {"id": "value", "text": "the character at the position in the program collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_15_3-2", "test-digest": "8b59b975ff5af3dd", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_15_4-1", "test-digest": "8f75643f43453bb8", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "RV-15_15_4-1", "test-digest": "8f75643f43453bb8", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["int", "type", "value"], "how": "read", "reader": "opus"}]}

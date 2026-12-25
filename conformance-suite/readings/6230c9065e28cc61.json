@@ -1,8 +1,11 @@
 {"rule-digest": "6230c9065e28cc61",
  "parts": [
   {"id": "meaning", "text": "a number of days succeeding December 31, 1600", "observable": "yes", "restricts": "no"},
-  {"id": "low", "text": "positive", "observable": "yes", "restricts": "no"},
-  {"id": "high", "text": "not above 3,067,671", "observable": "yes", "restricts": "no"}],
+  {"id": "low", "text": "positive: zero and a negative value are rejected at execution", "observable": "yes", "restricts": "no"},
+  {"id": "high", "text": "not above 3,067,671", "observable": "yes", "restricts": "no"},
+  {"id": "refuse-nonint", "text": "an argument-1 that is no integer is not permitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-AR-15_17_2-1", "test-digest": "f91f259d48b0a316", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-AR-15_17_2-1-2", "test-digest": "47ff3b1a00222822", "shows": ["low", "high"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_17_2-1", "test-digest": "f91f259d48b0a316", "shows": ["meaning"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_17_2-1-2", "test-digest": "47ff3b1a00222822", "shows": ["low", "high"], "how": "read", "reader": "opus"},
+  {"test": "fn85-date-of-integer-argument-with-a-fraction", "test-digest": "7c0af47b05133fb5", "shows": ["refuse-nonint"], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": ["meaning"], "how": "read", "reader": "opus"}]}
