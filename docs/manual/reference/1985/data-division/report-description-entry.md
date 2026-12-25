@@ -272,8 +272,9 @@ PAGE  2
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+51 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.14-Report-description/l1c27_global_report_counters`
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-no-clause`
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-no-clause-ok`
 - `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses`
@@ -283,6 +284,8 @@ PAGE  2
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
 - `conformance-suite/cases/8.4.3.1-Identifier/pb429_page_counter_receiving`
 - `conformance-suite/cases/8.4.3.14-LINAGE-COUNTER/pb1153_counter_register_character_image`
+- `conformance-suite/cases/8.4.6.2-Local-and-global-names/pb8151-line-counter-of-a-containers-local-report`
+- `conformance-suite/cases/8.4.6.2-Local-and-global-names/pb8151-page-counter-of-a-containers-local-report`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-line-counter-of-two-reports-not-qualified`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-line-counter-of-two-reports-not-qualified-control`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-page-counter-of-two-reports-not-qualified`
@@ -309,6 +312,7 @@ PAGE  2
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf36_06`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_f28_04`
+- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/line-counter-of-each-line-of-a-report-group-85`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/page-counter-in-a-sum-clause-85`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/page_counter_in_a_source_clause_85`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/r85-line-counter-qualified-by-file`

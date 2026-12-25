@@ -28,13 +28,26 @@ public enum OoSymbolOrigin
 }
 
 /// <summary>One override of a SUPER entry (<see cref="OoClassSymbol.SuperEntryOverrides"/>): the entry of
-/// <paramref name="Containing"/> for <paramref name="Key"/> in one half, which in an object of the overriding class resolves the
-/// invocation among <paramref name="Answers"/> (§2023:8.4.3.8.4 GR3).</summary>
-public sealed record SuperEntryOverride(OoClassSymbol Containing, ExternalizedMethodName Key, bool Factory, IReadOnlyList<OoMethodSymbol> Answers)
+/// <paramref name="Containing"/> whose first method is <paramref name="Declared"/>, the one that gives the entry its signature, which in an
+/// object of the overriding class resolves the invocation among <paramref name="Answers"/>, the methods of that CLR member (§2023:8.4.3.8.4 GR3).</summary>
+public sealed record SuperEntryOverride(OoClassSymbol Containing, OoMethodSymbol Declared, IReadOnlyList<OoMethodSymbol> Answers)
 {
-    /// <summary>The method the entry reaches as its containing class declares it, whose signature the entry has.</summary>
-    public OoMethodSymbol Declared => Containing.SuperEntryDefaults(Key, Factory).FirstOrDefault()
-        ?? throw new InvalidOperationException($"class '{Containing.Name}' has a SUPER entry for '{Key}' that reaches no method");
+    /// <summary>The half the entry is of (§2023:11.4).</summary>
+    public bool Factory => Declared.IsFactory;
+}
+
+/// <summary>One search that a class's own type makes when a method is invoked by a name (<see cref="OoClassSymbol.UniversalSearches"/>): the <paramref name="Methods"/> it asks, in resolution
+/// order, in the <paramref name="Factory"/> or the instance half, for the name or, with <paramref name="Containing"/>, for that name after an unqualified SUPER in a method of that
+/// superclass (§2023:8.4.3.8.4 GR3). <paramref name="ResultsHeld"/> says whether each CLR member returns the results of all its methods: two inherited methods that differ
+/// in the class of the returned object alone have one member.</summary>
+public sealed record MethodSearchByName(bool Factory, IReadOnlyList<OoMethodSymbol> Methods, bool ResultsHeld, OoClassSymbol? Containing = null)
+{
+    /// <summary>What the invocation goes by: the name's dispatch key, or an unqualified SUPER's.</summary>
+    public string Key => Containing is { } super ? NamingConvention.SuperSearchKey(super, Methods[0].DispatchKey) : Methods[0].DispatchKey;
+
+    /// <summary>Whether no one CLR member leads to all the methods, so that a typed invocation is made by the name too: they have several members, or one that does not return the results
+    /// of them all.</summary>
+    public bool IsApart => !ResultsHeld || Methods.Any(m => m.Slot != Methods[0].Slot);
 }
 
 /// <summary>The assembly an imported class or interface was taken from (DESIGN-external-repository §10.1): its file, its
@@ -194,7 +207,7 @@ public sealed class OoClassSymbol
     /// <summary>Whether the copy at <paramref name="position"/> (1-based, <see cref="CopiedSuperclasses"/>) renders its class's
     /// method <paramref name="m"/>. A copy stands above the emitted base, so a method it renders wins over the base's by C#
     /// dispatch: it renders <paramref name="m"/> unless a class of the emitted base's lineage that <see cref="Lineage"/>
-    /// inspects BEFORE the copied class defines the same name (§2002:9.3.5 GRL2.2 binds that one first). With the first
+    /// inspects BEFORE the copied class defines a method of the same CLR member (<see cref="MethodSlotKey"/>; §2002:9.3.5 GRL2.2 binds that one first). With the first
     /// superclass as the base, a copy renders exactly the methods the first lineage lacks.</summary>
     public bool CopyRenders(int position, OoMethodSymbol m)
     {
@@ -203,33 +216,33 @@ public sealed class OoClassSymbol
         foreach (var c in Lineage())
         {
             if (ReferenceEquals(c, copied)) return true;
-            if (derived.Contains(c) && c.OwnMethod(m.RosterKey, m.IsFactory) is not null) return false;
+            if (derived.Contains(c) && c.OwnMethod(m.Slot) is not null) return false;
         }
         throw new InvalidOperationException($"class '{Name}' carries '{copied.Name}', which is not on its lineage");
     }
 
     /// <summary>The method a C# base call made in the definition at <paramref name="position"/> of this class's emitted derivation
-    /// (0: the class's own type; k: its k-th copy) runs for the name <paramref name="key"/> in one half: the nearest copy below
+    /// (0: the class's own type; k: its k-th copy) runs for the CLR member <paramref name="slot"/>: the nearest copy below
     /// that renders it, else the emitted base's (C# dispatch below the copies follows <see cref="Lineage"/>), or null.</summary>
-    public OoMethodSymbol? BaseCallReach(int position, ExternalizedMethodName key, bool factory)
+    public OoMethodSymbol? BaseCallReach(int position, MethodSlotKey slot)
     {
         var copies = CopiedSuperclasses();
         for (int k = position + 1; k <= copies.Count; k++)
-            if (copies[k - 1].OwnMethod(key, factory) is { } m && CopyRenders(k, m)) return m;
-        return EmittedBase is { } b ? MethodRoster.Of(b, factory).Find(key) : null;
+            if (copies[k - 1].OwnMethod(slot) is { } m && CopyRenders(k, m)) return m;
+        return EmittedBase?.Lineage().Select(c => c.OwnMethod(slot)).FirstOrDefault(static m => m is not null);
     }
 
     /// <summary>The method a C# call on <c>this</c> made in the definition at <paramref name="position"/> of this class's emitted derivation (0: the class's own type; k: its k-th
-    /// copy) names for the name <paramref name="key"/> in one half: the definition's own when it renders one (a copy renders what <see cref="CopyRenders"/> says), else what a
+    /// copy) names for the CLR member <paramref name="slot"/>: the definition's own when it renders one (a copy renders what <see cref="CopyRenders"/> says), else what a
     /// base call made there reaches (<see cref="BaseCallReach"/>), or null. C# dispatch then runs the object's override (§2023:8.4.3.8.4 GR1: SELF is the object).</summary>
-    public OoMethodSymbol? SelfCallReach(int position, ExternalizedMethodName key, bool factory)
+    public OoMethodSymbol? SelfCallReach(int position, MethodSlotKey slot)
     {
         if (position == 0)
         {
-            if (OwnMethod(key, factory) is { } own) return own;
+            if (OwnMethod(slot) is { } own) return own;
         }
-        else if (CopiedSuperclasses()[position - 1].OwnMethod(key, factory) is { } copied && CopyRenders(position, copied)) return copied;
-        return BaseCallReach(position, key, factory);
+        else if (CopiedSuperclasses()[position - 1].OwnMethod(slot) is { } copied && CopyRenders(position, copied)) return copied;
+        return BaseCallReach(position, slot);
     }
 
     /// <summary>Whether a SUPER call that selected <paramref name="selected"/> (§2023:8.4.3.8.4 GR3/GR4), made in the definition at
@@ -237,7 +250,7 @@ public sealed class OoClassSymbol
     /// method below the caller. Where it does not, the call reaches the selected method's SUPER TARGET (<see cref="SuperTargets"/>)
     /// in the type <see cref="DefinitionSite"/> names.</summary>
     public bool SuperCallReaches(int position, OoMethodSymbol selected) =>
-        ReferenceEquals(BaseCallReach(position, selected.RosterKey, selected.IsFactory), selected);
+        ReferenceEquals(BaseCallReach(position, selected.Slot), selected);
 
     /// <summary>The emitted type, in this class's emitted derivation, that holds the definitions of <paramref name="owner"/> (this
     /// class or a class of its lineage): a class and a position of that class's own derivation (see <see cref="BaseCallReach"/>),
@@ -526,12 +539,21 @@ public sealed class OoClassSymbol
     /// presents them to a typed invocation: for each, the methods of the name it asks, in the order §2023:9.3.6
     /// inspects them (<see cref="MethodRoster.Candidates"/>). Any other name is answered by the dispatch below it, the inherited class's.
     /// Written once every body has bound, by <c>OoClassTable.ResolveSuperCalls</c>, which makes each method reachable from this class's
-    /// own type; <c>OoClassTable.UniversalAnswer</c> says which names those are.</summary>
-    public IReadOnlyList<(bool Factory, IReadOnlyList<OoMethodSymbol> Methods)> UniversalSearches => _universalSearches;
-    private readonly List<(bool Factory, IReadOnlyList<OoMethodSymbol> Methods)> _universalSearches = [];
+    /// own type; <c>OoClassTable.UniversalAnswer</c> says which names those are. The searches of the unqualified SUPERs of this class and its superclasses whose answers in an object of this class
+    /// no one CLR member leads to are among them, each under a key of its own (<see cref="MethodSearchByName.Key"/>).</summary>
+    public IReadOnlyList<MethodSearchByName> UniversalSearches => _universalSearches;
+    private readonly List<MethodSearchByName> _universalSearches = [];
 
-    /// <summary>Record one universal search (see <see cref="UniversalSearches"/>).</summary>
-    internal void RecordUniversalSearch(bool factory, IReadOnlyList<OoMethodSymbol> methods) => _universalSearches.Add((factory, methods));
+    /// <summary>Record one search (see <see cref="UniversalSearches"/>).</summary>
+    internal void RecordUniversalSearch(MethodSearchByName search) => _universalSearches.Add(search);
+
+    /// <summary>⛔ THE KEYS WHOSE SEARCH AN OBJECT OF THIS CLASS MAKES ITSELF, for a typed invocation too (<see cref="WiseOwl.Cobol.Runtime.CobolObject.ResolvesApart"/>), each with whether it does:
+    /// the CLR member the described class's method has does not lead to all its methods (<see cref="MethodSearchByName.IsApart"/>). A class that declares the method itself where its
+    /// superclass inherits several overrides them all, and does not.</summary>
+    public IEnumerable<(string Key, bool Apart)> SearchedApart(bool factory) =>
+        _universalSearches.Where(s => s.Factory == factory && (s.IsApart
+                || s.Containing is null && EmittedBase is { } b && MethodRoster.Of(b, factory).Candidates(s.Methods[0].RosterKey).Count > 1))
+            .Select(s => (s.Key, s.IsApart));
 
     /// <summary>The method-names of one half of this class's lineage whose answer this class can change: every name when it has several
     /// superclasses, else the names it declares itself.</summary>
@@ -543,6 +565,10 @@ public sealed class OoClassSymbol
     /// (<c>FindOwn</c>, <c>FindInherited</c>), never by a reader of its own.</summary>
     internal OoMethodSymbol? OwnMethod(ExternalizedMethodName name, bool factory) =>
         (factory ? _factoryMethods : _methods).TryGetValue(name, out var m) ? m : null;
+
+    /// <summary>The method this class's own definition declares whose CLR member is <paramref name="slot"/>, its superclasses not searched, or null.</summary>
+    internal OoMethodSymbol? OwnMethod(MethodSlotKey slot) =>
+        OwnMethod(slot.Name, slot.Factory) is { } m && m.Slot == slot ? m : null;
 
     /// <summary>Resolve a FACTORY method by name over THIS class and its base chain (§2023:9.3.6 — factory
     /// resolution walks INHERITS exactly like instance resolution, over the factory interface).</summary>

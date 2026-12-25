@@ -329,7 +329,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-111 conformance-suite test(s) name a rule of this entry in their header:
+127 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-currency-in-middle-flagged`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-float-right-of-point-flagged`
@@ -397,22 +397,31 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-plus-85`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/pb5924-pic-single-plus-85-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-asterisk-with-blank-when-zero`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-19-positions-with-p`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-9-before-asterisk`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-9-before-asterisk-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-9-before-z`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-9-before-z-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-a-with-z`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-a-with-z-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-alphanumeric-edited-each-symbol-alone`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-counts-and-places-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-cr-twice`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-cr-twice-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-db-not-rightmost`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-db-twice`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-db-twice-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-edited-19-positions-with-p`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-edited-with-each-symbol`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-final-period-not-last-clause`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-final-period-not-last-clause-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-lowercase-currency-symbol`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-lowercase-currency-symbol-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-lowercase-symbols`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-minus-and-currency-floating`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-minus-and-db`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-minus-and-db-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-minus-in-the-middle`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-numeric-19-digits`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-numeric-19-digits-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-a-renames-entry`
@@ -420,11 +429,17 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-an-index-data-item`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-of-an-index-data-item-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-on-a-group`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-one-minus-and-one-currency`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-one-minus-and-one-currency-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-period-twice`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-period-twice-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-repetition-factor-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-repetition-factor-signed`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-repetition-factor-zero`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-repetition-of-each-symbol`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-s-twice`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-s-twice-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-suppression-on-both-sides`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-symbols-counted-in-the-size`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-two-floating-strings`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-two-floating-strings-control`
@@ -432,6 +447,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-v-twice-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-v-with-period`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-v-with-period-control`
+- `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-without-a-digit-position`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-x-with-comma`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-x-with-comma-control`
 - `conformance-suite/cases/VI.5.9@1985-PICTURE-CLAUSE/r85-picture-x-with-cr`

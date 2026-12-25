@@ -63,6 +63,9 @@ internal sealed partial class CallEmitter
             b.Constant(NullableSending, null));
     }
 
+    /// <summary>The argument that is the value <paramref name="value"/> of the CLR type <paramref name="type"/>, which no data item or operand states: SELF.</summary>
+    internal EmitExpr ObjectArgument(CobolPassMode mode, EmitType type, EmitExpr value) => NewArg(mode, Cell(type, value));
+
     private EmitExpr Mode(CobolPassMode mode) => B.Constant(RuntimeRefs.Types.CobolPassMode, (int)mode);
 
     /// <summary>A carrier as the <c>ManagedPointer</c> the argument holds: a <c>ManagedPointer&lt;T&gt;</c> upcast, which C# and the IL leave implicit.</summary>
@@ -237,8 +240,9 @@ internal sealed partial class CallEmitter
     ///   <item>⛔ It is evaluated FOR THE FORMAL'S DESCRIPTION when the activating element knows it: GR9's second branch and GR10 make the crossing "a COMPUTE statement without
     ///     the ROUNDED phrase" into a record of the formal's description, so a quotient lands at the formal's fraction digits (`AS NESTED USING BY VALUE 1 / 3` into
     ///     PIC S9(5)V9(20) is not cut to 6 places). GR9's FIRST branch (no formal known) moves it "without conversion" and keeps the receiver-less render.</item>
-    ///   <item>⛔ An SDIDI value no formal can cut crosses at its own exponent (<c>CobolArgAdapt.SdidiValue</c>), and an engine's approximation by its shortest round-trip
-    ///     decimal (§2023:15.4: one value in every channel).</item>
+    ///   <item>⛔ An SDIDI value crosses at its own exponent (<c>CobolArgAdapt.SdidiValue</c>), so its formal's description alone cuts it, and into a floating-point formal as
+    ///     the binary64 the COMPUTE stores there, which has the range an <c>Int128</c> at a decimal scale lacks (1.0E+300, 1.0E-50, an infinity). An engine's approximation
+    ///     that no formal can cut crosses by its shortest round-trip decimal (§2023:15.4: one value in every channel).</item>
     ///   <item>⛔ The float lane crosses as a float (`01 F FLOAT-LONG VALUE 1.5` to a PIC S9(3)V99 formal is 001.50, GR10), and the fixed-point lane as an Int128 cell, the
     ///     conversion WIDENING: a narrowing would cross an argument beyond 18 digits as its modular low-order bits.</item>
     /// </list></summary>
@@ -255,11 +259,14 @@ internal sealed partial class CallEmitter
             rendered = rendered.Wide && (rendered.Scale == 0 || NumericLanes.DigitBound(NumericRenderer.Facts(rendered)) <= PicInfo.CarrierDigitBound)
                 ? NumericRenderer.TransferWide(rendered, rendered.Scale, CobolRounding.Truncation, checkedTransfer: true, unsignedWide: false, lowOrderBits: 0)
                 : NumericRenderer.LowerWide(rendered);
-        if (rcv.Receiverless && num.SdidiOfNode(rendered) is { } dec)
-            return SdidiArg(a.Mode, dec);
+        if (num.SdidiOfNode(rendered) is { } dec)
+            return rcv.Real
+                ? NewArg(a.Mode, Cell(Real, ToReal(new NumNodes(b).FloatResultantStore(new NumX(dec, 0, Dec: true), rcv.Rounding, rcv.Single,
+                    raise: ecState.SizeTruncationChecking, rcv.UnderflowIsSizeError ?? false))))
+                : SdidiArg(a.Mode, dec);
         if (rcv.Receiverless && rendered is { Real: true, Approximate: true })
-            return SdidiArg(a.Mode, b.Call(RuntimeRefs.CobolDec.FromApproximation, null, rendered.Node));
-        NumX x = num.Landed(rendered, rcv);
+            return SdidiArg(a.Mode, b.Call(RuntimeRefs.CobolDec.FromNativeApproximation, null, rendered.Node));   // a standard mode's value is an SDIDI already
+        NumX x = rendered;
         // An engine's approximation that reaches the transfer still a binary64 (a sum over a function's value, a held one) lands at a fixed-point formal's scale as the
         // COMPUTE lands it, by its shortest round-trip decimal; a float item's content crosses as itself.
         if (x is { Real: true, Approximate: true } && rcv.RoundsAtItsScale)
@@ -562,6 +569,10 @@ internal sealed partial class CallEmitter
             : x.Dec ? NewSending(chars, image, computed: computed)
             : NewSending(chars, image, value: (ToWide(x.Node), x.Scale), computed: computed);
     }
+
+    /// <summary><see cref="DeEditOf"/> for an item that sends one, or null for any other.</summary>
+    internal EmitExpr? DeEditOfSender(DataItem item) =>
+        item is { IsGroup: false, Pic: { Category: PicCategory.NumericEdited } edited } && (edited.LocaleEdit is not null || edited.EditMask is not null) ? DeEditOf(item) : null;
 
     /// <summary>A numeric-edited sender's de-edit, <c>static __e => value</c> over the characters it sends (§2023:14.9.25.4 GR5; <see cref="NumValue.DeEditedExact"/>, which holds
     /// the §2023:14.6.13.2 GR4 test).</summary>

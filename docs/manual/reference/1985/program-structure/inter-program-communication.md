@@ -250,10 +250,13 @@ SCOPEDEMO SEES HELPER OUTER
 ## Proven by
 
 <!-- generated:proven-by -->
-122 conformance-suite test(s) name a rule of this entry in their header:
+126 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
+- `conformance-suite/cases/8.4.5@2014-Scope-of-names/2014-GR-8_4_5_1-3`
+- `conformance-suite/cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_3-p1-index`
+- `conformance-suite/cases/8.4.6.2-Local-and-global-names/GR-8_4_6_2_3-p1-index-control`
 - `conformance-suite/cases/8.4.6.2-Local-and-global-names/global-record-qualified-by-a-redeclared-file-name`
 - `conformance-suite/cases/8.4.6.2-Local-and-global-names/global-record-under-a-redeclared-file-name`
 - `conformance-suite/cases/8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element`
@@ -267,6 +270,7 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/II.6.5@1985-INTRA-PROGRAM-COMMUNICATION/1985-GR-II_6_5_1-1`
 - `conformance-suite/cases/II.6.5@1985-INTRA-PROGRAM-COMMUNICATION/1985-GR-II_6_5_1-4`
 - `conformance-suite/cases/II.6.5@1985-INTRA-PROGRAM-COMMUNICATION/1985-GR-II_6_5_1-4-use-85`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-1`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-GR-X_1_3_8_3-p1`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8-L3_2-contained-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/1985-SR-X_1_3_8-L3_2-control-85`

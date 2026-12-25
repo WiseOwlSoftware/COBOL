@@ -129,25 +129,29 @@ internal static class OverrideResolver
 
     /// <summary>Whether the edition resolves a method by its signature (§2014:9.3.6, §2023:9.3.6) and so relates an OVERRIDE to a method of
     /// the same signature (§2014:11.7.2 SR3, §2023:11.7.3 SR3), or by the method-name alone (§2002:9.3.5, §2002:11.6.2 SR3).</summary>
-    private static bool ResolvesBySignature(EditionContext edition) =>
+    [EditionDerived]
+    internal static bool ResolvesBySignature(EditionContext edition) =>
         DialectBehaviors.IsActive(DialectBehavior.MethodResolutionBySignatureMatch, edition.DialectLevel);
 
-    /// <summary>Write the resolution signature of every method of the table's classes (<see cref="OoMethodSymbol.ResolutionSignature"/>): run by
+    /// <summary>Write the resolution signature of every method of the table's classes and every prototype of its interfaces (<see cref="OoMethodSymbol.ResolutionSignature"/>): run by
     /// <c>BinderDriver</c> once every restricted pointer names its prototype (a USAGE clause's TO phrase is part of the signature) and
     /// before any signature is compared or any body binds. COBOL-2002 has none (§2002:9.3.5 asks the name alone).</summary>
     public static void DescribeSignatures(OoClassTable table, EditionContext edition) =>
-        DescribeSignatures(table.ClassDefinitions.Concat(table.CopySources).Append(table.StandardBase), edition);
+        DescribeSignatures(table.ClassDefinitions.Concat(table.CopySources).Append(table.StandardBase).SelectMany(MethodsOf)
+            .Concat(table.InterfaceDefinitions.SelectMany(static i => i.Prototypes)), edition);
 
-    /// <summary><see cref="DescribeSignatures(OoClassTable, EditionContext)"/> over <paramref name="classes"/>: an imported class's are written by
+    /// <summary>The methods both halves of <paramref name="cls"/> declare.</summary>
+    internal static IEnumerable<OoMethodSymbol> MethodsOf(OoClassSymbol cls) => cls.Methods.Concat(cls.FactoryMethods);
+
+    /// <summary><see cref="DescribeSignatures(OoClassTable, EditionContext)"/> over <paramref name="methods"/>: those of an imported class or interface are written by
     /// <see cref="OoClassTable.DescribeImports"/>.</summary>
-    internal static void DescribeSignatures(IEnumerable<OoClassSymbol> classes, EditionContext edition)
+    internal static void DescribeSignatures(IEnumerable<OoMethodSymbol> methods, EditionContext edition)
     {
         if (!ResolvesBySignature(edition)) return;
-        foreach (var cls in classes)
-            foreach (var m in cls.Methods.Concat(cls.FactoryMethods))
-                if (m.Binding is { } binding)
-                    m.ResolutionSignature = string.Join(";", binding.Formals.Select(f => ActivationDescriptions.SignatureOf(f.Item, edition.Edition)))
-                        + (binding.Returning is { } returning ? " returning " + ActivationDescriptions.SignatureOf(returning, edition.Edition) : "");
+        foreach (var m in methods)
+            if (m.Binding is { } binding)
+                m.ResolutionSignature = string.Join(";", binding.Formals.Select(f => ActivationDescriptions.SignatureOf(f.Item, edition.Edition)))
+                    + (binding.Returning is { } returning ? " returning " + ActivationDescriptions.SignatureOf(returning, edition.Edition) : "");
     }
 
     /// <summary>⛔ OVERRIDE BY SIGNATURE, WHERE THE EDITION HAS ONE. §2023:11.7.3 SR3 (§2014:11.7.2 SR3): "If the OVERRIDE phrase is specified,
@@ -187,12 +191,59 @@ internal static class OverrideResolver
         }
     }
 
+    /// <summary>⛔ A PROTOTYPE OF A NAME ITS INTERFACE INHERITS, the interface twin of <see cref="CheckSignatures"/>. §2023:11.7.3 SR4 b) (§2014:11.7.2 SR4 b)): "no
+    /// inherited method prototype shall have the same method resolution signature as the method prototype declared by this method definition", and SR2 forbids OVERRIDE in a
+    /// prototype, so one of the same signature is refused (COBOL2761); COBOL-2002 compares the names (§2002:11.6.2 SR4 b)). One of another signature (a group opposite an
+    /// elementary alphanumeric item, a returning item of a subclass) is legal when it conforms to the inherited one: SR9 asks it of a method-name "inherited or
+    /// implemented by the containing definition" (COBOL0829), and "The inheriting interface shall always conform to each of the inherited interfaces" (§2023:9.3.10).
+    /// <para>This is no parametric polymorphism (§2023:A.4.10 item 3): that is two methods of one name in ONE definition (COBOL0822), while SR4 b) compares a declared
+    /// prototype with an INHERITED one and states no optional feature as its condition.</para></summary>
+    public static void CheckPrototypes(OoClassTable table, SourceMap sources, EditionContext edition)
+    {
+        foreach (var isym in table.InterfaceDefinitions)
+            foreach (var own in isym.Prototypes)
+                foreach (var inherited in isym.InheritedClosure(includeSelf: false))
+                {
+                    if (inherited.FindOwnPrototype(own.RosterKey) is not { } proto) continue;
+                    if (ResolvesBySignature(edition) && (HasRefusedSignature(own) || HasRefusedSignature(proto))) continue;   // as for a class's method (CheckSignatures)
+                    using var atPrototype = edition.At(sources.Of(own));
+                    if (own.ResolutionSignature == proto.ResolutionSignature)
+                    {
+                        edition.Error(DiagnosticCatalog.InterfacePrototypeRedeclaresInherited,
+                            $"interface '{isym.DisplayName}', method '{own.DisplayName}': the method prototype has the same "
+                            // What the rule compares: the name in COBOL-2002, the method resolution signature from 2014.
+                            + $"{edition.Edition.Choose("name", "method resolution signature", y2002: "name", y2014: "method resolution signature")} as one inherited from interface '{inherited.DisplayName}' ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR4b", "§2023:11.7.3 SR4b", y2014: "§2014:11.7.2 SR4b")}; "
+                            + "OVERRIDE, the only way to redeclare an inherited method, is forbidden in a prototype by SR2)");
+                        break;
+                    }
+                    if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption, as for a class's method (OoConformance.ValidateOverrideSignatures)
+                    bool conforms = true;
+                    foreach (var err in OoConformance.InheritedPrototypeMismatches(table, edition.Edition, isym, (isym, own), (inherited, proto)))
+                    {
+                        conforms = false;
+                        edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
+                            $"interface '{isym.DisplayName}', method '{own.DisplayName}', a name inherited from interface '{inherited.DisplayName}': {err}; "
+                            + edition.Edition.CiteRule("§2023:11.7.3 SR9", "§2023:11.7.3 SR9", y2002: "§2002:11.6.2 SR9", y2014: "§2014:11.7.2 SR9"));
+                    }
+                    if (!conforms) break;
+                }
+    }
+
     /// <summary>Was a parameter or the returning item of <paramref name="m"/>, or its description, refused?</summary>
     private static bool HasRefusedSignature(OoMethodSymbol m) =>
         m.Binding is { } binding && (binding.HeaderItemRefused || binding.Formals.Any(static f => Refused(f.Item)) || binding.Returning is { } returned && Refused(returned));
 
     private static bool Refused(DataItem item) =>
         DataItem.HasRefusedDescription(item) || item.LengthClauseRefused || item.Pic?.ObjectRef is { NameRefused: true };
+
+    /// <summary>The method of <paramref name="roster"/>'s class whose CLR member the prototype <paramref name="proto"/> is implemented by, or null when the class has none of the name: of the
+    /// several members a class can have of one name (<see cref="OoMethodSymbol.Slot"/>), the one described as the prototype is, since methods that conform have one description.</summary>
+    internal static OoMethodSymbol? Implementing(MethodRoster roster, OoMethodSymbol proto)
+    {
+        var first = roster.Find(proto.RosterKey);
+        return first is null || first.Slot.Digest == proto.Slot.Digest ? first
+            : roster.Class!.Lineage().Select(c => c.OwnMethod(proto.RosterKey, roster.Factory)).FirstOrDefault(m => m?.Slot.Digest == proto.Slot.Digest) ?? first;
+    }
 
     /// <summary>⛔ ONE C# MEMBER NAME PER METHOD SLOT, NEVER THE NAME OF A TYPE THAT DECLARES IT.
     /// Every method that C# requires to share one member name is one SLOT: an override and the method it overrides
@@ -214,6 +265,8 @@ internal static class OverrideResolver
     /// <para>⛔ THE NAME STATES WHAT THE PARAMETERS AND THE RETURNING ITEM ARE (<see cref="NamingConvention.DescribedMethodName"/>), so that a module compiled against another description does not reach the
     /// method. The members of a slot conform to each other (§2023:11.7.3 SR9, §2023:9.3.11), and descriptions that conform have one digest (<see cref="MethodSignatureKey"/>), so the slot's
     /// first method states it for all.</para>
+    /// <para>A slot is of one externalized name (§2023:11.7.4 GR1b), and its members can have method-names of their own: two prototypes <c>M AS "X"</c> and <c>M AS "Y"</c>
+    /// are two slots that one class implements, so a name that literal-1 gives is stated with the description.</para>
     /// <para>Run once every override is marked (<see cref="ResolveOverrides"/>) and every restricted pointer has its prototype, before any procedure binds an INVOKE
     /// (<c>OoBinder</c> reads <see cref="OoMethodSymbol.ClrName"/>).</para></summary>
     public static void NameMethodSlots(OoClassTable table)
@@ -262,7 +315,7 @@ internal static class OverrideResolver
         foreach (var cls in table.Classes)
             foreach (bool factory in new[] { false, true })
                 foreach (var proto in ObjectReferenceFacts.ImplementsClosure(cls, factory).SelectMany(table.Names.AllPrototypes))
-                    if (MethodRoster.Of(cls, factory).Find(proto.RosterKey) is { } impl)
+                    if (Implementing(MethodRoster.Of(cls, factory), proto) is { } impl)
                     {
                         // A standard or imported interface's prototype is in no roster above; it joins the slot of the method that
                         // implements it, under the name the runtime or the built assembly gave it. A prototype of the group that a
@@ -282,7 +335,9 @@ internal static class OverrideResolver
             var described = fixedName is null ? members.First(m => m.OverrideOf is null) : null;
             string name = fixedName ?? described!.ClrName;
             if (members.Any(m => enclosing[m] == name && !m.HasFixedClrName)) name = NamingConvention.ClassNamedMethodName(name);
-            if (described is { Binding: { } binding }) name = NamingConvention.DescribedMethodName(name, MethodSignatureKey.Digest(binding));
+            if (described is { Binding: { } binding })
+                name = NamingConvention.DescribedMethodName(name, MethodSignatureKey.Digest(binding,
+                    described.Accessor is '\0' && new ExternalizedMethodName(described.Name) != described.RosterKey ? described.RosterKey : null));
             foreach (var m in members)
                 if (!m.HasFixedClrName) m.ClrName = name;
         }

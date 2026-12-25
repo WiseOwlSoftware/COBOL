@@ -124,8 +124,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/15.75.3-Argument-rules/l1_random_unseeded_first_reference`
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/1989-FMT-A_2_35_2`
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/1989-GR-A_2_35_1-p1`
 - `conformance-suite/cases/A.2.35@1985-RANDOM-FUNCTION/fn85-random-is-spread-over-the-interval`

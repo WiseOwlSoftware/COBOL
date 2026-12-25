@@ -157,6 +157,7 @@ segment, the independent segment must be the one that holds the SORT statement (
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-85-FORMAT3-KEY-MINIMUM** (determination): at COBOL-85 a format 3 RECORD clause's "minimum record size specified for the file" is the smaller of integer-4 and the smallest record described
 - **D-DEBUG-COMMENT** (determination): a debugging section without WITH DEBUGGING MODE, and a SORT or MERGE in one
 - **D-SKE** (determination): a SORT/MERGE key whose length varies, at every edition ([§2023:14.9.40.3 SR6d](../../../../standard/2023/clause-14-9-40/#14-9-40-3-sr6), [§2023:14.9.24.3 SR4d](../../../../standard/2023/clause-14-9-24/#14-9-24-3-sr4))
 - **D-SORT-GIVING-SAME-85** (determination): two GIVING files of one SORT in a SAME RECORD AREA clause
@@ -322,10 +323,12 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-88 conformance-suite test(s) name a rule of this entry in their header:
+100 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
+- `conformance-suite/cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-9-2`
+- `conformance-suite/cases/14.9.36@2014-SORT-statement/2014-SR-14_9_36_2-9-2-control`
 - `conformance-suite/cases/14.9.40-SORT/l1c29-sort-file-not-sd`
 - `conformance-suite/cases/14.9.40-SORT/l1c29-sort-file-not-sd-control`
 - `conformance-suite/cases/14.9.40-SORT/l1c29_sort_through_thru_equivalent`
@@ -350,6 +353,9 @@ WEST100D1
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-giving-sort-merge-file`
+- `conformance-suite/cases/14.9.40-SORT/sort-second-key-across-the-minimum`
+- `conformance-suite/cases/14.9.40-SORT/sort-second-key-across-the-minimum-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-and-giving-same-sort-area`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-largest`
@@ -358,6 +364,7 @@ WEST100D1
 - `conformance-suite/cases/14.9.40-SORT/sort-using-record-below-smallest-control`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file`
 - `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file-control`
+- `conformance-suite/cases/14.9.40-SORT/suite14_sort_giving_opened_after_input`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-closes-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb3511_sort_merge_procedure_ends_at_last_paragraph`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb7175_sort_merge_record_ranges`
@@ -377,6 +384,10 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-giving-invalid-key-use`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-keep-record-sizes`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-range-has-declaratives`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-other-independent-segment`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-other-independent-segment-control`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-partly-independent`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-partly-independent-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-procs-two-independent-segments`
@@ -397,10 +408,10 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6682_sort_key_past_record_contains_minimum-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6767-critical-using-open-terminates-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6770_sort_key_past_smallest_record_under_record_contains`
-- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6827_sort_release_odo_record_key_past_minimum`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-keep-sizes-occurs-depending`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-range-by-call-and-exit`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-ends-at-the-minimum-record-size`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-outside-record-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-outside-record-85-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-under-occurs-85`
@@ -409,7 +420,9 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-variable-occurrence-85-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-with-occurs-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-with-occurs-85-control`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-second-key-with-occurs-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5a`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5b`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_pb704_sort_duplicates_in_order_85`
+- `conformance-suite/wiseowl/cases/XI.4.4@1985-SORT-STATEMENT/pb6827_sort_release_odo_record_key_past_minimum`
 <!-- /generated:proven-by -->

@@ -3,7 +3,7 @@
  "rule-digest": "772d3e58a47c",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#CobolDec",
- "test-ref": "conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb4569_standard_decimal_power_is_34_digits; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_even; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range",
+ "test-ref": "conformance:cases/8.8.1.5.4-Exponentiation-in-standard-decimal-arithmetic/pb4569_standard_decimal_power_is_34_digits; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_round_even; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb145_pow_range; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_signaling_nan_is_data_incompatible",
  "editions": "2014,2023",
  "notes": "§2023:8.8.1.5.2. Results at decimal128 precision: pb4569 and pb145_round_even; the same overflow and underflow exceptions: pb145_pow_range. Subnormal rounding at the 1E-6176 quantum at each operation: probe only."
 }

@@ -130,8 +130,8 @@ public static class ActivationMatch
     /// (rule 4) or BY VALUE (rule 5): when <paramref name="formal"/> is "class index, object, or pointer" it "may be a
     /// receiving data item in a SET statement with the parameter of the invocation as a sending data item", otherwise "may
     /// be a receiving data item in a MOVE statement" with it as the sender. "May be" is the statement's validity, as for
-    /// <see cref="ReturningMatches"/>. A literal that would truncate still matches: resolution step 5 repeats the search
-    /// "ignoring the requirements ... that the SET and MOVE statements not cause truncation", and validity never asks it.
+    /// <see cref="ReturningMatches"/>. A literal that would be truncated passes this relation: whether it does is a question of its value,
+    /// which the method search asks apart (steps 3 to 5; <c>LiteralTruncation</c>).
     /// The a) phrase agreement and the b) OMITTED rule are syntax rules of a typed INVOKE (§2023:14.9.23.3 SR5a / SR5b and
     /// SR18), asked before this. Null when <paramref name="argument"/> matches, else the reason.</summary>
     public static string? ContentMatchViolation(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses)
@@ -147,6 +147,36 @@ public static class ActivationMatch
             ? $"the formal parameter ({formal}) may not be the receiving item of a MOVE statement with the argument "
               + $"({argument}) as the sending item (ISO {clauses.MethodMatch} {move}): {why}"
             : null;
+    }
+
+    /// <summary>⛔ THE CRITERIA OF AN EXACT MATCH OVER TWO DESCRIPTIONS (§2023:9.3.6, 1) to 3)). They are the identities match rule 3 c) to e) states for an argument passed by reference, so that
+    /// relation is asked, with one difference: rule 3 e) reads the ANY LENGTH clause of a parameter as one that takes an argument of any length (docs/conformance D-RM1 a)), because an
+    /// argument passed by reference would else have no such parameter to match. Criterion 3 only prefers one of several methods that match, and asks "the same ANY LENGTH ... clauses"
+    /// as it says: an item without the clause is described otherwise than a parameter with it.</summary>
+    public static bool DescribedAlike(ActivationDescription argument, ActivationDescription formal, ConformanceClauses clauses) =>
+        argument.AnyLength == formal.AnyLength && MatchViolation(argument, formal with { ByValue = false }, clauses) is null;
+
+    /// <summary>⛔ WHETHER THE ARGUMENT <paramref name="argument"/>, PASSED BY CONTENT OR BY VALUE, MEETS <paramref name="formal"/> IN THE STEP OF THE SEARCH IT IS IN
+    /// (§2023:9.3.6 steps 1 to 5; <see cref="CobolInvokeArg.Step"/>): it is passed as the parameter is specified (match rules 4 a) and 5 a)), an omitted one has an OPTIONAL parameter
+    /// (4 b) and 5 b), which is an exact match), the SET or MOVE is valid (<see cref="ContentMatchViolation"/>), and in steps 1 and 2 the two are described alike
+    /// (<see cref="DescribedAlike"/>). In steps 3 and 4 a literal is not truncated (<paramref name="capacity"/>). An ACTIVE-CLASS parameter is met by an object of the class the method is
+    /// invoked on, exactly (exact-match criteria 2 d) and e)).</summary>
+    internal static bool Meets(CobolInvokeArg argument, ActivationDescription formal, LiteralCapacity capacity, CobolObject receiver)
+    {
+        var sent = argument.Sent!.Value;
+        if (sent.Mode is CobolPassMode.Value != formal.ByValue) return false;
+        if (argument.Omitted) return formal.Optional;
+        if (formal is { Shape: ActivationShape.ObjectReference, ObjectKind: ObjectReferenceKind.ActiveClass })
+            return argument.Description.Shape is ActivationShape.ObjectReference or ActivationShape.PredefinedNull
+                && ActiveClassValueMatches(sent.Carrier.ObjectReferenceValue, formal.Factory, receiver);
+        var clauses = ConformanceClauses.InForce;
+        if (ContentMatchViolation(argument.Description, formal, clauses) is not null) return false;
+        return argument.Step switch
+        {
+            MethodMatchStep.Exact => argument.Equivalent is { } described && DescribedAlike(described, formal, clauses),
+            MethodMatchStep.Match => argument.Literal is not { } literal || !capacity.Truncates(literal),
+            _ => true,
+        };
     }
 
     /// <summary>ISO §2023:9.3.6 match rules 6 and 7, split on the INVOCATION's returning item <paramref name="receiving"/>:

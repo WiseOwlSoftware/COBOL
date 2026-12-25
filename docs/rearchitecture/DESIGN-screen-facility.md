@@ -71,24 +71,24 @@ the hierarchy is the one that takes effect").
 
 | Clause | Operands and syntax rules | Effect | Group |
 |---|---|---|---|
-| LINE (§2023:13.18.35 format 2) | `[PLUS\|+\|MINUS\|-] {identifier\|integer}`; identifier an "elementary unsigned integer data item" of the file, working-storage, local-storage or linkage section (SR12); no PLUS or MINUS "for the first elementary item in a screen record" (SR13) | D A: section 2.4 | section 2.4 |
+| LINE (§2023:13.18.35 format 2) | `[PLUS\|+\|MINUS\|-] {identifier\|integer}`; identifier an "elementary unsigned integer data item" (§2023:13.18.35.3 SR12) of the file, working-storage, local-storage or linkage section; no PLUS or MINUS "for the first elementary item in a screen record" (SR13) | D A: section 2.4 | section 2.4 |
 | COLUMN, COL (§2023:13.18.14 format 2) | same shape (SR12, SR13) | D A: section 2.4 | section 2.4 |
 | BLANK LINE, BLANK SCREEN (§2023:13.18.7) | group: SCREEN only | D: before the item's data, clear the item's whole line (GR1), or "the screen is cleared and the cursor is placed at line 1, column 1" (GR2); with a color clause in the hierarchy BLANK SCREEN sets the screen's default colors "until the same combination is encountered" (GR3, GR4). A: "ignored during all phases" (GR5) | lowest level |
 | ERASE (§2023:13.18.21) | `EOL` = `END OF LINE`, `EOS` = `END OF SCREEN` (SR1, SR2) | D: clear from the item's coordinates to the end of the line or screen before its data (GR1). A: ignored (GR2) | lowest level |
 | BELL (§2023:13.18.6) | none | D: "The audio tone sounds once at the start of the execution of the DISPLAY screen statement regardless of how many entries specify the clause" (GR1) | each elementary item (GR2) |
 | BLINK, UNDERLINE, REVERSE-VIDEO (§2023:13.18.9, 13.18.59, 13.18.48) | none | D A: the attribute of every character of the item | each elementary item |
 | HIGHLIGHT, LOWLIGHT (§2023:13.18.30, 13.18.36) | one of the two | D A: highest or lowest intensity of the foreground color | each elementary item; when both stand in the hierarchy the lowest level wins (§2023:13.17.4 GR2) |
-| FOREGROUND-COLOR, BACKGROUND-COLOR (§2023:13.18.23, 13.18.4) | `{identifier\|integer}`; identifier "an unsigned integer data item" (SR1); "Integer-1 shall have a value in the range of 0 to 7" (SR2) | D A: color numbers of §2023:9.2.7; unspecified or out of range at run time, "the background color is implementor-defined" (GR4) | each elementary item (GR3) |
+| FOREGROUND-COLOR, BACKGROUND-COLOR (§2023:13.18.23, 13.18.4) | `{identifier\|integer}`; identifier "an unsigned integer data item" (SR1); "Integer-1 shall have a value in the range of 0 to 7" (SR2) | D A: color numbers of §2023:9.2.7; unspecified or out of range at run time, "the background color is implementor-defined" (§2023:13.18.4.4 GR4) | each elementary item (GR3) |
 | PICTURE (§2023:13.18.40) | any category a DISPLAY or NATIONAL item may have | D: "subject to any editing implied in the character-string" (§2023:14.9.11.4 GR13). A: the keyed data "shall be consistent with the PICTURE clause" (§2023:14.9.1.4 GR20) | not on a group |
 | FROM (§2023:13.18.25) | identifier or literal, a legal MOVE sender for the item's PICTURE (SR2); no variable-length group (SR4); no zero-length literal (SR5) | makes the item an output item (GR1) | not on a group |
 | TO (§2023:13.18.56) | identifier, a legal MOVE receiver for the item's PICTURE (SR1) | makes the item an input item; acts only in ACCEPT (GR2) | not on a group |
-| USING (§2023:13.18.61) | identifier, legal both ways (SR1, SR2) | "equivalent to specifying both the TO and FROM clauses, each specifying the same identifier" (GR1) | not on a group |
-| VALUE (§2023:13.18.63) | literal (section 2.2) | "the value of the screen item that is displayed on the screen" in both statements (GR10) | not on a group |
+| USING (§2023:13.18.61) | identifier, legal both ways (SR1, SR2) | "equivalent to specifying both the TO and FROM clauses, each specifying the same identifier" (§2023:13.18.61.4 GR1) | not on a group |
+| VALUE (§2023:13.18.63) | literal (section 2.2) | "the value of the screen item that is displayed on the screen" (§2023:13.18.63.4 GR10) in both statements | not on a group |
 | BLANK WHEN ZERO, JUSTIFIED, SIGN (§2023:13.18.8, 13.18.32, 13.18.52) | as for a data item of the same PICTURE | the item's own description: they shape the MOVE into the item | SIGN: lowest level |
 | AUTO (§2023:13.18.3) | none | A: after data enters the last character of the field the cursor moves to the next input field (GR4); with no next field, "successful completion with normal termination" (GR5) | each input item (GR1) |
-| FULL (§2023:13.18.26) | none | A: rejects "the normal termination key unless that clause is satisfied" (GR3), only for a field the cursor entered (GR2), never for a function key (GR5) | each input item "that does not have the JUSTIFIED clause specified" (GR1) |
+| FULL (§2023:13.18.26) | none | A: rejects "the normal termination key unless that clause is satisfied" (§2023:13.18.26.3 GR3), only for a field the cursor entered (GR2), never for a function key (GR5) | each input item "that does not have the JUSTIFIED clause specified" (GR1) |
 | REQUIRED (§2023:13.18.47) | none | A: rejects "the terminator keystroke and any other cursor-moving keystrokes that would cause the cursor to move to another screen item" (GR3), only after the cursor entered the field (GR2), never for a function key (GR5) | each input item (GR7) |
-| SECURE (§2023:13.18.50) | none | A: "any data keyed by the terminal operator will not be displayed"; for an item that is also an output item the screen location's contents "remain unchanged and are unchangeable by the terminal operator" (GR3) | each input item (GR1) |
+| SECURE (§2023:13.18.50) | none | A: "any data keyed by the terminal operator will not be displayed" (§2023:13.18.50.3 GR3); for an item that is also an output item the screen location's contents "remain unchanged and are unchangeable by the terminal operator" (GR3) | each input item (GR1) |
 | OCCURS (§2023:13.18.38) | `OCCURS integer TIMES` only (SR11) | section 2.6 | never inherited (§2023:13.17.4 GR1 excludes it) |
 | USAGE (§2023:13.18.60) | DISPLAY or NATIONAL (SR17) | the item's representation | as a data group's USAGE |
 
@@ -106,7 +106,8 @@ Derived from §2023:13.18.14.4 GR13 to GR19, §2023:13.18.35.4 GR10 to GR14, §2
    whole record or one item of it (§2023:13.18.35.4 GR10), so a statement on a subordinate item still places the whole record and then
    uses the fields of the item it names.
 2. A running position walks the record's elementary items in declaration order. An absolute clause is "relative to the start of the screen
-   record" (§2023:13.18.35.4 GR11; "relative to the first column of the screen record", §2023:13.18.14.4 GR14). A PLUS or MINUS clause is
+   record" (§2023:13.18.35.4 GR11) or
+   "relative to the first column of the screen record" (§2023:13.18.14.4 GR14). A PLUS or MINUS clause is
    "relative to the end of the preceding screen item in the same screen record" (GR12; §2023:13.18.14.4 GR15, where `COLUMN PLUS 1` "starts
    immediately following the preceding screen item").
 3. Defaults: no LINE, "the line of that previous item is assumed", or line 1 for the first item (§2023:13.18.35.4 GR13). LINE without COLUMN:

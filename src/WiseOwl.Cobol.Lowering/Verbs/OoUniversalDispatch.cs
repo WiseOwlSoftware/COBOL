@@ -35,7 +35,7 @@ internal sealed partial class OoEmitter
     {
         var names = UniversalCasesOf(roster);
         if (names.Count == 0) return [];
-        var cases = names.SelectMany(n => n).ToList();
+        var cases = names.SelectMany(n => n.Methods.Select(m => (Method: m, Several: n.IsApart))).ToList();
         // the unit's builder, whose places (a numeric formal's profile) the conversions read
         var b = Ctx.Tree!.Builder;
         using var family = b.Family(EmitFamily.ObjectOrientedUnits);
@@ -45,12 +45,16 @@ internal sealed partial class OoEmitter
             b.Stamp(new FieldDecl(CaseDescription(c, i), Description, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [], ActivationDescriptionTree.Of(d)));
         for (int c = 0; c < cases.Count; c++)
         {
-            var binding = cases[c].Binding!;
-            if (binding.Formals.Any(f => f.ByValue)) continue;   // never a match (CobolInvokeCase), so never asked
-            var described = FormalDescriptionsOf(cases[c]);
+            var (method, several) = cases[c];
+            var binding = method.Binding!;
+            if (!several && binding.Formals.Any(f => f.ByValue)) continue;   // never a match (CobolInvokeCase), so never asked
+            var described = FormalDescriptionsOf(method);
             for (int i = 0; i < binding.Formals.Count; i++)
                 if (described[i] is { } fd) members.Add(Described(c, i, fd));
             if (binding.ReturningDescription is { } rd) members.Add(Described(c, -1, rd));
+            if (several)
+                members.Add(b.Stamp(new FieldDecl(CaseCapacities(c), Capacities, Nullability.Oblivious, IsStatic: true, IsReadOnly: true, Visibility.Private, [],
+                    b.ArrayInit(RuntimeRefs.Types.LiteralCapacity, [.. binding.FormalCapacities!.Select(held => LiteralNodes.Capacity(b, held))]))));
         }
         // public override void __CobolInvoke(string __name, string __written, CobolInvokeArg[] __a, CobolInvokeArg? __ret): its body names the parameters as locals (Closures.Body)
         var name = b.NewLocal("__name", Str);
@@ -60,22 +64,32 @@ internal sealed partial class OoEmitter
         var next = b.NewLabel("__inherited");
         var sections = ImmutableArray.CreateBuilder<StringSwitchSection>();
         int asked = 0;
-        foreach (var methods in names)
+        foreach (var search in names)
         {
+            var methods = search.Methods;
             var section = ImmutableArray.CreateBuilder<EmitStmt>();
+            var searched = b.NewLabel($"__searched{asked}");
             for (int i = 0; i < methods.Count; i++, asked++)
             {
                 // a method that does not match hands the search to the next one of the name, the last to the inherited class
-                var otherwise = i == methods.Count - 1 ? next : b.NewLabel($"__next{asked}");
+                var otherwise = i < methods.Count - 1 ? b.NewLabel($"__next{asked}") : search.IsApart ? searched : next;
                 var invocation = new UniversalInvocation(b, self, b.Load(b.LocalAt(args)), b.Load(b.LocalAt(ret)), otherwise);
-                var arm = CobolInvokeCase(invocation, cobolName, methods[i], asked);
+                var arm = CobolInvokeCase(invocation, cobolName, methods[i], asked, search);
                 if (methods.Count == 1) section.AddRange(arm);
                 else section.Add(b.Block(arm));
                 if (i < methods.Count - 1) section.Add(b.Label(otherwise));
+                else if (search.IsApart)
+                {
+                    // every method the object's class can bind has been asked, so a typed invocation is searched for here again in the next step, or ends
+                    section.Add(b.Label(searched));
+                    section.Add(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.CobolInvokeArg.Searched, null, b.Convert(b.Load(b.ThisAt(self)), RuntimeRefs.Types.CobolObject, ConversionKind.Reference),
+                        b.Load(b.LocalAt(name)), b.Load(b.LocalAt(written)), b.Load(b.LocalAt(args)), b.Load(b.LocalAt(ret)))), b.Block(b.Goto(next))));
+                    section.Add(b.Return(null));
+                }
             }
             // ⛔ THE CASE LABEL IS THE METHOD'S DISPATCH KEY: §2023:8.3.2.2 1) maps a universal INVOKE's method-name "to the externalized name of the method to be invoked", which is
             // the roster key the TYPED path resolves by — never the declared METHOD-ID word, which an AS phrase replaces.
-            sections.Add(b.Stamp(new StringSwitchSection([b.Stamp(new ConstantCase(b.Constant(Str, methods[0].DispatchKey)))], b.Block(section.ToImmutable()))));
+            sections.Add(b.Stamp(new StringSwitchSection([b.Stamp(new ConstantCase(b.Constant(Str, search.Key)))], b.Block(section.ToImmutable()))));
         }
         var overridden = RuntimeRefs.CobolObject.__CobolInvoke;
         var body = ImmutableArray.Create<EmitStmt>(
@@ -91,14 +105,15 @@ internal sealed partial class OoEmitter
                 b.Stamp(new ParameterDecl(ret.Name, RuntimeRefs.Types.CobolInvokeArg, Nullability.Nullable, null)),
             ], OoSignatureNodes.Void, Nullability.Oblivious, IsStatic: false, Visibility.Public, b.Block(Closures.Body([name, written, args, ret], body)), []))
             with { Slot = MethodSlot.Override, Overridden = overridden });
+        if (ResolvesApartMember(b, self) is { } apart) members.Add(apart);
         return members.ToImmutable();
     }
 
     /// <summary>The methods the switch of the type being rendered asks, one list per name, each in the order §2023:9.3.6 inspects them: for a class's own type what the binder
     /// recorded (<see cref="OoClassSymbol.UniversalSearches"/>); for a copy of a superclass, whose objects' own type answers first, the methods that override nothing there.</summary>
-    private IReadOnlyList<IReadOnlyList<OoMethodSymbol>> UniversalCasesOf(IReadOnlyList<OoMethodSymbol> roster) =>
-        _frame is { Position: 0 } f ? [.. f.Stack.UniversalSearches.Where(s => s.Factory == f.Factory).Select(s => s.Methods)]
-            : [.. roster.Where(m => !Overrides(m)).Select(m => (IReadOnlyList<OoMethodSymbol>)[m])];
+    private IReadOnlyList<MethodSearchByName> UniversalCasesOf(IReadOnlyList<OoMethodSymbol> roster) =>
+        _frame is { Position: 0 } f ? [.. f.Stack.UniversalSearches.Where(s => s.Factory == f.Factory)]
+            : [.. roster.Where(m => !Overrides(m)).Select(m => new MethodSearchByName(m.IsFactory, [m], ResultsHeld: true))];
 
     /// <summary>What every arm of one <c>__CobolInvoke</c> reads: its builder, the type, the invocation's arguments (<c>__a</c>) and receiving item (<c>__ret</c>), and the label
     /// after the switch, where a method that does not match hands the search to the inherited class.</summary>
@@ -110,6 +125,7 @@ internal sealed partial class OoEmitter
         public EmitExpr Count => B.ArrayLength(Args);
         public EmitExpr RetDescription => B.Call(RuntimeRefs.CobolInvokeArg.get_Description, Ret);
         public EmitExpr Case(int c, int i) => B.Load(B.FieldAt(null, new FieldRef(Self, CaseDescription(c, i), Description, true)));
+        public EmitExpr CaseCapacities(int c) => B.Load(B.FieldAt(null, new FieldRef(Self, OoEmitter.CaseCapacities(c), Capacities, true)));
         public EmitExpr Constant(int value) => B.Constant(new PrimitiveType(Primitive.Int32), value);
     }
 
@@ -121,6 +137,11 @@ internal sealed partial class OoEmitter
 
     /// <summary>The name of the <c>static readonly</c> description of case <paramref name="c"/>'s formal <paramref name="i"/> (−1: its returning item).</summary>
     private static string CaseDescription(int c, int i) => i < 0 ? $"__ad{c}_r" : $"__ad{c}_{i}";
+
+    /// <summary>The name of the <c>static readonly</c> array of what case <paramref name="c"/>'s formals hold of a literal (<see cref="LiteralCapacity"/>).</summary>
+    private static string CaseCapacities(int c) => $"__ac{c}";
+
+    private static readonly EmitType Capacities = new ArrayType(RuntimeRefs.Types.LiteralCapacity);
 
     /// <summary>One method's arm of the universal dispatch switch, in the order §2023:14.9.23.4 GR7 prescribes.
     /// <para><b>GR7 b) — does this method MATCH?</b> §2023:9.3.6's match rules are conditions of METHOD RESOLUTION: rule 1 (an equal argument count, trailing OPTIONAL formals
@@ -134,9 +155,12 @@ internal sealed partial class OoEmitter
     /// rather than a relation of a pair, is an unconditional stop for such a method (the typed lane asks the same two relations at compile time, and the ban does not
     /// govern it). The runtime's <see cref="UniversalInvocation.Binds"/> asks both, by the edition of the element that contains the INVOKE.</para>
     /// <para>A GROUP formal whose argument has another shape the relations admitted — a smaller formal (§2023:14.8.2.2 rule 1's prefix) or a fixed / variable-length pair
-    /// (§2023:8.5.1.12) — is carried by <see cref="UniversalGroupCarrier"/>, which the RETURNING delivery uses too.</para></summary>
-    private ImmutableArray<EmitStmt> CobolInvokeCase(UniversalInvocation u, string cobolName, OoMethodSymbol m, int c)
+    /// (§2023:8.5.1.12) — is carried by <see cref="UniversalGroupCarrier"/>, which the RETURNING delivery uses too.</para>
+    /// <para>⛔ AN ARM OF A SEARCH OF SEVERAL CLR MEMBERS SERVES TYPED INVOCATIONS TOO (<see cref="EmitInvokeByName"/>; <see cref="WiseOwl.Cobol.Runtime.UniversalInvocation.BindsOneOfSeveral"/>), which can pass an
+    /// argument by content or by value, meet an ANY LENGTH item, and receive the result by a MOVE.</para></summary>
+    private ImmutableArray<EmitStmt> CobolInvokeCase(UniversalInvocation u, string cobolName, OoMethodSymbol m, int c, MethodSearchByName search)
     {
+        bool several = search.IsApart;
         var b = u.B;
         var formalsList = m.Binding!.Formals;
         var returning = m.Binding!.Returning;
@@ -150,7 +174,7 @@ internal sealed partial class OoEmitter
         // An invocation written in COBOL-2002 binds the method by its name (§2002:9.3.5) and owes it the §2002:14.7 conformance instead, so UniversalInvocation asks whose rule it is.
         ImmutableArray<EmitStmt> MatchesNone(string why, string reason) =>
             [b.Do(b.Call(RuntimeRefs.UniversalInvocation.MatchesNone, null, enabledInMethod, b.Constant(Str, $"{what}: {reason}"))), b.Commented(b.Goto(u.Inherited), why)];
-        if (formalsList.Any(f => f.ByValue))
+        if (!several && formalsList.Any(f => f.ByValue))
             return MatchesNone("a BY VALUE formal: not a §2023:9.3.6 match for a universal (all BY REFERENCE) invocation — the search continues upward",
                 "a formal parameter is specified BY VALUE and a universal invocation passes every argument by reference (ISO §2002:14.8.22.2 SR5a, SR6; §2002:14.8.22.3 GR7c)");
         // A formal or returning item with no universal crossing form (a Tier-C group) can match no argument: the binder refuses every such argument (COBOL0866), so no description
@@ -163,12 +187,16 @@ internal sealed partial class OoEmitter
         // §2023:14.8.2.1 and §2023:9.3.6 match rule 1: fewer arguments than formals is an EQUAL number when every formal to the right of the last argument is OPTIONAL — so the
         // least admissible count is one past the last NON-optional formal.
         int minArgs = formalsList.FindLastIndex(f => !f.Optional) + 1;
-        arm.Add(b.Commented(b.If(b.Unary(UnaryOp.Not, b.Call(RuntimeRefs.UniversalInvocation.Binds, null, b.Convert(b.Load(b.ThisAt(u.Self)), RuntimeRefs.Types.CobolObject, ConversionKind.Reference),
-                b.Constant(Str, what), enabledInMethod, u.Args, u.Ret, b.ArrayInit(Description, [.. Enumerable.Range(0, formals).Select(i => u.Case(c, i))]),
-                returning is null ? b.Constant(new NullableType(Description), null) : u.Case(c, -1))), b.Block(b.Goto(u.Inherited))),
+        arm.Add(b.Commented(b.If(b.Unary(UnaryOp.Not, b.Call(several ? RuntimeRefs.UniversalInvocation.BindsOneOfSeveral : RuntimeRefs.UniversalInvocation.Binds, null,
+                [
+                    b.Convert(b.Load(b.ThisAt(u.Self)), RuntimeRefs.Types.CobolObject, ConversionKind.Reference),
+                    b.Constant(Str, what), enabledInMethod, u.Args, u.Ret, b.ArrayInit(Description, [.. Enumerable.Range(0, formals).Select(i => u.Case(c, i))]),
+                    returning is null ? b.Constant(new NullableType(Description), null) : u.Case(c, -1),
+                    .. several ? [u.CaseCapacities(c)] : ImmutableArray<EmitExpr>.Empty,
+                ])), b.Block(b.Goto(u.Inherited))),
             "§2023:14.9.23.4 GR7 b), c) — not bound: the search continues upward"));
         // An ANY LENGTH formal or returning item stops every invocation in Binds: no activation of the method is made, whose ANY LENGTH signature takes lengths a box cannot supply.
-        if (formalsList.Any(f => f.Item.IsAnyLength) || returning is { IsAnyLength: true })
+        if (!several && (formalsList.Any(f => f.Item.IsAnyLength) || returning is { IsAnyLength: true }))
         {
             arm.Add(b.Return(null));
             return arm.ToImmutable();
@@ -209,18 +237,25 @@ internal sealed partial class OoEmitter
             var store = b.Do(b.Call(RuntimeRefs.CobolInvokeArg.set_Value, u.Arg(i), rebox));
             var carrier = new GenericInstance(RuntimeRefs.Types.ManagedPointer_1, [crossing]);
             var view = b.NewLocal($"__p{i}", carrier);
-            arm.Add(b.LocalDecl(view, b.Conditional(b.Load(b.LocalAt(omitted)), b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Default(crossing)),
-                CarrierView(b, crossing, unbox, store, overStorage: carried is not null))));
+            var overArgument = CarrierView(b, crossing, unbox, store, overStorage: carried is not null);
+            if (several)
+                overArgument = b.Conditional(b.Call(RuntimeRefs.CobolInvokeArg.get_IsSent, u.Arg(i)),
+                    b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, ActivationCrossing.LeafCarried(fi) ? unbox
+                        : LandedValue(b, fi, b.Call(RuntimeRefs.CobolInvokeArg.Landed, u.Arg(i), U.Call.LandingItem(b, fi)))),
+                    overArgument);
+            arm.Add(b.LocalDecl(view, b.Conditional(b.Load(b.LocalAt(omitted)), b.Call(RuntimeRefs.ManagedPointer_1.Cell.On(crossing), null, b.Default(crossing)), overArgument)));
             callArgs.Add(b.Load(b.LocalAt(view)));
             callArgs.Add(b.Conditional(b.Load(b.LocalAt(omitted)), b.Constant(new NullableType(RuntimeRefs.Types.CellPointer), null), b.Call(RuntimeRefs.CobolInvokeArg.get_Area, u.Arg(i))));
             callArgs.Add(b.Load(b.LocalAt(omitted)));
         }
-        if (OoSignatureNodes.TakesResultLength(m)) callArgs.Add(NoQuestion(b));   // a universal INVOKE delivers into a declared item, which has its own count
+        if (OoReturnsAnyLength(m)) callArgs.Add(b.Call(RuntimeRefs.CobolInvokeArg.get_Length, u.Ret));
+        // a universal INVOKE delivers into a declared item, which has its own count, and asks nothing
+        if (OoSignatureNodes.TakesResultLength(m)) callArgs.Add(several ? b.Call(RuntimeRefs.CobolInvokeArg.get_Asked, u.Ret) : NoQuestion(b));
         if (m.TakesInvocation) callArgs.Add(NoInvocation(b));   // bound here
         // The method on this object: by C# dispatch of its name, which runs the object's override, or its own body where another method of the name stands above it.
         // A copy, and a class for its own method, asks what the type itself declares.
         var definition = _frame is { Position: 0 } f && !ReferenceEquals(f.Stack, m.Owner) ? MethodRefOf(DeclaringTypeOf(f.Stack, m), m.ClrName, m) : MethodRefOf(u.Self, m.ClrName, m);
-        var call = _frame is { Position: 0 } at && !ReferenceEquals(at.Stack.SelfCallReach(0, m.RosterKey, m.IsFactory), m)
+        var call = _frame is { Position: 0 } at && (search.Containing is not null || !ReferenceEquals(at.Stack.SelfCallReach(0, m.Slot), m))
             ? SuperCall(b, u.Self, m, definition, entry: false, callArgs.ToImmutable())
             : Linked(b, b.Call(definition, b.Load(b.ThisAt(u.Self)), callArgs.ToImmutable()), m.DisplayName);
         if (returning is null) arm.Add(b.Do(call));
@@ -230,7 +265,8 @@ internal sealed partial class OoEmitter
             arm.Add(b.LocalDecl(result, call));
             var reboxed = ToObject(b, b.Load(b.LocalAt(result)));
             // GR8 delivery in the receiving item's form
-            arm.Add(b.Do(b.Call(RuntimeRefs.CobolInvokeArg.set_Value, u.Ret, OoUnivGroupCarried(returning) is not null
+            if (several) arm.Add(DeliveredResult(b, u.Ret, reboxed, u.Case(c, -1), returning));
+            else arm.Add(b.Do(b.Call(RuntimeRefs.CobolInvokeArg.set_Value, u.Ret, OoUnivGroupCarried(returning) is not null
                 ? b.Call(RuntimeRefs.UniversalGroupCarrier.Deliver, null, reboxed, u.RetDescription, u.Case(c, -1))
                 : reboxed)));
         }

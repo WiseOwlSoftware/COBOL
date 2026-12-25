@@ -349,7 +349,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-137 conformance-suite test(s) name a rule of this entry in their header:
+145 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
@@ -383,6 +383,7 @@ CLOSE: 00
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_f17_06`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/indexed-assign-to-two-operands-85`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/indexed-entry-without-the-optional-words-85`
+- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/indexed-file-described-in-the-container-only-85`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5565-padding-on-indexed-85`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5567-external-alternate-keys-duplicates-differ`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5567-external-alternate-keys-in-another-order`
@@ -408,6 +409,7 @@ CLOSE: 00
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/1985-GR-VII_2_3_4-4`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/e85-external-file-optional-reserve`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/e85-seq-assign-to-implementor-name`
+- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/file-described-in-both-programs-85`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_01`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_01-use-85`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb5683_assign_symbolic_character_word_85`
@@ -417,6 +419,8 @@ CLOSE: 00
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/r85-sequential-file-in-two-entries-control`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/r85-sequential-file-without-description`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/r85-sequential-file-without-description-control`
+- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/sequential-entry-without-the-optional-words-85`
+- `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/sequential-file-described-in-the-container-only-85`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/suite85_record_delimiter_in_the_entry`
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_05`
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/pb7031_external_file_same_clauses_85`
@@ -444,6 +448,7 @@ CLOSE: 00
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-relative-file-without-description-control`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-relative-select-not-first`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/r85-relative-select-not-first-control`
+- `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/relative-file-described-in-the-container-only-85`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7024_native_media_round_trip`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_figurative_relative`
 - `conformance-suite/cases/VIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_numeric_relative`
@@ -456,7 +461,6 @@ CLOSE: 00
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-SR-XI_2_3_3-2`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/1985-SR-XI_2_3_3-2-control`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/pb5587-sort-merge-assign-figurative-and-list`
-- `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/pb5587-sort-merge-assign-numeric-2002`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-in-two-entries`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-in-two-entries-control`
 - `conformance-suite/cases/XI.2.3@1985-FILE-CONTROL-ENTRY/r85-sort-file-without-description`
@@ -482,10 +486,14 @@ CLOSE: 00
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-without-entry-control`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-select-not-first`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-select-not-first-control`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/report-file-described-in-the-container-only-85`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/report-file-described-in-the-container-only-85-control`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-clauses-ok`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-record-delimiter`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-relative`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_figurative_report`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/w85_pb7175_assign_numeric_report`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/1985-FMT-XIII_4_5_2`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/1985-GR-XIII_4_5_4-12`
 <!-- /generated:proven-by -->

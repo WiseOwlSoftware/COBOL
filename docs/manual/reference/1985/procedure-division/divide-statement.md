@@ -228,7 +228,7 @@ AMOUNT=02.5
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store`
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1`
@@ -258,4 +258,5 @@ AMOUNT=02.5
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb7030_divide_operands_and_forms_85`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/pb8105-divide-operand-identifier-85`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/r85_divide_composite_without_remainder`
+- `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/pb5075_composite_receivers_only_85`
 <!-- /generated:proven-by -->

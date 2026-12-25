@@ -165,17 +165,23 @@ SEA PORT
 ## Proven by
 
 <!-- generated:proven-by -->
-50 conformance-suite test(s) name a rule of this entry in their header:
+58 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-chars-legal-85`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-GR-IV_4_3_8_2_4-1`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_1-p1`
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_3-p1`
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_4-p1`
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/1985-SR-VI_1_3_5-p1`
+- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/eight-subscripts-85`
+- `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/eight-subscripts-85-control`
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/pb5924-broken-word-literal-picture-85`
 - `conformance-suite/cases/VI.1.3@1985-RESTRICTIONS-ON-OVERALL-LANGUAGE/pb5924-fifty-qualifiers-85`
 - `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/1985-GR-VI_1_1-p1`
 - `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/1985-GR-VI_1_2-p2`
+- `conformance-suite/cases/VI.1@1985-INTRODUCTION-TO-THE-NUCLEUS-MODULE/table-elements-of-three-and-seven-dimensions-85`
+- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_4-5`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/1985-FMT-VI_4_5_2`
 - `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/g85_bf09_02`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/w85_pb7151_accept_formats`
@@ -185,8 +191,10 @@ SEA PORT
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1-use-85`
 - `conformance-suite/cases/VIII.1@1985-INTRODUCTION-TO-THE-RELATIVE-I-O/1985-GR-VIII_1_1-p1`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/w85_pb370_read_relative_invalid_key`
 - `conformance-suite/cases/X.1@1985-INTRODUCTION-TO-THE-INTER-PROGRAM-COMMUNICATION/1985-GR-X_1_1-p1`
 - `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
 - `conformance-suite/cases/XII.1@1985-INTRODUCTION-TO-THE-SOURCE-TEXT-MANIPULATION/1985-GR-XII_1_1-p1`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-GR-XII_2_4-7`

@@ -136,7 +136,7 @@ public static class StandardStreams
         }
         if (outRedirected)
         {
-            try { Console.SetOut(new StreamWriter(Console.OpenStandardOutput(), utf8) { AutoFlush = true }); }
+            try { Console.SetOut(new StreamWriter(IoStatusTrace.Follow(Console.OpenStandardOutput()), utf8) { AutoFlush = true }); }
             catch (IOException) { /* no such standard handle: nothing to encode (a Windows service) */ }
         }
         if (errRedirected)

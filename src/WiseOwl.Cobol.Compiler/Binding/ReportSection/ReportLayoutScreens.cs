@@ -72,9 +72,10 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// <item>a) "If any two or more absolute lines are defined using line numbers that are not in increasing numerical
     /// order, they shall each be subject to a different PRESENT WHEN clause."</item>
     /// <item>b) "If any two or more lines, or groups of lines, overlap each other, they shall each be subject to a
-    /// different PRESENT WHEN clause." Two absolute lines with the same number; two groups of lines
+    /// different PRESENT WHEN clause." Two lines with the same number; two groups of lines
     /// with a line of the same number (a group is the lines it prints, not the space between them, §2023:13.18.35.4
-    /// GR7). A relative line overlaps nothing the description fixes: its position is its predecessor's plus integer-2, and §2023:13.18.35.4 GR3 excepts the integer-2
+    /// GR7). A relative line is placed from the line before it, so it shares no line of the description but where a STEP phrase
+    /// puts a later repetition of it on one, and §2023:13.18.35.4 GR3 excepts the integer-2
     /// of zero ("the non-space characters of a relative line specified with an integer-2 of zero will overwrite the
     /// corresponding characters of the preceding line") from the overlap rule altogether.</item>
     /// <item>c) "Any absolute report lines shall be defined in such a way that no line appears above the upper limit
@@ -93,48 +94,79 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
     /// The pairs of a), b) and e) are over the lines the description DEFINES, in the order it defines them: a repeating entry
     /// "define[s] integer-2 distinct report items" (§2023:13.18.38.4 GR10) and a multiple LINE clause stands for such an entry
     /// (§2023:13.18.35.4 GR9), so <c>LINE 3 OCCURS 3 TIMES STEP 2</c> and <c>LINE 3 5 7</c> both define lines 3, 5 and 7, and a
-    /// LINE 5 or LINE 6 described after either is out of order. Two lines in different repetitions of one entry
-    /// (<see cref="ReportPageGeometry.RepetitionsApart"/>) are not asked these rules: integer-3 sets them apart, whose rule is
-    /// §2023:13.18.38.3 SR26 ("sufficient to prevent the overlapping of any line … of any two consecutive repetitions"). A
-    /// repetition is a group of lines printed in order, so the whole of it lies beneath the one before, and a line of it on or
-    /// above a line of the one before is an integer-3 too small. e) is about the DESCRIPTION, so an absolute line that merely
-    /// prints after a relative one of the repetition before is no violation. Each fault is reported once per pair of written
-    /// entries, and an integer-3 once per repeating entry, however many lines they define.</summary>
+    /// LINE 5 or LINE 6 described after either is out of order. Two lines in consecutive repetitions of an entry with a STEP phrase
+    /// (<see cref="ReportPageGeometry.RepetitionsApart"/>) that have one line number are the STEP rule's, §2023:13.18.38.3 SR26
+    /// ("sufficient to prevent the overlapping of any line … of any two consecutive repetitions"), as two items that share a column
+    /// are (<see cref="ScreenReportColumnArrangement"/>). Repetitions whose lines interleave without sharing one do not overlap:
+    /// relative lines may, and absolute lines are out of order all the same (a). e) is about the DESCRIPTION, so an absolute line
+    /// that merely prints after a relative one of the repetition before is no violation. Each fault is reported once per pair of
+    /// written entries, and an integer-3 once per repeating entry, however many lines they define.</summary>
     internal void ScreenReportGroupLines(ReportModel model)
     {
         foreach (var g in model.Groups)
         {
-            var lines = LinePlacements(g, model, _ => true, model.Paged ? null : 1).FindAll(p => InDecidingOccurrence(p.Line.Repetitions));
+            var placed = LinePlacements(g, model, _ => true, model.Paged ? null : 1);
             var reported = new HashSet<(object?, object?)>();
 
             void Violation(ReportLineModel l, string rule) =>
                 Edition.Error(DiagnosticCatalog.ReportLineClauseRule, $"RD '{model.DisplayName}': {rule}");
 
-            string LineWords(ReportLineModel l) => l.Kind == ReportLineKindModel.Absolute ? $"LINE {l.Value}" : $"LINE PLUS {l.Value}";
+            string LineWords(ReportLineModel l) => l.Kind switch
+            {
+                ReportLineKindModel.Absolute => $"LINE {l.Value}",
+                ReportLineKindModel.Step => $"LINE PLUS {l.RelativeBase}",
+                _ => $"LINE PLUS {l.Value}",
+            };
 
+            bool Excused(ReportLineModel li, ReportLineModel lj) =>
+                DifferentPresentWhen(PresentWhenClausesOf(li, Edition.DialectLevel), PresentWhenClausesOf(lj, Edition.DialectLevel));
+
+            // SR26 and b) — the lines that have one line number, over every line. Lines of one repetition can share a line of another
+            // however far apart the two are (lines 4 and 8 with STEP 2: the first and the third).
+            var byNumber = new Dictionary<long, List<ReportLineModel>>();
+            foreach (var (lj, at) in placed)
+            {
+                if (!byNumber.TryGetValue(at, out var sharers)) byNumber[at] = sharers = [];
+                // A line placed from the line before it shares none but that line's, by the integer-2 of zero that GR3 excepts.
+                if (lj.Kind != ReportLineKindModel.Relative)
+                    foreach (var li in sharers)
+                    {
+                        var apart = RepetitionsApart(li.Repetitions, lj.Repetitions);
+                        if (apart is { First.Spec.FromMultipleLine: true }) continue;   // the operands' order is SR10 c)'s
+                        if (apart is null && (li.Kind != ReportLineKindModel.Absolute || lj.Kind != ReportLineKindModel.Absolute)) continue;
+                        if (reported.Contains((apart?.First.Entry, null)) || reported.Contains((li.Entry, lj.Entry)) || Excused(li, lj)) continue;
+                        if (apart is { } step && StepSetsApart(step))
+                        {
+                            reported.Add((step.First.Entry, null));
+                            StepTooSmall(model, step.First, "a line of one repetition is also a line of the next");
+                            continue;
+                        }
+                        reported.Add((li.Entry, lj.Entry));
+                        using var _ = Edition.At(lj.Entry);
+                        Violation(lj, $"the lines {LineWords(li)} and {LineWords(lj)} of one report group overlap"
+                            + (apart is null ? "" : ", in different repetitions of an entry,") + " and are not "
+                            + $"each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6b", y2002: "§2002:13.16.33.2 SR6b", y2014: "§2014:13.18.35.2 SR6b")})");
+                    }
+                sharers.Add(lj);
+            }
+
+            // a) and e) — the order of the lines, over the occurrences that decide it.
+            var lines = placed.FindAll(p => InDecidingOccurrence(p.Line.Repetitions));
             for (int j = 0; j < lines.Count; j++)
                 for (int i = 0; i < j; i++)
                 {
-                    var (li, atI) = lines[i];
-                    var (lj, atJ) = lines[j];
-                    if (DifferentPresentWhen(PresentWhenClausesOf(li, Edition.DialectLevel), PresentWhenClausesOf(lj, Edition.DialectLevel))) continue;
-                    if (RepetitionsApart(li.Repetitions, lj.Repetitions) is { } apart)
-                    {
-                        if (StepSetsApart(apart) && atJ <= atI && reported.Add((apart.First.Entry, null)))
-                            StepTooSmall(model, apart.First, atJ == atI ? "a line of one repetition is also a line of the next"
-                                : $"a line of one repetition lies {atI - atJ} below a line of the next");
-                        continue;
-                    }
+                    var li = lines[i].Line;
+                    var lj = lines[j].Line;
+                    bool iAbsolute = li.Kind == ReportLineKindModel.Absolute;
+                    if (lj.Kind != ReportLineKindModel.Absolute || (iAbsolute && lj.Value >= li.Value)) continue;
+                    var apart = RepetitionsApart(li.Repetitions, lj.Repetitions);
+                    if (apart is not null && (!iAbsolute || apart is { First.Spec.FromMultipleLine: true })) continue;
+                    if (reported.Contains((apart?.First.Entry, null)) || Excused(li, lj) || !reported.Add((li.Entry, lj.Entry))) continue;
                     using var at = Edition.At(lj.Entry);
-                    bool iAbsolute = li.Kind == ReportLineKindModel.Absolute, jAbsolute = lj.Kind == ReportLineKindModel.Absolute;
-                    if (!jAbsolute || (iAbsolute && lj.Value > li.Value) || !reported.Add((li.Entry, lj.Entry))) continue;
-                    if (iAbsolute && lj.Value < li.Value)
+                    if (iAbsolute)
                         Violation(lj, $"the absolute lines {LineWords(li)} and {LineWords(lj)} of one report group are not in "
                             + "increasing numerical order and are not each subject to a different PRESENT WHEN clause "
                             + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6a", y2002: "§2002:13.16.33.2 SR6a", y2014: "§2014:13.18.35.2 SR6a")})");
-                    else if (iAbsolute)
-                        Violation(lj, $"the lines {LineWords(li)} and {LineWords(lj)} of one report group overlap and are not "
-                            + $"each subject to a different PRESENT WHEN clause ({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR4", "§2023:13.18.35.3 SR6b", y2002: "§2002:13.16.33.2 SR6b", y2014: "§2014:13.18.35.2 SR6b")})");
                     else
                         Violation(lj, $"the absolute line {LineWords(lj)} is described after the relative line {LineWords(li)} "
                             + "of one report group, and they are not each subject to a different PRESENT WHEN clause "
@@ -373,13 +405,13 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
         if (lastAbsolute == all.Count - 1 || model.PageWidth is not { } pageWidth) return;   // no page width at COBOL-85
         var tail = all.Skip(lastAbsolute + 1).ToList();
         int prefixEnd = lastAbsolute >= 0 ? all[lastAbsolute].Right : 0;
-        int extent = EachDifferentPresentWhen(tail.Select(p => (IReadOnlyList<object>)PresentWhenClausesOf(p.Field, Edition.DialectLevel)).ToList())
-            ? tail.Max(p => p.Spec.Kind is ReportColumnKindModel.Relative or ReportColumnKindModel.AnchorSeed
-                ? prefixEnd + p.Spec.Value + p.Size - 1 : p.Right)
-            : tail.Max(p => p.Right);
+        bool eachAlone = EachDifferentPresentWhen(tail.Select(p => (IReadOnlyList<object>)PresentWhenClausesOf(p.Field, Edition.DialectLevel)).ToList());
+        int EndOf(NominalPlacement p) => eachAlone && p.Spec.Kind is (ReportColumnKindModel.Relative or ReportColumnKindModel.AnchorSeed)
+            ? prefixEnd + p.Spec.Value + p.Size - 1 : p.Right;
+        var widest = tail.MaxBy(EndOf)!;
+        int extent = EndOf(widest);
         if (extent > pageWidth)
         {
-            var widest = tail.OrderByDescending(p => p.Right).First();
             Report(widest, null, Sr8c, $"the report line ends in relative items, and they reach column {extent}, past the page "
                 + $"width {pageWidth}" + (model.PageWidthWritten ? "" : " (assumed 999, §2023:13.18.39.4 GR5)")
                 + " although they are not each subject to a different PRESENT WHEN clause, or the largest of those that "

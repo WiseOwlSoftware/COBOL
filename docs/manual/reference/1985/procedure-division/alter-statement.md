@@ -120,7 +120,7 @@ SECOND PATH
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+22 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb5084_independent_segment_initial_state_85`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-FMT-VI_6_7_2`
@@ -137,8 +137,11 @@ SECOND PATH
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-go-to-depending`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-go-to-depending-control`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-into-an-overlayable-segment`
+- `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-paragraph-of-two-sentences`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/r85-alter-to-a-section`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/suite02-alter-removed-flagged`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1-at-50`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_1-p1-control`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/w85_pb7035_alter_within_independent_segment`
 <!-- /generated:proven-by -->

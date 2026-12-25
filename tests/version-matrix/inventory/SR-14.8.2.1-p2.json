@@ -3,7 +3,7 @@
  "rule-digest": "39c85c1aee42",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ParameterConformance.cs#CheckArgument",
- "test-ref": "conformance:cases/14.8.2.2-Group-items/w61b-pb1166-group-kind-pairing; conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity",
+ "test-ref": "conformance:wiseowl/cases/14.8.2.2-Group-items/w61b-pb1166-group-kind-pairing; conformance:cases/9.3.6-Method-invocation/w61b_pb1166_picture_identity",
  "editions": "2002,2014,2023",
  "notes": "Elementary versus group rules (§2023:14.8.2.1): pb1166 pairing is refused (COBOL1688) for a national group or alphanumeric group paired across the two rule sets; pb1166_picture_identity accepts bit and national groups as elementary items. Add 2023 to pb1166_picture_identity; it matches at 2023.",
  "restricts": "no",

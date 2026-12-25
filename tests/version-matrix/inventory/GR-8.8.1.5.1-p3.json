@@ -2,8 +2,8 @@
  "rule-id": "GR-8.8.1.5.1-p3",
  "rule-digest": "46ff19219147",
  "verdict": "CONFORMS",
- "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#SignalInvalid",
- "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_signaling_nan_is_data_incompatible; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_quiet_nan_operand_signals_nothing",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolFloat.cs#SignalInvalid; src/WiseOwl.Cobol.Runtime/Values/Numeric/CobolDec.cs#InvalidOperation",
+ "test-ref": "conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_signaling_nan_is_data_incompatible; conformance:cases/8.8.1.5.2-Standard-decimal-intermediate-data-item/pb7742_quiet_nan_operand_signals_nothing; conformance:cases/8.8.1.5.1-General/combination_of_infinities_in_sign_condition; conformance:cases/8.8.1.5.3-Standard-decimal-arithmetic/infinite_operands_in_sign_conditions",
  "editions": "2014,2023",
- "notes": "§2023:8.8.1.5.1. A signaling NaN operand signals invalid operation and sets EC-DATA-INCOMPATIBLE; a quiet NaN operand signals nothing."
+ "notes": "§2023:8.8.1.5.1. A signaling NaN operand signals invalid operation and sets EC-DATA-INCOMPATIBLE; a quiet NaN operand signals nothing. The combinations of infinities that signal it (infinity - infinity, infinity * 0, infinity / infinity) set it too, and infinity + 1 does not. retired-witness: conformance:cases/8.8.1.5.3-Standard-decimal-arithmetic/infinite_operands_of_arithmetic_statements (the sending of an infinity from an arithmetic statement is EC-DATA-NOT-FINITE, whose unchecked outcome is the implementor's; the test moved to wiseowl/cases and the sign-condition form replaces it)"
 }

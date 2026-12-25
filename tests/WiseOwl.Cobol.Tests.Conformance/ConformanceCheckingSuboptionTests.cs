@@ -16,9 +16,11 @@ public sealed class ConformanceCheckingSuboptionTests
 {
     private static readonly int[] Editions = [2002, 2014, 2023];
 
-    private static void OnRefusesOffCompiles(string source, string code)
+    private static void OnRefusesOffCompiles(string source, string code) => OnRefusesOffCompiles(source, code, Editions);
+
+    private static void OnRefusesOffCompiles(string source, string code, int[] editions)
     {
-        foreach (int edition in Editions)
+        foreach (int edition in editions)
         {
             var on = EditionHarness.CompileFull(source, edition);
             Assert.False(on.Ok, $"--std {edition}: the violation compiled with the checking on");
@@ -309,11 +311,12 @@ public sealed class ConformanceCheckingSuboptionTests
             END CLASS CCSS.
             """, "COBOL0829");
 
-    /// <summary>§2023:9.3.9 over a method-name inherited from two superclasses: PIC 9(4) and PIC 9(5), and neither method conforms to the
-    /// other (COBOL2791).</summary>
+    /// <summary>§2002:11.2.2 SR7 over a method-name inherited from two superclasses: PIC 9(4) and PIC 9(5), and neither method conforms to the
+    /// other (COBOL2791). §2014:11.3.2 and §2023:11.3.3 have no such rule, so there the class is legal and the suboption asks nothing.</summary>
     [Fact]
-    public void TwoInheritedMethodsOfOtherDescriptions_AreCheckedOnly_WithTheSuboptionOn() =>
-        OnRefusesOffCompiles(
+    public void TwoInheritedMethodsOfOtherDescriptions_AreCheckedOnly_In2002_WithTheSuboptionOn()
+    {
+        const string source =
             """
             IDENTIFICATION DIVISION.
             PROGRAM-ID. CCSTW.
@@ -362,5 +365,12 @@ public sealed class ConformanceCheckingSuboptionTests
                 CLASS CCSA
                 CLASS CCSC.
             END CLASS CCSD.
-            """, "COBOL2791");
+            """;
+        OnRefusesOffCompiles(source, "COBOL2791", [2002]);
+        foreach (int edition in (int[])[2014, 2023])
+        {
+            var on = EditionHarness.CompileFull(source, edition);
+            Assert.True(on.Ok, $"--std {edition}: {string.Join("\n", on.Errors)}");
+        }
+    }
 }

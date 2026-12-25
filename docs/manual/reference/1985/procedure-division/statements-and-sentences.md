@@ -252,7 +252,7 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-112 conformance-suite test(s) name a rule of this entry in their header:
+116 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing`
 - `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing-ok`
@@ -267,6 +267,7 @@ Y = 8
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-after-paragraph-name`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-after-period`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-alone`
+- `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-alone-control`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193_sentences_and_phrases`
 - `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1`
 - `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1-ok`
@@ -312,8 +313,11 @@ Y = 8
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/1985-GR-IV_6_4_2_1_1-6-control`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/1985-GR-IV_6_4_2_1_1-7`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/1985-GR-IV_6_4_2_1_1-8`
+- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/1985-GR-IV_6_4_2_1_1-8-control`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/1985-GR-IV_6_4_2_1_1-p1`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/1985-GR-IV_6_4_2_1_2-p1`
+- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/call-with-not-on-exception-in-an-in-line-perform-85`
+- `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/call-with-on-overflow-in-an-in-line-perform-85`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x04`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x05`
 - `conformance-suite/cases/IV.6.4.2.1@1985-Conditional-Statements-and-Sentences/g85_x06`

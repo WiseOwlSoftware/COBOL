@@ -53,7 +53,8 @@ means the statement goes on from the point of the interruption as if the conditi
 | INSPECT: every identifier once, first | not checked | not checked | §2023:14.9.22.4 GR6 |
 | INITIALIZE: "as if a separate INITIALIZE statement had been written for each identifier-1 in the same order" | not checked | not checked | §2023:14.9.20.4 GR3 |
 | PERFORM VARYING and UNTIL: an induction variable each time it is set or augmented, a FROM or BY operand each time it is used, the operands of a condition "each time the condition is tested" | not checked | not checked | §2023:14.9.28.4 GR12 |
-| UNSTRING, STRING, DISPLAY, CALL, EVALUATE, IF, SEARCH, SET: no rule of their own was found in the 2023 text (UNSTRING and STRING searched; the others assumed from the probes agreeing with the default) | — | — | default |
+| SEARCH: "Any subscripting specified in a WHEN phrase is evaluated each time the conditions in that WHEN phrase are evaluated"; the item of the VARYING phrase by the default | not checked | not checked | §2023:14.9.37.4 GR1 |
+| ACCEPT, CANCEL, RECEIVE, UNSTRING, STRING, DISPLAY, CALL, EVALUATE, IF, SET: no rule of their own was found in the 2023 text (ACCEPT, CANCEL, RECEIVE, UNSTRING and STRING searched; the others assumed from the probes agreeing with the default) | — | — | default |
 | Which condition selects, when several occur: "the first one that occurs in the order of evaluation of the statement" for a format 3 USE; otherwise "the one that is set to exist is undefined" | not checked | not checked | §2023:14.9.49.4 GR11, §2023:14.6.13.1.1 |
 
 ### 2.2 A nonfatal condition

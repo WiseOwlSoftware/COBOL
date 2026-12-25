@@ -920,6 +920,48 @@ public static class CobolArgAdapt
             Computed: true);
     }
 
+    /// <summary>⛔ A METHOD'S RESULT AS THE SENDER OF THE MOVE TO A RETURNING ITEM OF ANOTHER DESCRIPTION (§2023:9.3.6 match rule 7;
+    /// <see cref="CobolInvokeArg.Deliver"/>): <paramref name="result"/>, in the form in which an item crosses a method boundary, described by
+    /// <paramref name="sending"/> and, when it is numeric, <paramref name="profile"/>. It is what the activating element of a CALL states for an argument that is
+    /// a data item: a group sends its image (§2023:14.9.25.4 GR4), a numeric item its digits without the sign (GR6 a) and its value, a numeric-edited one its characters and
+    /// <paramref name="deEdit"/> (GR5), and any other item its characters, beside its representation when that is another.</summary>
+    internal static CobolArg ResultSending(object? result, ActivationDescription sending, NumProfile? profile, Func<string, CobolDec>? deEdit)
+    {
+        if (result is CobolVarGroup group)
+            result = VarGroupConversion.ToImage(group, ActivationClauses.AtomsOf(sending), ActivationClauses.AtomsOf(sending), sending.Positions);
+        ManagedPointer carrier = result switch
+        {
+            string s => ManagedPointer<string>.Cell(s),
+            long v => ManagedPointer<long>.Cell(v),
+            ulong v => ManagedPointer<ulong>.Cell(v),
+            Int128 v => ManagedPointer<Int128>.Cell(v),
+            UInt128 v => ManagedPointer<UInt128>.Cell(v),
+            double v => ManagedPointer<double>.Cell(v),
+            float v => ManagedPointer<float>.Cell(v),
+            _ => throw new InvalidOperationException($"a result described as {sending} is no sending operand of a MOVE"),
+        };
+        var item = new CobolArg(CobolPassMode.Content, carrier, profile);
+        if (profile is { } p)
+        {
+            if (IsFloatFormal(p))
+            {
+                double real = LandFloat(item, p, checking: false) ?? 0;
+                return item with { Sending = new MoveSending(CobolFloat.Display(real), Numeric: true, Real: real) };
+            }
+            Int128 value = LandScalar(item, p, p.FractionScale, checking: false) ?? 0;
+            string digits = Int128.Abs(value).ToString(CultureInfo.InvariantCulture).PadLeft(p.Digits, '0');
+            return item with { Sending = new MoveSending(digits, Numeric: true, Unscaled: value, Scale: p.FractionScale) };
+        }
+        string characters = result as string ?? throw new InvalidOperationException($"a result described as {sending} has no characters");
+        bool national = sending.Category == ActivationCategory.National;
+        return item with
+        {
+            Sending = new MoveSending(characters, Group: sending.Shape is ActivationShape.AlphanumericGroup or ActivationShape.StrongGroup or ActivationShape.VariableLengthGroup,
+                Numeric: deEdit is not null, NationalGroup: national && sending.Shape is ActivationShape.AsIfElementaryGroup, DeEdit: deEdit,
+                StorageImage: national ? NationalImage.Bytes(characters) : sending.Usage == "Bit" ? CobolBits.Pack(characters) : null),
+        };
+    }
+
     /// <summary>⛔ AN SDIDI VALUE CROSSES AT ITS OWN EXPONENT, NOT AT A SCALE THE ACTIVATING ELEMENT CHOSE: the
     /// <see cref="CobolArg"/> of a BY CONTENT / BY VALUE argument whose value is a <see cref="CobolDec"/> (a STANDARD-DECIMAL
     /// expression, or a numeric function that returned an SDIDI) and whose formal the activating element cannot see (a Format-1
@@ -939,6 +981,7 @@ public static class CobolArgAdapt
     [GeneratedCodeCallable]
     public static CobolArg SdidiValue(CobolPassMode mode, CobolDec value, SignEncoding signEncoding)
     {
+        if (value.IsNonFinite) return new CobolArg(mode, ManagedPointer<double>.Cell(value.ToDouble()), null);   // no digits to scale: a floating-point value
         int scale = Math.Clamp(-value.Exp, 0, SdidiCellScaleCap);
         Int128 unscaled = value.ToUnscaledIntermediate(scale, CobolRounding.Truncation);
         var profile = new NumProfile

@@ -148,7 +148,7 @@ AFTER
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last`
 - `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last-control`
@@ -167,6 +167,8 @@ AFTER
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-all-literal-85-control`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-non-integer-literal-85`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-non-integer-literal-85-control`
+- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-run-closes-each-open-file-85`
+- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-run-closes-the-file-of-the-caller-85`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-signed-literal-85`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-signed-literal-85-control`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/suite02-stop-literal-removed-flagged`

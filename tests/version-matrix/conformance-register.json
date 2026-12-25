@@ -7769,7 +7769,7 @@
   {
    "key": "DRV-2014-GR-8.1.1-p5",
    "arm": "unpopulatable-antecedent",
-   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (register item DOC-A.1-38)",
+   "names": "the set of mixed alphanumeric and national recognition modes this implementation provides is empty: every alphanumeric position is one UTF-16 code unit of the single coded set and no option reads it otherwise (A.1 item 38)",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },
@@ -7783,7 +7783,7 @@
   {
    "key": "DRV-2014-GR-8.1.1-p17",
    "arm": "unpopulatable-antecedent",
-   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 set, and no option, directive or environment variable selects another (register items DOC-A.1-31 and DOC-A.1-37)",
+   "names": "source text is decoded to UTF-16 before lexing, both runtime classes are the one UTF-16 set, and no option, directive or environment variable selects another (A.1 item 31 and A.1 item 37)",
    "signature": "claude: 2026-12-22",
    "refuter": "tests/version-matrix/derivation-refutations/inventory-2014-r4.jsonl"
   },

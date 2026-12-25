@@ -6,6 +6,7 @@ using WiseOwl.Cobol.Compiler.Binding;
 using WiseOwl.Cobol.Compiler.Binding.Bound;
 using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Editions;
+using WiseOwl.Cobol.Frontend.Common;
 using WiseOwl.Cobol.Runtime;
 
 namespace WiseOwl.Cobol.Compiler.Oo;
@@ -105,29 +106,7 @@ public static class ActivationDescriptions
                 : null;
         }
         if (item.Pic is not { } p) return null;
-        if (p.Category is PicCategory.ObjectReference)
-        {
-            var d = p.ObjectRef ?? ObjectRefDescriptor.Universal;
-            // The class facts by IDENTITY (the externalized names, DESIGN-external-repository §6.4): a description is
-            // compared with one of another, separately compiled group, whose words are its own.
-            var facts = classes is null ? (ObjectReferenceOperand?)null : ObjectReferenceFacts.DescribedOperand(classes, d);
-            return new ActivationDescription
-            {
-                Shape = ActivationShape.ObjectReference,
-                Category = ActivationCategory.Object,
-                ObjectKind = d.RuntimeKind,
-                // The containing class of an ACTIVE-CLASS description is not part of its identity (§2023:9.3.8.2.3 GR2
-                // d)); the SET table reads it from the class facts (ObjectClasses' first entry).
-                // A reader with no class table (classes: null — the signature identity of a prototype, which hashes this
-                // text) spells the identity the description was resolved to, as the table does.
-                ObjectName = d.IsActiveClass || (facts?.Name ?? d.Identity ?? d.Name) is not { } named ? null : CobolNames.Fold(named),
-                Factory = d.Factory,
-                Only = d.Only,
-                ObjectNameIsParameter = d.Formal,
-                ObjectClasses = Folded(facts?.Classes),
-                ObjectInterfaces = Folded(facts?.Interfaces),
-            };
-        }
+        if (p.Category is PicCategory.ObjectReference) return OfObjectReference(p.ObjectRef ?? ObjectRefDescriptor.Universal, classes);
         var (clauses, phrases) = ElementaryClauses(item, aligned);
         return new ActivationDescription
         {
@@ -149,6 +128,30 @@ public static class ActivationDescriptions
             LocaleFromLiteral = p.LocaleEdit?.Locale.Named?.FromLiteral ?? false,
             Table16 = Table16Operand.Of(item).Heading,
             BinaryWidth = MoveTable16.IsBinaryWidth(item),
+        };
+    }
+
+    /// <summary>The description of an object reference described with <paramref name="d"/>: a data item's, or SELF's, which has the ACTIVE-CLASS description of its class.</summary>
+    internal static ActivationDescription OfObjectReference(ObjectRefDescriptor d, OoClassTable? classes)
+    {
+        // The class facts by IDENTITY (the externalized names, DESIGN-external-repository §6.4): a description is
+        // compared with one of another, separately compiled group, whose words are its own.
+        var facts = classes is null ? (ObjectReferenceOperand?)null : ObjectReferenceFacts.DescribedOperand(classes, d);
+        return new ActivationDescription
+        {
+            Shape = ActivationShape.ObjectReference,
+            Category = ActivationCategory.Object,
+            ObjectKind = d.RuntimeKind,
+            // The containing class of an ACTIVE-CLASS description is not part of its identity (§2023:9.3.8.2.3 GR2
+            // d)); the SET table reads it from the class facts (ObjectClasses' first entry).
+            // A reader with no class table (classes: null — the signature identity of a prototype, which hashes this
+            // text) spells the identity the description was resolved to, as the table does.
+            ObjectName = d.IsActiveClass || (facts?.Name ?? d.Identity ?? d.Name) is not { } named ? null : CobolNames.Fold(named),
+            Factory = d.Factory,
+            Only = d.Only,
+            ObjectNameIsParameter = d.Formal,
+            ObjectClasses = Folded(facts?.Classes),
+            ObjectInterfaces = Folded(facts?.Interfaces),
         };
     }
 
@@ -403,6 +406,41 @@ public static class ActivationDescriptions
 
     private static ActivationDescription Value(ActivationShape shape, string category, Table16Category table16) =>
         new() { Shape = shape, Category = category, Table16 = table16 };
+
+    /// <summary>⛔ THE DATA ITEM A LITERAL ARGUMENT IS CONSIDERED TO BE EQUIVALENT TO "for the purpose of determining an exact match" (§2014:9.3.6, §2023:9.3.6). An alphanumeric, boolean or
+    /// national literal is "a data item with no PICTURE clause and a VALUE clause that specifies that literal", to which §2023:13.16.3 SR9 (§2014:13.16.2 SR9) gives an elementary item's
+    /// PICTURE clause of the length of the literal (<see cref="ImpliedPicture"/>). A numeric one is an item of usage DISPLAY whose picture has a '9' for each digit, the literal's sign
+    /// and its decimal separator. The implied character-string is read by the analyzer that reads a written one, so the two describe one item alike. Null for a literal no picture describes.</summary>
+    internal static ActivationDescription? OfLiteral(BoundCallArg argument, EditionContext edition)
+    {
+        string? picture = (argument.ContentBool, argument.Value) switch
+        {
+            (BoundBoolLiteral { Bits.Length: > 0 and var length }, _) => new ImpliedPicture(LiteralClass.Boolean, length).Text,
+            (_, BoundStringLiteral { Value.Length: > 0 and var length } text) =>
+                new ImpliedPicture(text.Category is PicCategory.National ? LiteralClass.National : LiteralClass.Alphanumeric, length).Text,
+            (_, BoundNumericLiteral number) => NumericPicture(number.Text),
+            _ => null,
+        };
+        if (picture is null) return null;
+        using var probe = edition.Probing();   // a literal longer than a picture may be is described by none, which is no error of the source
+        var item = PictureAnalyzer.Analyze(picture, Usage.Display, edition, "");
+        return item.IsRecovery || item.Clause is not { } clause ? null : new ActivationDescription
+        {
+            Shape = ActivationShape.Elementary,
+            Category = ItemCategory.CategoryName(item),
+            Usage = UsageFamilies.Representation(item.Usage).ToString(),
+            Clauses = ClausesOf(null, item, clause.Key, Invariant(item.Length)),
+            ClausePhrases = PhrasesOf(null, item, clause.Phrases(), aligned: false),
+            Positions = item.Length,
+        };
+
+        static string? NumericPicture(string text)
+        {
+            string digits = text.TrimStart('+', '-');
+            return digits.All(c => char.IsAsciiDigit(c) || c is '.')
+                ? (text[0] is '+' or '-' ? "S" : "") + new string([.. digits.Select(c => c is '.' ? 'V' : '9')]) : null;   // a floating-point literal has no such picture
+        }
+    }
 
     /// <summary>The §2023:8.5.2 category name of a character-valued operand's <see cref="PicCategory"/>.</summary>
     private static string CategoryName(PicCategory c) => c switch

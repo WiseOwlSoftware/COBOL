@@ -30,6 +30,7 @@ internal sealed partial class OoEmitter
     public ImmutableArray<EmitStmt> EmitInvoke(BoundInvoke inv) => inv.Form switch
     {
         InvokeForm.New or InvokeForm.NewSelf or InvokeForm.NewSuper or InvokeForm.NewSuperOf => EmitNew(inv),
+        InvokeForm.Instance or InvokeForm.Self or InvokeForm.Super or InvokeForm.Factory when inv.ByName is { } named => EmitByClassOfObject(inv, named),
         InvokeForm.Instance or InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf or InvokeForm.Factory => EmitInstanceInvoke(inv),
         _ => throw new InvalidOperationException($"OoEmitter: the binder produced an INVOKE of no call form ('{inv.Form}')"),
     };
@@ -225,8 +226,7 @@ internal sealed partial class OoEmitter
                 // An ANY LENGTH result has the length of identifier-4 already (§2023:13.18.2.4 GR1b, __retLen above), which the temporary takes with it.
                 var received = b.Load(b.LocalAt(result));
                 body.Add(rs.IsAnyLength ? tree.Places.Write(via, received) : ReturningDelivery(b, tree, rs, via, received));
-                var sent = new BoundFieldOperand(via);
-                body.Add(tree.Places.Write(recv, recv is RefModPlace ? U.Converter.SendingCharacters(sent, recv) : U.Converter.Convert(sent, recv.Item)));
+                body.AddRange(U.Move.Emit(new BoundMove(new BoundFieldOperand(via), [recv])));
             }
             else
                 body.Add(ReturningDelivery(b, tree, rs, recv, b.Load(b.LocalAt(result))));
@@ -283,7 +283,7 @@ internal sealed partial class OoEmitter
         if (inv.ReceiverClass is { } resolvedIn) return MethodRefOf(DeclaringTypeOf(resolvedIn, m), name, m);
         if (_frame is { } f && m.Owner is not null)
         {
-            if (inv.Form is InvokeForm.Self && f.Stack.SelfCallReach(f.Position, m.RosterKey, m.IsFactory) is { } found)
+            if (inv.Form is InvokeForm.Self && f.Stack.SelfCallReach(f.Position, m.Slot) is { } found)
                 return MethodRefOf(DeclaringTypeOf(f.Stack, found), name, found);
             if (inv.Form is InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf) return MethodRefOf(DeclaringTypeOf(f.Stack, m), name, m);
         }
@@ -679,12 +679,11 @@ internal sealed partial class OoEmitter
         var boxes = ImmutableArray.CreateBuilder<EmitExpr>();
         foreach (var a in u.Args)
         {
-            var description = ActivationDescriptionTree.Of(a.Description);
             if (a.Address is { } ao)
             {
                 // An ADDRESS-IDENTIFIER boxes its pointer VALUE — the ONE address-operand node the typed path uses — under its class-pointer descriptor; SR19 makes it sending, so
                 // nothing copies back.
-                var boxed = NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, description, ToObject(b, U.Ptr.AddressOperand(ao)));
+                var boxed = NewInvokeArg(b, RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(a.Description), ToObject(b, U.Ptr.AddressOperand(ao)));
                 boxes.Add(boxed);
                 continue;
             }
@@ -693,23 +692,7 @@ internal sealed partial class OoEmitter
                 boxes.Add(b.Call(RuntimeRefs.CobolInvokeArg.OmittedArgument, null));   // a spelled OMITTED argument boxes as the omitted sentinel
                 continue;
             }
-            // ⛔ THE BOX IS LIVE OVER THE ARGUMENT (§2023:14.2.3 GR8): its accessors read and write the argument's own storage, so the method's formal (a view over the box) is
-            // the argument, and there is no copy-out. A reference-modified argument's length is its EVALUATED length (§2023:8.4.3.3.4 GR5c): the runtime measures the slice the
-            // box reads.
-            var getter = b.Lambda(null, [], b.Block(b.Return(ToObject(b, UniversalRead(b, tree, src)))), new GenericInstance(RuntimeRefs.Types.Func_1, [ObjectType]), isStatic: false);
-            var v = b.Stamp(new ParameterDecl("__v", ObjectType, Nullability.Nullable, null));
-            var setter = b.Lambda(null, [v], b.Block(UniversalWrite(b, tree, src, b.Load(b.ParamAt(0, "__v", ObjectType)), argumentView: true)),
-                new GenericInstance(RuntimeRefs.Types.Action_1, [ObjectType]), isStatic: false);
-            var area = U.Call.ArgumentAreaNode(src) ?? NoArea(b);
-            EmitExpr live = src is RefModPlace
-                ? b.Call(RuntimeRefs.CobolInvokeArg.ReferenceModified, null, description, getter, setter, area)
-                : b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Func_Object_Action_Object_CellPointer, description, getter, setter, area);
-            // A forwarded formal (§2023:8.8.4.8.4 GR1c) boxes its presence and is read only when present (§2023:14.9.23.4 GR10's "except as an argument").
-            boxes.Add(Ctx.Element.WholeFormalProbe(src) is { } probe
-                ? b.Conditional(U.Call.Omitted(probe),
-                    b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(a.Description), b.Constant(NullableObject, null), b.Constant(Bool, true)),
-                    live)
-                : live);
+            boxes.Add(LiveArgument(b, tree, src, a.Description));
         }
         var boxArray = b.NewLocal(NameStems.UniversalArguments.At(id), new ArrayType(argType));
         body.Add(b.LocalDecl(boxArray, b.ArrayInit(argType, boxes.ToImmutable())));
@@ -736,6 +719,29 @@ internal sealed partial class OoEmitter
                 "RETURNING delivery (§2023:14.9.23.4 GR8)"));
         body.AddRange(U.Call.EmitActivationReturned(u, out _));   // the universal path returns identically (D-EO6)
         return body.ToImmutable();
+    }
+
+    /// <summary>The box of the argument <paramref name="src"/>, passed by reference and described by <paramref name="described"/>.</summary>
+    private EmitExpr LiveArgument(EmitBuilder b, TreeEmission tree, Place src, ActivationDescription described)
+    {
+        var description = ActivationDescriptionTree.Of(described);
+        // ⛔ THE BOX IS LIVE OVER THE ARGUMENT (§2023:14.2.3 GR8): its accessors read and write the argument's own storage, so the method's formal (a view over the box) is
+        // the argument, and there is no copy-out. A reference-modified argument's length is its EVALUATED length (§2023:8.4.3.3.4 GR5c): the runtime measures the slice the
+        // box reads.
+        var getter = b.Lambda(null, [], b.Block(b.Return(ToObject(b, UniversalRead(b, tree, src)))), new GenericInstance(RuntimeRefs.Types.Func_1, [ObjectType]), isStatic: false);
+        var v = b.Stamp(new ParameterDecl("__v", ObjectType, Nullability.Nullable, null));
+        var setter = b.Lambda(null, [v], b.Block(UniversalWrite(b, tree, src, b.Load(b.ParamAt(0, "__v", ObjectType)), argumentView: true)),
+            new GenericInstance(RuntimeRefs.Types.Action_1, [ObjectType]), isStatic: false);
+        var area = U.Call.ArgumentAreaNode(src) ?? NoArea(b);
+        EmitExpr live = src is RefModPlace
+            ? b.Call(RuntimeRefs.CobolInvokeArg.ReferenceModified, null, description, getter, setter, area)
+            : b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Func_Object_Action_Object_CellPointer, description, getter, setter, area);
+        // A forwarded formal (§2023:8.8.4.8.4 GR1c) boxes its presence and is read only when present (§2023:14.9.23.4 GR10's "except as an argument").
+        return Ctx.Element.WholeFormalProbe(src) is { } probe
+            ? b.Conditional(U.Call.Omitted(probe),
+                b.New(RuntimeRefs.CobolInvokeArg.New_ActivationDescription_Object_Boolean, ActivationDescriptionTree.Of(described), b.Constant(NullableObject, null), b.Constant(Bool, true)),
+                live)
+            : live;
     }
 
     /// <summary><c>new CobolInvokeArg(description[, value])</c>, the trailing defaults left to the constructor.</summary>

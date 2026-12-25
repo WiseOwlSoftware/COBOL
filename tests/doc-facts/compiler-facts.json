@@ -230,6 +230,11 @@
       "changedIn": 2014
     },
     {
+      "id": "incorrect-returned-value-is-argument-error",
+      "vcrRow": "7.162",
+      "changedIn": 2023
+    },
+    {
       "id": "index-name-qualification",
       "vcrRow": "7.107",
       "changedIn": 2002

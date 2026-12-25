@@ -286,10 +286,12 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-49 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand-control`
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-sender`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender-control`
 - `conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats`
@@ -299,6 +301,9 @@ leaves CODE-X and the FILLER alone
 - `conformance-suite/cases/14.9.25-MOVE/pb6114-move-corr-then-section-header`
 - `conformance-suite/cases/14.9.25-MOVE/pb8560_literal_negative_zero`
 - `conformance-suite/cases/8.4.3.1-Identifier/pb429_page_counter_receiving`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p74`
+- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/g85_f08_06`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/g85_bf12_03`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-1`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-3`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-GR-VI_6_19_4-3-control`
@@ -331,6 +336,7 @@ leaves CODE-X and the FILLER alone
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-literal-to-alphabetic-control`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-to-alphabetic`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-numeric-to-alphabetic-control`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-odo-lengths`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-of-an-index-data-item`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-figurative-literal`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/r85-move-to-nonnumeric-literal`

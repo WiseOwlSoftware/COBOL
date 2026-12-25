@@ -204,8 +204,9 @@ FLAG 2 OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-38 conformance-suite test(s) name a rule of this entry in their header:
+44 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2`
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2-control`
 - `conformance-suite/cases/8.4.2.3-Subscripts/fewer-subscripts-than-occurs-clauses`
@@ -236,12 +237,17 @@ FLAG 2 OFF
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-of-a-condition-name-85-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-outside-a-function-argument`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-all-outside-a-function-argument-control`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-numeric-elementary-85-control`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-that-is-a-group-85`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-that-is-alphanumeric-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-with-a-decimal-place`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-with-a-decimal-place-control`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-a-signed-zero`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/w85_1985-SR-IV_4_3_8_2_3`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7028_uniqueness_of_reference_85`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7024_debugging_forms_switch_free`
 <!-- /generated:proven-by -->

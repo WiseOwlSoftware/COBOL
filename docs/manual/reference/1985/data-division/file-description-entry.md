@@ -458,13 +458,17 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-98 conformance-suite test(s) name a rule of this entry in their header:
+106 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read-control`
+- `conformance-suite/cases/13.4.5-File-description/fd-linage-indexed`
+- `conformance-suite/cases/13.4.5-File-description/fd-linage-indexed-ok`
 - `conformance-suite/cases/13.4.5-File-description/pb1171-report-fd-record-entry`
 - `conformance-suite/cases/13.4.5-File-description/pb1171-report-fd-record-entry-ok`
+- `conformance-suite/cases/13.4.5-File-description/pb1238-fd-linage-relative`
+- `conformance-suite/cases/13.4.5-File-description/pb1238-fd-linage-relative-ok`
 - `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file-control`
@@ -482,6 +486,7 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_03`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_08`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_indexed_fd_record_forms_85`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-7`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-FMT-VII_3_2_2`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VII_3_2_1-p1`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-GR-VII_3_2_4-2`
@@ -492,12 +497,15 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_01`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_02`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
+- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-file-description-without-period`
+- `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-file-description-without-period-control`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb7031_code_set_data_records_fd_85`
 - `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/obsolete-85-data-records`
 - `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/obsolete-85-data-records-control`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_3-1`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records-control`
+- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/1985-GR-VII_3_7_4-2`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of`
 - `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of-control`

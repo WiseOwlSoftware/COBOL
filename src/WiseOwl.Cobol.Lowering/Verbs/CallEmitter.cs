@@ -403,7 +403,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
 
     // ── CANCEL ─────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Emit CANCEL (ISO §2023:14.9.5): one registry call per target, left to right (GR2). Under enabled EC-PROGRAM checking (&gt;&gt;TURN, §2023:7.3.25) each target's
+    /// <summary>Emit CANCEL (ISO §2023:14.9.5): every target's name taken first, then one registry call per target, left to right (GR2). A name is an identifier of the
+    /// statement, and "the identifiers within a statement are evaluated in left to right order as the first operation of the execution of that statement" (§2023:14.6.4 GR7), so a subscript
+    /// out of range in the last target cancels no program. Under enabled EC-PROGRAM checking (&gt;&gt;TURN, §2023:7.3.25) each target's
     /// <see cref="CobolCallException"/> runs the §2023:14.6.13.1.3 sequence (status, F3 selection, fatal default) instead of crashing raw: §2023:14.9.5.2 gives CANCEL no
     /// conditional phrase, and every name it can raise (EC-PROGRAM-CANCEL-ACTIVE) is raised OUTSIDE any activation, so the arm's <c>!ControlTransferred</c> filter is vacuously
     /// true here.</summary>
@@ -413,9 +415,17 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         using var family = b.Family(EmitFamily.InterProgramCommunication);
         var ecProg = EnabledProgramNames();
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var (literal, dynamic, scopePath) in c.Targets)
+        var names = new List<Func<EmitExpr>>(c.Targets.Count);
+        foreach (var (literal, dynamic, _) in c.Targets)
         {
-            var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, Name(literal, dynamic), CallerPath(scopePath),
+            if (literal is not null) { names.Add(() => Name(literal, null)); continue; }
+            var taken = b.NewLocal(ctx.Names.Next(NameStems.CancelledName), Text);
+            body.Add(b.LocalDecl(taken, Name(null, dynamic)));
+            names.Add(() => b.Load(b.LocalAt(taken)));
+        }
+        foreach (var ((_, _, scopePath), name) in c.Targets.Zip(names))
+        {
+            var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, name(), CallerPath(scopePath),
                 b.Constant(Bool, c.RefusesEveryActiveProgram)));
             body.Add(ecProg.Count == 0 ? cancel : b.Try(b.Block(cancel), [CallEcCatch(ecProg, byPhrase: false, phraseFlag: null)]));
         }
@@ -541,19 +551,26 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
     internal EmitExpr? RegisterFormal(EmitBuilder b, Place p, bool describe, ActivationDescription? description)
     {
         using var family = b.Family(EmitFamily.ParametersAndLinkage);
-        int length = describe ? ArgumentLength(p) : CobolArg.Unstated;
-        var formal = p.DescribedItem;
-        var landingPic = formal is null ? null : NumericLandingPic(formal);
-        EmitExpr? landing =
+        return RegisteredBoundary(b, p.DescribedItem, describe ? ArgumentLength(p) : CobolArg.Unstated, description, p.DescribedItem is { } formal ? LandingOf(b, formal) : null);
+    }
+
+    /// <summary>The <c>BoundaryItem</c> that lands a sending operand in a record of <paramref name="item"/>'s description, and states nothing to compare: a method's parameter
+    /// or an invocation's returning item, for a value the other element sends (<see cref="CobolInvokeArg"/>).</summary>
+    internal EmitExpr LandingItem(EmitBuilder b, DataItem item)
+    {
+        using var family = b.Family(EmitFamily.ParametersAndLinkage);
+        return RegisteredBoundary(b, item, CobolArg.Unstated, null, LandingOf(b, item)) ?? UnstatedItem(b);
+    }
+
+    /// <summary>How a sending operand is landed in a record of <paramref name="formal"/>'s description (<see cref="RegisterFormal"/>), or null for a SET, which the adapter performs.</summary>
+    private EmitExpr? LandingOf(EmitBuilder b, DataItem formal) =>
             // the numeric COMPUTE's carrier: CarrierLanding<T>.Instance, or .UnderflowChecked where the edition makes an underflow into the formal a size error
             // (FloatUnderflow), as the CarrierLanding the parameter takes (an upcast, which C# and the IL leave implicit)
-            landingPic is { } pic
+            NumericLandingPic(formal) is { } pic
                 ? b.Convert(b.Load(b.FieldAt(null, (FloatUnderflow.IsSizeError(ctx, pic, phrase: false) ? RuntimeRefs.CarrierLanding_1.UnderflowChecked : RuntimeRefs.CarrierLanding_1.Instance)
                     .On(CarrierTypes.Of(pic.Carrier)))), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
-            : formal is not null && IsMovedFormal(formal) ? b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
+            : IsMovedFormal(formal) ? b.Convert(MoveLandingNode(b, formal), RuntimeRefs.Types.CarrierLanding, ConversionKind.Reference)
             : null;
-        return RegisteredBoundary(b, formal, length, description, landing);
-    }
 
     /// <summary>A moved formal's record builder, <c>new MoveLanding(static __s => record)</c>: the receiving half of GR9's MOVE (<see cref="MovedRecordBuilder.MovedRecord"/>)
     /// over the run-time <c>MoveSending</c> parameter <c>__s</c>.</summary>

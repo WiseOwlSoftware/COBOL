@@ -73,12 +73,17 @@ public sealed record BoundInvoke(
     public BoundStatement WithCheckingProfile(WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile profile)
         => this with { CheckingProfile = profile };
 
+    /// <summary>⛔ THE SAME INVOCATION BY THE NAME OF THE METHOD, for an object whose class resolves the name by a search of its own
+    /// (<see cref="WiseOwl.Cobol.Runtime.CobolObject.ResolvesApart"/>; §2023:9.3.6: "it is the class of the actual object referenced at runtime that is used in resolving a method
+    /// invocation"). Null when no other class can be the object's, and at COBOL-2002, which binds by the name (§2002:9.3.5).</summary>
+    public InvocationByName? ByName { get; init; }
+
     /// <summary>⛔ WHAT THE INVOCATION TELLS THE CLASS OF THE OBJECT, which resolves the method (§2023:9.3.6): the last argument of a method that takes it
     /// (<see cref="OoMethodSymbol.TakesInvocation"/>). Null when the object's class is known and has one method of the name, and at COBOL-2002,
     /// which binds by the name (§2002:9.3.5).</summary>
     public InvocationMatch? Invocation { get; init; }
 
-    /// <summary>The first method of the name in the described class, whose CLR member the call names: <see cref="Method"/> itself unless the invocation
+    /// <summary>The first of the described class's methods that share the CLR member of <see cref="Method"/>, which the call names: <see cref="Method"/> itself unless the invocation
     /// binds a later one of the class's methods (<see cref="MethodRoster.Candidates"/>), which the member then selects.</summary>
     public OoMethodSymbol? Presented { get; init; }
 
@@ -107,6 +112,21 @@ public sealed record BoundInvoke(
     /// EC-OO-METHOD in place of the activation (kb/Work PB7491, PB7520).</summary>
     public string? NoMatch => InvocationNoMatch ?? Args?.FirstOrDefault(a => a.NoMatch is not null)?.NoMatch;
 }
+
+/// <summary>A typed invocation as the search that the class of its object makes reads it (<see cref="BoundInvoke.ByName"/>).</summary>
+/// <param name="Written">How many arguments the statement writes; <see cref="BoundInvoke.Args"/> ends with the omitted trailing ones.</param>
+/// <param name="Returning">The description of the invocation's returning item, or null when it has none.</param>
+public sealed record InvocationByName(int Written, WiseOwl.Cobol.Runtime.ActivationDescription? Returning);
+
+/// <summary>An argument for a method whose parameter the statement does not see (<see cref="BoundInvoke.ByName"/>).</summary>
+/// <param name="Description">The operand.</param>
+/// <param name="Equivalent">The data item it is or, for a literal, is considered to be equivalent to (§2023:9.3.6), or null when no item describes it.</param>
+/// <param name="Literal">The positions a literal is written with; null for any other operand.</param>
+/// <param name="Operand">The operand as a CALL sends it to a formal parameter it does not see, before the statement's evaluation of it was held (<see cref="BoundInvokeArg.Sent"/>);
+/// null for SELF and for one passed by reference.</param>
+/// <param name="Mode">How it is passed.</param>
+public sealed record ArgumentByName(WiseOwl.Cobol.Runtime.ActivationDescription Description, WiseOwl.Cobol.Runtime.ActivationDescription? Equivalent,
+    WiseOwl.Cobol.Runtime.LiteralShape? Literal, BoundCallArg? Operand, WiseOwl.Cobol.Runtime.CobolPassMode Mode);
 
 /// <summary>How an invocation meets the methods of its name that the class of its object can have, which generated code states as a
 /// <see cref="WiseOwl.Cobol.Runtime.MethodInvocation"/>: how each argument meets an <paramref name="Elementary"/> parameter and a <paramref name="Group"/> one, the
@@ -201,6 +221,22 @@ public sealed record BoundInvokeArg(
     /// <summary>Whether the argument matches its formal EXACTLY (§2023:9.3.6): every argument passed by reference or omitted, and one passed by
     /// content or by value whose description is the formal's. Read by the method search alone.</summary>
     public bool MatchesExactly { get; init; }
+
+    /// <summary>Whether the argument is a literal that the MOVE to its formal truncates (<see cref="WiseOwl.Cobol.Compiler.Oo.LiteralTruncation"/>), so that the invocation matches the
+    /// method in resolution step 5 only (§2023:9.3.6). Read by the method search alone.</summary>
+    public bool Truncated { get; init; }
+
+    /// <summary>The argument for a method of another signature, when the statement can reach one.</summary>
+    public ArgumentByName? ByName { get; init; }
+
+    /// <summary>The operand of <see cref="ByName"/> as the statement evaluated it at its beginning (§2023:14.9.23.4 GR7a): the held item, expression or boolean value of this argument.</summary>
+    public BoundCallArg? Sent => ByName?.Operand is not { } operand ? null : operand with
+    {
+        Mode = ByName.Mode,
+        Place = operand.Place is null ? null : Source,
+        Value = operand.Value is BoundComputedOperand computed && ContentExpr is { } held ? computed with { Expr = held } : operand.Value,
+        ContentBool = operand.ContentBool is null ? null : ContentBool,
+    };
 
     /// <summary>How the argument meets the parameter of a method of the name whose parameter is of the other kind (<see cref="OoMethodSymbol.ParameterKinds"/>):
     /// an alphanumeric group for an elementary <see cref="Formal"/>, an elementary item for a group. <see cref="MethodMatch.None"/> for a formal

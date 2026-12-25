@@ -3,8 +3,8 @@
  "rule-digest": "4b7073136e4b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/StringUnstringBinder.cs#PointerTooSmall",
- "test-ref": "conformance:cases/14.9.48-UNSTRING/pb88-unstring-pointer-not-integer",
- "notes": "§1985:VI.6.27.3 SR5: A pointer that is noninteger, nonnumeric, scaled by P or too small is rejected.",
+ "test-ref": "conformance:cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-pointer-noninteger-85",
+ "notes": "§1985:VI.6.27.3 SR5: A pointer that is noninteger, nonnumeric, scaled by P or too small is rejected. retired-witness: conformance:cases/14.9.48-UNSTRING/pb88-unstring-pointer-not-integer (the case does not run at COBOL-85: it is a test of the later editions, and the 1985 suite has its own)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

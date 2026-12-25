@@ -42,7 +42,9 @@ equal to +1 ([§1989:A.2.39.4 RV1](../../../../standard/1985/amendment-1/#a-2-39
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
-The conformance statement records no implementor-defined determination for this entry.
+These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
+
+- **D-FLOAT-TO-SDIDI** (determination): Floating-point data item → standard-decimal intermediate data item: the conversion mechanism ([§2023:8.8.1.5.1](../../../../standard/2023/clause-8-8/#8-8-1-5-1))
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -96,11 +98,12 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/15.82-SIN/sin-alphanumeric-argument`
 - `conformance-suite/cases/15.82.3-Argument-rule/l1_sin_format_value`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/sin-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
 - `conformance-suite/cases/A.2.39@1985-SIN-FUNCTION/1989-RV-A_2_39_1-p1`
 - `conformance-suite/cases/A.2.39@1985-SIN-FUNCTION/w85_l1_sin_format_value`
+- `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/trig_log_arc_and_annuity_to_five_decimals`
 <!-- /generated:proven-by -->

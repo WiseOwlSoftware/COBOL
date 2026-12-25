@@ -13,7 +13,7 @@
   later receiver's function was evaluated stays. The rule holds for an exception object, which no TURN directive has to enable (§2023:14.6.13.1.5), for an argument of an intrinsic function, at every
   level of nesting, for the object a method is invoked on, and for a function in the subscript of a clause's operand, where the statement that refers to the clause ends. A condition whose checking is not
   enabled is not raised (§2023:14.6.13.1.1), and the function is activated.
-  It does not matter what raised the condition. The content of an argument read as storage can raise EC-DATA-CONVERSION (DOC-A.1-31), the one nonfatal condition that evaluating an operand raises without
+  It does not matter what raised the condition. The content of an argument read as storage can raise EC-DATA-CONVERSION (A.1 item 31), the one nonfatal condition that evaluating an operand raises without
   activating anything; every other condition of an argument's own evaluation (EC-SIZE, EC-BOUND, EC-DATA-INCOMPATIBLE, EC-ARGUMENT) is fatal. A condition of the value a function returns, as CONVERT's
   substitution character (§2023:15.19.4), is not one of its own arguments: the function was activated, and only a function it is itself an argument of is not.
   **A report item.** GENERATE and TERMINATE have the rule the other statements lack: "execution resumes at the next report item, line, or report group, whichever follows in logical order"

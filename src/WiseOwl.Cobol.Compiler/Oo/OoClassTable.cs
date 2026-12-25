@@ -184,7 +184,7 @@ public sealed class OoClassTable
     private readonly SourceMap _sources;
 
     /// <summary>⛔ THE ONE WRITER OF THE §2023:11.6.3 SR5 PRESENTED-PROTOTYPE CHOICE. For each method-name an interface
-    /// inherits from several interfaces, the prototype every other one conforms to (<see cref="OoConformance.InheritedPrototypeMismatches"/>)
+    /// inherits from several interfaces and does not declare itself, the prototype every other one conforms to (<see cref="OoConformance.InheritedPrototypeMismatches"/>)
     /// is what the interface presents (<see cref="ObjectClassNames.ChooseInheritedPrototype"/>): <see cref="ObjectClassNames.AllPrototypes"/>
     /// answers it from then on, and the IMPLEMENTS check, INVOKE binding, <c>StorageFormPass</c> and the emitter's
     /// <see cref="OoInterfaceSymbol.PresentedInherited"/> read it. A name with no such prototype is recorded in
@@ -195,8 +195,8 @@ public sealed class OoClassTable
     internal void ResolveInheritedPrototypes(Editions.EditionInfo edition) =>
         _inheritedPrototypeConflicts = [.. InterfaceDefinitions.SelectMany(isym => ChooseInheritedPrototypes(isym, edition))];
 
-    /// <summary>⛔ WHAT AN IMPORTED CLASS OR INTERFACE IS TOLD BY, BESIDE ITS RECORD: the resolution signature of each of a class's methods
-    /// (<see cref="OverrideResolver.DescribeSignatures(IEnumerable{OoClassSymbol}, Binding.EditionContext)"/>), without which every method of one name is the first
+    /// <summary>⛔ WHAT AN IMPORTED CLASS OR INTERFACE IS TOLD BY, BESIDE ITS RECORD: the resolution signature of each of its methods
+    /// (<see cref="OverrideResolver.DescribeSignatures(IEnumerable{OoMethodSymbol}, Binding.EditionContext)"/>), without which every method of one name is the first
     /// superclass's, and the prototype an interface presents of several it inherits (<see cref="ResolveInheritedPrototypes"/>). Asked by <c>BinderDriver.Bind</c>
     /// where it describes the group's own, whatever the group defines, and by the name tier at the end of an import that comes later (a class a
     /// procedure division's records name first), so no reader meets an imported type that is not described.</summary>
@@ -204,9 +204,12 @@ public sealed class OoClassTable
     {
         _importsDescribedUnder = edition;
         for (; _classesDescribed < _importedList.Count; _classesDescribed++)
-            OverrideResolver.DescribeSignatures([_importedList[_classesDescribed]], edition);
+            OverrideResolver.DescribeSignatures(OverrideResolver.MethodsOf(_importedList[_classesDescribed]), edition);
         for (; _interfacesDescribed < _importedInterfaceList.Count; _interfacesDescribed++)
+        {
+            OverrideResolver.DescribeSignatures(_importedInterfaceList[_interfacesDescribed].Prototypes, edition);
             _ = ChooseInheritedPrototypes(_importedInterfaceList[_interfacesDescribed], edition.Edition);
+        }
     }
 
     /// <summary>Describe what an import that has just completed added, when the group's own types are described already.</summary>
@@ -231,6 +234,7 @@ public sealed class OoClassTable
             foreach (var inherited in isym.InheritedClosure(includeSelf: false))
                 foreach (var proto in inherited.Prototypes)
                 {
+                    if (isym.FindOwnPrototype(proto.RosterKey) is not null) continue;   // it presents its own (ObjectClassNames.AllPrototypes)
                     if (!byName.TryGetValue(proto.RosterKey, out var list))
                         byName[proto.RosterKey] = list = [];
                     list.Add((inherited, proto));
@@ -288,22 +292,40 @@ public sealed class OoClassTable
                     foreach (var m in stack[i].SuperEntryDefaults(key, factory))
                         Reach(cls, i, m);
             }
+            // the entries of the class itself select among the methods its superclass has, each in its CLR member, unless a member does not return the results of them all
+            foreach (var (key, factory) in cls.SuperEntries)
+                if (cls.SuperSearchMethods(cls, key, factory) is var inherited && !OoConformance.MembersHoldResults(this, edition, inherited)) SearchApart(cls, cls, inherited, factory);
             foreach (var containing in cls.Lineage().Skip(1))
                 foreach (var (key, factory) in containing.SuperEntries)
                 {
-                    var answers = cls.SuperSearchMethods(containing, key, factory);
-                    if (answers.Count == 0 || answers.SequenceEqual(cls.SuperEntryBelow(containing, key, factory), ReferenceEqualityComparer.Instance)) continue;
-                    cls.RecordSuperEntryOverride(new SuperEntryOverride(containing, key, factory, answers));
-                    foreach (var answer in answers) Reach(cls, 0, answer);
+                    // an entry per CLR member the containing class's superclass has of the name, each with the methods of its member
+                    var searched = cls.SuperSearchMethods(containing, key, factory);
+                    if (cls.Superclasses.Count > 1) SearchApart(cls, containing, searched, factory);
+                    var below = cls.SuperEntryBelow(containing, key, factory);
+                    foreach (var declared in containing.SuperEntryDefaults(key, factory).DistinctBy(m => m.Slot))
+                    {
+                        var answers = searched.Where(m => m.Slot == declared.Slot).ToList();
+                        if (answers.Count == 0 || answers.SequenceEqual(below.Where(m => m.Slot == declared.Slot), ReferenceEqualityComparer.Instance)) continue;
+                        cls.RecordSuperEntryOverride(new SuperEntryOverride(containing, declared, answers));
+                        foreach (var answer in answers) Reach(cls, 0, answer);
+                    }
                 }
             foreach (bool factory in new[] { false, true })
                 foreach (var key in cls.NamesAnsweredHere(factory))
                 {
                     if (UniversalAnswer(cls, key, factory, edition) is not { } methods) continue;
-                    cls.RecordUniversalSearch(factory, methods);
+                    cls.RecordUniversalSearch(new MethodSearchByName(factory, methods, OoConformance.MembersHoldResults(this, edition, methods)));
                     foreach (var m in methods)
-                        if (methods.Count > 1 || !ReferenceEquals(cls.SelfCallReach(0, key, factory), m)) Reach(cls, 0, m);
+                        if (methods.Count > 1 || !ReferenceEquals(cls.SelfCallReach(0, m.Slot), m)) Reach(cls, 0, m);
                 }
+        }
+
+        // The search of an unqualified SUPER in a method of `containing`, on an object of cls, when no one CLR member leads to all its methods.
+        void SearchApart(OoClassSymbol cls, OoClassSymbol containing, IReadOnlyList<OoMethodSymbol> searched, bool factory)
+        {
+            if (new MethodSearchByName(factory, searched, OoConformance.MembersHoldResults(this, edition, searched), containing) is not { IsApart: true } apart) return;
+            cls.RecordUniversalSearch(apart);
+            foreach (var m in searched) Reach(cls, 0, m);
         }
 
         // A method reached from the definition at `position` of cls's derivation: by a base call, else by its SUPER target.
@@ -325,8 +347,8 @@ public sealed class OoClassTable
         if (!cls.NamesAnsweredHere(factory).Contains(key)) return null;
         var candidates = MethodRoster.Of(cls, factory).Candidates(key);
         if (candidates.Count > 1) return candidates;
-        if (cls.SelfCallReach(0, key, factory) is not { Standard: StandardMethod.None } bound) return null;
-        if (ReferenceEquals(bound.Owner, cls) && cls.BaseCallReach(0, key, factory) is null) return [bound];
+        if (candidates is not [{ Standard: StandardMethod.None } only] || cls.SelfCallReach(0, only.Slot) is not { } bound) return null;
+        if (ReferenceEquals(bound.Owner, cls) && cls.BaseCallReach(0, bound.Slot) is null) return [bound];
         return Below(cls) is { } section && !AskedAlike(bound, section) ? [bound] : null;
 
         // The method whose section the dispatch below the class's own type asks: a copy has one for a method that overrides nothing there.
@@ -334,7 +356,7 @@ public sealed class OoClassTable
         {
             var copies = c.CopiedSuperclasses();
             for (int k = 1; k <= copies.Count; k++)
-                if (copies[k - 1].OwnMethod(key, factory) is { } m && c.CopyRenders(k, m) && c.BaseCallReach(k, key, factory) is null) return m;
+                if (copies[k - 1].OwnMethod(key, factory) is { } m && c.CopyRenders(k, m) && c.BaseCallReach(k, m.Slot) is null) return m;
             return c.EmittedBase is { } b ? UniversalAnswer(b, key, factory, edition)?[0] ?? Below(b) : null;
         }
 

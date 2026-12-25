@@ -75,7 +75,7 @@ public enum ReportLineKind
 [method: GeneratedCodeCallable]
 [GeneratedCodeCallable]
 public sealed class ReportGroupLine(ReportLineKind kind, int value, Func<string> compose, int present = -1,
-    int anchor = 0, int relativeBase = 0, int trialInterval = 0, bool nextPage = false)
+    int anchor = 0, int relativeBase = 0, bool nextPage = false)
 {
     /// <summary>The line's LINE clause carries the NEXT PAGE phrase (ISO §2023:13.18.35.2 Format 1). The binder sets it
     /// only on a group's first report line (§2023:13.18.35.3 SR7), and the engine reads it only on the group's first
@@ -102,17 +102,6 @@ public sealed class ReportGroupLine(ReportLineKind kind, int value, Func<string>
     /// "preceding occurrence" to measure from, so the first PRESENT occurrence places relatively and becomes the
     /// anchor instead.</summary>
     public int RelativeBase { get; } = relativeBase;
-
-    /// <summary>What this line adds to the §2023:13.18.35.4 GR4c page-fit trial sum. A relative line contributes its
-    /// own integer-2 ("the trial sum is incremented by integer-2 for each subsequent LINE clause"); an absolute
-    /// line contributes nothing (GR4b governs that test instead); a <see cref="ReportLineKind.Step"/> line
-    /// contributes the amount the BINDER computed — its expected offset from the group's start minus the
-    /// preceding line's — so that the sum over a group is exactly GR4c's "expected position of the last line of
-    /// the report group" however the repetitions interleave. That is GR4c's next sentence discharged in the same
-    /// arithmetic: "Wherever there is an OCCURS clause at the level of the LINE clause or above, the vertical
-    /// interval between successive occurrences is added into the trial sum once for each occurrence beyond the
-    /// first" — with STEP the interval is integer-3, and the offsets add it exactly once per occurrence.</summary>
-    public int TrialInterval { get; } = kind == ReportLineKind.Relative ? value : trialInterval;
 
     /// <summary>The generated compose method — the §2023:13.18.53.4 GR1 implicit MOVEs into one line image.</summary>
     public Func<string> Compose { get; } = compose;

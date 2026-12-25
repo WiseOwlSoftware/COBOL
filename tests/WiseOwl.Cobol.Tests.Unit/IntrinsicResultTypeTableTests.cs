@@ -209,7 +209,7 @@ public sealed class IntrinsicResultTypeTableTests
             foreach (string name in (string[])["LOWER-CASE", "UPPER-CASE", "REVERSE"])         // §2023:15.57.1, §2023:15.97.1, §2023:15.78.1
                 Add($"{name} ({k.Text})", k.IsString ? Following(k) : null);
 
-            // §2023:15.43.1, §2023:15.58.1: "a data item of category numeric or numeric-edited" and no integer or numeric function.
+            // §2023:15.43.1, §2023:15.58.1; §2023:15.43.3 AR1: "a data item of category numeric or numeric-edited" and no integer or numeric function.
             bool described = k.Form is Form.Item && (k.Class is Numeric || k.Edited);
             foreach (string name in (string[])["HIGHEST-ALGEBRAIC", "LOWEST-ALGEBRAIC"])
                 Add($"{name} ({k.Text})", described ? IntegerOrNumeric(k.Integer) : null);
@@ -235,7 +235,7 @@ public sealed class IntrinsicResultTypeTableTests
         }
 
         if (edition < 2014) return cases;
-        // §2023:15.38.1 to §2023:15.41.1: the type of the format, "a national or alphanumeric literal".
+        // §2023:15.38.1 to §2023:15.41.1: the type of the format, "a national or alphanumeric literal" (§2023:15.38.3 AR1).
         foreach (var (prefix, type) in ((string, IntrinsicType)[])[("", IntrinsicType.Alphanumeric), ("N", IntrinsicType.National)])
         {
             Add($"FORMATTED-DATE ({prefix}\"YYYYMMDD\" 1)", type);

@@ -52,12 +52,13 @@ public static class OoConformance
     /// <list type="bullet">
     /// <item>§2023:11.3.3 SR6: "If two or more different methods with the same name are inherited, none of them may be specified
     /// with the FINAL clause." One superclass brings two where it declared a method of another method resolution signature than one it inherits.</item>
-    /// <item>§2002:11.2.2 SR7: when no one of them conforms to all the others (the §2023:9.3.8.2.3 rule set,
-    /// <see cref="MethodConformanceMismatches"/>), "a method with the same method-name shall be declared in this class". 2014
-    /// and 2023 dropped the syntax rule and keep its ground, §2023:9.3.9: "The interface of a subclass shall always conform to
-    /// the interface of the inherited classes".</item>
-    /// <item>§2002:11.6.2 SR9 (§2023:11.7.3 SR9): a method the class declares under that name conforms to EACH inherited method
-    /// (<see cref="ValidateOverrideSignatures"/> asks it of the one <c>OverrideOf</c> names, the first in lineage order).</item>
+    /// <item>§2002:11.2.2 SR7, at COBOL-2002 alone: when no one of them conforms to all the others (the §2002:9.3.7.1.2 rule set,
+    /// <see cref="MethodConformanceMismatches"/>), "a method with the same method-name shall be declared in this class", because an invocation is resolved by the
+    /// name. From COBOL-2014 on there is no such rule (§2014:11.3.2, §2023:11.3.3): resolution tells the methods apart by their signatures (§2023:9.3.6), the class has them
+    /// all, and its interface conforms to that of each superclass, whose every method is one of them (§2023:9.3.9, §2023:9.3.8.2.3).</item>
+    /// <item>§2002:11.6.2 SR9 (§2023:11.7.3 SR9): a method the class declares under that name conforms to EACH inherited method: the one each superclass
+    /// resolves the name to, and the first of every other CLR member of the name (<see cref="OoMethodSymbol.Slot"/>). <see cref="ValidateOverrideSignatures"/> asks it of the
+    /// one <c>OverrideOf</c> names, the first in lineage order.</item>
     /// </list></summary>
     internal static void ValidateMultipleInheritance(OoClassTable table, SourceMap sources, EditionContext edition)
     {
@@ -85,19 +86,18 @@ public static class OoConformance
                             + "methods with the same name are inherited, none of them may be specified with the FINAL clause ("
                             + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR6", "§2023:11.3.3 SR6", y2014: "§2014:11.3.2 SR6"))
                             + ")");
-                    if (inherited.Count < 2 || !edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
+                    if (!edition.ConformanceChecking) continue;   // §2023:4.2.2's suboption
                     if (own is null)
                     {
-                        if (!inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
+                        if (inherited.Count > 1 && !OverrideResolver.ResolvesBySignature(edition) && !inherited.Any(one => inherited.All(other => ReferenceEquals(one, other)
                                 || !MethodConformanceMismatches(table, edition.Edition, one, other, $"'{other.Owner.DisplayName}'.'{other.DisplayName}'", cls.Name, other.Owner.Name).Any())))
                             edition.Error(DiagnosticCatalog.InheritsClauseRule,
                                 $"class '{cls.DisplayName}' inherits the {kind}s {owners}, whose prototypes no one method conforms to; a "
                                 + "method with the same method-name shall be declared in this class ("
-                                + EditionInfo.Designated(edition.Edition.CiteFrom2002("§2002:11.2.2 SR7", "§2023:9.3.9", y2014: "§2014:9.3.9"))
-                                + ")");
+                                + EditionInfo.Designated("§2002:11.2.2 SR7") + ")");
                         continue;
                     }
-                    foreach (var baseM in inherited.Where(m => !ReferenceEquals(m, own.OverrideOf)))
+                    foreach (var baseM in inherited.Concat(different.Where(m => inherited.TrueForAll(i => i.Slot != m.Slot)).DistinctBy(m => m.Slot)).Where(m => !ReferenceEquals(m, own.OverrideOf)))
                         foreach (var err in MethodConformanceMismatches(table, edition.Edition, own, baseM,
                                      $"the overridden method of class '{baseM.Owner.DisplayName}'", cls.Name, baseM.Owner.Name))
                             edition.Error(DiagnosticCatalog.OverrideSignatureMismatch,
@@ -105,6 +105,20 @@ public static class OoConformance
                 }
             }
         }
+    }
+
+    /// <summary>Whether each CLR member of <paramref name="methods"/>, the methods of one name an invocation can bind on an object, returns the results of all its methods (<see cref="MemberHoldsResult"/>).</summary>
+    internal static bool MembersHoldResults(OoClassTable? table, EditionInfo edition, IReadOnlyList<OoMethodSymbol> methods) =>
+        methods.GroupBy(m => m.Slot).All(member => member.Skip(1).All(other => MemberHoldsResult(table, edition, member.First(), other)));
+
+    /// <summary>Whether the CLR member of <paramref name="first"/>, which returns the type of its returning item, can present <paramref name="other"/> too, a method of the same description
+    /// but for the class of the object it returns (<see cref="MethodSignatureKey"/>): the class conforms to that of <paramref name="first"/>, or no invocation binds
+    /// <paramref name="other"/>, since each it matches <paramref name="first"/> matches as well (§2023:9.3.6 match rule 6 and step 2).</summary>
+    private static bool MemberHoldsResult(OoClassTable? table, EditionInfo edition, OoMethodSymbol first, OoMethodSymbol other)
+    {
+        if (first.Binding?.Returning?.Pic is not { Category: PicCategory.ObjectReference } held || other.Binding?.Returning?.Pic is not { Category: PicCategory.ObjectReference } returned) return true;
+        return ObjectRefAssignmentMismatch(table, returned, held, SetRules(edition), activeClassSenderAdmitted: false) is null
+            || first.ParameterKinds == other.ParameterKinds && ObjectRefAssignmentMismatch(table, held, returned, SetRules(edition), activeClassSenderAdmitted: false) is null;
     }
 
     /// <summary>⛔ ISO §2023:8.4.3.9.3 SR7 — THE TWO ACCESSORS OF ONE PROPERTY DESCRIBE IT THE SAME: "The
@@ -185,12 +199,13 @@ public static class OoConformance
             foreach (var iface in closure)
                 foreach (var proto in table.Names.AllPrototypes(iface))
                 {
-                    // The CLR member of the name is the first method's, whichever of the class's methods an invocation then binds (MethodInvocation).
-                    var presented = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key
+                    var first = MethodRoster.Of(cls, factory).Find(proto.RosterKey);   // the roster key
                     // Every method of the class's interface is in it (§2023:9.3.8.2.1), so the prototype has its method when one of them conforms to it: the first
                     // in the order method resolution inspects them, and the one a diagnostic is about where none does.
-                    var impl = presented is null ? null : MethodRoster.Of(cls, factory).Candidates(proto.RosterKey) is { Count: > 1 } several
-                        ? several.FirstOrDefault(m => !Mismatches(cls, iface, m, proto).Any()) ?? presented : presented;
+                    var candidates = MethodRoster.Of(cls, factory).Candidates(proto.RosterKey);
+                    var impl = candidates.Count > 1 ? candidates.FirstOrDefault(m => !Mismatches(cls, iface, m, proto).Any()) ?? first : first;
+                    // The CLR member is the one of its first method, whichever of the member's methods an invocation then binds (MethodInvocation).
+                    var presented = impl is null ? null : candidates.FirstOrDefault(m => m.Slot == impl.Slot) ?? impl;
                     if (impl is null || presented is null)
                     {
                         // A skeleton whose superclass is a parameter-name inherits the ACTUAL's methods, known only in an
@@ -434,7 +449,7 @@ public static class OoConformance
     public static bool InterfaceConformsTo(OoClassTable table, EditionInfo edition, OoInterfaceSymbol interface1, OoInterfaceSymbol interface2)
     {
         if (ReferenceEquals(interface1, interface2)) return true;
-        var mine = MethodRoster.Of(table.Names.AllPrototypes(interface1));   // the first declaration of a name wins
+        var mine = MethodRoster.Of(interface1, table.Names.AllPrototypes(interface1));   // the prototype presented conforms to every other of its name
         foreach (var m2 in table.Names.AllPrototypes(interface2))
             if (mine.Find(m2.RosterKey) is not { } m1
                 || MethodConformanceMismatches(table, edition, m1, m2, $"the '{interface2.DisplayName}' prototype",
@@ -447,7 +462,8 @@ public static class OoConformance
     /// THEM: "If a given method-name is inherited from more than one interface, the method prototype in
     /// each inherited interface shall be such that this interface conforms to all inherited interfaces", with §2023:9.3.10's
     /// "The inheriting interface shall always conform to each of the inherited interfaces". The inheriting interface
-    /// presents ONE method of that name (it may declare none of its own, §2023:11.7.3 SR4b), so the rule is satisfied exactly
+    /// presents ONE method of that name: the prototype it declares, whose conformance to each inherited one §2023:11.7.3 SR9 asks
+    /// (<see cref="OverrideResolver.CheckPrototypes"/>), or, where it declares none, an inherited one, so that the rule is satisfied exactly
     /// when ONE inherited prototype conforms to every other (<see cref="InheritedPrototypeMismatches"/>). The choice is a
     /// resolution fact of the class table (<see cref="OoClassTable.ResolveInheritedPrototypes"/>); this
     /// pass only REPORTS the interfaces it left with no conforming prototype, COBOL2762 on the INHERITING interface
