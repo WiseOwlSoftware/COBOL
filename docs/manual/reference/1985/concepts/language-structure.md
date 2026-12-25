@@ -159,11 +159,13 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.1@2002-Text-manipulation/pb8146-statement-pseudo-text-literal`
 - `conformance-suite/cases/8.3.5-Separators/l1c17_colon_separator`
 - `conformance-suite/cases/8.3.5-Separators/l1c17_separator_spaces`
+- `conformance-suite/cases/8.3.5-Separators/parentheses-around-a-move-operand`
+- `conformance-suite/cases/8.3.5-Separators/parentheses-around-a-move-operand-control`
 - `conformance-suite/cases/8.3.5-Separators/pb6962-closing-delimiter-glued-comma`
 - `conformance-suite/cases/8.3.5-Separators/pb6962-closing-delimiter-glued-semicolon`
 - `conformance-suite/cases/8.3.5-Separators/pb8224-reference-modifier-not-closed`
@@ -189,6 +191,8 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-8`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-9`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-p1`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/closing-pseudo-text-delimiter-without-a-space`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/closing-pseudo-text-delimiter-without-a-space-control`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/g85_f03_01`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5793_list_separator_where_space`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5867_picture_separator_85`

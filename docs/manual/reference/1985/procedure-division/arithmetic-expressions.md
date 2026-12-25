@@ -182,7 +182,7 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+26 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-5`
 - `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-5-control`
@@ -205,6 +205,9 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/pb7804_arithmetic_pairs_permitted`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-begins-with-operator`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-ends-with-operator`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-ends-with-operator-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-left-parenthesis-unmatched`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-left-parenthesis-unmatched-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-right-parenthesis-unmatched`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-right-parenthesis-unmatched-control`
 <!-- /generated:proven-by -->

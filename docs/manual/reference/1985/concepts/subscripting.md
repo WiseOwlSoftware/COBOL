@@ -203,7 +203,7 @@ FLAG 2 OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+21 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2`
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2-control`
@@ -218,6 +218,8 @@ FLAG 2 OFF
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-6`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-7`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/g85_f04_07`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/index-name-of-another-table-85`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/index-name-of-another-table-85-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564-subscripted-subscript-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564-subscripted-subscript-plus-integer-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564_qualified_subscript_data_name_85`
