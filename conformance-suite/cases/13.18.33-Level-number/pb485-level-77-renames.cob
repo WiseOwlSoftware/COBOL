@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb485-level-77-renames
-*> rules: [GR-13.18.33.4-2, 2014-GR-13.18.33.3-2]
+*> rules: [GR-13.18.33.4-2, 2014-GR-13.18.33.3-2, 2002-GR-13.16.31.3-2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the entry has a RENAMES
+*>    clause and a level-number other than 66, which the source text shows"}
+*> control: dde-picture-on-a-renames-entry-ok
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.33.4 GR2a: "Level-number 77 is assigned to identify
       *> noncontiguous working storage data items, noncontiguous local
@@ -23,7 +25,7 @@
        01  G.
            05  A PIC X(2) VALUE "AB".
            05  B PIC X(2) VALUE "CD".
-       77  R RENAMES A THRU B.
+       77  R RENAMES A THRU B. *> <<
        PROCEDURE DIVISION.
            DISPLAY G
            STOP RUN.

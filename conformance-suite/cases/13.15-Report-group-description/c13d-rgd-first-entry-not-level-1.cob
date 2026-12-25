@@ -2,7 +2,8 @@
       *> id: c13d-rgd-first-entry-not-level-1
       *> rules: [SR-13.15.3-4, 2014-SR-13.15.2-4, 2002-SR-13.13.2-4,
       *>    1985-SR-XIII.3.9.3-4, GR-13.8.5-p1, 2014-GR-13.8.4-p1,
-      *>    SR-13.8.5-p2, 2014-SR-13.8.4-p2, 2002-SR-13.7.4-p2]
+      *>    SR-13.8.5-p2, 2014-SR-13.8.4-p2, 2002-SR-13.7.4-p2,
+      *>    2002-GR-13.7.4-p1]
       *> flag: {kind: syntax, at: {from: 85}, why: "the first entry
       *>    of the report group has a level-number other than 1, which
       *>    the source text shows"}

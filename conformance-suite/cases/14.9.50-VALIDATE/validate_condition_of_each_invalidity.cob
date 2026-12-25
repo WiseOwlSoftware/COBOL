@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: validate_condition_of_each_invalidity
-*> rules: [2002-GR-14.8.46.3-6, 2014-GR-14.9.46.3-6, GR-14.9.50.4-6]
+*> rules: [2002-GR-14.8.46.3-6, 2014-GR-14.9.46.3-6, GR-14.9.50.4-6,
+*>    FMT-13.16.2]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.14]
 *> source-format: free

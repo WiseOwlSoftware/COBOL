@@ -2,7 +2,7 @@
       *> id: pb1280-redefines-after-picture-ok
       *> rules: [SR-13.16.3-4, SR-13.18.44.3-1, 2014-SR-13.16.2-4,
       *>    2014-SR-13.18.44.2-1, 2014-FMT-13.18.44.1,
-      *>    1985-SR-VI.5.3.3-2]
+      *>    1985-SR-VI.5.3.3-2, FMT-13.16.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

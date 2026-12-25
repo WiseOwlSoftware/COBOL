@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1238-fd-linage-relative
 *> rules: [2002-SR-13.3.4.2-6, 2014-SR-13.4.4.2-6, SR-13.4.5.3-7,
-*>    SR-13.4.5.3-5, 2014-FMT-13.4.4.1, 2014-SR-13.4.4.2-4]
+*>    SR-13.4.5.3-5, 2014-FMT-13.4.4.1, 2014-SR-13.4.4.2-4,
+*>    2002-SR-13.3.4.2-4]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb1238-fd-linage-relative-ok
 *> requires: [A.4.11]

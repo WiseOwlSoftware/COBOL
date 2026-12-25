@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: suite02_code_set_forms
       *> rules: [FMT-13.18.13.2, 2014-FMT-13.18.13.1,
-      *>    2002-FMT-13.16.13.1, GR-13.18.13.4-3,
-      *>    2014-GR-13.18.13.3-3, 2002-GR-13.16.13.3-3]
+      *>    2002-FMT-13.16.13.1, GR-13.18.13.4-3, 2014-GR-13.18.13.3-3,
+      *>    2002-GR-13.16.13.3-3, 2002-FMT-13.3.4.1, 2014-FMT-13.4.4.1,
+      *>    FMT-13.4.5.2]
       *> accept: {from: 2002}
       *> requires: [A.1-129, A.3-27, A.3-32, A.3-35, A.4.8]
       *> source-format: fixed
       *>---
       *> §2023:13.18.13.2 (§2014:13.18.13.1, §2002:13.16.13.1): the
       *> CODE-SET clause names two alphabets, or one for each class
-      *> after FOR ALPHANUMERIC and FOR NATIONAL, or one of them.
+      *> after FOR ALPHANUMERIC and FOR NATIONAL in either order, or
+      *> one of them.
       *> §2023:13.18.13.4 GR3: "the specified alphabet is used for
       *> code-set conversion of all data items in each record",
       *> which the third file shows. A file without the clause
@@ -41,6 +43,18 @@
                ORGANIZATION IS SEQUENTIAL.
            SELECT B3 ASSIGN TO "s02csf3.dat"
                ORGANIZATION IS SEQUENTIAL.
+           SELECT F4 ASSIGN TO "s02csf4.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT B4 ASSIGN TO "s02csf4.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT F5 ASSIGN TO "s02csf5.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT B5 ASSIGN TO "s02csf5.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT F6 ASSIGN TO "s02csf6.dat"
+               ORGANIZATION IS SEQUENTIAL.
+           SELECT B6 ASSIGN TO "s02csf6.dat"
+               ORGANIZATION IS SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
        FD  F1 CODE-SET IS OTHER-SET NAT-SET.
@@ -58,6 +72,22 @@
        01  F3-REC.
            05  F3-A PIC X(2).
            05  F3-B PIC X(4).
+       FD  F4 CODE-SET FOR NATIONAL IS NAT-SET
+           FOR ALPHANUMERIC IS OTHER-SET.
+       01  F4-REC SELECT WHEN F4-AB.
+           05  F4-A PIC X(2).
+               88  F4-AB VALUE "AB".
+           05  F4-N PIC N(2).
+       FD  F5 CODE-SET FOR NATIONAL IS NAT-SET.
+       01  F5-REC PIC N(2).
+       FD  F6 CODE-SET IS OTHER-SET.
+       01  F6-REC PIC X(6).
+       FD  B4.
+       01  B4-REC PIC X(6).
+       FD  B5.
+       01  B5-REC PIC X(4).
+       FD  B6.
+       01  B6-REC PIC X(6).
        FD  B1.
        01  B1-REC PIC X(6).
        FD  B2.
@@ -70,14 +100,18 @@
            05  W-B PIC X(4).
        PROCEDURE DIVISION.
        MAIN-P.
-           OPEN OUTPUT F1 F2 F3
-           MOVE "AB" TO F1-A F2-A F3-A
-           MOVE N"AB" TO F1-N F2-N
+           OPEN OUTPUT F1 F2 F3 F4 F5 F6
+           MOVE "AB" TO F1-A F2-A F3-A F4-A
+           MOVE N"AB" TO F1-N F2-N F4-N F5-REC
            WRITE F1-REC
            WRITE F2-REC
            MOVE "BABA" TO F3-B
            WRITE F3-REC
-           CLOSE F1 F2 F3
+           WRITE F4-REC
+           WRITE F5-REC
+           MOVE "ABBABA" TO F6-REC
+           WRITE F6-REC
+           CLOSE F1 F2 F3 F4 F5 F6
            OPEN INPUT B1
            READ B1 AT END DISPLAY "NO RECORD" END-READ
            MOVE B1-REC TO W-RAW
@@ -92,6 +126,24 @@
            READ B3 AT END DISPLAY "NO RECORD" END-READ
            MOVE B3-REC TO W-RAW
            CLOSE B3
+           PERFORM SHOW-P
+           OPEN INPUT B4
+           READ B4 AT END DISPLAY "NO RECORD" END-READ
+           MOVE B4-REC TO W-RAW
+           CLOSE B4
+           PERFORM SHOW-P
+           OPEN INPUT B5
+           READ B5 AT END DISPLAY "NO RECORD" END-READ
+           IF B5-REC = X"00410042" OR B5-REC = X"41004200"
+               DISPLAY "UTF-16"
+           ELSE
+               DISPLAY "OTHER"
+           END-IF
+           CLOSE B5
+           OPEN INPUT B6
+           READ B6 AT END DISPLAY "NO RECORD" END-READ
+           MOVE B6-REC TO W-RAW
+           CLOSE B6
            PERFORM SHOW-P
            OPEN INPUT F2
            READ F2 AT END DISPLAY "NO RECORD" END-READ

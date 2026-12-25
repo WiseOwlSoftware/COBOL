@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb486-typedef-not-first-ok
-*> rules: [SR-13.16.3-4, 2014-SR-13.16.2-4, 2014-FMT-13.18.58.1]
+*> rules: [SR-13.16.3-4, 2014-SR-13.16.2-4, 2014-FMT-13.18.58.1,
+*>    2014-GR-13.18.33.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
