@@ -2,8 +2,9 @@
 *> id: pb1476-type-member-lapse
 *> rules: [SR-8.4.2.2.1-4, SR-8.4.2.1-p1, 2014-SR-8.4.1.1-4,
 *>    2014-SR-8.4.1.1-p1, SR-8.4.2.2.1-p1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1476-type-member-lapse-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 8.4.2.2.1: qualification is required unless '4) Any other
       *>   definition of the name is subordinate to a type declaration entry
@@ -24,5 +25,5 @@
           05 X PIC X VALUE "G".
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY X
+           DISPLAY X  *> <<
            STOP RUN.

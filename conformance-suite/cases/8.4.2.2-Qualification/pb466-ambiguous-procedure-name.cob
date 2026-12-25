@@ -1,33 +1,27 @@
-*>--- conformance-case
-*> id: pb466-ambiguous-procedure-name
-*> rules: [SR-8.4.2.2.1-6, 2014-SR-8.4.1.1-6]
-*> source-format: free
-*> portable: unverified
-*>---
-*> kb/Work PB466 - an unqualified paragraph-name that more than one section declares. ISO 8.4.2.2.1:
-*> "Identical user-defined names may be specified in a source unit; however, uniqueness shall be established
-*> through qualification for each user-defined name explicitly referenced, except as specified in rules 2
-*> through 6." Rule 1 ("No other name has the identical spelling") is false for DUP-A and DUP-B, and rule 6
-*> ("The name is a paragraph-name and the section containing the reference also contains the named paragraph")
-*> does not reach S-REF, which declares neither. 8.4.2.2.3 SR1 then requires "a sequence of qualifiers that
-*> precludes any ambiguity of reference", and none is written - so every reference below is non-conforming and
-*> owes a compile-time diagnostic (4.2.2). Rules 2 through 5 concern REDEFINES, VARYING, type declarations and
-*> data-names subordinate to a common group; none reaches a paragraph-name.
-*> The three statements are three distinct operand positions of the one resolution step: PERFORM
-*> procedure-name-1, PERFORM ... THRU procedure-name-2 (written with an UNAMBIGUOUS first operand so the THRU
-*> END is what is measured - an ambiguous range end would otherwise let an arbitrary SPAN of the program run),
-*> and GO TO format 1. Rejected at all four editions: 8.4.2.2.1 is unchanged across them.
-*> The legal counterparts - rule 6 resolution and an explicit IN qualifier - are the positive witness
-*> conformance-suite/cases/8.4.2.2-Qualification/pb466_procedure_name_uniqueness.cob.
+      *>--- conformance-case
+      *> id: pb466-ambiguous-procedure-name
+      *> rules: [SR-8.4.2.2.1-6, 2014-SR-8.4.1.1-6]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: pb466-ambiguous-procedure-name-control
+      *> source-format: fixed
+      *>---
+      *> §2023:8.4.2.2.1 SR6 (§2014:8.4.1.1 SR6) exempts a
+      *> paragraph-name from qualification where "the section
+      *> containing the reference also contains the named paragraph".
+      *> S-REF holds no paragraph of the name on the marked line, and
+      *> S-ONE and S-TWO each hold one, so rule 6 does not apply and
+      *> the reference is ambiguous (§2023:8.4.2.2.3 SR1). The other
+      *> references are qualified.
+      *> A compiler that takes the first paragraph of the name fails.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB466AMBG.
+       PROGRAM-ID. PB466AMA.
        PROCEDURE DIVISION.
        S-REF SECTION.
        P-REF.
            DISPLAY "START".
-           PERFORM DUP-A.
-           PERFORM UNIQ-A THRU DUP-B.
-           GO TO DUP-B.
+<<         PERFORM DUP-A.
+           PERFORM UNIQ-A THRU DUP-B IN S-ONE.
+           GO TO DUP-B IN S-TWO.
        S-ONE SECTION.
        DUP-A.
            DISPLAY "ONE-A".
@@ -35,7 +29,6 @@
            DISPLAY "ONE-UNIQ".
        DUP-B.
            DISPLAY "ONE-B".
-           STOP RUN.
        S-TWO SECTION.
        DUP-A.
            DISPLAY "TWO-A".

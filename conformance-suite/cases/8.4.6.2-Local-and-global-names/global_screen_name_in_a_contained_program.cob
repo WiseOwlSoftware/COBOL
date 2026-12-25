@@ -9,9 +9,10 @@
       *> Control of local-screen-name-in-a-contained-program.
       *> §2023:8.4.6.2.2 (§2014:8.4.5.1.1, §2002:8.4.5.1.1): a
       *> screen-name described with the GLOBAL clause is a global
-      *> name, so the contained program names GSCR. No screen is
+      *> name, and so is GSUB, a screen-name subordinate to it: the
+      *> contained program names both. No screen is
       *> shown: the SET statements stand where K is 2, and K is 1.
-      *> Fails if the screen-name is unknown in the contained
+      *> Fails if either screen-name is unknown in the contained
       *> program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SCRLOCC.
@@ -20,7 +21,7 @@
        01  K PIC 9 IS GLOBAL VALUE 1.
        SCREEN SECTION.
        01  GSCR IS GLOBAL.
-           05  LINE 1 COLUMN 1 VALUE "GLOBAL".
+           05  GSUB LINE 1 COLUMN 1 VALUE "GLOBAL".
        01  LSCR.
            05  LINE 2 COLUMN 1 VALUE "LOCAL".
        PROCEDURE DIVISION.
@@ -37,6 +38,7 @@
        MAIN-P.
            IF K = 2
                SET GSCR ATTRIBUTE HIGHLIGHT OFF
+               SET GSUB ATTRIBUTE HIGHLIGHT OFF
            ELSE
                DISPLAY "SCREEN NAMED"
            END-IF
