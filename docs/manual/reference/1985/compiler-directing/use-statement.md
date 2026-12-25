@@ -311,7 +311,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-129 conformance-suite test(s) name a rule of this entry in their header:
+134 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/2002-SR-14_8_45_2-1`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -367,6 +367,9 @@ DONE
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/pb344_use_mode_read_exception-use-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/r85-go-to-another-declarative-section`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/r85-go-to-another-declarative-section-control`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-later-file-names-in-two-statements-85`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-later-file-names-in-two-statements-85-control`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-of-the-calling-program-not-for-the-called-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-file-named-twice-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-not-after-header-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-not-alone-in-sentence-85`
@@ -428,6 +431,8 @@ DONE
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-extend-phrase-twice-ok`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-file-name-in-two-procedures`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-file-name-in-two-procedures-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-later-file-name-in-two-procedures`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-later-file-name-in-two-procedures-ok`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-output-phrase-twice`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-output-phrase-twice-ok`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-after-a-paragraph-name`

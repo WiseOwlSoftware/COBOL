@@ -183,7 +183,7 @@ DAY REPORT.
 ## Proven by
 
 <!-- generated:proven-by -->
-13 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.42@2002-TERMINATE-STATEMENT/g2-terminate-operand-not-a-report`
 - `conformance-suite/cases/14.9.46-TERMINATE/terminate-operand-refusal-control`
@@ -197,5 +197,6 @@ DAY REPORT.
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f31_04`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/terminate-85-names-no-report`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/terminate-85-names-no-report-ok`
+- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/terminate-85-second-name-no-report`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/w85_l1c33_terminate_multi_order_no_close`
 <!-- /generated:proven-by -->

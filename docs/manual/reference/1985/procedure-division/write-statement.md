@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-161 conformance-suite test(s) name a rule of this entry in their header:
+163 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
@@ -549,6 +549,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-from-indexed-refusal-control-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-numeric-function-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-same-storage-85`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-only-not-invalid-key-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-use-procedure-of-another-file-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-use-procedure-of-another-file-85-control`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
@@ -644,6 +645,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-from-relative-refusal-control-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-from-numeric-function-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-from-same-storage-85`
+- `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-only-not-invalid-key-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-use-procedure-of-another-file-85`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/write-relative-use-procedure-of-another-file-85-control`
 - `conformance-suite/wiseowl/cases/IX.4.9@1985-WRITE-STATEMENT/pb5591_indexed_input_use_excuses_write_85`
