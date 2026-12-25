@@ -1,0 +1,59 @@
+*>--- conformance-case
+*> id: implements-parameter-class-for-universal
+*> rules: [GR-9.3.8.2.3-2, 2014-GR-9.3.8.1.2-2, 2002-GR-9.3.7.1.2-2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
+*>    between interfaces are among those the warning mechanism checks
+*>    (§2023:4.2.2)"}
+*> control: implements-parameter-class-for-universal-control
+*> source-format: free
+*>---
+*> §2023:9.3.8.2.3 2) a): "If the parameter in interface-2 is a universal object reference, the corresponding
+*> parameter in interface-1 is a universal object reference."
+*> The parameter of the prototype is universal, that of the method is described with the class ICD30X.
+IDENTIFICATION DIVISION.
+CLASS-ID. ICD30X INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+END CLASS ICD30X.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. ICD30I.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS ICD30X.
+PROCEDURE DIVISION.
+METHOD-ID. M.
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE.
+PROCEDURE DIVISION USING P.
+END METHOD M.
+END INTERFACE ICD30I.
+IDENTIFICATION DIVISION.
+CLASS-ID. ICD30C INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE
+    CLASS ICD30X
+    INTERFACE ICD30I.
+IDENTIFICATION DIVISION.
+OBJECT. IMPLEMENTS ICD30I.
+PROCEDURE DIVISION.
+METHOD-ID. M. *> <<
+DATA DIVISION.
+LINKAGE SECTION.
+01 P USAGE OBJECT REFERENCE ICD30X.
+PROCEDURE DIVISION USING P.
+    CONTINUE.
+END METHOD M.
+END OBJECT.
+END CLASS ICD30C.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ICD30M.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    STOP RUN.
+END PROGRAM ICD30M.

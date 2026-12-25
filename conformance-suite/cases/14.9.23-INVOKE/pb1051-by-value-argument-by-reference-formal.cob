@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb1051-by-value-argument-by-reference-formal
-*> rules: [SR-14.9.23.3-5, 2014-GR-9.3.6-L3.5, 2014-SR-14.9.22.2-5]
+*> rules: [SR-14.9.23.3-5, 2014-GR-9.3.6-L3.5, 2014-SR-14.9.22.2-5,
+*>    GR-9.3.6-L3.5]
+*> flag: {kind: syntax, at: {from: 2014}, why: "the argument and the
+*>    formal parameter are written so in the source text"}
+*> control: pb1051-by-value-argument-by-reference-formal-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1051 -- ISO 14.9.23.3 SR5 b) (cite.py --check 14.9.23.3 "If a BY VALUE phrase is
       *> specified for an argument, a BY VALUE phrase shall be specified or implied for the corresponding
@@ -16,12 +19,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE CBVN4.
-       01 N PIC S9(4) COMP-5 VALUE 42.
+       01 N PIC S9(4) BINARY VALUE 42.
        01 X PIC X(4) VALUE "ABCD".
        PROCEDURE DIVISION.
        MAIN.
            INVOKE CBVN4 "NEW" RETURNING O.
-           INVOKE O "M" USING BY VALUE N.
+           INVOKE O "M" USING BY VALUE N. *> <<
            STOP RUN.
        END PROGRAM PB1051N4.
 
@@ -37,7 +40,7 @@
        METHOD-ID. M.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 LN PIC S9(4) COMP-5.
+       01 LN PIC S9(4) BINARY.
        PROCEDURE DIVISION USING LN.
            CONTINUE.
        END METHOD M.

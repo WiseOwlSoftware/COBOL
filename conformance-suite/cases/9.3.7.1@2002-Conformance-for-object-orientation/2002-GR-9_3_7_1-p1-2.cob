@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: 2002-GR-9_3_7_1-p1-2
-      *> rules: [2002-GR-9.3.7.1-p1, 2014-GR-9.3.8.1-p1]
+      *> rules: [2002-GR-9.3.7.1-p1, 2014-GR-9.3.8.1-p1,
+      *>    GR-9.3.8.2.1-p1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the SET statement
+      *>    uses the relation in the direction it does not have,
+      *>    visible in its operands"}
+      *> control: 2002-GR-9_3_7_1-p1-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:9.3.7.1 p1: conformance is one-way. Object class CLS
       *> conforms to interface IFC, so SET OI TO OC is legal; IFC
@@ -47,6 +51,6 @@
        PROCEDURE DIVISION.
            INVOKE CLS "NEW" RETURNING OC
            SET OI TO OC
-           SET OC TO OI
+<<         SET OC TO OI
            STOP RUN.
        END PROGRAM MAINP.

@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: l1c05-oo-returning-extra-in-impl
-      *> rules: [GR-9.3.8.2.3-4, 2014-GR-9.3.8.1.2-4]
+      *> rules: [GR-9.3.8.2.3-4, 2014-GR-9.3.8.1.2-4,
+      *>    2002-GR-9.3.7.1.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the conformance
+      *>    rules between interfaces are among those the warning
+      *>    mechanism checks (§2023:4.2.2)"}
+      *> control: l1c05-oo-returning-extra-in-impl-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:9.3.8.2.3 GR4 — RETURNING presence differs: the
       *>   implementation has RETURNING and the prototype has none
@@ -44,7 +48,7 @@
        IDENTIFICATION DIVISION.
        OBJECT. IMPLEMENTS L1C05QI.
        PROCEDURE DIVISION.
-       METHOD-ID. ADDV.
+<<     METHOD-ID. ADDV.
        DATA DIVISION.
        LINKAGE SECTION.
        01 LK-V PIC 9(4).
