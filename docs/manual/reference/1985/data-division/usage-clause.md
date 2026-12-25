@@ -250,7 +250,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+63 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`

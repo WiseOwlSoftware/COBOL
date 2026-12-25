@@ -161,7 +161,7 @@ NEXT SENTENCE REACHED
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1_if_nested_else_endif_match`
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
