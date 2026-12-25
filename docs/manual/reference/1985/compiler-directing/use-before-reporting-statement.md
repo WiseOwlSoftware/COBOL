@@ -235,7 +235,7 @@ TOTAL  400  AVG 133
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
+53 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-group-twice`
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/r02-use-before-reporting-not-a-group`
@@ -286,15 +286,8 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-initiate-85-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-perform-initiate-85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-perform-initiate-85-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-perform-range-refusal-control-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-performs-generate-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-performs-initiate-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-performs-terminate-85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-terminate-85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-terminate-85-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-reporting-not-after-header-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-reporting-not-alone-in-sentence-85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-reporting-outside-declaratives-85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-reporting-placement-refusal-control-85`
 - `conformance-suite/wiseowl/cases/XIII.4.9@1985-USE-BEFORE-REPORTING/pb6746-use-before-reporting-not-a-report-group`
 <!-- /generated:proven-by -->
