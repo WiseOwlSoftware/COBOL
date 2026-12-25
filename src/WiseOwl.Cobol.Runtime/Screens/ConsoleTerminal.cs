@@ -15,7 +15,9 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// <para><b>One device for the screens and for device ACCEPT and DISPLAY (section 5.4, row I13).</b> While the terminal is in
 /// screen mode <see cref="Console.Out"/> is a writer that draws on the virtual screen at its cursor (a line feed goes to column 1
 /// of the next line, and the screen scrolls at its last line) and <see cref="Console.In"/> is a reader whose line is the field
-/// editor's over one alphanumeric field from the cursor to the end of the line. So a device DISPLAY of any module of the run
+/// editor's over one alphanumeric field from the cursor to the end of the line. What the writer draws on a line, for as long
+/// as nothing else moves the cursor, is one run of the screen that takes as many positions as its characters take cells, so the
+/// text of a device DISPLAY is shown whole whatever the width of its characters, and the cursor stands after it. So a device DISPLAY of any module of the run
 /// unit lands on the screen the device shows, and the virtual screen stays what the device shows. A redirected standard input
 /// is left as it is: a device ACCEPT and a screen ACCEPT read it in order.</para>
 /// <para><b>Leaving.</b> <see cref="LeaveScreenMode"/> gives the console back its writer and reader, resets the rendition, shows
@@ -42,6 +44,13 @@ internal sealed class ConsoleTerminal : ITerminal
     private uint? _consoleMode;
     private TerminalSize _shownSize;
     private bool _wrapPending;
+
+    // The run a device DISPLAY is drawing: its characters, where it begins, and the positions it takes on the screen.
+    private char[] _deviceRun = new char[128];
+    private int _deviceLength;
+    private int _deviceLine;
+    private int _deviceColumn;
+    private int _devicePositions;
 
     /// <inheritdoc/>
     public TerminalSize Size
@@ -89,6 +98,7 @@ internal sealed class ConsoleTerminal : ITerminal
             _consoleMode = mode;
             _shownSize = size;
             _wrapPending = false;
+            _deviceLength = 0;
             Console.SetOut(new ScreenWriter(this, consoleOut.Encoding));
             if (_keyStream is null)
             {
@@ -246,15 +256,13 @@ internal sealed class ConsoleTerminal : ITerminal
                     case '\r':
                         screen.CursorColumn = 1;
                         _wrapPending = false;
+                        _deviceLength = 0;
                         break;
                     case '\n':
                         NextLine(screen);
                         break;
                     default:
-                        if (_wrapPending) NextLine(screen);
-                        screen.Put(screen.CursorLine, screen.CursorColumn, new ReadOnlySpan<char>(in c), ScreenAttributes.None, -1, -1);
-                        if (screen.CursorColumn < screen.Size.Columns) screen.CursorColumn++;
-                        else _wrapPending = true;
+                        Type(screen, c);
                         break;
                 }
             }
@@ -262,9 +270,80 @@ internal sealed class ConsoleTerminal : ITerminal
         }
     }
 
+    /// <summary>One character of a device DISPLAY: it joins the run the cursor stands after, or begins one at the cursor; a
+    /// character that does not fit on the line begins the next line.</summary>
+    private void Type(VirtualScreen screen, char c)
+    {
+        if (!ContinuesDeviceRun(screen))
+        {
+            _wrapPending = false;
+            _deviceLength = 0;
+            _devicePositions = 0;
+            _deviceLine = screen.CursorLine;
+            _deviceColumn = screen.CursorColumn;
+        }
+        AppendToDeviceRun(c);
+        int positions = DeviceRunPositions();
+        if (_deviceColumn + positions - 1 > screen.Size.Columns && (_deviceLength > 1 || _deviceColumn > 1))
+        {
+            // The character goes to the next line, with the first half of its pair when it is the second half.
+            char before = _deviceLength > 1 ? _deviceRun[_deviceLength - 2] : ' ';
+            bool pair = char.IsLowSurrogate(c) && char.IsHighSurrogate(before);
+            _deviceLength -= pair ? 2 : 1;
+            if (pair) PutDeviceRun(screen, _devicePositions);   // the first half leaves the line it was put on
+            NextLine(screen);
+            _deviceLine = screen.CursorLine;
+            _deviceColumn = 1;
+            if (pair) AppendToDeviceRun(before);
+            AppendToDeviceRun(c);
+            positions = DeviceRunPositions();
+        }
+        PutDeviceRun(screen, positions);
+    }
+
+    private void AppendToDeviceRun(char c)
+    {
+        if (_deviceLength == _deviceRun.Length) Array.Resize(ref _deviceRun, _deviceRun.Length * 2);
+        _deviceRun[_deviceLength++] = c;
+    }
+
+    /// <summary>The positions the device run takes: one for each of its characters, and one for each cell they take.</summary>
+    private int DeviceRunPositions() => Math.Max(ScreenCellWidth.Of(_deviceRun.AsSpan(0, _deviceLength)), _deviceLength);
+
+    /// <summary>Whether the cursor stands after the device run and the screen still holds it: no screen statement, no carriage
+    /// return and no line end came between.</summary>
+    private bool ContinuesDeviceRun(VirtualScreen screen)
+    {
+        if (_deviceLength == 0 || screen.CursorLine != _deviceLine || _deviceLine > screen.Size.Lines) return false;
+        int columns = screen.Size.Columns;
+        if (_deviceColumn > columns || screen.CursorColumn != Math.Min(_deviceColumn + _devicePositions, columns)) return false;
+        for (int i = 0; i < _devicePositions && _deviceColumn + i <= columns; i++)
+        {
+            ScreenCell cell = screen[_deviceLine, _deviceColumn + i];
+            if (cell.Character != (i < _deviceLength ? _deviceRun[i] : ' ') || cell.Attributes != ScreenAttributes.None) return false;
+            if (screen.BeginsRun(_deviceLine, _deviceColumn + i) != (i == 0)) return false;
+        }
+        return true;
+    }
+
+    /// <summary>Put the device run in <paramref name="positions"/> positions, its characters and then spaces, and stand the
+    /// cursor after it.</summary>
+    private void PutDeviceRun(VirtualScreen screen, int positions)
+    {
+        _devicePositions = positions;
+        Span<char> text = positions <= 256 ? stackalloc char[positions] : new char[positions];
+        text.Fill(' ');
+        _deviceRun.AsSpan(0, _deviceLength).CopyTo(text);
+        screen.Put(_deviceLine, _deviceColumn, text, ScreenAttributes.None, -1, -1);
+        int after = _deviceColumn + positions;
+        _wrapPending = after > screen.Size.Columns;
+        screen.CursorColumn = Math.Min(after, screen.Size.Columns);
+    }
+
     private void NextLine(VirtualScreen screen)
     {
         _wrapPending = false;
+        _deviceLength = 0;
         screen.CursorColumn = 1;
         if (screen.CursorLine < screen.Size.Lines) screen.CursorLine++;
         else screen.Scroll();
