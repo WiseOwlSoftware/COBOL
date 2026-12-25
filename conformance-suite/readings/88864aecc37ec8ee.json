@@ -1,5 +1,12 @@
 {"rule-digest": "88864aecc37ec8ee",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric", "text": "BOOLEAN is refused for a numeric item", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-edited", "text": "BOOLEAN is refused for a numeric-edited item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2-class-boolean-on-numeric", "test-digest": "c60b7f12588cb544", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_4_1_3_2-4", "test-digest": "e1e447cd18d16b31", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_4_3-5", "test-digest": "f44cc6df5d328a2d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "class-boolean-of-a-numeric-edited-item", "test-digest": "5173c860453dc90e", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "class-boolean-of-a-numeric-edited-item-control", "test-digest": "dc9aa7c2f7fe2f0c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-class-boolean-on-numeric", "test-digest": "c60b7f12588cb544", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "g2-class-boolean-on-numeric-control", "test-digest": "bccb02f7a186d5e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb590_boolean_class_condition", "test-digest": "f1f0bca0fbc481f3", "shows": [], "how": "read", "reader": "opus"}]}
