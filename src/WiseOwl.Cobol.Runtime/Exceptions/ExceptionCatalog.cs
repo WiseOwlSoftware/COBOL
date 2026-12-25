@@ -11,8 +11,10 @@ public enum EcFatality
     Nonfatal,
     /// <summary>Fatal — handled per §2023:14.6.13.1.3 (abnormal run-unit termination when unhandled).</summary>
     Fatal,
-    /// <summary>Implementor-defined ("Imp") — this implementation treats every raised EC-*-IMP as fatal
-    /// (loud-failure doctrine, DESIGN §1.4; the implementor latitude of §2023:14.6.13.1.1).</summary>
+    /// <summary>Implementor-defined ("Imp"). This implementation defines every EC-*-IMP as fatal (loud-failure doctrine,
+    /// DESIGN §1.4; the implementor latitude of §2023:14.6.13.1.1) except EC-SCREEN-IMP, which the rules of the screen
+    /// statements process as a nonfatal condition (<see cref="ExceptionCatalog.ScreenImplementor"/>);
+    /// <see cref="EcInfo.IsFatal"/> answers for a name.</summary>
     Imp,
     /// <summary>A level-1/level-2 hierarchy name — enables/selects only, never raised itself (§2023:14.6.13.1.1:
     /// "Only the lowest level exception-names are associated with exception status indicators").</summary>
@@ -26,9 +28,11 @@ public readonly record struct EcInfo(string Name, int Level, string? Level2Paren
 {
     /// <summary>Is a raise of this condition processed as FATAL (ISO §2023:14.6.13.1.3) rather than nonfatal
     /// (§2023:14.6.13.1.4)? Table 13's "F" rows, plus the "Imp" rows this implementation defines as fatal
-    /// (<see cref="EcFatality.Imp"/>). The ONE spelling of that test — every emitter and binder that needs a
-    /// condition's disposition asks here rather than re-deriving it from <see cref="Fatality"/>.</summary>
-    public bool IsFatal => Fatality is EcFatality.Fatal or EcFatality.Imp;
+    /// (<see cref="EcFatality.Imp"/>): every one but <see cref="ExceptionCatalog.ScreenImplementor"/>. The ONE spelling of
+    /// that test — every emitter and binder that needs a condition's disposition asks here rather than re-deriving it from
+    /// <see cref="Fatality"/>.</summary>
+    public bool IsFatal =>
+        Fatality is EcFatality.Fatal || (Fatality is EcFatality.Imp && !string.Equals(Name, ExceptionCatalog.ScreenImplementor, StringComparison.Ordinal));
 }
 
 /// <summary>
@@ -53,6 +57,14 @@ public static class ExceptionCatalog
     /// <summary>The edition that introduced exception-names (§2002:14.5.12.1): ANSI X3.23-1985 has none, so every name of the
     /// catalog is introduced in this edition or a later one.</summary>
     public const int ModelIntroducedIn = 2002;
+
+    /// <summary>EC-SCREEN-IMP, the one "Imp" row of Table 13 this implementation defines as NONFATAL
+    /// (docs/CONFORMANCE.md DOC-A.1-100). The screen format of ACCEPT and of DISPLAY sets it with CRT status 9001 or 9002
+    /// (DOC-A.1-41), and the rules of those statements leave no fatal disposition for it: with no ON EXCEPTION phrase and no
+    /// exception processing procedure, "If the EC-DATA-INCOMPATIBLE exception condition does not exist, control is
+    /// transferred to the end of the ACCEPT statement" (§2023:14.9.1.4 GR25 c 2), and an unsuccessful DISPLAY likewise
+    /// (§2023:14.9.11.4 GR18 c). A fatal EC-SCREEN-IMP would end the run unit where those rules continue it.</summary>
+    public const string ScreenImplementor = "EC-SCREEN-IMP";
 
     /// <summary>ISO §2023:13.18.34.4 GR6b 2's exception-name — <i>"the EC-I-O-LINAGE exception condition is set to
     /// exist"</i> (Table 13: Fatal). ⛔ It is the ONE EC-I-O level-3 name a rule NAMES OUTRIGHT rather than
