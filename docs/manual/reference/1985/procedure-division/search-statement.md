@@ -275,7 +275,7 @@ RED NOT FOUND FROM 4
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+66 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.34-RETURN/pb351_delimited_conditional_operand`
 - `conformance-suite/cases/14.9.37-SEARCH/pb211-search-varying-noninteger`
@@ -309,6 +309,7 @@ RED NOT FOUND FROM 4
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-when-literal-subscript-control`
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-when-not-a-key`
 - `conformance-suite/cases/14.9.37-SEARCH/pb445-search-all-when-not-a-key-control`
+- `conformance-suite/cases/14.9.37-SEARCH/pb4577_search_bare_nested_table_85`
 - `conformance-suite/cases/14.9.37-SEARCH/pb6096-search-all-no-when`
 - `conformance-suite/cases/14.9.37-SEARCH/pb6096-search-no-when`
 - `conformance-suite/cases/14.9.37-SEARCH/search-all-key-second-index`
@@ -333,6 +334,10 @@ RED NOT FOUND FROM 4
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/r85-search-varying-not-integer`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/r85-search-varying-subscripted-by-its-index`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/r85-search-with-class-and-condition-name`
+- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/search-all-with-a-key-in-the-expression`
+- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/search-all-with-an-expression-control`
+- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/search-all-with-the-index-in-the-expression`
+- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/search-varying-an-alphanumeric-item`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/w85_1985-SR-VI_6_22_3-1`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/w85_l1_search_all_index_and_others`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/w85_l1_search_index_default`

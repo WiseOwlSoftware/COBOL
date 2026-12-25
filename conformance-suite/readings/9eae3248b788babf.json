@@ -25,6 +25,7 @@
   {"id": "no-on", "text": "OVERFLOW and NOT OVERFLOW without the word ON", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["literal-delimiter", "receivers", "not-on-overflow", "end-unstring"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": ["literal-delimiter", "all", "receivers", "delimiter-in", "count-in", "tallying", "neither", "no-end-unstring"], "how": "read", "reader": "opus"},
   {"test": "l1c35_unstring_not_on_overflow", "test-digest": "ce27743af285957a", "shows": ["literal-delimiter", "receivers", "pointer", "tallying", "both", "on-overflow", "end-unstring", "no-by"], "how": "read", "reader": "opus"},
   {"test": "l1c35_unstring_or_delimiter_sequence", "test-digest": "b515b18d8e3b4481", "shows": ["literal-delimiter", "or", "receivers", "delimiter-in", "neither", "end-unstring"], "how": "read", "reader": "opus"},
   {"test": "l1c35_unstring_or_operands_equal", "test-digest": "5d3cb028e49dae58", "shows": ["literal-delimiter", "or", "or-all", "or-identifier", "receivers", "delimiter-in", "count-in", "neither", "end-unstring"], "how": "read", "reader": "opus"},

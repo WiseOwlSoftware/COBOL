@@ -15,7 +15,7 @@
   {"id": "signed-national", "text": "a signed numeric data item of usage national is inspected as though moved to an unsigned one and then as national (general rule 4c)", "observable": "yes", "restricts": "no"},
   {"id": "operand", "text": "the same holds of an operand other than identifier-1 (identifier-3 to identifier-7)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-3", "test-digest": "f8448691cdd9a806", "shows": ["unsigned", "signed", "alphabetic", "alphanumeric-edited", "numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_21_3-3", "test-digest": "7dbd2baf31bd72e0", "shows": ["unsigned", "signed", "alphabetic", "alphanumeric-edited", "numeric-edited"], "how": "read", "reader": "opus"},
   {"test": "inspect_national_and_boolean_items", "test-digest": "e36a753a82181618", "shows": ["boolean", "national", "national-edited", "numeric-edited-national", "unsigned-national"], "how": "read", "reader": "opus"},
   {"test": "inspect_replacing_keeps_the_sign", "test-digest": "97d68842e0cef830", "shows": ["sign-kept"], "how": "read", "reader": "opus"},
   {"test": "pb1127_inspect_constant_name_operands", "test-digest": "144cfaa2b1f2d5ee", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"},

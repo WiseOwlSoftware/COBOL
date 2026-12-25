@@ -3,7 +3,7 @@
   {"id": "declarative", "text": "the range may hold declarative sections executed within it", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "and only one of the listed kinds of sections", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-XVI_3_3_2-1", "test-digest": "bd84a6fc1fca8ac4", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-1", "test-digest": "b458ead9cc6501c9", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-1-control", "test-digest": "12abf860377f151b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-2", "test-digest": "d77cc9652fc3f1ef", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-2-control", "test-digest": "8ea5bb59a17c4950", "shows": [], "how": "read", "reader": "opus"},

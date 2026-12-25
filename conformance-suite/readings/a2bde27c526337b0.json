@@ -8,4 +8,5 @@
   {"id": "not-ignored", "text": "NOT ON OVERFLOW is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_43_4-4", "test-digest": "4655aeade0e677c6", "shows": ["no-transfer", "below-one", "on-overflow"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["no-transfer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "string_overflow_transfers", "test-digest": "b0af117c5c8d55eb", "shows": ["no-transfer", "condition", "on-overflow", "no-phrase", "not-ignored"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -10,13 +10,13 @@
       *> contain a value equal to 1 plus the size of the data item
       *> referenced by identifier-1. The symbol 'P' may not be used in
       *> the PICTURE character-string of identifier-7." The marked
-      *> statement breaks it: one digit cannot hold 13, one more than
-      *> the size of SRC.
+      *> statement breaks it: SRC has 9 characters, and one digit holds
+      *> 9 but not 10, the first number that is too large.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C5UN19.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 SRC PIC X(12) VALUE "AB,CD;EF".
+       01 SRC PIC X(9) VALUE "AB,CD;EF".
        01 D1 PIC X VALUE ",".
        01 D2 PIC X VALUE ";".
        01 R1 PIC X(5).

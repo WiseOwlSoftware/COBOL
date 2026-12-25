@@ -1,6 +1,10 @@
 {"rule-digest": "4019789ba1828315",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "own-occurs", "text": "an identifier-1 that itself has the OCCURS clause is written without its subscripting", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "an identifier-1 subordinate to an entry with the OCCURS clause is written without its subscripting", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-XV_3_2_3-10", "test-digest": "e6ea38871b3a6fbc", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "debugging-85-subscripted-item-within-table", "test-digest": "397008e62745b18d", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XV_3_2_3-10", "test-digest": "e6ea38871b3a6fbc", "shows": ["own-occurs"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XV_3_2_3-10-ok", "test-digest": "6000c52ea024bb2a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-subscripted-item-within-table", "test-digest": "397008e62745b18d", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-subscripted-item-within-table-ok", "test-digest": "8078badb6fc4bae1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": [], "how": "read", "reader": "opus"}]}

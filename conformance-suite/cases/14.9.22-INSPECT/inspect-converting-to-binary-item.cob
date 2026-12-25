@@ -1,14 +1,14 @@
       *>--- conformance-case
       *> id: inspect-converting-to-binary-item
       *> rules: [2002-SR-14.8.21.2-2, 2014-SR-14.9.21.2-2,
-      *>    SR-14.9.22.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-14.9.22.3-2, 1985-SR-VI.6.18.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: inspect-delimiter-and-converting-operands-control
       *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> §2023:14.9.22.3 SR2 (§2002:14.8.21.2 SR2, §2014:14.9.21.2
-      *> SR2): identifier-3 to identifier-n "shall reference an
+      *> SR2; §1985:VI.6.18.3 SR2 without national): identifier-3 to identifier-n "shall reference an
       *> elementary item described implicitly or explicitly as usage
       *> display or national." Identifier-7, the last of them, is a
       *> binary item.

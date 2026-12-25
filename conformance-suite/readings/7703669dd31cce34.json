@@ -1,5 +1,11 @@
 {"rule-digest": "7703669dd31cce34",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-1", "text": "literal-1 of a category that a MOVE does not admit to the category named after REPLACING is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-2", "text": "a data item referenced by identifier-2 of such a category is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "permissible", "text": "a sending item of a permissible category is accepted for each category", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "initialize-replacing-noninteger-alnum", "test-digest": "a12a5cf2d763b88e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "initialize-numeric-by-an-alphabetic-item", "test-digest": "9d16f2694b7fdd4d", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "initialize-numeric-by-an-alphabetic-item-control", "test-digest": "2914d7b2dd4e303e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "initialize-replacing-noninteger-alnum", "test-digest": "a12a5cf2d763b88e", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "initialize-replacing-noninteger-alnum-control", "test-digest": "7eb241e67b2f79ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb416_initialize_operand_screens_85", "test-digest": "b02e09d966575d20", "shows": ["permissible"], "how": "read", "reader": "opus"}]}

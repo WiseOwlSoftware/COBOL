@@ -345,7 +345,7 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-92 conformance-suite test(s) name a rule of this entry in their header:
+98 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by-control`
@@ -421,9 +421,11 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paths-to-an-exit-paragraph`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-procedure-name-with-end-perform`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-excluded-or-overlapping`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-into-declaratives`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-of-two-independent-segments`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-of-two-independent-segments-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-out-of-declaratives`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-over-a-fixed-and-its-own-segment`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-over-two-declarative-sections`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-with-a-declarative`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-from-index-by-literal`
@@ -438,5 +440,9 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_l1_perform_test_before_default`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_l1_perform_thru_through_equivalent`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_pb440_perform_range_composition`
+- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-10`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-2`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-1`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-1-control`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_1-control`
 <!-- /generated:proven-by -->

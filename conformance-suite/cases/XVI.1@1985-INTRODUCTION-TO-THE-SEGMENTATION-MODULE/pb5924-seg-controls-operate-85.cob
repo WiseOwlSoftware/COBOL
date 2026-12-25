@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-seg-controls-operate-85
-      *> rules: [1985-GR-XVI.1.6-p1]
+      *> rules: [1985-GR-XVI.1.6-p1, 1985-SR-XVI.3.3.2-2]
       *> accept: [85]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
