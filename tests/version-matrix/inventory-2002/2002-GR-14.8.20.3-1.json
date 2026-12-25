@@ -3,8 +3,8 @@
  "rule-digest": "87891f7e9b5f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#Initiate; src/WiseOwl.Cobol.Runtime/IO/ReportWriter.cs#SumPresentable; src/WiseOwl.Cobol.Runtime/IO/SumCounters.cs#SumEntry",
- "test-ref": "conformance:cases/13.18.35-LINE/pb1130_report_sum_size_line_overlap",
- "notes": "§2002:14.8.20.3 GR1 \"The INITIATE statement performs the following initialization functions for each specified report: a) All sum counters ...\" Observed at 2002: PAGE-COUNTER 1 and LINE-COUNTER 0 after INITIATE, and the second cycle's sums started at zero. Link right: GR-14.9.21.4-1 has the same words and effect.",
+ "test-ref": "conformance:cases/13.16.52@2002-SUM-CLAUSE/suite02_sum_size_error_and_line_overlap; conformance:cases/14.9.21-INITIATE/initiate_unsets_the_size_error_indicator",
+ "notes": "§2002:14.8.20.3 GR1 \"The INITIATE statement performs the following initialization functions for each specified report: a) All sum counters ...\" Observed at 2002: PAGE-COUNTER 1 and LINE-COUNTER 0 after INITIATE, and the second cycle's sums started at zero. Link right: GR-14.9.21.4-1 has the same words and effect. retired-witness: conformance:cases/13.18.35-LINE/pb1130_report_sum_size_line_overlap (the case does not run at COBOL-2002: it is a test of 2014 and 2023, and the 2002 suite has its own)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

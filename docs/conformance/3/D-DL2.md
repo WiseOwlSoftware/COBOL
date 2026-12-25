@@ -21,7 +21,7 @@
   **ACCEPT format 1 fills no maximum.** §2014:14.9.1.3 GR4a and §2023:14.9.1.4 GR4a request additional data while *"the size of the
   receiving data item … exceeds the size of the transferred data"*, but a dynamic-length receiver has no size of its own to exceed it:
   *"the new value becomes the content of the item. The new length of the dynamic-length elementary item is determined by the length of
-  new content"* (§2014:8.5.1.7.3, §2023:8.5.1.10.4; COBOL-2002 has no dynamic-length item). One transfer (DOC-A.1-5) is therefore the whole
+  new content"* (§2014:8.5.1.7.3, §2023:8.5.1.10.4; COBOL-2002 has no dynamic-length item). One transfer (A.1 item 5) is therefore the whole
   new content and gives the item its length, whatever its length was before, and is *"truncated on the right"* at the maximum. The last
   sentence of §2014:14.9.1.3 GR4b and §2023:14.9.1.4 GR4b, on a zero-length item, is for zero-length items of the other kinds. At the end
   of the input nothing is transferred, so the new content is empty and the length is zero (§2023:8.5.1.10.4: *"If the length of the

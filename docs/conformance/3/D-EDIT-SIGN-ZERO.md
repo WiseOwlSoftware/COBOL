@@ -20,8 +20,8 @@
   characters, which GR6d aligns and truncates; read of the sign it says what GR6d.2.a says, so the two give one result.
   Between two PACKED-DECIMAL items of one description the bytes are copied, the sign nibble with them: X'000D' arrives as X'000D'.
   **Which receivers can hold it.** A DISPLAY or NATIONAL item (its sign is a character or an over-punch), and a PACKED-DECIMAL item,
-  whose sign nibble (C or D, DOC-A.1-215) has a place apart from its digits. A floating-point item is an ISO/IEC 60559 number, whose zero
-  has a sign, so it holds the sender's too. A BINARY item is two's complement (DOC-A.1-205), which has one zero: a zero moved
+  whose sign nibble (C or D, A.1 item 215) has a place apart from its digits. A floating-point item is an ISO/IEC 60559 number, whose zero
+  has a sign, so it holds the sender's too. A BINARY item is two's complement (A.1 item 205), which has one zero: a zero moved
   into one is positive, and so is that zero moved on.
   **The literal `-0` is a negative sender** at every edition: operational signs "are associated with signed numeric data items and signed
   numeric literals to indicate their algebraic properties" (§1985:IV.4.3.5, §2002:8.5.1.4, §2014:8.5.1.4, §2023:8.5.1.5), so its minus is the
@@ -36,7 +36,7 @@
   it positive, whatever the operands' signs. A floating-point receiver stores the zero that ISO/IEC 60559 arithmetic gives, which is
   negative for `COMPUTE F = -5 * 0` with floating-point operands, so a MOVE of that item gives `-00`. An argument passed BY VALUE is stored as
   by a COMPUTE statement (§2023:14.2.3 GR9), so its zero is positive. DISPLAY's conversion is the implementor's (§2023:14.9.11.4 GR1,
-  DOC-A.1-56): the numeric form shows a packed or binary zero as `+00`, whatever its sign, and a DISPLAY item's own sign. Pinned by
+  A.1 item 56): the numeric form shows a packed or binary zero as `+00`, whatever its sign, and a DISPLAY item's own sign. Pinned by
   `conformance:wiseowl/cases/14.9.25-MOVE/pb8560_sign_of_zero_choices` (from 85) and
   `conformance:wiseowl/cases/14.9.25-MOVE/pb8560_sign_of_zero_carried` (from 2002).
   Witnesses: `conformance:cases/13.18.40.5-Editing-rules/pb3664_edited_sign_stored_value`, `CobolEditStoredSignTests`,

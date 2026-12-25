@@ -502,6 +502,10 @@ def evaluate(register: dict[int, dict], text: str) -> tuple[list[str], dict[int,
 CITATION_RX = re.compile(r'(?:implementor item|A\.1 item)\s+(\d+)')
 
 
+#: The inventory row of an A.1 item (`DOC-A.1-62`); the DOC rows of the other annexes are items of other lists.
+A1_ROW = re.compile(r'DOC-A\.1-(\d+)')
+
+
 def orphan_verdicts(inventory: list[dict], filed: set[int], withdrawn: set[int]) -> list[str]:
     """Every A.1 item the INVENTORY records a verdict for has a §7 row filed for it (the Unit test
     AnnexA1RegisterDriftTests.EveryVerdictedDocRow_HasItsRegisterDetermination runs this audit to read the register).
@@ -514,7 +518,7 @@ def orphan_verdicts(inventory: list[dict], filed: set[int], withdrawn: set[int])
 
     POPULATION BEFORE VERDICT: no kind-DOC row carrying a verdict would make this vacuous, and the A.1 back-fill is what changed.
     """
-    verdicted = sorted(int(r['rule-id'].rsplit('-', 1)[1]) for r in inventory if r.get('kind') == 'DOC' and (r.get('verdict') or ''))
+    verdicted = sorted(int(m[1]) for r in inventory if (r.get('verdict') or '') and (m := A1_ROW.fullmatch(r['rule-id'])))
     if not verdicted:
         return ['no kind-DOC inventory row carries a verdict, so the orphan check measured nothing: the A.1 back-fill is what changed']
     orphan = [n for n in verdicted if n not in filed and n not in withdrawn]
