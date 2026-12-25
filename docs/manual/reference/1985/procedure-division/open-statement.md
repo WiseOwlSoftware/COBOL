@@ -460,12 +460,14 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-175 conformance-suite test(s) name a rule of this entry in their header:
+181 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
 - `conformance-suite/cases/14.9.27-OPEN/pb325-start-random-access`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
+- `conformance-suite/cases/14.9.41-START/start-random-access-relative`
+- `conformance-suite/cases/14.9.41-START/start-random-access-relative-control`
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/e85-idx-merge-using-random-control`
@@ -487,6 +489,7 @@ THREE
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/1985-GR-IX_4_4_4-5-use-85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/1985-GR-IX_4_4_4-7`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-open-after-close-with-lock`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-open-of-open-file`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-open-several-files`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-statement-not-permitted-in-mode`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf21_06`
@@ -624,6 +627,7 @@ THREE
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/1985-GR-XIII_4_5_4-5`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/1985-GR-XIII_4_5_4-7`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/1985-SR-XIII_4_5_3-2`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/e85-report-open-after-close-reel-and-unit`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/g85_bf37_04`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/g85_f19_05`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/g85_z02`
@@ -633,6 +637,8 @@ THREE
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input-ok`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb5819_record_sizes_kept_after_extend_85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb7034_open_attribute_conflict_85`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/report-multiple-file-reel-relative-member-85`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/report-multiple-file-reel-relative-member-85-control`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/rw85-open-output-of-an-existing-file`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/r85-use-output-of-a-report-file-open-in-output-mode`
 - `conformance-suite/wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
