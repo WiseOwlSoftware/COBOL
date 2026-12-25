@@ -7,7 +7,5 @@
   {"test": "2002-GR-13_16_32_3-1", "test-digest": "5cc691ec500407d5", "shows": ["no-footing"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb489_linage_qualified_operands", "test-digest": "e7dc952f08503bb1", "shows": ["sum"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "f347ad3b86a71d06", "shows": ["sum"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_linage_end_of_page", "test-digest": "9a97d6b83a595f7b", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite23_linage_logical_page_sizes", "test-digest": "5ddc0470155a33eb", "shows": ["sum", "zero"], "how": "read", "reader": "sonnet"},
   {"test": "suite85_linage_without_margins_and_footing", "test-digest": "3d22ebe56900af2e", "shows": ["zero", "no-footing"], "how": "read", "reader": "sonnet"},
   {"test": "w85_pb523_linage_margins_on_the_medium_85", "test-digest": "763aef40194202f1", "shows": ["sum"], "how": "read", "reader": "claude-opus-5-6"}]}
