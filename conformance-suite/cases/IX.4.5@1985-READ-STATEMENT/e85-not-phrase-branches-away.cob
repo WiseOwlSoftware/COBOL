@@ -1,17 +1,19 @@
       *>--- conformance-case
       *> id: e85-not-phrase-branches-away
       *> rules: [1985-GR-IX.1.3.5-L2.2, 1985-GR-IX.4.5.4-11,
-      *>     1985-GR-VII.4.4.4-11, 1985-GR-VIII.1.3.5-L2.2]
+      *>     1985-GR-VII.4.4.4-11, 1985-GR-VIII.1.3.5-L2.2,
+      *>     1985-GR-VIII.4.5.4-11]
       *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:IX.1.3.5 GRL2.2, §1985:VIII.1.3.5 GRL2.2, §1985:IX.4.5.4
-      *> GR11c, §1985:VII.4.4.4 GR11c: "If a procedure branching or conditional statement
+      *> GR11c, §1985:VII.4.4.4 GR11c, §1985:VIII.4.5.4
+      *> GR11c: "If a procedure branching or conditional statement
       *> which causes explicit transfer of control is executed, control
       *> is transferred in accordance with the rules for that
       *> statement". The NOT INVALID KEY phrase of a WRITE and of a
       *> random READ of an indexed and of a relative file and the NOT AT END phrase of a sequential READ of
-      *> an indexed and of a sequential file hold a GO TO. A compiler
+      *> an indexed, a sequential and a relative file hold a GO TO. A compiler
       *> that returns to the end of the input-output statement displays
       *> a line FELL THROUGH; one that skips the phrase does so too.
        IDENTIFICATION DIVISION.
@@ -28,6 +30,8 @@
                ORGANIZATION IS RELATIVE
                ACCESS MODE IS RANDOM
                RELATIVE KEY IS R-K.
+           SELECT L ASSIGN TO "E85A01L.DAT"
+               ORGANIZATION IS RELATIVE.
        DATA DIVISION.
        FILE SECTION.
        FD  S.
@@ -38,6 +42,8 @@
            05 X-V PIC X(2).
        FD  R.
        01  R-R PIC X(4).
+       FD  L.
+       01  L-R PIC X(4).
        WORKING-STORAGE SECTION.
        01  R-K PIC 9 VALUE 1.
        PROCEDURE DIVISION.
@@ -109,4 +115,18 @@
        P7.
            DISPLAY "P7 AFTER RELATIVE READ " R-R.
            CLOSE R.
+           OPEN OUTPUT L.
+           MOVE "REL1" TO L-R.
+           WRITE L-R INVALID KEY DISPLAY "WRITE INVALID".
+           CLOSE L.
+           OPEN INPUT L.
+           READ L
+               AT END DISPLAY "RELATIVE READ AT END"
+               NOT AT END GO TO P8.
+           DISPLAY "RELATIVE READ FELL THROUGH".
+       P7-B.
+           DISPLAY "P7-B REACHED".
+       P8.
+           DISPLAY "P8 AFTER RELATIVE READ " L-R.
+           CLOSE L.
            STOP RUN.

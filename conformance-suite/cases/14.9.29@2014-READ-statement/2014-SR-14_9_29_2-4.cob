@@ -1,14 +1,18 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_29_2-4
-      *> rules: [2014-SR-14.9.29.2-4]
+      *> rules: [2002-SR-14.8.29.2-5, 2014-SR-14.9.29.2-4,
+      *>    SR-14.9.30.3-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_29_2-4-control
+      *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.29.2 SR4 (READ statement). A refusal: the rule
-      *> forbids line 18 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL5993 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r19 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.29.2 SR5, §2014:14.9.29.2 SR4 and §2023:14.9.30.3
+      *> SR4: "If automatic locking has been specified for file-name-1,
+      *> none of the phrases IGNORING LOCK, WITH LOCK, or WITH NO LOCK
+      *> shall be specified." The marked statement is a sequential READ
+      *> of a file with LOCK MODE IS AUTOMATIC. A compiler that makes
+      *> the check for a random READ only accepts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SR4AUTO.
        ENVIRONMENT DIVISION.
@@ -26,8 +30,7 @@
            WRITE R
            CLOSE F
            OPEN INPUT F
-           READ F IGNORING LOCK
-               NOT AT END DISPLAY R
-           END-READ
+<<         READ F IGNORING LOCK AT END DISPLAY "NONE" END-READ
+           DISPLAY R
            CLOSE F
            STOP RUN.

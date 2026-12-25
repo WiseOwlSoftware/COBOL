@@ -16,6 +16,10 @@
       *> EC-I-O-FILE-SHARING is not fatal: once with the USE
       *> procedure, once with the WHEN phrase. The record of FA is
       *> still in the file afterwards.
+      *> The last PERFORM has a WHEN phrase that does not apply, of
+      *> another condition: d) holds and the USE procedure is executed.
+      *> A compiler that never executes it for a statement of
+      *> imperative-statement-1 displays nothing there.
        >>TURN EC-I-O-FILE-SHARING CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPNUNSU.
@@ -59,6 +63,12 @@
                OPEN OUTPUT FB
            WHEN EC-I-O-FILE-SHARING
                DISPLAY "WHEN " SB
+           END-PERFORM
+           MOVE "??" TO SB
+           PERFORM
+               OPEN OUTPUT FB
+           WHEN EC-SIZE
+               DISPLAY "WRONG WHEN " SB
            END-PERFORM
            CLOSE FA
            OPEN INPUT FB
