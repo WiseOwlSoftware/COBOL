@@ -35,8 +35,7 @@
        MAIN-P.
            OPEN OUTPUT F1 F2
            CLOSE F1 F2
-           MERGE FS
-<<            ON ASCENDING KEY FS-B
+<<       MERGE FS ON ASCENDING KEY FS-B
                USING F1 F2 GIVING FG
            DISPLAY "MERGED"
            STOP RUN.
