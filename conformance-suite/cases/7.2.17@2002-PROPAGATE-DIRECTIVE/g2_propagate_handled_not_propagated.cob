@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2_propagate_handled_not_propagated
-      *> rules: [2002-GR-7.2.17.3-2, 2014-GR-7.3.18.3-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-7.2.17.3-2, 2014-GR-7.3.18.3-2, GR-7.3.21.4-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---

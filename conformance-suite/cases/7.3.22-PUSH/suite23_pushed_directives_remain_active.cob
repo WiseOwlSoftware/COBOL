@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_pushed_directives_remain_active
-      *> rules: [GR-7.3.22.4-3]
+      *> rules: [GR-7.3.22.4-3, GR-7.3.20.4-3]
       *> accept: {from: 2023}
       *> requires: [A.3-46]
       *> source-format: fixed

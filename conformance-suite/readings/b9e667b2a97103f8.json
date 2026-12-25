@@ -1,8 +1,13 @@
 {"rule-digest": "b9e667b2a97103f8",
  "parts": [
-  {"id": "program", "text": "COBOL: the program-name is treated as a COBOL word", "observable": "yes", "restricts": "no"},
-  {"id": "method", "text": "COBOL: the method-name is treated as a COBOL word", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "the mapping under a call-convention-name", "observable": "implementor", "restricts": "no", "clause": "§2002:7.2.8.2", "quote": "in a manner defined by the implementor"}],
+  {"id": "call", "text": "COBOL: the program-name of a CALL statement is treated as a COBOL word that maps to the externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "cancel", "text": "COBOL: the program-name of a CANCEL statement", "observable": "yes", "restricts": "no"},
+  {"id": "invoke", "text": "COBOL: the method-name of an INVOKE statement", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "COBOL: the method-name of an inline method invocation", "observable": "yes", "restricts": "no"},
+  {"id": "address", "text": "COBOL: the program-name of a program-address-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "call-convention-name-1: the name is treated as a literal that maps as the implementor defines", "observable": "implementor", "restricts": "no", "clause": "§2002:7.2.8.2", "quote": "in a manner defined by the implementor"}],
  "pairs": [
-  {"test": "2002-GR-8_3_1_1_1-L4_1-2", "test-digest": "f80e823f1a701191", "shows": ["method"], "how": "read", "reader": "opus"},
-  {"test": "pb1383_call_convention_cobol", "test-digest": "a7c42fd4190f88f3", "shows": ["program"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_3_1_1_1-L4_1-2", "test-digest": "f80e823f1a701191", "shows": ["invoke"], "how": "read", "reader": "opus"},
+  {"test": "call_convention_cobol_inline_invocation", "test-digest": "1007578c04e5615b", "shows": ["inline"], "how": "read", "reader": "opus"},
+  {"test": "g2cc01_default_cobol_on_overflow", "test-digest": "6c0ec7d62c0d5ab1", "shows": ["call", "cancel", "address"], "how": "read", "reader": "opus"},
+  {"test": "pb1383_call_convention_cobol", "test-digest": "a7c42fd4190f88f3", "shows": ["call"], "how": "read", "reader": "opus"}]}

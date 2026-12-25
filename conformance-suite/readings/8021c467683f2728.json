@@ -1,9 +1,10 @@
 {"rule-digest": "8021c467683f2728",
  "parts": [
   {"id": "listed", "text": "exception-name-1 shall be one of the listed exception names", "observable": "yes", "restricts": "yes"},
-  {"id": "unverified", "text": "no verification that a user-defined exception-name or a file-name is used", "observable": "yes", "restricts": "no"}],
+  {"id": "unverified", "text": "no verification that a file-name in the directive is used within its range", "observable": "yes", "restricts": "no"},
+  {"id": "unverified-name", "text": "no verification that a user-defined exception-name is used within its range", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-7_2_19_2-2", "test-digest": "b4e7f3b7c4576676", "shows": ["unverified"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_2_19_2-2", "test-digest": "2450e6518e95d341", "shows": ["unverified", "unverified-name"], "how": "read", "reader": "opus"},
   {"test": "pb5703_turn_exception_name_2014_set", "test-digest": "3bb480a5cf94908f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "turn-unknown-exception-name", "test-digest": "cbf01748802df826", "shows": ["listed"], "how": "read", "reader": "opus"},
   {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"}]}
