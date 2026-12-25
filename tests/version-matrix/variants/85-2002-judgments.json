@@ -18442,7 +18442,7 @@
   "inspect-numeric-literal-places-control": {
    "VCR-7.113": {
     "reached": false,
-    "why": "No operand of the four INSPECT statements is a data item: each pair is two literals of one character."
+    "why": "No replaced, replacing or converting operand is a data item: each pair is two literals of one character."
    }
   },
   "inspect-operand-usage-control": {
