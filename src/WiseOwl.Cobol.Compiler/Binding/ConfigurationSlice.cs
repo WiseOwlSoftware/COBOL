@@ -151,7 +151,7 @@ public sealed class ConfigurationSlice
     internal ScreenSpecialNameClauses ScreenClauses { get; set; } = new();
 
     /// <summary>The two items as places of this unit, made once, when its first ACCEPT screen statement binds
-    /// (<c>ScreenStatementBinder</c>); <see cref="Bound.ScreenSpecialNames.None"/> until then and when neither clause is written.</summary>
+    /// (<c>ScreenStatementBinder</c>), and null until then; each place is null when its clause is not written.</summary>
     public Bound.ScreenSpecialNames? Screen { get; internal set; }
 
     /// <summary>True when the unit is in WITH DEBUGGING MODE (the X3.23-1985 compile-time debug switch; its own SOURCE-COMPUTER
@@ -184,7 +184,6 @@ public sealed class ConfigurationSlice
     internal ConfigurationFacts Facts(IReadOnlyList<string> programSpecifierNames) =>
         new(Options, Classification, CollatingSequence, NationalCollating, DecimalPointIsComma, programSpecifierNames)
         {
-            Screen = Screen,
             CurrencyStrings = string.Concat(DeclaredCurrencySigns.OrderBy(static sign => sign.Key).Select(static sign => sign.Value.Text)),
         };
 }
