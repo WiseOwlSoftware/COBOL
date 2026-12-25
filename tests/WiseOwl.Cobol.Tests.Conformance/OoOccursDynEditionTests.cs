@@ -89,9 +89,9 @@ public sealed class OoOccursDynEditionTests
 
     // OCCURS DYNAMIC under a SCREEN-section entry: the screen section is parsed but never routed through
     // OdoBindOccursSpec, so the introduction gate does not reach it.
-    // ⚠ This program does NOT compile — the SCREEN SECTION is refused as the declined
-    // Annex A.4.2 module (COBOL1560). That is not what this test measures: Count0900 counts COBOL0900
-    // diagnostics naming the OCCURS DYNAMIC clause, and the assertion is still that there are none.
+    // This program does not compile at 85: the SCREEN SECTION is refused by its own gate (COBOL0900 naming the section). That
+    // is not what this test measures: Count0900 counts COBOL0900 diagnostics naming the OCCURS DYNAMIC clause, and the
+    // assertion is that there are none.
     private const string ScreenSectionDynamic = """
         IDENTIFICATION DIVISION.
         PROGRAM-ID. SCRDYN.
@@ -158,8 +158,8 @@ public sealed class OoOccursDynEditionTests
 
     /// <summary>OCCURS DYNAMIC in a SCREEN-section entry does NOT draw the 2014 introduction gate at 85 — the
     /// entry is never routed through OdoBindOccursSpec, so the gate never reaches it; a bare walk added a
-    /// COBOL0900 that had nothing to do with the edition. (The program is separately REFUSED for the screen
-    /// facility itself, COBOL1560 — a different code and a different question.)</summary>
+    /// COBOL0900 that had nothing to do with the edition. (The program is separately refused by the gate of the
+    /// SCREEN SECTION, which names the section and not the clause.)</summary>
     [Fact]
     public void OccursDynamicInScreenSection_At85_DoesNotGate()
         => Assert.Equal(0, Count0900(ScreenSectionDynamic, 85, "the OCCURS DYNAMIC clause"));

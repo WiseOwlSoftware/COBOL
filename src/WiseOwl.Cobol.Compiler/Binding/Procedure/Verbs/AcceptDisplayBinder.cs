@@ -22,20 +22,19 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
         /// <summary>Bind ACCEPT (ISO §2023:14.9.1). Format 1: no FROM (the implementor default device, GR5) or FROM a
     /// SPECIAL-NAMES mnemonic-name (SR2). Format 2: FROM a temporal source; the <c>YYYYMMDD</c>/<c>YYYYDDD</c>
     /// four-digit-year phrases are COBOL-2002+ and rejected below that edition (the version-gating rule).
-    /// <para>Format 3 (screen) is the DECLINED Annex A.4.2 module and is refused by name here — see
-    /// <see cref="ScreenFormatOf"/>. ⚠ <c>ACCEPT screen-name-1</c> is the
-    /// MINIMAL format-3 statement and is token-identical to the format-1 device ACCEPT, so it parses as one;
-    /// binding it as the device format would read device input into a screen record with no diagnostic anywhere.</para>
+    /// <para>Format 3 (screen) is told by <see cref="ScreenFormatOf"/> and bound by <see cref="ScreenStatementBinder"/>.
+    /// <c>ACCEPT screen-name-1</c> is the minimal format-3 statement and is token-identical to the format-1 device ACCEPT,
+    /// so it parses as one; only the operand's declaration tells the two apart.</para>
     /// The receiver resolves like any other (qualified / subscripted / ref-modified).</summary>
     public BoundStatement BindAccept(Core.AcceptStatementContext ac)
     {
-        // Format 3 (screen) — Annex A.4.2 item 1, DECLINED. Refused BEFORE anything else so no format-1 rule is
-        // applied to a statement that is not format 1.
+        // Format 3 (screen), told before anything else so no format-1 rule is applied to a statement that is not format 1.
+        // At an edition without the format its gate is the one report (accept-screen-2002).
         if (ScreenFormatOf(ac.screenPositionPhrase(), ac.conditionalPhrases(),
                 ac.receivingIdentifier().dataReference() is { } recv ? [recv] : []) is { } why)
         {
-            if (ScreenFacility.Constructing(ctx.Edition)) return host.Screen.BindAccept(ac);
-            ScreenFacility.ReportAcceptScreen(ctx.Edition, why);
+            if (!ctx.Edition.GateRefuses(Constructs.AcceptScreen2002)) return host.Screen.BindAccept(ac);
+            ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.AcceptScreen2002, $"the screen format of the ACCEPT statement ({why})");
             return BoundRejected.Reported(ctx.Edition);
         }
         if (DeviceFormatPhrase(ac.conditionalPhrases(), "ACCEPT", ac.receivingIdentifier(), ctx.Edition.Edition.CiteRule("§1985:VI.6.5.2", "§2023:14.9.1.2", y2002: "§2002:14.8.1.1", y2014: "§2014:14.9.1.1")
@@ -264,8 +263,7 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// the statement is Format 1, which prints none: the phrase "may be syntactically associated" with no statement
     /// open here (ISO §2023:14.5.3.3), the parser having given it to this one only because no enclosing statement may take
     /// it and a screen-name is a declaration fact it cannot see. The statement-format shape COBOL2269,
-    /// the parse layer's code for an unowned phrase, and never the screen refusal COBOL1707: a device ACCEPT / DISPLAY
-    /// with an exception phrase is not the declined module, and claiming that module would not make it legal.</summary>
+    /// the parse layer's code for an unowned phrase.</summary>
     private string? DeviceFormatPhrase(Core.ConditionalPhrasesContext phrases, string verb,
         Antlr4.Runtime.ParserRuleContext? operand, string format1, string screenFormat) =>
         phrases.ChildCount > 0 && ConditionalPhrases.FirstOf(phrases, ConditionalPhraseFamily.Exception) is { } phrase
@@ -279,12 +277,13 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
 
     public BoundStatement BindDisplay(Core.DisplayStatementContext display)
     {
-        // Format 2 (screen) — Annex A.4.2 item 9, DECLINED. See ScreenFormatOf: `DISPLAY SG` is not printed as
-        // a screen record and `DISPLAY SG COLUMN 5` is not bound as a THREE-operand device DISPLAY.
+        // Format 2 (screen). See ScreenFormatOf: `DISPLAY SG` is not printed as a device operand and `DISPLAY SG COLUMN 5` is
+        // not bound as a three-operand device DISPLAY. At an edition without the format its gate is the one report
+        // (display-screen-2002).
         if (ScreenFormatOf(display.screenPositionPhrase(), display.conditionalPhrases(), display.dataReference()) is { } why)
         {
-            if (ScreenFacility.Constructing(ctx.Edition)) return host.Screen.BindDisplay(display);
-            ScreenFacility.ReportDisplayScreen(ctx.Edition, why);
+            if (!ctx.Edition.GateRefuses(Constructs.DisplayScreen2002)) return host.Screen.BindDisplay(display);
+            ConstructRegistry.Check(ctx.Edition.Edition, ctx.Edition.Sink, Constructs.DisplayScreen2002, $"the screen format of the DISPLAY statement ({why})");
             return BoundRejected.Reported(ctx.Edition);
         }
         // A DISPLAY whose phrase was associated wrote exactly one data-reference operand (the selectors rule out the rest).

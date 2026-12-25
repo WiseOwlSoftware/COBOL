@@ -16,7 +16,7 @@ using Core = CobolParserCore;
 /// <summary>
 /// The binder of the three screen statements (docs/rearchitecture/DESIGN-screen-facility.md section 3.3): ACCEPT format 3
 /// (ISO §2023:14.9.1), DISPLAY format 2 (§2023:14.9.11) and SET format 6 (§2023:14.9.39). <see cref="AcceptDisplayBinder"/> and
-/// <see cref="SetBinder"/> tell the format and call here when the construction switch is on (<see cref="ScreenFacility.Constructing"/>).
+/// <see cref="SetBinder"/> tell the format and call here at an edition that has it.
 /// Each statement names one entry of a screen record; the record's transfers are the record's own, so a statement binds only its
 /// operand, the AT phrase and the exception phrases.
 /// </summary>

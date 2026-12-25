@@ -10,7 +10,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
 /// (<see cref="Declarations.OtherThanData"/>).</summary>
 internal enum DeclarationKind
 {
-    /// <summary>A SCREEN SECTION entry (the section is refused, COBOL1560).</summary>
+    /// <summary>A SCREEN SECTION entry.</summary>
     ScreenEntry,
     /// <summary>An alphabet-name of the SPECIAL-NAMES paragraph.</summary>
     AlphabetName,

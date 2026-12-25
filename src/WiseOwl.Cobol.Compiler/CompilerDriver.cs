@@ -126,11 +126,6 @@ public static class CompilerDriver
         /// EXPANDS entry. Every other compilation reads its own source, all of it its own.</summary>
         internal ClientWrittenTokens ClientWritten { get; init; } = ClientWrittenTokens.FlaggedOnly;
 
-        /// <summary>The construction switch of the screen module (docs/rearchitecture/DESIGN-screen-facility.md section 8): on, the
-        /// funnel <see cref="Binding.ScreenFacility"/> reports nothing and the screen binders run. No command-line option, environment
-        /// variable or directive sets it, because the module is not claimed (§2023:A.4.1); only a test project does.</summary>
-        internal bool ScreenUnderConstruction { get; init; }
-
         // The four below are METHODS, not properties: they are derived from the options, never options themselves, and every
         // public property of this record is an input the compiled-program cache keys on and CompileStateDriftTests classifies.
 
@@ -388,7 +383,6 @@ public static class CompilerDriver
                 // The screens of the bind skip a word or literal the client wrote into this expansion's text.
                 ClientWritten = options.ClientWritten,
                 UnrecordedReferences = options.UnrecordedReferences,
-                ScreenUnderConstruction = options.ScreenUnderConstruction,
                 // DESIGN-listing.md section 9: the bind finishes the symbol table only for a listing that reads it.
                 RecordsSymbols = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsSymbols(listing.Request),
                 RecordsNames = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsNames(listing.Request),
