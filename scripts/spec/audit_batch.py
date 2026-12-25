@@ -304,7 +304,7 @@ A RIGHT test meets all four conditions:
     VALUE clause before writing it; it writes no name an implementor supplies (a computer-name, SWITCH-1, CONSOLE,
     SYSOUT, C01, the literal of a LOCALE or ORDER TABLE clause, the feature-name of a RECORD DELIMITER clause, an
     entry-convention-name) but the placeholder the harness replaces with each compiler's
-    own (conformance-suite/harness/implementor_names.py: SUITE-COMPUTER, SUITE-SWITCH, SUITE-FEATURE,
+    own (conformance-suite/harness/implementor_names.py: SUITE-COMPUTER, SUITE-SWITCH, SUITE-SWITCH-2, SUITE-FEATURE,
     SUITE-DISPLAY-DEVICE, SUITE-ACCEPT-DEVICE, SUITE-LOCALE, SUITE-LOCALE-2, SUITE-OTHER-LC-TIME, SUITE-OTHER-LC-COLLATE,
     SUITE-OTHER-LC-CTYPE, SUITE-OTHER-LC-MONETARY, SUITE-OTHER-LC-MONETARY-SIGN, SUITE-OTHER-LC-MONETARY-GROUP,
     SUITE-LOCALE-CURRENCY, SUITE-WIDER-LC-CTYPE, SUITE-DISTINCT-LC-NUMERIC, SUITE-LOCALE-NAME, SUITE-LOCALE-MISSING, SUITE-ORDER-TABLE,
