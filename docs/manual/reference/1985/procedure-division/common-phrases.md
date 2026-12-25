@@ -256,7 +256,7 @@ SIZE ERROR
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_size_error_negative_result`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_arith_numeric_pairs`
@@ -285,5 +285,6 @@ SIZE ERROR
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb5630-subordinate-group-of-index-group`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb7030_composite_18_digits_85`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/pb8201_function_argument_at_1985`
+- `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/suite85-corresponding-reference-modified`
 - `conformance-suite/wiseowl/cases/VI.6.15@1985-GO-TO-STATEMENT/pb8100_go_to_depending_not_numeric_85`
 <!-- /generated:proven-by -->
