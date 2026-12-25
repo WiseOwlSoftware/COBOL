@@ -165,7 +165,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+13 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.55@2014-SYNCHRONIZED-clause/c13r-synchronized-elementary-legal`
 - `conformance-suite/cases/13.18.55@2014-SYNCHRONIZED-clause/c13r-synchronized-group-item-flagged`
@@ -177,6 +177,7 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/pb6842_synchronized_items_keep_their_values_85`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/pb7029-synchronized-elementary-85`
 - `conformance-suite/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/r85_sync_abbreviates_synchronized`
+- `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_dd_forms_85`
 - `conformance-suite/wiseowl/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf04_02_layout`
 - `conformance-suite/wiseowl/cases/VI.5.13@1985-SYNCHRONIZED-CLAUSE/g85_bf12_02`
 <!-- /generated:proven-by -->
