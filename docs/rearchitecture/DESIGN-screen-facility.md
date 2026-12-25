@@ -305,7 +305,7 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | I4 | Conversion between the device and the screen items | §2023:A.1 item 1; §2023:14.9.1.4 GR14 | In the UTF-16 repertoire of `docs/conformance/7/DOC-A.1-1.md`. **To the device:** a numeric item appears as a NUMVAL argument: its digits, the program's decimal separator before the decimal places when the PICTURE has any, a leading `-` when the value is negative (wherever the PICTURE and SIGN clause put the sign), right-aligned in the field's character positions; leading zeros of the integer part are dropped only as far as the form needs to fit, and a form that still does not fit shows asterisks in every position. Every other item appears as its own characters, a numeric-edited item as the edited characters of its MOVE. **From the device:** the field's characters are the entered data (NUMVAL, NUMVAL-C or MOVE, section 2.8); a field the operator did not change stands for the whole device form of its value, which for a numeric-edited item is the numeric form of its de-edited value. | An unsigned integer item, the common case, appears exactly as its digits. The form is the one the transfer reads, so what the operator sees is what is transferred. Asterisks are refused by NUMVAL, so a value the field cannot show is never read back wrongly. |
 | I5 | Background and foreground color when unspecified or out of range | §2023:A.1 items 11 and 83 | The screen's default color: the one the last `BLANK SCREEN` with a color clause established (§2023:13.18.7.3 GR3, GR4), else the terminal's own default (SGR 49, SGR 39). | The terminal's default is the only color known to be readable. |
 | I6 | Monochrome terminal: mapping of colors | §2023:A.1 item 27; §2023:9.2.7 | Colors are omitted, not mapped; the other attributes stay. A terminal is monochrome when `NO_COLOR` is set or `TERM` is `dumb`. | Any mapping onto HIGHLIGHT or REVERSE would change attributes the program chose. |
-| I7 | CRT status 9xxx | §2023:A.1 item 41; §2023:9.2.3 | `9001`: the ACCEPT had no keyboard, or its input ended before a terminator. `9002`: the terminal could not be put in screen mode. Both set EC-SCREEN-IMP under checking. | Two conditions a program can act on; GnuCOBOL reports an empty input as 8001 (kb/Work PB9084), which the standard reserves for inconsistent data. |
+| I7 | CRT status 9xxx | §2023:A.1 item 41; §2023:9.2.3 | `9001`: the ACCEPT had no keyboard, or its input ended before a terminator. `9002`: the terminal does not show the screen: it could not be put in screen mode, or its device failed while the statement showed the screen (a closed pipe, a console that is gone); nothing is transferred. Both set EC-SCREEN-IMP under checking. A DISPLAY of a screen on such a terminal draws on the virtual screen, shows nothing and has EC-SCREEN-IMP among its conditions. | Two conditions a program can act on; GnuCOBOL reports an empty input as 8001 (kb/Work PB9084), which the standard reserves for inconsistent data. |
 | I8 | Keys that move the cursor | §2023:A.1 item 45; §2023:9.2.4 | Section 4.4, the key table. | xterm and Windows consoles deliver these keys alike (section 11, M2, M3). |
 | I9 | Function keys: numbers, context-dependent keys, enabling | §2023:A.1 item 91; §2023:9.2.2 | F1 to F24 give 1001 to 1024. Context-dependent: Page Up 2001, Page Down 2002, Escape 2005. All are always enabled; there is no method to disable. | GnuCOBOL's numbers for the same keys (recalled), so a program moved from it reads the same status; the standard asks for "the method, if one exists, for enabling and disabling function keys". |
 | I10 | SECURE: does the cursor move | §2023:A.1 item 172; §2023:13.18.50.3 GR4 | Yes; nothing is drawn in the field. | The operator sees how much is typed without seeing what. |
@@ -484,7 +484,8 @@ the unit a device lays out when a character is wider or narrower than a cell (se
 
 It exists for four reasons: rules are applied to it with no device present (a service, a test); the device layer writes only differences;
 a resize or a return from another program's output is repaired by presenting it again; and a test reads it directly. One `VirtualScreen`
-belongs to the run unit's terminal, not to a screen record: all screen records and device DISPLAYs of a run unit draw on the one screen.
+belongs to a terminal, not to a screen record and not to a run unit (section 4.2): all screen records and device DISPLAYs of every run
+unit that has the terminal draw on the one screen.
 
 ### 4.2 `ITerminal`: the device abstraction
 
@@ -493,17 +494,38 @@ public interface ITerminal
 {
     TerminalSize Size { get; }                 // lines and columns available now
     bool HasKeyboard { get; }                  // false: ACCEPT screen completes with CRT status 9001
-    void EnterScreenMode(VirtualScreen screen);// first screen statement of the run unit; idempotent
+    void EnterScreenMode(VirtualScreen screen);// first screen statement on the terminal; once for a session
     void Present(VirtualScreen screen);        // make the device show the screen (differences only)
     TerminalKey? ReadKey();                    // blocks; null when the input has ended
     void Bell();
-    void LeaveScreenMode();                    // run unit end, normal or abnormal; idempotent
+    void LeaveScreenMode();                    // end of the last run unit that uses the screen; idempotent
 }
 ```
 
-`RunUnit.Terminal` holds it, beside `RunUnit.Clock` and for the same reason: the run unit, not the process, owns its devices, and a test or
+`RunUnit.Terminal` holds it, beside `RunUnit.Clock` and for the same reason: a device is given to a run unit, not taken from the process, and a test or
 a host supplies another one. Implementations are section 5's. `TerminalKey` is a closed value: a character (one UTF-16 code unit, or a
 surrogate pair delivered as two), or one of the named keys of section 4.4.
+
+**Who owns the device: the terminal owns its screen and its screen mode, and run units use them.** The runtime keeps one session for
+each terminal object (`TerminalSession`, found by the object's identity): the terminal's `VirtualScreen` and the number of run units that
+use it. A run unit joins the session of its terminal at its first screen statement and leaves it when it ends. The first run unit to join
+begins with a new, cleared screen, and `EnterScreenMode(screen)` is called; when the last one leaves, `LeaveScreenMode()` is called and
+the screen ends. So a terminal sees one `EnterScreenMode` and one `LeaveScreenMode` for a session and the same screen in every `Present`
+between them, whichever run unit draws.
+
+The case that decides it is a run unit started by another one: a program in screen mode calls .NET code that runs `RunUnit.Run`, or a
+host gives one terminal to several run units. The new run unit inherits the terminal with the rest of the host configuration, as it
+inherits the clock. It draws on the screen the operator is looking at, because that is the screen of the device, and its end takes
+nothing from the run unit that started it: the terminal stays in screen mode and the outer run unit's next statement finds the virtual
+screen equal to what the device shows. A screen for each run unit on one device would make each of them wrong about the device after
+the other drew. A run unit that is to have no part in the screen is given another terminal by its host (`new NoTerminal()`), which has a
+session of its own; a run unit that was given no terminal at all has a `NoTerminal` object of its own for the same reason. A run unit
+whose host assigns another terminal between two statements leaves the one session and joins the other, and draws on that terminal's screen.
+
+Run units that share a terminal take turns at it, as a nested one does while the outer one waits: the session guards its count, not the
+screen. The report of an abnormal termination (§2023:14.6.12) is written after the run unit left its session, so it appears on the
+terminal as the run unit found it; when an outer run unit still uses the screen, the device stays in screen mode and the report is text
+on standard error like any other (section 5.4).
 
 ### 4.3 `CobolScreen`: the engine
 
@@ -511,11 +533,14 @@ State: the layout (immutable), the attribute settings SET ATTRIBUTE changed (one
 five callbacks (load, store, consistent, operand, unchanged). `item` is the index in the layout of the entry the statement names; its fields are those
 of the entry and of its subordinates.
 
-Every statement begins alike. The engine asks the current run unit for its screen (`RunUnit.Screen`, a `RunUnitScreen`): the first screen
-statement of the run unit creates the one `VirtualScreen` and calls `terminal.EnterScreenMode(screen)`, every statement gives the screen the
-terminal's size now (rows I12 and U10), and `RunUnit.Terminate` calls `LeaveScreenMode` before it closes the files, after a normal or an
-abnormal ending. An `IOException` from `EnterScreenMode` is row I7's 9002: the statement draws on the screen and presents nothing, and
-EC-SCREEN-IMP is among its conditions. Each identifier operand is read at most once in a statement.
+Every statement begins alike. The engine asks the current run unit for its terminal's screen (`RunUnit.Screen`, a `RunUnitScreen`): the
+run unit's first screen statement joins the session of its terminal (section 4.2), which creates the terminal's `VirtualScreen` and calls
+`terminal.EnterScreenMode(screen)` when no other run unit uses it; every statement gives the screen the terminal's size now (rows I12 and
+U10); and `RunUnit.Terminate` leaves the session before it closes the files, after a normal or an abnormal ending. An `IOException` from
+`EnterScreenMode` is row I7's 9002: the statement draws on the screen and presents nothing, EC-SCREEN-IMP is among its conditions, and the
+next statement asks the terminal again. An `IOException` from `Present` or `Bell` is the device failing during the statement: the same
+row, and the terminal is taken out of screen mode until the next statement asks it to enter. Each identifier operand is read at most
+once in a statement.
 
 `Display(item, line, column)`:
 1. `ScreenPlacement.Place(layout, line, column, operand, terminalSize, ref log)`: a pure function that walks the record by section 2.4 and
@@ -532,8 +557,8 @@ EC-SCREEN-IMP is among its conditions. Each identifier operand is read at most o
 5. `terminal.Present`, then the dump of section 5.2. Return the `ScreenOutcome`: CRT status `0000`, the conditions, the first of them.
 
 `Accept(item, line, column, cursorLocator)`:
-1. Placement as above. The terminal is not in screen mode: return 9002. No participating input field in the statement: return CRT status
-   8000, with the placement conditions.
+1. Placement as above. The terminal is not in screen mode: return 9002; the same when the device fails later in the statement, before
+   anything is transferred. No participating input field in the statement: return CRT status 8000, with the placement conditions.
 2. For each participating field of the statement that has character positions: `Load`, which for a field with no source answers the
    category's fill (§2023:14.9.1.4 GR13); fit the device form to the field's positions and draw it, except that a SECURE input field
    draws nothing. DISPLAY fits and draws the same way. For an input field ask `Unchanged(item)` right after its `Load` and keep the
@@ -637,7 +662,7 @@ terminal. The benefit is a runtime with no third-party dependency, no licence in
 |---|---|---|---|
 | `ConsoleTerminal` | standard output is a terminal | control sequences through `Console.Out` | `Console.ReadKey` when standard input is a terminal, else the key stream of standard input |
 | `StreamTerminal` | standard output is redirected | none: the virtual screen is kept and nothing is written (or, under `WISEOWL_COBOL_TERMINAL=vt`, control sequences to the stream) | the key stream of standard input |
-| `NoTerminal` | a run unit a host embeds, unless the host assigns one | none | none: ACCEPT screen gives 9001 |
+| `NoTerminal` | a run unit a host embeds, unless the host assigns one; an object of each such run unit, so that two of them share no screen (section 4.2) | none | none: ACCEPT screen gives 9001 |
 
 Only a process entry installs a console terminal, by the rule `StandardStreams` states for the console's encoding: "A host's process console
 belongs to the host". `ProgramTable.RunModule` is that entry (the CLI's `--run` starts the compiled program as a process of its own, whose
