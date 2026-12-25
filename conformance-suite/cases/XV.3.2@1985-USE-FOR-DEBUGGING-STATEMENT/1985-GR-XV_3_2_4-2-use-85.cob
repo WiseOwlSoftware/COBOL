@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XV_3_2_4-2-use-85
-      *> rules: [1985-GR-XV.3.2.4-2, 1985-GR-XV.2.1.3-2]
+      *> rules: [1985-GR-XV.3.2.4-2, 1985-GR-XV.2.1.3-2,
+      *>    1985-GR-XV.1.3.4-p2]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-35, use-for-debugging-removed-2002]
       *> source-format: fixed

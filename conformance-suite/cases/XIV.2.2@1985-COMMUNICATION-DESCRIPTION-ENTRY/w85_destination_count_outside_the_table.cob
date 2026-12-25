@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_destination_count_outside_the_table
-      *> rules: [1985-GR-XIV.2.2.4-17]
+      *> rules: [1985-GR-XIV.2.2.4-17, 1985-FMT-XIV.2.2.2]
       *> accept: [85]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

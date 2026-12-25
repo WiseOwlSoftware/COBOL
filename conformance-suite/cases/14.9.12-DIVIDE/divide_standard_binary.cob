@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: divide_standard_binary
-*> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7, 2014-GR-14.9.11.3-1, 2014-GR-14.9.11.3-7]
+*> rules: [GR-14.9.12.4-1, GR-14.9.12.4-7, 2014-GR-14.9.11.3-1, 2014-GR-14.9.11.3-7,
+*>    GR-14.7.7-3]
 *> accept: {from: 2014}
 *> requires: [A.3-2]
 *> source-format: free
