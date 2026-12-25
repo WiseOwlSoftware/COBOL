@@ -230,10 +230,10 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// tells them apart, which is why the symbol table's screen-names (<see cref="DataNames.DeclaresScreenName"/>) are consulted here.</para>
     /// <para>The [NOT] ON EXCEPTION phrases are printed by the screen format alone and independently of the
     /// positioning phrase (§2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2), so a screen-name statement holding one is the
-    /// screen format with or without AT / LINE / COLUMN. The parser gives an unpositioned statement such a phrase only
-    /// when no enclosing statement may take it (ConditionalPhraseAssociation's presumed reading); when
-    /// the operand then proves to be no screen-name, the statement is no screen statement at all, and
-    /// <see cref="DeviceFormatPhrase"/> names it.</para></summary>
+    /// screen format with or without AT / LINE / COLUMN. The parser gives an unpositioned statement such a phrase exactly
+    /// when its operand is a screen-name of the screen sections it has read (<c>ScreenNameScopes</c>, the scope of this
+    /// table's screen-names); a statement that has the phrase and an operand this table does not declare is no screen
+    /// statement here, and <see cref="DeviceFormatPhrase"/> names it.</para></summary>
     private string? ScreenFormatOf(Core.ScreenPositionPhraseContext? position, Core.ConditionalPhrasesContext phrases,
         IReadOnlyList<Core.DataReferenceContext> operands)
     {
@@ -261,9 +261,10 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
     /// <summary>An exception phrase on a statement that <see cref="ScreenFormatOf"/> found to be no screen statement —
     /// its operand is no screen-name — or null when it holds none. Only the screen format prints [NOT] ON EXCEPTION, so
     /// the statement is Format 1, which prints none: the phrase "may be syntactically associated" with no statement
-    /// open here (ISO §2023:14.5.3.3), the parser having given it to this one only because no enclosing statement may take
-    /// it and a screen-name is a declaration fact it cannot see. The statement-format shape COBOL2269,
-    /// the parse layer's code for an unowned phrase.</summary>
+    /// open here (ISO §2023:14.5.3.3). The parser gave it to this one for a screen-name this element's table does not
+    /// declare: one of a containing program's GLOBAL screen record at an edition whose gate refuses the screen section,
+    /// where no record is bound to inherit. The statement-format shape COBOL2269, the parse layer's code for an unowned
+    /// phrase.</summary>
     private string? DeviceFormatPhrase(Core.ConditionalPhrasesContext phrases, string verb,
         Antlr4.Runtime.ParserRuleContext? operand, string format1, string screenFormat) =>
         phrases.ChildCount > 0 && ConditionalPhrases.FirstOf(phrases, ConditionalPhraseFamily.Exception) is { } phrase

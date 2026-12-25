@@ -207,8 +207,8 @@ public sealed class ConditionalPhraseDriftTests
     /// <summary>A selector is looked for among the owner's OWN syntax: a child rule, or the alternative a child bracket
     /// rule chose (<see cref="ConditionalPhraseAssociation.Selector"/>). Each selector's rule must be written that close
     /// to its owner in the grammar, or <c>Writes</c> could never see it and the format it rules out would stay open — or,
-    /// for a <see cref="ConditionalPhraseAssociation.Format.ProvedBy"/> selector, the format it proves would stay
-    /// presumed forever.</summary>
+    /// for a <see cref="ConditionalPhraseAssociation.Format.ProvedBy"/> selector, no statement would ever be written in
+    /// the format it proves.</summary>
     [Fact]
     public void EverySelector_IsTheOwnersChild_OrItsBracketChildsAlternative()
     {
