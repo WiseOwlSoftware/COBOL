@@ -16,7 +16,9 @@
       *> The alphabet places C below B, B below A and A below the
       *> space, so CAB is below BCC by its first pair, whatever
       *> follows; BC and BC followed by a space are equal, and BC is
-      *> greater than BCA, whose third character is below the space.
+      *> greater than BCA, whose third character is below the space. The
+      *> same two relations stand again with the shorter operand as the
+      *> object.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OWN85E01.
        ENVIRONMENT DIVISION.
@@ -41,6 +43,8 @@
            IF X1 < X4 DISPLAY "THE THIRD PAIR DECIDES".
            IF X6 = X5 DISPLAY "THE SHORTER IS EXTENDED BY SPACES".
            IF X6 > X7 DISPLAY "THE SPACE DECIDES".
+           IF X5 = X6 DISPLAY "THE SHORTER OBJECT IS EXTENDED".
+           IF X7 < X6 DISPLAY "THE SPACE DECIDES FOR THE OBJECT".
            IF X1 > X2 OR X1 > X4 OR X1 NOT = X3 OR X6 NOT = X5
                OR X6 < X7 DISPLAY "WRONG".
            STOP RUN.

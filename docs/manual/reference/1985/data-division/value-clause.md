@@ -295,6 +295,8 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/13.18.63-VALUE/c13n2-value-thru-numeric-descending-ok`
 - `conformance-suite/cases/13.18.63-VALUE/c13n2-value-truncation`
 - `conformance-suite/cases/13.18.63-VALUE/c13n2-value-truncation-ok`
+- `conformance-suite/cases/13.18.63-VALUE/group-value-justified-item-two-levels-down`
+- `conformance-suite/cases/13.18.63-VALUE/group-value-justified-item-two-levels-down-control`
 - `conformance-suite/cases/13.18.63-VALUE/l1_value_thru_through_equivalent_85`
 - `conformance-suite/cases/13.18.63-VALUE/pb184-group-value-justified`
 - `conformance-suite/cases/13.18.63-VALUE/pb184-group-value-justified-ok`
