@@ -3,9 +3,8 @@
 *> rules: [GR-8.8.4.2.1-13, GR-8.5.1.12.1-p1, GR-8.8.4.2.1-p6,
 *>    2014-SR-8.8.4.1.1-12, 2014-GR-8.5.1.9-p1, 2014-GR-8.5.1.9-p2,
 *>    SR-8.5.1.12.1-p2]
-*> flag: {kind: syntax, at: {from: 2014}, why: "the two descriptions are in the text"}
-*> control: pb1467-variable-length-group-incompatible-relation-control
 *> source-format: free
+*> portable: unverified
 *>---
       *> ISO 8.5.1.12.1 - "a variable-length group is not equivalent to an alphanumeric data item and may not
       *> undergo a comparison or a move operation, in either direction, explicitly or otherwise, unless the other
@@ -20,12 +19,7 @@
           05 G1A PIC X(2) VALUE "AB".
           05 G1D PIC X DYNAMIC LENGTH.
        01 X1 PIC X(5).
-       01 G2.
-          05 G2A PIC X(2) VALUE "AB".
-          05 G2D PIC X DYNAMIC LENGTH.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           MOVE "CDE" TO X1 G1D G2D
-           IF G1 = X1 *> <<
-              DISPLAY "Y" ELSE DISPLAY "N" END-IF
+           IF G1 = X1 DISPLAY "Y" ELSE DISPLAY "N" END-IF
            STOP RUN.

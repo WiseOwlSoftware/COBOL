@@ -3,6 +3,7 @@
       *> rules: [SR-8.4.6.10-p1]
       *> flag: {kind: syntax, at: {from: 2023}}
       *> control: SR-8_4_6_10-p1-interface-control
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> §2023:8.4.6.10: "Parameter-names may be referenced only within

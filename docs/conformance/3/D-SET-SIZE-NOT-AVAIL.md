@@ -8,7 +8,7 @@
   is not changed** (GR38 third sentence) — an `OutOfMemoryException` at the growth site inside
   `CobolDynString.SetSize`, which returns the item unchanged instead of letting a framework exception escape into
   generated code. The condition is raised ONCE per statement: a request that already took the clamp leg has set it
-  to exist. Goldens `conformance:cases/14.9.39-SET/ec_storage_not_avail` (a LIMIT-phrase item) and `conformance:cases/8.5.1.9.6-Exceeding-capacity/pb463_dyn_implementor_maximum` (an
+  to exist. Goldens `conformance:cases/14.9.39-SET/ec_storage_not_avail` (a LIMIT-phrase item) and `conformance:cases/8.5.1.10-Variable-length-data-items/pb463_dyn_implementor_maximum` (an
   item with none).
   The maximum size is computed by the one producer
   `CobolDynString.MaxSizeOf` for EVERY dynamic-length item (A.1 item 62 below), which makes the clamp the one

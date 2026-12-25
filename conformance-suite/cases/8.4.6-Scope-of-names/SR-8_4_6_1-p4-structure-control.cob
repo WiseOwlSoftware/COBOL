@@ -2,6 +2,7 @@
       *> id: SR-8_4_6_1-p4-structure-control
       *> rules: [SR-8.4.6.1-p4, 2014-SR-8.4.5-p5]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2023:8.4.6.1 p4, §2014:8.4.5 p5: the names of these types that

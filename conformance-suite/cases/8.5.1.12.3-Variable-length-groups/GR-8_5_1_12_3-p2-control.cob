@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: GR-8_5_1_12_3-p2-control
-      *> rules: [GR-8.5.1.12.3-p2, 2014-GR-8.5.1.9.2-p2]
+      *> rules: [GR-8.5.1.12.3-p2, 2014-GR-8.5.1.9.2-p2, GR-8.5.1.12.2-p1,
+      *>    2014-GR-8.5.1.9.1-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
       *>---
       *> §2023:8.5.1.12.3 p2: the elements of T and V are compatible and

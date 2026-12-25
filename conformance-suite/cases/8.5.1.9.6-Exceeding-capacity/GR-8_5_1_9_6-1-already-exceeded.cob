@@ -2,6 +2,7 @@
       *> id: GR-8_5_1_9_6-1-already-exceeded
       *> rules: [GR-8.5.1.9.6-1, 2014-GR-8.5.1.6.3.6-1]
       *> accept: {from: 2014}
+      *> requires: [A.3-46, A.4.4, A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:8.5.1.9.6 GR1, §2014:8.5.1.6.3.6 GR1: "If the change in

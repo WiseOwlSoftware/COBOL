@@ -2,6 +2,7 @@
       *> id: GR-8_5_1_10_4-p1-reference-modified
       *> rules: [GR-8.5.1.10.4-p1, 2014-GR-8.5.1.7.3-p1]
       *> accept: {from: 2014}
+      *> requires: [A.4.5]
       *> source-format: fixed
       *>---
       *> §2023:8.5.1.10.4 p1, §2014:8.5.1.7.3 p1: a dynamic-length

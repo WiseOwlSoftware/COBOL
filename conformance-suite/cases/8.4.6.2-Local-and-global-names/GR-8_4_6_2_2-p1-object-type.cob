@@ -10,7 +10,8 @@
       *> name." The type T2 of the factory and the type T3 of the object
       *> are used in a method of each.
       *> Derivation: T2 is PIC X(2), so "ABCDE" is cut to AB; T3 is PIC
-      *> X(3), so it is cut to ABC.
+      *> X(3), so it is cut to
+      *> ABC. Z shows each with spaces after it.
        IDENTIFICATION DIVISION.
        CLASS-ID. TYPESCOPE INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -28,10 +29,12 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01  Y TYPE T2.
+       01  Z PIC X(5).
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "ABCDE" TO Y
-           DISPLAY "[" Y "]".
+           MOVE Y TO Z
+           DISPLAY "[" Z "]".
        END METHOD SHOWF.
        END FACTORY.
        IDENTIFICATION DIVISION.
@@ -45,10 +48,12 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01  Y TYPE T3.
+       01  Z PIC X(5).
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "ABCDE" TO Y
-           DISPLAY "[" Y "]".
+           MOVE Y TO Z
+           DISPLAY "[" Z "]".
        END METHOD SHOWO.
        END OBJECT.
        END CLASS TYPESCOPE.

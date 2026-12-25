@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb965-fixed-table-off-position-control
-*> rules: [GR-8.5.1.12.1-1, 2014-GR-8.5.1.9-1]
+*> rules: [SR-14.8.2.2-p3, GR-8.5.1.12.1-1, 2014-GR-8.5.1.9-1]
 *> accept: {from: 2014}
+*> requires: [A.4.4]
 *> source-format: free
 *>---
 *> §2023:8.5.1.12.1 GR1: the table RT stands at relative byte position 2 like the dynamic-capacity

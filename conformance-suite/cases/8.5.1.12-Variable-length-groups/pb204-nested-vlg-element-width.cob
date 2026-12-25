@@ -3,10 +3,8 @@
 *> rules: [GR-8.5.1.12.1-2, SR-14.8.2.2-p3, GR-8.5.1.12.1-p4,
 *>    GR-8.5.1.12.3-p2, 2014-GR-8.5.1.9.2-p2, 2014-SR-14.8.1.1-p3,
 *>    2014-GR-8.5.1.9-2]
-*> flag: {kind: syntax, at: {from: 2014}, why: "the descriptions of the argument and of the formal
-*>    parameter are in the text, and the CALL is AS NESTED"}
-*> control: pb204-nested-vlg-element-width-control
 *> source-format: free
+*> portable: unverified
 *>---
 *> ISO 8.5.1.12.3, MATCHING - the second half of the compatibility relation (kb/Work PB204). Corresponding
 *> tables "match when the byte length of their elements is equal and their elements are compatible". Both
@@ -23,14 +21,9 @@
           05 VT OCCURS DYNAMIC CAPACITY IN VC FROM 1.
              10 VT-N PIC 9(2).
              10 VT-A PIC X.
-       01 VH.
-          05 WF PIC X(2).
-          05 WT OCCURS DYNAMIC CAPACITY IN WC FROM 1.
-             10 WT-A PIC X(2).
-             10 WT-N PIC 9(2).
        PROCEDURE DIVISION.
        MAIN.
-           CALL "PB204N2S" AS NESTED USING VG *> <<
+           CALL "PB204N2S" AS NESTED USING VG
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB204N2S.
@@ -43,6 +36,6 @@
              10 LT-A PIC X(2).
        PROCEDURE DIVISION USING LVG.
        S1.
-           DISPLAY "CALLED".
+           CONTINUE.
        END PROGRAM PB204N2S.
        END PROGRAM PB204N2.

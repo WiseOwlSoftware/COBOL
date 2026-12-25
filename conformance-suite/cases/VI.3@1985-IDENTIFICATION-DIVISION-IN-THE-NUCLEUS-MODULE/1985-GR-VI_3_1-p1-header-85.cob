@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_3_1-p1-header-85
       *> rules: [1985-GR-VI.3.1-p1]
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85], why: "the text lacks it"}
       *> control: 1985-GR-VI_3_1-p1-control-85
       *> source-format: fixed
       *>---

@@ -4,6 +4,7 @@
       *> flag: {kind: syntax, at: {from: 2002}, why: "a name that is not
       *>    declared for the program is found at compile time"}
       *> control: SR-8_4_6_1-p4-ordering-control
+      *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
       *>---
       *> §2023:8.4.6.1 p4, §2014:8.4.5 p5, §2002:8.4.5 p5: the names of

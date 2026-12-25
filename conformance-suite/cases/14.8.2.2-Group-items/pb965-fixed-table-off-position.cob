@@ -4,6 +4,7 @@
 *> flag: {kind: syntax, at: {from: 2014}, why: "the descriptions of the argument and of the formal
 *>    parameter are in the text, and the CALL is AS NESTED"}
 *> control: pb965-fixed-table-off-position-control
+*> requires: [A.4.4]
 *> source-format: free
 *>---
       *> ISO 1989:2023 14.8.2.2: "If either the formal parameter or the argument is a variable length group,

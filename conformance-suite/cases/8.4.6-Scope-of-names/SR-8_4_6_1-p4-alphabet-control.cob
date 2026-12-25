@@ -11,26 +11,26 @@
       *> element contained within that source element". CFGONE and
       *> CFGTWO follow one another and neither contains the other; each
       *> references only its own names. X holds B, which is in the
-      *> class; the alphabet orders C before B before A, so the sorted
-      *> table is CBA.
+      *> class; the alphabet, which is the program collating sequence,
+      *> orders B before A.
       *> The control of SR-8_4_6_1-p4-class and SR-8_4_6_1-p4-alphabet.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CFGONE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS AL-ONE.
        SPECIAL-NAMES.
            ALPHABET AL-ONE IS "C" "B" "A"
            CLASS CL-ONE IS "A" THRU "C".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  X PIC X VALUE "B".
-       01  T VALUE "BAC".
-           05  E PIC X OCCURS 3.
+       01  Y PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-P.
            IF X IS CL-ONE DISPLAY "CLASS" END-IF
-           SORT E ASCENDING KEY E COLLATING SEQUENCE IS AL-ONE
-           DISPLAY T
+           IF X < Y DISPLAY "B FIRST" ELSE DISPLAY "A FIRST" END-IF
            CALL "CFGTWO"
            STOP RUN.
        END PROGRAM CFGONE.
@@ -38,18 +38,18 @@
        PROGRAM-ID. CFGTWO.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS AL-TWO.
        SPECIAL-NAMES.
            ALPHABET AL-TWO IS "C" "B" "A"
            CLASS CL-TWO IS "A" THRU "C".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  X PIC X VALUE "B".
-       01  T VALUE "BAC".
-           05  E PIC X OCCURS 3.
+       01  Y PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-P.
            IF X IS CL-TWO DISPLAY "CLASS" END-IF
-           SORT E ASCENDING KEY E COLLATING SEQUENCE IS AL-TWO
-           DISPLAY T
+           IF X < Y DISPLAY "B FIRST" ELSE DISPLAY "A FIRST" END-IF
            GOBACK.
        END PROGRAM CFGTWO.

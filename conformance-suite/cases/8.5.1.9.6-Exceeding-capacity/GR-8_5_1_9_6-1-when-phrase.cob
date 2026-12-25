@@ -2,6 +2,7 @@
       *> id: GR-8_5_1_9_6-1-when-phrase
       *> rules: [GR-8.5.1.9.6-1]
       *> accept: {from: 2023}
+      *> requires: [A.3-46, A.4.4, A.4.12]
       *> source-format: fixed
       *>---
       *> §2023:8.5.1.9.6 GR1: when checking "results in the execution of
