@@ -29,9 +29,9 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
     /// equal precedence (rule 7c), and the context-inherited SHIFT precedence a context-free grammar cannot express
     /// (a shift takes the precedence of the operator before it, B-AND if none). So the mixed shift-with-binary form
     /// is ACCEPTED and grouped per the standard rather than refused. The combine operations build the bound nodes:
-    /// a leaf operand via <see cref="BindBoolOperandValue"/>; B-NOT with the ALL-fold (§2023:8.3.3.6.4 — ALL is
-    /// positionless, so flip the pattern); a binary op via <see cref="MakeBoolBinary"/> (rule 4 — not both operands
-    /// ALL); and a shift via <see cref="BindBoolShiftSuffix"/> (rule 5).</summary>
+    /// a leaf operand via <see cref="BindBoolOperandValue"/>; B-NOT of an operand at its own length (<see cref="AtOwnLength"/>);
+    /// a binary op via <see cref="MakeBoolBinary"/> (rule 4 — not both operands ALL); and a shift via
+    /// <see cref="BindBoolShiftSuffix"/> (rule 5).</summary>
     internal BoundBoolExpr BindBoolExpr(Core.BooleanExpressionContext ctx)
     {
         // The operands and the shift counts are evaluated left to right (§2023:14.6.4 GR7), whatever order the operations take them in: they are
@@ -49,12 +49,19 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         return BooleanExpressionResolver.Resolve<BoundBoolExpr>(
             ctx,
             leaf: leaf => order.Of(leaves[leaf]),
-            // The fold CLEARS IsAllLiteral: `B-NOT ALL B"1"` does not "consist solely of the ALL literal"
-            // and is not itself the first operand rule 5 names.
-            not: inner => inner is BoundBoolAll all ? new BoundBoolAll(FlipBits(all.Bits)) : new BoundBoolNot(inner),
+            not: inner => new BoundBoolNot(AtOwnLength(inner)),
             binary: MakeBoolBinary,
             shift: (operand, suffix) => BindBoolShiftSuffix(operand, suffix, counts[suffix], order.Of(counts[suffix])));
     }
+
+    /// <summary>⛔ A FIGURATIVE CONSTANT TAKES THE LENGTH OF ANOTHER OPERAND ONLY WHERE IT IS ASSOCIATED WITH ONE: "moved to it, compared with
+    /// it, or paired with it in a binary operation" (§2023:8.3.3.6.4 GR2 NOTE 1). The operand of a unary or a shift operation is none of
+    /// these, and neither is one of two figurative constants beside each other, and §2023:8.8.2 states no length for it: it takes
+    /// the length of the result from the operand (GR9, GR10), each operation's when it is evaluated (NOTE 2). So the constant has the length of its own rule: one
+    /// position for ZERO (GR3 b), those of literal-1 for ALL literal-1 (GR3 c); §2014:8.3.1.2.5.3 GR2 c and d and §2002:8.3.1.2.5.3 GR2 c
+    /// and d are the same. It is then the boolean literal of those positions, and what the operation gives is an
+    /// intermediate result like any other.</summary>
+    private static BoundBoolExpr AtOwnLength(BoundBoolExpr operand) => operand is BoundBoolAll constant ? new BoundBoolLiteral(constant.Bits) : operand;
 
     /// <summary>Apply one boolean shift suffix (<c>(B-SHIFT-L|R|LC|RC) integer</c>) to <paramref name="operand"/>
     /// (ISO §2023:8.8.2 GR8, COBOL-2023). Rule 5 has two halves: the first operand shall not be the figurative ALL
@@ -85,7 +92,7 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
                 + "is an integer literal (no decimal point, §2023:8.3.3.3.2), an integer data item, or an integer-type "
                 + "function (ISO §2023:5.5 2); a numeric function is not one even when its value is integral, "
                 + "§2023:8.4.3.2.3 SR11)");
-        return new BoundBoolShift(operand, kind, heldCount);
+        return new BoundBoolShift(AtOwnLength(operand), kind, heldCount);
     }
 
     /// <summary>Rule 4 (§2023:8.8.2 :9364): both operands of a binary boolean op shall not both be ALL "literal".</summary>
@@ -97,7 +104,9 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
             // ALL-literal operand and is legal.
             ctx.Edition.Error(DiagnosticCatalog.BooleanExpressionRule, "both operands of a boolean operator shall not be ALL literals "
                 + "(ISO §2023:8.8.2 rule 4)");
-        return new BoundBoolBinary(left, op, right);
+        return left is BoundBoolAll && right is BoundBoolAll
+            ? new BoundBoolBinary(AtOwnLength(left), op, AtOwnLength(right))   // ZERO beside ZERO or an ALL literal: no operand with a length
+            : new BoundBoolBinary(left, op, right);
     }
 
     /// <summary>Resolve a boolean-expression leaf operand (ISO §2023:8.8.2 operand list): a boolean literal, the
@@ -313,13 +322,6 @@ internal sealed class BooleanExpressionBinder(BinderContext ctx, StatementBinder
         BoundFieldOperand { Place.Item.OperandPic: { Category: PicCategory.Boolean } pic } => pic.Length,
         _ => null,
     };
-
-    private static string FlipBits(string bits)
-    {
-        var arr = bits.ToCharArray();
-        for (int i = 0; i < arr.Length; i++) arr[i] = arr[i] == '1' ? '0' : '1';
-        return new string(arr);
-    }
 
     /// <summary>Bind a SIMPLE boolean condition (ISO §2023:8.8.4.3): a bare boolean expression used as a condition,
     /// true iff its value is boolean 1 (GR1). SR1 (:9810) — every referenced boolean item AND literal shall be

@@ -505,7 +505,7 @@ checkpoint (`StatementValidation.CheckRelationalOperands` — `IF FUNCTION BOOLE
 was rejected as a class mix while the illegal alphanumeric mirror was accepted), the boolean-expression operand
 (`BooleanExpressionBinder.BindBoolOperandValue` — §2023:8.8.2's "an identifier referencing a boolean data item" now binds a
 `BoundBoolCall`, rendered through the string channel), the LENGTH fold and `IsStringOperand` (a boolean function's
-'0'/'1' image is a string operand), the condition renderer's `StringCategoryOf`/`BoolRead` (two boolean function
+'0'/'1' image is a string operand), the condition renderer's `StringCategoryOf` (two boolean function
 results compared each other take §2023:8.8.4.2.8's right-zero-extension), and §2023:8.8.1.1's arithmetic screen, which now
 fires at BIND for a string-class function operand (`ExpressionBinder.BindIdentifierOperand` — it compiled clean and
 threw at run time; `--permissive` decodes the digits exactly as for a data item, the DA6 gate). That entry is the ONE

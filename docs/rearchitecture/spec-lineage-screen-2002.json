@@ -5411,13 +5411,13 @@
    "behaviour-switch": "io-status-values-outside-2002-list, line-sequential-file-rules, relative-write-key-out-of-range-permanent-error, select-when-only-for-file-phrase-statements"
   },
   "2002-SR-14.8.7.2-1": {
-   "behaviour-switch": "boolean-compute-replicates-positionless-value, float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-SR-14.8.7.2-2": {
-   "behaviour-switch": "boolean-compute-replicates-positionless-value, float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-SR-14.8.7.2-3": {
-   "behaviour-switch": "boolean-compute-replicates-positionless-value, float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
+   "behaviour-switch": "float-underflow-is-size-error, float-underflow-needs-size-error-phrase"
   },
   "2002-SR-6.1.2.1-1": {
    "removed-element": "floating comment indicator"
