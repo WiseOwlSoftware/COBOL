@@ -152,6 +152,8 @@ def case_04_a_line_becomes_the_pair_of_its_text_and_test(expect):
     got = _record(_line())
     expect.equal("a rule nobody divided has one part", got.changed, {RULE: _whole()})
     expect.equal("nothing is refused", got.refused, [])
+    noted = _record(_line(note="the control lacks the clause"))
+    expect.equal("a reader's note is taken and not kept", (noted.refused, noted.changed), ([], {RULE: _whole()}))
     expect.equal("a reading that shows nothing is kept", _record(_line(shows=[])).changed, {RULE: _whole(())})
     expect.equal("the same text at another edition is the same pair", _record(_line(), _line("2023", "n")).changed, {RULE: _whole()})
     expect.equal("a new reading of the test takes the older one's place",

@@ -27,13 +27,14 @@ from typing import Any
 
 import cobol_source as cobol
 import cobol_text
+import marked_elements
 import reach
 import requires
 
 HARNESS = Path(__file__).resolve().parent
 
 #: The modules whose code a reading depends on: this one and every harness module it reads a program through.
-READERS = ("program_reading.py", "cobol_source.py", "cobol_text.py", "implementor_names.py", "reach.py", "requires.py")
+READERS = ("program_reading.py", "cobol_source.py", "cobol_text.py", "implementor_names.py", "marked_elements.py", "reach.py", "requires.py")
 
 #: What marks a flagged test's line (§3.2), by reference format.
 FIXED_MARK = "<<"
@@ -76,7 +77,11 @@ class Reading:
     """What the text of a program states. The fields are `generate.Case`'s of the same names."""
 
     refusals: list[tuple[str, int, str]] = field(default_factory=list)
-    marked_line: int | None = None
+    #: The lines marked `<<` (§3.2), the number of entries and statements they are part of, and the archaic and obsolete elements
+    #: those hold, by edition (`marked_elements`).
+    marked_lines: tuple[int, ...] = ()
+    marked_entries: int = 0
+    marked_elements: dict[str, list[str]] = field(default_factory=dict)
     words: list[str] = field(default_factory=list)
     defined: list[str] = field(default_factory=list)
     stream: str = ""
@@ -97,7 +102,7 @@ def read(program: Program) -> Reading:
     r = Reading()
     rel = program.path
     tokens = cobol_text.tokenize(cobol_text.read_lines(program.text, _reference_format(program)))
-    _marked_line(program, r)
+    _marked_lines(program, tokens, r)
     # COPY of an undeclared copybook (§4). A test that is neither accepted nor flagged is one WiseOwl only refuses
     # (wiseowl/diagnostics/): it never runs, and a library text that is not available can be what it
     # witnesses (ISO 7.2.3.4 GR 2: library-name-1 "names a resource that shall be available to the compiler").
@@ -128,30 +133,41 @@ def read(program: Program) -> Reading:
     return r
 
 
-def _marked_line(program: Program, r: Reading) -> None:
-    """The one line a test marks (§3.2): a flagged test marks its violation, and the control of a `directive` test the same place
-    (`generate.check_cases`, which knows the other tests, refuses a mark no test asks for)."""
-    marks = []
+def _marked_lines(program: Program, tokens: list[cobol_text.Token], r: Reading) -> None:
+    """The lines a test marks (§3.2): a flagged test marks its violation, and its control can mark the same place
+    (`generate.check_cases`, which knows the other tests, refuses a mark no test asks for, and several where one is meant). A mark
+    is spelled as the reference format in effect at its line lets it: columns 1-6 are program text in free form, where a compiler
+    refuses the fixed form's mark itself, so the test would pass without its rule."""
+    marks, fixed = [], set()
+    form = _reference_format(program)
     for number, raw in enumerate(program.text.split("\n"), start=1):
         raw = raw.rstrip("\r")
+        in_effect = form.name
+        form.directive(raw)
+        if in_effect == "fixed":
+            fixed.add(number)
         if number <= program.header_end:
             continue
-        if (program.source_format == "fixed" and raw[:cobol_text.SEQUENCE_AREA].startswith(FIXED_MARK)) or (
-                program.source_format == "free" and FREE_MARK.search(raw)):
+        if raw.startswith(FIXED_MARK) if in_effect == "fixed" else FREE_MARK.search(raw):
             marks.append(number)
-    if len(marks) == 1:
-        r.marked_line = marks[0]
-    elif marks or program.flag_line is not None:
+        elif raw.startswith(FIXED_MARK):
+            r.refuse(program.path, number, "a mark `<<` in columns 1-6 where free form is in effect is program text, which a compiler "
+                                           "refuses whatever the test's rule: the line is marked with a closing `*> <<` (§3.2)")
+    if marks:
+        r.marked_lines = tuple(marks)
+        r.marked_entries = marked_elements.entries(tokens, marks)
+        r.marked_elements = marked_elements.holds(cobol_text.read_lines(program.text, _reference_format(program)), tokens, marks, fixed)
+    elif program.flag_line is not None:
         how = ("`<<` opening the sequence number area (columns 1-6)" if program.source_format == "fixed"
                else "a closing floating comment `*> <<`")
-        r.refuse(program.path, program.flag_line or marks[0], f"a flagged test, and the control of a `directive` test, marks exactly "
-                                                              f"one line, with {how}; it marks {len(marks)} (§3.2)")
+        r.refuse(program.path, program.flag_line, f"a flagged test marks its violation, with {how}; it marks no line (§3.2)")
 
 
 def _portability(program: Program, copies: list[cobol_text.CopyStatement], expanded: list[cobol_text.Token],
                  r: Reading) -> None:
     """The portability lint (§3.3), for a test the suites carry: on the program text the compiler reads, the test's own and
-    every library text it copies."""
+    every library text it copies. What a run shows and what its results depend on are judged of an accepted test alone: a test that
+    no edition accepts runs nowhere, and its control, which does, has the whole lint. The rules about the text itself are judged of both."""
     rel = program.path
     if program.source_format == "fixed":
         texts = [(rel, program.text)] + [t for t in (_library_text(program, n) for n in
@@ -161,19 +177,18 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
                 r.refuse(path, number, f"program text past column {cobol_text.FIXED_TEXT_END}: margin R is "
                                        f"implementor-defined (ISO 6.3.1)")
     expanded = cobol.without_directives(expanded)
-    # A program refused at every edition shows nothing: only an accepted one's output and words are judged.
-    runs = program.accept or program.flag_line is not None
-    for issue in cobol.display_issues(expanded, refused=not program.accept) if runs else ():
+    accept, runs = program.accept, bool(program.accept)
+    for issue in cobol.display_issues(expanded) if runs else ():
         r.refuse(issue.source or rel, issue.line, f"portability lint: DISPLAY {issue.operand}: "
                                                   f"{issue.why} (§3.3; ISO 14.9.11.4 GR 1 makes its device "
                                                   f"form the implementor's)")
-    accept = program.accept
     # The marked line of a flagged test owes a diagnostic from every implementation, and one without the letter gives it there.
-    letters = [i for i in cobol.extended_letter_issues(expanded) if (i.source or rel, i.line) != (rel, r.marked_line)] if (
-        runs and "A.4.6" not in program.requires) else []
-    for issue in (cobol.usage_issues(expanded, accept) + cobol.storage_issues(expanded)
-                  + cobol.collating_issues(expanded) + cobol.ordering_issues(expanded, accept)
-                  + cobol.initialization_issues(expanded) + cobol.system_name_issues(expanded, accept, program.requires)
+    letters = [i for i in cobol.extended_letter_issues(expanded) if not (
+        (i.source or rel) == rel and i.line in r.marked_lines)] if (
+        (runs or program.flag_line is not None) and "A.4.6" not in program.requires) else []
+    of_a_run = (cobol.storage_issues(expanded) + cobol.collating_issues(expanded) + cobol.initialization_issues(expanded)) if runs else []
+    for issue in (cobol.usage_issues(expanded, accept) + of_a_run + cobol.ordering_issues(expanded, accept, runs)
+                  + cobol.system_name_issues(expanded, accept, program.requires)
                   + cobol.relation_of_literals_issues(expanded, accept) + letters):
         r.refuse(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
     r.written_out = [(issue.source or rel, issue.line, f"portability lint: {issue.operand}: {issue.why} (§3.3)")
@@ -324,6 +339,7 @@ class Store:
         if row[1] != self._today:
             self._used.append((self._today, key))
         value["refusals"] = [tuple(x) for x in value["refusals"]]
+        value["marked_lines"] = tuple(value["marked_lines"])
         for at in ("observes_at", "device_accept_at"):
             value[at] = tuple(value[at]) if value[at] is not None else None
         return Reading(**value)

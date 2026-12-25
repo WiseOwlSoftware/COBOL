@@ -153,6 +153,61 @@ def case_07_an_extended_letter_is_free_on_the_marked_line_of_a_flagged_test(expe
     expect.equal("in an accepted test that requires A.4.6", refused(pair, accept=("2014",), requires=("A.4.6",)), [])
 
 
+def case_08_a_mark_is_spelled_for_the_format_in_effect_at_its_line(expect):
+    def read(*lines, form="fixed", book=None):
+        files = () if book is None else (T.Declared("B.cpy", "B.cpy", book.encode()),)
+        r = T.read(T.Program(path="P.cob", text="\n".join(lines), source_format=form, header_end=0, flag_line=1, accept=(), requires=(),
+                             in_suite=False, files=files))
+        return r.marked_lines, [line for _, line, why in r.refusals if "where free form is in effect" in why]
+
+    top, free, fixed = "       PROCEDURE DIVISION.", "       >>SOURCE FORMAT IS FREE", ">>SOURCE FORMAT IS FIXED"
+    expect.equal("the fixed form's, in fixed form", read(top, "<<         STOP RUN."), ((2,), []))
+    expect.equal("the fixed form's, where the text went over to free form", read(top, free, "<<         STOP RUN."), ((), [3]))
+    expect.equal("the free form's there", read(top, free, "stop run. *> <<"), ((3,), []))
+    expect.equal("on the directive's own line, which is still in fixed form", read(top, "<<     >>SOURCE FORMAT IS FREE"), ((2,), []))
+    expect.equal("after the text went back", read(top, free, fixed, "<<         STOP RUN."), ((4,), []))
+    expect.equal("after a POP gave the fixed form back", read(top, "       >>PUSH SOURCE FORMAT", free, ">>POP SOURCE FORMAT",
+                                                              "<<         STOP RUN."), ((5,), []))
+    expect.equal("after a library text in free form, whose format ends with it", read(top, "       COPY B.", "<<         STOP RUN.",
+                                                                                   book="       >>SOURCE FORMAT IS FREE\ncontinue\n"), ((3,), []))
+    expect.equal("a text that begins in free form", read("procedure division.", "<< stop run.", form="free"), ((), [2]))
+
+
+def case_09_a_test_that_runs_nowhere_has_no_output_to_judge(expect):
+    """§3.3: a flagged test accepted at no edition is refused for its text and never for what a run would show."""
+    def refused(data, statement, accept=(), environment=()):
+        text = "\n".join(["IDENTIFICATION DIVISION.", "PROGRAM-ID. P.", *environment, "DATA DIVISION.", "WORKING-STORAGE SECTION.",
+                          *data, "PROCEDURE DIVISION.", "P1.", f"{statement} *> <<", "STOP RUN.", ""])
+        r = T.read(T.Program(path="P.cob", text=text, source_format="free", header_end=0, flag_line=1, accept=accept, requires=(),
+                             in_suite=True, files=()))
+        return [m for _, _, m in r.refusals + r.written_out]
+
+    x, y, g = "01 X PIC X(3) VALUE 'ABC'.", "01 Y PIC X(3) VALUE 'ABD'.", "01 G. 02 C PIC S9(4) COMP. 02 R REDEFINES C PIC XX."
+    runs = {
+        "DISPLAY of a pointer": (["01 P USAGE POINTER."], "DISPLAY P"),
+        "DISPLAY of an object reference": (["01 O USAGE OBJECT REFERENCE."], "DISPLAY O"),
+        "DISPLAY of a number": (["01 N PIC S9 VALUE 1."], "DISPLAY N"),
+        "DISPLAY UPON a name no paragraph specifies": ([x], "DISPLAY X UPON NOWHERE-NAMED"),
+        "the bytes of another description": ([g, x], "MOVE 'AB' TO R MOVE C TO X"),
+        "a place in the native sequence": (["01 N PIC 9(3)."], "MOVE FUNCTION ORD('A') TO N"),
+        "an order of the native sequence": ([x, y], "IF X < Y CONTINUE END-IF"),
+        "an item nothing gave a value": (["01 U PIC X.", x], "MOVE U TO X"),
+    }
+    for name, (data, statement) in runs.items():
+        expect(f"{name}: an accepted test is refused", len(refused(data, statement, ("2002",))) > 0, name)
+        expect.equal(f"{name}: a test that runs nowhere is not", refused(data, statement), [])
+    special = ("ENVIRONMENT DIVISION.", "CONFIGURATION SECTION.", "SPECIAL-NAMES.")
+    expect.equal("a CLASS clause's range of the native character set, in the two", [len(refused([x], "CONTINUE", a, (
+        *special, "CLASS C IS '0' THRU 'Z'."))) for a in (("2002",), ())], [1, 0])
+    rules_of_the_text = {
+        "a name of the implementor's written out": ([x], "CONTINUE", (*special, "LOCALE L IS 'en-US'.")),
+        "an extended letter": (["01 \u00c9 PIC X."], "CONTINUE", ()),
+        "a THRU range, whose order is a syntax rule": (["01 V PIC X.", "88 V-A VALUE 'a' THRU '1'."], "CONTINUE", ()),
+    }
+    for name, (data, statement, environment) in rules_of_the_text.items():
+        expect.equal(f"{name}: refused in both", [len(refused(data, statement, a, environment)) for a in (("2002",), ())], [1, 1])
+
+
 def case_03_an_unusable_store_changes_only_the_time(expect):
     path = scratch_dir("readings-") / "s.sqlite"
     path.write_bytes(b"this is no database, whatever its name says" * 40)
