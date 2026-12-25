@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb548_set_restricted_pointer_plain
 *> rules: [GR-13.18.60.4-23, SR-14.9.39.3-19, 2014-FMT-13.18.60.1,
-*>    2014-GR-13.18.60.3-22]
+*>    2014-GR-13.18.60.3-22, 2002-GR-13.16.58.3-15]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

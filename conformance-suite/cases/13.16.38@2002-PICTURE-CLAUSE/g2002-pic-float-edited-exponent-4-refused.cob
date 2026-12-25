@@ -5,12 +5,18 @@
       *>    states which character-strings are valid"}
       *> control: suite02_picture_floating_forms
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: the rule is a general rule, and of a general rule
+      *> that could have been a syntax rule the standard says "An
+      *> implementation may, but is not required to, flag violations of
+      *> such rules" (§2002:3.1.1). The precedence table allows a '9'
+      *> after a '9' of the exponent, and the digit positions are 6 of
+      *> the 31 that §2002:13.16.38.2 SR6 allows.
       *> §2002:13.16.38.3 GR12 - "The exponent shall be '+9', '+99',
       *>   '+999', or '+9(n)' where n = 1, 2, or 3."  +9999 is four
-      *>   digits (COBOL-2014 admits it, §2014:13.18.40.3 GR12), so a
-      *>   COBOL-2002 compiler must refuse the PICTURE; accepting it
-      *>   fails the case.
+      *>   digits (COBOL-2014 admits it, §2014:13.18.40.3 GR12), so the
+      *>   character-string is not valid at 2002.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2PFB2.
        DATA DIVISION.
