@@ -1,0 +1,5 @@
+{"rule-digest": "ad346bfe4995793b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1431-linage-counter-report-present-when", "test-digest": "fa5c76c59ed0f38e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

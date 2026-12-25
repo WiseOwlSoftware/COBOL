@@ -1,0 +1,4 @@
+{"rule-digest": "f97d96ae607e7e45",
+ "parts": [
+  {"id": "permission", "text": "If the INHERITS clause of the containing class definition specifies only one [object-]class-name, [object-]class-name-1 may be specified.", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

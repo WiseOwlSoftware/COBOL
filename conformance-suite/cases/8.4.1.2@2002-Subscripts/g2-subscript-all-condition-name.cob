@@ -2,7 +2,8 @@
       *> id: g2-subscript-all-condition-name
       *> rules: [2002-SR-8.4.1.2.2-7, 2014-SR-8.4.1.2.2-7]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: g2-subscript-all-condition-name-control
       *>---
       *> §2002:8.4.1.2.2 SR7 - "ALL shall not be specified if
       *> qualified-condition-name-1 is specified." E-ONE is a
@@ -18,5 +19,5 @@
            05 E PIC 9 OCCURS 3 TIMES VALUE 1.
               88 E-ONE VALUE 1.
        PROCEDURE DIVISION.
-           IF E-ONE (ALL) DISPLAY "X".
+<<         IF E-ONE (ALL) DISPLAY "X".
            STOP RUN.

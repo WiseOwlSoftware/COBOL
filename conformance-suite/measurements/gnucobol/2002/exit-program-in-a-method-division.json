@@ -1,0 +1,1 @@
+{"verdict": "UNLOCATED", "diagnostics": ["exit-program-in-a-method-divisi.cob:22: error: 'CLASS-ID' is a reserved word, but isn't supported", "exit-program-in-a-method-divisi.cob:22: error: syntax error, unexpected Identifier, expecting FUNCTION-ID or PROGRAM-ID"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

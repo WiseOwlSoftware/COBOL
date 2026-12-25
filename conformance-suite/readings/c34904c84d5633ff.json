@@ -1,0 +1,7 @@
+{"rule-digest": "c34904c84d5633ff",
+ "parts": [
+  {"id": "class", "text": "Literal-1 shall be an alphanumeric or national literal", "observable": "yes", "restricts": "yes"},
+  {"id": "length", "text": "whose length is not zero", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c23-program-address-zero-length-literal", "test-digest": "0e5aa21ec9bb6aca", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": ["class"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1m7-program-address-receiving
-      *> rules: [SR-8.4.3.13.3-4, 2014-SR-8.4.2.13.2-4]
+      *> rules: [SR-8.4.3.13.3-4, 2014-SR-8.4.2.13.2-4,
+      *>    2002-SR-8.4.2.12.2-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1m7-program-address-receiving-control
       *>---
       *> ISO §2023:8.4.3.13.3 SR4 — a program-address-identifier (ADDRESS OF
       *> PROGRAM literal-1) written as the RECEIVING operand of SET
@@ -30,7 +32,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET PP TO ADDRESS OF PROGRAM "L1M7PAS"
-           SET ADDRESS OF PROGRAM "L1M7PAS" TO PP
+<<         SET ADDRESS OF PROGRAM "L1M7PAS" TO PP
            STOP RUN.
        END PROGRAM L1M7PAR.
 
