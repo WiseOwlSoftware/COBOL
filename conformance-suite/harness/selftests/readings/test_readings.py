@@ -55,6 +55,7 @@ def _problems(entry, name=RULE):
     return T.problems(root, CASES)
 
 
+OPEN = {"open-at": ["2023"], "clause": "§2023:4.2.2", "quote": "words of the clause", "reason": "No rule of the edition raises it."}
 HIDDEN = {"restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "words of the clause"}
 CLOSED = {"observable": "no", "clause": "§2023:4.2.2", "quote": "words of the clause"}
 
@@ -68,6 +69,7 @@ def case_01_a_well_formed_file_draws_no_refusal(expect):
             "a part no program shows, with its clause": _file([_part(), _part(id="b", **CLOSED)]),
             "a restriction shown by a refused program": _file([_part(restricts="yes")], [_pair("t-ref")]),
             "a restriction whose violation the text does not show, by an accepted test at 85": _file([_part(**HIDDEN)], [_pair("t-85")]),
+            "a part no program of one edition shows, shown at another": _file([_part(**OPEN)]),
             "a restriction an accepted test was read not to show": _file([_part(restricts="yes")], [_pair(shows=[])]),
             "several rows of one text": _file(pairs=[_pair(places=2)])}.items():
         expect.equal(name, _problems(entry), [])
@@ -105,6 +107,14 @@ def case_02_a_malformed_file_is_refused(expect):
                 _file([_part(**{**HIDDEN, "restricts": "no"})], []), "stated only as `no`"),
             "an indistinguishable violation of a part no program shows": (
                 _file([_part(**{**HIDDEN, "observable": "no"})], []), "stated only as `no`"),
+            "an open-at with no quote": (
+                _file([_part(**{k: v for k, v in OPEN.items() if k != "quote"})], []), "`open-at` with no `clause` and `quote`"),
+            "an open-at with no reason": (_file([_part(**{**OPEN, "reason": " "})], []), "takes a reason"),
+            "an open-at that names no edition": (_file([_part(**{**OPEN, "open-at": []})], []), "a list of one edition or more"),
+            "an open-at with the clause of another edition": (
+                _file([_part(**{**OPEN, "open-at": ["2002"]})], []), "of no edition of its open-at"),
+            "an open-at of a part no program shows": (
+                _file([_part(**{**OPEN, "observable": "no"})], []), "only on an observable part"),
             "pairs that are no list": (_file(pairs={}), "`pairs` is a list"),
             "a pair with no reader": (_file(pairs=[_pair(reader="")]), "names no reader"),
             "a pair with no digest": (_file(pairs=[_pair(**{"test-digest": "x"})]), "is no test digest"),
@@ -230,12 +240,13 @@ def case_09_a_written_file_reads_back(expect):
     root = scratch_dir("readings-")
     parts = (T.Part("a", "x", "yes", False), T.Part("b", "y", "implementor", False, "§2023:4.2.2", "words"),
              T.Part("c", "z", "yes", True, "§1985:I.1.5.2.5.2", "words", distinguishable=False),
-             T.Part("d", "w", "no", False, "§2023:4.2.2", "words", reason="No format of the text shows it."))
+             T.Part("d", "w", "no", False, "§2023:4.2.2", "words", reason="No format of the text shows it."),
+             T.Part("e", "v", "yes", False, "§2002:4.2.2", "words", reason="Its items have one length.", open_at=("2002",)))
     held = {RULE: T.Reading(parts, (T.Pair("t-acc", OLD, ("a",), "mutation", "opus", 2), T.Pair("t-ref", NEW, (), "read", "sonnet")))}
     expect.equal("one file is written", T.write(root, held), 1)
     expect.equal("and reads back as it was", T.load(root), (held, []))
     text = (root / T.DIRECTORY / f"{RULE}.json").read_text(encoding="utf-8")
-    expect.equal("each part and pair has a line of its own", len(text.splitlines()), 9)
+    expect.equal("each part and pair has a line of its own", len(text.splitlines()), 10)
     T.write(root, {RULE: None})
     expect.equal("None deletes the file", list((root / T.DIRECTORY).iterdir()), [])
 
