@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-entry-name-after-a-clause
 *> rules: [2002-SR-13.15.2-1, 2014-SR-13.17.2-1, SR-13.17.3-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-entry-name-after-a-clause-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -13,7 +16,7 @@ PROGRAM-ID. SRX003.
 DATA DIVISION.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 SCR-A COLUMN 1 VALUE "A".
+    05  LINE 1 SCR-A COLUMN 1 VALUE "A". *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

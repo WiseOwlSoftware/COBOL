@@ -2,6 +2,9 @@
 *> id: scr-sr-value-alphanumeric-literal-usage-national
 *> rules: [2002-SR-13.16.61.2-13, 2014-SR-13.18.63.2-14, SR-13.18.63.3-15, 2002-SR-13.16.61.2-5,
 *>    2014-SR-13.18.63.2-5, SR-13.18.63.3-5]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-value-alphanumeric-literal-usage-national-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -18,7 +21,7 @@ PROGRAM-ID. SRX039.
 DATA DIVISION.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN 1 PIC N(3) USAGE NATIONAL VALUE "ABC".
+    05  LINE 1 COLUMN 1 PIC N(3) USAGE NATIONAL VALUE "ABC". *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

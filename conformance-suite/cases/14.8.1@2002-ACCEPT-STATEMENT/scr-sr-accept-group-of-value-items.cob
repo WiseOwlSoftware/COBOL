@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-accept-group-of-value-items
 *> rules: [2002-SR-14.8.1.2-4, 2014-SR-14.9.1.2-4, SR-14.9.1.3-4]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-accept-group-of-value-items-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -17,6 +20,6 @@ SCREEN SECTION.
     05  LINE 1 COLUMN 1 VALUE "ABC".
 PROCEDURE DIVISION.
 MAIN-PARA.
-    ACCEPT SCR
+    ACCEPT SCR *> <<
     DISPLAY "ACCEPTED"
     STOP RUN.

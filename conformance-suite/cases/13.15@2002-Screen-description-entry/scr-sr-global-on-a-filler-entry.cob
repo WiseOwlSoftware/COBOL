@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-global-on-a-filler-entry
 *> rules: [2002-SR-13.15.2-2, 2014-SR-13.17.2-2, SR-13.17.3-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-global-on-a-filler-entry-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -12,7 +15,7 @@ IDENTIFICATION DIVISION.
 PROGRAM-ID. SRX004.
 DATA DIVISION.
 SCREEN SECTION.
-01  FILLER GLOBAL.
+01  FILLER GLOBAL. *> <<
     05  LINE 1 COLUMN 1 VALUE "A".
 PROCEDURE DIVISION.
 MAIN-PARA.

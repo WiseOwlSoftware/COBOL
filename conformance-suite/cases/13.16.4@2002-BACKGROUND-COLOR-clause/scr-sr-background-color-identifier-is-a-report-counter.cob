@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-background-color-identifier-is-a-report-counter
 *> rules: [2002-SR-13.16.4.2-1, 2014-SR-13.18.4.2-1, SR-13.18.4.3-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-background-color-identifier-is-a-report-counter-control
+*> requires: [A.4.2, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -29,7 +32,7 @@ RD  RR PAGE LIMIT IS 60 LINES.
     05  COLUMN 1 PIC 9(3) SOURCE WS-A.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN 1 VALUE "A" BACKGROUND-COLOR IS PAGE-COUNTER.
+    05  LINE 1 COLUMN 1 VALUE "A" BACKGROUND-COLOR IS PAGE-COUNTER. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

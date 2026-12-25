@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-using-a-report-counter
 *> rules: [2002-SR-13.16.59.2-3, 2014-SR-13.18.61.2-3, SR-13.18.61.3-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-using-a-report-counter-control
+*> requires: [A.4.2, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -29,7 +32,7 @@ RD  RR PAGE LIMIT IS 60 LINES.
     05  COLUMN 1 PIC 9(3) SOURCE WS-A.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN 1 PIC 9(3) USING PAGE-COUNTER.
+    05  LINE 1 COLUMN 1 PIC 9(3) USING PAGE-COUNTER. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

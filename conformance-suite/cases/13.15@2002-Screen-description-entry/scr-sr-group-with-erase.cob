@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-group-with-erase
 *> rules: [2002-SR-13.15.2-6, 2014-SR-13.17.2-6, SR-13.17.3-6]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-group-with-erase-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -13,7 +16,7 @@ PROGRAM-ID. SRX008.
 DATA DIVISION.
 SCREEN SECTION.
 01  SCR.
-    05  SCR-G ERASE EOL.
+    05  SCR-G ERASE EOL. *> <<
         10  LINE 1 COLUMN 1 VALUE "A".
 PROCEDURE DIVISION.
 MAIN-PARA.

@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-line-identifier-is-a-group
 *> rules: [2002-SR-13.16.33.2-12, 2014-SR-13.18.35.2-12, SR-13.18.35.3-12]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-line-identifier-is-a-group-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -17,7 +20,7 @@ WORKING-STORAGE SECTION.
     05  WS-D PIC 9(2) VALUE 5.
 SCREEN SECTION.
 01  SCR.
-    05  LINE WS-G COLUMN 1 VALUE "A".
+    05  LINE WS-G COLUMN 1 VALUE "A". *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

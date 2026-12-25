@@ -1,6 +1,10 @@
 *>--- conformance-case
 *> id: scr-sr-cursor-of-7-digits
 *> rules: [2002-SR-12.2.6.2-25, 2014-SR-12.3.6.2-29, SR-12.3.7.3-29]
+*> flag: {kind: syntax, at: {from: 2002}, conflict: "the CURSOR clause and the description of the item it names, which
+*>    has 7 digits"}
+*> control: scr-sr-cursor-of-7-digits-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -15,10 +19,10 @@ PROGRAM-ID. SRX051.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SPECIAL-NAMES.
-    CURSOR IS CUR-POS.
+    CURSOR IS CUR-POS. *> <<
 DATA DIVISION.
 WORKING-STORAGE SECTION.
-01  CUR-POS PIC 9(7).
+01  CUR-POS PIC 9(7). *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-occurs-depending-on
 *> rules: [2002-SR-13.16.36.2-10, 2014-SR-13.18.38.2-11, SR-13.18.38.3-11]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-occurs-depending-on-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -16,7 +19,7 @@ WORKING-STORAGE SECTION.
 SCREEN SECTION.
 01  SCR.
     05  LINE 1 COLUMN 1 VALUE "A".
-    05  LINE PLUS 1 COLUMN 1 VALUE "ABC" OCCURS 1 TO 3 TIMES DEPENDING ON WS-N.
+    05  LINE PLUS 1 COLUMN 1 VALUE "ABC" OCCURS 1 TO 3 TIMES DEPENDING ON WS-N. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

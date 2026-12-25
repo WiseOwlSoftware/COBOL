@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-display-at-column-signed
 *> rules: [2002-SR-14.8.10.2-3, 2014-SR-14.9.10.2-3, SR-14.9.11.3-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-display-at-column-signed-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -19,6 +22,6 @@ SCREEN SECTION.
     05  LINE 1 COLUMN 1 PIC X(3) USING WS-A.
 PROCEDURE DIVISION.
 MAIN-PARA.
-    DISPLAY SCR AT COLUMN WS-N
+    DISPLAY SCR AT COLUMN WS-N *> <<
     DISPLAY "ACCEPTED"
     STOP RUN.

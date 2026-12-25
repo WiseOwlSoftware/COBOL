@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-occurs-with-a-descending-key
 *> rules: [2002-SR-13.16.36.2-10, 2014-SR-13.18.38.2-11, SR-13.18.38.3-11]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-occurs-with-a-descending-key-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -14,7 +17,7 @@ DATA DIVISION.
 SCREEN SECTION.
 01  SCR.
     05  LINE 1 COLUMN 1 VALUE "A".
-    05  SCR-T LINE PLUS 1 COLUMN 1 VALUE "ABC" OCCURS 3 TIMES DESCENDING KEY IS SCR-T.
+    05  SCR-T LINE PLUS 1 COLUMN 1 VALUE "ABC" OCCURS 3 TIMES DESCENDING KEY IS SCR-T. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

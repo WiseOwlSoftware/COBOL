@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-line-plus-on-the-first-item
 *> rules: [2002-SR-13.16.33.2-13, 2014-SR-13.18.35.2-13, SR-13.18.35.3-13]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-line-plus-on-the-first-item-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -13,7 +16,7 @@ PROGRAM-ID. SRX019.
 DATA DIVISION.
 SCREEN SECTION.
 01  SCR.
-    05  LINE PLUS 1 COLUMN 1 VALUE "A".
+    05  LINE PLUS 1 COLUMN 1 VALUE "A". *> <<
     05  LINE 3 COLUMN 1 VALUE "B".
 PROCEDURE DIVISION.
 MAIN-PARA.

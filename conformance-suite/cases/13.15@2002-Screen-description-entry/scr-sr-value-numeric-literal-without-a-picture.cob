@@ -2,6 +2,9 @@
 *> id: scr-sr-value-numeric-literal-without-a-picture
 *> rules: [2002-SR-13.15.2-7, 2014-SR-13.17.2-7, SR-13.17.3-7, 2002-SR-13.16.61.2-13, 2014-SR-13.18.63.2-14,
 *>    SR-13.18.63.3-15, 2014-SR-13.17.2-10, SR-13.17.3-10]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-value-numeric-literal-without-a-picture-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -20,7 +23,7 @@ PROGRAM-ID. SRX118.
 DATA DIVISION.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN 1 VALUE 123.
+    05  LINE 1 COLUMN 1 VALUE 123. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

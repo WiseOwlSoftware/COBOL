@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-to-subscripted-under-occurs
 *> rules: [2002-SR-13.16.54.2-3, 2014-SR-13.18.56.2-3, SR-13.18.56.3-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-to-subscripted-under-occurs-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -18,7 +21,7 @@ WORKING-STORAGE SECTION.
 SCREEN SECTION.
 01  SCR.
     05  LINE 1 COLUMN 1 VALUE "A".
-    05  LINE PLUS 1 COLUMN 1 PIC X(3) OCCURS 3 TIMES TO WS-E (1).
+    05  LINE PLUS 1 COLUMN 1 PIC X(3) OCCURS 3 TIMES TO WS-E (1). *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

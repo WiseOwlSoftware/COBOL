@@ -1,6 +1,9 @@
 *>--- conformance-case
 *> id: scr-sr-using-a-category-move-does-not-receive
 *> rules: [2002-SR-13.16.59.2-1, 2014-SR-13.18.61.2-1, SR-13.18.61.3-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-using-a-category-move-does-not-receive-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -17,7 +20,7 @@ WORKING-STORAGE SECTION.
 01  WS-N PIC 9(3) VALUE 7.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN 1 PIC X(2)BX USING WS-N.
+    05  LINE 1 COLUMN 1 PIC X(2)BX USING WS-N. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

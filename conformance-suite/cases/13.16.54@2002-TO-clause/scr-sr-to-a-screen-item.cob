@@ -2,6 +2,10 @@
 *> id: scr-sr-to-a-screen-item
 *> rules: [2002-SR-13.16.54.2-2, 2014-SR-13.18.56.2-2, SR-13.18.56.3-2, 2002-GR-8.4.2.1-p1, 2014-GR-8.4.2.1-p1,
 *>    GR-8.4.3.1.1-p1]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the name in the TO clause is declared in the screen section of the
+*>    same source text"}
+*> control: scr-sr-to-a-screen-item-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -21,7 +25,7 @@ WORKING-STORAGE SECTION.
 SCREEN SECTION.
 01  SCR.
     05  SCR-A LINE 1 COLUMN 1 PIC X(3) FROM WS-A.
-    05  LINE 2 COLUMN 1 PIC X(3) TO SCR-A.
+    05  LINE 2 COLUMN 1 PIC X(3) TO SCR-A. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

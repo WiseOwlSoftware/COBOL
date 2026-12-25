@@ -2,6 +2,9 @@
 *> id: scr-sr-value-national-literal-usage-display
 *> rules: [2002-SR-13.16.61.2-13, 2014-SR-13.18.63.2-14, SR-13.18.63.3-15, 2002-SR-13.16.61.2-4,
 *>    2014-SR-13.18.63.2-4, SR-13.18.63.3-4]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-value-national-literal-usage-display-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -18,7 +21,7 @@ PROGRAM-ID. SRX038.
 DATA DIVISION.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN 1 PIC X(3) USAGE DISPLAY VALUE N"ABC".
+    05  LINE 1 COLUMN 1 PIC X(3) USAGE DISPLAY VALUE N"ABC". *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

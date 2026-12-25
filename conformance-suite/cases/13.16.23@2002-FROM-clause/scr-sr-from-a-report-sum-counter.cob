@@ -2,6 +2,9 @@
 *> id: scr-sr-from-a-report-sum-counter
 *> rules: [2002-SR-13.16.23.2-1, 2014-SR-13.18.25.2-1, SR-13.18.25.3-1, 2002-SR-13.7.5.1.3-1, 2014-SR-13.8.5.1.3-1,
 *>    SR-13.8.6.2.3-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-from-a-report-sum-counter-control
+*> requires: [A.4.2, A.4.11]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -31,7 +34,7 @@ RD  RR CONTROL IS FINAL PAGE LIMIT IS 60 LINES.
     05  RS-T COLUMN 1 PIC 9(3) SUM WS-A.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN 1 PIC 9(3) FROM RS-T.
+    05  LINE 1 COLUMN 1 PIC 9(3) FROM RS-T. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

@@ -2,6 +2,9 @@
 *> id: scr-sr-global-below-level-1
 *> rules: [2002-SR-13.15.2-2, 2014-SR-13.17.2-2, SR-13.17.3-2, 2002-SR-13.16.25.2-1, 2014-SR-13.18.27.2-1,
 *>    SR-13.18.27.3-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-global-below-level-1-control
+*> requires: [A.4.2]
 *> source-format: free
 *> portable: unverified
 *>---
@@ -16,7 +19,7 @@ PROGRAM-ID. SRX005.
 DATA DIVISION.
 SCREEN SECTION.
 01  SCR.
-    05  SCR-A GLOBAL LINE 1 COLUMN 1 VALUE "A".
+    05  SCR-A GLOBAL LINE 1 COLUMN 1 VALUE "A". *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"
