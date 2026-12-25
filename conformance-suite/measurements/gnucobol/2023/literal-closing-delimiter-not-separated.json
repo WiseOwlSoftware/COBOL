@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3@2014-Lexical-elements", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3@2014-Lexical-elements", "cause": "gnucobol-nonconformance", "citation": "§2023:8.3.5 SR5", "defects": ["PB9474"]}

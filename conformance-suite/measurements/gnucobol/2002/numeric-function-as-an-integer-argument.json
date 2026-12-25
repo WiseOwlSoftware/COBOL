@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.3.2-Function-identifier", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.3.2-Function-identifier", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.2.2 SR9", "defects": ["PB8775"]}

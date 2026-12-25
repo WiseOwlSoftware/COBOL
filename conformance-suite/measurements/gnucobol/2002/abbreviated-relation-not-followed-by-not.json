@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.8.4.2.4@2002-ABBREVIATED-COMBINED-RELATION-CONDITIONS", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.8.4.2.4@2002-ABBREVIATED-COMBINED-RELATION-CONDITIONS", "cause": "gnucobol-nonconformance", "citation": "§2002:8.8.4.2.4.2 SR3", "defects": ["PB9432"]}
