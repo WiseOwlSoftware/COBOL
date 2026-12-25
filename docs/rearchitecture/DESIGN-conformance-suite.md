@@ -404,8 +404,14 @@ its lines flag.
 4. its flag compile reports a diagnostic the control's does not, elsewhere or unlocated: UNLOCATED;
 5. otherwise: FAIL.
 
-*As built*, step 2 is judged where the control marks its site, and the runners have no verdict NOT DISCRIMINATING or UNLOCATED: the outcome of steps
-2 and 4 is FAIL, whose reason names the lines of the diagnostics reported.
+*As built*, step 2 is judged where the control marks its site, and `run.py` has no verdict NOT DISCRIMINATING: the outcome of step 2 is
+FAIL, whose reason names the lines of the diagnostics reported. Step 4 is the verdict UNLOCATED, of a flagged test alone: a test flagged where
+it is accepted (kind `directive`, below) FAILs, since a compiler that ignores the directive must fail whatever else it reports. "A diagnostic the control's does not" is counted by severity and code away from the
+marked lines, a diagnostic of another file (a copybook) among them: the test draws more of some kind than the control draws away from its own
+mark. A compile that refuses the program, its control translated, in words that name no line is a diagnosis too. The judge reads no message, so an
+UNLOCATED says nothing of what the diagnostic is about: its exact lines are kept, in the results (`diagnostics`) and in the measurement, for a
+reader to see whether the compiler spoke of something else.
+The in-process runner judges WiseOwl alone and says FAIL where `run.py` says UNLOCATED.
 
 *As built, kinds `directive` and `repository`:* the test names the editions in `accept` and in `flag: {kind: directive, at: ...}`, marks one line, and names its
 `control`, an accepted test that marks the same place and in which the flagged text or the enabled option is missing: the directive is
@@ -1457,7 +1463,7 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   translate or run; a flagged test whose control was clean and whose compiles reported nothing the control did not);
   NOT APPLICABLE (the edition, or a needed optional or processor-dependent element, unclaimed; the control did not
   compile; an extra reserved word used; the adapter lacks the mechanism); UNDOCUMENTED (§3.3); NOT DISCRIMINATING and
-  UNLOCATED (§3.2); NO VERDICT (a crash or the hang guard on the solo run). The last four are counted apart. Exit
+  UNLOCATED (§3.2, no pass and no FAIL); NO VERDICT (a crash or the hang guard on the solo run). The last four are counted apart. Exit
   status is not judged.
 - **An extra reserved word counts only as a user-defined word.** "An implementation that introduces additional reserved
   words as nonstandard extensions conforms" (§2023:4.2.10), and a word "reserved in the specified language construct or
@@ -1471,7 +1477,9 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   NOT APPLICABLE 9, NO VERDICT 14) and, for each FAIL and NO VERDICT, a bucket and a cause. The bucket is mechanical (a
   compile failure's first diagnostic, an output difference's clause folder, a hang, a crash); the cause is the adjudication,
   one of `gnucobol-nonconformance` (with its citation of the edition's own text: `§1985:` or `§1989:` at 85, `§2002:` at 2002, `§2023:` at 2023), `gnucobol-edition-unclaimed` (cited alike: a facility new in 2023, which no mode of the compiler claims: a feature request and no defect), `non-portable-test`, `wiseowl-expectation-defect`, or
-  `unclassified` until it is decided. A cause is set per test from that test's own diff, re-run on the compiler and read
+  `unclassified` until it is decided. An UNLOCATED is recorded as `{"verdict": "UNLOCATED", "diagnostics": [...]}`: it is no failure, so it
+  has no bucket, cause, citation or link and owes none, and it holds no test out of the suites (no cause could ever lift the hold). In
+  WiseOwl's own record it is a FAIL, whose diagnostic belongs at the marked line. A cause is set per test from that test's own diff, re-run on the compiler and read
   against the rule the test names; a `gnucobol-nonconformance` cites the rule the compiler's output breaks, checked with
   `cite.py --check`.
   **The link to the upstream register.** A failure of either of the first two causes names the `kb/Work` notes of kind
@@ -1555,8 +1563,8 @@ kb/Conformance burn-down, whose ledger page is the owner's, so a new section the
   to delete, so a compiler fix forces the record's removal; one that fails differently names the kind it now fails as. Nothing is skipped.
 - **Results** are JUnit XML and JSON, one result per test naming its file, totalled per edition, clause and placement
   class, INTERFERENCE apart, with CHANGES against the compiler's baseline, so a second compiler is a regression net, not
-  a permanently red leg. A run is RED when a verdict differs from its record and is FAIL or NO VERDICT or was a recorded
-  PASS; with no baseline, on any FAIL or NO VERDICT; on WiseOwl, also on any INTERFERENCE. `--record-baseline`
+  a permanently red leg. A run is RED when a verdict differs from its record and is FAIL, UNLOCATED or NO VERDICT or was a recorded
+  PASS; with no baseline, on any FAIL, UNLOCATED or NO VERDICT; on WiseOwl, also on any INTERFERENCE. `--record-baseline`
   replaces the baseline (with `--editions`, those editions' records), and is its one writer besides `measurements.py record`
   (which adds the cleared tests' verdicts of the population it measures): no verdict of it is edited by hand.
 - **In WiseOwl's pipeline** the xUnit runner in `WiseOwl.Cobol.Tests.Conformance` executes the same manifests

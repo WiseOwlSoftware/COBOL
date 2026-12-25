@@ -148,6 +148,26 @@ def case_06_each_version_measured_is_answered_for_by_itself(expect):
            len(problems) == 1 and "fails too, and PB1" in problems[0], str(problems))
 
 
+def case_07_a_test_diagnosed_away_from_the_mark_shows_no_defect_gone(expect):
+    """UNLOCATED (DESIGN-conformance-suite decision 9) is no pass: the version that reports elsewhere is not one without
+    the defect."""
+    trunk, words = "4.0-dev r5800", ["a.cob:9: error: x"]
+    root = scratch_dir("work-upstream-unlocated-") / "suite"
+    at = root / "measurements" / "gnucobol"
+    (at / "2023").mkdir(parents=True)
+    (at / "record.json").write_text(json.dumps({"version": "cobc (GnuCOBOL) 3.2.0", "complete": [], "owed": {"2023": 0},
+                                                "versions": {trunk: {"complete": [], "owed": {"2023": 0}}}}), encoding="utf-8")
+    (at / "2023" / "a.json").write_text(json.dumps(
+        {"verdict": "FAIL", "bucket": "x", "cause": "gnucobol-nonconformance", "citation": "§2023:8.1", "defects": ["PB1"],
+         "versions": {trunk: {"verdict": "UNLOCATED", "diagnostics": words}}}), encoding="utf-8")
+    measured, bad = U.measured_failures(root)
+    assert not bad, bad
+    [s] = U.summary([_note("PB1", upstream_in=["3.2.0"])], measured)
+    expect.equal("the defect is not known gone there, and the test counts among those the version measured",
+                 {k: s["versions"][trunk][k] for k in ("there", "gone", "not known", "tests")},
+                 {"there": 0, "gone": 0, "not known": 1, "tests": 1})
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
