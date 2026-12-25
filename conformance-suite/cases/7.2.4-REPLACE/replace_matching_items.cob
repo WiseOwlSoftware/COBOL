@@ -1,8 +1,13 @@
       *>--- conformance-case
       *> id: replace_matching_items
-      *> rules: [GR-7.2.4.4-8, 2014-GR-7.2.3.3-8, 2002-GR-7.1.3.3-8,
-      *>    SR-7.2.4.3-6, 2014-SR-7.2.3.2-6, 2002-SR-7.1.3.2-6,
-      *>    2014-FMT-7.2.3.1, 2002-FMT-7.1.3.1]
+      *> rules: [GR-7.2.4.4-8,
+      *>    2014-GR-7.2.3.3-8,
+      *>    2002-GR-7.1.3.3-8,
+      *>    SR-7.2.4.3-6,
+      *>    2014-SR-7.2.3.2-6,
+      *>    2002-SR-7.1.3.2-6,
+      *>    2014-FMT-7.2.3.1,
+      *>    2002-FMT-7.1.3.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -47,6 +52,10 @@
       *> equal number of contiguous characters": WW1 and WW2 name no
       *> data item and are replaced as a whole, by LEADING and by
       *> TRAILING.
+      *> 17, e): the operand X1 Y1 fails at the second X1, and "the next
+      *> successive source text-word is then considered as the leftmost
+      *> source text-word", so the second X1 with Y1 matches (all the
+      *> compared words stepped over: xxy).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPLMATCH.
        DATA DIVISION.
@@ -112,4 +121,5 @@
            ELSE DISPLAY "14 not matched".
            DISPLAY "15 " LA-LX TX-TB.
            DISPLAY "16 " WW1 WW2.
+           DISPLAY "17 " X1 X1 Y1.
            STOP RUN.

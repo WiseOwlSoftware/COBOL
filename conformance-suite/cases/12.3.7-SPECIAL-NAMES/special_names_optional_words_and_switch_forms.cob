@@ -5,7 +5,8 @@
 *> source-format: free
 *>---
 *> §2023:12.3.7.2 (§2014:12.3.6.1): the words FOR, IS, ARE, SIGN, WITH, STATUS and CHARACTERS are not underlined, so each is
-*> optional. SNFMAIN leaves each of them out in at least one clause.
+*> optional. SNFMAIN leaves each of them out in at least one clause, and FOR in the CLASS clause and in the SYMBOLIC
+*> CHARACTERS clause, before ALPHANUMERIC and before NATIONAL.
 *> The entry of a switch is a mnemonic-name with neither phrase, one phrase or both, or the phrases without a mnemonic-name;
 *> the ON and the OFF phrase stand in either order. SNFMAIN has the mnemonic-name, OFF and ON; SNFONE the mnemonic-name and
 *> ON; SNFNONE the phrase OFF and no mnemonic-name; SNFBARE the mnemonic-name alone.
@@ -30,7 +31,9 @@ SPECIAL-NAMES.
     SUITE-SWITCH SW-M OFF SW-OFF ON SW-ON
     SYMBOLIC S1 66 S2 50
     SYMBOLIC S3 66
-    SYMBOLIC FOR NATIONAL N1 66 N2 50.
+    SYMBOLIC FOR NATIONAL N1 66 N2 50
+    SYMBOLIC ALPHANUMERIC S4 66
+    SYMBOLIC NATIONAL N3 66.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 XA PIC X VALUE "A".
@@ -51,6 +54,8 @@ MAIN-P.
     MOVE N1 TO NN
     IF X1 = S3 AND X1 NOT = X2 DISPLAY "SYMBOLIC" END-IF
     IF NN = N1 AND NN NOT = N2 DISPLAY "SYMBOLIC NATIONAL" END-IF
+    MOVE N3 TO NN
+    IF X1 = S4 AND X2 NOT = S4 AND NN = N1 AND NN NOT = N2 DISPLAY "SYMBOLIC WITHOUT FOR" END-IF
     MOVE 5 TO E
     DISPLAY E
     SET SW-M TO ON

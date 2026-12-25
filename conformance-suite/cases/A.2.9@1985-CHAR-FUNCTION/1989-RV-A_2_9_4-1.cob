@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 1989-RV-A_2_9_4-1
       *> rules: [1989-RV-A.2.9.4-1, 2014-FMT-12.3.6.1, 1985-FMT-VI.4.5.2,
-      *>    2002-RV-15.13.3-2, 2014-RV-15.14.3-2, RV-15.15.4-2]
+      *>    2002-RV-15.13.3-2, 2014-RV-15.14.3-2, RV-15.15.4-2,
+      *>    1989-RV-A.2.31.4-1, 1989-GR-A.2.31.1-p1]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
@@ -14,6 +15,10 @@
       *> in that order, so the value is Y: neither the lowest nor the
       *> highest of the three in the native order, nor the last one
       *> specified. Fails if one of those is returned.
+      *> ORD returns "the ordinal position of argument-1 in the
+      *> collating sequence for the program" (§1989:A.2.31.4 RV1): Z is
+      *> at position 1 with Y and X, and A at position 2. Fails if ORD
+      *> counts the literals of the clause: 3 and 4.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. CHARTST.
 000300 ENVIRONMENT DIVISION.
@@ -30,4 +35,6 @@
 001400 MAIN-PARA.
 001500     MOVE FUNCTION CHAR (1) TO WS-CH.
 001600     DISPLAY WS-CH.
+001610     IF FUNCTION ORD ("Z") = 1 DISPLAY "ORD OF Z IS 1".
+001620     IF FUNCTION ORD ("A") = 2 DISPLAY "ORD OF A IS 2".
 001700     STOP RUN.

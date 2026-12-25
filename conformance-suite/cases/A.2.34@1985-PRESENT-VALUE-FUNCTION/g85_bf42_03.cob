@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85_bf42_03
-      *> rules: [1989-FMT-A.2.34.2]
+      *> rules: [1989-FMT-A.2.34.2, 1989-RV-A.2.34.4-1]
       *> accept: [85, 2002]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
@@ -16,6 +16,7 @@
       *>   PV (-0.5 50)            50/0.5 (AR2: > -1 legal)  -> 100.00
       *>   PV (A - 4 100)          rate 1, 100/2             -> 50.00
       *>   PV (RATE AMT (ALL))     110/1.1 + 121/1.21        -> 200.00
+      *>   PV (1 8 8 8)            8/2 + 8/4 + 8/8           ->   7.00
       *> A leg fails if a count of argument-2, a separator or an argument
       *> form is refused, or a term is omitted or mis-exponented.
        IDENTIFICATION DIVISION.
@@ -48,6 +49,8 @@
            PERFORM SHOW-PARA.
            COMPUTE WS-R ROUNDED =
                FUNCTION PRESENT-VALUE (WS-RATE WS-AMT (ALL)).
+           PERFORM SHOW-PARA.
+           COMPUTE WS-R ROUNDED = FUNCTION PRESENT-VALUE (1 8 8 8).
            PERFORM SHOW-PARA.
            STOP RUN.
        SHOW-PARA.

@@ -1,9 +1,17 @@
       *>--- conformance-case
       *> id: copy_replacing_matching_items
-      *> rules: [GR-7.2.3.4-9, 2014-GR-7.2.2.3-10, 2002-GR-7.1.2.3-10,
-      *>    FMT-7.2.3.2, 2014-FMT-7.2.2.1, 2002-FMT-7.1.2.1,
-      *>    SR-7.2.3.3-1, 2014-SR-7.2.2.2-1, 2002-SR-7.1.2.2-1,
-      *>    2002-SR-7.1.2.2-6, SR-7.2.3.3-6, 2014-SR-7.2.2.2-6]
+      *> rules: [GR-7.2.3.4-9,
+      *>    2014-GR-7.2.2.3-10,
+      *>    2002-GR-7.1.2.3-10,
+      *>    FMT-7.2.3.2,
+      *>    2014-FMT-7.2.2.1,
+      *>    2002-FMT-7.1.2.1,
+      *>    SR-7.2.3.3-1,
+      *>    2014-SR-7.2.2.2-1,
+      *>    2002-SR-7.1.2.2-1,
+      *>    2002-SR-7.1.2.2-6,
+      *>    SR-7.2.3.3-6,
+      *>    2014-SR-7.2.2.2-6]
       *> accept: {from: 2002}
       *> files: [CPYMATCH.cpy]
       *> source-format: fixed
@@ -60,6 +68,10 @@
       *> equal number of contiguous characters": WW1 and WW2 name no
       *> data item and are replaced as a whole, by LEADING and by
       *> TRAILING.
+      *> 21, e) and f): the operand X1 Y1 fails at the second X1, and
+      *> "The next successive library text-word is then considered as
+      *> the leftmost library text-word", so the second X1 with Y1
+      *> matches (all the compared words stepped over: xxy).
       *> 15, SR1: a COPY statement is no part of a literal; the
       *> characters stay as they are.
        IDENTIFICATION DIVISION.

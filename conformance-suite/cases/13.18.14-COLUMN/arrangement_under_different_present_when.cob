@@ -29,6 +29,9 @@
       *> is line 1. With W-A = 1 the detail has the lines PLUS 1, PLUS
       *> 2 and PLUS 1: 1, 3, 4. With W-A = 0 its first line is absent:
       *> 6, 7. With W-A = 1 and CCC in place of BBB: 8, 10, 11.
+      *> In the third line F ends in column 15 and G begins in column
+      *> 16: they touch and do not overlap (the condition "Overlapping
+      *> report items", Table 13 of §2023:14.6.13.1.6).
        >>TURN EC-REPORT-COLUMN-OVERLAP CHECKING ON
        >>TURN EC-REPORT-PAGE-WIDTH CHECKING ON
        IDENTIFICATION DIVISION.
