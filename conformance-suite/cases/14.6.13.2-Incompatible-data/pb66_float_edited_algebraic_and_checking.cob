@@ -12,7 +12,7 @@
       *> maximum exponent, negative for LOWEST of a signed picture; LOWEST of an unsigned picture is zero, 15.58.4
       *> r2), and the two exception conditions the form raises under checking: EC-DATA-OVERFLOW (14.9.25.4 GR6
       *> item 4a - the value is farther from zero than the picture permits; a fatal exception, here handled by a
-      *> USE declarative + RESUME, the receiver unchanged) and EC-DATA-INCOMPATIBLE (14.6.13.2 rule 4 - a
+      *> USE declarative + RESUME; the content of the receiver is undefined and not shown) and EC-DATA-INCOMPATIBLE (14.6.13.2 rule 4 - a
       *> de-editing MOVE from content that is not a possible result of editing into the picture; the content is
       *> planted through a REDEFINES). Rule 4 reaches the FIXED-POINT numeric-edited sender too: under checking the
       *> de-edit verifies the image is an editing result (Format of the de-edited value reproduces it - Format is the
@@ -56,13 +56,12 @@
            DISPLAY "LOWEST(U1)  [" U1 "]".
            MOVE 999 TO E3
            MOVE 1.0E+10 TO E3
-           DISPLAY "after overflow [" E3 "] (unchanged)".
+           DISPLAY "after overflow".
            MOVE 1.0E-12 TO E3
            DISPLAY "after underflow [" E3 "] (zero, no exception)".
            MOVE "1.23E+X" TO XR
            MOVE E4 TO N2
-           MOVE N2 TO N2-E
-           DISPLAY "after incompatible [" N2-E "] (unchanged)".
+           DISPLAY "after incompatible".
            MOVE 12.5 TO NE2
            MOVE NE2 TO N2
            MOVE N2 TO N2-E
@@ -73,6 +72,5 @@
            DISPLAY "blank-when-zero de-edit [" N2-E "] from [" NB "]".
            MOVE "AB.CDE" TO XR2
            MOVE NE2 TO N2
-           MOVE N2 TO N2-E
-           DISPLAY "after fixed incompatible [" N2-E "] (unchanged)".
+           DISPLAY "after fixed incompatible".
            STOP RUN.

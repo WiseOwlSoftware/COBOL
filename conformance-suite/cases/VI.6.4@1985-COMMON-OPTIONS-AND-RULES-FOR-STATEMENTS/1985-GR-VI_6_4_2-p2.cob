@@ -47,6 +47,7 @@
        01  A       PIC 99 VALUE 98.
        01  B       PIC 99 VALUE 10.
        01  M       PIC X(40) VALUE SPACES.
+       01  M-P PIC 99 VALUE 1.
        01  G1.
            05  X   PIC S99 VALUE -95.
            05  Y   PIC 99 VALUE 05.
@@ -121,27 +122,27 @@
        L8-PARA.
            MOVE 99 TO A.
            ADD 1 TO A ON SIZE ERROR
-               STRING M DELIMITED BY "  " " SE-ADD" DELIMITED BY SIZE
-                   INTO M END-STRING
+               STRING " SE-ADD" DELIMITED BY SIZE
+                   INTO M WITH POINTER M-P END-STRING
            END-ADD.
            MOVE 0 TO A.
            SUBTRACT 100 FROM A ON SIZE ERROR
-               STRING M DELIMITED BY "  " " SE-SUB" DELIMITED BY SIZE
-                   INTO M END-STRING
+               STRING " SE-SUB" DELIMITED BY SIZE
+                   INTO M WITH POINTER M-P END-STRING
            END-SUBTRACT.
            MOVE 50 TO A.
            MULTIPLY 2 BY A ON SIZE ERROR
-               STRING M DELIMITED BY "  " " SE-MUL" DELIMITED BY SIZE
-                   INTO M END-STRING
+               STRING " SE-MUL" DELIMITED BY SIZE
+                   INTO M WITH POINTER M-P END-STRING
            END-MULTIPLY.
            MOVE 0 TO B.
            DIVIDE B INTO A ON SIZE ERROR
-               STRING M DELIMITED BY "  " " SE-DIV" DELIMITED BY SIZE
-                   INTO M END-STRING
+               STRING " SE-DIV" DELIMITED BY SIZE
+                   INTO M WITH POINTER M-P END-STRING
            END-DIVIDE.
            COMPUTE A = 99 + 1 ON SIZE ERROR
-               STRING M DELIMITED BY "  " " SE-CMP" DELIMITED BY SIZE
-                   INTO M END-STRING
+               STRING " SE-CMP" DELIMITED BY SIZE
+                   INTO M WITH POINTER M-P END-STRING
            END-COMPUTE.
            DISPLAY "L8" M.
            STOP RUN.

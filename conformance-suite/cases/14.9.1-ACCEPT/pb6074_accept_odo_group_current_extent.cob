@@ -17,9 +17,9 @@
       *>   data item"), is the CURRENT extent, not the maximum (GR8b's maximum is for a DEPENDING item INSIDE the
       *>   group). Each group below is filled with a marker at its full extent (the count is 5), then holds 2
       *>   occurrences of 2 positions (4 positions) for the ACCEPT, which takes the leftmost 4 characters of its
-      *>   record and ignores the rest; the count goes back to 5 and the display shows the 4 stored positions and
-      *>   the 6 the ACCEPT left alone. The alphanumeric, national and bit groups are three arms of the one size.
-      *>   Records: ABCDEFGHIJ, ABCDEFGHIJ, 10110011. Expected: GA ABCD------, GN ABCD------, GB 1011000000.
+      *>   record and ignores the rest. The elements above the count have an undefined content
+      *>   (§2023:13.18.38.4 GR7), so the display shows the 4 stored positions at the count 2 only.
+      *>   Records: ABCDEFGHIJ, ABCDEFGHIJ, 10110011. Expected: GA ABCD, GN ABCD, GB 1011.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6074A.
        DATA DIVISION.
@@ -43,7 +43,6 @@
            ACCEPT GA.
            ACCEPT GN.
            ACCEPT GB.
-           MOVE 5 TO NA NN NB.
            DISPLAY "GA[" GA "]".
            DISPLAY "GN[" GN "]".
            DISPLAY "GB[" GB "]".

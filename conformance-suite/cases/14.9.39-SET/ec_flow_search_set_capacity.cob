@@ -39,6 +39,7 @@
        MAIN-P.
            SET CAP TO 3.
            MOVE 7 TO E (1).
+           SET IX TO 1.
            SEARCH E
                WHEN E (1) = 7
                    SET CAP TO 6

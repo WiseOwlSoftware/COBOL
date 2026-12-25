@@ -10,7 +10,7 @@
 *> GR20: "The number of occurrences of table elements referenced by data-name-2 is determined by the rules in the OCCURS
 *> clause": the DEPENDING ON item OCC holds it for TV.
 *>   1 no KEY phrase in SORT: descending K1.  2 ASCENDING K2 of the statement.  3 DESCENDING K2.  4 TV with OCC = 3: the
-*>   first three elements are sorted and the last two stay.  5 TV with OCC = 5: all five.
+*>   first three elements are 3 4 5 (with all five sorted they would be 1 2 3).  5 TV with OCC = 5: all five.
 *> Fails if the statement without a KEY phrase does not follow the table's, if the phrase of the statement gives way to the
 *> table's, or if TV is sorted over its maximum size (or a fixed part of it) in leg 4.
 IDENTIFICATION DIVISION.
@@ -43,9 +43,11 @@ MAIN-P.
     MOVE 2 TO VE (4) MOVE 1 TO VE (5)
     MOVE 3 TO OCC
     SORT VE ON ASCENDING KEY VE
+    MOVE VE (1) TO SHOWN (1:1) MOVE VE (2) TO SHOWN (2:1)
+    MOVE VE (3) TO SHOWN (3:1)
+    DISPLAY "4 " SHOWN (1:3)
     MOVE 5 TO OCC
-    PERFORM SHOW-V
-    DISPLAY "4 " SHOWN
+    MOVE 2 TO VE (4) MOVE 1 TO VE (5)
     SORT VE ON ASCENDING KEY VE
     PERFORM SHOW-V
     DISPLAY "5 " SHOWN

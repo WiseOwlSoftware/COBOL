@@ -58,6 +58,7 @@
            MOVE "DEFGHIJ" TO ED(3)
            DISPLAY "6 [" PB1042XE "] [" ED(2) "] [" ED(3) "] "
                    FUNCTION LENGTH(E(3)) " " FUNCTION LENGTH(PB1042XE)
+           MOVE SPACES TO NV(2, 1) NV(2, 2)
            MOVE "PQ" TO NV(2, 3)
            MOVE "LMN" TO NL(2)
            DISPLAY "7 " NC1 " [" NV(2, 3) "] [" NL(2) "] [" NO1(2) "]"

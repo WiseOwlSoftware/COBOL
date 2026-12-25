@@ -37,5 +37,5 @@
            ACCEPT S(6) FROM DATE
            MOVE C2 TO E DISPLAY "ACC " E
            MOVE "z" TO S(8)(2:1)
-           MOVE C2 TO E DISPLAY "RM " E "[" S(8) "]"
+           MOVE C2 TO E DISPLAY "RM " E "[" S(8)(2:1) "]"
            STOP RUN.

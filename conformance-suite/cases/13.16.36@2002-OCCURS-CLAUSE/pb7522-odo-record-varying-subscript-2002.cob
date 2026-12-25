@@ -5,6 +5,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> R (4:) is filled again when RI is 2: the elements above the
+      *> count of the first filling have an undefined content
+      *> (§2002:13.16.36.3 GR7).
       *> kb/Work PB7522 - OCCURS DEPENDING ON objects read through a
       *> run-time subscript, in the same record as the table and in a
       *> file record (§2002:13.16.36.3 GR7).
@@ -44,6 +47,7 @@
            MOVE ALL "X" TO R (4:)
            DISPLAY "R1 " FUNCTION LENGTH (R) " [" R "]"
            MOVE 2 TO RI
+           MOVE ALL "X" TO R (4:)
            DISPLAY "R2 " FUNCTION LENGTH (R) " [" R "]"
            OPEN OUTPUT F
            MOVE 1 TO FC (1)

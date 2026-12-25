@@ -6,6 +6,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> The occurrences above the count of the receiving group have an undefined content
+*> (§2014:13.18.38.3 GR7): each group is shown at the count of its MOVE.
       *> kb/Work PB244 - the RECEIVING operand of a variable-length group MOVE uses an OCCURS
       *> DEPENDING table to the count the standard names, not to its maximum.
       *>
@@ -72,7 +74,6 @@
            MOVE "q" TO T2(2)
            MOVE "r" TO T2(3)
            MOVE G1 TO G2
-           MOVE 3 TO K2
            DISPLAY "A=[" G2 "]"
            MOVE "q" TO T4(2)
            MOVE "r" TO T4(3)
@@ -83,7 +84,6 @@
            MOVE "r" TO TX(3)
            MOVE 1 TO KX
            MOVE G1 TO GX
-           MOVE 3 TO KX
            DISPLAY "C=[" GX "]"
            MOVE "abc" TO D5
            MOVE "pp" TO P5
@@ -93,6 +93,5 @@
            MOVE "q" TO T6(2)
            MOVE "r" TO T6(3)
            MOVE G5 TO G6
-           MOVE 3 TO K6
            DISPLAY "D=[" G6 "]"
            STOP RUN.

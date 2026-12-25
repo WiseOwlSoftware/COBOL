@@ -42,6 +42,9 @@
        COMMUNICATION SECTION.
        CD  CINQ FOR INPUT
            SYMBOLIC QUEUE IS Q-Q
+           SYMBOLIC SUB-QUEUE-1 IS Q-S1
+           SYMBOLIC SUB-QUEUE-2 IS Q-S2
+           SYMBOLIC SUB-QUEUE-3 IS Q-S3
            STATUS KEY IS Q-STAT.
        CD  CINS FOR INPUT
            SYMBOLIC SOURCE IS S-SRC
@@ -74,6 +77,7 @@
            WRITE DEFS-REC.
            CLOSE MCS-DEFS.
        MAIN-PARA.
+           MOVE SPACES TO Q-S1 Q-S2 Q-S3.
            MOVE "Q1" TO Q-Q. MOVE "S1" TO S-SRC.
            MOVE "T1" TO IO-TERM.
            MOVE 1 TO O-CNT. MOVE "D1" TO O-DEST.

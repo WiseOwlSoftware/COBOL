@@ -64,6 +64,7 @@
            DISPLAY "C=" F3 " " S3 " " P1 " " P2 " " F4 " " S5 " " Q1
                " " S6 " " Q2
            MOVE B"1" TO U1
+           MOVE B"0" TO U2 G4
            MOVE B"01" TO V1
            MOVE B"1" TO V2
            MOVE B"1" TO G3

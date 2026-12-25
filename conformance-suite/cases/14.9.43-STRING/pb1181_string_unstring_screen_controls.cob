@@ -25,7 +25,7 @@
       *>   1) STRING N3 "-" "AB5CD" DELIMITED BY D2: each sending item is moved up to the first "5" it holds; N3 is
       *>      "123" (no 5), "-" has none, "AB5CD" stops before the 5 -> "123-AB".
       *>   2) UNSTRING "AB,,CD,EF" DELIMITED BY ALL ",": the run of commas is ONE delimiter -> AB / CD / EF.
-      *>   3) UNSTRING "12,34" INTO NV (PIC 9V9) M (PIC 9(4)): "12" is moved as the integer 12 to 9V9, keeping the low
+      *>   3) UNSTRING "12,34," INTO NV (PIC 9V9) M (PIC 9(4)): "12" is moved as the integer 12 to 9V9, keeping the low
       *>      order digits -> 2.0, shown " 2.0"; "34" -> 34, shown "  34".
       *>   4) UNSTRING "AB,CD" DELIMITED BY "," into alphanumeric receivers: AB / CD.
       *>   5) UNSTRING "AB,CD5EF" DELIMITED BY "," OR "5": AB / CD / EF.
@@ -53,7 +53,7 @@
            MOVE "AB,,CD,EF" TO S.
            UNSTRING S DELIMITED BY ALL "," INTO A B C.
            DISPLAY "2=[" A "][" B "][" C "]".
-           MOVE "12,34" TO S.
+           MOVE "12,34," TO S.
            UNSTRING S DELIMITED BY "," INTO NV M.
            MOVE NV TO NV-E
            MOVE M TO M-E

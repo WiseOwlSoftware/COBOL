@@ -5,6 +5,9 @@
 *> accept: [2002, 2014]
 *> source-format: free
 *>---
+*> The BY REFERENCE call sends "Q;;": the second receiver ends at the second delimiter,
+*> so the two elements above the count 3, whose content is undefined (§2002:13.16.36.3
+*> GR7), take no part in the result.
       *> kb/Work PB5621 - an ANY LENGTH formal takes the length of its argument (§2002:13.16.2.3 GR1: "a zero-length item
       *> when the corresponding argument or returning item of the activating runtime element is a zero-length item",
       *> otherwise "n repetitions of the picture symbol ... where n is the length of the corresponding argument"), and
@@ -34,6 +37,7 @@
            MOVE "Q;R" TO WS-D
            DISPLAY "CONTENT, N=3"
            CALL "PB5621I" USING BY CONTENT WS-D
+           MOVE "Q;;" TO WS-D
            DISPLAY "REFERENCE, N=3"
            CALL "PB5621I" USING BY REFERENCE WS-D
            STOP RUN.

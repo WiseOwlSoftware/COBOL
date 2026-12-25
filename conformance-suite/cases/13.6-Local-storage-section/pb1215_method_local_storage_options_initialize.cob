@@ -4,6 +4,8 @@
 *> accept: {from: 2023}
 *> source-format: free
 *>---
+*> M2 has no OPTIONS paragraph, so the content of an item without a VALUE clause would
+*> be undefined there (§2023:13.18.63.4 GR4): its item has a VALUE clause.
       *> PB1215 - ISO 13.6.4 GR2 sends LOCAL-STORAGE to 11.9.10, whose
       *>   GR2 applies the OPTIONS INITIALIZE clause of the source element
       *>   to the storage allocated for the sections it names; 11.9.4 GR1
@@ -40,7 +42,7 @@
        METHOD-ID. M2.
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
-       01 F PIC X(3).
+       01 F PIC X(3) VALUE "VVV".
        PROCEDURE DIVISION.
            DISPLAY "G=[" F "]".
        END METHOD M2.

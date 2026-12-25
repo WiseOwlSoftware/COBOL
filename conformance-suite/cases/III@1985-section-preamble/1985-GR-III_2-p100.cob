@@ -323,7 +323,9 @@
            READ G-WIDE
                AT END DISPLAY "S12B-UNEXPECTED-AT-END"
            END-READ
-           DISPLAY "S12B=" GW-ST " [" GW-REC "]"
+      *>     The record area right of the ten characters read is
+      *>     undefined (§1985:VII.4.4.4 GR13, §2023:14.9.30.4 GR14).
+           DISPLAY "S12B=" GW-ST " [" GW-REC (1:10) "]"
            READ G-WIDE
                AT END DISPLAY "S12C=EOF"
            END-READ

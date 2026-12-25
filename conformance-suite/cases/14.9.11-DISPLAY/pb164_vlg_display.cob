@@ -51,6 +51,8 @@
            MOVE FUNCTION LENGTH (G) TO FN-LENGTH-E1
            DISPLAY "L1=" FN-LENGTH-E1
            DISPLAY "G1=[" G "]"
+           MOVE 0 TO GT-N(2)
+           MOVE SPACE TO GT-A(2)
            MOVE 7 TO GT-N(3)
            MOVE "c" TO GT-A(3)
            MOVE "xyz" TO GD
