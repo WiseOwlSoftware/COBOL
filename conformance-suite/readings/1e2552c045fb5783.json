@@ -7,4 +7,4 @@
   {"test": "g85_f28_04", "test-digest": "f4fd29f9a4dbc436", "shows": ["context"], "how": "read", "reader": "opus"},
   {"test": "rw85-line-counter-as-an-addend", "test-digest": "ae20a88b1d6bd01b", "shows": ["source-only"], "how": "read", "reader": "sonnet"},
   {"test": "rw85-line-counter-changed", "test-digest": "7cdb263d3de69b50", "shows": ["not-changed"], "how": "read", "reader": "sonnet"},
-  {"test": "rw85-special-registers-ok", "test-digest": "a5e423b9aa688c53", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "rw85-special-registers-ok", "test-digest": "218028c048d81f4f", "shows": [], "how": "read", "reader": "opus"}]}

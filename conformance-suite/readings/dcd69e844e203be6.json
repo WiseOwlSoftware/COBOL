@@ -10,5 +10,6 @@
   {"test": "c13d-rgd-level-50-control", "test-digest": "8883eed05ec53128", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "report-group-level-00", "test-digest": "4145c5db56bbfacd", "shows": ["format-3-low"], "how": "read", "reader": "opus"},
+  {"test": "report_group_format_2_levels_02_and_48_85", "test-digest": "5751feba42db216f", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "suite85-line-entry-level-49", "test-digest": "2b3d71893955e61f", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "suite85-line-entry-level-49-control", "test-digest": "ada1b7ef6b0eaa3a", "shows": [], "how": "read", "reader": "opus"}]}

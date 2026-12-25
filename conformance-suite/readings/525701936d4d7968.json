@@ -1,6 +1,14 @@
 {"rule-digest": "525701936d4d7968",
  "parts": [
-  {"id": "start", "text": "at run unit activation the user default locale is current for all categories", "observable": "yes", "restricts": "no"},
+  {"id": "start-collate", "text": "at run unit activation the user default locale is current for the category LC_COLLATE", "observable": "yes", "restricts": "no"},
+  {"id": "start-ctype", "text": "at run unit activation the user default locale is current for the category LC_CTYPE", "observable": "yes", "restricts": "no"},
+  {"id": "start-monetary", "text": "at run unit activation the user default locale is current for the category LC_MONETARY", "observable": "yes", "restricts": "no"},
+  {"id": "start-time", "text": "at run unit activation the user default locale is current for the category LC_TIME", "observable": "yes", "restricts": "no"},
+  {"id": "start-unused", "text": "and for the categories LC_MESSAGES and LC_NUMERIC", "observable": "no", "restricts": "no", "clause": "§2014:8.2", "quote": "The locale categories LC_MESSAGES and LC_NUMERIC are not used directly by COBOL", "reason": "no text a program writes and no function it calls depends on the two categories"},
   {"id": "foreign", "text": "whether a locale set by or for a non-COBOL module is recognized", "observable": "implementor", "restricts": "no", "clause": "§2014:14.6.6", "quote": "The implementor specifies whether a locale set by COBOL is recognized in a non-COBOL runtime module"}],
  "pairs": [
-  {"test": "2002-GR-14_5_6-1", "test-digest": "39c3ffc23425833d", "shows": [], "how": "mutation", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_6-1", "test-digest": "39c3ffc23425833d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "user_default_locale_at_the_start_collate", "test-digest": "06294d9fdd23e5c6", "shows": ["start-collate"], "how": "read", "reader": "opus"},
+  {"test": "user_default_locale_at_the_start_ctype", "test-digest": "9b913d43edfbd73a", "shows": ["start-ctype"], "how": "read", "reader": "opus"},
+  {"test": "user_default_locale_at_the_start_monetary", "test-digest": "63adb4cf946ff5bb", "shows": ["start-monetary"], "how": "read", "reader": "opus"},
+  {"test": "user_default_locale_at_the_start_time", "test-digest": "3833e84a876aa42d", "shows": ["start-time"], "how": "read", "reader": "opus"}]}

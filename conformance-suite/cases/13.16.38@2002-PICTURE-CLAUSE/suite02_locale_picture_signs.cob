@@ -18,9 +18,13 @@
       *> different manners (the harness promises it), and each text
       *> gives -123 back in its own locale.
       *> Positive: a locale either has the sign + for a positive
-      *> number, and then +123 is an amount of it, or it has none, and
-      *> then +123 is no amount. The program asks each locale. The
-      *> edited 123 has the + in the first case and not in the second.
+      *> number, before or after the digits and with or without a
+      *> space, or it has none. "Argument-1 may contain a positive sign
+      *> in accordance with locale fields positive_sign and
+      *> p_sign_posn" (§2023:15.68.3 AR5), so the program asks each
+      *> locale for 123 with the + in each of these places. The edited
+      *> 123 has one + if the locale takes one of the four texts, and
+      *> none if it takes none of them.
       *> A compiler that writes the - of the picture in every locale
       *> prints SAME; one that leaves a sign out, or writes a + the
       *> locale does not have, fails the other lines.
@@ -37,9 +41,18 @@
        01  E2 PIC +9(3) LOCALE IS L2 SIZE IS 40 USAGE NATIONAL.
        01  X1 PIC N(40).
        01  X2 PIC N(40).
-       01  PLUS-TEXT PIC N(4) VALUE N"+123".
+       01  PLUS-TEXTS.
+           05  PIC N(5) VALUE N"+123".
+           05  PIC N(5) VALUE N"123+".
+           05  PIC N(5) VALUE N"+ 123".
+           05  PIC N(5) VALUE N"123 +".
+       01  PLUS-TABLE REDEFINES PLUS-TEXTS.
+           05  PLUS-TEXT PIC N(5) OCCURS 4 TIMES.
        01  V  PIC S9(3).
-       01  ASKED PIC S9(3).
+       01  TAKEN-1 PIC 9 VALUE 0.
+       01  TAKEN-2 PIC 9 VALUE 0.
+       01  TAKEN PIC 9.
+       01  I  PIC 9.
        01  K  PIC 99.
        PROCEDURE DIVISION.
        MAIN-P.
@@ -56,15 +69,21 @@
            PERFORM VALUE-P.
            MOVE 123 TO E1 E2.
            PERFORM EDITED-P.
-           MOVE FUNCTION TEST-NUMVAL-C (PLUS-TEXT LOCALE L1)
-               TO ASKED.
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 4
+               IF FUNCTION TEST-NUMVAL-C (PLUS-TEXT (I) LOCALE L1) = 0
+                   ADD 1 TO TAKEN-1
+               END-IF
+               IF FUNCTION TEST-NUMVAL-C (PLUS-TEXT (I) LOCALE L2) = 0
+                   ADD 1 TO TAKEN-2
+               END-IF
+           END-PERFORM.
+           MOVE TAKEN-1 TO TAKEN.
            MOVE 0 TO K.
            INSPECT X1 TALLYING K FOR ALL N"+".
            PERFORM POSITIVE-P.
            MOVE FUNCTION NUMVAL-C (X1 LOCALE L1) TO V.
            PERFORM VALUE-P.
-           MOVE FUNCTION TEST-NUMVAL-C (PLUS-TEXT LOCALE L2)
-               TO ASKED.
+           MOVE TAKEN-2 TO TAKEN.
            MOVE 0 TO K.
            INSPECT X2 TALLYING K FOR ALL N"+".
            PERFORM POSITIVE-P.
@@ -75,7 +94,7 @@
            MOVE E1 TO X1.
            MOVE E2 TO X2.
        POSITIVE-P.
-           IF (ASKED = 0 AND K = 1) OR (ASKED NOT = 0 AND K = 0)
+           IF (TAKEN > 0 AND K = 1) OR (TAKEN = 0 AND K = 0)
                DISPLAY "POSITIVE: AS THE LOCALE HAS IT"
            ELSE
                DISPLAY "POSITIVE: NOT AS THE LOCALE HAS IT"

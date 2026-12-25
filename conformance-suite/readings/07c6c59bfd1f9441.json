@@ -20,7 +20,7 @@
   {"id": "end", "text": "END-REWRITE", "observable": "yes", "restricts": "no"},
   {"id": "no-end", "text": "END-REWRITE left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1m8_rewrite_format_phrases", "test-digest": "ab737044e96325c5", "shows": ["record-name", "record-word", "no-record-word", "from-identifier", "from-literal", "no-from", "retry", "lock", "no-lock", "no-with", "no-lock-phrase", "invalid", "not-invalid", "both", "reversed", "no-key-word", "end", "no-end"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "019a3abbaa317142", "shows": ["record-name", "no-record-word", "no-from", "no-lock-phrase", "reversed", "end"], "how": "read", "reader": "opus"},
+  {"test": "l1m8_rewrite_format_phrases", "test-digest": "7304ff9ad6e631ee", "shows": ["record-name", "record-word", "no-record-word", "from-identifier", "from-literal", "no-from", "retry", "lock", "no-lock", "no-with", "no-lock-phrase", "invalid", "not-invalid", "both", "reversed", "no-key-word", "end", "no-end"], "how": "read", "reader": "opus"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["record-name", "no-from", "reversed", "end"], "how": "read", "reader": "opus"},
   {"test": "pb5159_rewrite_record_word_2002", "test-digest": "3c32b613f6e40c90", "shows": ["record-name", "record-word", "from-identifier", "no-end"], "how": "read", "reader": "opus"},
   {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": ["file", "record-word", "no-record-word", "from-identifier", "from-literal", "both", "end", "no-end"], "how": "read", "reader": "opus"}]}
