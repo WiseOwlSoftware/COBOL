@@ -159,7 +159,7 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
+54 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.1@2002-Text-manipulation/pb8146-statement-pseudo-text-literal`
 - `conformance-suite/cases/8.3.5-Separators/l1c17_colon_separator`
@@ -171,6 +171,10 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 - `conformance-suite/cases/8.3.5-Separators/pb6962-closing-delimiter-glued-semicolon`
 - `conformance-suite/cases/8.3.5-Separators/pb8224-reference-modifier-not-closed`
 - `conformance-suite/cases/8.3.5-Separators/pb8224-subscript-not-closed`
+- `conformance-suite/cases/8.3.5-Separators/semicolon-without-the-space-that-follows-it`
+- `conformance-suite/cases/8.3.5-Separators/semicolon-without-the-space-that-follows-it-control`
+- `conformance-suite/cases/8.3.5-Separators/w73a-period-not-followed-by-space`
+- `conformance-suite/cases/8.3.5-Separators/w73a-period-not-followed-by-space-control`
 - `conformance-suite/cases/8.3.5-Separators/w73a_separator_context_conforming`
 - `conformance-suite/cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-3-2`
 - `conformance-suite/cases/8.3@2002-Lexical-elements/2002-SR-8_3_2-3-2-control`
@@ -186,6 +190,7 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 - `conformance-suite/cases/8.3@2014-Lexical-elements/literal-closing-delimiter-not-separated-control`
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_4-p1`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/pb5160-apostrophe-literal-85`
+- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/pb5160-apostrophe-literal-85-control`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-2`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-4`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-5`
@@ -209,4 +214,5 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb5163-empty-argument-list-85`
 - `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/pb5924-concatenation-refused-85`
 - `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/pb5924-concatenation-refused-85-control`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-right-parenthesis-unmatched`
 <!-- /generated:proven-by -->
