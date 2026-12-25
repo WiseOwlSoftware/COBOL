@@ -82,6 +82,7 @@ COBOL1651 _ sender _
 COBOL1651 _ sending operand _
 COBOL1651 _: the delimiter _
 COBOL1664 _
+COBOL1664 _ LC_ALL _
 COBOL1664 _ LC_COLLATE _
 COBOL1666 _
 COBOL1669 _: the alphabet _
