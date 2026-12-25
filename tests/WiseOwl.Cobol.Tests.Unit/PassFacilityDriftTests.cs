@@ -135,7 +135,7 @@ public sealed class PassFacilityDriftTests
 
     /// <summary>An interface-only compilation group names its method slots as one with a class does: <c>OverrideResolver.ResolveOverrides</c> ends by naming every slot, an interface prototype's included, and a
     /// prototype named as its interface takes the class-named-method spelling (C# CS0542). Gating the step on class
-    /// definitions alone would emit <c>void SHAPE();</c> in <c>interface SHAPE</c>, a member name that differs from the one the
+    /// definitions alone would emit a member <c>SHAPE</c> in <c>interface SHAPE</c>, a member name that differs from the one the
     /// same interface publishes when a class shares its group.</summary>
     [Fact]
     public void AnInterfaceOnlyGroup_NamesAPrototypeNamedAsItsInterface()
@@ -155,7 +155,7 @@ public sealed class PassFacilityDriftTests
         {
             string cs = Compile(dir, source).CSharp;
             string slot = NamingConvention.ClassNamedMethodName(DataItem.WordIdentifier("SHAPE"));
-            Assert.Contains($"void {slot}(", cs, StringComparison.Ordinal);
+            Assert.Contains($"void {slot}_s", cs, StringComparison.Ordinal);   // literal-1 is another name than the word, so the digest states it (MethodSignatureKey.Digest)
         }
         finally { ScratchDirectory.Remove(dir); }
     }

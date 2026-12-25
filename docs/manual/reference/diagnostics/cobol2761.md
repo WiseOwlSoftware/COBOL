@@ -30,6 +30,11 @@ interface definition, no inherited method prototype shall have the same method r
 prototype declared by this method definition." And [§2023:11.7.3 SR2](../../../standard/2023/clause-11/#11-7-3-sr2): "The OVERRIDE phrase shall not be
 specified in a method prototype." So an interface cannot declare an inherited method again.
 
+COBOL 2002 compares the names, so there a prototype of an inherited name is refused whatever its parameters are. From
+COBOL 2014 on the signatures are compared: a prototype whose parameters or returning item are described by other clauses
+is legal when it conforms to the inherited one ([COBOL0829](../cobol0829/)), for example a group of four characters where
+the inherited parameter is `PIC X(4)`, or a returning item of a subclass.
+
 To fix it, remove the repeated prototype: the inheriting interface already has the method. Declare in it only the
 methods it adds.
 <!-- /hand:cause -->

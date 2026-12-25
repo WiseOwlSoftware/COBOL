@@ -184,7 +184,7 @@ public sealed class OoClassTable
     private readonly SourceMap _sources;
 
     /// <summary>⛔ THE ONE WRITER OF THE §2023:11.6.3 SR5 PRESENTED-PROTOTYPE CHOICE. For each method-name an interface
-    /// inherits from several interfaces, the prototype every other one conforms to (<see cref="OoConformance.InheritedPrototypeMismatches"/>)
+    /// inherits from several interfaces and does not declare itself, the prototype every other one conforms to (<see cref="OoConformance.InheritedPrototypeMismatches"/>)
     /// is what the interface presents (<see cref="ObjectClassNames.ChooseInheritedPrototype"/>): <see cref="ObjectClassNames.AllPrototypes"/>
     /// answers it from then on, and the IMPLEMENTS check, INVOKE binding, <c>StorageFormPass</c> and the emitter's
     /// <see cref="OoInterfaceSymbol.PresentedInherited"/> read it. A name with no such prototype is recorded in
@@ -195,8 +195,8 @@ public sealed class OoClassTable
     internal void ResolveInheritedPrototypes(Editions.EditionInfo edition) =>
         _inheritedPrototypeConflicts = [.. InterfaceDefinitions.SelectMany(isym => ChooseInheritedPrototypes(isym, edition))];
 
-    /// <summary>⛔ WHAT AN IMPORTED CLASS OR INTERFACE IS TOLD BY, BESIDE ITS RECORD: the resolution signature of each of a class's methods
-    /// (<see cref="OverrideResolver.DescribeSignatures(IEnumerable{OoClassSymbol}, Binding.EditionContext)"/>), without which every method of one name is the first
+    /// <summary>⛔ WHAT AN IMPORTED CLASS OR INTERFACE IS TOLD BY, BESIDE ITS RECORD: the resolution signature of each of its methods
+    /// (<see cref="OverrideResolver.DescribeSignatures(IEnumerable{OoMethodSymbol}, Binding.EditionContext)"/>), without which every method of one name is the first
     /// superclass's, and the prototype an interface presents of several it inherits (<see cref="ResolveInheritedPrototypes"/>). Asked by <c>BinderDriver.Bind</c>
     /// where it describes the group's own, whatever the group defines, and by the name tier at the end of an import that comes later (a class a
     /// procedure division's records name first), so no reader meets an imported type that is not described.</summary>
@@ -204,9 +204,12 @@ public sealed class OoClassTable
     {
         _importsDescribedUnder = edition;
         for (; _classesDescribed < _importedList.Count; _classesDescribed++)
-            OverrideResolver.DescribeSignatures([_importedList[_classesDescribed]], edition);
+            OverrideResolver.DescribeSignatures(OverrideResolver.MethodsOf(_importedList[_classesDescribed]), edition);
         for (; _interfacesDescribed < _importedInterfaceList.Count; _interfacesDescribed++)
+        {
+            OverrideResolver.DescribeSignatures(_importedInterfaceList[_interfacesDescribed].Prototypes, edition);
             _ = ChooseInheritedPrototypes(_importedInterfaceList[_interfacesDescribed], edition.Edition);
+        }
     }
 
     /// <summary>Describe what an import that has just completed added, when the group's own types are described already.</summary>
@@ -231,6 +234,7 @@ public sealed class OoClassTable
             foreach (var inherited in isym.InheritedClosure(includeSelf: false))
                 foreach (var proto in inherited.Prototypes)
                 {
+                    if (isym.FindOwnPrototype(proto.RosterKey) is not null) continue;   // it presents its own (ObjectClassNames.AllPrototypes)
                     if (!byName.TryGetValue(proto.RosterKey, out var list))
                         byName[proto.RosterKey] = list = [];
                     list.Add((inherited, proto));
