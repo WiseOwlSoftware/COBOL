@@ -26,7 +26,7 @@
        01 FG-R PIC X(4).
        SD FS.
        01 FS-R.
-          02 FS-K PIC X(3).
+          02 FS-K PIC 9(3).
           02 FS-B PIC 1 USAGE DISPLAY.
        PROCEDURE DIVISION.
        MAIN-P.

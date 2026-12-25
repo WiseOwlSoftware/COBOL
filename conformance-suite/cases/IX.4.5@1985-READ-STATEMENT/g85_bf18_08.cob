@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf18_08
-      *> rules: [1985-GR-IX.4.5.4-17, GR-14.9.30.4-32]
-      *> accept: {from: 85}
+      *> rules: [1985-GR-IX.4.5.4-17]
+      *> accept: [85, 2002]
       *> source-format: fixed
       *>---
       *> §1985:IX.4.5.4 GR17 - a format 2 (random) READ of an indexed

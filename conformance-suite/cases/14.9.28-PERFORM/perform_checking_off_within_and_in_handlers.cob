@@ -2,6 +2,7 @@
       *> id: perform_checking_off_within_and_in_handlers
       *> rules: [GR-14.9.28.4-14]
       *> accept: {from: 2023}
+      *> requires: [A.3-46]
       *> source-format: fixed
       *>---
       *> §2023:14.9.28.4 GR14. "Within imperative-statement-1 any

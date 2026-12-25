@@ -3,6 +3,7 @@
       *> rules: [2002-GR-14.8.23.3-12]
       *> accept: [2002]
       *> source-format: fixed
+      *> portable: unverified
       *>---
       *> §2002:14.8.23.3 GR12 a): each GIVING file is opened as by
       *> OPEN OUTPUT, and "If a fatal exception condition exists as a

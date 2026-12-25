@@ -29,7 +29,7 @@
        01 FG-R PIC X(4).
        SD FS.
        01 FS-R.
-          02 FS-K PIC X(2).
+          02 FS-K PIC 9(2).
           02 FS-V PIC X(2).
        WORKING-STORAGE SECTION.
        01 WK PIC X(2).

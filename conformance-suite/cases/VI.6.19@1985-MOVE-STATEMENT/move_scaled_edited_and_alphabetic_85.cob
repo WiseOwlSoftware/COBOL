@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: move_scaled_edited_and_alphabetic_85
       *> rules: [1985-GR-VI.6.19.4-4]
-      *> accept: {from: 85}
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.19.4 GR4: a sending item described with P has

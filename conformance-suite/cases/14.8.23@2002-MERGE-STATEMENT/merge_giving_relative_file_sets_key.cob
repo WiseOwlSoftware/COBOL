@@ -39,7 +39,9 @@
        FD FR.
        01 FR-R PIC X(4).
        SD FS.
-       01 FS-R PIC X(4).
+       01 FS-R.
+          02 FS-K PIC 9.
+          02 FILLER PIC X(3).
        WORKING-STORAGE SECTION.
        01 RK PIC 9(4) VALUE 7.
        01 RN PIC 9(4).
@@ -54,7 +56,7 @@
            MOVE "2TWO" TO F2-R
            WRITE F2-R
            CLOSE F1 F2
-           MERGE FS ON ASCENDING KEY FS-R USING F1 F2 GIVING FG
+           MERGE FS ON ASCENDING KEY FS-K USING F1 F2 GIVING FG
            MOVE RK TO E
            DISPLAY "KEY" E
            OPEN INPUT FR

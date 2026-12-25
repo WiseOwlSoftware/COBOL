@@ -30,7 +30,7 @@
        01 FG-R PIC X(4).
        SD FS.
        01 FS-R.
-          02 FS-K PIC X(2).
+          02 FS-K PIC 9(2).
           02 FS-D PIC X DYNAMIC LENGTH LIMIT 2.
        PROCEDURE DIVISION.
        MAIN-P.

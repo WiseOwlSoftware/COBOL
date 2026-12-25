@@ -2,7 +2,7 @@
       *> id: open_shared_with_read_only
       *> rules: [GR-14.9.27.4-4]
       *> accept: {from: 2002}
-      *> requires: [A.4.7]
+      *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:14.9.27.4 GR4, table 19 (§2002:14.8.26.3, table 20):

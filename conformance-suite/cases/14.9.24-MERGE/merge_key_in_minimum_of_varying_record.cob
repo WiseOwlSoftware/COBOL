@@ -27,7 +27,7 @@
        01 FG-R PIC X(4).
        SD FS RECORD IS VARYING IN SIZE FROM 2 TO 4 CHARACTERS.
        01 FS-R.
-          02 FS-K PIC X(2).
+          02 FS-K PIC 9(2).
           02 FS-V PIC X(2).
        PROCEDURE DIVISION.
        MAIN-P.
