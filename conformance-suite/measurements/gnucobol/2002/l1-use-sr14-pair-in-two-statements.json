@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.49-USE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.45.2 SR14", "defects": ["PB8549"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.49-USE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.49-USE"}}}

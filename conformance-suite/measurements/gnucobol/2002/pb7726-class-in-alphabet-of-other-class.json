@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.3.7-SPECIAL-NAMES", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.6.2 SR17", "defects": ["PB8635"], "versions": {"3.3-dev r5825": {"verdict": "NOT APPLICABLE"}, "4.0-early-dev r5825": {"verdict": "NOT APPLICABLE"}}}

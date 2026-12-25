@@ -12,7 +12,7 @@
        PROGRAM-ID. C13D541C.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  T TYPEDEF PIC X.
+<<     01  T TYPEDEF PIC X.
        01  R TYPE T.
        PROCEDURE DIVISION.
            DISPLAY "OK"

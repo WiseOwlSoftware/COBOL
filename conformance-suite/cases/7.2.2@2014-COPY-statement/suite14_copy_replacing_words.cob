@@ -8,9 +8,9 @@
       *> §2014:7.2.2.2 SR10: "Word-1 or word-2 may be any single COBOL
       *> word except 'COPY', the compiler directive indicator, or the
       *> comment indicator."
-      *> The REPLACING phrase has two pairs of single words. The control
-      *> of the cases in which one word is of the kinds the rule
-      *> excepts.
+      *> The REPLACING phrase has pairs of single words, the last one
+      *> of a word the library text does not hold. The control of the
+      *> cases in which one word is of the kinds the rule excepts.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WW2L3GZ.
        DATA DIVISION.
@@ -20,5 +20,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            COPY W14WRD REPLACING WA BY WB
-               SHOW BY DISPLAY.
+               SHOW BY DISPLAY
+               NOWHERE BY DISPLAY.
            STOP RUN.
