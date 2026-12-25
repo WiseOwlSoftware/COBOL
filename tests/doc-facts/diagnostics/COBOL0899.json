@@ -21,15 +21,6 @@
     },
     {
       "source": "catalog",
-      "id": "inherited-returning-classes",
-      "severity": "error",
-      "title": "A class inherits two methods of one name that have the same parameters and return object references of two classes that do not conform to each other. ISO §2023:9.3.6 tells the two methods apart by the returning item. This is recognized but not yet implemented; declare a method of that name in the class whose returning item is of a class that inherits from both.",
-      "rule": "ISO §2023:9.3.6 match rule 6",
-      "no1985Rule": "Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.",
-      "suppressKey": "recognized-not-implemented"
-    },
-    {
-      "source": "catalog",
       "id": "national-data",
       "severity": "error",
       "title": "A file or sort-merge record cannot be laid out because one of its elementary items has no byte image: an item of a usage (§2023:13.18.60) that WiseOwl COBOL does not yet represent, such as USAGE FUNCTION-POINTER or MESSAGE-TAG. This is recognized but not yet implemented. Every national item is carried in a record: a national position is laid out as its two UTF-16BE bytes (§2023:13.18.60.4 GR8), in a record, an EXTERNAL or BASED item, a REDEFINES overlay, an indexed record key and a SORT or MERGE key.",
