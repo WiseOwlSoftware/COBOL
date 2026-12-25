@@ -1,5 +1,8 @@
 {"rule-digest": "3473517f466ce03a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "conforms", "text": "an interface that has every method of another conforms to it", "observable": "yes", "restricts": "no"},
+  {"id": "missing", "text": "one that lacks a method of it does not conform", "observable": "yes", "restricts": "yes"},
+  {"id": "entry", "text": "the entry conventions are the same", "observable": "implementor", "restricts": "no", "clause": "§2023:11.9.7.4 GR3", "quote": "When entry-convention-name-1 is specified, the meaning of the entry convention is implementor-defined"}],
  "pairs": [
-  {"test": "GR-9_3_8_2_3-p2", "test-digest": "9285f77f2e6b0909", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "GR-9_3_8_2_3-p2", "test-digest": "9285f77f2e6b0909", "shows": ["conforms"], "how": "read", "reader": "opus"},
+  {"test": "exit-raising-interface-not-conforming", "test-digest": "17c240da083d294e", "shows": ["missing"], "how": "read", "reader": "opus"}]}

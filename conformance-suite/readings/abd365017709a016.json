@@ -7,5 +7,5 @@
   {"test": "GR-14_2_3-4", "test-digest": "9449ae6a85169825", "shows": ["default"], "how": "read", "reader": "sonnet"},
   {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["ref"], "how": "mutation", "reader": "sonnet"},
   {"test": "pb131_gr9_formal_mode", "test-digest": "f7d4a51c3f4a309b", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "strong14_reference_and_value_transitive", "test-digest": "d7974ff432011900", "shows": ["default", "ref", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_reference_and_value_transitive", "test-digest": "87bd489af5b3c219", "shows": ["default", "ref", "value"], "how": "read", "reader": "opus"},
   {"test": "udf_arg_order", "test-digest": "20382d90dfe80d90", "shows": [], "how": "read", "reader": "sonnet"}]}

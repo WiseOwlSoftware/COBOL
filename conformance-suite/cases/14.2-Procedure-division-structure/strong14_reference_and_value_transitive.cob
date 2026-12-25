@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: strong14_reference_and_value_transitive
       *> rules: [GR-14.2.3-4, 2014-GR-14.2.3-4, 2002-GR-14.1.3-4,
-      *>    FMT-14.2.1, 2002-FMT-14.1.1]
+      *>    FMT-14.2.1, 2002-FMT-14.1.1, 2014-FMT-14.2.1]
       *> accept: {from: 2002}
       *> requires: [A.3-15]
       *> source-format: fixed
@@ -18,6 +18,8 @@
       *> S14RVTB: "If neither the BY REFERENCE nor the BY VALUE phrase is
       *> specified prior to the first parameter, the BY REFERENCE phrase
       *> is assumed": 1 and 2 become 6 and 7, the value 3 stays.
+      *> S14RVTC writes VALUE and REFERENCE without the optional word
+      *> BY: the value 1 stays, the reference 2 becomes 7.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14RVTM.
        DATA DIVISION.
@@ -37,6 +39,9 @@
            MOVE "123412" TO G
            CALL "S14RVTB" AS NESTED USING A B BY VALUE C
            DISPLAY "SECOND " G
+           MOVE "123412" TO G
+           CALL "S14RVTC" AS NESTED USING BY VALUE A BY REFERENCE B
+           DISPLAY "THIRD  " G
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14RVTA.
@@ -66,4 +71,15 @@
            ADD 5 TO P1 P2 P3
            GOBACK.
        END PROGRAM S14RVTB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RVTC.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P1 PIC 9.
+       01 P2 PIC 9.
+       PROCEDURE DIVISION USING VALUE P1 REFERENCE P2.
+       SUB-P.
+           ADD 5 TO P1 P2
+           GOBACK.
+       END PROGRAM S14RVTC.
        END PROGRAM S14RVTM.
