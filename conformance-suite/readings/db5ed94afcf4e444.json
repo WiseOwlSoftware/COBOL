@@ -1,0 +1,9 @@
+{"rule-digest": "db5ed94afcf4e444",
+ "parts": [
+  {"id": "rule", "text": "the occurrences of symbolic-character-1 and of integer-1 must correspond one to one", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "853d7fa02d2dae8e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-symbolic-characters-fewer-than-integers", "test-digest": "5245b7a005a9c8db", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-symbolic-characters-fewer-than-integers-control", "test-digest": "8fcf469828ac2ec6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-symbolic-characters-more-than-integers", "test-digest": "bb01ab1ea675ea4e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-symbolic-characters-more-than-integers-control", "test-digest": "75bad327b1de7651", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

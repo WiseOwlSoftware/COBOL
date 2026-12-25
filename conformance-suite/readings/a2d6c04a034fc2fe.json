@@ -1,0 +1,11 @@
+{"rule-digest": "a2d6c04a034fc2fe",
+ "parts": [
+  {"id": "data-name", "text": "data-name-1 must be the first word following the level-number", "observable": "yes", "restricts": "yes"},
+  {"id": "filler", "text": "so must the key word FILLER", "observable": "yes", "restricts": "yes"},
+  {"id": "optional", "text": "either may be left out", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7029-data-name-and-filler-entries-85", "test-digest": "8e82dbc1ccf595f5", "shows": ["optional"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-data-name-after-picture", "test-digest": "50beb423932442b0", "shows": ["data-name"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-data-name-after-picture-control", "test-digest": "0bd9d55b25b10d85", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-filler-after-picture", "test-digest": "2da7484e8448df04", "shows": ["filler"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-filler-after-picture-control", "test-digest": "43f1d6d7357c07a0", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

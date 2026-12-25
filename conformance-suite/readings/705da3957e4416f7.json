@@ -2,4 +2,5 @@
  "parts": [
   {"id": "obsolete", "text": "the module is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "obsolete-85-use-for-debugging", "test-digest": "92c353c3ed45341d", "shows": ["obsolete"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": [], "how": "read", "reader": "opus"}]}

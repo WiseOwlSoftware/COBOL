@@ -19,7 +19,7 @@
        FILE SECTION.
        FD  F1
            LABEL RECORDS ARE STANDARD
-           VALUE OF FILE-ID IS "VALOFDAT".
+           VALUE OF SUITE-LABEL-ITEM IS "VALOFDAT".
        01  R1 PIC X(5).
        PROCEDURE DIVISION.
        P1.

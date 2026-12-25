@@ -2,9 +2,9 @@
  "parts": [
   {"id": "status", "text": "status 00 or 05", "observable": "yes", "restricts": "no"},
   {"id": "warning", "text": "the level-3 condition of the status is set to exist if enabled", "observable": "yes", "restricts": "no"},
-  {"id": "on-exception", "text": "ON EXCEPTION is executed and no other exception processing", "observable": "yes", "restricts": "no"},
+  {"id": "on-exception", "text": "ON EXCEPTION is executed at a successful execution and no other exception processing", "observable": "no", "restricts": "no", "clause": "§2023:14.9.10.4 GR21", "quote": "The ON EXCEPTION phrase is ignored, if it is specified."},
   {"id": "processing", "text": "without ON EXCEPTION the USE procedure is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "delete_file_actions_2023", "test-digest": "8c59395b61823de3", "shows": ["status"], "how": "read", "reader": "opus"},
-  {"test": "delete_file_fixed_attributes_2023", "test-digest": "5b06f628ed50578c", "shows": ["status"], "how": "read", "reader": "opus"},
-  {"test": "delete_file_warning_condition_2023", "test-digest": "e3a76ef0a53cc5e9", "shows": ["warning", "processing"], "how": "read", "reader": "opus"}]}
+  {"test": "delete_file_actions_2023", "test-digest": "8c59395b61823de3", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "delete_file_fixed_attributes_2023", "test-digest": "5b06f628ed50578c", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "delete_file_warning_condition_2023", "test-digest": "e3a76ef0a53cc5e9", "shows": ["warning", "processing"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -179,7 +179,7 @@ BALANCE=-50.00
 ## Proven by
 
 <!-- generated:proven-by -->
-25 conformance-suite test(s) name a rule of this entry in their header:
+26 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-format2-minuend-alphanumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-receiver-numeric-edited`
@@ -196,6 +196,7 @@ BALANCE=-50.00
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-GR-VI_6_26_4-5`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-SR-VI_6_26_3-1`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-SR-VI_6_26_3-3`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-SR-VI_6_26_3-3-control`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_bf14_06`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_f14_02`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_f14_03`

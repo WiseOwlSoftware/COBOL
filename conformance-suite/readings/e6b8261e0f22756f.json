@@ -1,0 +1,7 @@
+{"rule-digest": "e6b8261e0f22756f",
+ "parts": [
+  {"id": "rule", "text": "a paragraph that an ALTER statement references can consist only of its header and a format 1 GO TO statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_6_7_3-1", "test-digest": "24e8e032b5b4c90a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-VI_6_7_3-1-control", "test-digest": "46b6b0de54ff08aa", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

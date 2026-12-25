@@ -1,0 +1,7 @@
+{"rule-digest": "229e6024f0bfc428",
+ "parts": [
+  {"id": "rule", "text": "the same symbolic-character-1 must appear only once in a SYMBOLIC CHARACTERS clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_4_5_3-7", "test-digest": "10dc2fe095dbdbc6", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-VI_4_5_3-7-control", "test-digest": "215fd012232c7e22", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "853d7fa02d2dae8e", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

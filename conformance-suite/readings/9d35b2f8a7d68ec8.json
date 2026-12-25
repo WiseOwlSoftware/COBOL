@@ -1,6 +1,7 @@
 {"rule-digest": "9d35b2f8a7d68ec8",
  "parts": [
   {"id": "purpose", "text": "the character for block padding", "observable": "no", "restricts": "no", "clause": "§2002:12.3.4.10", "quote": "specifies the character that is to be used for block padding on sequential files"},
-  {"id": "obsolete", "text": "the clause is an obsolete element", "observable": "no", "restricts": "no", "clause": "§2002:12.3.4.10", "quote": "The PADDING CHARACTER clause is an obsolete element in this International Standard"}],
+  {"id": "obsolete", "text": "the PADDING CHARACTER clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-12_3_4_10-p1", "test-digest": "2802ade8ce1f400d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-12_3_4_10-p1", "test-digest": "2802ade8ce1f400d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2002-padding-character", "test-digest": "fa60c3a5dcc2e10d", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

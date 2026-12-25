@@ -1,5 +1,7 @@
 {"rule-digest": "6fb46038b3168007",
  "parts": [
-  {"id": "same", "text": "the specifications of the VALUE OF clause of the Sequential I-O module hold for an indexed file", "observable": "yes", "restricts": "no"}],
+  {"id": "same", "text": "the specifications of the VALUE OF clause of the Sequential I-O module hold for an indexed file", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "the VALUE OF clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IX_3_2_4-6", "test-digest": "0b31ded9f0051222", "shows": ["same"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-IX_3_2_4-6", "test-digest": "1f7eb142ccae5049", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-value-of", "test-digest": "ac1f9e1e3dd21946", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

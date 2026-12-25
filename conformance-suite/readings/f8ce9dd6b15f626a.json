@@ -6,4 +6,4 @@
   {"id": "created", "text": "with I-O or extend the file has been created", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf18_04", "test-digest": "0e97ee6a5bdf14b7", "shows": ["s00", "s05", "created"], "how": "read", "reader": "opus"},
-  {"test": "suite85_length_conflict_relative", "test-digest": "a4c250c1cb428a67", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite85_length_conflict_relative", "test-digest": "1ee26db7a6de6269", "shows": ["s04"], "how": "read", "reader": "opus"}]}

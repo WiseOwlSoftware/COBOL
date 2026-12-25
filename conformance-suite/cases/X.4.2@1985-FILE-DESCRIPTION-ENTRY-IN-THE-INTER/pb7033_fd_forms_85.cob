@@ -13,7 +13,7 @@
       *> BLOCK CONTAINS 2 TO 4 RECORDS and BLOCK 4 CHARACTERS,
       *> RECORD CONTAINS, RECORD IS VARYING IN SIZE FROM TO CHARACTERS
       *> DEPENDING ON with its words dropped in turn, LABEL RECORDS ARE
-      *> STANDARD and LABEL RECORD OMITTED, VALUE OF FILE-ID IS with a
+      *> STANDARD and LABEL RECORD OMITTED, VALUE OF SUITE-LABEL-ITEM IS with a
       *> literal and with a data-name and DATA RECORDS ARE and DATA
       *> RECORD. The clauses of the format are optional (§1985:X.4.2.3
       *> SR1 leaves the FD clauses to §1985:VII.3.2 for the file
@@ -57,7 +57,7 @@
            BLOCK CONTAINS 2 TO 4 RECORDS
            RECORD CONTAINS 5 CHARACTERS
            LABEL RECORDS ARE STANDARD
-           VALUE OF FILE-ID IS "PB7033FA"
+           VALUE OF SUITE-LABEL-ITEM IS "PB7033FA"
            DATA RECORDS ARE RECA.
        01  RECA PIC X(5).
        FD  FXB
@@ -65,7 +65,7 @@
            BLOCK 4 CHARACTERS
            RECORD 5
            LABEL RECORD OMITTED
-           VALUE OF FILE-ID WSNB
+           VALUE OF SUITE-LABEL-ITEM WSNB
            DATA RECORD IS RECB.
        01  RECB PIC X(5).
        FD  FXC

@@ -1,0 +1,19 @@
+{"rule-digest": "ae694dcc55725cd6",
+ "parts": [
+  {"id": "literal-1", "text": "literal-1 must not specify a symbolic-character figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2", "text": "literal-2 must not specify a symbolic-character figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-3", "text": "literal-3 must not specify a symbolic-character figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-4", "text": "literal-4 must not specify a symbolic-character figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-5", "text": "literal-5 must not specify a symbolic-character figurative constant", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f07_01", "test-digest": "defec04247749734", "shows": ["literal-1"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f07_01-control", "test-digest": "0eeb7cf69c5e5a00", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f07_02", "test-digest": "c66185dfe38ae07c", "shows": ["literal-4"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f07_02-control", "test-digest": "0c9f8f6ceea21899", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "853d7fa02d2dae8e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-alphabet-also-symbolic-character", "test-digest": "6c53a0e805bf5f8a", "shows": ["literal-3"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-alphabet-also-symbolic-character-control", "test-digest": "a835a5c9a38129c0", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-alphabet-through-symbolic-character", "test-digest": "bdf6263c0b07a2cf", "shows": ["literal-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-alphabet-through-symbolic-character-control", "test-digest": "707adc406fe66068", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-class-through-symbolic-character", "test-digest": "6fb647282fcd2f76", "shows": ["literal-5"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-class-through-symbolic-character-control", "test-digest": "88cdcd6fd7d35824", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

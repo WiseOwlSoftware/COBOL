@@ -3,8 +3,10 @@
   {"id": "format", "text": "Text-1 and text-2 shall be one of the following formats of identifiers", "observable": "yes", "restricts": "yes"},
   {"id": "subscript", "text": "it shall not include any arithmetic expressions as subscripts with the exception of a single literal or identifier, or an identifier plus or minus an integer", "observable": "yes", "restricts": "yes"},
   {"id": "nested-format", "text": "The format of any identifier specified in subscripts, reference modifiers, or function arguments shall be", "observable": "yes", "restricts": "yes"},
-  {"id": "intrinsic", "text": "Function identifiers in text-1 or text-2 shall be intrinsic function references only", "observable": "yes", "restricts": "yes"}],
+  {"id": "intrinsic", "text": "Function identifiers in text-1 or text-2 shall be intrinsic function references only", "observable": "yes", "restricts": "yes"},
+  {"id": "archaic", "text": "text-1 or text-2 of the REPLACING phrase is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "archaic-2002-copy-replacing-word", "test-digest": "19122a256e6f1127", "shows": ["archaic"], "how": "read", "reader": "opus"},
   {"test": "pb5700-copy-replacing-subscript-arithmetic-refused", "test-digest": "dda7d0feef590fa4", "shows": ["subscript"], "how": "read", "reader": "opus"},
   {"test": "pb7781-copy-replacing-address-identifier-refused", "test-digest": "c02b17446593ab1d", "shows": ["format"], "how": "read", "reader": "opus"},
   {"test": "pb7781-copy-replacing-address-in-argument-refused", "test-digest": "ad32bd0e8bd9e4ce", "shows": ["nested-format"], "how": "read", "reader": "opus"},

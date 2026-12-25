@@ -1,0 +1,15 @@
+{"rule-digest": "f25515fb47d47574",
+ "parts": [
+  {"id": "integer", "text": "a numeric literal must be an unsigned integer", "observable": "yes", "restricts": "yes"},
+  {"id": "range", "text": "its value must be from one through the number of characters in the native character set", "observable": "yes", "restricts": "yes"},
+  {"id": "one-character", "text": "a nonnumeric literal associated with a THROUGH phrase must be one character in length", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_4_5_3-11", "test-digest": "81a6defd887d6c37", "shows": ["one-character"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-VI_4_5_3-11-control", "test-digest": "d24a5eba6e2c65b1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7029-symbolic-characters-class-currency-85", "test-digest": "853d7fa02d2dae8e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-class-literal-not-integer", "test-digest": "d9b97b52213991f2", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-class-literal-not-integer-control", "test-digest": "729f6262fc14b355", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-class-literal-signed", "test-digest": "5b4cea166118f985", "shows": ["integer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-class-literal-signed-control", "test-digest": "e63fab71546e6a6c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-class-ordinal-zero", "test-digest": "0cebeb46af8f6a48", "shows": ["range"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-class-ordinal-zero-control", "test-digest": "3871674738f38798", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

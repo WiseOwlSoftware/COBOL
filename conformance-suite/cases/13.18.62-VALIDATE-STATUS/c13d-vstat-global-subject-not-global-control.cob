@@ -17,7 +17,7 @@
            05 A PIC 9.
        01  S PIC 9 GLOBAL.
        01  M PIC X VALIDATE-STATUS "E" WHEN ERROR FOR
-               B.
+<<             B.
        01  B PIC 9.
        PROCEDURE DIVISION.
            VALIDATE R B

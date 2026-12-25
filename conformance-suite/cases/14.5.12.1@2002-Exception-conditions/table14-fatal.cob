@@ -1,0 +1,286 @@
+      *>--- conformance-case
+      *> id: table14-fatal
+      *> rules: [2002-GR-14.5.12.1.5-T14.3, 2014-GR-14.6.12.1.5-T14.3,
+      *>    2002-GR-14.5.12.1.5-T14.7, 2014-GR-14.6.12.1.5-T14.7,
+      *>    2002-GR-14.5.12.1.5-T14.8, 2014-GR-14.6.12.1.5-T14.9,
+      *>    2002-GR-14.5.12.1.5-T14.9, 2014-GR-14.6.12.1.5-T14.10,
+      *>    2002-GR-14.5.12.1.5-T14.10, 2014-GR-14.6.12.1.5-T14.12,
+      *>    2002-GR-14.5.12.1.5-T14.14, 2014-GR-14.6.12.1.5-T14.17,
+      *>    2002-GR-14.5.12.1.5-T14.15, 2014-GR-14.6.12.1.5-T14.20,
+      *>    2002-GR-14.5.12.1.5-T14.20, 2014-GR-14.6.12.1.5-T14.25,
+      *>    2002-GR-14.5.12.1.5-T14.21, 2014-GR-14.6.12.1.5-T14.26,
+      *>    2002-GR-14.5.12.1.5-T14.22, 2014-GR-14.6.12.1.5-T14.27,
+      *>    2002-GR-14.5.12.1.5-T14.23, 2014-GR-14.6.12.1.5-T14.29,
+      *>    2002-GR-14.5.12.1.5-T14.39, 2014-GR-14.6.12.1.5-T14.49,
+      *>    2002-GR-14.5.12.1.5-T14.40, 2014-GR-14.6.12.1.5-T14.50,
+      *>    2002-GR-14.5.12.1.5-T14.41, 2014-GR-14.6.12.1.5-T14.51,
+      *>    2002-GR-14.5.12.1.5-T14.42, 2014-GR-14.6.12.1.5-T14.52,
+      *>    2002-GR-14.5.12.1.5-T14.43, 2014-GR-14.6.12.1.5-T14.53,
+      *>    2002-GR-14.5.12.1.5-T14.45, 2014-GR-14.6.12.1.5-T14.56,
+      *>    2002-GR-14.5.12.1.5-T14.46, 2014-GR-14.6.12.1.5-T14.57,
+      *>    2002-GR-14.5.12.1.5-T14.48, 2014-GR-14.6.12.1.5-T14.59,
+      *>    2002-GR-14.5.12.1.5-T14.49, 2014-GR-14.6.12.1.5-T14.60,
+      *>    2002-GR-14.5.12.1.5-T14.50, 2014-GR-14.6.12.1.5-T14.61,
+      *>    2002-GR-14.5.12.1.5-T14.51, 2014-GR-14.6.12.1.5-T14.62,
+      *>    2002-GR-14.5.12.1.5-T14.54, 2014-GR-14.6.12.1.5-T14.65,
+      *>    2002-GR-14.5.12.1.5-T14.60, 2014-GR-14.6.12.1.5-T14.71,
+      *>    2002-GR-14.5.12.1.5-T14.61, 2014-GR-14.6.12.1.5-T14.72,
+      *>    2002-GR-14.5.12.1.5-T14.62, 2014-GR-14.6.12.1.5-T14.73,
+      *>    2002-GR-14.5.12.1.5-T14.64, 2014-GR-14.6.12.1.5-T14.75,
+      *>    2002-GR-14.5.12.1.5-T14.65, 2014-GR-14.6.12.1.5-T14.76,
+      *>    2002-GR-14.5.12.1.5-T14.66, 2014-GR-14.6.12.1.5-T14.77,
+      *>    2002-GR-14.5.12.1.5-T14.67, 2014-GR-14.6.12.1.5-T14.78,
+      *>    2002-GR-14.5.12.1.5-T14.70, 2014-GR-14.6.12.1.5-T14.81,
+      *>    2002-GR-14.5.12.1.5-T14.73, 2014-GR-14.6.12.1.5-T14.84,
+      *>    2002-GR-14.5.12.1.5-T14.74, 2014-GR-14.6.12.1.5-T14.85,
+      *>    2002-GR-14.5.12.1.5-T14.76, 2014-GR-14.6.12.1.5-T14.87,
+      *>    2002-GR-14.5.12.1.5-T14.77, 2014-GR-14.6.12.1.5-T14.88,
+      *>    2002-GR-14.5.12.1.5-T14.81, 2014-GR-14.6.12.1.5-T14.92,
+      *>    2002-GR-14.5.12.1.5-T14.83, 2014-GR-14.6.12.1.5-T14.94,
+      *>    2002-GR-14.5.12.1.5-T14.85, 2014-GR-14.6.12.1.5-T14.96,
+      *>    2002-GR-14.5.12.1.5-T14.90, 2014-GR-14.6.12.1.5-T14.101,
+      *>    2002-GR-14.5.12.1.5-T14.91, 2014-GR-14.6.12.1.5-T14.102,
+      *>    2002-GR-14.5.12.1.5-T14.99, 2014-GR-14.6.12.1.5-T14.110,
+      *>    2002-GR-14.5.12.1.5-T14.100, 2014-GR-14.6.12.1.5-T14.111,
+      *>    2002-GR-14.5.12.1.5-T14.102, 2014-GR-14.6.12.1.5-T14.113,
+      *>    2002-GR-14.5.12.1.5-T14.103, 2014-GR-14.6.12.1.5-T14.114,
+      *>    2002-GR-14.5.12.1.5-T14.104, 2014-GR-14.6.12.1.5-T14.115,
+      *>    2002-GR-14.5.12.1.5-T14.105, 2014-GR-14.6.12.1.5-T14.116,
+      *>    2002-GR-14.5.12.1.5-T14.107, 2014-GR-14.6.12.1.5-T14.118,
+      *>    2002-GR-14.5.12.1.5-T14.108, 2014-GR-14.6.12.1.5-T14.119,
+      *>    2002-GR-14.5.12.1.5-T14.110, 2014-GR-14.6.12.1.5-T14.121,
+      *>    2002-GR-14.5.12.1.5-T14.111, 2014-GR-14.6.12.1.5-T14.122,
+      *>    2002-GR-14.5.12.1.5-T14.112, 2014-GR-14.6.12.1.5-T14.123,
+      *>    2002-GR-14.5.12.1.5-T14.124, 2014-GR-14.6.12.1.5-T14.135]
+      *> accept: [2002, 2014]
+      *> requires: [A.3-25, A.4.9, A.4.11, A.4.12, A.4.14]
+      *> source-format: fixed
+      *>---
+      *> Table 14 of §2002:14.5.12.1.5 and §2014:14.6.12.1.5: these names
+      *> stand there with the category Fatal. Each is raised in a unit
+      *> under PROPAGATE ON that has no declarative: a fatal condition
+      *> is propagated as by GOBACK RAISING LAST EXCEPTION
+      *> (§2014:14.6.12.1.2 rule 3) and the USE procedure of its level-2
+      *> name in the caller prints it.
+      *> Fails if a name is unknown, stands under another level-2 name
+      *> (another word is printed) or is nonfatal: the raising unit
+      *> then goes on and prints NOT FATAL (§2014:14.6.12.1.3 rule 3).
+       >>TURN EC-ALL CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T14FT.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 9(3) VALUE 0.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-ARGUMENT.
+       D1-P.
+           DISPLAY "ARGUMENT "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D2 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-BOUND.
+       D2-P.
+           DISPLAY "BOUND "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D3 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-DATA.
+       D3-P.
+           DISPLAY "DATA "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D4 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-FLOW.
+       D4-P.
+           DISPLAY "FLOW "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D5 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-LOCALE.
+       D5-P.
+           DISPLAY "LOCALE "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D6 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OO.
+       D6-P.
+           DISPLAY "OO "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D7 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-ORDER.
+       D7-P.
+           DISPLAY "ORDER "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D8 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-PROGRAM.
+       D8-P.
+           DISPLAY "PROGRAM "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D9 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-RAISING.
+       D9-P.
+           DISPLAY "RAISING "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D10 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-RANGE.
+       D10-P.
+           DISPLAY "RANGE "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D11 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-REPORT.
+       D11-P.
+           DISPLAY "REPORT "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D12 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SIZE.
+       D12-P.
+           DISPLAY "SIZE "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D13 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SORT-MERGE.
+       D13-P.
+           DISPLAY "SORT-MERGE "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       D14 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-VALIDATE.
+       D14-P.
+           DISPLAY "VALIDATE "
+               FUNCTION EXCEPTION-STATUS.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
+       M1.
+           PERFORM 52 TIMES
+               ADD 1 TO N
+               CALL "T14FTS" USING N
+           END-PERFORM.
+           DISPLAY "DONE".
+           STOP RUN.
+       END PROGRAM T14FT.
+       >>PROPAGATE ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T14FTS.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 N PIC 9(3).
+       PROCEDURE DIVISION USING N.
+       M1.
+           EVALUATE N
+           WHEN 1
+               RAISE EXCEPTION EC-ARGUMENT-FUNCTION
+           WHEN 2
+               RAISE EXCEPTION EC-BOUND-ODO
+           WHEN 3
+               RAISE EXCEPTION EC-BOUND-PTR
+           WHEN 4
+               RAISE EXCEPTION EC-BOUND-REF-MOD
+           WHEN 5
+               RAISE EXCEPTION EC-BOUND-SUBSCRIPT
+           WHEN 6
+               RAISE EXCEPTION EC-DATA-INCOMPATIBLE
+           WHEN 7
+               RAISE EXCEPTION EC-DATA-PTR-NULL
+           WHEN 8
+               RAISE EXCEPTION EC-FLOW-RELEASE
+           WHEN 9
+               RAISE EXCEPTION EC-FLOW-REPORT
+           WHEN 10
+               RAISE EXCEPTION EC-FLOW-RETURN
+           WHEN 11
+               RAISE EXCEPTION EC-FLOW-USE
+           WHEN 12
+               RAISE EXCEPTION EC-LOCALE-INCOMPATIBLE
+           WHEN 13
+               RAISE EXCEPTION EC-LOCALE-INVALID
+           WHEN 14
+               RAISE EXCEPTION EC-LOCALE-INVALID-PTR
+           WHEN 15
+               RAISE EXCEPTION EC-LOCALE-MISSING
+           WHEN 16
+               RAISE EXCEPTION EC-LOCALE-SIZE
+           WHEN 17
+               RAISE EXCEPTION EC-OO-CONFORMANCE
+           WHEN 18
+               RAISE EXCEPTION EC-OO-EXCEPTION
+           WHEN 19
+               RAISE EXCEPTION EC-OO-METHOD
+           WHEN 20
+               RAISE EXCEPTION EC-OO-NULL
+           WHEN 21
+               RAISE EXCEPTION EC-OO-RESOURCE
+           WHEN 22
+               RAISE EXCEPTION EC-OO-UNIVERSAL
+           WHEN 23
+               RAISE EXCEPTION EC-ORDER-NOT-SUPPORTED
+           WHEN 24
+               RAISE EXCEPTION EC-PROGRAM-ARG-MISMATCH
+           WHEN 25
+               RAISE EXCEPTION EC-PROGRAM-ARG-OMITTED
+           WHEN 26
+               RAISE EXCEPTION EC-PROGRAM-CANCEL-ACTIVE
+           WHEN 27
+               RAISE EXCEPTION EC-PROGRAM-NOT-FOUND
+           WHEN 28
+               RAISE EXCEPTION EC-PROGRAM-PTR-NULL
+           WHEN 29
+               RAISE EXCEPTION EC-PROGRAM-RECURSIVE-CALL
+           WHEN 30
+               RAISE EXCEPTION EC-PROGRAM-RESOURCES
+           WHEN 31
+               RAISE EXCEPTION EC-RAISING-NOT-SPECIFIED
+           WHEN 32
+               RAISE EXCEPTION EC-RANGE-INDEX
+           WHEN 33
+               RAISE EXCEPTION EC-RANGE-INSPECT-SIZE
+           WHEN 34
+               RAISE EXCEPTION EC-RANGE-PERFORM-VARYING
+           WHEN 35
+               RAISE EXCEPTION EC-RANGE-PTR
+           WHEN 36
+               RAISE EXCEPTION EC-REPORT-ACTIVE
+           WHEN 37
+               RAISE EXCEPTION EC-REPORT-FILE-MODE
+           WHEN 38
+               RAISE EXCEPTION EC-REPORT-INACTIVE
+           WHEN 39
+               RAISE EXCEPTION EC-REPORT-SUM-SIZE
+           WHEN 40
+               RAISE EXCEPTION EC-REPORT-VARYING
+           WHEN 41
+               RAISE EXCEPTION EC-SIZE-ADDRESS
+           WHEN 42
+               RAISE EXCEPTION EC-SIZE-EXPONENTIATION
+           WHEN 43
+               RAISE EXCEPTION EC-SIZE-OVERFLOW
+           WHEN 44
+               RAISE EXCEPTION EC-SIZE-TRUNCATION
+           WHEN 45
+               RAISE EXCEPTION EC-SIZE-UNDERFLOW
+           WHEN 46
+               RAISE EXCEPTION EC-SIZE-ZERO-DIVIDE
+           WHEN 47
+               RAISE EXCEPTION EC-SORT-MERGE-ACTIVE
+           WHEN 48
+               RAISE EXCEPTION EC-SORT-MERGE-FILE-OPEN
+           WHEN 49
+               RAISE EXCEPTION EC-SORT-MERGE-RELEASE
+           WHEN 50
+               RAISE EXCEPTION EC-SORT-MERGE-RETURN
+           WHEN 51
+               RAISE EXCEPTION EC-SORT-MERGE-SEQUENCE
+           WHEN 52
+               RAISE EXCEPTION EC-VALIDATE-VARYING
+           END-EVALUATE.
+           DISPLAY "NOT FATAL".
+           GOBACK.
+       END PROGRAM T14FTS.

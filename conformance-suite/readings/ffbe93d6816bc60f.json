@@ -1,6 +1,8 @@
 {"rule-digest": "ffbe93d6816bc60f",
  "parts": [
-  {"id": "rule", "text": "A cd-name (obsolete element) may be referenced only by statements and entries in the source element that contains the communication section in which it is declared", "observable": "yes", "restricts": "yes"}],
+  {"id": "scope", "text": "only statements and entries of the source element whose communication section declares the cd-name reference it", "observable": "yes", "restricts": "yes"},
+  {"id": "obsolete", "text": "the cd-name is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_5-p7", "test-digest": "ac1935db60d6619c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_4_5-p7-2", "test-digest": "5e5727565119a3c9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_5-p7-2", "test-digest": "5e5727565119a3c9", "shows": ["scope"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2002-communication", "test-digest": "5db34cbb09a354f4", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

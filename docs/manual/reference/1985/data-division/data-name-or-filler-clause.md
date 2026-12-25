@@ -112,7 +112,7 @@ YES
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-1-control-85`
 - `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/1985-FMT-VI_5_5_2`
@@ -123,4 +123,7 @@ YES
 - `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/g85_bf09_02`
 - `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/pb7029-data-name-and-filler-entries-85`
 - `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/r85-data-name-after-picture`
+- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/r85-data-name-after-picture-control`
+- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/r85-filler-after-picture`
+- `conformance-suite/cases/VI.5.5@1985-DATA-NAME-OR-FILLER-CLAUSE/r85-filler-after-picture-control`
 <!-- /generated:proven-by -->

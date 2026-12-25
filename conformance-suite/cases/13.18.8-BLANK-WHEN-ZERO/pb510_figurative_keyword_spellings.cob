@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb510_figurative_keyword_spellings
-      *> rules: [FMT-13.18.8.2, 1985-FMT-VI.5.4.2,
-      *>    2014-FMT-13.18.8.1, 2002-FMT-13.16.8.1]
+      *> rules: [FMT-13.18.8.2, 1985-FMT-VI.5.4.2, 2014-FMT-13.18.8.1,
+      *>    2002-FMT-13.16.8.1, 2002-FMT-13.14.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

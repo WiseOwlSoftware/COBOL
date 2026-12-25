@@ -1,6 +1,7 @@
 {"rule-digest": "e8a65b23d7b6d1f9",
  "parts": [
   {"id": "describe", "text": "the paragraph describes the object computer", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "MEMORY SIZE is obsolete", "observable": "yes", "restricts": "no"}],
+  {"id": "obsolete", "text": "the MEMORY SIZE clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_4_3_1-p1", "test-digest": "2339bb445d5a2bcb", "shows": ["describe"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_4_3_1-p1", "test-digest": "2339bb445d5a2bcb", "shows": ["describe"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-memory-size", "test-digest": "c53df5bfb2f355cd", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

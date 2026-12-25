@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-label-records-omitted-rel-idx
-      *> rules: [1985-FMT-VIII.3.2.2, 1985-FMT-IX.3.2.2]
+      *> rules: [1985-FMT-VIII.3.2.2, 1985-FMT-IX.3.2.2,
+      *>    1985-FMT-X.4.2.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,8 +1,8 @@
 {"rule-digest": "150c69cc1427ac53",
  "parts": [
   {"id": "returning", "text": "a) the RETURNING item is set to NULL", "observable": "yes", "restricts": "no"},
-  {"id": "name", "text": "b) the address of data-name-1 is set to NULL", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "b) the address of data-name-1 is set to NULL: which size of a data item is not available", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.3.4 GR5", "quote": "If the specified amount of storage is not available for allocation"},
   {"id": "condition", "text": "c) EC-STORAGE-NOT-AVAIL is set to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_3_3-5", "test-digest": "3fff545a9a2171cd", "shows": ["returning", "condition"], "how": "read", "reader": "opus"},
-  {"test": "pb151_allocate", "test-digest": "84d1c820bdec4477", "shows": ["returning", "condition"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_3_3-5", "test-digest": "3fff545a9a2171cd", "shows": ["returning", "condition"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb151_allocate", "test-digest": "84d1c820bdec4477", "shows": ["returning", "condition"], "how": "read", "reader": "claude-opus-5-6"}]}

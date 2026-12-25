@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: fd-external-global-value-of-series-relative-85
-      *> rules: [1985-FMT-X.4.2.2, 1985-SR-X.4.2.3-2]
+      *> rules: [1985-FMT-X.4.2.2, 1985-SR-X.4.2.3-2,
+      *>    1985-FMT-VIII.3.2.2]
       *> accept: [85]
       *> requires: [A.3-27]
       *> source-format: fixed
@@ -36,7 +37,8 @@
            BLOCK CONTAINS 2 TO 4 RECORDS
            RECORD CONTAINS 8 CHARACTERS
            LABEL RECORDS ARE STANDARD
-           VALUE OF FILE-ID IS "FDRXF.DAT" VOL-ID IS WVOL
+           VALUE OF SUITE-LABEL-ITEM IS "FDRXF.DAT"
+               SUITE-LABEL-ITEM-2 IS WVOL
            DATA RECORDS ARE XR1 XR2.
        01  XR1.
            05  XR1-K PIC X(2).
@@ -113,7 +115,8 @@
            BLOCK CONTAINS 2 TO 4 RECORDS
            RECORD CONTAINS 8 CHARACTERS
            LABEL RECORDS ARE STANDARD
-           VALUE OF FILE-ID IS "FDRXF.DAT" VOL-ID IS WVOL
+           VALUE OF SUITE-LABEL-ITEM IS "FDRXF.DAT"
+               SUITE-LABEL-ITEM-2 IS WVOL
            DATA RECORDS ARE XR1 XR2.
        01  XR1.
            05  XR1-K PIC X(2).

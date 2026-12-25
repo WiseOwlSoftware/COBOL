@@ -1,0 +1,146 @@
+      *>--- conformance-case
+      *> id: table14-nonfatal
+      *> rules: [2002-GR-14.5.12.1.5-T14.12,
+      *>    2014-GR-14.6.12.1.5-T14.15, 2002-GR-14.5.12.1.5-T14.25,
+      *>    2014-GR-14.6.12.1.5-T14.35, 2002-GR-14.5.12.1.5-T14.26,
+      *>    2014-GR-14.6.12.1.5-T14.36, 2002-GR-14.5.12.1.5-T14.27,
+      *>    2014-GR-14.6.12.1.5-T14.37, 2002-GR-14.5.12.1.5-T14.28,
+      *>    2014-GR-14.6.12.1.5-T14.38, 2002-GR-14.5.12.1.5-T14.30,
+      *>    2014-GR-14.6.12.1.5-T14.40, 2002-GR-14.5.12.1.5-T14.34,
+      *>    2014-GR-14.6.12.1.5-T14.44, 2002-GR-14.5.12.1.5-T14.57,
+      *>    2014-GR-14.6.12.1.5-T14.68, 2002-GR-14.5.12.1.5-T14.58,
+      *>    2014-GR-14.6.12.1.5-T14.69, 2002-GR-14.5.12.1.5-T14.75,
+      *>    2014-GR-14.6.12.1.5-T14.86, 2002-GR-14.5.12.1.5-T14.78,
+      *>    2014-GR-14.6.12.1.5-T14.89, 2002-GR-14.5.12.1.5-T14.79,
+      *>    2014-GR-14.6.12.1.5-T14.90, 2002-GR-14.5.12.1.5-T14.82,
+      *>    2014-GR-14.6.12.1.5-T14.93, 2002-GR-14.5.12.1.5-T14.86,
+      *>    2014-GR-14.6.12.1.5-T14.97, 2002-GR-14.5.12.1.5-T14.87,
+      *>    2014-GR-14.6.12.1.5-T14.98, 2002-GR-14.5.12.1.5-T14.88,
+      *>    2014-GR-14.6.12.1.5-T14.99, 2002-GR-14.5.12.1.5-T14.89,
+      *>    2014-GR-14.6.12.1.5-T14.100, 2002-GR-14.5.12.1.5-T14.115,
+      *>    2014-GR-14.6.12.1.5-T14.126, 2002-GR-14.5.12.1.5-T14.116,
+      *>    2014-GR-14.6.12.1.5-T14.127, 2002-GR-14.5.12.1.5-T14.120,
+      *>    2014-GR-14.6.12.1.5-T14.131, 2002-GR-14.5.12.1.5-T14.121,
+      *>    2014-GR-14.6.12.1.5-T14.132, 2002-GR-14.5.12.1.5-T14.123,
+      *>    2014-GR-14.6.12.1.5-T14.134]
+      *> accept: [2002, 2014]
+      *> requires: [A.4.7, A.4.11, A.4.14]
+      *> source-format: fixed
+      *>---
+      *> Table 14 of §2002:14.5.12.1.5 and §2014:14.6.12.1.5: these names
+      *> stand there with the category NF. After the USE procedure of
+      *> its level-2 name has completed normally, execution continues
+      *> with the next statement (§2014:14.6.12.1.3 rule 2).
+      *> Fails if a name is unknown, stands under another level-2 name
+      *> (another word is printed) or is fatal: the run unit then ends
+      *> after the declarative (§2014:14.6.12.1.2 rule 2), and AFTER and
+      *> every later line are missing.
+       >>TURN EC-DATA-CONVERSION CHECKING ON
+       >>TURN EC-I-O-AT-END CHECKING ON
+       >>TURN EC-I-O-EOP CHECKING ON
+       >>TURN EC-I-O-EOP-OVERFLOW CHECKING ON
+       >>TURN EC-I-O-FILE-SHARING CHECKING ON
+       >>TURN EC-I-O-INVALID-KEY CHECKING ON
+       >>TURN EC-I-O-RECORD-OPERATION CHECKING ON
+       >>TURN EC-OVERFLOW-STRING CHECKING ON
+       >>TURN EC-OVERFLOW-UNSTRING CHECKING ON
+       >>TURN EC-RANGE-INVALID CHECKING ON
+       >>TURN EC-RANGE-SEARCH-INDEX CHECKING ON
+       >>TURN EC-RANGE-SEARCH-NO-MATCH CHECKING ON
+       >>TURN EC-REPORT-COLUMN-OVERLAP CHECKING ON
+       >>TURN EC-REPORT-LINE-OVERLAP CHECKING ON
+       >>TURN EC-REPORT-NOT-TERMINATED CHECKING ON
+       >>TURN EC-REPORT-PAGE-LIMIT CHECKING ON
+       >>TURN EC-REPORT-PAGE-WIDTH CHECKING ON
+       >>TURN EC-STORAGE-NOT-ALLOC CHECKING ON
+       >>TURN EC-STORAGE-NOT-AVAIL CHECKING ON
+       >>TURN EC-VALIDATE-CONTENT CHECKING ON
+       >>TURN EC-VALIDATE-FORMAT CHECKING ON
+       >>TURN EC-VALIDATE-RELATION CHECKING ON
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. T14NF.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-DATA.
+       D1-P.
+           DISPLAY "DATA "
+               FUNCTION EXCEPTION-STATUS.
+       D2 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-I-O.
+       D2-P.
+           DISPLAY "I-O "
+               FUNCTION EXCEPTION-STATUS.
+       D3 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-OVERFLOW.
+       D3-P.
+           DISPLAY "OVERFLOW "
+               FUNCTION EXCEPTION-STATUS.
+       D4 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-RANGE.
+       D4-P.
+           DISPLAY "RANGE "
+               FUNCTION EXCEPTION-STATUS.
+       D5 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-REPORT.
+       D5-P.
+           DISPLAY "REPORT "
+               FUNCTION EXCEPTION-STATUS.
+       D6 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-STORAGE.
+       D6-P.
+           DISPLAY "STORAGE "
+               FUNCTION EXCEPTION-STATUS.
+       D7 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-VALIDATE.
+       D7-P.
+           DISPLAY "VALIDATE "
+               FUNCTION EXCEPTION-STATUS.
+       END DECLARATIVES.
+       MAIN SECTION.
+       M1.
+           RAISE EXCEPTION EC-DATA-CONVERSION.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-I-O-AT-END.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-I-O-EOP.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-I-O-EOP-OVERFLOW.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-I-O-FILE-SHARING.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-I-O-INVALID-KEY.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-I-O-RECORD-OPERATION.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-OVERFLOW-STRING.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-OVERFLOW-UNSTRING.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-RANGE-INVALID.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-RANGE-SEARCH-INDEX.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-RANGE-SEARCH-NO-MATCH.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-REPORT-COLUMN-OVERLAP.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-REPORT-LINE-OVERLAP.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-REPORT-NOT-TERMINATED.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-REPORT-PAGE-LIMIT.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-REPORT-PAGE-WIDTH.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-STORAGE-NOT-ALLOC.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-STORAGE-NOT-AVAIL.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-VALIDATE-CONTENT.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-VALIDATE-FORMAT.
+           DISPLAY "AFTER".
+           RAISE EXCEPTION EC-VALIDATE-RELATION.
+           DISPLAY "AFTER".
+           STOP RUN.

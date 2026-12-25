@@ -24,12 +24,11 @@ from typing import Callable, Iterable, Mapping
 
 from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
                         SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
-from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, PROMISES_OF_CHAR, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME, SUITE_COMPUTER,
-                               SUITE_DISPLAY_DEVICE,
-                               SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LOCALE, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME,
-                               SUITE_LOCALE_NATIONAL, SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL, SUITE_PARTIAL_LC_COLLATE,
-                               SUITE_RECORD_DELIMITER, SUITE_SEND_FEATURE, SUITE_SWITCH,
-                               SYSTEM_NAME)
+from implementor_names import (DEFAULT_LOCALES, PLACEHOLDERS, PROMISES_OF_CHAR, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME,
+                               SUITE_COMPUTER, SUITE_DISPLAY_DEVICE, SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LABEL_ITEM, SUITE_LABEL_ITEM_2,
+                               SUITE_LOCALE_CURRENCY, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME, SUITE_LOCALE_NATIONAL,
+                               SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL, SUITE_RECORD_DELIMITER, SUITE_SEND_FEATURE,
+                               SUITE_SWITCH, SYSTEM_NAME)
 
 # ── the names a program defines ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -2428,7 +2427,9 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
       tape file's (§1985:VII.2.8.3 SR2), a hardware element an implementation need not implement (§1985:I.1.5.2.5.1). From
       2002 that element is on the list of processor-dependent elements, so a test whose `requires` names it
       (`TAPE_DELIMITER_ELEMENT`) may write STANDARD-1, a word of the format and no implementor's name: an implementation
-      that claims the element accepts it, and the test is NOT APPLICABLE to any other."""
+      that claims the element accepts it, and the test is NOT APPLICABLE to any other;
+    - a VALUE OF clause of any implementor-name but the placeholders of `_LABEL_ITEMS` (§1985:C.2 item 59).
+    SUITE_LOCALE_CURRENCY, characters of a locale, stands as the literal of a VALUE clause."""
     accepted = set(editions)
     held = [e for e in _SYSTEM_NAME_RULES if e in accepted]  # oldest first
     if not held:
@@ -2487,6 +2488,19 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
                 f"{name.upper} is an entry-convention-name, which a conforming {year} implementation need not define "
                 f"(§2002:B.1 item 44); a portable test writes {SUITE_ENTRY_CONVENTION}, which the harness replaces with a name of "
                 f"the compiler's own"))
+    for name in _label_items(tokens):
+        if name.upper in _LABEL_ITEMS:
+            slots.add(id(name))
+        else:
+            issues.append(PortabilityIssue(
+                name.line, name.source, f"VALUE OF {name.upper}",
+                f"{name.upper} is an implementor-name, which a conforming {year} implementation need not define (§1985:C.2 item 59); "
+                f"a portable test writes {' or '.join(_LABEL_ITEMS)}, which the harness replaces with a name of the compiler's own"))
+    # Characters of a locale, which stand where any alphanumeric literal of a VALUE clause does.
+    for a, b, c in zip(tokens, tokens[1:], tokens[2:]):
+        operand = c if b.upper == "IS" else b
+        if a.kind == WORD and a.upper == "VALUE" and operand.upper == SUITE_LOCALE_CURRENCY:
+            slots.add(id(operand))
     in_place = {t.upper for t in tokens if id(t) in slots}
     at_85 = "85" in accepted
     for t in tokens:
@@ -2509,7 +2523,7 @@ _NATIONAL_CODE_NAME = "national code-name"
 _PLACEHOLDERS_OF = {_ENTRY: (SUITE_SWITCH, SUITE_FEATURE, SUITE_SEND_FEATURE, SUITE_DISPLAY_DEVICE, SUITE_ACCEPT_DEVICE),
                     _SWITCH_ENTRY: (SUITE_SWITCH,),
                     _CODE_NAME: (SUITE_CODE_NAME,),
-                    _LOCALE_OPERAND: (SUITE_LOCALE, *OTHER_LOCALES, SUITE_PARTIAL_LC_COLLATE, SUITE_LOCALE_NATIONAL, SUITE_LOCALE_NAME,
+                    _LOCALE_OPERAND: (*DEFAULT_LOCALES, SUITE_LOCALE_NATIONAL, SUITE_LOCALE_NAME,
                                       SUITE_LOCALE_MISSING),
                     _ORDER_OPERAND: (SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL)}
 
@@ -2538,6 +2552,31 @@ def written_out_names(tokens: list[Token]) -> list[PortabilityIssue]:
                     f"({'§2023:12.3.7.4 GR5' if entry.what == _LOCALE_OPERAND else '§2023:12.3.7.4 GR17'}); a portable test writes "
                     f"{' or '.join(held)}, which the harness replaces with a name of the compiler's own"))
     return issues
+
+
+#: The placeholders of the implementor-names of a VALUE OF clause.
+_LABEL_ITEMS = (SUITE_LABEL_ITEM, SUITE_LABEL_ITEM_2)
+#: The first words of the clauses that may follow a VALUE OF clause in a file description entry (§1985:VII.3.2.2, X.4.2.2, XIII.3.2.2).
+_AFTER_VALUE_OF = frozenset({"IS", "EXTERNAL", "GLOBAL", "BLOCK", "RECORD", "LABEL", "DATA", "LINAGE", "CODE-SET", "REPORT", "REPORTS"})
+
+
+def _label_items(tokens: list[Token]) -> list[Token]:
+    """Each implementor-name of a VALUE OF clause: `VALUE OF {implementor-name-1 [IS] {data-name-1 | literal-1}} ...`
+    (§1985:VII.3.9.2), whose data-name may be qualified (§1985:VII.3.9.3 SR1)."""
+    found: list[Token] = []
+    n = len(tokens)
+    for i in range(n - 2):
+        if not (tokens[i].kind == WORD and tokens[i].upper == "VALUE" and tokens[i + 1].kind == WORD and tokens[i + 1].upper == "OF"):
+            continue
+        j = i + 2
+        while j < n and tokens[j].kind == WORD and tokens[j].upper not in _AFTER_VALUE_OF:
+            found.append(tokens[j])
+            j += 1 + (j + 1 < n and tokens[j + 1].upper == "IS")
+            j += 1  # the data-name or the literal
+            while j < n and tokens[j].kind == WORD and tokens[j].upper in ("OF", "IN"):
+                j += 2
+            j, _ = skip_parens(tokens, j)  # a subscript, which SR1 refuses: a test of that refusal writes it
+    return found
 
 
 def _entry_conventions(tokens: list[Token]) -> list[Token]:

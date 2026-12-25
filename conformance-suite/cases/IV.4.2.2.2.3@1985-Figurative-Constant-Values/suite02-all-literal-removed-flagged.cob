@@ -2,7 +2,7 @@
       *> id: suite02-all-literal-removed-flagged
       *> rules: [1985-SR-IV.4.2.2.2.3-L3.2]
       *> flag: {kind: syntax, at: [2002]}
-      *> control: suite02-all-literal-removed-control
+      *> control: suite02-all-literal-removed-flagged-control
       *> constructs: [all-literal-multichar-numeric-removed-2002]
       *> source-format: fixed
       *>---
@@ -17,8 +17,8 @@
       *> multi-character ALL literal moved to a numeric item, the one
       *> violation at 2002; it is legal at 85, where the same program
       *> is the 85 test of that rule. Its control
-      *> suite02-all-literal-removed-control is the program without
-      *> it.
+      *> suite02-all-literal-removed-flagged-control moves an ALL
+      *> literal of one character.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TW2ALL.
        DATA DIVISION.

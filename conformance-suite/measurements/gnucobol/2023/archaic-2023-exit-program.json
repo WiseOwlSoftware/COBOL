@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.14-EXIT", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:14.9.14.2", "defects": ["PB9751"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.14-EXIT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.14-EXIT"}}}

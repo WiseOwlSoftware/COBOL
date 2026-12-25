@@ -1,0 +1,14 @@
+{"rule-digest": "6b4e2aa4fb182733",
+ "parts": [
+  {"id": "required", "text": "the PICTURE clause must be specified for every elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "exceptions", "text": "except an index data item or the subject of the RENAMES clause", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "the clause is prohibited for an index data item", "observable": "yes", "restricts": "yes"},
+  {"id": "renames", "text": "and for the subject of the RENAMES clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_5_9_3-5", "test-digest": "cd883e16a63dafd3", "shows": ["required"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-VI_5_9_3-5-control", "test-digest": "c91464ae5436ff8c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-picture-of-a-renames-entry", "test-digest": "59d0d492fae02a6f", "shows": ["renames"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-picture-of-a-renames-entry-control", "test-digest": "99d778417c99c9ea", "shows": ["exceptions"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-picture-of-an-index-data-item", "test-digest": "221c3aff3423ac81", "shows": ["index"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "r85-picture-of-an-index-data-item-control", "test-digest": "1caaffb9c43d6b4f", "shows": ["exceptions"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_1985-PICTURE-legal-forms", "test-digest": "acd0cc703be8685d", "shows": ["exceptions"], "how": "read", "reader": "claude-opus-5-6"}]}

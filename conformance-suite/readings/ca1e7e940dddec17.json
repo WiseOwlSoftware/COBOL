@@ -3,4 +3,5 @@
   {"id": "raised", "text": "a SEARCH that matches no entry raises EC-RANGE-SEARCH-NO-MATCH", "observable": "yes", "restricts": "no"},
   {"id": "nonfatal", "text": "it is non-fatal", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_79", "test-digest": "d3017dece4483c4d", "shows": ["raised", "nonfatal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_79", "test-digest": "d3017dece4483c4d", "shows": ["raised", "nonfatal"], "how": "read", "reader": "sonnet"},
+  {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

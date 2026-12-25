@@ -148,7 +148,7 @@ AFTER
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last`
 - `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last-control`
@@ -159,6 +159,8 @@ AFTER
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-SR-VI_6_24_3-3`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/debugging-procedure-does-not-follow-the-close-of-stop-run-85`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/g85_z07`
+- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/obsolete-85-stop-literal`
+- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/obsolete-85-stop-literal-control`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/pb5809_stop_symbolic_character`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/pb7030_stop_forms_85`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/stop-all-literal-85`

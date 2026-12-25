@@ -6,6 +6,7 @@
   {"id": "alignment", "text": "by the alignment rules", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "compute-multi-receiver-size-error", "test-digest": "1dd313fc2f0f4a41", "shows": ["each", "size-error"], "how": "read", "reader": "opus"},
+  {"test": "compute_stores_by_the_alignment_rules", "test-digest": "c4c591b51608c485", "shows": ["each", "alignment"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["size-error"], "how": "read", "reader": "opus"},
   {"test": "pb157_compute_multi_sizeerr", "test-digest": "b77ea526f4ade4dc", "shows": ["each", "size-error"], "how": "read", "reader": "opus"},
   {"test": "pb51_compute_figurative_zero", "test-digest": "bf83ab3960185a21", "shows": ["each"], "how": "read", "reader": "sonnet"},

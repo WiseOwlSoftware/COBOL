@@ -1,5 +1,7 @@
 {"rule-digest": "fc1cc1a53249e572",
  "parts": [
-  {"id": "rule", "text": "it permits and forbids nothing: \"One of the separator periods may be omitted\"", "observable": "yes", "restricts": "no"}],
+  {"id": "omit", "text": "SPECIAL-NAMES without a clause is accepted with one period", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-12_2_6_2-27", "test-digest": "cabbc93018f48ec0", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-12_2_6_2-27", "test-digest": "cabbc93018f48ec0", "shows": ["omit"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1090_empty_special_names_two_periods", "test-digest": "907c1850f20fb682", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

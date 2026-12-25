@@ -187,13 +187,14 @@ TIME OK
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.1-ACCEPT/accept_leftmost_characters`
 - `conformance-suite/cases/14.9.1-ACCEPT/pb6119-accept-bare-verb`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/1985-FMT-VI_6_5_2`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/1985-GR-VI_6_5_4-9`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/1985-SR-VI_6_5_3-1`
+- `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/1985-SR-VI_6_5_3-1-control`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_f12_01`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_f12_02`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_pb5856`
@@ -201,6 +202,8 @@ TIME OK
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z06`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/g85_z08`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/pb7030_accept_from_mnemonic_85`
+- `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/r85-accept-from-a-switch`
+- `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/r85-accept-from-a-switch-control`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/r85-accept-from-mnemonic-name`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/r85-accept-from-time-of-day`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/w85_pb7151_accept_formats`

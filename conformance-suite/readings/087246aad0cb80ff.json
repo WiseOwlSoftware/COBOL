@@ -6,9 +6,11 @@
   {"id": "raising-object", "text": "RAISING identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "raising-last", "text": "RAISING LAST EXCEPTION", "observable": "yes", "restricts": "no"},
   {"id": "perform", "text": "EXIT PERFORM and CYCLE", "observable": "yes", "restricts": "no"},
-  {"id": "procedure", "text": "EXIT PARAGRAPH and EXIT SECTION", "observable": "yes", "restricts": "no"}],
+  {"id": "procedure", "text": "EXIT PARAGRAPH and EXIT SECTION", "observable": "yes", "restricts": "no"},
+  {"id": "archaic", "text": "the program format is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_14_3-5", "test-digest": "fada72b6581e7466", "shows": ["raising-object"], "how": "read", "reader": "opus"},
+  {"test": "archaic-2023-exit-program", "test-digest": "92d6875527f7feeb", "shows": ["program", "archaic"], "how": "read", "reader": "opus"},
   {"test": "exit_leaves_when_from_any_nesting", "test-digest": "a17ebca7b7233f2d", "shows": ["perform", "procedure"], "how": "read", "reader": "opus"},
   {"test": "exit_perform_cycle", "test-digest": "4b785ac117e64a04", "shows": ["perform"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_last", "test-digest": "2872625cfad9f39d", "shows": ["program", "raising-last"], "how": "read", "reader": "sonnet"},

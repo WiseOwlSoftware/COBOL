@@ -1,7 +1,7 @@
 {"rule-digest": "7cb17a6969c4044f",
  "parts": [
   {"id": "supported", "text": "a physical file that supports the operations is opened I-O", "observable": "yes", "restricts": "no"},
-  {"id": "status-37", "text": "otherwise the OPEN is unsuccessful", "observable": "yes", "restricts": "no"}],
+  {"id": "status-37", "text": "a physical file that does not: status 37, the OPEN is unsuccessful; which device-names and literals identify such a file", "observable": "implementor", "restricts": "no", "clause": "§2002:12.3.4.3 GR1", "quote": "The implementor shall specify the consistency rules for data-name-1, device-name-1, and literal-1."}],
  "pairs": [
-  {"test": "g2002_open_table21_seq_relative", "test-digest": "5caf7d84cb352e1d", "shows": ["supported"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002_open_table21_seq_relative", "test-digest": "5caf7d84cb352e1d", "shows": ["supported"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_f20_02-use-85", "test-digest": "95c55741a90bd6e0", "shows": ["supported"], "how": "read", "reader": "claude-opus-5-6"}]}

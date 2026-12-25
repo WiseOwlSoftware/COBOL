@@ -48,9 +48,14 @@ import implementor_names  # this directory's: the placeholders an adapter suppli
 PASS, FAIL, UNLOCATED, NOT_APPLICABLE, NO_VERDICT = "PASS", "FAIL", "UNLOCATED", "NOT APPLICABLE", "NO VERDICT"
 VERDICTS = (PASS, FAIL, UNLOCATED, NOT_APPLICABLE, NO_VERDICT)
 
-#: The three operations an adapter performs (§5): compile and run an accepted test, and compile a flagged test with
-#: the standard-conformance warning mechanism invoked (ISO 4.2.2).
-OPERATIONS = ("compile", "run", "flag")
+#: The operations an adapter performs (§5): compile and run an accepted test, compile a flagged test with the
+#: standard-conformance warning mechanism invoked (§2023:4.2.2), and compile a test of an obsolete or archaic element with the
+#: mechanism invoked that indicates its use (§1985:I.1.5.2.3; §2023:4.2.12, 4.2.13).
+OPERATIONS = ("compile", "run", "flag", "elements")
+#: The operations that are a compile of the test's source.
+COMPILES = tuple(op for op in OPERATIONS if op != "run")
+#: §3.2: the flag kinds of a test whose element the `elements` operation indicates.
+ELEMENT_KINDS = ("obsolete", "archaic")
 #: A placeholder of a command template: `{name}`.
 PLACEHOLDER = re.compile(r"\{([a-z][a-z0-9-]*)\}")
 #: The placeholders the harness fills for every test: the source file and program name it chose in the test's own
@@ -91,7 +96,7 @@ NAME = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.[13]-[0-9]+(?:-[a-z]+)?)$")
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "implementor-names",
-                            "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
+                            "variables", "source-extension", "name-limit", *OPERATIONS, "diagnostic",
                             "crash-exit-codes", "crash-report", "compiler-remark", "environment", "assign", "hook", "compile-server", "edition-options",
                             "termination", "repository", "default-locales"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "constructs", "implementor-defined",
@@ -212,7 +217,7 @@ class CompileServer:
 
     #: the worker's argv template; its first word is the compiler's command, shared with every served operation.
     command: tuple[str, ...]
-    #: the operations (of `compile` and `flag`) sent to the worker; `run` never is: a program runs as its own process.
+    #: the operations (of `COMPILES`) sent to the worker; `run` never is: a program runs as its own process.
     operations: tuple[str, ...]
 
 
@@ -427,7 +432,7 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
                                     f"({', '.join(sorted(BUILTIN_PLACEHOLDERS))}) nor one of its variables")
         commands[op] = tuple(template)
     problems += [f"{name}: {op} has no {FORMAT_OPTIONS} argument, so source-formats would not reach it"
-                 for op in ("compile", "flag") if commands.get(op) is not None and FORMAT_OPTIONS not in commands[op]]
+                 for op in COMPILES if commands.get(op) is not None and FORMAT_OPTIONS not in commands[op]]
     options = raw.get("edition-options", {})
     if not isinstance(options, dict) or not all(_template(v) and v for v in options.values()):
         problems.append(f"{name}: edition-options maps an edition to its arguments (a list of strings)")
@@ -437,7 +442,7 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
                  for v in options.values() for a in v for p in PLACEHOLDER.findall(a)]
     if options:
         problems += [f"{name}: {op} has no {EDITION_OPTIONS} argument, so edition-options would not reach it"
-                     for op in ("compile", "flag") if commands.get(op) is not None and EDITION_OPTIONS not in commands[op]]
+                     for op in COMPILES if commands.get(op) is not None and EDITION_OPTIONS not in commands[op]]
     repository = _load_repository(name, raw.get("repository"), commands, bool(options), allowed, problems)
     server = _load_compile_server(name, raw.get("compile-server"), commands, allowed, problems)
     diagnostic = re.compile(r"(?!)")
@@ -511,7 +516,7 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
 def _load_repository(name: str, raw: Any, commands: dict[str, tuple[str, ...] | None], edition_options: bool, allowed: frozenset[str],
                      problems: list[str]) -> Repository | None:
     """The adapter's `repository`, or None when it names none; each problem is appended to `problems`."""
-    reach = [op for op in ("compile", "flag") if REPOSITORY_OPTIONS in (commands.get(op) or ())]
+    reach = [op for op in COMPILES if REPOSITORY_OPTIONS in (commands.get(op) or ())]
     if raw is None:
         problems += [f"{name}: {op} has {REPOSITORY_OPTIONS} and the adapter no repository" for op in reach]
         return None
@@ -525,7 +530,7 @@ def _load_repository(name: str, raw: Any, commands: dict[str, tuple[str, ...] | 
         return None
     problems += [f"{name}: repository asks for {m} on and off with the same arguments" for m, s in states.items() if s["on"] == s["off"]]
     problems += [f"{name}: {what} has no {REPOSITORY_OPTIONS} argument, so repository would not reach it"
-                 for what, has in (*((op, op in reach) for op in ("compile", "flag") if commands.get(op) is not None),
+                 for what, has in (*((op, op in reach) for op in COMPILES if commands.get(op) is not None),
                                    ("repository's compile", REPOSITORY_OPTIONS in raw["compile"])) if not has]
     if FORMAT_OPTIONS not in raw["compile"]:
         problems.append(f"{name}: repository's compile has no {FORMAT_OPTIONS} argument, so source-formats would not reach it")
@@ -546,8 +551,8 @@ def _load_compile_server(name: str, raw: Any, commands: dict[str, tuple[str, ...
     command, operations = (raw.get("command"), raw.get("operations")) if isinstance(raw, dict) else (None, None)
     if (not isinstance(raw, dict) or set(raw) - {"command", "operations"} or not _template(command) or not command
             or not isinstance(operations, list) or not operations or len(set(operations)) != len(operations)
-            or not all(op in ("compile", "flag") for op in operations)):
-        problems.append(f"{name}: compile-server is {{\"command\": [argv template], \"operations\": [compile and/or flag]}}")
+            or not all(op in COMPILES for op in operations)):
+        problems.append(f"{name}: compile-server is {{\"command\": [argv template], \"operations\": [any of {', '.join(COMPILES)}]}}")
         return None
     for arg in command:
         for p in PLACEHOLDER.findall(arg):

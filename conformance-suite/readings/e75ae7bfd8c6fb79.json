@@ -14,9 +14,9 @@
  "pairs": [
   {"test": "1985-FMT-IX_3_2_2", "test-digest": "372ced6e783f11c5", "shows": ["block-records", "record-contains", "label-standard", "data-record"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VIII_3_2_2", "test-digest": "0157b73c9e94038d", "shows": ["block-records", "record-contains", "label-standard", "data-record"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-IX_3_2_4-6", "test-digest": "0b31ded9f0051222", "shows": ["value-of"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IX_3_2_4-6", "test-digest": "1f7eb142ccae5049", "shows": ["value-of"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_1_3_1-p3", "test-digest": "d598e4bf813a4107", "shows": ["record-range"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VIII_3_2_4-6", "test-digest": "08202c1e74806953", "shows": ["value-of"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_3_2_4-6", "test-digest": "d1397da5972ea427", "shows": ["value-of"], "how": "read", "reader": "opus"},
   {"test": "e85-label-records-omitted-rel-idx", "test-digest": "14e815d0cc7de64b", "shows": ["label-omitted"], "how": "read", "reader": "opus", "places": 2},
   {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["block-range", "record-varying"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_08", "test-digest": "cd8698384b05e286", "shows": ["block-range", "record-varying"], "how": "read", "reader": "opus"},

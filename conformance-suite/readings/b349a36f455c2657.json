@@ -2,4 +2,4 @@
  "parts": [
   {"id": "term", "text": "says what the entry furnishes", "observable": "no", "restricts": "no", "clause": "§1985:VII.3.2.1 p1", "quote": "The file description entry furnishes information concerning the physical structure"}],
  "pairs": [
-  {"test": "1985-GR-VII_3_2_1-p1", "test-digest": "0b2e7291399a066a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VII_3_2_1-p1", "test-digest": "0b86ac61f26c2b70", "shows": [], "how": "read", "reader": "opus"}]}

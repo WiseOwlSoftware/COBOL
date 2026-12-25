@@ -40,7 +40,7 @@ def _directive(name: str) -> str:
 #: Edition -> element -> what it is written with: a pattern of the entry or statement as `reach.stream` spells it, or a fact of its lines.
 ELEMENTS: dict[str, dict[str, str]] = {
     "85": {
-        "obsolete: C.1(2)": r"ALL <A:(?!1:)[^>]*>",
+        "obsolete: C.1(2)": r"^(?!INSPECT |UNSTRING )(?:.* )?ALL <A:(?!1:)[^>]*>",   # there ALL is a word of the statement's format
         "obsolete: C.1(3)": r"(?:AUTHOR|INSTALLATION|DATE-WRITTEN|DATE-COMPILED|SECURITY)",
         "obsolete: C.1(4)": r"MEMORY (?:SIZE )?<#:",
         "obsolete: C.1(5)": r"RERUN",

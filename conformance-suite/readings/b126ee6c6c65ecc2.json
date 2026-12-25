@@ -2,4 +2,6 @@
  "parts": [
   {"id": "obsolete", "text": "the module is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XVI_1_4_3-1", "test-digest": "71a781b16c255cfe", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XVI_1_4_3-1", "test-digest": "71a781b16c255cfe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-segment-limit", "test-digest": "5d5cbb9632d02aa6", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-segment-number", "test-digest": "72b04f86b398ad73", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

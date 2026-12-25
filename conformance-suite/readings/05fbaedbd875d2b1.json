@@ -1,5 +1,7 @@
 {"rule-digest": "05fbaedbd875d2b1",
  "parts": [
-  {"id": "same", "text": "the specifications of the DATA RECORDS clause of the Sequential I-O module hold for an indexed file", "observable": "yes", "restricts": "no"}],
+  {"id": "same", "text": "the specifications of the DATA RECORDS clause of the Sequential I-O module hold for an indexed file", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "the DATA RECORDS clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IX_3_2_4-3", "test-digest": "5cdfac5eecd59dec", "shows": ["same"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-IX_3_2_4-3", "test-digest": "5cdfac5eecd59dec", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-data-records", "test-digest": "dc2754b53743e459", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

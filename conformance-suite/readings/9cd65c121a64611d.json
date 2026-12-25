@@ -1,0 +1,7 @@
+{"rule-digest": "9cd65c121a64611d",
+ "parts": [
+  {"id": "any-character", "text": "comment-text-1 may contain any character of the coded character set", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "except for control characters as specified in clause 6", "observable": "implementor", "restricts": "no", "clause": "§2023:6.1", "quote": "whether such control characters may be specified in comments"}],
+ "pairs": [
+  {"test": "SR-7_3_19_3-1", "test-digest": "23874d2b1f3a93c1", "shows": ["any-character"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_page_has_no_effect_on_the_program", "test-digest": "61c319622ca3a960", "shows": ["any-character"], "how": "read", "reader": "claude-opus-5-6"}]}

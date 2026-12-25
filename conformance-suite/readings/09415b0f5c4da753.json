@@ -1,6 +1,11 @@
 {"rule-digest": "09415b0f5c4da753",
  "parts": [
   {"id": "any", "text": "a comment-entry may be any combination of characters", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "it is an obsolete element", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.2.2.4", "quote": "Comment-entry is an obsolete element in Standard COBOL"}],
+  {"id": "obsolete", "text": "the comment-entry is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-IV_4_2_2_4-p1", "test-digest": "e9a8e67435fa0537", "shows": ["any"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IV_4_2_2_4-p1", "test-digest": "e9a8e67435fa0537", "shows": ["any"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-author", "test-digest": "6542bce61c8de8c6", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-date-compiled", "test-digest": "34e66e6a1dc32703", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-date-written", "test-digest": "d3f77dbc26beae2c", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-installation", "test-digest": "94efdc0b84ae99bb", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-security", "test-digest": "a3ebfc6225385dd1", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

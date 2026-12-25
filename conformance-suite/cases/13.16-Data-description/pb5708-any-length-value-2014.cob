@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: pb5708-any-length-value-2014
       *> rules: [SR-13.16.3-17, 2014-FMT-13.16.1, 2014-SR-13.16.2-17]
-      *> accept: [2014]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.16.2 SR17: "If the ANY LENGTH clause is specified, the
       *> only other clauses permitted are level-number, entry-name,

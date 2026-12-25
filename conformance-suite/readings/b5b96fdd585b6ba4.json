@@ -3,4 +3,5 @@
   {"id": "initiates", "text": "OPEN begins the processing of the file", "observable": "yes", "restricts": "no"},
   {"id": "obsolete", "text": "REVERSED is an obsolete element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_3_6_1-p1-use-85", "test-digest": "f3295637dcf18b4d", "shows": ["initiates"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VII_3_6_1-p1-use-85", "test-digest": "f3295637dcf18b4d", "shows": ["initiates"], "how": "read", "reader": "sonnet"},
+  {"test": "obsolete-85-open-reversed", "test-digest": "5db633db1e5b32ec", "shows": ["obsolete"], "how": "read", "reader": "opus"}]}

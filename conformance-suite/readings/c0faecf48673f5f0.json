@@ -5,5 +5,6 @@
   {"id": "nouse", "text": "their declaratives are not executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_10-1-implicit-close", "test-digest": "4abd590367bca3d8", "shows": ["close"], "how": "read", "reader": "sonnet"},
+  {"test": "files_closed_at_termination_when_a_close_fails", "test-digest": "e774bd221897389c", "shows": ["close", "errors", "nouse"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "open_files_closed_at_termination", "test-digest": "22782cceb690589f", "shows": ["close"], "how": "read", "reader": "sonnet"},
   {"test": "termination_executes_no_use_procedure", "test-digest": "f81a70a1315d0da9", "shows": ["nouse"], "how": "read", "reader": "sonnet"}]}

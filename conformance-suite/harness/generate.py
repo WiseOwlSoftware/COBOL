@@ -174,8 +174,9 @@ FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-depende
 #: §3.2: the kinds whose test is also accepted where it is flagged. The warning mechanism of a FLAG directive is enabled by the
 #: program itself, and that of the external repository (§2023:8.13 p4) by the test's compilation, so its test is a legal program
 #: that runs and draws a diagnostic at its marked line, which its control, the program without what enables the mechanism or
-#: without what it flags, does not draw at its own.
-ACCEPTED_KINDS = ("directive", "repository")
+#: without what it flags, does not draw at its own. An obsolete or archaic element is legal text of its edition too, and the
+#: mechanism that indicates its use is one the user invokes (§1985:I.1.5.2.3; §2023:4.2.12, 4.2.13).
+ACCEPTED_KINDS = ("directive", "repository", *config.ELEMENT_KINDS)
 #: §3.2: the rows whose violation is a syntax violation, and those whose `flag: syntax` says in `why` what makes it one: a general rule;
 #: an argument rule, whose "number, class, category, and type of argument-1" a syntax rule takes up (§2023:8.4.3.2.3 SR8); and a
 #: returned-value rule that states the class or category of the value, which the syntax rules of the statement that takes it read.
@@ -353,6 +354,9 @@ class Inputs:
     #: wiseowl/diagnostics/<id>.json: test id -> {"refuse-at": [...], "warn-at": [...], "expect": "..."}: the editions at
     #: which WiseOwl refuses the program and those at which it compiles it with a warning, and the code or text reported.
     diagnostics: dict[str, dict[str, Any]]
+    #: Does WiseOwl's profile claim the optional or processor-dependent element (a name of `requires`)? A test that requires one it does
+    #: not claim is NOT APPLICABLE to WiseOwl, and its diagnosis may be the refusal of that element.
+    claimed: Callable[[str], bool]
     #: The two evidence predicates of the report, injectable so the self-test can drive every witness kind.
     determined: Callable[[dict[str, Any]], bool]
     derived: Callable[[dict[str, Any]], bool]
@@ -1356,7 +1360,8 @@ def check_cases(reader: Reader) -> None:
         except ValueError as e:
             reader.refuse(where, 1, f"{test_id}: {key}: {e}")
             continue
-        if overlap := sorted(set(spelled.get("refuse-at", ())) & set(case.accept), key=inputs.editions.index):
+        if overlap := sorted((e for e in set(spelled.get("refuse-at", ())) & set(case.accept)
+                              if not _unclaimed(case, e, inputs)), key=inputs.editions.index):
             reader.refuse(where, 1, f"{test_id}: WiseOwl refuses it at {', '.join(overlap)}, where the test must be "
                                     f"accepted")
         # A warning is the compiler's report on a program it COMPILES: at an edition the test is accepted at, or at one
@@ -1543,7 +1548,7 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
         if refused := [e for e in flag.at if e not in case.accept]:
             reader.refuse(rel, 1, f"flag {flag.kind} at {', '.join(refused)}, where the test is not accepted: the mechanism "
                                   f"flags legal text (§3.2)")
-        if "85" in flag.at:
+        if "85" in flag.at and flag.kind != "obsolete":
             reader.refuse(rel, 1, f"flag {flag.kind} at 85, whose text has no such mechanism (§3.2)")
         if flag.kind == "repository" and not (case.compilations and case.compilations[-1][2]):
             reader.refuse(rel, 1, "flag repository on a test whose own compilation does not ask for the check (`compilations`, §3.1)")
@@ -1575,8 +1580,15 @@ def _check_site(reader: Reader, case: Case, control: Case) -> None:
     if len(control.marks) != marks:
         reader.refuse(case.path, 1, f"it marks {marks} line(s) and its control {case.control} "
                                     f"{len(control.marks)}: a control marks the place its test marks (§3.2)")
+    if flag.kind in config.ELEMENT_KINDS:
+        for e in flag.at:
+            held, there = case.marked_elements.get(e, []), control.marked_elements.get(e, [])
+            if len(held) != 1 or not held[0].startswith(flag.kind) or there:
+                reader.refuse(case.path, 1, f"flag {flag.kind} at {e}, where its marked place holds {', '.join(held) or 'no element'} and "
+                                            f"that of its control {case.control} {', '.join(there) or 'none'}: the place holds one "
+                                            f"{flag.kind} element of the edition's list, and the control's none (§3.2)")
     if flag.kind in ACCEPTED_KINDS:
-        return   # the text a directive flags can be what its control lacks
+        return   # the text that is flagged can be what its control lacks
     for e in flag.at:
         held, there = set(case.marked_elements.get(e, ())), set(control.marked_elements.get(e, ()))
         if held != there:
@@ -1655,6 +1667,11 @@ def several(case: Case) -> dict[str, Any]:
         return {}
     return {"compilations": [{"file": None if f is None else _posix(case.path.parent / f), "update": update, "check": check}
                              for f, update, check in case.compilations]}
+
+
+def _unclaimed(case: Case, edition: str, inputs: Inputs) -> bool:
+    """Does the test need an element at the edition that WiseOwl's profile does not claim, so that the edition lets WiseOwl refuse it?"""
+    return any(requires.applies(n, edition, inputs.optional) and not inputs.claimed(n) for n in case.requires)
 
 
 def staging(case: Case) -> dict[str, Any]:
@@ -1990,6 +2007,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     problems += bad_closed
     diagnostics, bad_diagnostics = config.load_sidecars(DIAGNOSTICS_DIR, SUITE)
     bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
+    wiseowl_profile, _ = config.load_profile(SUITE / "profiles" / "wiseowl.json")   # its problems are reported with the other profiles', below
     options, bad_options = config.load_sidecars(OPTIONS_DIR, SUITE)
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
@@ -2026,7 +2044,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     inputs = Inputs(
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
         requirable=annex_names(spec) | frozenset(requires.ASSUMED) | frozenset(optional), optional=optional,
-        implementor_defined=a1, diagnostics=diagnostics,
+        implementor_defined=a1, diagnostics=diagnostics, claimed=wiseowl_profile.claims if wiseowl_profile else lambda name: True,
         determined=schema.determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
@@ -2254,8 +2272,10 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
              **{t: {"refuse-at": ["2023"], "expect": "X1"} for t in ("marked-flag", "unmarked-control", "conflict", "unclosed-flag", "library-flag")},
             "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
             "directed": {"warn-at": ["2002", "2014", "2023"], "expect": "W2"},
+            "vintage": {"warn-at": ["85"], "expect": "W4"},
             "apart": {"warn-at": ["2002", "2014", "2023"], "expect": "W3"},
             "own": {"warn-at": ["2023"], "expect": "W1"}},
+        claimed=lambda name: name != "A.3-2",
         determined=lambda r: r["rule-id"] in ("DOC-A.1-9", "DOC-A.1-10"), derived=lambda r: bool(r.get("derivation")),
         reserved={"85": frozenset({"IDENTIFICATION", "DIVISION", "PROGRAM-ID", "DATA", "WORKING-STORAGE", "SECTION",
                                    "PIC", "VALUE", "PROCEDURE", "DISPLAY", "STOP", "RUN"})},
@@ -2347,6 +2367,15 @@ def self_test() -> int:
             ["id: undirected", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "source-format: fixed"],
             _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
         "cases/1.1.1-Rule/undirected.out": "OK ABC  0\n",
+        # Kind `obsolete` (§3.2): accepted where it is flagged, at 85 too, and the control's place holds no element.
+        "cases/1.1.1-Rule/vintage.cob": _fixed(
+            ["id: vintage", "rules: [GR-1.1.1-1]", "accept: [85]", "flag: {kind: obsolete, at: [85]}", "control: vintage-control", "source-format: fixed"],
+            _PROGRAM[:2] + ["<<     AUTHOR. A NAME."] + _PROGRAM[2:]),
+        "cases/1.1.1-Rule/vintage.out": "OK ABC  0\n",
+        "cases/1.1.1-Rule/vintage-control.cob": _fixed(
+            ["id: vintage-control", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
+            _PROGRAM[:2] + ["<<" + _PROGRAM[2][2:]] + _PROGRAM[3:]),
+        "cases/1.1.1-Rule/vintage-control.out": "OK ABC  0\n",
         # A site that holds an obsolete element, which the control marks too, and one whose control marks none (§3.2).
         "cases/1.1.1-Rule/marked-ok.cob": _fixed(
             ["id: marked-ok", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "source-format: fixed"],
@@ -2487,7 +2516,7 @@ def self_test() -> int:
             ids85 = [t["id"] for t in m85["tests"]]
             check("arm: the 85 suite holds its accepted, flagged, valued and copying and named-library tests and the test of a 1985 rule "
                   "filed in its own clause, and not a 2002 one",
-                  ids85 == ["accepted", "copying", "flagged", "libd", "older", "valued"], ids85)
+                  ids85 == ["accepted", "copying", "flagged", "libd", "older", "valued", "vintage", "vintage-control"], ids85)
             check("arm: a 1985 rule's test is no test of the 2023 suite (the rule exists at 85 alone)",
                   "older" not in {t["id"] for t in m2023["tests"]}, m2023["tests"])
             pe = {t["id"]: t for t in m2023["tests"]}
@@ -2512,6 +2541,9 @@ def self_test() -> int:
                                    "lines": [19], "control": "undirected"},
                       "undirected": {"expect": "accept", "expected-output": {"": "cases/1.1.1-Rule/undirected.out"}, "flag": None,
                                      "lines": [16], "control": None}}, directed)
+            check("arm: a test of an obsolete element is an accepted entry at 85 with its flag, its marked line and its control",
+                  (old := {k: next(t for t in m85["tests"] if t["id"] == "vintage").get(k) for k in ("expect", "flag", "lines", "control")})
+                  == {"expect": "accept", "flag": "obsolete", "lines": [11], "control": "vintage-control"}, old)
             check("arm: a test whose rule is about two entries carries the line of each, and a control its own marked line",
                   (pe["conflict"]["lines"], pe["marked-flag"]["lines"], pe["marked-ok"]["lines"], "lines" in pe["accepted"])
                   == ([12, 13], [17], [16], False), {k: pe[k] for k in ("conflict", "marked-flag", "marked-ok")})
@@ -2598,7 +2630,7 @@ def self_test() -> int:
             check("arm: a test WiseOwl compiles with a warning carries it as `warns` on its own entry, at the edition named "
                   "(and no other test or edition has the key), and is no refusal",
                   w2023["own"].get("warns") == "W1" and "warns" not in w2023["loose"]
-                  and not any("warns" in t for t in mw["editions"]["85"]) and "own" not in mw["diagnostics"],
+                  and not any("warns" in t for t in mw["editions"]["85"] if t["id"] != "vintage") and "own" not in mw["diagnostics"],
                   (w2023["own"], sorted(mw["diagnostics"])))
             report = json.loads((root / "suites/completeness.json").read_text(encoding="utf-8"))
             r85 = report["85"]
@@ -2714,7 +2746,8 @@ def self_test() -> int:
                 "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
                 "source-formats": {"fixed": [], "free": ["-free"], "default": []}, "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER"},
                 "compile": ["stub-compile", "{source}", "{source-format}"],
-                "run": ["stub-run"], "flag": ["stub-flag", "{source}", "{source-format}"], "diagnostic": "^(?P<line>[0-9]+):"}),
+                "run": ["stub-run"], "flag": ["stub-flag", "{source}", "{source-format}"],
+                "elements": ["stub-elements", "{source}", "{source-format}"], "diagnostic": "^(?P<line>[0-9]+):"}),
             "baselines/stub/85/nobody.json": json.dumps({"verdict": "PASS"})})
         rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)
         check("arm: a baseline entry of a test no suite holds is a stale record: reported against its file, the tree "
@@ -3056,6 +3089,26 @@ def self_test() -> int:
                                          "flag: {kind: syntax, at: [85]}", "control: ok", "source-format: fixed"],
                                         _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
                                  "accepted and flagged at 85"),
+        "an archaic element flagged at 85": (
+            "cases/1.1.1-Rule/el-85.cob",
+            _fixed(["id: el-85", "rules: [GR-1.1.1-1]", "accept: [85]", "flag: {kind: archaic, at: [85]}", "control: dir-ctl", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         NEXT SENTENCE."] + _PROGRAM[9:]),
+            "flag archaic at 85, whose text has no such mechanism"),
+        "an element test whose marked place holds no element": (
+            "cases/1.1.1-Rule/el-none.cob",
+            _fixed(["id: el-none", "rules: [GR-1.1.1-1]", "accept: [2023]", "flag: {kind: obsolete, at: [2023]}", "control: dir-ctl", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
+            "its marked place holds no element"),
+        "an element test whose marked place holds an element of the other kind": (
+            "cases/1.1.1-Rule/el-kind.cob",
+            _fixed(["id: el-kind", "rules: [GR-1.1.1-1]", "accept: [2023]", "flag: {kind: obsolete, at: [2023]}", "control: dir-ctl", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         EXIT PROGRAM."] + _PROGRAM[9:]),
+            "its marked place holds archaic"),
+        "an element test whose control's place holds an element": (
+            "cases/1.1.1-Rule/el-both.cob",
+            _fixed(["id: el-both", "rules: [GR-1.1.1-1]", "accept: [2023]", "flag: {kind: archaic, at: [2023]}", "control: el-ctl", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         EXIT PROGRAM."] + _PROGRAM[9:]),
+            "that of its control el-ctl archaic"),
         "a directive's flag where the test is not accepted": (
             "cases/1.1.1-Rule/dir-late.cob",
             _fixed(["id: dir-late", "rules: [GR-1.1.1-1]", "accept: [2014]", "flag: {kind: directive, at: [2002, 2014]}",
@@ -3350,10 +3403,16 @@ def self_test() -> int:
     base["wiseowl/cases/1.1.1-Rule/fed.out"] = "x\n"
     base["wiseowl/cases/1.1.1-Rule/U1.cbl"] = "       IDENTIFICATION DIVISION.\n"
     base["wiseowl/cases/1.1.1-Rule/U2.cbl"] = "       IDENTIFICATION DIVISION.\n"
-    for name in ("ctl-unflagged", "gone", "ec-copy", "copy-margin", "copy-display", "dir-late", "dir-85", "dir-blind", "dir-ctl"):
+    for name in ("ctl-unflagged", "gone", "ec-copy", "copy-margin", "copy-display", "dir-late", "dir-85", "dir-blind", "dir-ctl",
+                 "el-85", "el-none", "el-kind", "el-both", "el-ctl"):
         base[f"cases/1.1.1-Rule/{name}.out"] = "x\n"
     base["cases/1.1.1-Rule/dir-ctl.cob"] = _fixed(["id: dir-ctl", "rules: [GR-1.1.1-1]", "accept: {from: 85}", "source-format: fixed"],
                                                   _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:])
+    base["cases/1.1.1-Rule/unclaimed.cob"] = _fixed(["id: unclaimed", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "requires: [A.3-2]",
+                                                     "source-format: fixed"], _PROGRAM)
+    base["cases/1.1.1-Rule/unclaimed.out"] = "x\n"
+    base["cases/1.1.1-Rule/el-ctl.cob"] = _fixed(["id: el-ctl", "rules: [GR-1.1.1-1]", "accept: [2023]", "source-format: fixed"],
+                                                 _PROGRAM[:9] + ["<<         EXIT PROGRAM."] + _PROGRAM[9:])
     base["cases/1.1.1-Rule/ec-copy.cob"] = _fixed(["id: ec-copy", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                    "files: [ECCPY.cpy]", "source-format: fixed"],
                                                   _PROGRAM[:9] + ["           COPY ECCPY."] + _PROGRAM[9:])
@@ -3404,6 +3463,7 @@ def self_test() -> int:
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["ok"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["rough"] = {"warn-at": ["2002"], "expect": "X"}
+    diagnostics["unclaimed"] = {"refuse-at": ["2023"], "expect": "X"}
     diagnostics["copy-margin"] = {"refuse-at": ["2002"], "warn-at": ["2002"], "expect": "X"}
     diagnostics["copy-display"] = {"warn-at": [], "expect": "X"}
     with tempfile.TemporaryDirectory() as d:
@@ -3434,6 +3494,8 @@ def self_test() -> int:
               any("an entry for 'ghost', which is no test" in r for r in refused), refused[:3])
         check("arm: a wiseowl/diagnostics/ refusal where the test must be accepted is refused",
               any("ok: WiseOwl refuses it at 85, where the test must be accepted" in r for r in refused))
+        check("arm: a refusal of an element WiseOwl's profile does not claim is no contradiction of the test's `accept`",
+              not any(r.startswith("unclaimed:") or "/unclaimed.json" in r for r in refused), [r for r in refused if "unclaimed" in r])
         check("arm: a warning at an edition the test is neither accepted nor flagged at is refused",
               any("rough: WiseOwl warns at 2002, where the test is neither accepted nor flagged" in r for r in refused))
         check("arm: an edition both refused and warned at is refused",

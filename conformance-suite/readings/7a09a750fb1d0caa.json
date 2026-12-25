@@ -3,4 +3,5 @@
   {"id": "effect", "text": "ENABLE tells the MCS to allow data transfer", "observable": "implementor", "restricts": "no", "clause": "§1985:II.7.1", "quote": "The implementation of the communication facility requires that a message control system (MCS) be present in the COBOL object program's operating environment."},
   {"id": "obsolete", "text": "WITH KEY is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "obsolete-85-enable-key", "test-digest": "2d1a13e7601349cc", "shows": ["obsolete"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_enable_forms_accepted", "test-digest": "17b2814ccaf0aa12", "shows": [], "how": "read", "reader": "opus"}]}
