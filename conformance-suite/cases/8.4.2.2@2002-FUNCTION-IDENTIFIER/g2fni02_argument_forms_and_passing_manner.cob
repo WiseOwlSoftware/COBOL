@@ -4,7 +4,6 @@
       *>    2014-GR-8.4.2.2.3-5, 2014-SR-8.4.2.2.2-8]
       *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.2.2 SR6 - "Argument-1 shall be an identifier, a
       *> literal, a boolean expression, or an arithmetic expression."
@@ -115,6 +114,7 @@
        01  WR PIC 9(4).
        01  WS PIC X(4).
        01  WT PIC 1(4).
+       01  WT-X PIC X(4).
        01  WR-E PIC ZZZ9.
        01  WX-E PIC ZZZ9.
        PROCEDURE DIVISION.
@@ -139,7 +139,8 @@
            MOVE WR TO WR-E
            DISPLAY "N=" WR-E.
            MOVE FUNCTION G2FNB(WB B-AND B"1010") TO WT.
-           DISPLAY "B=" WT.
+           MOVE WT TO WT-X
+           DISPLAY "B=" WT-X.
            MOVE FUNCTION G2FNA("wxyz") TO WS.
            DISPLAY "L=" WS.
            MOVE FUNCTION G2FNA(FUNCTION UPPER-CASE(WA)) TO WS.

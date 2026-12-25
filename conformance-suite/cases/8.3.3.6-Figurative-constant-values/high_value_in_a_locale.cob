@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: high_value_in_a_locale
-*> rules: [GR-8.3.3.6.4-6]
-*> accept: {from: 2023}
+*> rules: [GR-8.3.3.6.4-6, GR-8.3.3.6.4-7, 2014-GR-8.3.1.2.5.3-5, 2002-GR-8.3.1.2.5.3-5, 2014-GR-8.3.1.2.5.3-6,
+*>    2002-GR-8.3.1.2.5.3-6]
+*> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
 *>---

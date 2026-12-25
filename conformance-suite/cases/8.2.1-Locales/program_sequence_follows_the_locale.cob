@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: program_sequence_follows_the_locale
 *> rules: [GR-8.1.5-p3, 2014-GR-8.1.4-p3, 2002-GR-8.1.4-p3, GR-8.2.1-T1.1, 2014-GR-8.2-T1.1, 2002-GR-8.2-T1.1,
-*>    GR-8.2.1-p3, 2014-GR-8.2-p3, 2002-GR-8.2-p3, GR-14.6.6-4, 2014-GR-14.6.6-4, 2002-GR-14.5.6-4]
+*>    GR-8.2.1-p3, 2014-GR-8.2-p3, 2002-GR-8.2-p3, GR-14.6.6-4, 2014-GR-14.6.6-4, 2002-GR-14.5.6-4, GR-8.3.2.2-p2]
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
