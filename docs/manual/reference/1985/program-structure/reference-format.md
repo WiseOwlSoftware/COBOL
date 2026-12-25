@@ -182,8 +182,10 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-98 conformance-suite test(s) name a rule of this entry in their header:
+100 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.33-Level-number/pb1246-level-number-three-digits`
+- `conformance-suite/cases/13.18.33-Level-number/pb1246_level_number_two_digits`
 - `conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS/g2002-continued-literal-without-quotation-symbol`
 - `conformance-suite/cases/6.1.2@2002-FLOATING-INDICATORS/g2002-continued-literal-without-quotation-symbol-control`
 - `conformance-suite/cases/6.3.5-Continuation-of-lines/pb7946_hyphen_between_character_strings`

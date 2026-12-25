@@ -7,6 +7,7 @@
 *>---
 *> The control of boolean-literal-with-the-character-2 and hexadecimal-boolean-literal-with-the-letter-g: the first literal
 *> has the characters 0 and 1, and the second the hexadecimal digit 6, which is 0110.
+*> A hexadecimal digit may be a small letter: BX"a" is 1010, as BX"A" is.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23R8BC.
 DATA DIVISION.
@@ -18,4 +19,6 @@ MAIN-P.
     MOVE B"0110" TO F.
     MOVE BX"6" TO H.
     IF F = H DISPLAY "SAME" ELSE DISPLAY "DIFFERENT".
+    MOVE BX"a" TO H.
+    IF H = B"1010" DISPLAY "SMALL LETTER" ELSE DISPLAY "ANOTHER DIGIT".
     STOP RUN.

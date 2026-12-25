@@ -13,12 +13,14 @@
       *> twice. That they, or the user-defined exception-name of the
       *> last directive, are used is not verified.
       *> The control of turn-file-name-after-another-exception-name,
+      *> turn-file-name-after-the-second-exception-name,
       *> turn-one-file-name-twice.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TURNFILE.
        PROCEDURE DIVISION.
        MAIN-P.
        >>TURN EC-I-O F1 F2 CHECKING ON
+       >>TURN EC-I-O F1 EC-I-O-AT-END F2 CHECKING ON
        >>TURN EC-USER-NEVER CHECKING ON
            DISPLAY "DONE"
            STOP RUN.
