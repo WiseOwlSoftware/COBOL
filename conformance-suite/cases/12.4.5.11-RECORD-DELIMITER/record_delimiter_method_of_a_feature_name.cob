@@ -2,7 +2,8 @@
       *> id: record_delimiter_method_of_a_feature_name
       *> rules: [GR-12.4.5.11.4-4, GR-12.4.5.11.4-6,
       *>    2014-GR-12.4.4.10.3-4, 2014-GR-12.4.4.10.3-6,
-      *>    2002-GR-12.3.4.11.3-4, 2002-GR-12.3.4.11.3-6]
+      *>    2002-GR-12.3.4.11.3-4, 2002-GR-12.3.4.11.3-6,
+      *>    FMT-13.16.2]
       *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed
