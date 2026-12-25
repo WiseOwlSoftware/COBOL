@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: cobol_words_substitute
-*> rules: [GR-7.3.10.4-4]
+*> rules: [GR-7.3.10.4-4, FMT-7.3.10.2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

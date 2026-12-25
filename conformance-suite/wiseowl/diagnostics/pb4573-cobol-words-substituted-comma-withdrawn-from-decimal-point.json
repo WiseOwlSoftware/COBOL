@@ -1,1 +1,1 @@
-{"refuse-at": ["2023"], "expect": "it is written with CMA in this compilation group"}
+{"refuse-at": {"from": "2023"}, "expect": "it is written with CMA in this compilation group"}

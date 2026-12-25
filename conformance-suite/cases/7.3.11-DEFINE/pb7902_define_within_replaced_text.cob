@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7902_define_within_replaced_text
       *> rules: [GR-7.3.11.4-1, GR-7.3.4-1, GR-7.2.3.4-9,
-      *>    GR-7.2.4.4-8]
+      *>    GR-7.2.4.4-8, 2014-GR-7.3.3-1]
       *> accept: {from: 2002}
       *> files: [PB7902D.cpy, PB7902P.cpy]
       *> source-format: fixed
