@@ -124,6 +124,7 @@ the program ([§1985:VI.5.8.3 SR14](../../../../standard/1985/section-vi-5/#vi-5
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-85-FORMAT3-KEY-MINIMUM** (determination): at COBOL-85 a format 3 RECORD clause's "minimum record size specified for the file" is the smaller of integer-4 and the smallest record described
 - **D-DEBUG-DATA** (determination): when a data-name, ALL REFERENCES OF or cd-name USE FOR DEBUGGING section runs
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
