@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: category-of-level-1-name
-      *> rules: [GR-14.6.13.1.6-p3]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.13.1.6-p3, 2002-GR-14.5.12.1.5-p3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.6.13.1.6: "The category of a level-1 or level-2
@@ -21,8 +21,7 @@
        D1 SECTION.
            USE AFTER EXCEPTION CONDITION EC-ALL.
        D1-P.
-           DISPLAY "DECLARATIVE "
-               FUNCTION TRIM(FUNCTION EXCEPTION-STATUS).
+           DISPLAY "DECLARATIVE " FUNCTION EXCEPTION-STATUS.
        END DECLARATIVES.
        MAIN SECTION.
        M1.

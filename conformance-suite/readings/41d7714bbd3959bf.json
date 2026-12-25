@@ -2,7 +2,8 @@
  "parts": [
   {"id": "fill", "text": "boolean positions are filled with zeros on the right", "observable": "yes", "restricts": "no"},
   {"id": "truncate", "text": "or truncated on the right", "observable": "yes", "restricts": "no"},
-  {"id": "convert", "text": "after any necessary conversion", "observable": "yes", "restricts": "no"}],
+  {"id": "convert", "text": "after any necessary conversion", "observable": "yes", "restricts": "no"},
+  {"id": "justified", "text": "JUSTIFIED changes the alignment", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_8-6", "test-digest": "f9942b5ad5f9725a", "shows": ["fill", "truncate"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_boolean_alignment", "test-digest": "8b8821194def6a32", "shows": ["fill", "truncate", "convert"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_8-6", "test-digest": "f9942b5ad5f9725a", "shows": ["fill", "truncate"], "how": "read", "reader": "opus"},
+  {"test": "suite14_boolean_alignment", "test-digest": "8b8821194def6a32", "shows": ["fill", "truncate", "convert", "justified"], "how": "read", "reader": "opus"}]}

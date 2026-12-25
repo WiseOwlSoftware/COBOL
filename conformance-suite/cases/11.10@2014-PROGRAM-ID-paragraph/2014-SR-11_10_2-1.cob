@@ -1,19 +1,19 @@
       *>--- conformance-case
       *> id: 2014-SR-11_10_2-1
-      *> rules: [2014-SR-11.10.2-1]
-      *> accept: [2014]
+      *> rules: [2014-SR-11.10.2-1, SR-11.10.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:11.10.2 SR1 (PROGRAM-ID paragraph). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r8 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:11.10.3 SR1 (§2014:11.10.2 SR1): "Literal-1 shall be an
+      *> alphanumeric literal or a national literal and shall be neither
+      *> a figurative constant nor a zero-length literal." Literal-1 is
+      *> national here, and the program is called by the same national
+      *> literal. Fails if the literal is refused or if the name does not
+      *> reach the program (MISSED).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S19NMAIN.
        PROCEDURE DIVISION.
-           CALL "S19NEXT"
+           CALL N"S19NEXT"
                ON EXCEPTION DISPLAY "MISSED"
            END-CALL
            STOP RUN.

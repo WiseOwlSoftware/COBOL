@@ -1,15 +1,15 @@
       *>--- conformance-case
       *> id: 2014-SR-11_5_2-1
-      *> rules: [2014-SR-11.5.2-1]
-      *> accept: [2014]
+      *> rules: [2014-SR-11.5.2-1, SR-11.5.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:11.5.2 SR1 (FUNCTION-ID paragraph). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r8 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:11.5.3 SR1 (§2014:11.5.2 SR1): "Literal-1 shall be an
+      *> alphanumeric literal or a national literal and shall be neither
+      *> a figurative constant nor a zero-length literal." Literal-1 is
+      *> national here, and the function is referenced by the same
+      *> national literal in the REPOSITORY paragraph. Fails if the
+      *> literal is refused or if the name does not reach the function.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. G1152F AS N"G1152NAT".
        DATA DIVISION.
@@ -24,10 +24,10 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           FUNCTION K AS "G1152NAT".
+           FUNCTION K AS N"G1152NAT".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 V PIC 9.
+       01 V PIC X.
        PROCEDURE DIVISION.
            MOVE FUNCTION K TO V
            DISPLAY V

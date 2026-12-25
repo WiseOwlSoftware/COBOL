@@ -1,5 +1,8 @@
 {"rule-digest": "1d39419b3151b81c",
  "parts": [
-  {"id": "zero", "text": "a dynamic-length item without VALUE has length zero", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "a dynamic-length item without VALUE has length zero", "observable": "yes", "restricts": "no"},
+  {"id": "with-value", "text": "one with VALUE does not", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "each of several such items has length zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_2_3_2-L2_7", "test-digest": "fd6d829e559774ad", "shows": ["zero"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_6_2_3_2-L2_7", "test-digest": "c15284c14023493a", "shows": ["zero", "with-value", "each"], "how": "read", "reader": "opus"},
+  {"test": "suite14_local_storage_variable_length_items", "test-digest": "760b0ae0c918968a", "shows": ["zero", "with-value"], "how": "read", "reader": "opus"}]}
