@@ -8,5 +8,6 @@
  "notes": "The section is accepted in a program, a function, a factory and an instance definition and refused in a method. The programs 2002-SR-13_8_2-1, scr-show-screen-section-in-a-class and scr-show-screen-section-in-a-function show it through what they print. The programs scr-sr-screen-section-in-a-method and scr-sr-screen-section-in-an-interface, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: unit:ScreenFacilityConstructDriftTests.ScreenNameReference_IsRefusedByFacility_NeverAsUndefined (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "restricts": "yes",
  "restricts-by": "shall not",
- "identified-as": "syntax-rule"
+ "identified-as": "syntax-rule",
+ "facility": "construct:screen-section-2002"
 }

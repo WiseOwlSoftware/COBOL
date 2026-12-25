@@ -3,8 +3,7 @@
  "rule-digest": "b74f7cc577a9",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Terminate",
- "test-ref": "unit:FieldEditorTests.RequiredCountsTheInitialContentsAndOnlyAnEnteredFieldAndNoFunctionKey",
- "notes": "A function key ends the ACCEPT without a test of REQUIRED. The runtime test RequiredCountsTheInitialContentsAndOnlyAnEnteredFieldAndNoFunctionKey shows it on the engine. retired-witness: conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
+ "notes": "A function key ends the ACCEPT without a test of REQUIRED. A runtime test shows it on the engine; no program shows it at 2002 yet. retired-witness: conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: unit:FieldEditorTests.RequiredCountsTheInitialContentsAndOnlyAnEnteredFieldAndNoFunctionKey (a runtime test names no edition, so it does not show the rule at 2002)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
