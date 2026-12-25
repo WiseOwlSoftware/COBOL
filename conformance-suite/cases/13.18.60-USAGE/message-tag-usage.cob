@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: message-tag-usage
-*> rules: [GR-13.18.60.4-9, GR-13.18.63.4-4, DOC-A.1-212, FMT-13.18.60.2, GR-8.4.3.10.4-4,
+*> rules: [GR-13.18.60.4-9, GR-13.18.63.4-4, FMT-13.18.60.2, GR-8.4.3.10.4-4,
 *>    GR-A.2-19]
 *> accept: {from: 2023}
 *> requires: [A.3-4]
@@ -15,10 +15,9 @@
       *> is NULL: the relation condition `T1 = NULL` (8.8.4.2.1 item 9; 8.4.3.10.3 SR1 b) is true.
       *> A message tag is declarable at level 1 and inside a strongly-typed group (13.18.60.3 SR14); both are here.
       *> A strongly-typed group's items are initialized the same way, so the tag inside G1 is NULL too.
-      *> DOC-A.1-212 (Annex A.1 item 212, docs/CONFORMANCE.md section 7): the size of a message-tag data item
-      *> is implementor-defined and is eight bytes here, the slot every class-pointer and class-object item
-      *> takes (DOC-A.1-210), so FUNCTION BYTE-LENGTH of the strongly-typed group X(3) + tag + 9(2) is 3 + 8 + 2 = 13
-      *> and of the tag alone is 8.
+      *> The size of a tag is the implementor's (Annex A.1 item 212), so none is displayed. What the clauses fix is that
+      *> the group holds the tag beside its other two items: it has at least the bytes of the tag and 3 + 2 more.
+      *> Fails if a tag starts with another value than NULL, or if it has no place in its group.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MSGTAGUSAGE.
        DATA DIVISION.
@@ -29,8 +28,6 @@
           05 TGB PIC 9(2).
        01 G1 TYPE TG.
        01 T1 USAGE MESSAGE-TAG.
-       01 BLEN PIC 9(3).
-01  BLEN-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN.
            IF T1 = NULL
@@ -43,11 +40,10 @@
            ELSE
               DISPLAY "TGT NOT NULL"
            END-IF
-           MOVE FUNCTION BYTE-LENGTH(T1) TO BLEN
-           MOVE BLEN TO BLEN-E
-           DISPLAY "TAG BYTES " BLEN-E
-           MOVE FUNCTION BYTE-LENGTH(G1) TO BLEN
-           MOVE BLEN TO BLEN-E
-           DISPLAY "GROUP BYTES " BLEN-E
+           IF FUNCTION BYTE-LENGTH(G1) < FUNCTION BYTE-LENGTH(T1) + 5
+              DISPLAY "GROUP TOO SMALL"
+           ELSE
+              DISPLAY "GROUP HOLDS THE TAG"
+           END-IF
            STOP RUN.
        END PROGRAM MSGTAGUSAGE.

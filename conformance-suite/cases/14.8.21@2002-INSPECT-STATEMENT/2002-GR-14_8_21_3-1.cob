@@ -9,6 +9,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The count stays 7, for the group has no character. With 3
+      *> elements, stored again (their content was undefined), the two
+      *> A are counted. Fails if the group is examined at its maximum.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INSPZL.
        DATA DIVISION.
@@ -27,7 +30,7 @@
            MOVE WS-CNT TO WS-CNT-E
            DISPLAY WS-CNT-E
            MOVE 3 TO WS-N
-           DISPLAY WS-GRP
+           MOVE "ABA" TO WS-GRP
            INSPECT WS-GRP TALLYING WS-CNT FOR ALL "A"
            MOVE WS-CNT TO WS-CNT-E
            DISPLAY WS-CNT-E

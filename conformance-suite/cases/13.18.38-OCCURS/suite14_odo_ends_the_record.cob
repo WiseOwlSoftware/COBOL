@@ -14,7 +14,8 @@
       *> restricted. The next record begins with a new level 01.
       *> With N = 2 the group is one digit, two characters and two
       *> occurrences of three characters; with N = 3 a third occurrence
-      *> follows.
+      *> follows, stored again after N has grown (its content was
+      *> undefined while N was 2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14ODOEN.
        DATA DIVISION.
@@ -43,6 +44,9 @@
            MOVE R TO S.
            DISPLAY "[" S "]".
            MOVE 3 TO N.
+           MOVE "Z" TO A (3).
+           MOVE "R" TO C (3).
+           MOVE "4" TO D (3).
            MOVE R TO S.
            DISPLAY "[" S "]".
            STOP RUN.

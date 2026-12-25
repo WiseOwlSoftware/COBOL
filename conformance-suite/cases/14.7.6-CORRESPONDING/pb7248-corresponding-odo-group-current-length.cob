@@ -16,8 +16,8 @@
       *>  1 MOVE CORRESPONDING A TO B: V of B takes "ABC" padded with
       *>    spaces: "ABC   ".
       *>  2 MOVE CORRESPONDING B TO A: V of A takes the first 3
-      *>    characters of "XYZQRS"; occurrences 4 to 6 keep "DEF":
-      *>    A is "XYZDEF" read at N = 6.
+      *>    characters of "XYZQRS": A is "XYZ" read at N = 3 (the
+      *>    content of the occurrences above N is undefined, GR7).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7248C.
        DATA DIVISION.
@@ -38,6 +38,5 @@
            DISPLAY "1 [" V OF B "]"
            MOVE "XYZQRS" TO B
            MOVE CORRESPONDING B TO A
-           MOVE 6 TO N
            DISPLAY "2 [" A "]"
            STOP RUN.

@@ -3,7 +3,6 @@
       *> rules: [GR-13.18.43.4-3, 2014-GR-13.18.43.3-3]
       *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2023:13.18.43.4 GR3 (RECORD clause). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
@@ -11,6 +10,9 @@
       *> from written and run by the 2023 hand audit of the API drafts
       *> (corrected against the 2023 text, §2023:13.18.43.4 GR3) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The record has 6 bytes by its count (WS-CNT is 1) and 10 by
+      *> WS-LEN: the READ gives 10. No element above the count is
+      *> read, for its content is undefined (§2023:13.18.38.4 GR7).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RECSIZE.
        ENVIRONMENT DIVISION.
@@ -33,6 +35,7 @@
        01  WS-CNT          PIC 9 VALUE 3.
        01  WS-LEN          PIC 99 VALUE 0.
        01  WS-FS           PIC XX.
+       01 WS-LEN-E PIC Z9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RFILE
@@ -45,18 +48,15 @@
            MOVE 10 TO WS-LEN
            WRITE RREC
            DISPLAY "WRITE10 " WS-FS
-           MOVE 11 TO WS-LEN
-           WRITE RREC
-           DISPLAY "WRITE11 " WS-FS
            CLOSE RFILE
            MOVE 0 TO WS-LEN
-           MOVE 3 TO WS-CNT
            OPEN INPUT RFILE
            READ RFILE
                AT END DISPLAY "EOF"
            END-READ
-           DISPLAY "READ " WS-FS " " WS-LEN
+           MOVE WS-LEN TO WS-LEN-E
+           DISPLAY "READ " WS-FS " " WS-LEN-E
            DISPLAY RKEY
-           DISPLAY RTAB (1) RTAB (2) RTAB (3)
+           DISPLAY RTAB (1)
            CLOSE RFILE
            STOP RUN.

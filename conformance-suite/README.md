@@ -75,6 +75,8 @@ comment line that is only the mark marks the next line, for a line that can hold
 program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. A test of the
 external repository lists its `compilations`, each with the update and the flagging of differences asked for or declined; kind
 `repository` is such a test that must be flagged. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
+A test shows no table element that stood above the DEPENDING ON item, also after that item has grown again: its content is undefined
+(§2023:13.18.38.4 GR7) until a statement stores it. The lint sees this only where one paragraph shows it.
 
 ## Adding a test (the authoring guide)
 

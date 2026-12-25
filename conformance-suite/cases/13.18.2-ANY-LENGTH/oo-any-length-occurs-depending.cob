@@ -32,7 +32,6 @@
            MOVE "ABCDE" TO G
            MOVE 3 TO N
            INVOKE OBJ "SHOW" USING BY CONTENT G
-           MOVE 5 TO N
            DISPLAY "G=" G
            STOP RUN.
        END PROGRAM ALOOMAIN.

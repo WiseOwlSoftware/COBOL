@@ -22,6 +22,9 @@
       *> (2 + 3 x 3 = 11 once NN is 3); r4b: an associated one is data-name-1's
       *> current extent too - 2 + 2 x 3 = 8. The WORKING-STORAGE twin
       *> WODO is the control on every row.
+      *> T5: a STRING of 11 characters overflows after 8, the length of the
+      *> receiver. BT(3) is read only after it is stored at NN = 3, for its
+      *> content is undefined while NN is 2 (GR7).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB80BASEDODO.
        DATA DIVISION.
@@ -42,9 +45,11 @@
            DISPLAY "T0 LENGTH unassociated=" L-E.
            ALLOCATE BODO.
            MOVE "AB" TO BF1.
+           MOVE 3 TO NN.
            MOVE "ccc" TO WT(1) BT(1).
            MOVE "ddd" TO WT(2) BT(2).
            MOVE "eee" TO WT(3) BT(3).
+           MOVE 2 TO NN.
            MOVE ALL "-" TO OUT.
            MOVE WODO TO OUT.
            DISPLAY "T1 W sends [" OUT "]".
@@ -58,11 +63,16 @@
            MOVE L TO L-E
            DISPLAY "T4 LENGTH W=" L-E.
            MOVE "XYZ12345678" TO BODO.
-           DISPLAY "T5 B receives [" BF1 BT(1) BT(2) BT(3) "]".
+           DISPLAY "T5 B receives [" BF1 BT(1) BT(2) "]".
+           STRING "STUVWXYZ123" DELIMITED BY SIZE INTO BODO
+               ON OVERFLOW DISPLAY "T5 B HAS NO MORE THAN [" BODO "]"
+           END-STRING.
+           MOVE "XYZ12345678" TO BODO.
            IF BODO = "XYZ12345" DISPLAY "T6 B compares its current part"
               ELSE DISPLAY "T6 WRONG" END-IF.
            DISPLAY "T7 B(2:4)=[" BODO(2:4) "]".
            MOVE 3 TO NN.
+           MOVE "fff" TO BT(3).
            MOVE ALL "-" TO OUT.
            MOVE BODO TO OUT.
            DISPLAY "T8 B sends 3 [" OUT "]".

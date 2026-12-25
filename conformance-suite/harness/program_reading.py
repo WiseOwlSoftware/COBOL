@@ -273,7 +273,8 @@ def _portability(program: Program, copies: list[cobol_text.CopyStatement], expan
     letters = [i for i in cobol.extended_letter_issues(expanded) if not (
         i.line in (r.marked_lines if (i.source or rel) == rel else marked_there.get(i.source, ())))] if (
         (runs or program.flag_line is not None) and "A.4.6" not in program.requires) else []
-    of_a_run = (cobol.storage_issues(expanded) + cobol.collating_issues(expanded) + cobol.initialization_issues(expanded)) if runs else []
+    of_a_run = (cobol.storage_issues(expanded) + cobol.collating_issues(expanded) + cobol.initialization_issues(expanded)
+                + cobol.occurrence_issues(expanded)) if runs else []
     for issue in (cobol.usage_issues(expanded, accept) + of_a_run + cobol.ordering_issues(expanded, accept, runs)
                   + cobol.system_name_issues(expanded, accept, program.requires)
                   + cobol.relation_of_literals_issues(expanded, accept) + letters):

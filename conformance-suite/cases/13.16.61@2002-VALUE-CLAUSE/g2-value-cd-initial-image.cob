@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Format 1, 2 and 3 VALUE clauses in the record description
       *> entry under an output CD. The 2002 VALUE clause governs
@@ -20,10 +19,10 @@
       *>       not seeded, or INITIALIZE does not re-apply the VALUE.
       *> N1 N3 §2002:13.16.61.2 SR2 accepted legs - 1200 for 99PP and
       *>       .0012 for VPP99 have zero in every P position and need no
-      *>       truncation: N1 moved to 9(4) is 1200, N3 * 10000 is 0012.
+      *>       truncation: N1 moved to ZZZ9 is 1200, N3 * 10000 is 12.
       *> N2    §2002:13.16.61.3 GR7 with §2002:14.5.8 rule 1a - 1.5 in
       *>       9(3)V99 aligns by decimal point with zero fill, so N2 * 100
-      *>       is 150 (shown through 9(4): 0150; DISPLAY of N2 itself is an
+      *>       is 150 (shown edited; DISPLAY of N2 itself is an
       *>       implementor conversion, §2002:14.8.10.3 GR1, so not shown).
       *> E1 E3 E4  §2002:13.16.61.2 SR8 / GR7 - editing characters count
       *>       in the size but no editing happens: XX/XX holds "ABCD "
@@ -47,9 +46,9 @@
       *>       (2 2)=C. T4(4) and T5(1) are not shown: no literal is
       *>       given for them, so their values are undefined (GR4).
       *> OD IX §2002:13.16.61.3 GR6 - OD is initialized as if IX held 5,
-      *>       then IX's own VALUE 3 is placed: IX=3, and after MOVE 5
-      *>       TO IX all five OD occurrences are Z. Fails if only three
-      *>       occurrences are seeded.
+      *>       then IX's own VALUE 3 is placed: IX=3 and three OD are Z.
+      *>       (OD (4) and OD (5) are undefined, §2002:13.16.36.3 GR7.)
+      *>       Fails if IX keeps 5, or if OD is not seeded.
       *> C1    §2002:13.16.61.3 GR10 and SR24 via §2002:14.6.7 GR1 -
       *>       1 THRU 3 includes both ends: 1 and 3 true, 4 false;
       *>       §2002:13.16.61.3 GR17 - SET C1-LOW TO FALSE places 50; the
@@ -65,7 +64,7 @@
            ALPHABET ALPH IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  W4 PIC 9(4).
+       01  W4 PIC ZZZ9.
        COMMUNICATION SECTION.
        CD  CDOUT FOR OUTPUT.
        01  CR.
@@ -116,9 +115,10 @@
            DISPLAY "T4=" T4 (1) T4 (2) T4 (3)
            DISPLAY "T5=" T5 (2) T5 (3) T5 (4)
            DISPLAY "T6=" T6C (1 2) T6C (2 1) T6C (2 2)
-           DISPLAY "IX=" IX
-           MOVE 5 TO IX
-           DISPLAY "OD=" OD (1) OD (2) OD (3) OD (4) OD (5)
+           IF IX = 3
+               DISPLAY "IX=3"
+           END-IF
+           DISPLAY "OD=" OD (1) OD (2) OD (3)
            IF C1-LOW DISPLAY "C1 5 TRUE" ELSE DISPLAY "C1 5 FALSE"
            END-IF
            MOVE 1 TO C1
@@ -132,7 +132,9 @@
            END-IF
            MOVE 2 TO C1
            SET C1-LOW TO FALSE
-           DISPLAY "C1 FALSE=" C1
+           IF C1 = 50
+               DISPLAY "C1 FALSE=50"
+           END-IF
            IF A1-R DISPLAY "A1 AB IN" ELSE DISPLAY "A1 AB OUT" END-IF
            MOVE "AA" TO A1
            IF A1-R DISPLAY "A1 AA IN" ELSE DISPLAY "A1 AA OUT" END-IF

@@ -9,6 +9,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The contained program changes CNT to 4 and stores the four
+      *> elements, since the content above the old count is undefined.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERPG.
        DATA DIVISION.
@@ -29,6 +31,7 @@
            DISPLAY GRP
            DISPLAY ITEM (2)
            MOVE 4 TO CNT
+           MOVE "WXYZ" TO GRP
            EXIT PROGRAM.
        END PROGRAM INNERPG.
        END PROGRAM OUTERPG.

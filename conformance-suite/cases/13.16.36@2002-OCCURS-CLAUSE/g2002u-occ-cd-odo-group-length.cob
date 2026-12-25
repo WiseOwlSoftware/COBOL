@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.36.3 GR8 - a group with a subordinate variable-table
       *> (format 2) OCCURS is a variable-length data item. a) data-name-1
@@ -20,20 +19,20 @@
       *> FUNCTION LENGTH measures as a sending item (§2002:15.39.3 RV4b),
       *> in alphanumeric, national or boolean positions (RV3, RV2, RV1).
       *> EXPECTED, DERIVED FROM THE 2002 TEXT:
-      *> A-RECV  alphanumeric, a): N=5 fills "-----"; N=2 then "ABCDE" is
-      *>         received into 2 positions; N=5 shows [AB---].
-      *> A-SEND  a): N=2, G sends "AB" to X(8): [AB      ], length 02.
+      *> No element above the count is read: its content is undefined (GR7).
+      *> A-RECV  alphanumeric, a): N=2, "ABCDE" is received into 2
+      *>         positions: [AB]; a STRING of 3 characters overflows after 2.
+      *> A-SEND  a): N=2, G sends "AB" to X(8): [AB      ], length 2.
       *> A-ZERO  a): N=0, G is zero-length; a zero-length sender moves as
-      *>         SPACE (§2002:14.8.24.3 GR1): [        ], length 00.
+      *>         SPACE (§2002:14.8.24.3 GR1): [        ], length 0.
       *> B-RECV  b): G2 receives at its maximum length 6, so "3ABCDE"
       *>         sets N2 to 3; DISPLAY sends N2+1 = 4 positions: [3ABC].
-      *> B-SEND  b): N2=1, G2 sends 2 positions: [1A      ], length 02.
-      *> N-RECV  national group, a): [AB---   ] after the same steps as A.
-      *> N-SEND  a): N=3 sends 3 national positions: [AB-     ], length 03.
-      *> BIT     bit group, a): N=8 receives B"00000000"; N=3 receives
-      *>         B"11111111" into 3 positions; at N=8 BG = B"11100000"
-      *>         (EQ); at N=3 its length is 03 boolean positions.
-      *> STRONG  strongly-typed group, b): SN=2 gives length 03; SN=4, 05.
+      *> B-SEND  b): N2=1, G2 sends 2 positions: [1A      ], length 2.
+      *> N-RECV  national group, a): N=2, a STRING of 3 overflows after 2.
+      *> N-SEND  a): N=3 sends 3 national positions: [AB-     ], length 3.
+      *> BIT     bit group, a): N=3 sends 3 boolean positions of the 8 ones
+      *>         moved to it: [111     ], length 3.
+      *> STRONG  strongly-typed group, b): SN=2 gives length 3; SN=4, 5.
       *> Each leg fails if the maximum length is used where the current
       *> one is required or the reverse.
        IDENTIFICATION DIVISION.
@@ -43,7 +42,7 @@
        01  N   PIC 9 VALUE 5.
        01  T   PIC X(8).
        01  TN  PIC N(8).
-       01  L   PIC 9(2).
+       01  L   PIC Z9.
        01  ST TYPEDEF STRONG.
            05 SN PIC 9.
            05 SE PIC X OCCURS 1 TO 5 DEPENDING ON SN.
@@ -69,9 +68,12 @@
            MOVE "-----" TO G
            MOVE 2 TO N
            MOVE "ABCDE" TO G
-           MOVE 5 TO N
            DISPLAY "A-RECV [" G "]"
-           MOVE 2 TO N
+           STRING "xyz" DELIMITED BY SIZE INTO G
+               ON OVERFLOW
+                   DISPLAY "A-OVERFLOW [" G "]"
+           END-STRING
+           MOVE "ABCDE" TO G
            MOVE G TO T
            MOVE FUNCTION LENGTH(G) TO L
            DISPLAY "A-SEND [" T "] LEN " L
@@ -82,7 +84,7 @@
            DISPLAY "A-ZERO [" T "] LEN " L
            MOVE 1 TO N2
            MOVE "3ABCDE" TO G2
-           DISPLAY "B-RECV N2=" N2 " [" G2 "]"
+           DISPLAY "B-RECV [" G2 "]"
            MOVE 1 TO N2
            MOVE G2 TO T
            MOVE FUNCTION LENGTH(G2) TO L
@@ -91,24 +93,27 @@
            MOVE N"-----" TO GN
            MOVE 2 TO N
            MOVE N"ABCDE" TO GN
-           MOVE 5 TO N
+           STRING N"xyz" DELIMITED BY SIZE INTO GN
+               ON OVERFLOW
+                   DISPLAY "N-OVERFLOW"
+           END-STRING
            MOVE GN TO TN
-           DISPLAY "N-RECV [" FUNCTION DISPLAY-OF(TN) "]"
+           IF TN = N"xy"
+               DISPLAY "N-RECV xy"
+           END-IF
            MOVE 3 TO N
+           MOVE N"AB-" TO GN
            MOVE GN TO TN
            MOVE FUNCTION LENGTH(GN) TO L
-           DISPLAY "N-SEND [" FUNCTION DISPLAY-OF(TN) "] LEN " L
+           IF TN = N"AB-"
+               DISPLAY "N-SEND AB- LEN " L
+           END-IF
            MOVE 8 TO N
            MOVE B"00000000" TO BG
            MOVE 3 TO N
            MOVE B"11111111" TO BG
-           MOVE 8 TO N
-           IF BG = B"11100000"
-               DISPLAY "BIT-RECV EQ"
-           ELSE
-               DISPLAY "BIT-RECV NE"
-           END-IF
-           MOVE 3 TO N
+           MOVE BG TO T
+           DISPLAY "BIT-SEND [" T "]"
            MOVE FUNCTION LENGTH(BG) TO L
            DISPLAY "BIT-SEND LEN " L
            MOVE 2 TO SN OF SV

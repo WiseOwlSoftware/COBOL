@@ -2059,6 +2059,100 @@ def initialization_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     return issues
 
 
+#: The statements `occurrence_issues` reads past: each runs once where it stands and changes only the items it names.
+_PLAIN_STATEMENTS = frozenset({"MOVE", "DISPLAY", "ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "COMPUTE", "INITIALIZE", "SET",
+                               "STRING", "UNSTRING", "INSPECT"})
+
+
+def occurrence_issues(tokens: list[Token]) -> list[PortabilityIssue]:
+    """Every DISPLAY of a table element, or of a group with the table, whose content the program made undefined by lowering
+    the DEPENDING ON item: "The content of a data item whose occurrence number exceeds the value of the data item
+    referenced by data-name-1 is undefined" (§2023:13.18.38.4 GR7, §1985:VI.5.8.4 GR2 the same), so the elements above the
+    lower count stay undefined when a later statement raises it, until one stores them.
+
+    Judged is only what no run can make otherwise: within one paragraph, a MOVE of a numeric literal gives the item one
+    value, a later one a higher value, and a DISPLAY that names the group, or an element by a literal subscript, follows with
+    no statement between them that names the table, an item of it or a group above it, except as the sending operand of
+    a MOVE or in another DISPLAY. A statement that is not one of `_PLAIN_STATEMENTS` (a condition, a loop, a CALL) or
+    that names the item in another way ends the reading, and so does one that stores into a group holding the item."""
+    issues: list[PortabilityIssue] = []
+    for unit in source_units(tokens):
+        rows = _data_rows(unit)
+        proc = reachable_procedure(unit.procedure)
+        for n, row in enumerate(rows):
+            words = [t.upper for t in row.sentence]
+            at = words.index("DEPENDING") + 1 if "OCCURS" in words and "DEPENDING" in words else 0
+            if not at or at + 1 >= len(words):
+                continue
+            at += words[at] == "ON"
+            count = words[at]
+            if at + 1 < len(words) and words[at + 1] in ("(", "OF", "IN"):
+                continue
+            above = {g.name for g in row.groups if g.name}
+            table = {r.name for r in rows[n:] if r.name and (r is row or row in r.groups)}
+            holders = {g.name for r in rows if r.name == count for g in r.groups if g.name}
+            written = above | table | {c for r in rows if r.name in above | table for c in r.conditions}
+            if row.section not in ("WORKING-STORAGE", "LOCAL-STORAGE"):  # its records may share the storage of others
+                written |= {r.name for r in rows if r.name and r.section == row.section}
+            issues.extend(_undefined_occurrences(proc, count, above, table, written, holders))
+    return issues
+
+
+def _undefined_occurrences(proc: list[Token], count: str, above: set[str], table: set[str], written: set[str],
+                           holders: set[str]) -> list[PortabilityIssue]:
+    """The DISPLAY operands of `proc` that `occurrence_issues` refuses for one table: `count` is its DEPENDING ON item, `above`
+    the groups that hold it, `table` its own name and those of its items, `written` every name through which a statement may
+    store them, `holders` the groups that hold `count`."""
+    issues: list[PortabilityIssue] = []
+    value: int | None = None     # what `count` holds, when a MOVE of a literal gave it
+    defined = 0                  # the elements up to this one can hold what a statement stored
+    j = 0
+    while j < len(proc):
+        t = proc[j]
+        if t.kind == PERIOD:
+            j += 1
+            continue
+        end = _statement_after(proc, j)
+        names = [k for k in range(j + 1, end) if proc[k].kind == WORD]
+        verb = t.upper if t.kind == WORD else ""
+        words = {proc[k].upper for k in names}
+        if verb not in _PLAIN_STATEMENTS or words & {"OVERFLOW", "ERROR", "CORRESPONDING", "CORR"}:
+            value = None         # a paragraph header, a conditional statement, or one that leaves the text's order
+            j = end
+            continue
+        to = next((k for k in names if proc[k].upper == "TO"), end) if verb == "MOVE" else end
+        if verb == "DISPLAY":
+            if value is not None and value > defined:
+                skipped: set[int] = set()
+                for k in names:  # an argument of a function shows no content (FUNCTION LENGTH)
+                    if proc[k].upper == "FUNCTION" and k + 2 < end and proc[k + 2].text == "(":
+                        skipped.update(range(k, _function_span(proc, k)[0]))
+                for k in names:
+                    name = proc[k].upper
+                    subscripted = k + 1 < end and proc[k + 1].text == "("
+                    if k in skipped or proc[k - 1].upper in ("OF", "IN"):
+                        continue
+                    if name in above and not subscripted or name in table and subscripted and k + 3 < end \
+                            and proc[k + 3].text == ")" and proc[k + 2].text.isdigit() and defined < int(proc[k + 2].text) <= value:
+                        issues.append(PortabilityIssue(proc[k].line, proc[k].source, proc[k].upper, (
+                            f"an occurrence above {defined} is undefined since {count} was {defined}: its content is what no "
+                            "statement stored after the count grew (§2023:13.18.38.4 GR7)")))
+        else:
+            stored = {proc[k].upper for k in names if k > to} if verb == "MOVE" else words
+            sent = proc[j + 1].text if to == j + 2 and proc[j + 1].kind == NUMBER else ""
+            if count in stored and sent.isdigit() and not stored & (written | holders):
+                defined = int(sent) if value is None else min(defined, int(sent))
+                value = int(sent)
+            elif stored & (holders | {count}):
+                value = None
+            elif value is not None and stored & written:
+                defined = value
+        if words & {"ELSE", "WHEN"} or any(w.startswith("END-") and w != f"END-{verb}" for w in words):
+            value = None         # another branch, or the end of a conditional statement or loop, follows
+        j = end
+    return issues
+
+
 def _symbolic_holders(proc: list[Token], symbolic: set[str]) -> set[str]:
     """The data-names that receive a symbolic-character, or what holds one, in `proc`: the receiver of a MOVE whose sender
     is one, of a STRING with one among its senders, of an INSPECT ... REPLACING or CONVERTING that puts one in, of an

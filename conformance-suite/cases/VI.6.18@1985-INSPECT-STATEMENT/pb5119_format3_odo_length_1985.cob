@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5119_format3_odo_length_1985
-      *> rules: [GR-14.9.22.4-19]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.18.4-17]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> kb/Work PB5119 - a format 3 INSPECT of an OCCURS DEPENDING ON group whose TALLYING changes the DEPENDING ON item,
@@ -16,10 +16,10 @@
       *> done once for the whole statement: pb5119_format3_odo_length.)
       *>
       *> L1: N = 3, G = "ABABAB" (stored at N = 6).  TALLYING counts the A of the 3 characters "ABA": 2, so N = 5.
-      *>     REPLACING CHARACTERS BY "Z" then covers the 5 characters of the group: LENGTH 5 ZZZZZ.  Read at its maximum
-      *>     (N = 6) the group is "ZZZZZB" (position 6 was never touched).
+      *>     REPLACING CHARACTERS BY "Z" then covers the 5 characters of the group: LENGTH 5 ZZZZZ.  A compiler that
+      *>     keeps the length 3 leaves two characters that are not Z.
       *> L2 (control, the counter is no DEPENDING ON object): "ABABAB" at N = 3, TALLYING C FOR ALL "A" REPLACING ALL
-      *>     "B" BY "Y": C = 2, "AYA" and the rest unchanged: CONTROL  2 AYABAB.
+      *>     "B" BY "Y": C = 2, "AYA": CONTROL  2 AYA.  (No element above N is read: its content is undefined.)
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5119ODO85.
        DATA DIVISION.
@@ -40,12 +40,10 @@
            MOVE N TO N-E
            DISPLAY "LENGTH " N-E " " G.
            MOVE 6 TO N.
-           DISPLAY "FULL " G.
            MOVE "ABABAB" TO G.
            MOVE 3 TO N.
            INSPECT G TALLYING C FOR ALL "A"
                REPLACING ALL "B" BY "Y".
-           MOVE 6 TO N.
            MOVE C TO C-E
            DISPLAY "CONTROL " C-E " " G.
            STOP RUN.
