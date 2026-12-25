@@ -18404,6 +18404,12 @@
     "reached": false,
     "why": "DATE-OF-INTEGER (2) and DAY-OF-INTEGER (2) are far below the 2002 limit 3067671, and the dates of INTEGER-OF-DATE and INTEGER-OF-DAY are of the year 1601."
    }
+  },
+  "line-unpaged-second-group-absolute-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no PAGE clause, the one printable column of each line is 1, and no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
+   }
   }
  }
 }
