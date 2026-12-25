@@ -18,6 +18,10 @@
       *> Fails if an element keeps its content, if the capacity changes,
       *> or if the elements of the second table are left as INITIALIZED
       *> makes them.
+      *> The table of GRP3 has no element: its capacity is the minimum,
+      *> 0. "If any" leaves nothing to initialize in it: G3-H becomes
+      *> spaces and the capacity is still 0. Fails if INITIALIZE sends
+      *> to a first element, which creates it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYNINIT.
        DATA DIVISION.
@@ -31,6 +35,10 @@
           05 TBL2 OCCURS DYNAMIC CAPACITY IN TBL2-CAP TO 9
                 INITIALIZED.
              10 T2-A PIC X(2) VALUE "vv".
+       01 GRP3.
+          05 G3-H PIC X(2) VALUE "hh".
+          05 T3 PIC X(2) OCCURS DYNAMIC CAPACITY IN T3-CAP
+                FROM 0 TO 9.
        01 WS-CAP PIC 99.
        01 IX PIC 99.
        01  WS-CAP-E PIC Z9.
@@ -65,4 +73,7 @@
            MOVE TBL2-CAP TO WS-CAP-E
            DISPLAY "INITIALIZED CAP=" WS-CAP-E "=[" T2-A (1) "]["
                T2-A (2) "][" T2-A (3) "]"
+           INITIALIZE GRP3
+           MOVE T3-CAP TO WS-CAP-E
+           DISPLAY "EMPTY CAP=" WS-CAP-E " [" G3-H "]"
            STOP RUN.

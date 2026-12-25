@@ -18,6 +18,10 @@
       *> GR3 b) 1.: the WHEN phrase of the exception-checking PERFORM
       *> comes before the declarative, then control goes to the end of
       *> the SEND: WHEN, AFTER 3.
+      *> GR3 b) 2. again: the WHEN phrase of the last PERFORM names
+      *> another condition, so there is "no applicable WHEN phrase" and
+      *> the declarative is executed: DECL, AFTER 4. Fails if any
+      *> exception-checking PERFORM round the SEND keeps it out.
       *> WHEN and USE name EC-MCS, the level 2 name, because the name
       *> in GR7, EC-MCS-NO-RECEIVER, is not in Table 13. Fails if the
       *> SEND is unsuccessful but no exception condition is raised, if
@@ -51,6 +55,12 @@
                DISPLAY "AFTER 3"
            WHEN EC-MCS
                DISPLAY "WHEN"
+           END-PERFORM
+           PERFORM
+               SEND TO T FROM R END-SEND
+               DISPLAY "AFTER 4"
+           WHEN EC-RANGE
+               DISPLAY "WRONG WHEN"
            END-PERFORM
            DISPLAY "END"
            STOP RUN.

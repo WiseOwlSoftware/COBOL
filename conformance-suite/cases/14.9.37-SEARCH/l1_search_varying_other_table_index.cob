@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1_search_varying_other_table_index
-      *> rules: [GR-14.9.37.4-3, 2014-GR-14.9.34.3-3]
+      *> rules: [GR-14.9.37.4-3, 2014-GR-14.9.34.3-3,
+      *>    GR-14.9.37.4-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
