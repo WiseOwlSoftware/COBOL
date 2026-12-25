@@ -1,0 +1,17 @@
+{"rule-digest": "51ff3831ff202d09",
+ "parts": [
+  {"id": "mix", "text": "alphabetic and alphanumeric arguments may be mixed", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "arguments of different classes otherwise are refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "classes_of_arguments_of_max_and_ord_functions", "test-digest": "75fb24b175191f03", "shows": ["mix"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "g2-ord-max-class-and-position", "test-digest": "ef48a6239e232b83", "shows": ["mix"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-ord-min-class-and-position", "test-digest": "0bb6a5414b0fa99c", "shows": ["mix"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f33_02", "test-digest": "f3c1139555945937", "shows": ["mix"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f33_03", "test-digest": "24ef7b2a215f6eb6", "shows": ["mix"], "how": "read", "reader": "sonnet"},
+  {"test": "max-arguments-of-two-classes", "test-digest": "508e3efe3944e1f3", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "max_min_of_alphabetic_and_alphanumeric_arguments", "test-digest": "0f0b9c049173efe4", "shows": ["mix"], "how": "read", "reader": "sonnet", "places": 4},
+  {"test": "min-arguments-of-two-classes", "test-digest": "b084b4ed1d8a25aa", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "ord-max-arguments-of-two-classes", "test-digest": "9a7a41e0c9e868ec", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "ord-min-arguments-of-two-classes", "test-digest": "c1b8539ed23b0557", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5833-all-refmod-alphanumeric-max-min", "test-digest": "6f253e9bb4fcea5d", "shows": [], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": [], "how": "read", "reader": "sonnet", "places": 2}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "2fc34a7a25684e4e",
+ "parts": [
+  {"id": "literal", "text": "literals in the VALUE clause shall be alphanumeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-size", "text": "Alphanumeric literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "group-size", "text": "Alphanumeric literals in the VALUE clause of an alphanumeric group item shall not exceed the size of the group item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-content-group-numeric-literal", "test-digest": "95c22fec70623e32", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-alphanumeric-too-long", "test-digest": "d891659aca86ba6c", "shows": ["elementary-size"], "how": "read", "reader": "opus"},
+  {"test": "pb4610_value_size_numeric_edited", "test-digest": "54e694b50a33e5f8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5215_group_condition_name_alphanumeric", "test-digest": "ce059e2dcf3976d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_value_of_character_items", "test-digest": "96705677876587b1", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "cf1d46c564957d24",
+ "parts": [
+  {"id": "input", "text": "an input procedure of SORT gets control", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "an output procedure of SORT or MERGE gets control", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c09_sort_merge_procedure_transfer", "test-digest": "65a598f469da783b", "shows": ["input", "output"], "how": "read", "reader": "opus"}]}

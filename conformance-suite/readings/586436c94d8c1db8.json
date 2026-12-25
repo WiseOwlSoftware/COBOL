@@ -1,0 +1,6 @@
+{"rule-digest": "586436c94d8c1db8",
+ "parts": [
+  {"id": "elements", "text": "a runtime module results from a compilation unit and contains one or more runtime elements", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_1-p2", "test-digest": "56ccba1d5e396f94", "shows": ["elements"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["elements"], "how": "read", "reader": "sonnet"}]}

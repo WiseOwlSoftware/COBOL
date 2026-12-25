@@ -1,0 +1,5 @@
+{"rule-digest": "c321b5872009d769",
+ "parts": [
+  {"id": "rule", "text": "alphanumeric-position length of a non-integral number of positions rounds up", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-length-boolean-and-fractional-positions", "test-digest": "d7f41534ec7b16d9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "74681011aee2cbf5",
+ "parts": [
+  {"id": "class", "text": "a USE naming the class of the object or a superclass is executed", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the first that qualifies in the order written is executed, and no other", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "a USE naming an interface the object implements is executed when no class qualifies", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_49_4-14", "test-digest": "8a8bcf72f11416ad", "shows": ["class", "order"], "how": "read", "reader": "opus"},
+  {"test": "pb365_use_eo_interface_two_pass", "test-digest": "bbcf2e63f9880c5f", "shows": ["interface"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "5dbed5c1843e3ad0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

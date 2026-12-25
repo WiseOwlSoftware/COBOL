@@ -1,0 +1,10 @@
+{"rule-digest": "276174f33f4085f2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_15_6-3", "test-digest": "65d10c2bb1a0b8d7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb206_value_size_alphanumeric", "test-digest": "abf3fe0af39fb158", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb207_group_value_area_85", "test-digest": "61eddc2b4a36fa44", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8180_group_value_numeric_items", "test-digest": "cb6cd756bd7a4a8a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8180_group_value_object_data", "test-digest": "d1f6a0ca1ef2ae59", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8180_group_value_sections", "test-digest": "f8db7b949247a2f2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "4057cc54ceaae47f",
+ "parts": [
+  {"id": "identifier-2", "text": "Identifier-2 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-3", "text": "Identifier-3 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14anyref", "test-digest": "f7949253c6255d89", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "s14anyret", "test-digest": "6a787228c242312d", "shows": ["identifier-3"], "how": "read", "reader": "opus"}]}

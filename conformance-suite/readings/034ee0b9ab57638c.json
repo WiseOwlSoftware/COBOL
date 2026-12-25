@@ -1,0 +1,13 @@
+{"rule-digest": "034ee0b9ab57638c",
+ "parts": [
+  {"id": "block", "text": "BLOCK CONTAINS with one integer or a range, RECORDS or CHARACTERS", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "RECORD CONTAINS with one integer or a range", "observable": "yes", "restricts": "no"},
+  {"id": "label", "text": "LABEL RECORD IS and RECORDS ARE, STANDARD and OMITTED", "observable": "yes", "restricts": "no"},
+  {"id": "value-of", "text": "VALUE OF with a data-name or a literal", "observable": "yes", "restricts": "no"},
+  {"id": "code-set", "text": "CODE-SET IS", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "REPORT IS and REPORTS ARE", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "several report-names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["block", "record", "label", "code-set", "report"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "pb7198_report_file_value_of_85", "test-digest": "1c7831684b04ef20", "shows": ["value-of", "report"], "how": "read", "reader": "opus"}]}

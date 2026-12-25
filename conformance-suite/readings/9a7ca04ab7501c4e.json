@@ -1,0 +1,5 @@
+{"rule-digest": "9a7ca04ab7501c4e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb409-goback-in-global-declarative", "test-digest": "677fd39c3af70f12", "shows": ["rule"], "how": "read", "reader": "opus"}]}

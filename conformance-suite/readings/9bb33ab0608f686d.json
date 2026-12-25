@@ -1,0 +1,12 @@
+{"rule-digest": "9bb33ab0608f686d",
+ "parts": [
+  {"id": "column", "text": "a printable item, or an adjacent set of them, is defined by an elementary entry containing a COLUMN clause", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "its value is determined by a SOURCE clause", "observable": "yes", "restricts": "no"},
+  {"id": "sum", "text": "by a SUM clause", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "or by a VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "unprintable", "text": "an entry without COLUMN or LINE is not printed, and printable items may be derived from it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_7_5_1_3-p1-legal", "test-digest": "41f24d1cf117d4fc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_7_5_1_3-p1-printed", "test-digest": "53bcdbb03edebe9f", "shows": ["column", "source", "sum", "unprintable"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_15_4-3", "test-digest": "bff62ae66819623e", "shows": ["column", "value"], "how": "read", "reader": "opus"},
+  {"test": "rw_present_when", "test-digest": "c236be33ece0cdc8", "shows": ["column", "source", "value"], "how": "read", "reader": "sonnet"}]}

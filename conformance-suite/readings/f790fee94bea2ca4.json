@@ -1,0 +1,11 @@
+{"rule-digest": "f790fee94bea2ca4",
+ "parts": [
+  {"id": "group", "text": "national group item accepted", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "national literal accepted", "observable": "yes", "restricts": "no"},
+  {"id": "elem", "text": "elementary national item accepted", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "size of the argument used", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "argument shall be national", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_2-8", "test-digest": "409890985091f8aa", "shows": ["group", "literal", "elem", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "bit_and_national_groups_as_arguments", "test-digest": "26a066a19c407f4a", "shows": ["group", "literal", "elem", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "type-national-an-alphanumeric-literal", "test-digest": "f5e902bafbd553ad", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}

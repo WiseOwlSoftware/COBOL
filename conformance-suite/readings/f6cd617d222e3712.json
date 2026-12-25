@@ -1,0 +1,6 @@
+{"rule-digest": "f6cd617d222e3712",
+ "parts": [
+  {"id": "typedef", "text": "TYPEDEF, with and without IS", "observable": "yes", "restricts": "no"},
+  {"id": "strong", "text": "STRONG", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c34_typedef_format_spellings", "test-digest": "ec614e8525f931ac", "shows": ["typedef", "strong"], "how": "read", "reader": "opus"}]}

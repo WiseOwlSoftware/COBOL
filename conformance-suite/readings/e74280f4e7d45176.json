@@ -1,0 +1,11 @@
+{"rule-digest": "e74280f4e7d45176",
+ "parts": [
+  {"id": "identifier-6", "text": "Identifier-6 must reference an integer data item", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-8", "text": "identifier-8 must reference an integer data item", "observable": "yes", "restricts": "yes"},
+  {"id": "no-p-6", "text": "The symbol 'P' must not be used in the picture character-string of identifier-6", "observable": "yes", "restricts": "yes"},
+  {"id": "no-p-8", "text": "The symbol 'P' must not be used in the picture character-string of identifier-8", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "unstring-count-noninteger-85", "test-digest": "57e5ec9e9cc13477", "shows": ["identifier-6"], "how": "read", "reader": "opus"},
+  {"test": "unstring-count-with-p-85", "test-digest": "835462aa12bf830b", "shows": ["no-p-6"], "how": "read", "reader": "opus"},
+  {"test": "unstring-tallying-noninteger-85", "test-digest": "e0b5f5d2bed74fbf", "shows": ["identifier-8"], "how": "read", "reader": "opus"},
+  {"test": "unstring-tallying-with-p-85", "test-digest": "52acc1322e2745ba", "shows": ["no-p-8"], "how": "read", "reader": "opus"}]}

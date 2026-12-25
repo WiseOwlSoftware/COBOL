@@ -1,0 +1,7 @@
+{"rule-digest": "1d3ca6b3268850a2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "format_roundtrip_character_numeric_2002", "test-digest": "1e4e6f4cd149c73d", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

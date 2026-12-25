@@ -1,0 +1,6 @@
+{"rule-digest": "c081a9e2f77ef03e",
+ "parts": [
+  {"id": "inside", "text": "zero and a positive value are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "a negative value makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "g85_f34_05", "test-digest": "0c910c8523866408", "shows": ["inside"], "how": "read", "reader": "opus"}]}

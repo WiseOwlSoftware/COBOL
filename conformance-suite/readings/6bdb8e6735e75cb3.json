@@ -1,0 +1,7 @@
+{"rule-digest": "6bdb8e6735e75cb3",
+ "parts": [
+  {"id": "name-arg", "text": "HIGHEST-ALGEBRAIC ( argument-1 )", "observable": "yes", "restricts": "no"},
+  {"id": "function-word", "text": "the keyword FUNCTION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb65_repository_r5_intrinsic_names", "test-digest": "85a48cda49df3a50", "shows": ["name-arg"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_integer_functions_in_integer_position", "test-digest": "8e286a657392e555", "shows": ["name-arg", "function-word"], "how": "read", "reader": "sonnet"}]}

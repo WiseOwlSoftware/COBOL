@@ -1,0 +1,6 @@
+{"rule-digest": "b8b50b6bc1418dc3",
+ "parts": [
+  {"id": "one-argument", "text": "argument-1 alone", "observable": "yes", "restricts": "no"},
+  {"id": "two-arguments", "text": "argument-1 and argument-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-FMT-A_2_30_2", "test-digest": "77e2ccecbaabba1c", "shows": ["one-argument", "two-arguments"], "how": "read", "reader": "opus"}]}

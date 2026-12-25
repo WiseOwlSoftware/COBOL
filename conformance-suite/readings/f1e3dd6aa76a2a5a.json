@@ -1,0 +1,5 @@
+{"rule-digest": "f1e3dd6aa76a2a5a",
+ "parts": [
+  {"id": "rule", "text": "a numeric value that approximates the natural logarithm", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_20_1-p1", "test-digest": "cc0618b96d96ba63", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "929af4327892596f",
+ "parts": [
+  {"id": "excluded", "text": "the item after REMAINDER is left out of the composite", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "every other operand is in the composite", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "divide-composite-with-the-quotient", "test-digest": "781383b40a9e526a", "shows": ["all"], "how": "read", "reader": "sonnet"},
+  {"test": "divide_composite_without_remainder", "test-digest": "9d58b8be92c6d3e8", "shows": ["excluded"], "how": "read", "reader": "sonnet"},
+  {"test": "pb155_composite_edges", "test-digest": "03b8b7e68f9b4117", "shows": ["excluded"], "how": "read", "reader": "opus"}]}

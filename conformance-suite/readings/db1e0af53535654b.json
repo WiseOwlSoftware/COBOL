@@ -1,0 +1,6 @@
+{"rule-digest": "db1e0af53535654b",
+ "parts": [
+  {"id": "fall", "text": "control that reaches the set without a PERFORM passes through its last statement to the next one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf17_03", "test-digest": "41ff89d8e1fdb14f", "shows": ["fall"], "how": "read", "reader": "opus"},
+  {"test": "pb86_perform_times_function_count", "test-digest": "17b6afd9b7dfd088", "shows": [], "how": "read", "reader": "opus"}]}

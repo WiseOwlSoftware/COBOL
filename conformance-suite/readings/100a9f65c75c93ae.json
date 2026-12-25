@@ -1,0 +1,6 @@
+{"rule-digest": "100a9f65c75c93ae",
+ "parts": [
+  {"id": "rule", "text": "offset format: time of argument-2 direct, offset of argument-3 direct", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

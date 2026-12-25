@@ -1,0 +1,5 @@
+{"rule-digest": "28d642ea96144045",
+ "parts": [
+  {"id": "rule", "text": "positive: the greatest integer not greater than argument-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_l1_integer_floor_85", "test-digest": "6258b2a073ade514", "shows": ["rule"], "how": "read", "reader": "opus"}]}

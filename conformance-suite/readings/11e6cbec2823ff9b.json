@@ -1,0 +1,6 @@
+{"rule-digest": "11e6cbec2823ff9b",
+ "parts": [
+  {"id": "named", "text": "a file control entry and an FD with REPORT name and describe the file", "observable": "yes", "restricts": "no"},
+  {"id": "statements", "text": "the statements of the list refer to it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_1_1-p1", "test-digest": "f7ad31e552c9b07c", "shows": ["named", "statements"], "how": "read", "reader": "opus"}]}

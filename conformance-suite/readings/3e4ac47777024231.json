@@ -1,0 +1,5 @@
+{"rule-digest": "3e4ac47777024231",
+ "parts": [
+  {"id": "rule", "text": "the locale's cultural ordering is used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

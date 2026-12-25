@@ -1,0 +1,8 @@
+{"rule-digest": "9833ddcc74c0ca6c",
+ "parts": [
+  {"id": "disabled", "text": "checking off: the statement's own rules apply", "observable": "yes", "restricts": "no"},
+  {"id": "ignored", "text": "checking off and no specific rule: ignored", "observable": "yes", "restricts": "no"},
+  {"id": "enabled", "text": "checking on: processing is interrupted for the listed handling", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_3-p1", "test-digest": "0c18fd57cc0a57d3", "shows": ["disabled"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1_3-p1-2", "test-digest": "57da93b8c862cc3d", "shows": ["disabled", "ignored", "enabled"], "how": "read", "reader": "sonnet"}]}

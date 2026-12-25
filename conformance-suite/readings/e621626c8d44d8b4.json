@@ -1,0 +1,16 @@
+{"rule-digest": "e621626c8d44d8b4",
+ "parts": [
+  {"id": "class", "text": "argument-1 is an alphanumeric or national literal or data item; another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "significand", "text": "optional leading sign and the digit forms", "observable": "yes", "restricts": "no"},
+  {"id": "exp-sign", "text": "the exponent sign is required", "observable": "yes", "restricts": "no"},
+  {"id": "exp-digits", "text": "the exponent has one to four digits", "observable": "yes", "restricts": "no"},
+  {"id": "e-alnum", "text": "alphanumeric E in either case", "observable": "yes", "restricts": "no"},
+  {"id": "e-national", "text": "national E in either case", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_56_2-3", "test-digest": "0c2b0bedc37643d7", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_56_3-1", "test-digest": "470774484d858fbf", "shows": ["significand"], "how": "read", "reader": "sonnet"},
+  {"test": "numval-f-numeric-argument", "test-digest": "ecb9c9a4d0d8660f", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "numval-f-of-a-numeric-item", "test-digest": "5b90cada51c10fb0", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["significand"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3952_numval_f_exponent_sign_required", "test-digest": "a6e8ef481f54ef47", "shows": ["exp-sign", "e-alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_numval_f_national_and_exponent_digits", "test-digest": "0fba83e6f913abd1", "shows": ["exp-digits", "e-national"], "how": "read", "reader": "sonnet"}]}

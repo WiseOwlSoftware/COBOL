@@ -1,0 +1,5 @@
+{"rule-digest": "a5751af4b55a42ba",
+ "parts": [
+  {"id": "lines", "text": "integer-3 or data-name-3 is the number of lines of the top margin", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "the value may be zero", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

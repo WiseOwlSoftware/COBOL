@@ -1,0 +1,8 @@
+{"rule-digest": "a5f32573e9d70ae3",
+ "parts": [
+  {"id": "one", "text": "one occurrence: a2 / (1 + a1)", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "two occurrences, the second divided by (1 + a1) ** 2", "observable": "yes", "restricts": "no"},
+  {"id": "many", "text": "n occurrences: the sum of a2(i) / (1 + a1) ** i", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "mean_and_present_value_of_one_two_and_three", "test-digest": "818aeb87de42de0d", "shows": ["one", "two", "many"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["one"], "how": "read", "reader": "sonnet"}]}

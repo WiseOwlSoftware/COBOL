@@ -1,0 +1,6 @@
+{"rule-digest": "89612edd7de4da8f",
+ "parts": [
+  {"id": "fixed", "text": "a numeric or fixed-point numeric-edited resultant under standard arithmetic, not already covered by the floating-point case", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7711_standard_decimal_underflow", "test-digest": "d5574494fb2e2758", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_float_underflow_ignores_not_size_error", "test-digest": "4d43dcd50f4adc7a", "shows": [], "how": "read", "reader": "sonnet"}]}

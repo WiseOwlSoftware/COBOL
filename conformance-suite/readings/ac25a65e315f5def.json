@@ -1,0 +1,10 @@
+{"rule-digest": "ac25a65e315f5def",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_9_4-10", "test-digest": "ac404a2ca0dceb94", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_4_9_4-10", "test-digest": "92fc1f09e2e39b73", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_06", "test-digest": "55b803edd93f4dbd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_07", "test-digest": "93aa36a52438b0bf", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

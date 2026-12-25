@@ -1,0 +1,6 @@
+{"rule-digest": "002d762f97991ec5",
+ "parts": [
+  {"id": "comma", "text": "a comma is the decimal point of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "point", "text": "a decimal point makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "w85_pb7035_numval_decimal_point_comma", "test-digest": "c5fca68cca6c1e38", "shows": ["comma"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "128ee01f77f8f1c4",
+ "parts": [
+  {"id": "add", "text": "sum counters are crossfooted and rolled forward first", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "then the USE procedure is executed", "observable": "yes", "restricts": "no"},
+  {"id": "present", "text": "then the group is presented", "observable": "yes", "restricts": "no"},
+  {"id": "reset", "text": "then the sum counters are reset", "observable": "yes", "restricts": "no"},
+  {"id": "suppressed", "text": "a suppressed group still resets its counters", "observable": "yes", "restricts": "no"},
+  {"id": "no-footing", "text": "a control with no footing still resets the counters of its RESET phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_20_4-10", "test-digest": "b1aa9397a2aa4f2e", "shows": ["add", "use", "present", "reset"], "how": "read", "reader": "opus"}]}

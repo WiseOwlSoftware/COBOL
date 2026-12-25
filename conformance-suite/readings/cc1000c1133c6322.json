@@ -1,0 +1,5 @@
+{"rule-digest": "cc1000c1133c6322",
+ "parts": [
+  {"id": "rule", "text": "When a dynamic-length elementary item is initialized, its length is set to zero.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_20_4-7", "test-digest": "cf926aea39d65887", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "e9af9ce35337caf0",
+ "parts": [
+  {"id": "bytes", "text": "the three formats with BYTES", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "the three formats with CHARACTERS", "observable": "yes", "restricts": "no"},
+  {"id": "varying", "text": "format 2 without FROM, without TO, without DEPENDING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb721_record_bytes_synonym", "test-digest": "1e8123a226de7f35", "shows": ["bytes"], "how": "read", "reader": "claude-opus-5-6"}]}

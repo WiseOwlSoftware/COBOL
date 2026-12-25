@@ -1,0 +1,7 @@
+{"rule-digest": "10f9c7c2585ebc76",
+ "parts": [
+  {"id": "purpose", "text": "USE gives procedures for errors and exceptions, before a report group is printed, and after an exception condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb326_flow_report_unconditional", "test-digest": "f1e148416c8f7903", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb365_report_group_qualified", "test-digest": "529f0e7d26e1ccef", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "use_statement_three_kinds_of_procedures", "test-digest": "fc91dca56af27a0c", "shows": ["purpose"], "how": "read", "reader": "sonnet"}]}

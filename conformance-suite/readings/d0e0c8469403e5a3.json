@@ -1,0 +1,8 @@
+{"rule-digest": "d0e0c8469403e5a3",
+ "parts": [
+  {"id": "independent", "text": "Each entry containing a SUM clause establishes an independent sum counter", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "the number of digits is derived from the PICTURE clause, excluding insertion editing characters", "observable": "yes", "restricts": "no"},
+  {"id": "signed", "text": "The sum counter is signed, whether or not the PICTURE clause has an operational sign", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1296_sum_counter_digits_85", "test-digest": "2b181cdbe2a7256c", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["independent", "signed"], "how": "read", "reader": "opus"}]}

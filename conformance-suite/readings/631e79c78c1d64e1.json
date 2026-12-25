@@ -1,0 +1,9 @@
+{"rule-digest": "631e79c78c1d64e1",
+ "parts": [
+  {"id": "on-ignored", "text": "ON OVERFLOW is ignored without overflow", "observable": "yes", "restricts": "no"},
+  {"id": "imperative-2", "text": "imperative-statement-2 runs, then the end of the STRING", "observable": "yes", "restricts": "no"},
+  {"id": "branch", "text": "a branch in imperative-statement-2 transfers control", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf02_04", "test-digest": "50e1c754832490af", "shows": ["on-ignored", "imperative-2", "branch"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["on-ignored", "imperative-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_dynamic_length_receivers", "test-digest": "0e274c5f1c9aa90e", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

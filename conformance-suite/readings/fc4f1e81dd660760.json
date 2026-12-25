@@ -1,0 +1,6 @@
+{"rule-digest": "fc4f1e81dd660760",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-cancel-program-name-scope", "test-digest": "b9c5082c957bfdb1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb154_cancel_scope", "test-digest": "177168123e4d25f5", "shows": [], "how": "read", "reader": "opus"}]}

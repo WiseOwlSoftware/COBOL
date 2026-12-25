@@ -1,0 +1,10 @@
+{"rule-digest": "63e3dd1cc6df140c",
+ "parts": [
+  {"id": "skip", "text": "a record locked by another connector is passed over, with no conflict condition", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "with NEXT, to the end of the file: at end", "observable": "yes", "restricts": "no"},
+  {"id": "beginning", "text": "with PREVIOUS, to the beginning of the file: at end", "observable": "yes", "restricts": "no"},
+  {"id": "not-shared", "text": "file not open for file sharing: the phrase is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["not-shared"], "how": "read", "reader": "sonnet"},
+  {"test": "pb340_advancing_on_lock_indexed", "test-digest": "0ea33e14e45aa95b", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "opus"},
+  {"test": "pb340_advancing_on_lock_relative", "test-digest": "01480e30866ce860", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "opus"}]}

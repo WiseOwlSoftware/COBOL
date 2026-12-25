@@ -1,0 +1,8 @@
+{"rule-digest": "093312c42799ada2",
+ "parts": [
+  {"id": "level", "text": "only at the 01 level of a record description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "section", "text": "in the file, linkage, local-storage, or working-storage section", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "select-when-below-level-01", "test-digest": "83c1b6e21dc7ee92", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "select-when-in-the-communication-section", "test-digest": "c448eb6c14ef99a2", "shows": ["section"], "how": "read", "reader": "opus"},
+  {"test": "select-when-in-the-report-section", "test-digest": "74e5df50432b4f12", "shows": ["section"], "how": "read", "reader": "opus"}]}

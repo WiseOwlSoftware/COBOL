@@ -1,0 +1,6 @@
+{"rule-digest": "c98785d6baae1e84",
+ "parts": [
+  {"id": "same", "text": "every file control entry of an external file connector has the same OPTIONAL phrase, RESERVE integer, organization, access mode and external relative key", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VIII.2.3.4", "quote": "all file control entries in the run unit which reference this file connector must have"},
+  {"id": "assign", "text": "a consistent ASSIGN clause", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.2.3.4", "quote": "The implementor will specify the consistency rules for implementor-name-1 or literal-1."}],
+ "pairs": [
+  {"test": "1985-GR-VIII_2_3_4-1", "test-digest": "b066f9601d40ea73", "shows": ["same"], "how": "read", "reader": "opus"}]}

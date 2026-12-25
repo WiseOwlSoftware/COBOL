@@ -1,0 +1,8 @@
+{"rule-digest": "7f164712476610b4",
+ "parts": [
+  {"id": "object", "text": "index, object, pointer: by SET", "observable": "yes", "restricts": "no"},
+  {"id": "tag", "text": "message-tag: by SET", "observable": "yes", "restricts": "no"},
+  {"id": "edited", "text": "edited items: by MOVE of the whole of the item, without editing again", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "other items: by MOVE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "message-tag-property", "test-digest": "1bdb9ecb415d3ec9", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

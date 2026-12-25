@@ -1,0 +1,5 @@
+{"rule-digest": "5bdfc04aeccc796b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exception_location_without_location", "test-digest": "5eaf4871d6fdd8b7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

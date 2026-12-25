@@ -1,0 +1,7 @@
+{"rule-digest": "07be7a9b5f9b4a88",
+ "parts": [
+  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_51", "test-digest": "60d3bf0d53f86b42", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_numeric_strings", "test-digest": "b8949218de337f6c", "shows": ["value", "national"], "how": "read", "reader": "sonnet"}]}

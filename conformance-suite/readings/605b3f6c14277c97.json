@@ -1,0 +1,12 @@
+{"rule-digest": "605b3f6c14277c97",
+ "parts": [
+  {"id": "value", "text": "standard numeric time equivalent of argument-2 per the format", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "argument-1 alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "argument-1 national", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "argument-2 alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "argument-2 national", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is numeric (usable in arithmetic)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_79_2", "test-digest": "b466f7f8761a5da1", "shows": ["value", "anum1", "anum2", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "seconds_from_formatted_time_literal_formats", "test-digest": "4022edf8395dd55c", "shows": ["value", "anum1", "nat1", "anum2", "nat2", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "seconds_from_formatted_time_with_a_fraction", "test-digest": "6846eec6d03195ef", "shows": ["value", "anum1", "nat1", "anum2", "nat2", "type"], "how": "read", "reader": "sonnet"}]}

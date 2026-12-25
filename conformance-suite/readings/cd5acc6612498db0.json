@@ -1,0 +1,6 @@
+{"rule-digest": "cd5acc6612498db0",
+ "parts": [
+  {"id": "currency", "text": "the case of a currency symbol", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "the case of the other symbols", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_picture_letters_of_either_case", "test-digest": "9e9f1ebeb8697e2e", "shows": ["currency", "others"], "how": "read", "reader": "claude-opus-5-6"}]}

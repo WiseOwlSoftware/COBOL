@@ -1,0 +1,19 @@
+{"rule-digest": "d6f8a7c5e8379eff",
+ "parts": [
+  {"id": "refuse", "text": "a locale-name not associated with a locale in SPECIAL-NAMES is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_51_3-4", "test-digest": "050ab2e6caea4e0a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_52_3-3", "test-digest": "332f0018be341847", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_53_3-4", "test-digest": "7b16af988c7c96d7", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_54_3-2", "test-digest": "4633c34d46d7b064", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "locale-compare-by-an-undeclared-locale", "test-digest": "b7adc291fe4f0a39", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "locale-date-by-an-undeclared-locale", "test-digest": "ea9ed6401dd1572a", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "locale-time-by-an-undeclared-locale", "test-digest": "cbe6e0af0fdd585f", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "locale-time-from-seconds-by-an-undeclared-locale", "test-digest": "437fb7478f695eec", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "locale_date_in_every_locale", "test-digest": "8e4c9c7525557212", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_compare_by_locale_name", "test-digest": "668ccfacdd279ec9", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_date_by_locale_name", "test-digest": "eaac14fa9a0a403e", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_time_by_locale_name", "test-digest": "04fd0df51ce8beba", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_time_from_seconds_by_locale_name", "test-digest": "0da43bce49005b92", "shows": [], "how": "read", "reader": "sonnet"}]}

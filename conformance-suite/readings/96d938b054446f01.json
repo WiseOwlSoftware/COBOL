@@ -1,0 +1,8 @@
+{"rule-digest": "96d938b054446f01",
+ "parts": [
+  {"id": "shorter", "text": "the formal parameter shall be of the same length as the corresponding argument: a shorter formal parameter is a violation", "observable": "yes", "restricts": "no"},
+  {"id": "longer", "text": "the formal parameter shall be of the same length as the corresponding argument: a longer formal parameter is a violation", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1_2_1-L2_1", "test-digest": "b5a901e4f9a8c329", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_1_2_2-L2_1", "test-digest": "ce023440e9850a2d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-length-at-run-time", "test-digest": "19acbca8e313970a", "shows": ["shorter", "longer"], "how": "read", "reader": "opus"}]}

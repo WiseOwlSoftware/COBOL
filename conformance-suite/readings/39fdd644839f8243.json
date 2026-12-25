@@ -1,0 +1,8 @@
+{"rule-digest": "39fdd644839f8243",
+ "parts": [
+  {"id": "after", "text": "with no SIZE ERROR phrase the condition is set after all implied statements complete", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "it is the level-3 condition of the last implied statement that raised one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_5-p5", "test-digest": "a6a1612ccb03aa2a", "shows": ["after"], "how": "read", "reader": "sonnet"},
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["after"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_corresponding_raises_the_last_size_error", "test-digest": "74054567aaa3aba4", "shows": ["last"], "how": "read", "reader": "sonnet"}]}

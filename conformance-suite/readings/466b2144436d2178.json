@@ -1,0 +1,9 @@
+{"rule-digest": "466b2144436d2178",
+ "parts": [
+  {"id": "varying", "text": "subscripts of a VARYING clause store each occurrence in its own destination", "observable": "yes", "restricts": "no"},
+  {"id": "constant", "text": "without VARYING the subscripts are the same for each occurrence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying-contained", "test-digest": "60a4772f87091f8f", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "pb7249-validate-destination-identified-at-store", "test-digest": "8994fd79a8ef1bb6", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "suite02_destination_subscripts", "test-digest": "daefd3176d9baee7", "shows": ["varying", "constant"], "how": "read", "reader": "sonnet"}]}

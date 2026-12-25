@@ -1,0 +1,7 @@
+{"rule-digest": "867cadc99a993e4f",
+ "parts": [
+  {"id": "rule", "text": "the naming convention and mapping to be used for the method-name is determined by the entry convention of the class or interface that contains the method", "observable": "implementor", "restricts": "no", "clause": "§2002:8.3.1.1.1", "quote": "for which the AS phrase is not specified, the implementor defines the mapping between the user-defined word"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1-p15", "test-digest": "707d46c9a0d325be", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_3_1_1_1-p15-2", "test-digest": "9d6f979ab759a8e1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4893-interface-externalized-method-name", "test-digest": "b38e78aea7712689", "shows": [], "how": "read", "reader": "opus"}]}

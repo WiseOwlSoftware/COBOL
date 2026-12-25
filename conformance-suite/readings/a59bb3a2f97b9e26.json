@@ -1,0 +1,8 @@
+{"rule-digest": "a59bb3a2f97b9e26",
+ "parts": [
+  {"id": "name", "text": "EC-EXTERNAL-IMP is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the fatality is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "the action to be taken, the fatality, and when any of these exceptions are raised"},
+  {"id": "meaning", "text": "when it is raised is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "the action to be taken, the fatality, and when any of these exceptions are raised"}],
+ "pairs": [
+  {"test": "GR-14_6_13_1_6-T13_15", "test-digest": "44898921accfb8b5", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-implementor-names", "test-digest": "9807f8b1dd4cdd52", "shows": ["name"], "how": "read", "reader": "sonnet"}]}

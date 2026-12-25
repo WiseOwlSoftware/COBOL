@@ -1,0 +1,10 @@
+{"rule-digest": "8b4b7e5c130dec13",
+ "parts": [
+  {"id": "size", "text": "integer-1 is the number of lines of the page", "observable": "yes", "restricts": "no"},
+  {"id": "heading", "text": "the first line of a report or page heading", "observable": "yes", "restricts": "no"},
+  {"id": "first-detail", "text": "the first line of a body group", "observable": "yes", "restricts": "no"},
+  {"id": "last-detail", "text": "the last line of a control heading or detail", "observable": "yes", "restricts": "no"},
+  {"id": "footing", "text": "the last line of a control footing", "observable": "yes", "restricts": "no"},
+  {"id": "regions", "text": "a report or page heading is before FIRST DETAIL, and a page or report footing is after FOOTING", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_8_4-1", "test-digest": "6ffc5386df02672a", "shows": ["heading", "first-detail", "last-detail", "footing"], "how": "read", "reader": "opus"}]}

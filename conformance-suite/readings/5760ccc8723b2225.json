@@ -1,0 +1,7 @@
+{"rule-digest": "5760ccc8723b2225",
+ "parts": [
+  {"id": "hyphen-underscore", "text": "hyphen and underscore in user-defined words", "observable": "yes", "restricts": "no"},
+  {"id": "middle-dot", "text": "Middle Dot in user-defined words", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-C-p3", "test-digest": "ad004e4bc5c86f3e", "shows": ["hyphen-underscore"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "user_word_with_a_middle_dot", "test-digest": "bc15dc77812fd9e9", "shows": ["hyphen-underscore", "middle-dot"], "how": "read", "reader": "sonnet"}]}

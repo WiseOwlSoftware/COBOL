@@ -1,0 +1,7 @@
+{"rule-digest": "fcadecd582d33e69",
+ "parts": [
+  {"id": "pairs", "text": "the currency symbol, the point, + and Z may precede Z", "observable": "yes", "restricts": "no"},
+  {"id": "nine", "text": "9 may not", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_5-T12_5-legal", "test-digest": "07ad967622fae2b1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "table11_5_accepted_neighbour", "test-digest": "e5d5c9fec6c5351a", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

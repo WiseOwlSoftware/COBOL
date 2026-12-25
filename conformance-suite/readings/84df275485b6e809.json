@@ -1,0 +1,7 @@
+{"rule-digest": "84df275485b6e809",
+ "parts": [
+  {"id": "object", "text": "EXCEPTION-OBJECT references the object of identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "continue", "text": "without an applicable declarative the statement after RAISE follows", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_29_4-2", "test-digest": "62e107a861cf670d", "shows": ["object", "continue"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_29_3-3", "test-digest": "af54b25ded7ca59a", "shows": ["object"], "how": "read", "reader": "opus"}]}

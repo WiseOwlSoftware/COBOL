@@ -1,0 +1,8 @@
+{"rule-digest": "bdf15176d4685680",
+ "parts": [
+  {"id": "accept", "text": "digits of the base, with A to F for 10 to 15, are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "excl", "text": "a character outside the range of argument-2 is an incorrect argument at execution", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "a character outside the range of argument-2 is not permitted", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "AR-15_12_3-2", "test-digest": "1cd624741c517558", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "baseconvert_argument_values_excluded", "test-digest": "a6fce3cfb5d897a9", "shows": ["accept", "excl"], "how": "read", "reader": "opus"}]}

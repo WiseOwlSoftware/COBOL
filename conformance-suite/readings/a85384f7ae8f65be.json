@@ -1,0 +1,8 @@
+{"rule-digest": "a85384f7ae8f65be",
+ "parts": [
+  {"id": "name", "text": "EC-BOUND-TABLE-LIMIT is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-14_6_12_1_5-T14_13", "test-digest": "0edf095e07a9f26b", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

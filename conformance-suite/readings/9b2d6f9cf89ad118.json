@@ -1,0 +1,11 @@
+{"rule-digest": "9b2d6f9cf89ad118",
+ "parts": [
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "YYMMDD converted to YYYYMMDD by argument-2 and argument-3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_13", "test-digest": "e344c0310adb2be3", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_13-2", "test-digest": "33ae688be1c4e2bd", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_23_4-1", "test-digest": "01ad0d7795bc1ff2", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table21_17_type_accepted", "test-digest": "8f99a95d60c363ab", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"}]}

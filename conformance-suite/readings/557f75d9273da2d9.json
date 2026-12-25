@@ -1,0 +1,6 @@
+{"rule-digest": "557f75d9273da2d9",
+ "parts": [
+  {"id": "formats", "text": "apply at runtime when it is detected that the external item formats do not match as required", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "or that a linage, file status or relative key external data item does not refer to the same storage", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": ["formats"], "how": "read", "reader": "opus"}]}

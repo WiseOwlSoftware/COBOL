@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_42_3-1
-      *> rules: [2002-GR-13.16.42.3-1, 2014-GR-13.18.44.3-1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-13.16.42.3-1, 2014-GR-13.18.44.3-1,
+      *>    GR-13.18.44.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:13.16.42.3 GR1 (REDEFINES clause). An output test: the

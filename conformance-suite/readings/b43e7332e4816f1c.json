@@ -1,0 +1,5 @@
+{"rule-digest": "b43e7332e4816f1c",
+ "parts": [
+  {"id": "repeat", "text": "UNTIL EXIT repeats the statements as with a condition that never is true, until a statement leaves the PERFORM", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "perform_until_exit", "test-digest": "b933fc2abacc5f70", "shows": ["repeat"], "how": "read", "reader": "opus"}]}

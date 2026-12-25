@@ -1,0 +1,11 @@
+{"rule-digest": "2765bc4ace47f5d2",
+ "parts": [
+  {"id": "literal-1", "text": "Literal-1 shall be a numeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2", "text": "Literal-2 shall be a numeric literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_11_2-3", "test-digest": "706240fc89793551", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_2_2-3", "test-digest": "c4fc52d57648d5bb", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "l1-subtract-sr3-literal1-nonnumeric", "test-digest": "9ab1ea52a88471a7", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "l1-subtract-sr3-literal2-nonnumeric", "test-digest": "5c9ddfac714e2825", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "pb8105-add-operand-literal", "test-digest": "f2b53fce293b1217", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "pb8105-divide-operand-literal", "test-digest": "93a2468af136a875", "shows": ["literal-1"], "how": "read", "reader": "opus"}]}

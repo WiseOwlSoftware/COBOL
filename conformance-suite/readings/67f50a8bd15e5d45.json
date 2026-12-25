@@ -1,0 +1,9 @@
+{"rule-digest": "67f50a8bd15e5d45",
+ "parts": [
+  {"id": "front", "text": "first or second symbol", "observable": "yes", "restricts": "no"},
+  {"id": "back", "text": "last or penultimate symbol", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_5-p3", "test-digest": "8e1e6f795a112cdd", "shows": ["front"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["front", "back"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5175-trailing-currency", "test-digest": "08a2287a639f1004", "shows": ["back"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "picture_currency_second_symbol", "test-digest": "70a83fbcee02fbbc", "shows": ["front"], "how": "read", "reader": "claude-opus-5-6"}]}

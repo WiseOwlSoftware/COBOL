@@ -1,0 +1,7 @@
+{"rule-digest": "c0d45183aa49cd67",
+ "parts": [
+  {"id": "numeric", "text": "Identifier-1 shall reference a numeric elementary data item", "observable": "yes", "restricts": "yes"},
+  {"id": "integer", "text": "that is an integer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_16_2-1", "test-digest": "506f4ad4bead9fad", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "s14-go-to-depending-noninteger", "test-digest": "bc5ce3b8b8a0c910", "shows": ["integer"], "how": "read", "reader": "opus"}]}

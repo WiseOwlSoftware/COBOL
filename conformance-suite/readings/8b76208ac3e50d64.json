@@ -1,0 +1,7 @@
+{"rule-digest": "8b76208ac3e50d64",
+ "parts": [
+  {"id": "report-section", "text": "Data-name-1 must not be defined in the Report Section", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "Data-name-1 may be qualified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb205-control-operand-report-section", "test-digest": "9db744b9f4ba643a", "shows": ["report-section"], "how": "read", "reader": "opus"},
+  {"test": "pb5573_qualified_control_name_85", "test-digest": "51a54a3e769e1b18", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "713da4c58c5f33b1",
+ "parts": [
+  {"id": "noloc", "text": "a letter with no lowercase is unchanged, no locale in effect", "observable": "yes", "restricts": "no"},
+  {"id": "loc", "text": "likewise with a locale in effect for classification", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_45_3-4", "test-digest": "eab4f4cbf3f02752", "shows": ["noloc", "loc"], "how": "read", "reader": "sonnet"}]}

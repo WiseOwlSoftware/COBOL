@@ -1,0 +1,8 @@
+{"rule-digest": "0b05587c476bf516",
+ "parts": [
+  {"id": "done", "text": "object property evaluation is performed as part of item identification", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "at its place in the listed order of steps", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_4-5", "test-digest": "2ec10e14b4adaf00", "shows": ["done"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_4-5", "test-digest": "88dade714c80e225", "shows": ["done"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_item_ident_oo_before_refmod", "test-digest": "0bbad4c097b6daa0", "shows": ["order"], "how": "read", "reader": "sonnet"}]}

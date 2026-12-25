@@ -1,0 +1,7 @@
+{"rule-digest": "079a83809fcec10e",
+ "parts": [
+  {"id": "plain", "text": "RELEASE without FROM", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "FROM identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "FROM literal-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb347_record_name_identity", "test-digest": "a6f503fd9c14be42", "shows": ["plain"], "how": "read", "reader": "opus"}]}

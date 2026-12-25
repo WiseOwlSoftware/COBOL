@@ -1,0 +1,14 @@
+{"rule-digest": "3c413cf1ec97eee1",
+ "parts": [
+  {"id": "first-only", "text": "the first declarative that qualifies in the order written is executed and no other", "observable": "yes", "restricts": "no"},
+  {"id": "file-before-mode", "text": "a format 1 USE naming the file comes before one naming the open mode", "observable": "yes", "restricts": "no"},
+  {"id": "f1-before-f3", "text": "format 1 comes before format 3", "observable": "yes", "restricts": "no"},
+  {"id": "f3-file-before-none", "text": "a format 3 USE with FILE comes before one without", "observable": "yes", "restricts": "no"},
+  {"id": "level3-before-2-1", "text": "a level-3 name comes before a level-2 name, and that before EC-ALL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["first-only", "f1-before-f3", "f3-file-before-none", "level3-before-2-1"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-14_9_45_3-3", "test-digest": "05876de0438d6a17", "shows": ["f3-file-before-none"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb367_use_procedure_is_the_section_ec_io", "test-digest": "da30ba63b89eac40", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use_global_and_file_name_2023", "test-digest": "73f1800860dfb338", "shows": ["file-before-mode"], "how": "read", "reader": "sonnet"}]}

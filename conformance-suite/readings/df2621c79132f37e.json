@@ -1,0 +1,6 @@
+{"rule-digest": "df2621c79132f37e",
+ "parts": [
+  {"id": "break", "text": "a control heading is processed at the beginning of its control group", "observable": "yes", "restricts": "no"},
+  {"id": "final", "text": "the FINAL heading is processed at the first GENERATE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["break", "final"], "how": "read", "reader": "opus"}]}

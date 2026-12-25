@@ -1,0 +1,4 @@
+{"rule-digest": "a7559c696bd41dc5",
+ "parts": [
+  {"id": "mode", "text": "READ needs the input or I-O mode", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

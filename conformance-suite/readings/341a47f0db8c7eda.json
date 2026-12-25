@@ -1,0 +1,5 @@
+{"rule-digest": "341a47f0db8c7eda",
+ "parts": [
+  {"id": "rule", "text": "the RECORD option depends on the level of the Sequential I-O module", "observable": "implementor", "restricts": "no", "clause": "§1985:XI.2.4.3", "quote": "is dependent on the level of Sequential I-O module supported by the implementation"}],
+ "pairs": [
+  {"test": "1985-SR-XI_2_4_3-1", "test-digest": "d4de1d0f2ed9a408", "shows": [], "how": "read", "reader": "opus"}]}

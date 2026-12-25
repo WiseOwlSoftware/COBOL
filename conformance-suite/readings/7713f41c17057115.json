@@ -1,0 +1,5 @@
+{"rule-digest": "7713f41c17057115",
+ "parts": [
+  {"id": "conflict", "text": "the attributes that make an OPEN unsuccessful", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.4.5.4", "quote": "The implementor defines which of the fixed file attributes are validated during the execution of the OPEN statement"}],
+ "pairs": [
+  {"test": "pb7034_open_attribute_conflict_85", "test-digest": "6ec4c870cc971ee7", "shows": [], "how": "read", "reader": "opus"}]}

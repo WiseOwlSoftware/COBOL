@@ -1,0 +1,5 @@
+{"rule-digest": "49a8f0dc38243726",
+ "parts": [
+  {"id": "format", "text": "FUNCTION SQRT ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb52_intrinsic_argument_stage", "test-digest": "6f959732d1fba8c0", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

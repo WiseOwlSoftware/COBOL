@@ -1,0 +1,10 @@
+{"rule-digest": "8dc006d4ba09064b",
+ "parts": [
+  {"id": "skip", "text": "a locked record is skipped and the next unlocked one is read", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "when no unlocked record follows, the at end condition exists", "observable": "yes", "restricts": "no"},
+  {"id": "beginning", "text": "PREVIOUS: likewise toward the beginning of the file", "observable": "yes", "restricts": "no"},
+  {"id": "not-shared", "text": "the phrase has no effect when no record is locked by another connector", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["not-shared"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb340_advancing_on_lock_indexed", "test-digest": "0ea33e14e45aa95b", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb340_advancing_on_lock_relative", "test-digest": "01480e30866ce860", "shows": ["skip", "end", "beginning"], "how": "read", "reader": "claude-opus-5-6"}]}

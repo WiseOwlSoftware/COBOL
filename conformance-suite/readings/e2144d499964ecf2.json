@@ -1,0 +1,4 @@
+{"rule-digest": "e2144d499964ecf2",
+ "parts": [
+  {"id": "synonym", "text": "EC does what EXCEPTION CONDITION does", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

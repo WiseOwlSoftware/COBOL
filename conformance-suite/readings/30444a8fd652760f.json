@@ -1,0 +1,14 @@
+{"rule-digest": "30444a8fd652760f",
+ "parts": [
+  {"id": "integer", "text": "with integer arguments the function is of type integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_33-T1_2", "test-digest": "35d5840bce210b89", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_33-T1_2-2", "test-digest": "cb60209082b71b85", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_46-T1_2", "test-digest": "fa96005a6484c898", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_46-T1_2-2", "test-digest": "f1542f6c59bd8028", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_6-T1_1-2", "test-digest": "3f541c779344fb0e", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "abs_of_an_integer_is_an_integer", "test-digest": "fa5c0c654dc31404", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "integer_type_functions_as_arguments_of_mod", "test-digest": "5dd0a678c93e0351", "shows": ["integer"], "how": "read", "reader": "sonnet", "places": 3},
+  {"test": "pb7653-folded-numeric-function-integer-arg-control", "test-digest": "9629f73a58b52541", "shows": ["integer"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "rv_argument_dependent_integer_types", "test-digest": "733c8f914b31a4b8", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_integer_functions_in_integer_position", "test-digest": "8e286a657392e555", "shows": ["integer"], "how": "read", "reader": "sonnet", "places": 2}]}

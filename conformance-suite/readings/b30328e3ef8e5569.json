@@ -1,0 +1,11 @@
+{"rule-digest": "b30328e3ef8e5569",
+ "parts": [
+  {"id": "from", "text": "If the FILE phrase is specified, the FROM phrase shall also be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "sending", "text": "identifier-1 shall be valid as a sending operand in a MOVE statement", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-class", "text": "literal-1 shall be an alphanumeric, boolean, or national literal", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "and shall not be a figurative constant", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_47_2-7", "test-digest": "7fa917e68d09dc00", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_47_2-7-2", "test-digest": "25397f5f3296212f", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "pb5579-write-file-numeric-literal", "test-digest": "7207654db0949417", "shows": ["literal-class"], "how": "read", "reader": "opus"},
+  {"test": "w-file-without-from", "test-digest": "7cc5df75d5f1e72a", "shows": ["from"], "how": "read", "reader": "opus"}]}

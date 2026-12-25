@@ -1,0 +1,8 @@
+{"rule-digest": "abd190bcf7a0d515",
+ "parts": [
+  {"id": "name", "text": "The report description (RD) entry gives a name to the report", "observable": "yes", "restricts": "no"},
+  {"id": "subdivisions", "text": "defines its physical and logical subdivisions", "observable": "no", "restricts": "no", "clause": "§2014:13.8.3", "quote": "defines its physical and logical subdivisions"}],
+ "pairs": [
+  {"test": "2002-GR-13_7_3-p1", "test-digest": "0f9bf2a169b49b4f", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_7_5-p1", "test-digest": "35382e721fe6dbed", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_7_5_2-p1", "test-digest": "0d0993cffbb857cb", "shows": ["name"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4305_exit_program_not_last_2002
-      *> rules: [FMT-14.9.14.2]
+      *> rules: [FMT-14.9.14.2, GR-14.9.14.1-p2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

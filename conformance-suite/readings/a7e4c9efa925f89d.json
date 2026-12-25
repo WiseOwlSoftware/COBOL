@@ -1,0 +1,7 @@
+{"rule-digest": "a7e4c9efa925f89d",
+ "parts": [
+  {"id": "storage", "text": "each object has its own storage", "observable": "yes", "restricts": "no"},
+  {"id": "initial", "text": "the instance data have their initial state", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "a reference to the new object is returned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-16_1_1_1-1", "test-digest": "d1f99d20514cd506", "shows": ["storage", "initial", "reference"], "how": "read", "reader": "claude-opus-5-6"}]}

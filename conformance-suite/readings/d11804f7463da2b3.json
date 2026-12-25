@@ -1,0 +1,10 @@
+{"rule-digest": "d11804f7463da2b3",
+ "parts": [
+  {"id": "one-character", "text": "one-character", "observable": "yes", "restricts": "yes"},
+  {"id": "integer", "text": "integer", "observable": "yes", "restricts": "yes"},
+  {"id": "no-sign", "text": "without an operational sign", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-A_2_6_2-3", "test-digest": "f5d30006b4655f8c", "shows": ["no-sign"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-with-alphanumeric", "test-digest": "7cfe578b7bd71848", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-with-noninteger", "test-digest": "8e5982dcc78791a1", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-with-two-characters", "test-digest": "2fa638513e3666cc", "shows": ["one-character"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "69fbbbc8e9422056",
+ "parts": [
+  {"id": "key", "text": "the record to be replaced is specified by the prime record key", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "If there is no existing record with that prime record key, unsuccessful and '23'", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_35_4-23", "test-digest": "9a8101af5d6a9ac3", "shows": ["key", "none"], "how": "read", "reader": "claude-opus-5-6"}]}

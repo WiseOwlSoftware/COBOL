@@ -1,0 +1,6 @@
+{"rule-digest": "9bcabacbd66f602b",
+ "parts": [
+  {"id": "align", "text": "fixed-point receiver: aligned by decimal point, zero filled or truncated at either end", "observable": "yes", "restricts": "no"},
+  {"id": "assumed", "text": "without an assumed point it is taken as after the rightmost digit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f04_01", "test-digest": "883403ff7ec0449d", "shows": ["align", "assumed"], "how": "read", "reader": "sonnet"}]}

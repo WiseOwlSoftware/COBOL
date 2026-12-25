@@ -150,9 +150,8 @@ the tests pin.
   edition's catalog is in the second compiler's population (`harness/measurements.py`); at an edition of
   `measurements.WHOLE_POPULATION` (2002, 2023) the population is every test accepted or flagged there, a catalog row or not, so a 1985
   test placed at 2002 is measured there too. GnuCOBOL has no 2023 dialect: its adapter runs 2023 at `-std=cobol2014`. Once an edition's record is
-  `complete` the generator reports every test of the population with no recorded verdict as an out-of-date record, which leaves
-  the tree RED (the suites are still written, so the test can be run).
-  To record one, on the host that has `cobc` (on Windows, under WSL): `generate.py --check` names each unrecorded
+  `complete` the generator counts every test of the population with no recorded verdict as owed; the tree stays GREEN and the test lands without it.
+  To record one, on the host that has `cobc` (on Windows, under WSL): `generate.py --check --owed` names each unrecorded
   test; put them in a manifest that `run.py --suites` reads (a test of
   `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,
   and `measurements.py record --compiler gnucobol --edition 85 --version "cobc (GnuCOBOL) 3.2.0" results.json`. A FAIL or

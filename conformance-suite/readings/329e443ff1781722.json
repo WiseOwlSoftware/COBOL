@@ -1,0 +1,9 @@
+{"rule-digest": "329e443ff1781722",
+ "parts": [
+  {"id": "option", "text": "An implementor may optionally specify automatic alignment for any internal data representations", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.55.4 GR10", "quote": "An implementor may optionally specify automatic alignment for any internal data representations"},
+  {"id": "display", "text": "no automatic alignment, within a record, of items described with usage display", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "nor with usage national", "observable": "yes", "restricts": "no"},
+  {"id": "bit", "text": "nor of bit data items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_53_3-9", "test-digest": "c504c4a1ab9b06e4", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "suite23_items_not_aligned_by_themselves", "test-digest": "6eaf2ec59ca471dc", "shows": ["display", "national", "bit"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "27d4928d7ce92229",
+ "parts": [
+  {"id": "class", "text": "Literal-1 shall be of class alphanumeric or national", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-length", "text": "and shall not be a zero-length literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-14_9_23_3-2", "test-digest": "57e0a8a51be62e61", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-invoke-boolean-literal", "test-digest": "94453acc4d5801ad", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "suite14_invoke_literal_class_control", "test-digest": "19582420b1956c82", "shows": [], "how": "read", "reader": "opus"}]}

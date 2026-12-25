@@ -1,0 +1,13 @@
+{"rule-digest": "0d6c65f2d28be021",
+ "parts": [
+  {"id": "rule", "text": "An argument that consists merely of a single identifier or literal is regarded as an identifier or literal rather than an arithmetic or boolean expression", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_22_3-4", "test-digest": "9127d40c5cd510a7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_4_3-8", "test-digest": "1644166fd78d9b53", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3227_format2_keywordless_shares_storage", "test-digest": "dd15d87655820c30", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3760_grouped_argument_before_boolean_argument", "test-digest": "815aaf149ca6d0d6", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb3760_literal_and_expression_arguments", "test-digest": "dcf1d41de507ec91", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb46_invoke_by_content_expression", "test-digest": "f139702202785507", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5129_call_by_content_function_identifier", "test-digest": "c90745cc92cb9435", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb613_gr8_one_reduction", "test-digest": "b435b19611995a81", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "f5a712638ff6af7e",
+ "parts": [
+  {"id": "pointer-low", "text": "a pointer below 1 at the start is an overflow", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-high", "text": "a pointer beyond the size of identifier-1 at the start is an overflow", "observable": "yes", "restricts": "no"},
+  {"id": "characters-left", "text": "characters not examined when every receiver was acted upon are an overflow", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2_unstring_overflow_conditions", "test-digest": "21773853abbccdcf", "shows": ["pointer-low", "pointer-high", "characters-left"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1184_unstring_zero_length_sender_terminates", "test-digest": "5ce901752aeded03", "shows": [], "how": "read", "reader": "opus"}]}

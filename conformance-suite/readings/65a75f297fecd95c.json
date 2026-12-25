@@ -1,0 +1,6 @@
+{"rule-digest": "65a75f297fecd95c",
+ "parts": [
+  {"id": "form", "text": "FUNCTION LOG10 (argument-1)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_21_1-p1", "test-digest": "cf98a5dc5fe9aaad", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_log10_format", "test-digest": "986e527bac5b0cb7", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

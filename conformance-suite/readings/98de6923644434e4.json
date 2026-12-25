@@ -1,0 +1,5 @@
+{"rule-digest": "98de6923644434e4",
+ "parts": [
+  {"id": "fpi", "text": "no valid next record is established", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "the key of reference is undefined", "observable": "no", "restricts": "no", "clause": "§1985:IX.4.7.4 GR8", "quote": "for indexed files, the key of reference is undefined"}],
+ "pairs": []}

@@ -1,0 +1,11 @@
+{"rule-digest": "3f13a8b091f013f5",
+ "parts": [
+  {"id": "start", "text": "execution starts with the current setting of the search index", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "If that is outside the permissible range: EC-RANGE-SEARCH-INDEX and the search terminates", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the conditions of the WHEN phrases are evaluated in the order in which they are written", "observable": "yes", "restricts": "no"},
+  {"id": "increment", "text": "not satisfied: the search index is incremented to the next occurrence and the evaluation is repeated", "observable": "yes", "restricts": "no"},
+  {"id": "no-match", "text": "beyond the last occurrence: the search is unsuccessful, EC-RANGE-SEARCH-NO-MATCH", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ec_range_search", "test-digest": "bb1edde51bd06788", "shows": ["outside", "increment", "no-match"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "04bc2c4eb9fc8120", "shows": ["increment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5121_search_index_below_table", "test-digest": "d000a336008bfb8c", "shows": ["outside"], "how": "read", "reader": "claude-opus-5-6"}]}

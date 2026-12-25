@@ -1,0 +1,6 @@
+{"rule-digest": "d746e820ad8e773a",
+ "parts": [
+  {"id": "rule", "text": "a reference to another page", "observable": "no", "restricts": "no", "clause": "§1985:XIII.2.4.4", "quote": "The MULTIPLE FILE TAPE clause is presented on page VII-16 in the Sequential I-O module"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_2_4_4-1", "test-digest": "511310b841021cde", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5479_extend_report_file_on_multiple_file_reel_85", "test-digest": "8a34b8858e52a961", "shows": [], "how": "read", "reader": "opus"}]}

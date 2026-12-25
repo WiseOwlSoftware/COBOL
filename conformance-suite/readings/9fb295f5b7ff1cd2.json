@@ -1,0 +1,7 @@
+{"rule-digest": "9fb295f5b7ff1cd2",
+ "parts": [
+  {"id": "omitted", "text": "BY CONTENT shall not be omitted when identifier-4 is an identifier that is permitted as a receiving operand", "observable": "yes", "restricts": "yes"},
+  {"id": "property", "text": "BY CONTENT may be omitted when identifier-4 is an object property", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb238_call_sr20_object_property", "test-digest": "0578df052be60f10", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "pb7984-call-page-counter-without-content", "test-digest": "86628d0314072c88", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

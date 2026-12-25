@@ -1,0 +1,7 @@
+{"rule-digest": "0262c16a7fb3dfd9",
+ "parts": [
+  {"id": "only", "text": "an alternate key may have equal values only with DUPLICATES", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "duplicates are retrieved in the order of their release", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_2_5_4-3", "test-digest": "5af93f157716a4e3", "shows": ["only"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_indexed_duplicate_keys_85", "test-digest": "d2a563a4c90a0638", "shows": ["order"], "how": "read", "reader": "opus"}]}

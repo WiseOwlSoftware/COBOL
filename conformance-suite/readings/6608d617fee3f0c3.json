@@ -1,0 +1,7 @@
+{"rule-digest": "6608d617fee3f0c3",
+ "parts": [
+  {"id": "rule", "text": "under standard-decimal a standard binary floating-point usage of argument-1", "observable": "implementor", "restricts": "no", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "algebraic_functions_under_standard_decimal", "test-digest": "03e80d993a2cebf0", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_algebraic_standard_binary_usage_mode_bar", "test-digest": "453d22d0628fc4ef", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": [], "how": "read", "reader": "sonnet"}]}

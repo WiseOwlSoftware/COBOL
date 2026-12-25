@@ -1,0 +1,5 @@
+{"rule-digest": "f905f499ddfbba2a",
+ "parts": [
+  {"id": "not-reflected", "text": "the method shows neither in the record area nor in the record size", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "the method on the external medium", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.8.4 GR1", "quote": "The RECORD DELIMITER clause is used to indicate the method of determining the length of a variable length record on the external medium"}],
+ "pairs": []}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_report_heading_and_footing_region
-      *> rules: [GR-13.18.39.4-4]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.39.4-4, 2014-GR-13.18.39.3-4,
+      *>    2002-GR-13.16.37.3-4, FMT-13.8.2]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed
       *>---

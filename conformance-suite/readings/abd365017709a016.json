@@ -1,0 +1,11 @@
+{"rule-digest": "abd365017709a016",
+ "parts": [
+  {"id": "default", "text": "BY REFERENCE is assumed when no phrase precedes the first parameter", "observable": "yes", "restricts": "no"},
+  {"id": "ref", "text": "BY REFERENCE carries over the following parameters until BY VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "BY VALUE carries over the following parameters until BY REFERENCE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_2_3-4", "test-digest": "9449ae6a85169825", "shows": ["default"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["ref"], "how": "mutation", "reader": "sonnet"},
+  {"test": "pb131_gr9_formal_mode", "test-digest": "f7d4a51c3f4a309b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_reference_and_value_transitive", "test-digest": "d7974ff432011900", "shows": ["default", "ref", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "udf_arg_order", "test-digest": "20382d90dfe80d90", "shows": [], "how": "read", "reader": "sonnet"}]}

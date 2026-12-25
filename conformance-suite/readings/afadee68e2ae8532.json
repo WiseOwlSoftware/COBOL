@@ -1,0 +1,6 @@
+{"rule-digest": "afadee68e2ae8532",
+ "parts": [
+  {"id": "ends", "text": "the explicit terminator ends the scope", "observable": "yes", "restricts": "no"},
+  {"id": "imperative", "text": "a delimited statement is imperative (may stand where an imperative statement is required)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_4_2_1-p1", "test-digest": "19172cff1cb26308", "shows": ["ends", "imperative"], "how": "read", "reader": "sonnet"}]}

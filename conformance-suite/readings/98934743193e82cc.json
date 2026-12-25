@@ -1,0 +1,11 @@
+{"rule-digest": "98934743193e82cc",
+ "parts": [
+  {"id": "horizontal", "text": "successive operands are assigned to successive repeating printable items, horizontally", "observable": "yes", "restricts": "no"},
+  {"id": "vertical", "text": "and then vertically", "observable": "yes", "restricts": "no"},
+  {"id": "again", "text": "If no further operands remain, assignment begins again from the first operand", "observable": "yes", "restricts": "no"},
+  {"id": "present-when", "text": "suppressed as a result of a PRESENT WHEN clause: operands are nevertheless assigned", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "suppressed as a result of an OCCURS clause with a DEPENDING phrase: operands are nevertheless assigned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-13_18_53_3-4", "test-digest": "6809f3c09e0cf89b", "shows": ["horizontal", "present-when"], "how": "read", "reader": "opus"},
+  {"test": "g2src04_source_suppressed_before_printed", "test-digest": "008be6f31923bc87", "shows": ["horizontal", "vertical", "depending"], "how": "read", "reader": "opus"},
+  {"test": "suite14_source_operand_per_repetition", "test-digest": "588689bcfc287c97", "shows": ["horizontal"], "how": "read", "reader": "opus"}]}

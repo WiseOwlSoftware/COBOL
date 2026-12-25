@@ -1,0 +1,8 @@
+{"rule-digest": "e06f820f6f0fd002",
+ "parts": [
+  {"id": "value", "text": "the numeric value, currency string and grouping separators ignored", "observable": "yes", "restricts": "no"},
+  {"id": "arg2", "text": "argument-2 gives the currency string", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "LC_MONETARY of a locale may give currency string, sign, grouping and decimal separator", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_55-p1", "test-digest": "cf1c5bb9821f0c16", "shows": ["value", "arg2"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_c_reads_the_amount_of_a_locale", "test-digest": "d4064190cebaa8d6", "shows": ["value", "locale"], "how": "read", "reader": "sonnet"}]}

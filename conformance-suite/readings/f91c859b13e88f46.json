@@ -1,0 +1,10 @@
+{"rule-digest": "f91c859b13e88f46",
+ "parts": [
+  {"id": "larger", "text": "a record larger than the largest is refused with a status that indicates the cause", "observable": "yes", "restricts": "no"},
+  {"id": "smaller", "text": "a record smaller than the smallest is refused in the same way", "observable": "yes", "restricts": "no"},
+  {"id": "not-written", "text": "the WRITE operation does not take place", "observable": "yes", "restricts": "no"},
+  {"id": "record-area", "text": "the content of the record area is unaffected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-seq-write-size-not-allowed", "test-digest": "8e0dc4fd17ed2b2e", "shows": ["larger", "smaller", "not-written", "record-area"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": ["larger"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["smaller"], "how": "read", "reader": "opus"}]}

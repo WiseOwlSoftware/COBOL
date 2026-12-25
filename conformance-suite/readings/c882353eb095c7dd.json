@@ -1,0 +1,7 @@
+{"rule-digest": "c882353eb095c7dd",
+ "parts": [
+  {"id": "value", "text": "the numeric value of the string", "observable": "yes", "restricts": "no"},
+  {"id": "ignored", "text": "the currency sign of argument-2 and the commas are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is numeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_30_1-p1", "test-digest": "3ed90c74047cc01c", "shows": ["value", "ignored", "type"], "how": "read", "reader": "opus"}]}

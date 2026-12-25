@@ -1,0 +1,10 @@
+{"rule-digest": "5861680a5078051f",
+ "parts": [
+  {"id": "send", "text": "invalid numeric content of a sending operand sets EC-DATA-INCOMPATIBLE", "observable": "yes", "restricts": "no"},
+  {"id": "classx", "text": "not for a class condition", "observable": "yes", "restricts": "no"},
+  {"id": "validx", "text": "not for a VALIDATE statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_6_13_2-2", "test-digest": "504f53257e4f2b93", "shows": ["classx"], "how": "read", "reader": "sonnet"},
+  {"test": "pb9160_evaluate_class_condition_content", "test-digest": "0dcfe93cd60410d9", "shows": ["send", "classx"], "how": "read", "reader": "sonnet"},
+  {"test": "pb9160_evaluate_function_subject_content", "test-digest": "9ad8871e7ac54a8b", "shows": ["send", "classx"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_incompatible_content_in_validate_and_class_condition", "test-digest": "de7cb28d698cde9e", "shows": ["validx"], "how": "read", "reader": "sonnet"}]}

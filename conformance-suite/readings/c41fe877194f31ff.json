@@ -1,0 +1,9 @@
+{"rule-digest": "c41fe877194f31ff",
+ "parts": [
+  {"id": "fd", "text": "level 1 entries of an FD redefine one area", "observable": "yes", "restricts": "no"},
+  {"id": "sd", "text": "level 1 entries of an SD redefine one area", "observable": "yes", "restricts": "no"},
+  {"id": "rd", "text": "level 1 entries of an RD do not", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-rgd-elementary-clauses", "test-digest": "af1f63db37103d14", "shows": ["rd"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5729_fd_later_record_redefines", "test-digest": "30d182f4d6958266", "shows": ["fd"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_release_shorter_record", "test-digest": "ea8a1b9ea5cff456", "shows": ["sd"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "459ae315e3d75cd6",
+ "parts": [
+  {"id": "sequence", "text": "control passes statement to statement in written order unless overridden", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_3-p1", "test-digest": "b9069b9a03be70a0", "shows": ["sequence"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["sequence"], "how": "read", "reader": "sonnet"}]}

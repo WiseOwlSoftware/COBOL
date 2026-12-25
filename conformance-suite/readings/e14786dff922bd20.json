@@ -1,0 +1,10 @@
+{"rule-digest": "e14786dff922bd20",
+ "parts": [
+  {"id": "range", "text": "procedure-name-1 alone, THRU and THROUGH", "observable": "yes", "restricts": "no"},
+  {"id": "times", "text": "TIMES with an identifier and with an integer", "observable": "yes", "restricts": "no"},
+  {"id": "until", "text": "UNTIL with TEST BEFORE and TEST AFTER, and UNTIL EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "varying", "text": "VARYING identifiers and index-names, FROM and BY with literals and identifiers, BY omitted", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "AFTER phrases", "observable": "yes", "restricts": "no"},
+  {"id": "exception-checking", "text": "format 3: LOCATION, WHEN with EXCEPTION file-name, open mode, exception-name and FILE, OTHER, COMMON, FINALLY", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4305_inline_perform_after_2002", "test-digest": "41235ae2df78fe72", "shows": ["after"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "9848e9020de24cd1",
+ "parts": [
+  {"id": "impl", "text": "the result of an equivalent arithmetic expression is implementor-defined if one or more of the following apply: a) One or more of the arguments are implementor-defined. b) One or more of the arithmetic expressions that compose the equivalent arithmetic expression produce implementor-defined results. c) The returned value is explicitly implementor-defined.", "observable": "implementor", "restricts": "no", "clause": "§2023:15.4.1", "quote": "the result of an equivalent arithmetic expression is implementor-defined if one or more of the following apply"}],
+ "pairs": [
+  {"test": "suite14_exp_standard_decimal", "test-digest": "7330fb67df6db0aa", "shows": [], "how": "read", "reader": "sonnet"}]}

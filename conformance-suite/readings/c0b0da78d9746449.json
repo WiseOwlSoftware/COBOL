@@ -1,0 +1,5 @@
+{"rule-digest": "c0b0da78d9746449",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:14.8.19.3", "quote": "the result of the execution of this statement is undefined"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_19_3-8", "test-digest": "7e29a2209c4c1423", "shows": [], "how": "read", "reader": "opus"}]}

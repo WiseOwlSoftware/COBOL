@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: termination_executes_no_use_procedure
-      *> rules: [GR-14.6.11-2]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.11-2, 2014-GR-14.6.10-1, 2002-GR-14.5.10-1]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11]
       *> source-format: fixed
       *>---

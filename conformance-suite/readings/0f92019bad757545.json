@@ -1,0 +1,6 @@
+{"rule-digest": "0f92019bad757545",
+ "parts": [
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_pi_format_native", "test-digest": "8b4d3291ed9a67b2", "shows": ["type", "value"], "how": "read", "reader": "sonnet"}]}

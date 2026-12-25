@@ -1,0 +1,11 @@
+{"rule-digest": "4abb89fd7faf1c06",
+ "parts": [
+  {"id": "literal-1-category", "text": "Literal-1 must be a nonnumeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2-category", "text": "literal-2 must be a nonnumeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-1-all", "text": "literal-1 must not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2-all", "text": "literal-2 must not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "unstring-literal1-figurative-all-85", "test-digest": "5900f984c5915bdc", "shows": ["literal-1-all"], "how": "read", "reader": "opus"},
+  {"test": "unstring-literal1-numeric-85", "test-digest": "7a7c2b0e3de5a0fa", "shows": ["literal-1-category"], "how": "read", "reader": "opus"},
+  {"test": "unstring-literal2-figurative-all-85", "test-digest": "4df8700927d6c415", "shows": ["literal-2-all"], "how": "read", "reader": "opus"},
+  {"test": "unstring-literal2-numeric-85", "test-digest": "097322afff680522", "shows": ["literal-2-category"], "how": "read", "reader": "opus"}]}

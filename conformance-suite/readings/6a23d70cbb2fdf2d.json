@@ -1,0 +1,7 @@
+{"rule-digest": "6a23d70cbb2fdf2d",
+ "parts": [
+  {"id": "neither", "text": "an item not processed is neither valid nor invalid to VALIDATE-STATUS", "observable": "yes", "restricts": "no"},
+  {"id": "initialized", "text": "the item with the VALIDATE-STATUS clause is initialized", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_60_3-7", "test-digest": "37f4e24b0210e767", "shows": ["neither"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_60_3-7-2", "test-digest": "05ba9e49a9a865fe", "shows": ["neither", "initialized"], "how": "read", "reader": "opus"}]}

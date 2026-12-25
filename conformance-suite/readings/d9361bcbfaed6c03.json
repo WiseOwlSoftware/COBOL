@@ -1,0 +1,19 @@
+{"rule-digest": "d9361bcbfaed6c03",
+ "parts": [
+  {"id": "renames", "text": "the subject of a RENAMES clause", "observable": "yes", "restricts": "yes"},
+  {"id": "binary", "text": "binary-char, binary-short, binary-long, binary-double", "observable": "yes", "restricts": "yes"},
+  {"id": "float", "text": "float-short, float-long, float-extended", "observable": "yes", "restricts": "yes"},
+  {"id": "index", "text": "index", "observable": "yes", "restricts": "yes"},
+  {"id": "object-reference", "text": "object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "program-pointer", "text": "program-pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "required", "text": "For any other entry describing an elementary item, a PICTURE clause shall be specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_14_2-8", "test-digest": "d8d36dbbb3446bc5", "shows": ["binary"], "how": "read", "reader": "opus"},
+  {"test": "dde-picture-on-a-renames-entry", "test-digest": "62a97bc1f7057b44", "shows": ["renames"], "how": "read", "reader": "opus"},
+  {"test": "dde-picture-on-float-long", "test-digest": "3d6b5ec174ad1041", "shows": ["float"], "how": "read", "reader": "opus"},
+  {"test": "dde-picture-on-index", "test-digest": "02044aa00700e7ca", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "dde-picture-on-object-reference", "test-digest": "9ab4f78efabbad99", "shows": ["object-reference"], "how": "read", "reader": "opus"},
+  {"test": "dde-picture-on-pointer", "test-digest": "4987cd4c483a1732", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb487-picture-required-elementary", "test-digest": "f96fc3af37439bd2", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "program-pointer-with-picture", "test-digest": "7395bfb1255aec15", "shows": ["program-pointer"], "how": "read", "reader": "opus"}]}

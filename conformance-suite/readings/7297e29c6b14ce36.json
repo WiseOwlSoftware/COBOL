@@ -1,0 +1,7 @@
+{"rule-digest": "7297e29c6b14ce36",
+ "parts": [
+  {"id": "random", "text": "I-O mode, random access: WRITE inserts the record of the relative key", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "the same in dynamic access", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_4_9_4-14", "test-digest": "e9571bdc34c58456", "shows": ["random"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c37_relative_io_insert", "test-digest": "541ada6e1fa77798", "shows": ["dynamic"], "how": "read", "reader": "opus"}]}

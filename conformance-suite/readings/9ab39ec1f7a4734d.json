@@ -1,0 +1,5 @@
+{"rule-digest": "9ab39ec1f7a4734d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.9.13.4 GR2", "quote": "The manner of determining the range of values specified by the THROUGH phrase is described in"}],
+ "pairs": [
+  {"test": "through_ranges_2023", "test-digest": "663408569cfd5489", "shows": [], "how": "read", "reader": "opus"}]}

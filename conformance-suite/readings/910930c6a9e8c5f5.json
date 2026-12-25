@@ -1,0 +1,6 @@
+{"rule-digest": "910930c6a9e8c5f5",
+ "parts": [
+  {"id": "at-reference", "text": "the value of a function is determined at the time it is referenced during a statement", "observable": "yes", "restricts": "no"},
+  {"id": "mechanism", "text": "the function-name names a mechanism of the implementor", "observable": "implementor", "restricts": "no", "clause": "§1989:A.1.2.1", "quote": "A function-name names a mechanism provided by the implementor to determine the value of a function"}],
+ "pairs": [
+  {"test": "1989-AR-A_2_2-p1", "test-digest": "d2de211fe7977b02", "shows": ["at-reference"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "bb805eb1451c1de9",
+ "parts": [
+  {"id": "alphanumeric", "text": "alphanumeric-edited: simple insertion", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "national-edited: simple insertion", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "fixed-point numeric-edited: all", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "floating-point: special and fixed insertion in the significand", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["national"], "how": "read", "reader": "claude-opus-5-6"}]}

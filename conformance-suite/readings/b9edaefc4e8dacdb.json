@@ -1,0 +1,8 @@
+{"rule-digest": "b9edaefc4e8dacdb",
+ "parts": [
+  {"id": "mechanism", "text": "the correspondence of formal parameters", "observable": "no", "restricts": "no", "clause": "§2023:13.7.4", "quote": "The mechanism by which a correspondence is established"},
+  {"id": "index", "text": "index-names in the activated and activating source elements always refer to separate indices", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_6_3-2", "test-digest": "3cd32a152e590c0d", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_7_4-2", "test-digest": "a018e924761d2a3e", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_linkage_index_separate", "test-digest": "c78d0d95a552f2f2", "shows": ["index"], "how": "read", "reader": "opus"}]}

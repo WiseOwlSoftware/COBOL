@@ -1,0 +1,4 @@
+{"rule-digest": "efcdca7fe2833f69",
+ "parts": [
+  {"id": "rule", "text": "the characteristics and representation of a value under native arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2023:15.4.1", "quote": "are defined by the implementor"}],
+ "pairs": []}

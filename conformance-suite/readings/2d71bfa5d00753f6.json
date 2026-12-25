@@ -1,0 +1,16 @@
+{"rule-digest": "2d71bfa5d00753f6",
+ "parts": [
+  {"id": "enabled", "text": "the SIZE ERROR phrase enables size error checking for the statement", "observable": "yes", "restricts": "no"},
+  {"id": "itemid", "text": "a condition raised in item identification is processed as itself and the statement ceases", "observable": "yes", "restricts": "no"},
+  {"id": "handled", "text": "another EC-SIZE with a SIZE ERROR phrase goes to the phrase; no EC-SIZE declarative runs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_4-p2", "test-digest": "4911827c074593bf", "shows": ["enabled"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_6_4-p2-2", "test-digest": "ceaf0fc5ce8a311b", "shows": ["enabled", "itemid", "handled"], "how": "read", "reader": "sonnet"},
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["enabled"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8201_corresponding_in_item_identification", "test-digest": "9931ed60cb62b4a5", "shows": ["itemid"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8201_exception_object_in_item_identification", "test-digest": "9ab5deece599cb83", "shows": ["itemid"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8201_nonfatal_condition_in_item_identification", "test-digest": "66d57b20c76f6f51", "shows": ["itemid", "handled"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8201_object_operands_in_item_identification", "test-digest": "fd291eca469373c2", "shows": ["itemid"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8201_one_size_name_checked", "test-digest": "0ac29922d065231a", "shows": ["enabled", "itemid", "handled"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8201_size_error_in_item_identification", "test-digest": "656f0c8233e33f2a", "shows": ["itemid", "handled"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8201_table_overflow_continues", "test-digest": "599c50796243b7ec", "shows": [], "how": "read", "reader": "sonnet"}]}

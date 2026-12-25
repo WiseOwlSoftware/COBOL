@@ -1,0 +1,10 @@
+{"rule-digest": "9b572daa31f45cd1",
+ "parts": [
+  {"id": "alpha", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "aonly", "text": "an alphanumeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "arg2", "text": "a national argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the result is national", "observable": "yes", "restricts": "no"},
+  {"id": "subst", "text": "argument-2 replaces a character with no national counterpart", "observable": "implementor", "restricts": "no", "clause": "§2023:15.66.4", "quote": "The implementor defines the correspondence of characters"}],
+ "pairs": [
+  {"test": "g2-national-of-argument-2-national-one-char", "test-digest": "c11db62b63af42bc", "shows": ["alpha", "aonly", "arg2"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_from_2002", "test-digest": "6c87165a74c5ef28", "shows": ["alpha", "aonly", "type"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "48bf439b0b860b9a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-A_2_5_2-2", "test-digest": "889da0520d707540", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-receive-boolean", "test-digest": "05929bf4c03a0074", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-receive-index", "test-digest": "1659b40cd5815282", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-receive-national", "test-digest": "171fc528f4ff43d5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-receive-national-edited", "test-digest": "b4aef303fb70bd86", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-receive-numeric-edited", "test-digest": "aadc544a879a675e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5722-receive-into-alphanumeric-edited-refused", "test-digest": "0b83d7de267783d7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

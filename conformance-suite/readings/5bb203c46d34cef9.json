@@ -1,0 +1,6 @@
+{"rule-digest": "5bb203c46d34cef9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_20_3-1", "test-digest": "a7086166727a28d4", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": [], "how": "read", "reader": "sonnet"}]}

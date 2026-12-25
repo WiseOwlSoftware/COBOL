@@ -1,0 +1,12 @@
+{"rule-digest": "ae30140482321871",
+ "parts": [
+  {"id": "usage", "text": "Identifier-4 shall be described implicitly or explicitly as usage display ... or as usage national", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "category alphabetic, alphanumeric, or numeric; or ... category national or numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "no-p", "text": "Numeric items shall not be specified with the symbol 'P' in their picture character-string", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "r02-unstring-into-alphanumeric-edited", "test-digest": "f1a0dba83b511ac6", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "r02-unstring-into-binary", "test-digest": "2a09897bef5783f0", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "r02-unstring-into-numeric-edited", "test-digest": "7f496198666d6242", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "r02-unstring-into-scaled", "test-digest": "b899da177141de35", "shows": ["no-p"], "how": "read", "reader": "opus"},
+  {"test": "unstring-into-boolean", "test-digest": "b572f589eff49fd0", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "unstring-into-national-edited", "test-digest": "8368d970e4680dfa", "shows": ["category"], "how": "read", "reader": "opus"}]}

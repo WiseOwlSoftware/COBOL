@@ -1,0 +1,7 @@
+{"rule-digest": "65b5c862661a4bd3",
+ "parts": [
+  {"id": "nearest", "text": "the value nearest to zero, not zero", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "within the range the item can hold (IN-ARITHMETIC-RANGE)", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "positive, or as the SIGN phrase says", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "set_nearest_to_zero_fixed_point", "test-digest": "65e0422b9c5004ce", "shows": ["nearest", "sign"], "how": "read", "reader": "claude-opus-5-6"}]}

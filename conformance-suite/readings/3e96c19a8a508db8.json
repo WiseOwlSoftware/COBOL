@@ -1,0 +1,9 @@
+{"rule-digest": "3e96c19a8a508db8",
+ "parts": [
+  {"id": "mode", "text": "the open mode shall be I-O, else status 49", "observable": "yes", "restricts": "no"},
+  {"id": "medium", "text": "the physical file is a mass storage file", "observable": "no", "restricts": "no", "clause": "§2023:14.9.10.4 GR1", "quote": "the physical file associated with that file connector shall be a mass storage file"}],
+ "pairs": [
+  {"test": "GR-14_9_10_4-1", "test-digest": "212bc55f75b38967", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf30_03-use-85", "test-digest": "05803c138c5d528e", "shows": ["mode"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["mode"], "how": "read", "reader": "opus"},
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["mode"], "how": "read", "reader": "sonnet"}]}

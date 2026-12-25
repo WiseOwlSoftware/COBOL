@@ -1,0 +1,5 @@
+{"rule-digest": "0bd65e8a1a426870",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION FORMATTED-TIME ( argument-1 argument-2 [ argument-3 ] )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

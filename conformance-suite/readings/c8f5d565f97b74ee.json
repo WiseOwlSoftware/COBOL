@@ -1,0 +1,8 @@
+{"rule-digest": "c8f5d565f97b74ee",
+ "parts": [
+  {"id": "size", "text": "Editing characters are included in determining the size of the data item", "observable": "yes", "restricts": "no"},
+  {"id": "not-edited", "text": "they do not cause editing of the initial value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_61_2-8", "test-digest": "76edb81b475c0521", "shows": ["size", "not-edited"], "how": "read", "reader": "opus"},
+  {"test": "pb4610_value_size_national_edited", "test-digest": "9eee0d247d4feda7", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "pb4610_value_size_numeric_edited", "test-digest": "54e694b50a33e5f8", "shows": ["size"], "how": "read", "reader": "opus"}]}

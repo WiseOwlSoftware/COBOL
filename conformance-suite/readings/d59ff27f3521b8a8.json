@@ -1,0 +1,10 @@
+{"rule-digest": "d59ff27f3521b8a8",
+ "parts": [
+  {"id": "own-entry", "text": "The data description entry for the data item referenced by identifier-1 ... shall not contain a VALIDATE-STATUS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate-entry", "text": "or any data item subordinate to identifier-1 shall not contain a VALIDATE-STATUS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "names-operand", "text": "referencing identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "names-subordinate", "text": "or an item subordinate to identifier-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "validate-status-inside-operand", "test-digest": "44c1ae8a94314e12", "shows": ["subordinate-entry", "names-subordinate"], "how": "read", "reader": "opus"},
+  {"test": "validate-status-of-operand-inside", "test-digest": "1376adc2065a3fca", "shows": ["subordinate-entry", "names-operand"], "how": "read", "reader": "opus"},
+  {"test": "validate-status-of-the-operand-entry", "test-digest": "246f41962062193d", "shows": ["own-entry", "names-subordinate"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "7ae3690f32e551dd",
+ "parts": [
+  {"id": "data", "text": "data-pointer accepted", "observable": "yes", "restricts": "no"},
+  {"id": "prog", "text": "program-pointer accepted", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "size used", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "shall be of class pointer", "observable": "no", "restricts": "yes", "clause": "§2023:15.6", "quote": "Alph1 or Anum1 or Bool1 or Ind1 or Nat1 or Num1 or Obj1 or Ptr1 or Type1, Key2"}],
+ "pairs": [
+  {"test": "g2-arg-index-pointer", "test-digest": "0a7e9b8282f675d1", "shows": ["data", "size"], "how": "read", "reader": "opus"},
+  {"test": "suite14_pointer_arguments_of_length_functions", "test-digest": "9b5eec9263c2d71e", "shows": ["data", "prog", "size"], "how": "read", "reader": "opus"}]}

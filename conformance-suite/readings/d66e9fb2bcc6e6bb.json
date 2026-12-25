@@ -1,0 +1,11 @@
+{"rule-digest": "d66e9fb2bcc6e6bb",
+ "parts": [
+  {"id": "name", "text": "EC-SIZE-ZERO-DIVIDE is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1-p4", "test-digest": "ee8dc7723e419808", "shows": ["name", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1_5-T14_105", "test-digest": "e0d8ed7b15814ec6", "shows": ["name", "fatality"], "how": "mutation", "reader": "sonnet"},
+  {"test": "2014-GR-14_6_12_1_5-T14_116", "test-digest": "74f234353d432b8b", "shows": ["fatality", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_9_17_3-3", "test-digest": "48ec4c1aee2aca87", "shows": ["fatality"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

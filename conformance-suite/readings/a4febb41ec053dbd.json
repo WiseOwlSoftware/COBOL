@@ -1,0 +1,5 @@
+{"rule-digest": "a4febb41ec053dbd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "fd-format-clause-with-fixed-records", "test-digest": "fbe2aacd2830cad3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

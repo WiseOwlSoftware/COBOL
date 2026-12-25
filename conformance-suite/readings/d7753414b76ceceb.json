@@ -1,0 +1,4 @@
+{"rule-digest": "d7753414b76ceceb",
+ "parts": [
+  {"id": "first", "text": "after OPEN INPUT and OPEN I-O the first READ takes the first record", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

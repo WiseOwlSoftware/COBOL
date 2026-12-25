@@ -1,0 +1,10 @@
+{"rule-digest": "28fb315fda3e64cf",
+ "parts": [
+  {"id": "data-name", "text": "data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "screen-name", "text": "screen-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "FILLER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_18_1", "test-digest": "0050871f54b8163b", "shows": ["data-name", "filler"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_14_3-15", "test-digest": "737ff3b0019bfcf6", "shows": ["screen-name"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-13_16_18_2-1", "test-digest": "70338a49132f5de9", "shows": ["data-name"], "how": "read", "reader": "opus"},
+  {"test": "pb229_corresponding_filler_group_rule4", "test-digest": "5da5b2fc9abf1579", "shows": ["data-name", "filler"], "how": "read", "reader": "opus"}]}

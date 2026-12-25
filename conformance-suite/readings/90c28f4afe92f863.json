@@ -1,5 +1,11 @@
 {"rule-digest": "90c28f4afe92f863",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "explicit", "text": "the VALUE clause of the linkage section, data-item and table format, is used by an explicit INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "and by an implicit INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "caller", "text": "activated by COBOL, the initial value is that of the activating element, the VALUE clause ignored", "observable": "yes", "restricts": "no"},
+  {"id": "os", "text": "activated by the operating system", "observable": "no", "restricts": "no", "clause": "§2014:13.7.3", "quote": "the initial value of a linkage section data item is undefined"},
+  {"id": "non-cobol", "text": "activated by a non-COBOL element", "observable": "implementor", "restricts": "no", "clause": "§2014:13.7.3", "quote": "the initial value of a linkage section data item is defined by the implementor"}],
  "pairs": [
-  {"test": "GR-13_7_4-5", "test-digest": "d620add70e326556", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "GR-13_7_4-5", "test-digest": "d620add70e326556", "shows": ["explicit", "implicit", "caller"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "g2-lk-value-implicit-initialize", "test-digest": "841d33222d410af0", "shows": ["explicit", "implicit"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-linkage-initialize", "test-digest": "c418a9b7d54f393a", "shows": ["explicit", "caller"], "how": "read", "reader": "opus"}]}

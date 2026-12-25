@@ -1,0 +1,7 @@
+{"rule-digest": "7723083950dc7c50",
+ "parts": [
+  {"id": "level-2", "text": "a record of another size may replace the record", "observable": "yes", "restricts": "no"},
+  {"id": "level-1", "text": "in level 1 the sizes must be equal; it does not hold in level 2", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.6.4", "quote": "In level 1, the number of character positions in the record referenced by record-name-1 must be equal"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_6_4-3", "test-digest": "5f8e06976ca8f24b", "shows": ["level-2"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_length_differs", "test-digest": "7bd0b1054a140be9", "shows": ["level-2"], "how": "read", "reader": "opus"}]}

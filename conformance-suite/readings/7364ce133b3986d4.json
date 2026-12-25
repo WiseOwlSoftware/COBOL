@@ -1,0 +1,5 @@
+{"rule-digest": "7364ce133b3986d4",
+ "parts": [
+  {"id": "rule", "text": "the composite of operands is determined by using all of the operands: one that exceeds the limit is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-14_9_26_3-4", "test-digest": "c70689143b04c09d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "1ccf4d066fbf4fe4",
+ "parts": [
+  {"id": "literal", "text": "a nonnumeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "item", "text": "an alphanumeric data item", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5161_numval_c_currency_content_85", "test-digest": "f6f2561f9e3efbd3", "shows": ["literal", "item"], "how": "read", "reader": "opus"}]}

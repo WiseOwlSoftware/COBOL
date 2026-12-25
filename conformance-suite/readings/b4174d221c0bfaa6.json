@@ -1,0 +1,9 @@
+{"rule-digest": "b4174d221c0bfaa6",
+ "parts": [
+  {"id": "alpha", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "aonly", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the ordinal position in the collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ord_and_char_positions_by_program_alphabet", "test-digest": "df8744249e9bb412", "shows": ["alpha", "aonly", "nat", "type", "value"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "71bf8da277508544",
+ "parts": [
+  {"id": "format-1", "text": "format 1, both quotation symbols", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "format 2, both quotation symbols", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "no character between the delimiters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-8_3_1_2_1_1", "test-digest": "e1700f4de1496f3d", "shows": ["format-1"], "how": "read", "reader": "sonnet"},
+  {"test": "alphanumeric_literal_forms_compared", "test-digest": "6f54cfebc9794991", "shows": ["format-1", "format-2", "empty"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002_alnum_literal_forms", "test-digest": "df1b5b1b059e9de0", "shows": ["format-1", "format-2"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_hex_alphanumeric_literal", "test-digest": "bf30fb2315fcd29a", "shows": ["format-2"], "how": "read", "reader": "sonnet"}]}

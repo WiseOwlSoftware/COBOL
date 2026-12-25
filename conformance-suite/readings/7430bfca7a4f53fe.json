@@ -1,0 +1,5 @@
+{"rule-digest": "7430bfca7a4f53fe",
+ "parts": [
+  {"id": "eight", "text": "YYYYMMDD, eight characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["eight"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "2eab7c8d921febaf",
+ "parts": [
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the name of the statement that caused the exception", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_27-p1", "test-digest": "8b74b611c9e4e8d3", "shows": ["type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_22-legal", "test-digest": "9ff5dcafe3c9e12e", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_exception_functions", "test-digest": "5faecb145b7ecb08", "shows": ["type", "value"], "how": "read", "reader": "sonnet"}]}

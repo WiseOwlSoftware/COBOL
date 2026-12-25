@@ -1,0 +1,8 @@
+{"rule-digest": "1f7b67332027ac3f",
+ "parts": [
+  {"id": "one", "text": "a) one occurrence gives 0", "observable": "yes", "restricts": "no"},
+  {"id": "n", "text": "b), c) two or more: the mean of the squared differences from the mean", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_72-p2", "test-digest": "cd6126037e8b3534", "shows": ["one", "n"], "how": "read", "reader": "sonnet"},
+  {"test": "numeric_functions_return_fractions", "test-digest": "2c715aaf6fdb4ad8", "shows": ["one", "n"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["n"], "how": "read", "reader": "sonnet"}]}

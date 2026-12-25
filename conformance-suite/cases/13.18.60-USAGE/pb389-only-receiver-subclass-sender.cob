@@ -2,8 +2,10 @@
 *> id: pb389-only-receiver-subclass-sender
 *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
 *>    2014-GR-13.18.60.3-21]
+*> flag: {kind: syntax, at: {from: 2002}, why: "§2023:14.9.39.3 SR12: a
+*>    receiver with ONLY takes a sender with ONLY of the same class"}
+*> control: pb6969_class_reference_holds_subclass_object
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 12 a)1.: "if the data item referenced by identifier-3 is
       *> described with an ONLY phrase, the data item referenced by identifier-4 shall be
@@ -29,7 +31,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB389N4D "NEW" RETURNING D.
-           SET BO TO D.
+           SET BO TO D. *> <<
            STOP RUN.
        END PROGRAM PB389N4.
 

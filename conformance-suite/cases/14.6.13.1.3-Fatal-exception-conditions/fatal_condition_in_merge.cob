@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: fatal_condition_in_merge
-      *> rules: [GR-14.6.13.1.3-2]
+      *> rules: [GR-14.6.13.1.3-2, GR-14.6.13.1.6-T13.144]
       *> accept: {from: 2023}
       *> requires: [A.3-46, A.4.11]
       *> source-format: fixed

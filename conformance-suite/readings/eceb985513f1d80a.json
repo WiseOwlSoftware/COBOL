@@ -1,0 +1,6 @@
+{"rule-digest": "eceb985513f1d80a",
+ "parts": [
+  {"id": "approx", "text": "under native arithmetic the value approximates the number represented", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "the same under standard-binary arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
+ "pairs": [
+  {"test": "numval_f_native_approximation", "test-digest": "2fa86156b6055f10", "shows": ["approx"], "how": "read", "reader": "sonnet"}]}

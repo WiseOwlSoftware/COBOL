@@ -1,0 +1,7 @@
+{"rule-digest": "5f45ba5d5d5f482d",
+ "parts": [
+  {"id": "current-local", "text": "the current local time of day", "observable": "yes", "restricts": "no"},
+  {"id": "seconds", "text": "expressed in seconds past midnight", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_80_3-2", "test-digest": "a53a0b8a20f778ba", "shows": ["current-local", "seconds"], "how": "read", "reader": "sonnet"},
+  {"test": "seconds_past_midnight_advances", "test-digest": "4d55a96ec0b3bd00", "shows": ["current-local", "seconds"], "how": "read", "reader": "sonnet"}]}

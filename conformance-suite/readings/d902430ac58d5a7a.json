@@ -1,0 +1,6 @@
+{"rule-digest": "d902430ac58d5a7a",
+ "parts": [
+  {"id": "add", "text": "the value of each identifier-1 is added", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic", "text": "the addition follows the rules of arithmetic statements", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_19_4-2", "test-digest": "7c9b80e23cbff32d", "shows": ["add", "arithmetic"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "906d3f71999a5fb1",
+ "parts": [
+  {"id": "rule", "text": "how a float sending operand is converted to fixed point", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.8.2", "quote": "the implementor defines the manner in which the value is converted to a fixed-point value"}],
+ "pairs": [
+  {"test": "GR-13_18_60_4-13", "test-digest": "4937def6d258bffa", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb77_move_past_the_carrier", "test-digest": "63fd965af7dfaec9", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_float_extended_moves", "test-digest": "f2269f9138ffba8f", "shows": [], "how": "read", "reader": "sonnet"}]}

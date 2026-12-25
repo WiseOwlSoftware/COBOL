@@ -1,0 +1,9 @@
+{"rule-digest": "bb86c8099a8cf761",
+ "parts": [
+  {"id": "provided", "text": "a class BASE is provided", "observable": "yes", "restricts": "no"},
+  {"id": "root", "text": "it can be the root of a class hierarchy, with the object life-cycle methods", "observable": "yes", "restricts": "no"},
+  {"id": "alternative", "text": "other root classes", "observable": "implementor", "restricts": "no", "clause": "§2023:16.1", "quote": "an implementation may provide alternative root classes"}],
+ "pairs": [
+  {"test": "pb1548_standard_class_base", "test-digest": "c4b91f3430a1500c", "shows": ["provided", "root"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7270_base_named_by_a_program", "test-digest": "c041e27b441698b7", "shows": ["provided"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": ["root"], "how": "read", "reader": "claude-opus-5-6"}]}

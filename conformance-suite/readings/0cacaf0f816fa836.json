@@ -1,0 +1,6 @@
+{"rule-digest": "0cacaf0f816fa836",
+ "parts": [
+  {"id": "form", "text": "FUNCTION FORMATTED-DATE (argument-1 argument-2)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_formatted_date_integer_date_form", "test-digest": "6ff37615256f7026", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

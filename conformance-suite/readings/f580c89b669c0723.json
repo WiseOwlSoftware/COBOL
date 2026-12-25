@@ -1,0 +1,5 @@
+{"rule-digest": "f580c89b669c0723",
+ "parts": [
+  {"id": "rule", "text": "level-number 01 is the first entry of a report group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "9996c9c85caf56b2",
+ "parts": [
+  {"id": "from", "text": "arithmetic-expression-1 with a noninteger value sets EC-REPORT-VARYING to exist and the statement is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "by", "text": "arithmetic-expression-2 with a noninteger value does the same", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_64_4-5", "test-digest": "c8f2663d5b9a923a", "shows": ["from"], "how": "read", "reader": "opus"},
+  {"test": "pb1305_report_varying_expression", "test-digest": "d6a1f7030637ff16", "shows": ["from"], "how": "read", "reader": "opus"}]}

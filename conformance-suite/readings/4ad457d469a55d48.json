@@ -1,0 +1,7 @@
+{"rule-digest": "4ad457d469a55d48",
+ "parts": [
+  {"id": "rule", "text": "argument-1 of another class than alphabetic or alphanumeric is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_53_2-1", "test-digest": "8b811d59dc96c08c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "national-of-a-national-item", "test-digest": "a45122ab5d6bf01c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "f9a654224c493da2",
+ "parts": [
+  {"id": "pairs", "text": "each corresponding pair of SUBTRACT CORRESPONDING is subtracted as by a separate SUBTRACT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_44_4-5", "test-digest": "7b369791e186af07", "shows": ["pairs"], "how": "read", "reader": "sonnet"},
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["pairs"], "how": "read", "reader": "sonnet"},
+  {"test": "pb393_corresponding_odo_group", "test-digest": "4bd2e24731dedf98", "shows": ["pairs"], "how": "read", "reader": "sonnet"}]}

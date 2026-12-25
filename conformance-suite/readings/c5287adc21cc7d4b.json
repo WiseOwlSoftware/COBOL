@@ -1,0 +1,8 @@
+{"rule-digest": "c5287adc21cc7d4b",
+ "parts": [
+  {"id": "several", "text": "an element may be activated recursively: several instances at once", "observable": "yes", "restricts": "no"},
+  {"id": "any", "text": "the element counts as active if any instance is active", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_2_1_1-p1", "test-digest": "6d0f909d02ce7dd2", "shows": ["several"], "how": "read", "reader": "sonnet"},
+  {"test": "element_active_while_any_instance_is", "test-digest": "9076c609363ec186", "shows": ["any"], "how": "read", "reader": "sonnet"},
+  {"test": "pb133_instance_restore", "test-digest": "a8d0f9d53613c48d", "shows": ["several"], "how": "read", "reader": "sonnet"}]}

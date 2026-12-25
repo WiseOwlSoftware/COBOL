@@ -1,0 +1,11 @@
+{"rule-digest": "0e2fdce572e9e745",
+ "parts": [
+  {"id": "area", "text": "the key is moved to a temporary area, of the length given", "observable": "yes", "restricts": "no"},
+  {"id": "forward", "text": "EQUAL, GREATER, NOT LESS, GREATER OR EQUAL: the file is searched forward", "observable": "yes", "restricts": "no"},
+  {"id": "reverse", "text": "LESS, NOT GREATER, LESS OR EQUAL: the file is searched in reverse", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "the comparison follows the collating sequence of the file", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["area", "forward"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb355_start_length_past_operand", "test-digest": "119e9bf9009ec7c7", "shows": ["area", "forward", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["area", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"}]}

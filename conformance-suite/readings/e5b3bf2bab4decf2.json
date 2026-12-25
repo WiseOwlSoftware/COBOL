@@ -1,0 +1,9 @@
+{"rule-digest": "e5b3bf2bab4decf2",
+ "parts": [
+  {"id": "accept", "text": "argument-1 from -1 to +1 inclusive is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "excl", "text": "a value outside -1..+1 is rejected at execution", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "a source program that writes a value outside -1..+1 is not permitted", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "AR-15_10_3-2", "test-digest": "c787f18f905e274e", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "argument_values_excluded_from_2002", "test-digest": "08e14c3e89777d40", "shows": ["accept", "excl"], "how": "read", "reader": "opus"},
+  {"test": "l1_acos_argument_domain", "test-digest": "286cc2f662accffe", "shows": ["accept", "excl"], "how": "read", "reader": "opus"}]}

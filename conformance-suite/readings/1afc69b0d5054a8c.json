@@ -1,0 +1,7 @@
+{"rule-digest": "1afc69b0d5054a8c",
+ "parts": [
+  {"id": "rule", "text": "abnormal termination attempts the normal termination operations (closing files, releasing storage)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_11-p1", "test-digest": "77d55f792b54a8ef", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "abnormal_termination_after_declarative", "test-digest": "9db782921a0fde69", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_abnormal_end_by_subscript", "test-digest": "30f7b41cdfdef48d", "shows": [], "how": "read", "reader": "sonnet"}]}

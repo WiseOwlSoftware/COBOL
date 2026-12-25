@@ -1,9 +1,12 @@
       *>--- conformance-case
       *> id: pb7031_linage_data_names_next_page_85
       *> rules: [1985-GR-VII.3.7.4-3, 1985-GR-VII.3.7.4-6,
-      *>     1985-GR-VII.3.7.4-7, 1985-GR-VII.3.7.4-8]
-      *> accept: [85, 2002]
-      *> requires: [A.3-37]
+      *>    1985-GR-VII.3.7.4-7, 1985-GR-VII.3.7.4-8,
+      *>    1985-FMT-VII.3.2.2, 1985-GR-VII.3.7.4-9,
+      *>    1985-GR-VII.4.7.4-18, GR-13.18.34.4-6, 2002-GR-13.16.32.3-6,
+      *>    2014-GR-13.18.34.3-6]
+      *> accept: {from: 85}
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
       *> §1985:VII.3.7.4 GR3, GR6, GR7, GR8 (THE LINAGE CLAUSE). The

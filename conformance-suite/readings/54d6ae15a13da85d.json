@@ -1,0 +1,9 @@
+{"rule-digest": "54d6ae15a13da85d",
+ "parts": [
+  {"id": "specified", "text": "a mnemonic-name not in SPECIAL-NAMES is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "device", "text": "one that names no device is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "display_upon_undeclared_name", "test-digest": "c88f873aae296f9e", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "suite14-display-upon-undeclared-mnemonic", "test-digest": "bc14c95cb460015a", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "suite14-feature-mnemonic-in-display", "test-digest": "35c49ea7485214bf", "shows": ["device"], "how": "read", "reader": "opus"},
+  {"test": "suite14_device_mnemonic_in_display", "test-digest": "f33385a27085f7f6", "shows": [], "how": "read", "reader": "opus"}]}

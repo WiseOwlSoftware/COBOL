@@ -1,0 +1,6 @@
+{"rule-digest": "ff25311129d1d18d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-end-rewrite-within-if", "test-digest": "6f5708c00a75da8f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1m8_rewrite_format_85", "test-digest": "9ae04883203ce25d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "8ba56277378b5c28",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "opus"}]}

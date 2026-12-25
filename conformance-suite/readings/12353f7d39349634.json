@@ -1,0 +1,7 @@
+{"rule-digest": "12353f7d39349634",
+ "parts": [
+  {"id": "as", "text": "IS EXTERNAL AS literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "alone", "text": "EXTERNAL without AS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_22_2", "test-digest": "36335ceee862e7e1", "shows": ["as"], "how": "read", "reader": "opus"},
+  {"test": "suite14_external_level_1", "test-digest": "ee61b80e87dc644e", "shows": ["alone"], "how": "read", "reader": "sonnet"}]}

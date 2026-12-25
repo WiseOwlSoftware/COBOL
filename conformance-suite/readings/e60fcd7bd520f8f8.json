@@ -1,0 +1,10 @@
+{"rule-digest": "e60fcd7bd520f8f8",
+ "parts": [
+  {"id": "eae", "text": "a1 - a2 * INTEGER(a1 / a2)", "observable": "yes", "restricts": "no"},
+  {"id": "signs", "text": "the four sign combinations of the NOTE: 1, 4, -4, -1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-mod-integer-arguments", "test-digest": "7135c8d0660bf4b4", "shows": ["eae", "signs"], "how": "read", "reader": "sonnet"},
+  {"test": "pb252_mod_rem_standard_decimal", "test-digest": "a46f484dfa148458", "shows": ["eae", "signs"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["eae"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6069_mod_rem_integer_argument_rounded_2014", "test-digest": "b8c883c73afa301b", "shows": ["eae"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7932_mod_rem_rounded_past_the_dividend", "test-digest": "a2ee170c5a6d0b54", "shows": ["eae"], "how": "read", "reader": "sonnet"}]}

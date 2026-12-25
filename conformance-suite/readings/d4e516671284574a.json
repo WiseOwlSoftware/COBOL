@@ -1,0 +1,4 @@
+{"rule-digest": "d4e516671284574a",
+ "parts": [
+  {"id": "position", "text": "EXTEND positions after the record with the highest prime key", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

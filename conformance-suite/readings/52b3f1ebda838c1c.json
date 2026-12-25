@@ -1,0 +1,9 @@
+{"rule-digest": "52b3f1ebda838c1c",
+ "parts": [
+  {"id": "sending", "text": "If the sending operand is a strongly-typed group item, both shall be", "observable": "yes", "restricts": "yes"},
+  {"id": "receiving", "text": "If the receiving operand is a strongly-typed group item, both shall be", "observable": "yes", "restricts": "yes"},
+  {"id": "type", "text": "of the same type", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_2_1-p2-2", "test-digest": "ff6a08375fac404d", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_8_2_1-p2", "test-digest": "3190147ed03afb74", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_8_2_1-p2-2", "test-digest": "cdd465f361b726ea", "shows": ["receiving"], "how": "read", "reader": "opus"}]}

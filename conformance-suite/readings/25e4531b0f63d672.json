@@ -1,0 +1,7 @@
+{"rule-digest": "25e4531b0f63d672",
+ "parts": [
+  {"id": "recv", "text": "an unassociated based entry or a type declaration takes the length of a receiving item", "observable": "yes", "restricts": "no"},
+  {"id": "send", "text": "otherwise the length is that of a sending item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_12_3-2-2", "test-digest": "84031dc4137633e1", "shows": ["recv", "send"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3321-byte-length-depending-2002", "test-digest": "2fce38e88fc3fe64", "shows": ["send"], "how": "read", "reader": "sonnet"}]}

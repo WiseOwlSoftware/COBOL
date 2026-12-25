@@ -1,0 +1,6 @@
+{"rule-digest": "842d4e9ea965a236",
+ "parts": [
+  {"id": "summary", "text": "GENERATE report-name presents no detail group", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "a report made only by such statements is a summary report", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": ["summary", "report"], "how": "read", "reader": "opus"}]}

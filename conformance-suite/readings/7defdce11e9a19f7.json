@@ -1,0 +1,6 @@
+{"rule-digest": "7defdce11e9a19f7",
+ "parts": [
+  {"id": "initialized", "text": "Data items in the working-storage section are initialized as indicated in the VALUE clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_4_3-3", "test-digest": "a16efac2768915ca", "shows": ["initialized"], "how": "read", "reader": "opus"},
+  {"test": "g2-ws-value-initialization", "test-digest": "366be71985a74334", "shows": ["initialized"], "how": "read", "reader": "opus"}]}

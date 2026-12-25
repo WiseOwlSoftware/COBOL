@@ -1,0 +1,7 @@
+{"rule-digest": "36826a7bd598ae4b",
+ "parts": [
+  {"id": "entries", "text": "the 77-level, constant and record entries, repeated in any order", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "entries_of_the_section_in_any_order", "test-digest": "3efddec0f92924d9", "shows": ["entries"], "how": "read", "reader": "opus"},
+  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["none"], "how": "read", "reader": "opus"}]}

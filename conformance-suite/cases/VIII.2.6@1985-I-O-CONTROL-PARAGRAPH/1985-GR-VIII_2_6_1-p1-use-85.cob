@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VIII_2_6_1-p1-use-85
-      *> rules: [1985-GR-VIII.2.6.1-p1, 1985-GR-VIII.3.2.1-p1, 1985-GR-VIII.4.2.1-p1, 1985-GR-VIII.4.3.1-p1, 1985-GR-VIII.4.4.1-p1]
+      *> rules: [1985-GR-VIII.2.6.1-p1, 1985-GR-VIII.3.2.1-p1, 1985-GR-VIII.4.2.1-p1, 1985-GR-VIII.4.3.1-p1, 1985-GR-VIII.4.4.1-p1,
+      *>     1985-FMT-VIII.2.6.2]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed

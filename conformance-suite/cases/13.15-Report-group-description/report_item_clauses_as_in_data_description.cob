@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: report_item_clauses_as_in_data_description
-      *> rules: [GR-13.15.4-2, 2002-GR-13.13.3-2, 2014-GR-13.15.3-2]
+      *> rules: [GR-13.15.4-2, 2002-GR-13.13.3-2, 2014-GR-13.15.3-2,
+      *>    2014-FMT-13.15.1]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11]
       *> source-format: fixed

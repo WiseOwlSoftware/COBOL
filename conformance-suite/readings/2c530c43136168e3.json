@@ -1,0 +1,8 @@
+{"rule-digest": "2c530c43136168e3",
+ "parts": [
+  {"id": "value", "text": "the value is that of the LENGTH intrinsic function, whichever the usage", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "constant-name-1 is a numeric integer", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "the maximum size of an occurs-depending group item is used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_10_4-6", "test-digest": "60395df86439cf1d", "shows": ["numeric", "maximum"], "how": "read", "reader": "opus"},
+  {"test": "suite14_constant_as_length_of_national_item", "test-digest": "ec04adfc711d5c4c", "shows": ["value", "numeric", "maximum"], "how": "read", "reader": "sonnet"}]}

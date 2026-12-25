@@ -1,0 +1,7 @@
+{"rule-digest": "988632a46f0be04f",
+ "parts": [
+  {"id": "elementary", "text": "a function is an elementary data item", "observable": "yes", "restricts": "no"},
+  {"id": "types", "text": "a function returns an alphanumeric, a numeric or an integer value", "observable": "yes", "restricts": "no"},
+  {"id": "not-receiving", "text": "a function can not be a receiving operand", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-fn-sending-elementary-85", "test-digest": "57b649e6155491d8", "shows": [], "how": "read", "reader": "opus"}]}

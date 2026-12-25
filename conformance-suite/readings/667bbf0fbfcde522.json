@@ -1,0 +1,8 @@
+{"rule-digest": "667bbf0fbfcde522",
+ "parts": [
+  {"id": "set", "text": "the entry defines a set of allowable values or ranges; a failure sets the indicator to invalid on content", "observable": "yes", "restricts": "no"},
+  {"id": "union", "text": "several entries for the same item: the union of all their sets", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_61_3-23", "test-digest": "1276797ff04f9308", "shows": ["set", "union"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "suite23_content_validation_values", "test-digest": "62ef737d5083a5f3", "shows": ["set", "union"], "how": "read", "reader": "opus"}]}

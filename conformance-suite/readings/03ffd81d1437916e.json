@@ -1,0 +1,5 @@
+{"rule-digest": "03ffd81d1437916e",
+ "parts": [
+  {"id": "rule", "text": "with a zero rate the value is 1 / argument-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": [], "how": "read", "reader": "opus"}]}

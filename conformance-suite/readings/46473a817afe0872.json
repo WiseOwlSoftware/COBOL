@@ -1,0 +1,9 @@
+{"rule-digest": "46473a817afe0872",
+ "parts": [
+  {"id": "name", "text": "data-name-1, alone and with INITIALIZED and RETURNING", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "arithmetic-expression-1 CHARACTERS with RETURNING, with and without INITIALIZED", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_3_2", "test-digest": "5791d9b62fb4519e", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_9_3_4-7", "test-digest": "34bfc0007bd75c55", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "allocate_fill_of_a_message_tag_2023", "test-digest": "d395ead033d8ace6", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "pb151_options_fill", "test-digest": "fd76bca18bbd2981", "shows": ["characters"], "how": "read", "reader": "sonnet"}]}

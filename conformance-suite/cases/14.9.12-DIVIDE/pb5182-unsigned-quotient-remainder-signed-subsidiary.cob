@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5182-unsigned-quotient-remainder-signed-subsidiary
-      *> rules: [GR-14.9.12.4-6, 2014-GR-14.9.11.3-6]
+      *> rules: [GR-14.9.12.4-6, 2014-GR-14.9.11.3-6,
+      *>    2002-GR-14.8.11.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,0 +1,6 @@
+{"rule-digest": "5545d20c16de5209",
+ "parts": [
+  {"id": "has-sign", "text": "an item with S in its PICTURE and no SIGN clause has an operational sign", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "the position and representation of the sign", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.3.17.4", "quote": "the implementor will define the position and representation of the operational sign"}],
+ "pairs": [
+  {"test": "pb6842_report_default_operational_sign_85", "test-digest": "78be0298a97a9297", "shows": [], "how": "read", "reader": "opus"}]}

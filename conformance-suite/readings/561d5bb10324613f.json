@@ -1,0 +1,6 @@
+{"rule-digest": "561d5bb10324613f",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION MEAN ( { argument-1 } ... )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_48-p2", "test-digest": "31353b106ecef130", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf05_05", "test-digest": "cc3bc610f0654d54", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

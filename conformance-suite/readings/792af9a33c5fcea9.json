@@ -1,0 +1,13 @@
+{"rule-digest": "792af9a33c5fcea9",
+ "parts": [
+  {"id": "numeric", "text": "with a non-integer numeric argument the function is numeric: the fraction is returned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_30-p2", "test-digest": "2df7a7f1dfda1784", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_33_3-1", "test-digest": "d807a86c4a0e8f60", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_7-p2", "test-digest": "005a3f5f273990d6", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_7_3-1", "test-digest": "f03b34da88b76c89", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "intrinsics_smallest_algebraic", "test-digest": "0005adcc19e8146f", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "numeric_functions_return_fractions", "test-digest": "2c715aaf6fdb4ad8", "shows": ["numeric"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["numeric"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["numeric"], "how": "read", "reader": "sonnet"}]}

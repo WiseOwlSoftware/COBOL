@@ -1,0 +1,7 @@
+{"rule-digest": "8d9b00df52df6347",
+ "parts": [
+  {"id": "farthest", "text": "the value farthest from zero", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "within the arithmetic range (IN-ARITHMETIC-RANGE)", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "positive, or as the SIGN phrase says", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-32", "test-digest": "5f38d189b158e596", "shows": ["farthest"], "how": "read", "reader": "claude-opus-5-6"}]}

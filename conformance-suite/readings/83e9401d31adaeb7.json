@@ -1,0 +1,6 @@
+{"rule-digest": "83e9401d31adaeb7",
+ "parts": [
+  {"id": "rule", "text": "an uncontained imperative statement ends where its syntax is exhausted: next statement-name, period or following element", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_5_3_3-1", "test-digest": "0e1aa6182838550b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

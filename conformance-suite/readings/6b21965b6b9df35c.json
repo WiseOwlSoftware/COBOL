@@ -1,0 +1,6 @@
+{"rule-digest": "6b21965b6b9df35c",
+ "parts": [
+  {"id": "undefined", "text": "when a setting satisfies all conditions, one of two outcomes", "observable": "no", "restricts": "no", "clause": "§2023:14.9.37.4", "quote": "It is undefined which of these alternatives occurs"},
+  {"id": "none", "text": "If no such setting exists: EC-RANGE-SEARCH-NO-MATCH, general rule 1b", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_search_all_unsequenced_no_match", "test-digest": "61f10994819a387c", "shows": ["none"], "how": "read", "reader": "claude-opus-5-6"}]}

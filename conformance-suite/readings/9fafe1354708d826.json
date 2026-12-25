@@ -1,0 +1,6 @@
+{"rule-digest": "9fafe1354708d826",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "comm-accept-count-io-cd", "test-digest": "fa7096e46382e57f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-accept-count-output-cd", "test-digest": "54eed0daa64027c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

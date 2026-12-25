@@ -1,0 +1,6 @@
+{"rule-digest": "a3ef046b7b101892",
+ "parts": [
+  {"id": "format", "text": "FUNCTION PI is accepted, with no argument list", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_60_1", "test-digest": "7c25c30da092accc", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_pi_format_native", "test-digest": "8b4d3291ed9a67b2", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

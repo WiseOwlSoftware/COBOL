@@ -1,0 +1,15 @@
+{"rule-digest": "9a7beaac8186d113",
+ "parts": [
+  {"id": "literal-1-category", "text": "Literal-1 shall be a literal of the category alphanumeric or national", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2-category", "text": "literal-2 shall be a literal of the category alphanumeric or national", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-1-all", "text": "literal-1 shall not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2-all", "text": "literal-2 shall not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-1-zero-length", "text": "literal-1 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2-zero-length", "text": "literal-2 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_44_2-1", "test-digest": "07d2b0474c064867", "shows": ["literal-2-category"], "how": "read", "reader": "opus"},
+  {"test": "pb1181-unstring-numeric-literal-delimiter", "test-digest": "a01e4e192f67f37f", "shows": ["literal-1-category"], "how": "read", "reader": "opus"},
+  {"test": "pb6488-s3-unstring-all-figurative-delimiter-2002", "test-digest": "db409ef6d0af77a9", "shows": ["literal-1-all"], "how": "read", "reader": "opus"},
+  {"test": "unstring-all-figurative-second-delimiter", "test-digest": "b1da3ef068144c97", "shows": ["literal-2-all"], "how": "read", "reader": "opus"},
+  {"test": "unstring-zero-length-delimiter", "test-digest": "763277164555705c", "shows": ["literal-1-zero-length"], "how": "read", "reader": "opus"},
+  {"test": "unstring-zero-length-second-delimiter", "test-digest": "1474e3a820d7c518", "shows": ["literal-2-zero-length"], "how": "read", "reader": "opus"}]}

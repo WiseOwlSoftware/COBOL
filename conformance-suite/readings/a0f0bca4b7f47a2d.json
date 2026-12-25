@@ -1,0 +1,10 @@
+{"rule-digest": "a0f0bca4b7f47a2d",
+ "parts": [
+  {"id": "form", "text": "YYYYDDD read as YYYY*1000+DDD, leap day 366 accepted", "observable": "yes", "restricts": "no"},
+  {"id": "year", "text": "a year outside 1601..9999 is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "day", "text": "a day outside 1..366 valid for the year is an incorrect argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_37_2-1", "test-digest": "b8d96dcfefc873e4", "shows": ["form", "year", "day"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-AR-15_43_2-1", "test-digest": "bee775d83e387261", "shows": ["form", "year", "day"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_47_3-1", "test-digest": "929db43feef6f0dd", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_integer_date_form_limits", "test-digest": "ce648b281f38166d", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

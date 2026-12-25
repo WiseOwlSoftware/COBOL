@@ -1,0 +1,19 @@
+{"rule-digest": "fd63e21371f73b68",
+ "parts": [
+  {"id": "national-conversion", "text": "alphanumeric characters are converted to national before alignment", "observable": "yes", "restricts": "no"},
+  {"id": "national-group", "text": "no editing or de-editing takes place for a national group item", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-receiver", "text": "an alphanumeric or national receiver is space filled; the operational sign is not moved, P positions are zeros, a boolean value is moved", "observable": "yes", "restricts": "no"},
+  {"id": "same-item", "text": "a variable-length item moved to itself behaves as through a temporary item", "observable": "yes", "restricts": "no"},
+  {"id": "same-usage", "text": "with the same usage, or one that differs only in endianness, the data is transferred without change", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-receiver", "text": "a numeric or numeric-edited receiver is aligned by decimal point after de-editing; a signed receiver gets the sign, an unsigned one the absolute value", "observable": "yes", "restricts": "no"},
+  {"id": "incompatible", "text": "content that is not numeric sets EC-DATA-INCOMPATIBLE", "observable": "yes", "restricts": "no"},
+  {"id": "integer-sender", "text": "an alphanumeric or national sender is an unsigned integer of at most 31 digits, a figurative constant of the digits of the receiver", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "a value beyond a floating-point receiver sets EC-DATA-OVERFLOW, one nearer to zero is treated as zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_19_4-4", "test-digest": "2f5bd641d823f77f", "shows": ["alphanumeric-receiver", "numeric-receiver", "integer-sender"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_24_3-4-legs", "test-digest": "87e9c5424b5790e6", "shows": ["alphanumeric-receiver", "numeric-receiver"], "how": "read", "reader": "opus"},
+  {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["national-conversion", "alphanumeric-receiver", "numeric-receiver", "integer-sender"], "how": "read", "reader": "opus"},
+  {"test": "l1_move_numeric_sign_rules", "test-digest": "329329e780bde7c4", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
+  {"test": "pb4537_numeric_to_justified_keeps_low_digits", "test-digest": "a427948210e0abc1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8560_literal_negative_zero", "test-digest": "f77da8f563258d44", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
+  {"test": "suite14_move_national_group_no_editing", "test-digest": "91cfb6119512a2b3", "shows": ["national-group"], "how": "read", "reader": "opus"}]}

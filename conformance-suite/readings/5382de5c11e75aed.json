@@ -1,0 +1,13 @@
+{"rule-digest": "5382de5c11e75aed",
+ "parts": [
+  {"id": "raise-generate", "text": "GENERATE in a USE BEFORE REPORTING procedure sets EC-FLOW-REPORT to exist", "observable": "yes", "restricts": "no"},
+  {"id": "raise-initiate", "text": "so does INITIATE", "observable": "yes", "restricts": "no"},
+  {"id": "raise-terminate", "text": "so does TERMINATE", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful", "text": "the statement is unsuccessful and the state of the report does not change", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_21", "test-digest": "6f73ca1e921a2c44", "shows": ["raise-terminate"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_45_3-10", "test-digest": "ae995c5a595fd750", "shows": ["unsuccessful"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_45_3-10", "test-digest": "972a1e20dfe7215f", "shows": ["raise-generate", "raise-initiate", "raise-terminate", "unsuccessful"], "how": "read", "reader": "sonnet"},
+  {"test": "pb326_ec_flow_report", "test-digest": "84107e1ade58a5fe", "shows": ["raise-generate", "unsuccessful"], "how": "read", "reader": "opus"},
+  {"test": "pb326_flow_report_cross_report", "test-digest": "70a7c759ad911439", "shows": ["raise-generate", "unsuccessful"], "how": "read", "reader": "opus"},
+  {"test": "pb326_flow_report_unconditional", "test-digest": "f1e148416c8f7903", "shows": ["unsuccessful"], "how": "read", "reader": "opus"}]}

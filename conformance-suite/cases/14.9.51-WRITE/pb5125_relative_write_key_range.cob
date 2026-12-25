@@ -3,8 +3,7 @@
       *> rules: [GR-14.9.51.4-29, 2014-DOC-A.1-98, 2014-GR-14.9.47.3-14,
       *>    2014-GR-14.9.47.3-26]
       *> accept: {from: 2014}
-      *> portable: unverified
-      *> requires: [A.3-32]
+      *> requires: [A.3-32, A.4.12]
       *> source-format: fixed
       *>---
       *> kb/Work PB5125 - a random or dynamic WRITE of a relative file whose key is outside the file's boundaries, from 2014:
@@ -39,6 +38,13 @@
        01  BR PIC X(7).
        01  RK-E PIC ZZZZZZZZZ9.
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-USE SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON RV.
+       IO-USE-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       IO-MAIN SECTION.
        MAIN.
            OPEN OUTPUT RV.
            MOVE 3 TO RK.

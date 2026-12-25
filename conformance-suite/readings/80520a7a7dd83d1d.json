@@ -1,0 +1,6 @@
+{"rule-digest": "80520a7a7dd83d1d",
+ "parts": [
+  {"id": "not-restored", "text": "files and data items without an active APPLY COMMIT clause are not restored", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "unless they are EXTERNAL and subject to an active APPLY COMMIT clause in another runtime element", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_36_4-5", "test-digest": "f9c6b4d6b3c18933", "shows": ["external"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "56d7eb53abb6fcf3",
+ "parts": [
+  {"id": "size", "text": "21 characters", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the date, the time of day and the differential factor of the system", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is alphanumeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_11_1-p1", "test-digest": "2e0cab42061fd3d0", "shows": ["size", "type"], "how": "read", "reader": "opus"}]}

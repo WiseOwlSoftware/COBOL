@@ -5,7 +5,7 @@
   {"id": "strongly-typed", "text": "a strongly-typed group item", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "or an item subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1282-redefines-in-strong-typedef", "test-digest": "2103b95d7b625db2", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb1282-redefines-in-strong-typedef", "test-digest": "5a15bf725038e94a", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb179-redefines-pointer-target", "test-digest": "4b984102ba2eccd4", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "redefines-over-an-object-reference", "test-digest": "c1536f112ff5f5c1", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "redefines-strongly-typed-target", "test-digest": "63d575cb82577474", "shows": ["strongly-typed"], "how": "read", "reader": "opus"}]}

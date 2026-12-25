@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb8120_set_program_pointer_order
       *> rules: [GR-14.9.39.4-16, 2002-GR-14.8.35.3-13,
-      *>    2014-GR-14.9.35.3-16, FMT-14.9.39.2, GR-14.9.39.1-p1]
+      *>    2014-GR-14.9.35.3-16, FMT-14.9.39.2, GR-14.9.39.1-p1,
+      *>    2002-FMT-14.8.35.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

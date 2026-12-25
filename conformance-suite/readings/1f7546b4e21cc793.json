@@ -1,0 +1,6 @@
+{"rule-digest": "1f7546b4e21cc793",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-A_2_6_2-1", "test-digest": "f98ff1311f47ff28", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-purge-input-cd", "test-digest": "00b8096709bf094e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

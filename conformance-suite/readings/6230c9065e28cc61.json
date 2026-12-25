@@ -1,0 +1,8 @@
+{"rule-digest": "6230c9065e28cc61",
+ "parts": [
+  {"id": "meaning", "text": "a number of days succeeding December 31, 1600", "observable": "yes", "restricts": "no"},
+  {"id": "low", "text": "positive", "observable": "yes", "restricts": "no"},
+  {"id": "high", "text": "not above 3,067,671", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_17_2-1", "test-digest": "f91f259d48b0a316", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-AR-15_17_2-1-2", "test-digest": "47ff3b1a00222822", "shows": ["low", "high"], "how": "read", "reader": "sonnet"}]}

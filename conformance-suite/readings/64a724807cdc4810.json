@@ -1,0 +1,6 @@
+{"rule-digest": "64a724807cdc4810",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c33_terminate_multi_order_no_close", "test-digest": "3442df5419c1ab35", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_l1c33_terminate_multi_order_no_close", "test-digest": "0ca4b9dd2ce955ab", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g85_f04_04
       *> rules: [1985-GR-VI.6.11.4-7, 1985-GR-VI.6.11.4-8,
-      *>    1985-GR-VI.6.11.4-9]
-      *> accept: [85, 2002]
+      *>    1985-GR-VI.6.11.4-9, 2014-GR-14.9.11.3-6,
+      *>    2002-GR-14.8.11.3-6]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.11.4 GR7 - "the accuracy of the REMAINDER data item

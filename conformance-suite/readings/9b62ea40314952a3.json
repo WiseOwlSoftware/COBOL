@@ -1,0 +1,4 @@
+{"rule-digest": "9b62ea40314952a3",
+ "parts": [
+  {"id": "use", "text": "the USE procedure runs, then control goes by the USE rules", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

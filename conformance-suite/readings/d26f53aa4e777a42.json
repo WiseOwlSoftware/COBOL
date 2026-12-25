@@ -1,0 +1,8 @@
+{"rule-digest": "d26f53aa4e777a42",
+ "parts": [
+  {"id": "fiftythree", "text": "53 in the years the rule names", "observable": "yes", "restricts": "no"},
+  {"id": "fiftytwo", "text": "52 otherwise", "observable": "yes", "restricts": "no"},
+  {"id": "low", "text": "from 01: week 00 rejected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "0b03b5c283d22996", "shows": ["fiftythree", "fiftytwo", "low"], "how": "read", "reader": "sonnet"},
+  {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": ["fiftytwo"], "how": "read", "reader": "sonnet"}]}

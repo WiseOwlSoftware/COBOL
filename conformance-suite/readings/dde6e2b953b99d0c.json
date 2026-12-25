@@ -1,0 +1,12 @@
+{"rule-digest": "dde6e2b953b99d0c",
+ "parts": [
+  {"id": "local", "text": "four local formats", "observable": "yes", "restricts": "no"},
+  {"id": "utc", "text": "four UTC formats", "observable": "yes", "restricts": "no"},
+  {"id": "offset", "text": "four offset formats", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "all_time_formats", "test-digest": "c0444ba378f60f9d", "shows": ["local", "utc", "offset"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_time_seconds_channel", "test-digest": "25cc446353fd6ecf", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_fdt_offset_omitted_is_zero", "test-digest": "36cbc0b23034d291", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": [], "how": "read", "reader": "sonnet"}]}

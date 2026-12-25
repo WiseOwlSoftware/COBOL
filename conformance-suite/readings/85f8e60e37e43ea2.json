@@ -1,0 +1,4 @@
+{"rule-digest": "85f8e60e37e43ea2",
+ "parts": [
+  {"id": "any", "text": "the clauses are accepted in an order other than that of the format", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

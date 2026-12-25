@@ -1,0 +1,8 @@
+{"rule-digest": "b5df210ab04c4013",
+ "parts": [
+  {"id": "identifier", "text": "the sending identifier is moved to the record by the rules of MOVE, then the record is written", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "the same for a literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_14_4-8", "test-digest": "22e3b3083e11ec32", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_write_indexed_keys", "test-digest": "0d1b96d5f321130e", "shows": ["literal"], "how": "read", "reader": "sonnet"},
+  {"test": "write_from_converts_as_a_move", "test-digest": "11f0d5471de86a65", "shows": ["identifier", "literal"], "how": "read", "reader": "sonnet"}]}

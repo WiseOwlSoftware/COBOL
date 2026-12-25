@@ -1,0 +1,23 @@
+{"rule-digest": "34dd0321e73da030",
+ "parts": [
+  {"id": "arg", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function type is national", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_45-T1_3-2", "test-digest": "2a484369fb158a9c", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_47-T1_5", "test-digest": "7af74aa8c1e35ac8", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_65-T1_3", "test-digest": "80cd8f822d474108", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_78-T1_3-2", "test-digest": "25019d014de067a8", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-RV-15_37-T1_2", "test-digest": "9ad6f2836b0b6dc5", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "character_functions_by_the_class_of_the_argument", "test-digest": "913a09993de475ad", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "date_functions_return_character_values", "test-digest": "50afda517932eb82", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_date_national_type", "test-digest": "d6e580b37dc54616", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_datetime_combined_format_types", "test-digest": "fb4b13429ca279c9", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_time_literal_types", "test-digest": "c3d66e4a6d75cd20", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "functions_of_national_argument_are_national", "test-digest": "690678e7f0bce28e", "shows": ["arg", "type"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["arg"], "how": "read", "reader": "sonnet"},
+  {"test": "lower_max_min_type_by_argument_class", "test-digest": "381aeaca4055d91c", "shows": ["arg", "type"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "pb7915_max_min_national_numeric_edited", "test-digest": "cd20317616478cf1", "shows": ["arg", "type"], "how": "read", "reader": "sonnet", "places": 2},
+  {"test": "rv_national_argument_functions", "test-digest": "b47952f1e7897a4a", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_substitute_types", "test-digest": "d94053195ce69fdb", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "trim_national_type", "test-digest": "31dab719ebfcc232", "shows": ["arg", "type"], "how": "read", "reader": "sonnet"}]}

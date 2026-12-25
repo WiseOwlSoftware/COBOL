@@ -1,0 +1,11 @@
+{"rule-digest": "90d0dc3b982bb660",
+ "parts": [
+  {"id": "class", "text": "class and category alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "positions", "text": "number of character positions is that of the definition", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "implicit usage display", "observable": "yes", "restricts": "no"},
+  {"id": "charset", "text": "represented in the alphanumeric coded character set in effect at runtime", "observable": "implementor", "restricts": "no", "clause": "§2023:15.2", "quote": "represented in the alphanumeric coded character set in effect when the function is referenced at runtime"}],
+ "pairs": [
+  {"test": "g85_f13_05", "test-digest": "1f1299d89d880c75", "shows": ["class", "positions"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_display_of_national_of", "test-digest": "bff69b71da909d8b", "shows": ["positions"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_function_result_length", "test-digest": "51ab3f954691a19f", "shows": ["positions"], "how": "read", "reader": "sonnet"},
+  {"test": "usage_of_alphanumeric_and_national_functions", "test-digest": "03dc1bd94e2b4b23", "shows": ["class", "positions", "usage"], "how": "read", "reader": "sonnet"}]}

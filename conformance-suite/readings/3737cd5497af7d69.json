@@ -1,0 +1,12 @@
+{"rule-digest": "3737cd5497af7d69",
+ "parts": [
+  {"id": "one", "text": "one occurrence: (argument-1)", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "two occurrences: (a1 + a2) / 2", "observable": "yes", "restricts": "no"},
+  {"id": "many", "text": "n occurrences: sum / n", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "arith_standard", "test-digest": "6f0e00f582b20087", "shows": ["many"], "how": "read", "reader": "sonnet"},
+  {"test": "mean_and_present_value_of_one_two_and_three", "test-digest": "818aeb87de42de0d", "shows": ["one", "two", "many"], "how": "read", "reader": "sonnet"},
+  {"test": "mean_of_one_two_and_three_in_standard_decimal", "test-digest": "9a79146f177d0902", "shows": ["one", "two", "many"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4622_float_item_function_value_standard_decimal", "test-digest": "da4570040595a680", "shows": ["two"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["many"], "how": "read", "reader": "sonnet"},
+  {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["two"], "how": "read", "reader": "sonnet"}]}

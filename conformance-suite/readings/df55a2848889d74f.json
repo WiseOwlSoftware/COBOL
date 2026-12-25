@@ -1,0 +1,5 @@
+{"rule-digest": "df55a2848889d74f",
+ "parts": [
+  {"id": "form", "text": "the implementor's form of the module name", "observable": "implementor", "restricts": "no", "clause": "§2023:15.65.4", "quote": "it is implementor defined what form of the module name is returned"}],
+ "pairs": [
+  {"test": "pb36_module_name_invoke_activation", "test-digest": "a389db12d7d535f7", "shows": [], "how": "read", "reader": "sonnet"}]}

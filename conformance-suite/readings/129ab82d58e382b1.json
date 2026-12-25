@@ -1,0 +1,4 @@
+{"rule-digest": "129ab82d58e382b1",
+ "parts": [
+  {"id": "format", "text": "the Procedure Division with declaratives and a USE statement is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

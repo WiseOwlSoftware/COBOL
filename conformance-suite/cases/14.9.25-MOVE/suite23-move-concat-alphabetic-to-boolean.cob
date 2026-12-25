@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: suite23-move-concat-alphabetic-to-boolean
-*> rules: [SR-14.9.25.3-10]
-*> flag: {kind: syntax, at: {from: 2023}}
+*> rules: [SR-14.9.25.3-10, RV-15.18.1-T1.1, RV-15.18.4-3]
+*> flag: {kind: syntax, at: {from: 2023},
+*>    why: "the value of CONCAT is of the class the MOVE syntax rule reads, alphabetic here, so the MOVE is one table 16 refuses"}
 *> control: suite23_move_concat_control
 *> source-format: free
 *>---

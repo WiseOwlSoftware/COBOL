@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: entries_of_the_section_in_any_order
-      *> rules: [2002-FMT-13.4.1]
+      *> rules: [2002-FMT-13.4.1, 2002-FMT-13.1.1]
       *> accept: [2002]
       *> source-format: fixed
       *>---

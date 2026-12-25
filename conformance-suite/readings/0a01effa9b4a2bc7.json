@@ -1,0 +1,9 @@
+{"rule-digest": "0a01effa9b4a2bc7",
+ "parts": [
+  {"id": "through", "text": "THROUGH data-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "thru", "text": "THRU data-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "alone", "text": "RENAMES data-name-2 without the bracketed phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_43_1", "test-digest": "f179841feba466f0", "shows": ["thru", "alone"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_43_3-2", "test-digest": "5b26e8ab71d3bd0d", "shows": ["through", "thru"], "how": "read", "reader": "opus"},
+  {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["through", "thru", "alone"], "how": "read", "reader": "opus"}]}

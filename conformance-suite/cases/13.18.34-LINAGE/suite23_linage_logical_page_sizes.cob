@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_linage_logical_page_sizes
-      *> rules: [GR-13.18.34.4-1, GR-13.18.34.4-5, GR-13.18.34.4-8]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.34.4-1, GR-13.18.34.4-5, GR-13.18.34.4-8,
+      *>    2014-GR-13.18.34.3-1, 2002-GR-13.16.32.3-1]
+      *> accept: {from: 2002}
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---

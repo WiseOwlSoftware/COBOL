@@ -1,0 +1,8 @@
+{"rule-digest": "e5baeb322d8df521",
+ "parts": [
+  {"id": "seven", "text": "MODE IS with AWAY-FROM-ZERO, the three NEAREST words, TOWARD-GREATER, TOWARD-LESSER, TRUNCATION", "observable": "yes", "restricts": "no"},
+  {"id": "prohibited", "text": "MODE IS PROHIBITED", "observable": "yes", "restricts": "no"},
+  {"id": "bare", "text": "ROUNDED without the MODE phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_7_4_2", "test-digest": "13a7614577a37728", "shows": ["seven"], "how": "read", "reader": "sonnet"},
+  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["prohibited", "bare"], "how": "read", "reader": "sonnet"}]}

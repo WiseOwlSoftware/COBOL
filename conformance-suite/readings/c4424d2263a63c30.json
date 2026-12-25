@@ -1,5 +1,7 @@
 {"rule-digest": "c4424d2263a63c30",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted", "text": "a format 2 character-string in the order of Table 12 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "a symbol that may not precede another is refused before it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "locale_picture_symbols_and_their_order", "test-digest": "ef11e202b824deee", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "2002-SR-13_16_38_5-p9", "test-digest": "c8f53cdf0733beda", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_5-p9-2", "test-digest": "5b5238ba1c14454a", "shows": ["refused"], "how": "read", "reader": "sonnet"}]}

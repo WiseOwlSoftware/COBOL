@@ -1,0 +1,5 @@
+{"rule-digest": "a8163c6f7d0ee0ca",
+ "parts": [
+  {"id": "rule", "text": "USE BEFORE REPORTING identifier-1 is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XIII_4_9_2", "test-digest": "e367e18089b3b915", "shows": ["rule"], "how": "read", "reader": "opus"}]}

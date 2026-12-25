@@ -1,0 +1,5 @@
+{"rule-digest": "7a8cdfbe04ff35df",
+ "parts": [
+  {"id": "not-together", "text": "no two of the files are open at the same time", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
+  {"id": "memory", "text": "the storage that the files share", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.13.4 GR1", "quote": "The area being shared includes all storage areas assigned to the files"}],
+ "pairs": []}

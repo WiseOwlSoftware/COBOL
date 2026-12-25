@@ -1,0 +1,5 @@
+{"rule-digest": "60b77a7bb57d90a8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.6.3 GR12", "quote": "on a communication device where vertical positioning is applicable"}],
+ "pairs": [
+  {"test": "2002-GR-A_2_6_3-12", "test-digest": "61838382e8b4fdf7", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

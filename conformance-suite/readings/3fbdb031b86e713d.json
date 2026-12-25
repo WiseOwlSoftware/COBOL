@@ -1,0 +1,7 @@
+{"rule-digest": "3fbdb031b86e713d",
+ "parts": [
+  {"id": "sort-file", "text": "File-name-1 shall not refer to a sort file", "observable": "yes", "restricts": "yes"},
+  {"id": "merge-file", "text": "or a merge file", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "unlock-records-sort-file", "test-digest": "aa06c97e009121c0", "shows": ["sort-file"], "how": "read", "reader": "opus"},
+  {"test": "unlock-sort-file", "test-digest": "9537f7ec71d85983", "shows": ["merge-file"], "how": "read", "reader": "opus"}]}

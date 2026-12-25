@@ -1,0 +1,9 @@
+{"rule-digest": "617d5514bc12cc14",
+ "parts": [
+  {"id": "status", "text": "the I-O status indicates the at end condition", "observable": "yes", "restricts": "no"},
+  {"id": "at-end", "text": "AT END phrase: control goes to imperative-statement-1, no USE procedure is executed", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "no AT END phrase: the USE procedure is executed", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "neither: control goes to the end of the READ statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29_3-21", "test-digest": "be31d6479627a89a", "shows": ["status", "at-end", "use"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2_read_at_end_transfer", "test-digest": "bfcdc6286184bad4", "shows": ["status", "at-end", "use", "none"], "how": "read", "reader": "claude-opus-5-6"}]}

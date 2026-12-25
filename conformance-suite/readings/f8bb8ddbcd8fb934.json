@@ -1,0 +1,5 @@
+{"rule-digest": "f8bb8ddbcd8fb934",
+ "parts": [
+  {"id": "rule", "text": "CLOSE ends the processing of the file, with its phrases", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_2_1-p1-use-85", "test-digest": "8e5f782b996db454", "shows": ["rule"], "how": "read", "reader": "opus"}]}

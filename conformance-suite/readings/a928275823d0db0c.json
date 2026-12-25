@@ -1,0 +1,10 @@
+{"rule-digest": "a928275823d0db0c",
+ "parts": [
+  {"id": "name", "text": "the method invoked with a class-name, the SET with the ONLY phrase valid", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "the method invoked with an object reference described with the ONLY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "the invocation and the SET statement shall be so, FACTORY the same", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1_2_2-2", "test-digest": "02ef9a36e68ec8a9", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "argument_of_active_class_each_invocation", "test-digest": "b318357582fc857d", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1112_active_class_invocation", "test-digest": "370c47af3b46b7c5", "shows": ["only"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7962_function_argument_zero", "test-digest": "3d1418d63569b8d0", "shows": [], "how": "read", "reader": "opus"}]}

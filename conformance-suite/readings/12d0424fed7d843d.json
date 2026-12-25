@@ -1,0 +1,10 @@
+{"rule-digest": "12d0424fed7d843d",
+ "parts": [
+  {"id": "initial", "text": "the initial value of working-storage and local-storage items", "observable": "yes", "restricts": "no"},
+  {"id": "initialize", "text": "the values used by INITIALIZE, ALLOCATE INITIALIZED and OCCURS INITIALIZED", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the values associated with condition-names", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "the value of report section printable items", "observable": "yes", "restricts": "no"},
+  {"id": "validate", "text": "the values used by the VALIDATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "the value of screen section displayable items (an optional element of A.4.2)", "observable": "no", "restricts": "no", "clause": "§2023:A.4.2", "quote": "ACCEPT and DISPLAY screen handling"}],
+ "pairs": [
+  {"test": "suite23_value_every_use", "test-digest": "cd7e8b7f1ceb12d0", "shows": ["initial", "initialize", "condition", "report", "validate"], "how": "read", "reader": "opus"}]}

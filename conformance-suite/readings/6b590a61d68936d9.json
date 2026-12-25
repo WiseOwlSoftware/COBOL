@@ -1,0 +1,5 @@
+{"rule-digest": "6b590a61d68936d9",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION ABS with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_6_1", "test-digest": "28720e210cdaf767", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

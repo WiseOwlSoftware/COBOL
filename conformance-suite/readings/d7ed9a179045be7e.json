@@ -1,0 +1,21 @@
+{"rule-digest": "d7ed9a179045be7e",
+ "parts": [
+  {"id": "external-global", "text": "EXTERNAL [AS literal-1] and GLOBAL", "observable": "yes", "restricts": "no"},
+  {"id": "format", "text": "FORMAT BIT, CHARACTER, NUMERIC DATA", "observable": "yes", "restricts": "no"},
+  {"id": "block", "text": "BLOCK CONTAINS [integer-1 TO] integer-2 CHARACTERS or RECORDS", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "record-clause", "observable": "yes", "restricts": "no"},
+  {"id": "linage-names", "text": "LINAGE with data-name-2 to data-name-5 in every phrase", "observable": "yes", "restricts": "no"},
+  {"id": "linage-integers", "text": "LINAGE with integer-8 to integer-11 in every phrase", "observable": "yes", "restricts": "no"},
+  {"id": "code-set", "text": "CODE-SET alphabet-name-1 [alphabet-name-2], and FOR ALPHANUMERIC, FOR NATIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "format 2, relative or indexed", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "format 3, REPORT IS or REPORTS ARE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "format_roundtrip_bit_2002", "test-digest": "d56bae0695414f5b", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "format_roundtrip_character_numeric_2002", "test-digest": "1e4e6f4cd149c73d", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["format-3"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["block", "format-2"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["external-global"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c02_block_contains_forms", "test-digest": "c198f058742d0736", "shows": ["block"], "how": "read", "reader": "sonnet"},
+  {"test": "pb511_external_as_name", "test-digest": "aedd362cae0a688b", "shows": ["external-global"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5658_linage_subscripted", "test-digest": "e130ec987032139d", "shows": ["linage-names"], "how": "read", "reader": "opus"},
+  {"test": "pb859_integer_n_zero_permitted", "test-digest": "6ace0d8dffc45d42", "shows": ["linage-integers"], "how": "read", "reader": "sonnet"}]}

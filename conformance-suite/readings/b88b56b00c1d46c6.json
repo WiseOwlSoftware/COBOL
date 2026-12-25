@@ -1,0 +1,8 @@
+{"rule-digest": "b88b56b00c1d46c6",
+ "parts": [
+  {"id": "consists", "text": "what a record description entry is", "observable": "no", "restricts": "no", "clause": "§2023:13.11.1", "quote": "describe the characteristics of a particular record"},
+  {"id": "level-1", "text": "the first of the data description entries shall have level-number 1", "observable": "yes", "restricts": "yes"},
+  {"id": "record", "text": "an item of level-number 1 without TYPEDEF is a record", "observable": "no", "restricts": "no", "clause": "§2023:13.11.1", "quote": "whose declaration does not include the TYPEDEF clause is a record"}],
+ "pairs": [
+  {"test": "2002-GR-13_10-p1", "test-digest": "710e5bc3a35cf0a0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_record", "test-digest": "4af4340ea203af05", "shows": [], "how": "read", "reader": "opus"}]}

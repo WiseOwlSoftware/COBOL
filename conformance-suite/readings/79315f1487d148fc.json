@@ -1,0 +1,10 @@
+{"rule-digest": "79315f1487d148fc",
+ "parts": [
+  {"id": "select", "text": "the entry is selected by the SELECT WHEN clauses", "observable": "yes", "restricts": "no"},
+  {"id": "from", "text": "without record entries the description is that of the FROM operand", "observable": "yes", "restricts": "no"},
+  {"id": "display", "text": "alphabet-name-1 converts each item of usage display", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "alphabet-name-2 converts each item of usage national", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "an item of another usage is not converted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "code_set_by_selected_or_from_entry", "test-digest": "17b462e13d7e8427", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02_code_set_by_the_selected_description", "test-digest": "c7d237029b70218a", "shows": ["select", "from", "display", "others"], "how": "read", "reader": "sonnet"}]}

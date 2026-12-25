@@ -1,0 +1,7 @@
+{"rule-digest": "cd199bb49242db43",
+ "parts": [
+  {"id": "rule", "text": "the relative record number of the record read is moved to the relative key", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_read_relative_key_moved", "test-digest": "e0073fddd57dfeea", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5602-relative-key-file-status-subscripted-2002", "test-digest": "73ffdc0277a2e6d1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7510-relative-key-varying-subscript-2002", "test-digest": "5bbe12d363cb091c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

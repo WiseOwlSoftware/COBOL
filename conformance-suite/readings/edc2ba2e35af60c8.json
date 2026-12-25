@@ -1,0 +1,8 @@
+{"rule-digest": "edc2ba2e35af60c8",
+ "parts": [
+  {"id": "obtain", "text": "OPEN does not obtain the first record", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "OPEN does not release a record", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_open_no_first_record", "test-digest": "07a74ffd5d3ef378", "shows": ["obtain", "release"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["obtain"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1_open_no_first_record", "test-digest": "3359d906573f92ff", "shows": ["obtain", "release"], "how": "read", "reader": "opus"}]}

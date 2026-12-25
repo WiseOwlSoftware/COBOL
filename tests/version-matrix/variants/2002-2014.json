@@ -2307,36 +2307,33 @@
    ]
   },
   {
-   "id": "VCR-7.85",
+   "id": "VCR-7.148",
    "sources": [
-    "VCR-7.85",
     "VCR-7.148"
    ],
    "verdict": "variant",
    "change": "alters",
-   "title": "MOVE: the sign is the value's, and the content of a boolean receiver's sender is not checked",
+   "title": "MOVE to a boolean item: the content of a sender that is not boolean is not checked",
    "rows-older": [
     "2002-GR-14.8.24.3-4"
    ],
    "rows-newer": [
-    "2014-GR-14.9.24.3-6"
+    "2014-GR-14.9.24.3-6",
+    "2014-GR-14.6.12.2-1"
    ],
    "quotes-older": [
     [
      "§2002:14.8.24.3 GR4",
-     "When a signed numeric item is the receiving item, the sign of the sending operand is placed in the receiving item. (See 13.16.50, SIGN"
-    ],
-    [
-     "§2002:14.8.24.3 GR4",
-     "would result in a false value in a boolean class condition, the EC-DATA-INCOMPATIBLE exception condition is set to exist"
+     "If the content of the sending operand would result in a false value in a boolean class condition, the EC-DATA-INCOMPATIBLE exception condition is set to exist and the results of the execution of the MOVE statement are undefined."
     ]
    ],
    "quotes-newer": [
     [
-     "§2014:14.9.24.3 GR6",
-     "When a signed numeric item is the receiving item, the sign of the numeric value shall be represented in the receiving operand. If the"
+     "§2014:14.6.12.2 GR1",
+     "When the content of a boolean sending item is referenced during the execution of a statement and the content of that sending operand would evaluate to false in a boolean class condition"
     ]
-   ]
+   ],
+   "why": "The change is the absence of the sentence of §2002:14.8.24.3 GR4d from §2014:14.9.24.3 GR6; the general check that remains covers a boolean sending item only."
   },
   {
    "id": "VCR-7.120",
@@ -2712,7 +2709,11 @@
     "VCR-7.137",
     "VCR-7.150",
     "VCR-7.151",
-    "VCR-7.152"
+    "VCR-7.152",
+    "VCR-7.153",
+    "VCR-7.156",
+    "VCR-7.157",
+    "VCR-7.161"
    ],
    "verdict": "not-variant",
    "class": "later-edge",

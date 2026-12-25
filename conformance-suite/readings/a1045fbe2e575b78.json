@@ -1,0 +1,12 @@
+{"rule-digest": "a1045fbe2e575b78",
+ "parts": [
+  {"id": "nearest", "text": "a value that is not a tie goes to the nearest representable value", "observable": "yes", "restricts": "no"},
+  {"id": "tie", "text": "a tie goes farther from zero", "observable": "yes", "restricts": "no"},
+  {"id": "implied", "text": "ROUNDED with no mode and no default clause implies this mode", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_9_6_3-2", "test-digest": "9d7823ea53d983f0", "shows": ["tie", "implied"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1196_float_resultant_rounded_mode", "test-digest": "3a59fa3a8a32e12a", "shows": ["tie", "implied"], "how": "read", "reader": "sonnet"},
+  {"test": "pb2638_float_edited_rounded_store", "test-digest": "9280cf14989808d2", "shows": ["nearest", "tie", "implied"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["nearest", "implied"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7712_rounded_past_the_sdidi", "test-digest": "9f2fa2cdfe3fdb2c", "shows": ["nearest", "implied"], "how": "read", "reader": "sonnet"},
+  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["tie", "implied"], "how": "read", "reader": "sonnet"}]}

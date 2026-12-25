@@ -1,0 +1,7 @@
+{"rule-digest": "d6ddbf56cc50b0be",
+ "parts": [
+  {"id": "constant-record", "text": "CONSTANT RECORD", "observable": "yes", "restricts": "yes"},
+  {"id": "global", "text": "GLOBAL", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb518-global-below-level-1", "test-digest": "79f033bef5492d80", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "pb7726-constant-record-below-level-1", "test-digest": "546139266d07b572", "shows": ["constant-record"], "how": "read", "reader": "opus"}]}

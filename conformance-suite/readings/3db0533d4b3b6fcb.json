@@ -1,0 +1,7 @@
+{"rule-digest": "3db0533d4b3b6fcb",
+ "parts": [
+  {"id": "receiving", "text": "the receiving operand: the maximum length is used", "observable": "yes", "restricts": "no"},
+  {"id": "sending", "text": "the sending operand: the maximum length is used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_2_1-p3", "test-digest": "55d0a2c279a9c4c1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_2-p4-receiver", "test-digest": "84e7d05109ea828a", "shows": ["receiving", "sending"], "how": "read", "reader": "sonnet"}]}

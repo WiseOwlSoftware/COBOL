@@ -1,0 +1,4 @@
+{"rule-digest": "acc6d1c7c970514c",
+ "parts": [
+  {"id": "ascending", "text": "the numbers that each of several file connectors gets are ascending", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

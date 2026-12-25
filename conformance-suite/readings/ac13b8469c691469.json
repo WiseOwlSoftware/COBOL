@@ -1,0 +1,7 @@
+{"rule-digest": "ac13b8469c691469",
+ "parts": [
+  {"id": "read-first", "text": "the last statement executed for the file must have been a successful READ", "observable": "yes", "restricts": "no"},
+  {"id": "replaces", "text": "the record accessed by the READ is replaced", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf26_01-use-85", "test-digest": "a27bdd5ef4f8ec2c", "shows": ["read-first"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f22_02", "test-digest": "9f26ee68e3977192", "shows": ["replaces"], "how": "read", "reader": "opus"}]}

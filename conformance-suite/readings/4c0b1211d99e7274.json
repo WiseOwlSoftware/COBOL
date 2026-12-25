@@ -1,0 +1,6 @@
+{"rule-digest": "4c0b1211d99e7274",
+ "parts": [
+  {"id": "both", "text": "OPEN I-O places the file in the open mode for both input and output operations", "observable": "yes", "restricts": "no"},
+  {"id": "supports", "text": "the file must support them, a property of the file and its medium", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.4.4", "quote": "must reference a file that supports the input and output operations"}],
+ "pairs": [
+  {"test": "g85_f19_03", "test-digest": "f90c1d4658bcca59", "shows": ["both"], "how": "read", "reader": "opus"}]}

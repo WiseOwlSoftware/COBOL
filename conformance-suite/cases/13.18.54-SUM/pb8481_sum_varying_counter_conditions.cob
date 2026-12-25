@@ -4,9 +4,8 @@
 *>    2014-GR-13.18.64.3-5, 2014-GR-13.18.64.3-4, 2014-GR-13.18.54.3-7,
 *>    2002-GR-13.16.62.3-5, 2002-GR-13.16.62.3-4, 2002-GR-13.16.52.3-7]
 *> accept: {from: 2002}
-*> requires: [A.4.11, A.4.12]
+*> requires: [A.3-46, A.4.11, A.4.12]
 *> source-format: free
-*> portable: unverified
 *>---
 *> The conditions of a VARYING counter that subscripts a SUM addend, set to
 *> exist by the GENERATE statement that adds it.

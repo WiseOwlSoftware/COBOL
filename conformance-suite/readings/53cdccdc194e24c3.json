@@ -1,0 +1,6 @@
+{"rule-digest": "53cdccdc194e24c3",
+ "parts": [
+  {"id": "rule", "text": "classifies the statements (definitions)", "observable": "no", "restricts": "no", "clause": "§2014:14.5", "quote": "Within the procedure division, there are the following types of statements:"}],
+ "pairs": [
+  {"test": "2002-GR-14_4-p2", "test-digest": "b59210c28b51b679", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_4-p3", "test-digest": "d8c38c960c124655", "shows": [], "how": "read", "reader": "sonnet"}]}

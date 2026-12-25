@@ -3,8 +3,8 @@
       *> rules: [GR-14.9.4.4-3, 2014-GR-14.9.4.3-3,
       *>    2002-GR-14.8.4.3-3]
       *> accept: {from: 2002}
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8570: a literal written beside a program-prototype-
       *> name names the program that is called, and the conformance

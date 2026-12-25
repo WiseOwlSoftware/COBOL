@@ -1,0 +1,15 @@
+{"rule-digest": "4080046d3fa649f8",
+ "parts": [
+  {"id": "optional", "text": "OPTIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "ASSIGN TO literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "ASSIGN TO implementor-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "reserve", "text": "RESERVE integer-1 AREA/AREAS", "observable": "yes", "restricts": "no"},
+  {"id": "organization", "text": "ORGANIZATION IS RELATIVE and RELATIVE alone", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "ACCESS SEQUENTIAL with RELATIVE KEY", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "ACCESS RANDOM RELATIVE KEY", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "ACCESS DYNAMIC RELATIVE KEY", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "FILE STATUS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_2_3_4-1", "test-digest": "b066f9601d40ea73", "shows": ["optional"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VIII_4_8_4-1", "test-digest": "434f587c3c6521a1", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["literal", "reserve", "organization", "sequential", "random", "dynamic", "status"], "how": "read", "reader": "opus"}]}

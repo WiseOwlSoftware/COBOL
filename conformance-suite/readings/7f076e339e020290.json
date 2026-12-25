@@ -1,0 +1,6 @@
+{"rule-digest": "7f076e339e020290",
+ "parts": [
+  {"id": "rule", "text": "a lock of the same file connector is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2_read_self_lock_ignored", "test-digest": "33735a9b38fc7fad", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_self_lock_ignored", "test-digest": "3c3f6d6b7bd37930", "shows": ["rule"], "how": "read", "reader": "opus"}]}

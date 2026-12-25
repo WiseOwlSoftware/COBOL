@@ -1,0 +1,5 @@
+{"rule-digest": "063e2782b0f0cccd",
+ "parts": [
+  {"id": "rule", "text": "introduces the columns of the table", "observable": "no", "restricts": "no", "clause": "§2002:14.5.12.1.5", "quote": "Table 14, Exception-names and exception conditions, is a list of the exception-names and their attributes."}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-p1", "test-digest": "0d65dd48c3e12e94", "shows": [], "how": "read", "reader": "sonnet"}]}

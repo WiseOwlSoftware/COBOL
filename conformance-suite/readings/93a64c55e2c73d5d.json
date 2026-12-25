@@ -1,0 +1,6 @@
+{"rule-digest": "93a64c55e2c73d5d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_exit_format1_common_endpoint", "test-digest": "5f0ad51411075786", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb440_perform_range_composition", "test-digest": "48ceaf204ef8f702", "shows": [], "how": "read", "reader": "opus"}]}

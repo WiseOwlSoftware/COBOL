@@ -1,0 +1,9 @@
+{"rule-digest": "376983493fcb36be",
+ "parts": [
+  {"id": "close", "text": "an implicit CLOSE is executed for each open file", "observable": "yes", "restricts": "no"},
+  {"id": "errors", "text": "all of them are executed even when one fails", "observable": "yes", "restricts": "no"},
+  {"id": "nouse", "text": "their declaratives are not executed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "object_file_closed_at_termination", "test-digest": "22a5c595a229631f", "shows": ["close"], "how": "read", "reader": "sonnet"},
+  {"test": "open_files_closed_at_termination", "test-digest": "22782cceb690589f", "shows": ["close"], "how": "read", "reader": "sonnet"},
+  {"test": "termination_executes_no_use_procedure", "test-digest": "f81a70a1315d0da9", "shows": ["nouse"], "how": "read", "reader": "sonnet"}]}

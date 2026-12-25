@@ -1,0 +1,8 @@
+{"rule-digest": "3ad81cd9bd7180ce",
+ "parts": [
+  {"id": "first", "text": "the first entry is the CURRENT name", "observable": "yes", "restricts": "no"},
+  {"id": "chain", "text": "each next entry is what ACTIVATING would give", "observable": "yes", "restricts": "no"},
+  {"id": "top", "text": "the penultimate entry is the TOP-LEVEL name", "observable": "yes", "restricts": "no"},
+  {"id": "space", "text": "the final entry is one space", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb36_module_name_invoke_activation", "test-digest": "a389db12d7d535f7", "shows": ["first", "chain", "top", "space"], "how": "read", "reader": "sonnet"}]}

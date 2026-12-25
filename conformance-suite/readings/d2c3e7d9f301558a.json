@@ -1,0 +1,10 @@
+{"rule-digest": "d2c3e7d9f301558a",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "loc", "text": "argument-2, a locale name, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the result is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the time of argument-1 in the locale format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_54_3-1", "test-digest": "94942967830616b4", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_54_4-2", "test-digest": "932c4745defcaa8e", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_time_from_seconds_by_locale_name", "test-digest": "0da43bce49005b92", "shows": ["num", "loc", "type", "value"], "how": "read", "reader": "sonnet"}]}

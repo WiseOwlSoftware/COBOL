@@ -1,0 +1,7 @@
+{"rule-digest": "82c101fa4eb8681d",
+ "parts": [
+  {"id": "new", "text": "a later reference with argument-1 starts a new sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_75_3-3", "test-digest": "421bc2b63ef3d761", "shows": ["new"], "how": "read", "reader": "sonnet"},
+  {"test": "g2rnd01-random-reseed", "test-digest": "60dece0b291c098b", "shows": ["new"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f38_07", "test-digest": "020c908bc59d8826", "shows": ["new"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "db8f694ce87677ed",
+ "parts": [
+  {"id": "name", "text": "EC-REPORT-COLUMN-OVERLAP is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_82", "test-digest": "82b30600bdc4a1fb", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1_5-T14_82-2", "test-digest": "1eb4a239a356b0f0", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-13_18_14_4-4", "test-digest": "fc385458b147b321", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

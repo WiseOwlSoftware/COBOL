@@ -1,0 +1,8 @@
+{"rule-digest": "ff4f29332ba99b35",
+ "parts": [
+  {"id": "random", "text": "the value is a numeric pseudo-random number (successive values differ)", "observable": "yes", "restricts": "no"},
+  {"id": "rect", "text": "from a rectangular distribution", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_62-p1-2", "test-digest": "2c31121532a71497", "shows": ["random", "rect"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_random_unseeded_first_reference", "test-digest": "7d975151fe7b644a", "shows": ["random"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_random_rectangular_distribution", "test-digest": "7a5211e03595c6df", "shows": ["random", "rect"], "how": "read", "reader": "sonnet"}]}

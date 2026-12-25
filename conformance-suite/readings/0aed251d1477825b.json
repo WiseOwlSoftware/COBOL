@@ -1,0 +1,4 @@
+{"rule-digest": "0aed251d1477825b",
+ "parts": [
+  {"id": "order", "text": "records are accessed in the order in which they were written, also after EXTEND", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

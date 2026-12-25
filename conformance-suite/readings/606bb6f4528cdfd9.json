@@ -1,0 +1,11 @@
+{"rule-digest": "606bb6f4528cdfd9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_44_2-3-2", "test-digest": "03a671ac05b2dc4c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb980-unstring-national-mix", "test-digest": "38623adfcaa78a89", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "unstring-alnum-delimiter-in-of-national", "test-digest": "7e009ac167513c6b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "unstring-alnum-delimiter-of-national", "test-digest": "8eb8d1632cd5f49c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "unstring-national-delimiter-item", "test-digest": "906c8aad19538ebc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "unstring-national-receiver-alone", "test-digest": "6b11d00f4ce82fb8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "unstring-national-second-delimiter-item", "test-digest": "00d08e134cae185f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

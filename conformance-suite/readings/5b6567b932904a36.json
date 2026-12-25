@@ -1,0 +1,11 @@
+{"rule-digest": "5b6567b932904a36",
+ "parts": [
+  {"id": "args", "text": "argument-1 with and without PHYSICAL", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "argument-1 is required (the form with no argument is refused)", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb124_keyword_positions", "test-digest": "687ab6cb34336342", "shows": ["args"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4308_length_physical_2014", "test-digest": "1009d96a2e920de1", "shows": ["args"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7732_length_of_item_named_physical", "test-digest": "0b5e3c806034cf3d", "shows": ["args"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-length-no-arguments", "test-digest": "709e0c8559205650", "shows": ["required"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_format_argument_counts", "test-digest": "3f18af12b1ae5e74", "shows": ["args"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_length_physical", "test-digest": "58e0818f1e255345", "shows": ["args"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "6d727b839bf62210",
+ "parts": [
+  {"id": "format", "text": "FUNCTION NUMVAL ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "numval_argument_formats", "test-digest": "bce629615605223f", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "d2c30729f7161890",
+ "parts": [
+  {"id": "choice", "text": "whether 86400 or more may be returned under LEAP-SECOND ON is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:15.80.3", "quote": "The implementor shall specify whether the returned value may be greater than or equal to 86,400"}],
+ "pairs": [
+  {"test": "seconds_past_midnight_leap_second_on", "test-digest": "979fdaaefbfa8d4e", "shows": [], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "6601fd88deb75f9b",
+ "parts": [
+  {"id": "close", "text": "A, CLOSE closes the file, whose records can be read after a new OPEN", "observable": "yes", "restricts": "no"},
+  {"id": "labels", "text": "the label processing and the closing operations", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.4.2.4", "quote": "Closing operations specified by the implementor are executed."},
+  {"id": "lock", "text": "B, WITH LOCK: the file cannot be opened again in the run unit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_4_2_4-2", "test-digest": "9d73cf92a8198e72", "shows": ["close", "lock"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "c1755393abb539c1",
+ "parts": [
+  {"id": "refuse", "text": "argument-2 of another type than argument-1, or not a data item, is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "formatted_date_and_time_argument_classes", "test-digest": "78a761e672b89844", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "integer-of-formatted-date-of-a-literal", "test-digest": "0c1cd1f4a45c24f4", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "integer-of-formatted-date-of-a-national-item", "test-digest": "b0028771d7a95203", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_iofd_national_literal_arg1", "test-digest": "2c955c9a41e4adb5", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb4507_iofd_function_identifier_argument_2", "test-digest": "d01ccbdfd9b2a6e5", "shows": [], "how": "read", "reader": "sonnet"}]}

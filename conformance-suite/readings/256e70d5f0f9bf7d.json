@@ -1,0 +1,7 @@
+{"rule-digest": "256e70d5f0f9bf7d",
+ "parts": [
+  {"id": "refuse", "text": "argument-3 refused where the format is neither UTC nor offset", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_41_3-5", "test-digest": "0824fa679ed16b56", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "formatted-time-with-an-offset-for-a-local-format", "test-digest": "7ef6fb87f81f315f", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": [], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "d53683e98f827f8d",
+ "parts": [
+  {"id": "replaces", "text": "logically replaces the record identified by the relative key data item", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "If the file does not contain the record specified by the key: unsuccessful, '23'", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4539_relative_delete_rewrite_empty_slot_23", "test-digest": "a2ea7c1768bb1281", "shows": ["none"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4597_relative_key_zero_23", "test-digest": "b32a718e6da9c9bd", "shows": ["none"], "how": "read", "reader": "claude-opus-5-6"}]}

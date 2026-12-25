@@ -1,0 +1,9 @@
+{"rule-digest": "70d2172ab1cd95d4",
+ "parts": [
+  {"id": "first", "text": "data-name-2 may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "second", "text": "data-name-3 may be qualified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-VI_5_11_3-5", "test-digest": "3b3341ec54a72b90", "shows": ["first", "second"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_43_2-6", "test-digest": "3e2cd9aa76234261", "shows": ["first", "second"], "how": "read", "reader": "opus"},
+  {"test": "g2-renames-qualified-operands", "test-digest": "908fe981af1173cf", "shows": ["first", "second"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf10_05", "test-digest": "da67e5309bafd3bb", "shows": ["first", "second"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "f86ca4b84764e74f",
+ "parts": [
+  {"id": "name", "text": "EC-I-O-RECORD-CONTENT is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "table13-fatal-i-o", "test-digest": "0985f01d8bdea8b8", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal-i-o-ends-the-sort", "test-digest": "3f2fc563ebfb88bd", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

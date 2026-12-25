@@ -1,0 +1,6 @@
+{"rule-digest": "1f8b7c7157851544",
+ "parts": [
+  {"id": "locale", "text": "TEST-NUMVAL-C takes the LOCALE keyword", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "it takes locale-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "test_numval_c_locale_forms", "test-digest": "b1733b836a252af9", "shows": ["locale", "name"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "b4324672e400afde",
+ "parts": [
+  {"id": "hierarchy", "text": "A record description may have a hierarchical structure", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "the structure and the elements allowed", "observable": "no", "restricts": "no", "clause": "§2023:13.11.1", "quote": "are explained in 8.5.1.3, Levels"}],
+ "pairs": [
+  {"test": "GR-13_18_52_4-2", "test-digest": "05fbf7c54a00d561", "shows": ["hierarchy"], "how": "read", "reader": "opus"}]}

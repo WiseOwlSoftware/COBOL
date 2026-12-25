@@ -1,0 +1,13 @@
+{"rule-digest": "aaec0347cda7abf1",
+ "parts": [
+  {"id": "words", "text": "SOURCE IS and SOURCES ARE", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "arithmetic-expression-1", "observable": "yes", "restricts": "no"},
+  {"id": "repeated", "text": "more than one operand", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-13_15_3-4", "test-digest": "8022867461dd53b6", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "g2col01_multiple_column", "test-digest": "52f7f0e6d6860085", "shows": ["repeated"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["words", "identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7608-report-synonym-spellings-2002", "test-digest": "5788fd89fd357695", "shows": ["words", "identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7713_standard_report_transfers_2014", "test-digest": "aad7d8eec4666f2d", "shows": ["expression", "rounded"], "how": "read", "reader": "opus"}]}

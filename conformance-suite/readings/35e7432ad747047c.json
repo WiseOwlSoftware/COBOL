@@ -1,0 +1,5 @@
+{"rule-digest": "35e7432ad747047c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other"}],
+ "pairs": [
+  {"test": "set-message-tag", "test-digest": "7b30cc8970ecfb9c", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

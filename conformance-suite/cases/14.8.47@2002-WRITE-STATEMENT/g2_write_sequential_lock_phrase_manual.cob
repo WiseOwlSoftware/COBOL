@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2_write_sequential_lock_phrase_manual
-      *> rules: [2002-SR-14.8.47.2-21]
+      *> rules: [2002-SR-14.8.47.2-21, 2002-FMT-14.8.47.1]
       *> accept: [2002]
       *> requires: [A.3-37, A.4.7]
       *> source-format: fixed

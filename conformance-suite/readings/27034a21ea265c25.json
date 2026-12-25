@@ -1,0 +1,9 @@
+{"rule-digest": "27034a21ea265c25",
+ "parts": [
+  {"id": "bit-group", "text": "bit group item", "observable": "yes", "restricts": "no"},
+  {"id": "item", "text": "elementary boolean item", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "boolean literal", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "boolean type declaration", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-length-boolean-and-fractional-positions", "test-digest": "d7f41534ec7b16d9", "shows": ["bit-group", "item", "literal", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "lengths_of_boolean_items_and_implicit_filler", "test-digest": "4afb157355d0798a", "shows": ["bit-group", "item", "literal", "type"], "how": "read", "reader": "sonnet"}]}

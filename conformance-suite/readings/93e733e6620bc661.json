@@ -1,0 +1,7 @@
+{"rule-digest": "93e733e6620bc661",
+ "parts": [
+  {"id": "occurs", "text": "a multiple COLUMN clause is equivalent to a single COLUMN clause with OCCURS", "observable": "yes", "restricts": "no"},
+  {"id": "unequal", "text": "it allows unequal intervals", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2col01_multiple_column", "test-digest": "52f7f0e6d6860085", "shows": ["occurs", "unequal"], "how": "read", "reader": "opus"},
+  {"test": "rw_present_when", "test-digest": "c236be33ece0cdc8", "shows": ["occurs"], "how": "read", "reader": "opus"}]}

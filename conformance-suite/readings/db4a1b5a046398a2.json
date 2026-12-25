@@ -1,0 +1,8 @@
+{"rule-digest": "db4a1b5a046398a2",
+ "parts": [
+  {"id": "all", "text": "If the ALL phrase is specified, identifier-2 is incremented by one for each occurrence of literal-1 matched", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "If the LEADING phrase is specified, identifier-2 is incremented by one for the first and each subsequent contiguous occurrence of literal-1 matched, provided that it is at the point where comparison began in the first comparison cycle in which literal-1 was eligible to participate", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "If the CHARACTERS phrase is specified, identifier-2 is incremented by one for each character matched", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["all", "characters"], "how": "read", "reader": "opus"},
+  {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["leading"], "how": "read", "reader": "opus"}]}

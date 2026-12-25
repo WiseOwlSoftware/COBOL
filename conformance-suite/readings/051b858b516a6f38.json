@@ -1,0 +1,9 @@
+{"rule-digest": "051b858b516a6f38",
+ "parts": [
+  {"id": "move", "text": "VALIDATE of a data item moves the items with DESTINATION in its entry or a subordinate entry", "observable": "yes", "restricts": "no"},
+  {"id": "phase", "text": "it does so in the input distribution, after the content validation", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "the clause is ignored in another statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_17_3-1", "test-digest": "0aa598e859b0b05f", "shows": ["move", "others"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": ["phase"], "how": "read", "reader": "opus"},
+  {"test": "pb7249-validate-destination-identified-at-store", "test-digest": "8994fd79a8ef1bb6", "shows": ["move"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "1b5a84ef5b5678f4",
+ "parts": [
+  {"id": "line", "text": "the first print line is on the line of its LINE clause", "observable": "yes", "restricts": "no"},
+  {"id": "no-line", "text": "without a LINE clause the group is not presented", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_9-3", "test-digest": "25becde716a5f2cb", "shows": ["line"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "354855c952231b58",
+ "parts": [
+  {"id": "rule", "text": "argument-2 substitutes for each national character with no counterpart (WiseOwl maps every national character)", "observable": "implementor", "restricts": "no", "clause": "§2023:15.26.4", "quote": "The implementor shall define the correspondence of characters between the alphanumeric character set and the national character set"}],
+ "pairs": [
+  {"test": "2002-FMT-15_21_1", "test-digest": "5d47f165dfd0e72b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_26_4-2", "test-digest": "1d2ad4596cfb6f32", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "display_of_with_or_without_correspondence", "test-digest": "09c1cc1732d16b17", "shows": [], "how": "read", "reader": "sonnet"}]}

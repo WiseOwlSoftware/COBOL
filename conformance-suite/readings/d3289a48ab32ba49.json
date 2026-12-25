@@ -1,0 +1,7 @@
+{"rule-digest": "d3289a48ab32ba49",
+ "parts": [
+  {"id": "over", "text": "an intermediate value above the checked range is a size error", "observable": "yes", "restricts": "no"},
+  {"id": "under", "text": "an intermediate value below the checked range is a size error", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_4-4", "test-digest": "eb869e063e84d98d", "shows": ["over"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_standard_arithmetic_underflow", "test-digest": "2757ed0030f5b03a", "shows": ["under"], "how": "read", "reader": "sonnet"}]}

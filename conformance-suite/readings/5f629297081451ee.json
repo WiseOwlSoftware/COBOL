@@ -1,0 +1,7 @@
+{"rule-digest": "5f629297081451ee",
+ "parts": [
+  {"id": "only", "text": "The EXIT PERFORM statement may be specified only in an inline or exception-checking PERFORM statement", "observable": "yes", "restricts": "yes"},
+  {"id": "cycle", "text": "The CYCLE phrase shall not be specified within an exception-checking PERFORM statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1154-exit-perform-cycle-in-f3", "test-digest": "91a9e22111de3c7e", "shows": ["cycle"], "how": "read", "reader": "opus"},
+  {"test": "pb403-exit-perform-outside-perform", "test-digest": "712fca941d615d55", "shows": ["only"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "4c4bb68076005801",
+ "parts": [
+  {"id": "transfer", "text": "the intermediate value is transferred to the resultant by the alignment rules", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": ["transfer"], "how": "read", "reader": "sonnet"},
+  {"test": "w59_rounded_final_transfer_only", "test-digest": "1e931b85791b7b60", "shows": ["transfer"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "e605752ad39b6c02",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1050_close_with_active_report_of_two", "test-digest": "e0383084752438f9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

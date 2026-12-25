@@ -1,0 +1,9 @@
+{"rule-digest": "8fc7c378faa41773",
+ "parts": [
+  {"id": "rule", "text": "argument-2 and argument-3 take the class of argument-1 (alphabetic/alphanumeric, or national)", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "substitute-alphanumeric-argument-2", "test-digest": "249d63d8be778275", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "substitute-alphanumeric-argument-3", "test-digest": "b8e7a319a1cc9c16", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "substitute-national-argument-2", "test-digest": "11cb97012c3f4383", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "substitute-national-argument-3", "test-digest": "bb23c0819fedc541", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

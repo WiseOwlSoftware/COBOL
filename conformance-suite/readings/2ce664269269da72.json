@@ -1,0 +1,12 @@
+{"rule-digest": "2ce664269269da72",
+ "parts": [
+  {"id": "last", "text": "a last comma or period with the separator period is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "clause", "text": "a clause after it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "space", "text": "a space before the separator period is allowed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002u-pic-cd-sign-currency-forms", "test-digest": "2f746dd9e5db15e3", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8166-comma-mode-periods-not-last", "test-digest": "f26cdeaed7db1d56", "shows": ["clause"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8166_comma_mode_spaced_period_2002", "test-digest": "952231e3dbeddcd4", "shows": ["space"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8166_comma_mode_trailing_periods", "test-digest": "6011e9d66d92b731", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02-picture-period-then-space-then-separator", "test-digest": "61b17fb47a86f3eb", "shows": ["space"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "6109a96b7e06214f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "call_argument_corresponds_by_position", "test-digest": "c31e096e325833a7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2call14_positional_correspondence", "test-digest": "dca2f3a90da4b6f2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": [], "how": "read", "reader": "opus"}]}

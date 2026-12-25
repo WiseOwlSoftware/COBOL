@@ -1,0 +1,7 @@
+{"rule-digest": "2fadb8ef4e9074c2",
+ "parts": [
+  {"id": "pointer", "text": "If the formal parameter is of class pointer, the conformance rules shall be the same as if a SET statement were performed", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "If the formal parameter is an object reference described without the ACTIVE-CLASS phrase, the conformance rules shall be the same as if a SET statement were performed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-content-argument-pointer-category", "test-digest": "35bf1fa70b673f62", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "s14-content-argument-superclass", "test-digest": "5faf7d8f4d9a73d0", "shows": ["object"], "how": "read", "reader": "opus"}]}

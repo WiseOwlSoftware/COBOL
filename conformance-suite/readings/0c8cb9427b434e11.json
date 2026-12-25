@@ -1,0 +1,5 @@
+{"rule-digest": "0c8cb9427b434e11",
+ "parts": [
+  {"id": "rule", "text": "CODE literal-1 is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XIII_3_6_2", "test-digest": "a710ffa7114c4853", "shows": ["rule"], "how": "read", "reader": "opus"}]}

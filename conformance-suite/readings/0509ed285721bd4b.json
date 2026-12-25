@@ -1,0 +1,10 @@
+{"rule-digest": "0509ed285721bd4b",
+ "parts": [
+  {"id": "identifier", "text": "identifier-1 is moved to the record by the rules of MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "so is literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "then the record is released", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_14_4-8", "test-digest": "22e3b3083e11ec32", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2rel01_release_from_senders_2002", "test-digest": "e196ae3fcc18878e", "shows": ["identifier", "literal", "release"], "how": "read", "reader": "opus"},
+  {"test": "suite14_release_from_converts", "test-digest": "4fe154ba77d5da3f", "shows": ["identifier", "release"], "how": "read", "reader": "opus"},
+  {"test": "suite14_release_from_literal_converts", "test-digest": "f041c9b8f617a913", "shows": ["identifier", "literal", "release"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: l1_sign_elementary_overrides_group
-*> rules: [GR-13.18.52.4-3, 2014-GR-13.18.52.3-3]
+*> rules: [GR-13.18.52.4-3, 2014-GR-13.18.52.3-3, GR-13.18.52.4-6]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

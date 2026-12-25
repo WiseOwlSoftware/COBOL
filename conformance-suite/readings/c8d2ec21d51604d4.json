@@ -1,0 +1,5 @@
+{"rule-digest": "c8d2ec21d51604d4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:14.8.5.3", "quote": "the result of referencing the program-pointer in a subsequent CALL statement is undefined"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_5_3-11", "test-digest": "5475517e3f6e072e", "shows": [], "how": "read", "reader": "opus"}]}

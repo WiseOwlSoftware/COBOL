@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite02-composite-over-31-digits-flagged
-      *> rules: [2002-SR-14.6.6-2]
+      *> rules: [2002-SR-14.6.6-2, 2002-SR-14.8.25.2-4]
       *> flag: {kind: syntax, at: [2002]}
       *> control: suite02-composite-over-31-digits-control
       *> source-format: fixed

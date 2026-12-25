@@ -1,0 +1,10 @@
+{"rule-digest": "992db448d490fe0d",
+ "parts": [
+  {"id": "form", "text": "an integer YYYY * 10000 + MM * 100 + DD", "observable": "yes", "restricts": "no"},
+  {"id": "year", "text": "a year after 1600", "observable": "yes", "restricts": "no"},
+  {"id": "month", "text": "a month from 1 to 12", "observable": "yes", "restricts": "no"},
+  {"id": "day", "text": "a day valid for the month and year", "observable": "yes", "restricts": "no"},
+  {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "a date that is not valid makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "pb5130_integer_date_year_10000_85", "test-digest": "144a897326d421af", "shows": ["form", "year", "month", "day"], "how": "read", "reader": "opus"}]}

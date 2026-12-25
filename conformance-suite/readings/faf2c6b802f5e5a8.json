@@ -1,0 +1,9 @@
+{"rule-digest": "faf2c6b802f5e5a8",
+ "parts": [
+  {"id": "zero", "text": "a) a conforming argument gives 0", "observable": "yes", "restricts": "no"},
+  {"id": "first-error", "text": "b) otherwise the position of the first character in error (after spaces, the first nonspace)", "observable": "yes", "restricts": "no"},
+  {"id": "length-plus-1", "text": "c) otherwise LENGTH + 1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["zero", "first-error", "length-plus-1"], "how": "read", "reader": "sonnet"},
+  {"test": "pb256_test_numval_leg_c_and_national", "test-digest": "68047b8db358c19b", "shows": ["zero", "first-error", "length-plus-1"], "how": "read", "reader": "sonnet"},
+  {"test": "pb33_numval_family_digit_cap", "test-digest": "7258c67dce3647ec", "shows": ["zero", "first-error"], "how": "read", "reader": "sonnet"}]}

@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb486-typedef-not-first
-*> rules: [SR-13.16.3-4, 2014-SR-13.16.2-4, 2014-FMT-13.18.58.1]
-*> flag: {kind: syntax, at: {from: 2014}}
+*> rules: [SR-13.16.3-4, 2014-SR-13.16.2-4, 2014-FMT-13.18.58.1,
+*>    2002-SR-13.14.2-4]
+*> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb486-typedef-not-first-ok
 *> source-format: free
 *>---

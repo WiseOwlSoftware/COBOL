@@ -1,0 +1,7 @@
+{"rule-digest": "0b489dee43284ded",
+ "parts": [
+  {"id": "number", "text": "correspondingly numbered elements are the ones moved", "observable": "yes", "restricts": "no"},
+  {"id": "moverules", "text": "each is moved by the MOVE statement rules", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "strong14_tables_moved_between_the_kinds", "test-digest": "65ebea8e0c1941cc", "shows": ["moverules"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_dynamic_tables_of_group_elements_moved", "test-digest": "95733e7d2ac27849", "shows": ["number"], "how": "read", "reader": "sonnet"}]}

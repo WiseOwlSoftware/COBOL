@@ -1,0 +1,10 @@
+{"rule-digest": "d9050a8c468bd240",
+ "parts": [
+  {"id": "numeric", "text": "numeric comparison", "observable": "yes", "restricts": "no"},
+  {"id": "forward", "text": "EQUAL, GREATER, NOT LESS, GREATER OR EQUAL: the first record searching forward", "observable": "yes", "restricts": "no"},
+  {"id": "reverse", "text": "LESS, NOT GREATER, LESS OR EQUAL: the first searching in reverse", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["forward"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb370_start_relative_reverse", "test-digest": "244b37a472190006", "shows": ["numeric", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["forward", "invalid"], "how": "read", "reader": "claude-opus-5-6"}]}

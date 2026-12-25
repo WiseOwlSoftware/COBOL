@@ -1,0 +1,8 @@
+{"rule-digest": "7f30ab5d1fed1cd0",
+ "parts": [
+  {"id": "one-local", "text": "no more than one of the identified items may have a name local to source element B", "observable": "yes", "restricts": "yes"},
+  {"id": "a", "text": "a name declared in source element B: the item in B", "observable": "yes", "restricts": "no"},
+  {"id": "b1", "text": "otherwise the item in source element A, if A declares the name", "observable": "yes", "restricts": "no"},
+  {"id": "b2", "text": "otherwise the item in the containing source element, applied to further containing elements until one is found", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["a"], "how": "read", "reader": "opus"}]}

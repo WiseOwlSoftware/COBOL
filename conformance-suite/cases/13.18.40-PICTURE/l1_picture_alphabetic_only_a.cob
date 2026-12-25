@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_picture_alphabetic_only_a
       *> rules: [GR-13.18.40.4-5, GR-8.5.2.1-T2.1, GR-8.5.2.1-p6,
-      *>    GR-8.5.2.2-p2, 2014-SR-13.18.40.2-8, 2014-GR-13.18.40.3-5]
+      *>    GR-8.5.2.2-p2, 2014-SR-13.18.40.2-8, 2014-GR-13.18.40.3-5,
+      *>    GR-13.18.40.4-6]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

@@ -1,0 +1,6 @@
+{"rule-digest": "7450a28a273e07fd",
+ "parts": [
+  {"id": "left", "text": "the data begin at the left of the device", "observable": "yes", "restricts": "no"},
+  {"id": "exceeding", "text": "data longer than one transfer of the device goes on in the next", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.10.3 GR5a", "quote": "device is capable of receiving in a single transfer"}],
+ "pairs": [
+  {"test": "display_begins_at_the_left", "test-digest": "c97ab9ce8b756621", "shows": ["left"], "how": "read", "reader": "opus"}]}

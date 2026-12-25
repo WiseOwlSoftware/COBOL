@@ -1,0 +1,5 @@
+{"rule-digest": "041e6d20dd31d7d4",
+ "parts": [
+  {"id": "rule", "text": "the notation of the presentation rules table", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.10.7", "quote": "A blank entry in column 1 or column 2 indicates that the named clause is totally absent from the report group description entry"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_7-p4", "test-digest": "fee73a2043cad58b", "shows": [], "how": "read", "reader": "opus", "places": 2}]}

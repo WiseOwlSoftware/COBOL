@@ -1,0 +1,6 @@
+{"rule-digest": "bd62858ffc6fcab6",
+ "parts": [
+  {"id": "rule", "text": "the approximation of the variance of the series", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb257_variance_eae_native", "test-digest": "f3c852d606c09cda", "shows": ["rule"], "how": "read", "reader": "opus"}]}

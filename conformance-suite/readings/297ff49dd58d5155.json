@@ -1,0 +1,7 @@
+{"rule-digest": "297ff49dd58d5155",
+ "parts": [
+  {"id": "direct", "text": "a program calls the common program directly contained in the program that contains it", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "a program calls the common program of a program that contains it indirectly", "observable": "yes", "restricts": "no"},
+  {"id": "unless", "text": "a program contained in the common program can not call it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-II_6_4_1_2-3", "test-digest": "d6dec5ea666dd0c1", "shows": ["direct"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "ea2472bf00e47791",
+ "parts": [
+  {"id": "a", "text": "subject TRUE or FALSE, object a one-position boolean expression: a condition", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "object TRUE or FALSE, subject such an expression: a condition", "observable": "yes", "restricts": "no"},
+  {"id": "c", "text": "subject not TRUE or FALSE: the object is a boolean expression", "observable": "yes", "restricts": "no"},
+  {"id": "d", "text": "object not TRUE or FALSE: the subject is a boolean expression", "observable": "yes", "restricts": "no"},
+  {"id": "e", "text": "a partial-expression with a boolean or numeric item: the subject is an identifier", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_13_3-6", "test-digest": "8f956c9482a40039", "shows": ["a", "b", "c"], "how": "read", "reader": "opus"},
+  {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["c", "d"], "how": "read", "reader": "sonnet"},
+  {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["e"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6329_evaluate_sign_numeric_subjects", "test-digest": "c0fa3fb4d50edc19", "shows": ["e"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8102_evaluate_single_literal_operands", "test-digest": "b70dc328a7552b78", "shows": [], "how": "read", "reader": "opus"}]}

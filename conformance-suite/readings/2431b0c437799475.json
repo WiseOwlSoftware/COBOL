@@ -1,0 +1,6 @@
+{"rule-digest": "2431b0c437799475",
+ "parts": [
+  {"id": "rule", "text": "content not in CURRENT-DATE's time format or not valid is an incorrect argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_53_3-2", "test-digest": "89222d12a716024d", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

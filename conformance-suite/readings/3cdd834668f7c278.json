@@ -1,0 +1,10 @@
+{"rule-digest": "3cdd834668f7c278",
+ "parts": [
+  {"id": "receivers", "text": "{ object-class-name-1 ", "observable": "yes", "restricts": "yes"},
+  {"id": "method-name", "text": "literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "method-identifier", "text": "identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "by-reference", "text": "[ BY REFERENCE ] { identifier-3 ", "observable": "yes", "restricts": "no"},
+  {"id": "by-content", "text": "[ BY CONTENT ] { arithmetic-expression-1 ", "observable": "yes", "restricts": "yes"},
+  {"id": "by-value", "text": "[ BY VALUE ] { arithmetic-expression-1 ", "observable": "yes", "restricts": "yes"},
+  {"id": "returning", "text": "[ RETURNING identifier-4 ]", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

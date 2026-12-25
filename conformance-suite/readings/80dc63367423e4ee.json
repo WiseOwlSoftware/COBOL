@@ -1,0 +1,9 @@
+{"rule-digest": "80dc63367423e4ee",
+ "parts": [
+  {"id": "instance", "text": "the methods of an instance definition may be invoked on the object", "observable": "yes", "restricts": "no"},
+  {"id": "factory", "text": "the methods of a factory definition may be invoked on the factory object", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14-p2", "test-digest": "d1cce2651601ea6e", "shows": ["factory"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14-p3-legal", "test-digest": "07c78f32acc5e899", "shows": ["instance"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-11_4_4-1", "test-digest": "b62925a658b753f5", "shows": ["factory"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7483_inherited_prototypes_override_2023", "test-digest": "0391f9627466e91a", "shows": ["instance", "factory"], "how": "read", "reader": "sonnet"}]}

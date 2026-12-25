@@ -1,0 +1,8 @@
+{"rule-digest": "3cfe4b35b766e6d4",
+ "parts": [
+  {"id": "each", "text": "each character of the value is checked by the class condition of the operand", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "if it is false the item is invalid on content", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["each", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb7605-class-numeric-edited-subject", "test-digest": "e939ce5ae4a93856", "shows": ["each", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "suite14_validate_group_class", "test-digest": "e08fa30922033715", "shows": ["each", "invalid"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "50038e150d7c6fa1",
+ "parts": [
+  {"id": "rule", "text": "the forms of the SIGN clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

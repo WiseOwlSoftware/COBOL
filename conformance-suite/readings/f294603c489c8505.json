@@ -1,0 +1,11 @@
+{"rule-digest": "f294603c489c8505",
+ "parts": [
+  {"id": "accept", "text": "index data item accepted", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "size used", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "shall be an index data item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-AR-15_2-4", "test-digest": "15057912b496089f", "shows": ["accept", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-arg-index-pointer", "test-digest": "0a7e9b8282f675d1", "shows": ["accept", "size"], "how": "read", "reader": "sonnet"},
+  {"test": "pb124_index_function", "test-digest": "101e87fc6a9efd67", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7916_max_min_nested_index_function", "test-digest": "89ca0f53e62581d8", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "type-index-an-index-name", "test-digest": "6f4843a1f1337983", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}

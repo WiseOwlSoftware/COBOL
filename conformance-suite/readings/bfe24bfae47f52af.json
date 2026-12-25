@@ -1,0 +1,9 @@
+{"rule-digest": "bfe24bfae47f52af",
+ "parts": [
+  {"id": "write", "text": "before any WRITE statement is executed for the file", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "before any REWRITE statement is executed for the file", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "before any RELEASE statement is executed for the file", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["write", "rewrite", "release"], "how": "read", "reader": "opus"},
+  {"test": "pb721_zero_length_record", "test-digest": "4797bad27bb5b6fc", "shows": ["write"], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_size_placed_before_output", "test-digest": "300d8dcf0b8be369", "shows": ["write", "rewrite", "release"], "how": "read", "reader": "opus"}]}

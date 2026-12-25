@@ -1,0 +1,6 @@
+{"rule-digest": "fb8d8458fb01cb53",
+ "parts": [
+  {"id": "named", "text": "ordering-name-1 of ORDER TABLE references an ordering table that STANDARD-COMPARE can use", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "which literal-9 identifies which table", "observable": "implementor", "restricts": "no", "clause": "§2002:12.2.6.3", "quote": "The implementor specifies the allowable content of literal-9."}],
+ "pairs": [
+  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": ["named"], "how": "read", "reader": "sonnet"}]}

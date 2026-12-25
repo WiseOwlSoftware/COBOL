@@ -1,0 +1,9 @@
+{"rule-digest": "d3416f6ec2d7d35f",
+ "parts": [
+  {"id": "comparison", "text": "the comparison cycle begins at the leftmost character position and proceeds to the right", "observable": "yes", "restricts": "no"},
+  {"id": "boundaries", "text": "so does the search for the BEFORE or AFTER boundary", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "the item is treated as a character string whatever its class", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_18_4-2", "test-digest": "49c4d6fc6f0f183c", "shows": ["comparison", "boundaries", "class"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-14_8_21_3-2", "test-digest": "4519ff3419b3e395", "shows": ["comparison", "class"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-inspect-length-and-scan", "test-digest": "c2dd7a3259622a23", "shows": ["comparison", "boundaries"], "how": "read", "reader": "claude-opus-5-6"}]}

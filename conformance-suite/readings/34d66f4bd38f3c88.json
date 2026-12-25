@@ -1,0 +1,5 @@
+{"rule-digest": "34d66f4bd38f3c88",
+ "parts": [
+  {"id": "format", "text": "FUNCTION REM ( argument-1 argument-2 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_77_2", "test-digest": "375385518d74c2f2", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

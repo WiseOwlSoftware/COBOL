@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5731_sort_sd_format3_odo_sized_at_maximum
-      *> rules: [1985-SR-XI.4.4.3-10, 1985-SR-XI.4.4.3-4]
+      *> rules: [1985-SR-XI.4.4.3-10, 1985-SR-XI.4.4.3-4,
+      *>    2002-FMT-13.3.5.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

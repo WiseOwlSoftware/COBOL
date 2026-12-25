@@ -1,0 +1,7 @@
+{"rule-digest": "707d365199a62b84",
+ "parts": [
+  {"id": "retry", "text": "the retry phrase", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY, each alone, both and neither", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "END-DELETE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": [], "how": "read", "reader": "opus"}]}

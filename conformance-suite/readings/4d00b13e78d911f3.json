@@ -1,0 +1,5 @@
+{"rule-digest": "4d00b13e78d911f3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR28", "quote": "Whenever a program is scheduled by the MCS to process a message"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_3-25", "test-digest": "9ee3a0bbc287500f", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

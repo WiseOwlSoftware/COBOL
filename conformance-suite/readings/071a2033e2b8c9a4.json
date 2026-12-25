@@ -1,0 +1,7 @@
+{"rule-digest": "071a2033e2b8c9a4",
+ "parts": [
+  {"id": "record", "text": "level-number 1 identifies the first entry of a record description", "observable": "yes", "restricts": "no"},
+  {"id": "report-group", "text": "it identifies the first entry of a report group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_31_3-1", "test-digest": "40dfdcb631f58549", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "l1c27_report_group_level1_extent", "test-digest": "96ffb042a06ad73a", "shows": ["record", "report-group"], "how": "read", "reader": "sonnet"}]}

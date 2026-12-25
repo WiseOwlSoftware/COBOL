@@ -1,0 +1,7 @@
+{"rule-digest": "081315e231ec59ab",
+ "parts": [
+  {"id": "purpose", "text": "the purpose of the file section", "observable": "no", "restricts": "no", "clause": "§2023:13.4.1", "quote": "The purpose of the file section is to describe the structure of data, sort, and merge files"}],
+ "pairs": [
+  {"test": "2002-GR-13_3-p1", "test-digest": "3e8cc2d905702888", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_4_5_4-3", "test-digest": "0e051881da4da735", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_4_6_4-1", "test-digest": "185854978a57b4d3", "shows": [], "how": "read", "reader": "opus"}]}

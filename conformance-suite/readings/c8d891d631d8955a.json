@@ -1,0 +1,6 @@
+{"rule-digest": "c8d891d631d8955a",
+ "parts": [
+  {"id": "bits", "text": "bits shall be used to represent a boolean data item", "observable": "yes", "restricts": "no"},
+  {"id": "term", "text": "A data item described with USAGE BIT is a bit data item; its alignment is specified elsewhere", "observable": "no", "restricts": "no", "clause": "§2023:13.18.60.4 GR5", "quote": "A data item described with USAGE BIT is a bit data item"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_58_3-5", "test-digest": "0e29821c9d78d97b", "shows": ["bits"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "8e443408d320c99a",
+ "parts": [
+  {"id": "own", "text": "control goes behind the statement in which the condition was raised", "observable": "yes", "restricts": "no"},
+  {"id": "propagated", "text": "for a propagated condition, behind the CALL, INVOKE or the statement with the function or the inline invocation", "observable": "yes", "restricts": "no"},
+  {"id": "lowest", "text": "the statement is the lowest level one, not the one that contains it", "observable": "yes", "restricts": "no"},
+  {"id": "performed", "text": "in a declarative executed by a PERFORM, behind the last statement of the performed procedure", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "leave_the_element_from_a_when_phrase", "test-digest": "247b598f2ee9bee7", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb141_resume_io", "test-digest": "028e04bac94bf668", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6070_rewrite_line_sequential_past_description", "test-digest": "538c52cbd9bb4b24", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "b58492aee5b74236", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb7243-validate-resume-next-statement", "test-digest": "affba41d2aa81709", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["own", "lowest"], "how": "read", "reader": "opus"}]}

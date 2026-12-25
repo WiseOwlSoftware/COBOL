@@ -1,0 +1,7 @@
+{"rule-digest": "6d03510a18f51ab5",
+ "parts": [
+  {"id": "zero", "text": "a zero argument-2 is an incorrect value: EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_52_2-2", "test-digest": "f3507b925b313ba3", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-AR-15_64_2-2", "test-digest": "91e68fe634574404", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_mod_rem_zero_divisor", "test-digest": "4106fbe27d1c584b", "shows": ["zero"], "how": "read", "reader": "sonnet", "places": 2}]}

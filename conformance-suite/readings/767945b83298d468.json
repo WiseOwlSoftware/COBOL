@@ -1,0 +1,10 @@
+{"rule-digest": "767945b83298d468",
+ "parts": [
+  {"id": "nat", "text": "the result is a national string", "observable": "yes", "restricts": "no"},
+  {"id": "loc", "text": "it contains the implementor-defined location", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_26_2-2", "test-digest": "b5666fbaafff2bde", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_26_2-2-2", "test-digest": "f6bf96d035484cca", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["nat", "loc"], "how": "read", "reader": "sonnet"},
+  {"test": "exception_location_names_as_written", "test-digest": "8fad6692fed2463b", "shows": ["nat", "loc"], "how": "read", "reader": "sonnet"},
+  {"test": "g2tn05_with_location", "test-digest": "e1900417adfccb70", "shows": ["loc"], "how": "read", "reader": "sonnet"}]}

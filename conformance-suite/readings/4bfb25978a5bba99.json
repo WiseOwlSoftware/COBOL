@@ -1,0 +1,22 @@
+{"rule-digest": "4bfb25978a5bba99",
+ "parts": [
+  {"id": "files", "text": "changes made to the files subject to the APPLY COMMIT clause are undone", "observable": "yes", "restricts": "no"},
+  {"id": "items", "text": "the data items subject to the clause are restored", "observable": "yes", "restricts": "no"},
+  {"id": "start", "text": "to the most recent of COMMIT, ROLLBACK and the start of the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "state", "text": "open state, position and file locks are restored", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the file status item is restored", "observable": "yes", "restricts": "no"},
+  {"id": "clauses", "text": "the data items of the LINAGE and RECORD clauses are restored", "observable": "yes", "restricts": "no"},
+  {"id": "record-locks", "text": "record locks are restored or released", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_36_4-3", "test-digest": "ff7f4116c51e9d27", "shows": ["state"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-9_1_15-p8", "test-digest": "d5ee4127d5e619f5", "shows": ["state"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb2306_linage_page_rollback", "test-digest": "376cab72ecbff01b", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3338_apply_commit_external_two_elements", "test-digest": "72e59c5cf6cbb03e", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["files", "items", "status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3541_deactivated_clause_releases_its_file", "test-digest": "d2b1a1c5a8e0c326", "shows": ["items"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_open_state_relative", "test-digest": "91bb53e32cbeab38", "shows": ["files", "start", "state"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_reopens_linage_file", "test-digest": "dfcdfbf2aba09a4b", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_restores_key_of_reference", "test-digest": "282ff179b228d911", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_write_position", "test-digest": "61c50a124751ca4b", "shows": ["files"], "how": "read", "reader": "claude-opus-5-6"}]}

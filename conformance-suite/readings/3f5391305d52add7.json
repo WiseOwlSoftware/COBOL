@@ -1,0 +1,8 @@
+{"rule-digest": "3f5391305d52add7",
+ "parts": [
+  {"id": "input", "text": "data are converted from the character set of the medium in input", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "and to it in output", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_13_3-1", "test-digest": "1c28ea2f582bc7f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb110_code_set_identity", "test-digest": "db321f1a45cdda71", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_code_set_every_item_both_ways", "test-digest": "63598bdbc46a9095", "shows": ["input", "output"], "how": "read", "reader": "sonnet"}]}

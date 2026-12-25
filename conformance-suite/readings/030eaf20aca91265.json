@@ -1,0 +1,8 @@
+{"rule-digest": "030eaf20aca91265",
+ "parts": [
+  {"id": "report", "text": "REPORT IS", "observable": "yes", "restricts": "no"},
+  {"id": "reports", "text": "REPORTS ARE", "observable": "yes", "restricts": "no"},
+  {"id": "repeat", "text": "more than one report-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_46_2", "test-digest": "4d5b8e5ab739d1d4", "shows": ["reports", "repeat"], "how": "read", "reader": "opus"},
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["reports", "repeat"], "how": "read", "reader": "opus"}]}

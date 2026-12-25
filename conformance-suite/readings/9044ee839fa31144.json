@@ -1,0 +1,9 @@
+{"rule-digest": "9044ee839fa31144",
+ "parts": [
+  {"id": "several", "text": "several file-names in one statement", "observable": "yes", "restricts": "no"},
+  {"id": "unit", "text": "REEL and UNIT", "observable": "yes", "restricts": "no"},
+  {"id": "removal", "text": "FOR REMOVAL", "observable": "yes", "restricts": "no"},
+  {"id": "no-rewind", "text": "WITH NO REWIND", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_6_2", "test-digest": "cc8457ba300444e9", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["unit", "removal", "no-rewind"], "how": "read", "reader": "sonnet"}]}

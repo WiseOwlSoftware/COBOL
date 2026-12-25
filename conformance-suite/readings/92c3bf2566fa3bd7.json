@@ -1,0 +1,6 @@
+{"rule-digest": "92c3bf2566fa3bd7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-exception-statement-31", "test-digest": "e087af7f42c750b3", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2tn05_with_location", "test-digest": "e1900417adfccb70", "shows": [], "how": "read", "reader": "sonnet"}]}

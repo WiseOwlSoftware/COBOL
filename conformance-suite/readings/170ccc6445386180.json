@@ -1,0 +1,11 @@
+{"rule-digest": "170ccc6445386180",
+ "parts": [
+  {"id": "paragraphs", "text": "A procedure is composed of a paragraph, or a group of successive paragraphs", "observable": "yes", "restricts": "no"},
+  {"id": "sections", "text": "or a section, or a group of successive sections within the procedure division", "observable": "yes", "restricts": "no"},
+  {"id": "all-in-sections", "text": "If one paragraph is in a section, all paragraphs shall be in sections", "observable": "yes", "restricts": "yes"},
+  {"id": "name", "text": "A procedure-name consists of a paragraph-name (that may be qualified) or a section-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_3_2-p1", "test-digest": "2c17e19b3a4fbefb", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_3-p1", "test-digest": "58bb82860b960127", "shows": ["sections", "name"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_2_2_3-7", "test-digest": "3e8211fdbccf36ca", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "s14-paragraph-outside-section", "test-digest": "6e84ac1ccf0e36ab", "shows": ["all-in-sections"], "how": "read", "reader": "opus"}]}

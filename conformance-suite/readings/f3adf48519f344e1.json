@@ -1,0 +1,11 @@
+{"rule-digest": "f3adf48519f344e1",
+ "parts": [
+  {"id": "a", "text": "data-name-1 in a different report group: added when that report group is processed", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "data-name-1 in the current report group: added during its processing, before any of its lines are printed", "observable": "yes", "restricts": "no"},
+  {"id": "c1", "text": "identifier or expression, no UPON phrase: added whenever any GENERATE statement is executed for the report or any of its details", "observable": "yes", "restricts": "no"},
+  {"id": "c2", "text": "with an UPON phrase: added only for a detail referenced by the UPON phrase", "observable": "yes", "restricts": "no"},
+  {"id": "twice", "text": "two or more instances of the same data item: added as many times as it is referenced", "observable": "yes", "restricts": "no"},
+  {"id": "upon-twice", "text": "two or more instances of the same detail in the UPON phrase: added as many times", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_52_3-7", "test-digest": "88168abed1184c46", "shows": ["twice"], "how": "read", "reader": "opus"},
+  {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["upon-twice"], "how": "read", "reader": "opus"}]}

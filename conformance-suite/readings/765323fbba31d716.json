@@ -1,0 +1,8 @@
+{"rule-digest": "765323fbba31d716",
+ "parts": [
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the information about the file exception", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_23-p1", "test-digest": "6b0d958b0c65c2cd", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_18-legal", "test-digest": "e28e9466a8553008", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "table_exception_functions", "test-digest": "5faecb145b7ecb08", "shows": ["type", "value"], "how": "read", "reader": "sonnet"}]}

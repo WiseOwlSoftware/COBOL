@@ -1,0 +1,7 @@
+{"rule-digest": "a4a9e4982d5d5d27",
+ "parts": [
+  {"id": "validate", "text": "the clause takes effect in the content validation stage of VALIDATE", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "it is ignored in the execution of another statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_11_3-1", "test-digest": "34db0b1ac7bb8644", "shows": ["validate", "others"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["validate"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "1823181826c652a7",
+ "parts": [
+  {"id": "printed", "text": "literal-1 is the content of the printable item whenever it is printed", "observable": "yes", "restricts": "no"},
+  {"id": "group-indicate", "text": "GROUP INDICATE may suppress it", "observable": "yes", "restricts": "no"},
+  {"id": "present-when", "text": "PRESENT WHEN may suppress it", "observable": "yes", "restricts": "no"},
+  {"id": "occurs", "text": "OCCURS with DEPENDING may suppress it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-value-report-suppress", "test-digest": "571183fb12772a89", "shows": ["printed", "group-indicate", "present-when"], "how": "read", "reader": "opus"},
+  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["printed", "occurs"], "how": "read", "reader": "sonnet"}]}

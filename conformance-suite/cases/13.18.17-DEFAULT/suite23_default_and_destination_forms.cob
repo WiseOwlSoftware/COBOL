@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite23_default_and_destination_forms
-      *> rules: [FMT-13.18.17.2, SR-13.18.17.3-1, FMT-13.18.18.2]
+      *> rules: [FMT-13.18.17.2, SR-13.18.17.3-1, FMT-13.18.18.2,
+      *>    GR-13.18.18.4-6]
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed

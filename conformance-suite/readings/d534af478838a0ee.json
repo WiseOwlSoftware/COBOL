@@ -1,0 +1,7 @@
+{"rule-digest": "d534af478838a0ee",
+ "parts": [
+  {"id": "literal", "text": "the literal of the FALSE phrase is placed according to the rules for the VALUE clause", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "a group with a subordinate variable table: its length by the OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "length zero: the variable is unchanged", "observable": "no", "restricts": "no", "clause": "§2002:13.16.36.3", "quote": "The content of a data item whose occurrence number exceeds the value of the data item referenced by data-name-1 is undefined"}],
+ "pairs": [
+  {"test": "pb455_set_false_group_length", "test-digest": "953493c1ed62f56c", "shows": ["literal", "length"], "how": "read", "reader": "opus"}]}

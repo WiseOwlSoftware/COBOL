@@ -1,0 +1,11 @@
+{"rule-digest": "9a1ee90a8a66bb9c",
+ "parts": [
+  {"id": "unchanged", "text": "When the value of an alternate record key is not changed, its order of retrieval remains unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "When changed and duplicates are permitted, the record is logically positioned last within the set of duplicate records", "observable": "yes", "restricts": "no"},
+  {"id": "unsuppressed", "text": "no longer equal to the suppression literal: the record is found by the alternate record key", "observable": "yes", "restricts": "no"},
+  {"id": "suppressed", "text": "now equal to its key suppression value: the record is not found by this alternate record key", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "The comparison used for determining changes to the key is based on the collating sequence for the file", "observable": "yes", "restricts": "no"},
+  {"id": "no-duplicate", "text": "Key entries that are suppressed shall not cause a duplicate key condition to exist", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_rewrite_alt_key_order", "test-digest": "16993ec30c6a0c9c", "shows": ["unchanged"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_rewrite_alt_key_suppress", "test-digest": "53c1968c2a57a9d6", "shows": ["last", "unsuppressed", "suppressed", "no-duplicate"], "how": "read", "reader": "claude-opus-5-6"}]}

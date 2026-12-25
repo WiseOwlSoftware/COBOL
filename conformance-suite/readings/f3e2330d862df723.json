@@ -1,0 +1,10 @@
+{"rule-digest": "f3e2330d862df723",
+ "parts": [
+  {"id": "fd-entries", "text": "file-description-entry followed by its entries of every kind", "observable": "yes", "restricts": "no"},
+  {"id": "fd-alone", "text": "file-description-entry without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "sd-entries", "text": "sort-merge-file-description-entry followed by its entries of every kind", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "the section without an entry", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_4_2", "test-digest": "d3cff34854a7626b", "shows": ["fd-entries", "sd-entries"], "how": "read", "reader": "opus"},
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["fd-alone"], "how": "read", "reader": "opus"},
+  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["none"], "how": "read", "reader": "opus"}]}

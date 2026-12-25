@@ -1,0 +1,8 @@
+{"rule-digest": "9de4eb7bbb0bac79",
+ "parts": [
+  {"id": "alphabetic", "text": "an alphabetic argument", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "an alphanumeric argument", "observable": "yes", "restricts": "no"},
+  {"id": "one-character", "text": "an argument of one character", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "an argument of another class is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "w85_1989-AR-A_2_38_3-1", "test-digest": "5be3fe1a91c2417d", "shows": ["alphabetic", "alphanumeric", "one-character"], "how": "read", "reader": "opus", "places": 3}]}

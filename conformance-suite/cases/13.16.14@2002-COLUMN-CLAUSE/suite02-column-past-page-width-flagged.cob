@@ -1,8 +1,13 @@
       *>--- conformance-case
       *> id: suite02-column-past-page-width-flagged
-      *> rules: [2002-SR-13.16.14.2-6, 2002-GR-13.16.37.3-5]
-      *> flag: {kind: syntax, at: [2002], why: "a column number above 999 in a report description without a PAGE clause is visible in the source text"}
+      *> rules: [2002-SR-13.16.14.2-6, 2002-GR-13.16.37.3-5,
+      *>    GR-13.18.39.4-5, 2014-GR-13.18.39.3-5, SR-13.18.14.3-6,
+      *>    2014-SR-13.18.14.2-6]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "a column
+      *>    number above 999 in a report description without a PAGE
+      *>    clause is visible in the source text"}
       *> control: suite02-column-past-page-width-control
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.14.2 SR6: "Neither integer-1 nor integer-2 shall

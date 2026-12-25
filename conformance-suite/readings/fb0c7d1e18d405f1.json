@@ -1,0 +1,7 @@
+{"rule-digest": "fb0c7d1e18d405f1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.8.4.3", "quote": "the rules specified in 13.18.22, EXTERNAL clause, General rule 6 apply"}],
+ "pairs": [
+  {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1236_external_value_literal_case_is_significant", "test-digest": "77aa5bbb02e8be25", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9154_description_of_an_unchecked_element", "test-digest": "d03bf9fb1e081c8d", "shows": [], "how": "read", "reader": "opus"}]}

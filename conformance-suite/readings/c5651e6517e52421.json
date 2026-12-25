@@ -1,0 +1,7 @@
+{"rule-digest": "c5651e6517e52421",
+ "parts": [
+  {"id": "tag", "text": "a successful SEND puts the message tag, implementor-defined information, in data-name-1", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other"}],
+ "pairs": [
+  {"test": "send-group-holding-tag", "test-digest": "4aef8c3736653caf", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "send-var-group-holding-tag", "test-digest": "5b39bfcf4de3712d", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "67022e72a0a63dac",
+ "parts": [
+  {"id": "larger", "text": "larger than the largest number of bytes allowed: unsuccessful, '44'", "observable": "yes", "restricts": "no"},
+  {"id": "smaller", "text": "smaller than the smallest number of bytes allowed: unsuccessful, '44'", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "b58492aee5b74236", "shows": ["larger"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["larger", "smaller"], "how": "read", "reader": "claude-opus-5-6"}]}

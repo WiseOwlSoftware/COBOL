@@ -1,0 +1,14 @@
+{"rule-digest": "dec625791d4524a5",
+ "parts": [
+  {"id": "record-invalid", "text": "format 1 with the INVALID KEY phrases", "observable": "yes", "restricts": "no"},
+  {"id": "record-retry", "text": "format 1 with the retry phrase", "observable": "yes", "restricts": "no"},
+  {"id": "file-names", "text": "format 2 with OVERRIDE and several file-names", "observable": "yes", "restricts": "no"},
+  {"id": "file-exception", "text": "format 2 with the EXCEPTION phrases", "observable": "yes", "restricts": "no"},
+  {"id": "file-retry", "text": "format 2 with the retry phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "delete_file_absent", "test-digest": "bdc250865afdc5d5", "shows": ["file-exception"], "how": "read", "reader": "opus"},
+  {"test": "delete_file_each_name_its_own_statement", "test-digest": "94b0d3c3d8638744", "shows": ["file-names", "file-exception"], "how": "read", "reader": "sonnet"},
+  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["record-invalid", "record-retry"], "how": "read", "reader": "sonnet"},
+  {"test": "pb134_delete_file_format2", "test-digest": "8b9b490b45b30c35", "shows": ["file-names"], "how": "read", "reader": "opus"},
+  {"test": "pb142_retry_conflict_class_ec", "test-digest": "dd919857b2410bc5", "shows": ["file-exception", "file-retry"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "f095b0ebec3ba042", "shows": ["record-invalid"], "how": "read", "reader": "opus"}]}

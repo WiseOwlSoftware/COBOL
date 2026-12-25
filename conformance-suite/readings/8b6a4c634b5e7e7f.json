@@ -1,0 +1,5 @@
+{"rule-digest": "8b6a4c634b5e7e7f",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION ABS with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

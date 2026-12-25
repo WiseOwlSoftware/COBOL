@@ -1,0 +1,6 @@
+{"rule-digest": "1ab6e3ad810728d7",
+ "parts": [
+  {"id": "line", "text": "the characters of the code are not in the description of the line", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "they are in the logical record size", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_12_3-2", "test-digest": "f1e08aa86794f7b5", "shows": ["line"], "how": "read", "reader": "opus"}]}

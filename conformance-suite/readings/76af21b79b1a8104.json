@@ -1,0 +1,9 @@
+{"rule-digest": "76af21b79b1a8104",
+ "parts": [
+  {"id": "compatible", "text": "a move of a variable-length group and an item that is no compatible group is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "allowed", "text": "a move of compatible groups is valid", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_25_3-9", "test-digest": "3e622e63ff4c0e66", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-variable-length-group-elementary", "test-digest": "b26adae5458bbff7", "shows": ["compatible"], "how": "read", "reader": "opus"},
+  {"test": "suite14-variable-length-group-literal", "test-digest": "05521f9723893de2", "shows": ["compatible"], "how": "read", "reader": "opus"},
+  {"test": "suite14_variable_length_group_moves_control", "test-digest": "198e16786588f03b", "shows": ["allowed"], "how": "read", "reader": "opus"}]}

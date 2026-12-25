@@ -1,0 +1,7 @@
+{"rule-digest": "bcbd465e56349248",
+ "parts": [
+  {"id": "footings", "text": "TERMINATE produces the control footings from the minor one", "observable": "yes", "restricts": "no"},
+  {"id": "report-footing", "text": "then the report footing", "observable": "yes", "restricts": "no"},
+  {"id": "prior", "text": "the prior control values are available", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf35_03", "test-digest": "d3aa1222bf15484e", "shows": ["footings", "report-footing", "prior"], "how": "read", "reader": "opus"}]}

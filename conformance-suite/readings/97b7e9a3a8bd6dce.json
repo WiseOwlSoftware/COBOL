@@ -1,0 +1,5 @@
+{"rule-digest": "97b7e9a3a8bd6dce",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "select-when-format-variable-not-first", "test-digest": "15922540a70b1235", "shows": ["rule"], "how": "read", "reader": "opus"}]}

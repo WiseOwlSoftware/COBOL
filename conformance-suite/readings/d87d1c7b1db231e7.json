@@ -1,0 +1,5 @@
+{"rule-digest": "d87d1c7b1db231e7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.7.9.1", "quote": "The RETRY phrase is specified in an input-output statement to indicate whether"}],
+ "pairs": [
+  {"test": "pb3340_sequential_holding_exception_paths", "test-digest": "585d35648d9a9919", "shows": [], "how": "read", "reader": "opus"}]}

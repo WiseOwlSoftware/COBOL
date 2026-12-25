@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_11_3-5
-      *> rules: [2002-GR-14.8.11.3-5, 2014-GR-14.9.11.3-5]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-14.8.11.3-5, 2014-GR-14.9.11.3-5,
+      *>    GR-14.9.12.4-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.11.3 GR5 (DIVIDE statement). An output test: the

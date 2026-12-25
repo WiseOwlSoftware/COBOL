@@ -1,0 +1,18 @@
+{"rule-digest": "f1f8a83ce8b36b49",
+ "parts": [
+  {"id": "value", "text": "a character indicating the result of the comparison", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "alph1", "text": "argument-1 alphabetic", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "argument-1 alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "argument-1 national", "observable": "yes", "restricts": "no"},
+  {"id": "alph2", "text": "argument-2 alphabetic", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "argument-2 alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "argument-2 national", "observable": "yes", "restricts": "no"},
+  {"id": "ord3", "text": "argument-3 ordering-name", "observable": "yes", "restricts": "no"},
+  {"id": "int4", "text": "argument-4 integer level", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_64-legal", "test-digest": "34be1ab43954f94c", "shows": ["value", "type", "anum1", "anum2"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_85_4-1", "test-digest": "79d2b10d307de524", "shows": ["value", "type", "anum1", "anum2"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_85_4-2", "test-digest": "7838cfba66a9ffae", "shows": ["value", "type", "anum1", "anum2", "int4"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-stdcmp-argument-classes", "test-digest": "4238ea09bf0037d2", "shows": ["value", "type", "alph1", "anum1", "nat1", "alph2", "anum2", "nat2"], "how": "read", "reader": "sonnet"},
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["value", "type", "anum1", "anum2", "ord3", "int4"], "how": "read", "reader": "sonnet"}]}

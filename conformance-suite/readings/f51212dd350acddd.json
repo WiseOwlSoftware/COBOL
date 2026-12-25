@@ -1,0 +1,7 @@
+{"rule-digest": "f51212dd350acddd",
+ "parts": [
+  {"id": "sum-counter", "text": "a sum counter is not a subscript in the Report Section", "observable": "yes", "restricts": "yes"},
+  {"id": "line-counter", "text": "LINE-COUNTER is not a subscript there", "observable": "yes", "restricts": "yes"},
+  {"id": "page-counter", "text": "PAGE-COUNTER is not a subscript there", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7034_io_control_and_select_forms_85", "test-digest": "ec9be50751edc172", "shows": [], "how": "read", "reader": "opus"}]}

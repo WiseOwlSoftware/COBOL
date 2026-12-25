@@ -1,0 +1,6 @@
+{"rule-digest": "309797f30bf3382f",
+ "parts": [
+  {"id": "raise", "text": "TERMINATE of a report that is not active sets EC-REPORT-INACTIVE to exist", "observable": "yes", "restricts": "no"},
+  {"id": "no-effect", "text": "the statement has no other effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb326_ec_report_file_mode", "test-digest": "a3f4b8edd56cc5a2", "shows": ["raise"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "0147ea6d3496ff41",
+ "parts": [
+  {"id": "in-place", "text": "a record of a sequential mass storage file is replaced in place", "observable": "yes", "restricts": "no"},
+  {"id": "same-size", "text": "a replaced record must have the size of the original", "observable": "yes", "restricts": "no"},
+  {"id": "no-add", "text": "no record can be added in that mode", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f20_03-io-use-85", "test-digest": "c96bcdb8023842dd", "shows": ["no-add"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5924-seq-update-in-place-use-85", "test-digest": "63d94bd261824fbc", "shows": ["in-place", "same-size"], "how": "read", "reader": "opus"}]}

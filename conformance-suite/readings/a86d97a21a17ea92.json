@@ -1,0 +1,8 @@
+{"rule-digest": "a86d97a21a17ea92",
+ "parts": [
+  {"id": "value", "text": "the value is that of the BYTE-LENGTH intrinsic function, whichever the usage", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "constant-name-1 is a numeric integer", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "the maximum size of an occurs-depending group item is used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_10_4-5", "test-digest": "83f9298e24d5e990", "shows": ["numeric", "maximum"], "how": "read", "reader": "opus"},
+  {"test": "pb1227_constant_byte_length", "test-digest": "79c0a25b86af4be3", "shows": ["value", "numeric"], "how": "read", "reader": "opus"}]}

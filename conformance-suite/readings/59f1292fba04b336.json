@@ -1,0 +1,14 @@
+{"rule-digest": "59f1292fba04b336",
+ "parts": [
+  {"id": "index", "text": "formats 1 and 2: TO an expression, index or item; UP BY, DOWN BY", "observable": "yes", "restricts": "no"},
+  {"id": "switch-condition", "text": "formats 3 and 4: ON, OFF, TRUE, FALSE and their repeated groups", "observable": "yes", "restricts": "no"},
+  {"id": "object-pointer", "text": "formats 5 and 7 to 10: object reference, data, function and program pointer assignment, pointer arithmetic", "observable": "yes", "restricts": "no"},
+  {"id": "attribute", "text": "format 6: SET screen-name ATTRIBUTE ... ON | OFF", "observable": "yes", "restricts": "no"},
+  {"id": "locale-exception", "text": "formats 11 to 13: SET LOCALE, save locale, LAST EXCEPTION", "observable": "yes", "restricts": "no"},
+  {"id": "capacity-content", "text": "formats 14 and 15: capacity of a dynamic table, content of a numeric item", "observable": "yes", "restricts": "no"},
+  {"id": "size-tag", "text": "formats 16 and 17: SET SIZE of a dynamic-length item, SET message-tag TO data-name | NULL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3861_set_index_to_integer_literal", "test-digest": "caf15740165008c7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4120-set-index-bare-zero", "test-digest": "42d55d3ba4c0f277", "shows": ["index"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5074_set_expression_operand_2002", "test-digest": "08f173b35d4a7215", "shows": ["index"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5421-set-up-by-index-amount-2002", "test-digest": "8a659e5a880fe73f", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

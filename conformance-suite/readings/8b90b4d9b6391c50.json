@@ -1,0 +1,5 @@
+{"rule-digest": "8b90b4d9b6391c50",
+ "parts": [
+  {"id": "rule", "text": "a Procedure Division statement alters PAGE-COUNTER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XIII_3_5_5-6", "test-digest": "4a9678eb786e316a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

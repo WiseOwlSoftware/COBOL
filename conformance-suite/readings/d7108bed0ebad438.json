@@ -1,0 +1,6 @@
+{"rule-digest": "d7108bed0ebad438",
+ "parts": [
+  {"id": "creates", "text": "OPEN EXTEND or I-O of an absent optional file creates it", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status is 05", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["creates", "status"], "how": "read", "reader": "opus"}]}

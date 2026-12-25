@@ -1,0 +1,4 @@
+{"rule-digest": "3db32e2a35d65830",
+ "parts": [
+  {"id": "digits", "text": "under native arithmetic no significant digit is lost while the statement executes", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

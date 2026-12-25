@@ -1,0 +1,4 @@
+{"rule-digest": "5bfc124f94430649",
+ "parts": [
+  {"id": "from-kept", "text": "the item named in FROM keeps its content after the WRITE", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

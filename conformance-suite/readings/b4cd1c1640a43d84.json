@@ -1,0 +1,10 @@
+{"rule-digest": "b4cd1c1640a43d84",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_21_1-p1", "test-digest": "cf98a5dc5fe9aaad", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf38_05", "test-digest": "084ba85d2e5aeb16", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_log10_rounded_to_a_tenth", "test-digest": "53b74a8ccd2ef6d7", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}

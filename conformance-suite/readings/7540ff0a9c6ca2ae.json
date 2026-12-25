@@ -1,0 +1,14 @@
+{"rule-digest": "7540ff0a9c6ca2ae",
+ "parts": [
+  {"id": "into", "text": "format 1", "observable": "yes", "restricts": "no"},
+  {"id": "into-giving", "text": "format 2", "observable": "yes", "restricts": "no"},
+  {"id": "by-giving", "text": "format 3", "observable": "yes", "restricts": "no"},
+  {"id": "into-remainder", "text": "format 4", "observable": "yes", "restricts": "no"},
+  {"id": "by-remainder", "text": "format 5", "observable": "yes", "restricts": "no"},
+  {"id": "receivers", "text": "several receivers and the rounded phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_12_4-4", "test-digest": "b2d0aa5cd7ff1519", "shows": ["into"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_12_3-1", "test-digest": "867e6be25c14da0c", "shows": ["into", "by-remainder"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_12_3-3", "test-digest": "1873b8982b5ff584", "shows": ["into-giving", "by-giving", "by-remainder"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder"], "how": "read", "reader": "opus"},
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["into"], "how": "read", "reader": "opus"}]}

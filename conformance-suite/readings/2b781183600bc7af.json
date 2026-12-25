@@ -1,0 +1,13 @@
+{"rule-digest": "2b781183600bc7af",
+ "parts": [
+  {"id": "sending", "text": "either the sending operand is a variable length group", "observable": "yes", "restricts": "yes"},
+  {"id": "receiving", "text": "the receiving operand is a variable length group", "observable": "yes", "restricts": "yes"},
+  {"id": "compatible", "text": "shall be compatible, as described in 8.5.1.9, Variable-length groups", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb204-nested-returning-incompatible", "test-digest": "0b41b28faa314d73", "shows": ["compatible"], "how": "read", "reader": "opus"},
+  {"test": "strong14-vlg-returning-element", "test-digest": "457d5939579b8732", "shows": ["compatible"], "how": "read", "reader": "opus"},
+  {"test": "strong14-vlg-returning-element-width", "test-digest": "cf54908a80d22922", "shows": ["compatible"], "how": "read", "reader": "opus"},
+  {"test": "strong14-vlg-returning-elementary", "test-digest": "fd6b4c7b2d8f5e74", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "strong14-vlg-returning-into-variable", "test-digest": "0c71f45e9595f649", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "strong14-vlg-returning-no-dynamic-item", "test-digest": "c74a9016e79fd574", "shows": ["compatible"], "how": "read", "reader": "opus"},
+  {"test": "strong14-vlg-returning-table", "test-digest": "3265d5f1cdb981d9", "shows": ["compatible"], "how": "read", "reader": "opus"}]}

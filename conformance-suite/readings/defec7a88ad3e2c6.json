@@ -1,0 +1,6 @@
+{"rule-digest": "defec7a88ad3e2c6",
+ "parts": [
+  {"id": "rule", "text": "with a combined format, argument-2 content that is not a valid combined date and time is an incorrect argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-AR-15_44_2-5", "test-digest": "cd200ef8abe4e519", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": [], "how": "read", "reader": "sonnet"}]}

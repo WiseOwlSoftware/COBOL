@@ -1,0 +1,7 @@
+{"rule-digest": "1802a05b692a20fe",
+ "parts": [
+  {"id": "all-phrases", "text": "as though a format 2 INSPECT statement specifying the same identifier-1 had been written with a series of ALL phrases, one for each character of literal-4", "observable": "yes", "restricts": "no"},
+  {"id": "correspondence", "text": "Correspondence between the characters of literal-4 and the characters of literal-5 is by ordinal position within the data item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_22_4-20", "test-digest": "c83344d62ed7e624", "shows": ["all-phrases", "correspondence"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["all-phrases", "correspondence"], "how": "read", "reader": "opus"}]}

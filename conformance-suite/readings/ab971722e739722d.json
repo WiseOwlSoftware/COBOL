@@ -1,0 +1,11 @@
+{"rule-digest": "ab971722e739722d",
+ "parts": [
+  {"id": "class", "text": "argument-2 is of the class of argument-1", "observable": "yes", "restricts": "yes"},
+  {"id": "one", "text": "argument-2 is one character at execution: a longer one raises EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "written", "text": "a longer argument-2 written in the source is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "one_class_of_the_arguments_of_trim_and_substitute", "test-digest": "bcf0b4fd08287f86", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "trim-alphanumeric-character-of-national-item", "test-digest": "3e7a47267c88aed7", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "trim-national-character-of-alphanumeric-item", "test-digest": "4671695444df1de2", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "trim_of_one_character_at_run_time", "test-digest": "b8f7141eafdfe216", "shows": ["one"], "how": "read", "reader": "opus"}]}

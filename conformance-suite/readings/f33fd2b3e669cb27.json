@@ -1,0 +1,11 @@
+{"rule-digest": "f33fd2b3e669cb27",
+ "parts": [
+  {"id": "program", "text": "a recursive source element: a program with the RECURSIVE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "contained", "text": "a recursive source element: a program contained in a recursive program", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "a recursive source element: a function", "observable": "yes", "restricts": "yes"},
+  {"id": "method", "text": "a recursive source element: a method", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb137-commit-recursive", "test-digest": "a8a016e26a239cd7", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "pb3540_commit_in_object_method", "test-digest": "5e581fde823656c1", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "strong14-commit-contained-recursive", "test-digest": "65eced033f2ab73b", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "strong14-commit-in-function", "test-digest": "63d444f289c9e209", "shows": ["function"], "how": "read", "reader": "opus"}]}

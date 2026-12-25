@@ -1,0 +1,14 @@
+{"rule-digest": "2c9a4228989428e0",
+ "parts": [
+  {"id": "keys", "text": "ASCENDING, DESCENDING, several keys", "observable": "yes", "restricts": "no"},
+  {"id": "duplicates", "text": "WITH DUPLICATES IN ORDER", "observable": "yes", "restricts": "no"},
+  {"id": "collating-one", "text": "COLLATING SEQUENCE IS one or two alphabets", "observable": "yes", "restricts": "no"},
+  {"id": "collating-for", "text": "FOR ALPHANUMERIC and FOR NATIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "procedures", "text": "INPUT and OUTPUT PROCEDURE, THROUGH", "observable": "yes", "restricts": "no"},
+  {"id": "using-giving", "text": "USING and GIVING", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "format 2, KEY omitted", "observable": "yes", "restricts": "no"},
+  {"id": "alternatives", "text": "OUTPUT PROCEDURE and GIVING together are refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "FMT-14_9_40_2", "test-digest": "6fac21a9a2619969", "shows": ["keys", "duplicates"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-sort-output-procedure-and-giving", "test-digest": "2267218e027df213", "shows": ["alternatives"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_sort_key_and_format_control", "test-digest": "30d92bfa8262d749", "shows": ["using-giving"], "how": "read", "reader": "claude-opus-5-6"}]}

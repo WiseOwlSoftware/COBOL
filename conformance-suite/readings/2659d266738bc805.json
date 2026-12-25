@@ -1,0 +1,9 @@
+{"rule-digest": "2659d266738bc805",
+ "parts": [
+  {"id": "output", "text": "The OUTPUT phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "extend", "text": "The EXTEND phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_45_2-7", "test-digest": "ae19d161fd41bd95", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_45_2-7-3", "test-digest": "88bad7a12d60dd68", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "use-85-extend-phrase-twice", "test-digest": "dfac3fd7c22c3315", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "use-85-output-phrase-twice", "test-digest": "21ca05ce085ac2d5", "shows": ["output"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "2ee56b158afb06b8",
+ "parts": [
+  {"id": "national", "text": "printing and displaying data containing national characters", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "is dependent on devices capable of processing the coded character sets supported by the implementation"},
+  {"id": "source", "text": "source code with extended letters and national literals", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "names_with_extended_letters_and_a_national_literal", "test-digest": "ea74cff7dc5ad1ac", "shows": ["source"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_display_of_national_of", "test-digest": "bff69b71da909d8b", "shows": [], "how": "read", "reader": "sonnet"}]}

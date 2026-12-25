@@ -1,0 +1,5 @@
+{"rule-digest": "463c07e22509e8e3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:A.1.2.3 GR29", "quote": "the results are undefined"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_3-29", "test-digest": "9074d4df1267f762", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

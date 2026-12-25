@@ -1,0 +1,8 @@
+{"rule-digest": "360906bc180b2567",
+ "parts": [
+  {"id": "moved", "text": "with COLUMN the content of the sum counter is moved to the printable item by the rules of MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "if the size error indicator is set EC-REPORT-SUM-SIZE is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "and the printable item is filled with spaces", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_52_3-4", "test-digest": "28966b4c1cca892f", "shows": ["moved"], "how": "read", "reader": "opus"},
+  {"test": "pb5643_sum_size_error_raise_time", "test-digest": "fd784c9743d0dbe2", "shows": ["exception"], "how": "read", "reader": "sonnet"}]}

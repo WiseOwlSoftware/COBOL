@@ -1,0 +1,5 @@
+{"rule-digest": "740045108bbadc86",
+ "parts": [
+  {"id": "aligned", "text": "the subject is aligned on the first bit of the first available byte, with implicit filler bits", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_1_3-1", "test-digest": "766bd11556a8f3b4", "shows": ["aligned"], "how": "read", "reader": "opus"}]}

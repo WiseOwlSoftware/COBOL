@@ -1,0 +1,6 @@
+{"rule-digest": "1d31f5fd16c2afc3",
+ "parts": [
+  {"id": "rule", "text": "defines sending and receiving operand", "observable": "no", "restricts": "no", "clause": "§2023:14.6.7", "quote": "An operand is a sending operand if its contents prior to the execution of a statement may be used by the execution of the statement."}],
+ "pairs": [
+  {"test": "2002-GR-14_5_7-p1", "test-digest": "6567573905ddba49", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_7-p1", "test-digest": "2e6946999fa62e40", "shows": [], "how": "read", "reader": "sonnet"}]}

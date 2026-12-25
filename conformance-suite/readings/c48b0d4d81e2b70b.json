@@ -1,0 +1,7 @@
+{"rule-digest": "c48b0d4d81e2b70b",
+ "parts": [
+  {"id": "rule", "text": "uppercase letters replaced by lowercase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_45_2-1", "test-digest": "ff93fdb45dde64a3", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf38_06", "test-digest": "bb9260818c50c182", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb25_figurative_intrinsic_argument", "test-digest": "a039702914af2b06", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

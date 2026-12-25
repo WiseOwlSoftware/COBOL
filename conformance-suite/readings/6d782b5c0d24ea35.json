@@ -1,0 +1,6 @@
+{"rule-digest": "6d782b5c0d24ea35",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "set_locale_to_another_locale", "test-digest": "ce873171d6cba22f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_locale_user_default_and_category", "test-digest": "59b8427582dd7740", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

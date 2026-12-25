@@ -1,0 +1,12 @@
+{"rule-digest": "44b79bc43880ded1",
+ "parts": [
+  {"id": "data", "text": "a data item without a name is a FILLER item", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "so is a report item", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "so is a screen item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_14_3-15", "test-digest": "737ff3b0019bfcf6", "shows": ["screen"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-13_16_18_2-1", "test-digest": "70338a49132f5de9", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["report"], "how": "read", "reader": "sonnet"},
+  {"test": "g2ent01_filler_ws_cd_record", "test-digest": "c077f151abd9f24d", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "g2ent01_filler_ws_cd_record-ws", "test-digest": "b233b4968ee18b13", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "suite23_filler_and_unnamed_report_items", "test-digest": "95ab6d85025abe64", "shows": ["data", "report"], "how": "read", "reader": "opus"}]}

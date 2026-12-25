@@ -1,0 +1,6 @@
+{"rule-digest": "5920cba8cafa60e7",
+ "parts": [
+  {"id": "largest", "text": "integer-1 shall be the record size of the largest record description entry; integer-3 shall be the largest record description entry", "observable": "yes", "restricts": "no"},
+  {"id": "smallest", "text": "If format 2 is implied, integer-2 shall be the record size of the smallest record description entry", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.43.3 GR5", "quote": "This implicit RECORD clause is defined by the implementor with the following characteristics"}],
+ "pairs": [
+  {"test": "2014-GR-13_18_43_3-5", "test-digest": "3ebb43a23843f1ea", "shows": ["largest"], "how": "read", "reader": "opus"}]}

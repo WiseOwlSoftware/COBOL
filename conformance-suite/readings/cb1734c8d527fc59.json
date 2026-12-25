@@ -1,0 +1,5 @@
+{"rule-digest": "cb1734c8d527fc59",
+ "parts": [
+  {"id": "none", "text": "SELECT WHEN in the working-storage, local-storage and linkage sections has no effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2sw02_select_when_storage_sections_no_effect", "test-digest": "fa1846d666cd43c1", "shows": ["none"], "how": "read", "reader": "opus"}]}

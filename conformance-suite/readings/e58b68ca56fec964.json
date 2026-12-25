@@ -1,0 +1,14 @@
+{"rule-digest": "e58b68ca56fec964",
+ "parts": [
+  {"id": "identifier-1", "text": "identifier-1 shall reference a data item of category alphanumeric or national", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-2", "text": "identifier-2 shall reference a data item of category alphanumeric or national", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-3", "text": "identifier-3 shall reference a data item of category alphanumeric or national", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-5", "text": "identifier-5 shall reference a data item of category alphanumeric or national", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_44_2-2", "test-digest": "e05d48a9f842cff9", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
+  {"test": "pb155-unstring-numeric-delimiter", "test-digest": "da2912f138f3295d", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "pb2586-unstring-alphabetic-sender", "test-digest": "5614c486d97906b0", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "unstring-delimiter-alphabetic", "test-digest": "9681e3e686a9621c", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "unstring-delimiter-in-alphabetic", "test-digest": "9980f503d935df69", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "unstring-delimiter-in-numeric", "test-digest": "bd6113cdbcab7d4d", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "unstring-sender-numeric", "test-digest": "2481f1d29d8a677f", "shows": ["identifier-1"], "how": "read", "reader": "opus"}]}

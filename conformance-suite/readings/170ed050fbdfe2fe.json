@@ -1,0 +1,11 @@
+{"rule-digest": "170ed050fbdfe2fe",
+ "parts": [
+  {"id": "literal", "text": "a nonnumeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "item", "text": "an alphanumeric data item", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "spaces before, after and between", "observable": "yes", "restricts": "no"},
+  {"id": "signs", "text": "a leading or trailing + or -, or a trailing CR or DB", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "digits, digits with a point and no fraction, and a fraction with no integer digits", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "content", "text": "another content makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "1989-AR-A_2_29_3-1", "test-digest": "4cbc337bb70a7aee", "shows": ["literal", "spaces"], "how": "read", "reader": "opus"}]}

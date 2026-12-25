@@ -1,0 +1,5 @@
+{"rule-digest": "80aa2d8e5122efe5",
+ "parts": [
+  {"id": "rule", "text": "positions with no printable item are spaces", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_z01", "test-digest": "16f38cfd2917559c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

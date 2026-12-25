@@ -1,0 +1,8 @@
+{"rule-digest": "0c558ff2eb83bbeb",
+ "parts": [
+  {"id": "data-name", "text": "data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "screen-name", "text": "screen-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "FILLER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_14_3-15", "test-digest": "737ff3b0019bfcf6", "shows": ["screen-name"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_filler_and_unnamed_report_items", "test-digest": "95ab6d85025abe64", "shows": ["data-name", "filler"], "how": "read", "reader": "opus"}]}

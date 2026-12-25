@@ -1,0 +1,11 @@
+{"rule-digest": "bc8b6e302827689f",
+ "parts": [
+  {"id": "digits", "text": "the basic digits 0 through 9 are hexadecimal digits", "observable": "yes", "restricts": "no"},
+  {"id": "letters", "text": "the basic letters A through F are hexadecimal digits", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "no other character is a hexadecimal digit", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "da3_hex_literal_operand", "test-digest": "b4d45b0df24381e5", "shows": ["digits"], "how": "read", "reader": "sonnet"},
+  {"test": "hexadecimal-literal-with-the-letter-g", "test-digest": "5e3daa8220608d45", "shows": ["others"], "how": "read", "reader": "sonnet"},
+  {"test": "hexadecimal_literal_of_digits_control", "test-digest": "ddedd7d3353f2315", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "literals_of_every_opening_delimiter", "test-digest": "c1c164758e4e8bf8", "shows": ["digits", "letters"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1545_hex_alphanumeric_literal_2023", "test-digest": "ecba70cbf54b3516", "shows": ["digits", "letters"], "how": "read", "reader": "sonnet"}]}

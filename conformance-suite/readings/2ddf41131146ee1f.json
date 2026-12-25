@@ -1,0 +1,5 @@
+{"rule-digest": "2ddf41131146ee1f",
+ "parts": [
+  {"id": "returns", "text": "the method ends and control returns", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the RETURNING item is the result", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

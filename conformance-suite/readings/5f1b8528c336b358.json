@@ -1,0 +1,7 @@
+{"rule-digest": "5f1b8528c336b358",
+ "parts": [
+  {"id": "returned", "text": "a reference to the factory object is returned", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "the factory object of the class of the object, not of the class in the description of the reference", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "base_class_interfaces_by_name", "test-digest": "4178b9a2d092721a", "shows": ["returned", "class"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7270_base_named_by_a_program", "test-digest": "c041e27b441698b7", "shows": ["returned"], "how": "read", "reader": "claude-opus-5-6"}]}

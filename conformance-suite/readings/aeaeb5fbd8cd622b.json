@@ -1,0 +1,6 @@
+{"rule-digest": "aeaeb5fbd8cd622b",
+ "parts": [
+  {"id": "distribution", "text": "a number of a rectangular distribution", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is numeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_35_1-p1", "test-digest": "4d4f74614a227a82", "shows": [], "how": "read", "reader": "opus"}]}

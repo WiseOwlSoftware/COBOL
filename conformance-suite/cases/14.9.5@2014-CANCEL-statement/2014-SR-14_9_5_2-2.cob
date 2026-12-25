@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_5_2-2
-      *> rules: [2014-SR-14.9.5.2-2]
-      *> accept: [2014]
+      *> rules: [2014-SR-14.9.5.2-2, SR-14.9.5.3-2]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.5.2 SR2 (CANCEL statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

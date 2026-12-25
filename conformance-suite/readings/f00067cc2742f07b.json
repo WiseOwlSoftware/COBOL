@@ -1,0 +1,9 @@
+{"rule-digest": "f00067cc2742f07b",
+ "parts": [
+  {"id": "required", "text": "The PICTURE clause must be specified for every elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "index", "text": "an index data item, in which case use of this clause is prohibited", "observable": "yes", "restricts": "yes"},
+  {"id": "renames", "text": "the subject of the RENAMES clause, in which case use of this clause is prohibited", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "dde-picture-on-a-renames-entry", "test-digest": "62a97bc1f7057b44", "shows": ["renames"], "how": "read", "reader": "opus"},
+  {"test": "dde-picture-on-index", "test-digest": "02044aa00700e7ca", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "pb487-picture-required-elementary", "test-digest": "f96fc3af37439bd2", "shows": ["required"], "how": "read", "reader": "opus"}]}

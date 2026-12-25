@@ -1,0 +1,4 @@
+{"rule-digest": "4e67de1e5621fb5d",
+ "parts": [
+  {"id": "invalid", "text": "a format 2 READ of an absent optional file gives the invalid key condition", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

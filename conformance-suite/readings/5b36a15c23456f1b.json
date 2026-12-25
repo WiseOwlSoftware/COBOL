@@ -1,0 +1,7 @@
+{"rule-digest": "5b36a15c23456f1b",
+ "parts": [
+  {"id": "effect", "text": "the effect on the function", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.39.4", "quote": "The effect of the SET statement on the function whose address is being stored in the function-pointer is implementor-defined."}],
+ "pairs": [
+  {"test": "2014-GR-14_9_35_3-15", "test-digest": "6cafdfed59a96baa", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

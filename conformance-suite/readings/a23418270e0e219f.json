@@ -1,0 +1,8 @@
+{"rule-digest": "a23418270e0e219f",
+ "parts": [
+  {"id": "expression", "text": "an arithmetic expression with an integer value is the argument", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value of the expression is used", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "the operational sign of the value is used", "observable": "yes", "restricts": "no"},
+  {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1989-AR-A_2_2-4", "test-digest": "af642e5fb6c0f27c", "shows": ["expression", "value", "sign"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "28b725959d3e75f0",
+ "parts": [
+  {"id": "numeric", "text": "a) If the formal parameter is numeric, the rules of COMPUTE", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "b) If the formal parameter is an index data item, the rules of SET", "observable": "yes", "restricts": "no"},
+  {"id": "any-length", "text": "c) ANY LENGTH: its length is considered to match the length of the argument", "observable": "yes", "restricts": "no"},
+  {"id": "move", "text": "d) Otherwise, the rules of MOVE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1114_call_content_float_formal", "test-digest": "ddc2257bee7e204e", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb165_content_conformance", "test-digest": "b2031a077b05f4d1", "shows": ["numeric", "any-length", "move"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": ["index", "move"], "how": "read", "reader": "sonnet"}]}

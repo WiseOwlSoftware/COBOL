@@ -1,0 +1,8 @@
+{"rule-digest": "150c69cc1427ac53",
+ "parts": [
+  {"id": "returning", "text": "a) the RETURNING item is set to NULL", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "b) the address of data-name-1 is set to NULL", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "c) EC-STORAGE-NOT-AVAIL is set to exist", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_3_3-5", "test-digest": "3fff545a9a2171cd", "shows": ["returning", "condition"], "how": "read", "reader": "opus"},
+  {"test": "pb151_allocate", "test-digest": "84d1c820bdec4477", "shows": ["returning", "condition"], "how": "read", "reader": "opus"}]}

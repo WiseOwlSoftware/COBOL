@@ -1,0 +1,4 @@
+{"rule-digest": "1449b6c6f431ed56",
+ "parts": [
+  {"id": "identify", "text": "a record is identified by the value of its keys", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

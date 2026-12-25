@@ -1,0 +1,7 @@
+{"rule-digest": "ed0b4c7fb394908c",
+ "parts": [
+  {"id": "numeric", "text": "a numeric item is compared as two numeric operands", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "an index data item is compared as two index data items", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "another item is compared as two nonnumeric operands", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5774_control_index_data_item_85", "test-digest": "6f61215e5a5b751d", "shows": ["index"], "how": "read", "reader": "opus"}]}

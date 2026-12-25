@@ -1,0 +1,5 @@
+{"rule-digest": "30589951eb6d1334",
+ "parts": [
+  {"id": "initialized", "text": "Data items in the local-storage section are initialized as indicated in the VALUE clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_5_3-2", "test-digest": "b30cfa85a43065dc", "shows": ["initialized"], "how": "read", "reader": "opus"}]}

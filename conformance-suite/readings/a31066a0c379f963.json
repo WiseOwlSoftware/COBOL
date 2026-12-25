@@ -1,0 +1,5 @@
+{"rule-digest": "a31066a0c379f963",
+ "parts": [
+  {"id": "rule", "text": "an entry with no data-name is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf09_06", "test-digest": "233ef326ea25b4fa", "shows": ["rule"], "how": "read", "reader": "opus"}]}

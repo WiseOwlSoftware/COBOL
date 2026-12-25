@@ -8,5 +8,5 @@
   {"test": "c13d-rgd-level-1-without-type", "test-digest": "131e5c8fa3bd9bb1", "shows": ["type-required"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-next-group-below-level-1", "test-digest": "fa67fcfeb20c208c", "shows": ["next-group-format-1"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-type-below-level-1", "test-digest": "15dc8c7bfb444662", "shows": ["type-format-1"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["forms"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["forms"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["forms"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["forms"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "479dcf73c352daec",
+ "parts": [
+  {"id": "expo", "text": "a violated exponentiation rule with no SIZE ERROR phrase sets EC-SIZE-EXPONENTIATION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_sdidi_pow_zero_exponent", "test-digest": "742b172b55de2a34", "shows": ["expo"], "how": "read", "reader": "sonnet"}]}

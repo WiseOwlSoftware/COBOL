@@ -1,0 +1,5 @@
+{"rule-digest": "b0c5da2e841246b4",
+ "parts": [
+  {"id": "format", "text": "FUNCTION TEST-DATE-YYYYMMDD ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

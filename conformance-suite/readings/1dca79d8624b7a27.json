@@ -1,0 +1,8 @@
+{"rule-digest": "1dca79d8624b7a27",
+ "parts": [
+  {"id": "exists", "text": "a result larger than the resultant item can hold sets a size error condition", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "the condition is EC-SIZE-TRUNCATION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_4-L3_3", "test-digest": "e0b1af6eec4e8852", "shows": ["exists"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7711_float_underflow_2002", "test-digest": "e6159a2ac29d7727", "shows": ["exists"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_size_error_condition_names", "test-digest": "9e170ded1dddb495", "shows": ["name"], "how": "read", "reader": "sonnet"}]}

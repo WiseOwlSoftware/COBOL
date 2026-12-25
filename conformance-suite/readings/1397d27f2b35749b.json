@@ -1,0 +1,5 @@
+{"rule-digest": "1397d27f2b35749b",
+ "parts": [
+  {"id": "labels", "text": "labels exist and have the form that the implementor specifies", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.3.6.3 GR2", "quote": "the labels conform to the implementor's label specifications"}],
+ "pairs": [
+  {"test": "1985-GR-VII_3_6_3-2", "test-digest": "082087b023bfc6d2", "shows": [], "how": "read", "reader": "opus"}]}

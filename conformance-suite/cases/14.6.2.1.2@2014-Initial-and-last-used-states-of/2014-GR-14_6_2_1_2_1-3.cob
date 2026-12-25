@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-14_6_2_1_2_1-3
-      *> rules: [2014-GR-14.6.2.1.2.1-3]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.6.2.1.2.1-3, GR-14.6.2.3.2-3,
+      *>    2002-GR-14.5.2.1.2.1-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.6.2.1.2.1 GR3 (Initial and last-used states of data).
       *> An output test: the program must translate and run at 2014 and

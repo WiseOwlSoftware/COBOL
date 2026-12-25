@@ -1,0 +1,7 @@
+{"rule-digest": "64c9267cceec6bf4",
+ "parts": [
+  {"id": "creates", "text": "a successful OPEN OUTPUT creates the file", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "the file contains no records", "observable": "yes", "restricts": "no"},
+  {"id": "page", "text": "the positioning with respect to physical page boundaries", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4", "quote": "the positioning of the output medium with respect to physical page boundaries is implementor-defined"}],
+ "pairs": [
+  {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": ["creates", "empty"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "b834d6e30e290dc5",
+ "parts": [
+  {"id": "value", "text": "arithmetic-expression-1 is evaluated as a compile-time arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "the class and category of constant-name-1 is numeric", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "Constant-name-1 is an integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_10_4-4", "test-digest": "1b5cf055165abbc8", "shows": ["value", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "l1c05_constant_expr_truncated_integer", "test-digest": "be9ebbe7e03c3989", "shows": ["value", "numeric", "integer"], "how": "read", "reader": "sonnet"}]}

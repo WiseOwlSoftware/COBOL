@@ -1,0 +1,6 @@
+{"rule-digest": "11510c6f822e5d08",
+ "parts": [
+  {"id": "levels", "text": "level-1 and level-2 names cover the level-3 names for checking and declaratives", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1-p5", "test-digest": "03dbb437dd85edbd", "shows": ["levels"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_level_2_names_select_declaratives", "test-digest": "f555533f4b07eb5e", "shows": ["levels"], "how": "read", "reader": "sonnet"}]}

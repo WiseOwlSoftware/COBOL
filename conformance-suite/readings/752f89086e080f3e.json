@@ -1,0 +1,9 @@
+{"rule-digest": "752f89086e080f3e",
+ "parts": [
+  {"id": "accept", "text": "values of argument-1 from zero upward are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "excl", "text": "a negative value of argument-1 is rejected at execution (EC-ARGUMENT-FUNCTION)", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "a source program that writes a negative argument-1 is not permitted", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "2002-AR-15_8_2-2", "test-digest": "42aadd69fc84d5ca", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "argument_values_excluded_from_2002", "test-digest": "08e14c3e89777d40", "shows": ["accept", "excl"], "how": "read", "reader": "opus"},
+  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["accept", "excl"], "how": "read", "reader": "opus"}]}

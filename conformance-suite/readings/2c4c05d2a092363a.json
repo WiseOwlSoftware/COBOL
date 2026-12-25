@@ -1,0 +1,9 @@
+{"rule-digest": "2c4c05d2a092363a",
+ "parts": [
+  {"id": "decimal-accept", "text": "standard-decimal: 34 significand digits are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "decimal-reject", "text": "standard-decimal: more than 34 is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "standard-binary: at most 35 digits", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
+ "pairs": [
+  {"test": "AR-15_69_3-3", "test-digest": "9ed827c56e564a81", "shows": ["decimal-accept"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_family_34_digits_standard_decimal", "test-digest": "0a54e175e0f04a18", "shows": ["decimal-accept"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_family_35_digits_standard_decimal", "test-digest": "adaf889448a828bf", "shows": ["decimal-accept", "decimal-reject"], "how": "read", "reader": "sonnet"}]}

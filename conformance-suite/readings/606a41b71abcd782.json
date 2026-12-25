@@ -1,0 +1,8 @@
+{"rule-digest": "606a41b71abcd782",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_2_6_1-p1-use-85", "test-digest": "35f165e41f49fafd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_27_4-5", "test-digest": "ff60285f74121b25", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_27_4-6", "test-digest": "ed222bbae326d770", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_status_updated_2023", "test-digest": "20bdd48e58e50424", "shows": ["rule"], "how": "read", "reader": "opus"}]}

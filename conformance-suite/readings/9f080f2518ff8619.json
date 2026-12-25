@@ -1,0 +1,5 @@
+{"rule-digest": "9f080f2518ff8619",
+ "parts": [
+  {"id": "format", "text": "FUNCTION RANDOM [ ( [ argument-1 ] ) ]", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_75_2", "test-digest": "f144bab581c15923", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

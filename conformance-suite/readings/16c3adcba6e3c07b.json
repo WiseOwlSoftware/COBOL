@@ -1,0 +1,7 @@
+{"rule-digest": "16c3adcba6e3c07b",
+ "parts": [
+  {"id": "random", "text": "random access: the record identified by the relative key is removed", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "the same in dynamic access", "observable": "yes", "restricts": "no"},
+  {"id": "invalid-key", "text": "no such record: the invalid key condition exists", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f23_03", "test-digest": "e7074590d6479236", "shows": ["random", "dynamic", "invalid-key"], "how": "read", "reader": "opus"}]}

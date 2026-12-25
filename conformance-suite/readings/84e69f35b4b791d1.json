@@ -1,0 +1,5 @@
+{"rule-digest": "84e69f35b4b791d1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb8102_evaluate_single_literal_operands", "test-digest": "b70dc328a7552b78", "shows": [], "how": "read", "reader": "opus"}]}

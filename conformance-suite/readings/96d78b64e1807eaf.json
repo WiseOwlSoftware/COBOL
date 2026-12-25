@@ -1,0 +1,9 @@
+{"rule-digest": "96d78b64e1807eaf",
+ "parts": [
+  {"id": "order", "text": "the arguments are evaluated from left to right", "observable": "yes", "restricts": "no"},
+  {"id": "nested", "text": "an argument may be or contain a function-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "same-function", "text": "also of the same function", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "function_argument_is_the_same_function", "test-digest": "7d702c468ddf18ab", "shows": ["order", "nested", "same-function"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8001_evaluate_quotient_subject_whole", "test-digest": "e9747ad6c09e5fd3", "shows": ["order", "nested"], "how": "read", "reader": "opus"},
+  {"test": "udf_arg_order", "test-digest": "20382d90dfe80d90", "shows": ["order", "nested"], "how": "read", "reader": "opus"}]}

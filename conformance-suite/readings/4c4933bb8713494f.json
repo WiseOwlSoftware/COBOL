@@ -1,0 +1,5 @@
+{"rule-digest": "4c4933bb8713494f",
+ "parts": [
+  {"id": "cap", "text": "native arithmetic: at most 31 significand digits", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["cap"], "how": "read", "reader": "sonnet"}]}

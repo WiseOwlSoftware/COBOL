@@ -1,0 +1,5 @@
+{"rule-digest": "61d84917174a3d72",
+ "parts": [
+  {"id": "gregorian", "text": "Gregorian leap years per ISO 8601", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_4-p1", "test-digest": "7c4a46e9a64d2447", "shows": ["gregorian"], "how": "read", "reader": "sonnet"}]}

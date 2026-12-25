@@ -1,0 +1,6 @@
+{"rule-digest": "d5d41e1856148294",
+ "parts": [
+  {"id": "own", "text": "available in the record area when file-name-1 is specified in a SAME RECORD AREA clause", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "also available as a record of other file-names referenced in the same SAME RECORD AREA clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["others"], "how": "read", "reader": "claude-opus-5-6"}]}

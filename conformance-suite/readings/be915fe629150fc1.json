@@ -1,0 +1,8 @@
+{"rule-digest": "be915fe629150fc1",
+ "parts": [
+  {"id": "argument", "text": "an argument passed by reference: the maximum length is used", "observable": "yes", "restricts": "no"},
+  {"id": "formal", "text": "a formal parameter: the maximum length is used", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "passed by content, the length is that of a sending data item under the OCCURS clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14-odo-formal-longer-than-argument", "test-digest": "efa3788157684fa6", "shows": ["formal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_odo_formal_maximum_length", "test-digest": "08bc05521633da90", "shows": [], "how": "read", "reader": "opus"}]}

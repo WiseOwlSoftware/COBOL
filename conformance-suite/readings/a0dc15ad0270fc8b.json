@@ -1,0 +1,9 @@
+{"rule-digest": "a0dc15ad0270fc8b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_20_2-6", "test-digest": "be65216640bac724", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-AR-15_81_2-1", "test-digest": "c57475509cea7b85", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_year_to_yyyy_defaults_and_sum_window", "test-digest": "6a0c5fc422805e4e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb311_date_day_windowing_r6_bounds", "test-digest": "0d3261d3a937beb0", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_date_windowing", "test-digest": "5bc58bc5bb97c59c", "shows": [], "how": "read", "reader": "sonnet", "places": 2}]}

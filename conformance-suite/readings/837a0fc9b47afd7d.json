@@ -1,0 +1,5 @@
+{"rule-digest": "837a0fc9b47afd7d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "comm-purge-input-cd", "test-digest": "00b8096709bf094e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

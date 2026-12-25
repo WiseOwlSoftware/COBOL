@@ -146,6 +146,23 @@ public sealed class RecordFormatTests
     }
 
     [Fact]
+    public void SelectWhen_OfTheOnlyEntry_SelectsItWhenItsConditionIsTrue_AndNoEntryIsStatus45()
+    {
+        // 01 R. 05 TAG PIC X. 88 IS-A VALUE "A". 05 TEXT PIC X(4). The number of entries does not matter: §2023:13.18.51.4 GR3 selects the entry whose condition is
+        // true, and GR4 gives a record without one I-O status 45. GR2: a WRITE of the record-name does not evaluate the condition.
+        var plan = new RecordPlan(5, new RecordStep(RecordStepKind.Display, 0, 1), new RecordStep(RecordStepKind.Display, 1, 4));
+        var format = new RecordFormat(RecordFormatKinds.Character, [plan], selectorOffset: 0) { Select = image => image[0] == 'A' ? 0 : -1 };
+
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("AHEY!", out string written));
+        Assert.Equal("AHEY!", written);
+        Assert.Equal(RecordFormat.Failure.None, format.ToInternal(written, out string read));
+        Assert.Equal("AHEY!", read);
+        Assert.Equal(RecordFormat.Failure.NoRecordSelected, format.ToExternal("ZHEY!", out _));
+        Assert.Equal(RecordFormat.Failure.NoRecordSelected, format.ToInternal("ZHEY!", out _));
+        Assert.Equal(RecordFormat.Failure.None, format.ToExternal("ZHEY!", out _, namedEntry: 0));
+    }
+
+    [Fact]
     public void ToExternal_WithANamedEntry_FormatsByThatEntryAndNeverEvaluatesTheSelector()
     {
         // §2023:13.18.51.4 GR2: a WRITE or REWRITE of record-name-1 is formatted by the entry it names; the clauses have no effect, so a tag no clause selects is no status 45.

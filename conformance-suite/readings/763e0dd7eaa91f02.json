@@ -1,0 +1,6 @@
+{"rule-digest": "763e0dd7eaa91f02",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb399-evaluate-fewer-objects-than-subjects", "test-digest": "131f5f0ca7e41371", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb399-evaluate-more-objects-than-subjects", "test-digest": "f1eda012a4a557e6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "553ef385df4f39c8",
+ "parts": [
+  {"id": "sum", "text": "the sum of the operands is subtracted from literal-2 or identifier-2 and stored in identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "standard arithmetic: operand-2 less the operands added in the order specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_40_3-2", "test-digest": "e539b97921d778f3", "shows": ["standard"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_40_3-2-2", "test-digest": "cdd70d836cd91a3e", "shows": ["sum"], "how": "read", "reader": "opus"}]}

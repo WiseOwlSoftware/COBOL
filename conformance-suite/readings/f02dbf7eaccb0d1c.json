@@ -1,0 +1,6 @@
+{"rule-digest": "f02dbf7eaccb0d1c",
+ "parts": [
+  {"id": "one", "text": "DESTINATION IS identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "more than one identifier", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_default_and_destination_forms", "test-digest": "966c2c8ce2452cf5", "shows": ["one", "several"], "how": "read", "reader": "opus"}]}

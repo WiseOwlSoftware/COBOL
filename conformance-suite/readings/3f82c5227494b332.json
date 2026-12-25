@@ -1,0 +1,9 @@
+{"rule-digest": "3f82c5227494b332",
+ "parts": [
+  {"id": "rule", "text": "the ratio of an annuity paid at the end of each period, interest applied before the payment", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_6_1-p1", "test-digest": "291ae3b22fa77a72", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_9_3-1", "test-digest": "dab14110c9879d8e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-15_9_2", "test-digest": "38a8d4d0420fd1e9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1041_trig_log_arc_exact_argument", "test-digest": "9e3ec0e8e62953e7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

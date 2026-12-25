@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: group_usage_implied_for_subordinate_groups
       *> rules: [GR-13.16.4-1, GR-13.16.4-2, GR-8.5.2.10-3,
-      *>    GR-8.5.2.5-3]
+      *>    GR-8.5.2.5-3, FMT-13.16.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

@@ -1,0 +1,11 @@
+{"rule-digest": "c6e1caead5ed5e3b",
+ "parts": [
+  {"id": "write", "text": "WRITE FILE writes a record from an operand outside the file", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-record", "text": "the implicit record for an identifier has the description and size of that identifier", "observable": "yes", "restricts": "no"},
+  {"id": "function-record", "text": "the implicit record for a function has the length of its value", "observable": "yes", "restricts": "no"},
+  {"id": "literal-record", "text": "the implicit record for a literal has the class and length of the literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5579_write_file_indexed_relative_2002", "test-digest": "585b64aafc195544", "shows": ["write"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_write_file_sequential_2002", "test-digest": "0ffb48cbd416d5e7", "shows": ["write"], "how": "read", "reader": "opus"},
+  {"test": "pb8135_write_file_operand_size_depending", "test-digest": "bc1b033a6794bf26", "shows": ["identifier-record", "literal-record"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_write_file_function_length", "test-digest": "f664adcc66b6fd08", "shows": ["function-record"], "how": "read", "reader": "opus"}]}

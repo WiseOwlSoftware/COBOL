@@ -1,0 +1,5 @@
+{"rule-digest": "b53d8badbb1e45fc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb117_trim_sequential", "test-digest": "656b472268d6b6a2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

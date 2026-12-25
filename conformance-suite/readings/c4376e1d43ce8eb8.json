@@ -1,0 +1,10 @@
+{"rule-digest": "c4376e1d43ce8eb8",
+ "parts": [
+  {"id": "named-edit", "text": "a LOCALE item with a locale-name is edited by that locale's LC_MONETARY", "observable": "yes", "restricts": "no"},
+  {"id": "named-deedit", "text": "and de-edited by it", "observable": "yes", "restricts": "no"},
+  {"id": "current-edit", "text": "without a name, by the locale current at editing", "observable": "yes", "restricts": "no"},
+  {"id": "current-deedit", "text": "de-editing by the locale current at de-editing", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_6-6", "test-digest": "65d0ad4a6696fa90", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_locale_of_editing_and_de_editing", "test-digest": "25dbef1887bb1880", "shows": ["named-edit", "named-deedit", "current-edit", "current-deedit"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_picture_locale_category_monetary", "test-digest": "acb1718a37932efe", "shows": ["named-edit", "current-edit"], "how": "read", "reader": "sonnet"}]}

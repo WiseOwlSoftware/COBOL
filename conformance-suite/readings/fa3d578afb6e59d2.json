@@ -1,0 +1,11 @@
+{"rule-digest": "fa3d578afb6e59d2",
+ "parts": [
+  {"id": "anum", "text": "an alphanumeric format argument-1 gives an alphanumeric result", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national format argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nattype", "text": "the result of a national format is national", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "argument-4 gives the offset", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the formatted date and time", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_fdt_argument1_literal_kinds", "test-digest": "1ffe05f268e5b473", "shows": ["anum", "nat", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_fdt_general_format", "test-digest": "1ff22327a033b339", "shows": ["anum", "off", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["nat", "nattype", "off", "value"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "63d7eecd9b22b8c8",
+ "parts": [
+  {"id": "formal", "text": "either the formal parameter is an object reference, the corresponding argument shall be an object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "argument", "text": "the corresponding argument is an object reference, the formal parameter shall be an object reference", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1_2_1-p1-2", "test-digest": "3f20034f6851bf4a", "shows": ["argument"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_2_3_2-p3-2", "test-digest": "ac0917093e501090", "shows": ["formal"], "how": "read", "reader": "opus"}]}

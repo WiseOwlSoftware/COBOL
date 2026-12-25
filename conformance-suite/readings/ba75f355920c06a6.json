@@ -1,0 +1,7 @@
+{"rule-digest": "ba75f355920c06a6",
+ "parts": [
+  {"id": "ref", "text": "the forbidden argument is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_40_3-6", "test-digest": "8acc25e8319bac51", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "formatted-datetime-with-an-offset-for-a-local-format", "test-digest": "c9a2130f3341d6ad", "shows": ["ref"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "1eb42a769e047776", "shows": [], "how": "read", "reader": "sonnet"}]}

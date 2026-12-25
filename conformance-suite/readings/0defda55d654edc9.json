@@ -1,0 +1,8 @@
+{"rule-digest": "0defda55d654edc9",
+ "parts": [
+  {"id": "accepted", "text": "an absolute or relative NEXT GROUP within the limits", "observable": "yes", "restricts": "no"},
+  {"id": "absolute", "text": "the integer is greater than the last line of the heading and less than FIRST DETAIL", "observable": "yes", "restricts": "yes"},
+  {"id": "relative", "text": "the sum is less than FIRST DETAIL", "observable": "yes", "restricts": "yes"},
+  {"id": "next-page", "text": "NEXT PAGE: the heading is alone on the first page", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["accepted", "next-page"], "how": "read", "reader": "opus"}]}

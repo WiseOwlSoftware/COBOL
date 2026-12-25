@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-report-name-in-two-files", "test-digest": "84a625ae9ab5efc4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-report-name-in-two-files", "test-digest": "84a625ae9ab5efc4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1285-report-in-two-clauses", "test-digest": "0f7ddb0b27c24fab", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "db5e3a3cd0f323f6",
+ "parts": [
+  {"id": "value", "text": "the character showing the comparison result", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "national arguments", "observable": "yes", "restricts": "no"},
+  {"id": "alph", "text": "alphabetic arguments", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "argument-3 locale-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_35", "test-digest": "0d6adb0d1022683c", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_35-2", "test-digest": "f7447db358484285", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["value", "nat", "alph", "locale"], "how": "read", "reader": "sonnet"}]}

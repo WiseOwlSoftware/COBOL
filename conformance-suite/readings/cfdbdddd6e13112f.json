@@ -1,0 +1,8 @@
+{"rule-digest": "cfdbdddd6e13112f",
+ "parts": [
+  {"id": "use", "text": "a USE procedure of a control footing gets the prior values", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "a SOURCE clause of a control footing gets the prior values", "observable": "yes", "restricts": "no"},
+  {"id": "terminate", "text": "at TERMINATE the control and report footings get the prior values", "observable": "yes", "restricts": "no"},
+  {"id": "current", "text": "other data items have their current values", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_20_4-13", "test-digest": "9272cd419b23d5d2", "shows": ["use"], "how": "read", "reader": "opus"}]}

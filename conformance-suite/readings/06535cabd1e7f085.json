@@ -1,0 +1,10 @@
+{"rule-digest": "06535cabd1e7f085",
+ "parts": [
+  {"id": "named", "text": "the declarative whose USE names the exception-name runs", "observable": "yes", "restricts": "no"},
+  {"id": "higher", "text": "or a USE naming a higher level of its hierarchy", "observable": "yes", "restricts": "no"},
+  {"id": "abort", "text": "when it completes normally the run unit ends abnormally", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_2-2", "test-digest": "60f589fb5f42395e", "shows": ["named", "abort"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7510-file-status-subscript-bound-2002", "test-digest": "1b93f1e28a3b11ef", "shows": ["named", "abort"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7510-relative-key-subscript-bound-2002", "test-digest": "5565079fc07c3902", "shows": ["named", "abort"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_length_before_reference_modification", "test-digest": "66b55eec4196187a", "shows": ["higher"], "how": "read", "reader": "sonnet"}]}

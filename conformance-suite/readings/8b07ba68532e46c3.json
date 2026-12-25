@@ -1,0 +1,11 @@
+{"rule-digest": "8b07ba68532e46c3",
+ "parts": [
+  {"id": "once", "text": "the initial evaluation is done once, before any resultant changes", "observable": "yes", "restricts": "no"},
+  {"id": "startid", "text": "item identification for the initial evaluation is done at the start", "observable": "yes", "restricts": "no"},
+  {"id": "initerr", "text": "a size error in the initial evaluation changes no resultant", "observable": "yes", "restricts": "no"},
+  {"id": "ltr", "text": "resultants are stored left to right, each identified as it is accessed", "observable": "yes", "restricts": "no"},
+  {"id": "storeerr", "text": "a size error on one store leaves only that item unchanged and the next is processed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["once", "storeerr"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5386_arith_receiver_identified_at_store", "test-digest": "ec32a0d9b600d6df", "shows": ["ltr"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8291_receiver_after_a_size_error_of_the_initial_evaluation", "test-digest": "ac096190a334bf43", "shows": ["startid", "initerr"], "how": "read", "reader": "sonnet"}]}

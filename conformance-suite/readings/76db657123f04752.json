@@ -1,0 +1,10 @@
+{"rule-digest": "76db657123f04752",
+ "parts": [
+  {"id": "branching", "text": "explicit transfer by a procedure branching statement", "observable": "yes", "restricts": "no"},
+  {"id": "conditional", "text": "or by a conditional statement", "observable": "yes", "restricts": "no"},
+  {"id": "exit-program", "text": "EXIT PROGRAM transfers only in a called program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_3-p1", "test-digest": "b9069b9a03be70a0", "shows": ["branching"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_3-p4", "test-digest": "a8a5828c96162014", "shows": ["exit-program"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["branching", "exit-program"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_explicit_transfer_by_a_conditional_statement", "test-digest": "117319f529e0d685", "shows": ["conditional"], "how": "read", "reader": "sonnet"}]}

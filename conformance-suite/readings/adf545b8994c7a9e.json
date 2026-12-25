@@ -1,0 +1,11 @@
+{"rule-digest": "adf545b8994c7a9e",
+ "parts": [
+  {"id": "subscript", "text": "subscripting in identifier-1 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modification", "text": "reference modification in identifier-1 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_47_2-9", "test-digest": "6edddd67ba4f0245", "shows": ["subscript"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_47_2-9-2", "test-digest": "b4ef3b8e3ecb3764", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
+  {"test": "pb5579-write-file-bit-misaligned", "test-digest": "1ba9ca42011927cc", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "pb5640-write-file-bit-refmod-data-length", "test-digest": "59806450d9b2f207", "shows": ["reference-modification"], "how": "read", "reader": "opus"}]}

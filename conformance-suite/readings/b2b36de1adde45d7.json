@@ -1,0 +1,5 @@
+{"rule-digest": "b2b36de1adde45d7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "w-advancing-page-with-end-of-page", "test-digest": "c0593b3a0dac0593", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,9 @@
 *> id: pb398_range_in_alphabet
 *> rules: [GR-13.18.63.4-18, GR-14.7.8-2, SR-14.9.13.3-3,
 *>    GR-14.9.13.4-2, GR-14.9.13.4-4, 2014-GR-14.7.7-2,
-*>    2014-GR-14.9.12.3-2]
-*> accept: [2002, 2014]
+*>    2014-GR-14.9.12.3-2, 2014-FMT-14.9.12.1, 2002-FMT-14.8.12.1,
+*>    FMT-14.9.13.2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 14.9.13.2's range-expression `[ IN alphabet-name-1 ]` + 14.9.13.3 SR3 + 14.7.8 GR2, over BOTH

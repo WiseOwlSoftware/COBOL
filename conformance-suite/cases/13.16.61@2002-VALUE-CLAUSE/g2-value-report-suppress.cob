@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-value-report-suppress
-      *> rules: [2002-GR-13.16.61.3-18, 2014-GR-13.18.63.3-19]
+      *> rules: [2002-GR-13.16.61.3-18, 2014-GR-13.18.63.3-19,
+      *>    2002-GR-13.16.61-p1]
       *> accept: [2002, 2014]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

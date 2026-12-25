@@ -1,0 +1,18 @@
+{"rule-digest": "962bdeec17413207",
+ "parts": [
+  {"id": "equal", "text": "IS EQUAL TO, IS =", "observable": "yes", "restricts": "no"},
+  {"id": "greater", "text": "IS GREATER THAN, IS >", "observable": "yes", "restricts": "no"},
+  {"id": "not-less", "text": "IS NOT LESS THAN, IS NOT <", "observable": "yes", "restricts": "no"},
+  {"id": "greater-equal", "text": "IS GREATER THAN OR EQUAL TO, IS >=", "observable": "yes", "restricts": "no"},
+  {"id": "no-key", "text": "without the KEY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "phrases", "text": "INVALID KEY, NOT INVALID KEY, END-START", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-IX_4_7_2", "test-digest": "88fa3ac0b97bd0d9", "shows": ["phrases"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VIII_4_7_2", "test-digest": "6993cc65916c4561", "shows": ["phrases"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["equal", "greater"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-rel-start-without-invalid-key", "test-digest": "5c5e64708065e4d2", "shows": ["equal", "greater"], "how": "read", "reader": "sonnet"},
+  {"test": "pb333_start_general_relation_operators", "test-digest": "a058c75bf73d6999", "shows": ["equal", "greater", "not-less", "greater-equal"], "how": "read", "reader": "sonnet"},
+  {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["no-key"], "how": "read", "reader": "sonnet"},
+  {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["equal", "greater", "not-less"], "how": "read", "reader": "sonnet"},
+  {"test": "pb602_start_key_identity", "test-digest": "53cb80336ffb739e", "shows": ["equal"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["equal", "not-less", "greater-equal", "no-key"], "how": "read", "reader": "sonnet"}]}

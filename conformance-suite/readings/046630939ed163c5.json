@@ -1,0 +1,8 @@
+{"rule-digest": "046630939ed163c5",
+ "parts": [
+  {"id": "alpha", "text": "all arguments alphabetic give an alphabetic value", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "otherwise an alphanumeric value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "concat_result_by_argument_class_and_usage", "test-digest": "21f71e6944e516d0", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite23-move-concat-alphabetic-to-boolean", "test-digest": "65c5846ac1b8b72c", "shows": ["alpha"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_move_concat_control", "test-digest": "01b7377775542a8d", "shows": ["anum"], "how": "read", "reader": "sonnet"}]}

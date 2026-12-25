@@ -1,0 +1,6 @@
+{"rule-digest": "50d787818e661a15",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "substitute_arguments_of_zero_length", "test-digest": "f0f872e3446b5b99", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,14 @@
+{"rule-digest": "d58f2232ff833db2",
+ "parts": [
+  {"id": "numeric", "text": "the name of a numeric data item in the report section, written without the subscripting normally required", "observable": "yes", "restricts": "yes"},
+  {"id": "upon", "text": "a) The UPON phrase shall not be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "same-group", "text": "b) in the same report group: a repeating item subject to at least one more level of repetition", "observable": "yes", "restricts": "yes"},
+  {"id": "other-group", "text": "c) d) in a different report group: not repeating, or at least the same number of levels, with equal numbers of repetitions", "observable": "yes", "restricts": "yes"},
+  {"id": "chain", "text": "e) Any chain of reference shall terminate at an entry that does not contain such a SUM clause", "observable": "yes", "restricts": "yes"},
+  {"id": "types", "text": "f) only the listed combinations of report types are permitted", "observable": "yes", "restricts": "yes"},
+  {"id": "other-report", "text": "g) an entry in a different report description: no restrictions on the combinations", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5253_sum_counter_of_another_report", "test-digest": "2d30ddcf403dcb24", "shows": ["other-report"], "how": "read", "reader": "opus"},
+  {"test": "suite14-sum-page-footing-of-page-heading", "test-digest": "925e5422ee1d3bf6", "shows": ["types"], "how": "read", "reader": "opus"},
+  {"test": "suite14-sum-report-footing-of-report-heading", "test-digest": "d5be7b0733affd71", "shows": ["types"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sum_of_other_group_types", "test-digest": "800bd5d3f1dbefd9", "shows": [], "how": "read", "reader": "opus"}]}

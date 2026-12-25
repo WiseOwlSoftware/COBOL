@@ -1,0 +1,6 @@
+{"rule-digest": "d5649346c96cd6ef",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor’s user documentation"}],
+ "pairs": [
+  {"test": "file_sharing_mutate", "test-digest": "be183530b687bfe8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb142_retry_open_sharing", "test-digest": "134435acfbe45570", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

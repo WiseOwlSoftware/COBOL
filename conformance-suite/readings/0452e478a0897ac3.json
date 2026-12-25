@@ -1,0 +1,9 @@
+{"rule-digest": "0452e478a0897ac3",
+ "parts": [
+  {"id": "content", "text": "BY CONTENT holds for the parameters after it", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "BY REFERENCE holds for the parameters after it", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "neither before the first parameter: BY REFERENCE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_4_3-5", "test-digest": "e4718c1fc99cb1b7", "shows": ["content", "default"], "how": "read", "reader": "opus"},
+  {"test": "pb131_gr5_transitivity", "test-digest": "ada5961eeaabc7b3", "shows": ["content", "reference"], "how": "read", "reader": "opus"},
+  {"test": "pb3227_format2_keywordless_shares_storage", "test-digest": "dd15d87655820c30", "shows": [], "how": "read", "reader": "opus"}]}

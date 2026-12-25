@@ -1,0 +1,14 @@
+{"rule-digest": "aa72fd56096205b6",
+ "parts": [
+  {"id": "closes", "text": "each open internal file connector is closed by the CANCEL", "observable": "yes", "restricts": "no"},
+  {"id": "all-even-error", "text": "every such file is closed even when one CLOSE fails", "observable": "yes", "restricts": "no"},
+  {"id": "use-not-run", "text": "no USE procedure runs for the files (an implicit CLOSE of an open file fails only by a permanent error)", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.6 GR1", "quote": "A permanent error exists and no further information is available"},
+  {"id": "when-not-run", "text": "the WHEN phrase of an enclosing PERFORM is not executed (the same)", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.6 GR1", "quote": "A permanent error exists and no further information is available"}],
+ "pairs": [
+  {"test": "pb5685_cancel_implicit_close_active_report_2023", "test-digest": "eecb6405e1ca0675", "shows": ["closes", "all-even-error"], "how": "read", "reader": "opus"},
+  {"test": "pb5685_cancel_report_close_callee_checking", "test-digest": "18e4b5bb762da76e", "shows": ["closes", "all-even-error"], "how": "read", "reader": "opus"},
+  {"test": "pb5685_cancel_report_close_checking_off", "test-digest": "e7850675baa67fd2", "shows": ["closes", "all-even-error"], "how": "read", "reader": "opus"},
+  {"test": "pb5685_cancel_report_close_declarative", "test-digest": "c9369572fd01adc7", "shows": ["closes", "all-even-error"], "how": "read", "reader": "opus"},
+  {"test": "pb5685_cancel_report_close_terminated", "test-digest": "778e66da08193117", "shows": ["closes"], "how": "read", "reader": "opus"},
+  {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["closes"], "how": "read", "reader": "opus"},
+  {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": [], "how": "read", "reader": "opus"}]}

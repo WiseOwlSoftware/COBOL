@@ -1,0 +1,8 @@
+{"rule-digest": "efcd552bffa3a263",
+ "parts": [
+  {"id": "section", "text": "Each of the operands in the USING phrase must have been defined as a data item in the File Section, Working-Storage Section, Communication Section, or Linkage Section", "observable": "yes", "restricts": "yes"},
+  {"id": "level", "text": "and must be a level 01 data item, a level 77 data item, or an elementary data item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-X_5_2_3-3", "test-digest": "aa2806820d7c71fb", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_5_2_3-3-renames", "test-digest": "38a8f889fcc8b1e9", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "call-85-using-report-section-item", "test-digest": "af627083ed69c594", "shows": ["section"], "how": "read", "reader": "opus"}]}

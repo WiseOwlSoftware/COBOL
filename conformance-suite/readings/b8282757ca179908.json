@@ -1,0 +1,6 @@
+{"rule-digest": "b8282757ca179908",
+ "parts": [
+  {"id": "ten", "text": "YYYY-Www-D, ten characters", "observable": "yes", "restricts": "no"},
+  {"id": "appear", "text": "the hyphens and W appear in the data", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["ten", "appear"], "how": "read", "reader": "sonnet"}]}

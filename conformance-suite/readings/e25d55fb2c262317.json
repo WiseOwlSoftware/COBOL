@@ -1,0 +1,4 @@
+{"rule-digest": "e25d55fb2c262317",
+ "parts": [
+  {"id": "key", "text": "in random access the record key data item selects the record", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb8241_format_restores_signed_values
       *> rules: [GR-13.18.24.4-11, GR-13.18.24.4-9,
-      *>    2014-GR-13.18.24.3-11, 2002-GR-13.16.22.3-11,
-      *>    DOC-A.1-85, 2014-DOC-A.1-78, 2002-DOC-B.1-65]
+      *>    2014-GR-13.18.24.3-11, 2002-GR-13.16.22.3-11, DOC-A.1-85,
+      *>    2014-DOC-A.1-78, 2002-DOC-B.1-65, FMT-13.18.24.2,
+      *>    2014-GR-9.1.1-p6, 2002-GR-9.1.1-p6]
       *> accept: {from: 2002}
       *> constructs: [format-clause-2002]
       *> requires: [A.3-15, A.3-23, A.4.8]

@@ -1,0 +1,5 @@
+{"rule-digest": "f6a985a0872a02bf",
+ "parts": [
+  {"id": "omit", "text": "POSITION may be left out when the files are listed in consecutive order", "observable": "yes", "restricts": "no"},
+  {"id": "reel", "text": "the rest concerns files that share a physical reel of tape", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.11.3 GR1", "quote": "when more than one file shares the same physical reel of tape"}],
+ "pairs": []}

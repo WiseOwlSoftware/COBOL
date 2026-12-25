@@ -1,0 +1,6 @@
+{"rule-digest": "6e54451983ac4894",
+ "parts": [
+  {"id": "format", "text": "ALIGNED", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_1_1", "test-digest": "104e486a28984a5e", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "g2-aligned-cd-record-bit-items", "test-digest": "01da861215ee3c6d", "shows": ["format"], "how": "read", "reader": "opus"}]}

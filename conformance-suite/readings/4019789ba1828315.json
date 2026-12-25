@@ -1,0 +1,6 @@
+{"rule-digest": "4019789ba1828315",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XV_3_2_3-10", "test-digest": "e6ea38871b3a6fbc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-subscripted-item-within-table", "test-digest": "397008e62745b18d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

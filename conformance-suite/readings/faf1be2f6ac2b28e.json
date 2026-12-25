@@ -1,0 +1,13 @@
+{"rule-digest": "faf1be2f6ac2b28e",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "many", "text": "more than one argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the median", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_25_1-p1", "test-digest": "18b6d2115b7ca40d", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_49_3-1", "test-digest": "43fc92cd78c36f94", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_61_3-1", "test-digest": "2df075de8ab8b06c", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf05_06", "test-digest": "cfcf4901fe39e0d8", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf40_03", "test-digest": "11da31bcdee4506b", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f37_03", "test-digest": "9cc23b1145dd8046", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"}]}

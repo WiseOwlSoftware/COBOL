@@ -1,0 +1,8 @@
+{"rule-digest": "41c3e96eab96e91c",
+ "parts": [
+  {"id": "serial", "text": "the search starts at the occurrence the index holds, not at 1", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "an index of zero, negative or too high is unsuccessful and sets EC-RANGE-SEARCH-INDEX", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the WHEN conditions are evaluated in the order written and the index is incremented", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": ["serial", "order"], "how": "read", "reader": "sonnet"},
+  {"test": "ec_range_search", "test-digest": "bb1edde51bd06788", "shows": ["invalid"], "how": "read", "reader": "sonnet"}]}

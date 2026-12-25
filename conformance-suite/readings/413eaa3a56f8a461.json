@@ -1,0 +1,7 @@
+{"rule-digest": "413eaa3a56f8a461",
+ "parts": [
+  {"id": "argument", "text": "If literal-2 is specified with the BY VALUE phrase, literal-2 shall be a numeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "formal", "text": "If its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-call-by-value-literal", "test-digest": "fff6d7c033fec55f", "shows": ["argument"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-value-formal-literal", "test-digest": "c828230ac58999c2", "shows": ["formal"], "how": "read", "reader": "opus"}]}

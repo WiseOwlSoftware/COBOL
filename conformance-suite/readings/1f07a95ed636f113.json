@@ -1,0 +1,8 @@
+{"rule-digest": "1f07a95ed636f113",
+ "parts": [
+  {"id": "lines", "text": "no print line of the group", "observable": "yes", "restricts": "no"},
+  {"id": "line-clauses", "text": "no processing of its LINE clauses", "observable": "yes", "restricts": "no"},
+  {"id": "next-group", "text": "no processing of its NEXT GROUP clause", "observable": "yes", "restricts": "no"},
+  {"id": "line-counter", "text": "LINE-COUNTER does not change", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["lines", "line-clauses", "line-counter"], "how": "read", "reader": "opus"}]}

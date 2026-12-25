@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-14_8_2_3_2-L2_2
-      *> rules: [GR-14.8.2.3.2-L2.2]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.8.2.3.2-L2.2, 2014-SR-14.8.1.2.1-L2.2,
+      *>    2002-SR-14.7.1.2.1-L2.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.8.2.3.2 GRL2.2 (Elementary items). An output test: the

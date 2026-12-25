@@ -1,0 +1,5 @@
+{"rule-digest": "1fb77407f580b75c",
+ "parts": [
+  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_14", "test-digest": "c015dc0ba05ebeda", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

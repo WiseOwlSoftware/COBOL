@@ -1,0 +1,7 @@
+{"rule-digest": "e190b2b2dcf98ba1",
+ "parts": [
+  {"id": "alphanumeric", "text": "several records or an alphanumeric group: alphanumeric spaces", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "one elementary national item: national spaces", "observable": "yes", "restricts": "no"},
+  {"id": "select-when", "text": "the record chosen by SELECT WHEN decides", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb8124_sort_merge_fill_mixed_descriptions", "test-digest": "c253614bbd54f15d", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"}]}

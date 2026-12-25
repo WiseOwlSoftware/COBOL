@@ -1,0 +1,10 @@
+{"rule-digest": "8ee92e349d9fcc59",
+ "parts": [
+  {"id": "sum", "text": "SUM with one identifier", "observable": "yes", "restricts": "no"},
+  {"id": "upon", "text": "UPON one data-name", "observable": "yes", "restricts": "no"},
+  {"id": "reset", "text": "RESET ON a data-name", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "several identifiers and several data-names", "observable": "yes", "restricts": "no"},
+  {"id": "several-sum", "text": "more than one SUM clause", "observable": "yes", "restricts": "no"},
+  {"id": "reset-final", "text": "RESET ON FINAL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5910_reset_plain_qualified_control_85", "test-digest": "51ddcbff581fec4c", "shows": ["sum", "upon", "reset"], "how": "read", "reader": "opus"}]}

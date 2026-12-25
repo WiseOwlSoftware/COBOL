@@ -1,0 +1,6 @@
+{"rule-digest": "11d0db3ab9b82171",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7987_convert_hex_byte_ff", "test-digest": "5a2cba5ca9f5dc6d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

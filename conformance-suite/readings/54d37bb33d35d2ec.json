@@ -1,0 +1,6 @@
+{"rule-digest": "54d37bb33d35d2ec",
+ "parts": [
+  {"id": "perform", "text": "a PERFORM statement refers to the procedure-names from outside", "observable": "yes", "restricts": "no"},
+  {"id": "only-perform", "text": "another statement can not refer to them", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["perform"], "how": "read", "reader": "opus"}]}

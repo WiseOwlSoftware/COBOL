@@ -1,0 +1,5 @@
+{"rule-digest": "62206c5f2a76657e",
+ "parts": [
+  {"id": "ascending", "text": "sequential access releases records in ascending prime key order", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "the first record in extend mode is above the highest existing key", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

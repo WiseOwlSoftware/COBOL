@@ -1,0 +1,7 @@
+{"rule-digest": "4e477c4afa5a605e",
+ "parts": [
+  {"id": "order", "text": "the clauses are applied in the order in which they are specified, and the first that takes effect ends the processing", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "a clause that does not take effect is followed by the next one until all have been processed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["order", "all"], "how": "read", "reader": "opus"},
+  {"test": "pb7890_type_copies_validation_clauses", "test-digest": "1dae583db77b8b97", "shows": ["order"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "7ddcb9a5a0a24c86",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION LOWEST-ALGEBRAIC ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "highest_lowest_algebraic", "test-digest": "628aad97fc8c5c5b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6399-algebraic-float-edited-no-range-rule-2002", "test-digest": "028a3ca83b8b8388", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

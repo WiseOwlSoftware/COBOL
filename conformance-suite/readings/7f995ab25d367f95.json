@@ -1,0 +1,12 @@
+{"rule-digest": "7f995ab25d367f95",
+ "parts": [
+  {"id": "string", "text": "simple insertion characters embedded in the string are part of it", "observable": "yes", "restricts": "no"},
+  {"id": "right", "text": "and those to its immediate right", "observable": "yes", "restricts": "no"},
+  {"id": "partial", "text": "a) to the left of the point only: up to the first nonzero digit, the first other position, the point", "observable": "yes", "restricts": "no"},
+  {"id": "nonzero", "text": "b) every position, value not zero: as a)", "observable": "yes", "restricts": "no"},
+  {"id": "zero-z", "text": "b) Z and zero: spaces", "observable": "yes", "restricts": "no"},
+  {"id": "zero-star", "text": "b) * and zero: asterisks, the decimal separator stays", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_38_4-7", "test-digest": "995ddee19f84b364", "shows": ["string", "partial", "nonzero", "zero-z", "zero-star"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8165_decimal_point_ends_editing_strings", "test-digest": "4c9eaf4f63f852d7", "shows": ["string", "nonzero", "zero-z"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8165_decimal_point_ends_editing_strings_comma", "test-digest": "8b6bf22917ed582d", "shows": ["string", "nonzero", "zero-z"], "how": "read", "reader": "claude-opus-5-6"}]}

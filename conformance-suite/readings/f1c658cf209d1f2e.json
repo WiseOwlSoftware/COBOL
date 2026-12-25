@@ -1,0 +1,15 @@
+{"rule-digest": "f1c658cf209d1f2e",
+ "parts": [
+  {"id": "select", "text": "the output procedure gets the merged records one at a time by RETURN, in merged order", "observable": "yes", "restricts": "no"},
+  {"id": "transfer", "text": "the range includes the statements executed as the result of a transfer of control", "observable": "yes", "restricts": "no"},
+  {"id": "declaratives", "text": "the range includes the statements in declarative procedures executed as a result of statements in the range", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "a MERGE in the range sets EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "a RELEASE in the range sets EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "a file format SORT in the range sets EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-14_9_23_3-8", "test-digest": "81519d56fa206155", "shows": ["release"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-8-2", "test-digest": "9698ef09d3e8c0df", "shows": ["transfer", "declaratives", "sort"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-8-3", "test-digest": "cc6b8ca999ceb3fa", "shows": ["declaratives", "release"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-8-4", "test-digest": "f23198cc8e7d69ba", "shows": ["transfer", "merge"], "how": "read", "reader": "opus"},
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["select"], "how": "read", "reader": "opus"},
+  {"test": "pb5612_merge_in_output_procedure_fatal_2002", "test-digest": "779c2bcfbadc0965", "shows": ["merge"], "how": "read", "reader": "opus"}]}

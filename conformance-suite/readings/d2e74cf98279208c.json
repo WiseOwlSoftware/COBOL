@@ -1,0 +1,15 @@
+{"rule-digest": "d2e74cf98279208c",
+ "parts": [
+  {"id": "name", "text": "it indicates the last level-3 condition raised", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "it indicates that an exception object was raised", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "SET sets it to no exception", "observable": "yes", "restricts": "no"},
+  {"id": "unit", "text": "there is one for the whole run unit", "observable": "yes", "restricts": "no"},
+  {"id": "funcs", "text": "the EXCEPTION functions give the associated information", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1-p2", "test-digest": "454a4711a30347cd", "shows": ["off"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1-p5", "test-digest": "03dbb437dd85edbd", "shows": ["name"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_25_2-2", "test-digest": "85d7673d51da68a9", "shows": ["funcs"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_26_2-2", "test-digest": "b5666fbaafff2bde", "shows": ["funcs"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_26_2-2-2", "test-digest": "f6bf96d035484cca", "shows": ["funcs"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_27_2-3", "test-digest": "b2f266b539c32229", "shows": ["funcs"], "how": "read", "reader": "sonnet"},
+  {"test": "oo_ec_raise_object", "test-digest": "375f36f800d8359c", "shows": ["object"], "how": "read", "reader": "sonnet"}]}

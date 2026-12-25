@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_l1c18_merge_key_order_ties
-      *> rules: [1985-GR-XI.4.1.4-3, 1985-GR-XI.4.1.4-4]
+      *> rules: [1985-GR-XI.4.1.4-3, 1985-GR-XI.4.1.4-4,
+      *>     1985-FMT-XI.4.1.2]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

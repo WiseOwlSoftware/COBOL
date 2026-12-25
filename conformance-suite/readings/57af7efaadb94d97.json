@@ -1,0 +1,9 @@
+{"rule-digest": "57af7efaadb94d97",
+ "parts": [
+  {"id": "section", "text": "Identifier-2 shall reference an address-identifier or a data item defined in the file, working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be defined in the working-storage section of a factory object", "observable": "yes", "restricts": "yes"},
+  {"id": "instance", "text": "If the BY REFERENCE phrase is specified or implied, identifier-2 shall not be defined in the file section of an instance object", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_4_2-3", "test-digest": "64d3b185656b4118", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-3-2", "test-digest": "a3fb607e632625c6", "shows": ["instance"], "how": "read", "reader": "opus"},
+  {"test": "pb7985-call-content-function-identifier", "test-digest": "40aaad1a12194417", "shows": ["section"], "how": "read", "reader": "opus"}]}

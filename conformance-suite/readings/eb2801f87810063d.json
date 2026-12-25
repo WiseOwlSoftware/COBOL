@@ -1,0 +1,6 @@
+{"rule-digest": "eb2801f87810063d",
+ "parts": [
+  {"id": "suppressed", "text": "a suppressed group does not change LINE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "nonprintable", "text": "a nonprintable group does not change LINE-COUNTER", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["suppressed"], "how": "read", "reader": "opus"}]}

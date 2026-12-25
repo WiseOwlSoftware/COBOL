@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_18_3-1
-      *> rules: [2002-GR-13.16.18.3-1, 2014-GR-13.18.20.3-1]
+      *> rules: [2002-GR-13.16.18.3-1, 2014-GR-13.18.20.3-1,
+      *>    GR-13.18.20.4-1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "FILLER is
+      *>    written as the operand of a DISPLAY statement, which the
+      *>    source text shows"}
+      *> control: suite02_filler_item_in_its_group
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.18.3 GR1 (Entry-name clause). A refusal: the rule
       *> forbids line 9 of the program below, and WiseOwl refuses it at
@@ -17,5 +21,5 @@
            05 FILLER PIC X VALUE "A".
            05 NAMED PIC X VALUE "B".
        PROCEDURE DIVISION.
-           DISPLAY FILLER OF REC.
+<<         DISPLAY FILLER OF REC.
            STOP RUN.

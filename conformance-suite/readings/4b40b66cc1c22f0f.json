@@ -1,0 +1,7 @@
+{"rule-digest": "4b40b66cc1c22f0f",
+ "parts": [
+  {"id": "position", "text": "after an unsuccessful READ there is no valid record position: the next sequential READ fails with 46", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "the record area and the key of reference are undefined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.30.4", "quote": "the content of the associated record area is undefined"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29_3-15", "test-digest": "7195f28c54d9dafd", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "read_next_after_failure_46", "test-digest": "b7bd739afb97261f", "shows": ["position"], "how": "read", "reader": "opus"}]}
