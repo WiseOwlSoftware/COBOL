@@ -26,7 +26,7 @@
        PROCEDURE DIVISION USING L.
        MAIN.
            MOVE L TO W
-           CALL "S14ANYREFL-C" USING BY REFERENCE W
+           CALL "S14ANYREFL-C" USING BY REFERENCE W W
            DISPLAY W
            GOBACK.
        IDENTIFICATION DIVISION.
@@ -34,7 +34,8 @@
        DATA DIVISION.
        LINKAGE SECTION.
        01 M PIC X(6).
-       PROCEDURE DIVISION USING M.
+       01 N PIC X(6).
+       PROCEDURE DIVISION USING M N.
        MAIN.
            CONTINUE
            GOBACK.
