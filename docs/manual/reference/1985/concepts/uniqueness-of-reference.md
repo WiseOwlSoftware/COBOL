@@ -278,8 +278,10 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-116 conformance-suite test(s) name a rule of this entry in their header:
+118 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.27-GLOBAL/global-data-name-duplicated-by-an-earlier-item`
+- `conformance-suite/cases/13.18.27-GLOBAL/global-data-name-duplicated-by-an-earlier-item-control`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`

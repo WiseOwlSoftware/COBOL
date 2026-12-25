@@ -14,8 +14,9 @@
       *> (EXT-A and EXT-B) differ. SR3: the VALUE clause is not used in
       *> the external entries, but "may be specified for condition-name
       *> entries associated with such data description entries": the 88
-      *> EXT-A-ON carries VALUE "Y". §1985:X.4.3.3 SR5: each entry or
-      *> record that contains or belongs to EXTERNAL has a data-name.
+      *> EXT-A-ON carries VALUE "Y", and EXT-B-ON, on the entry with
+      *> the EXTERNAL clause itself, VALUE "XYZ". §1985:X.4.3.3 SR5:
+      *> each entry or record that contains or belongs to EXTERNAL has a data-name.
       *> §1985:X.4.5.4 GR3: "Use of the EXTERNAL clause does not imply
       *> that the associated file-name or data-name is a global name":
       *> PB7033-XB, contained in PB7033-XA, describes EXT-A, EXT-B and
@@ -42,6 +43,7 @@
            05  EXT-A-STATE PIC X.
                88  EXT-A-ON VALUE "Y".
        01  EXT-B IS EXTERNAL PIC X(3).
+           88  EXT-B-ON VALUE "XYZ".
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABCD" TO EXT-A-NAME.
@@ -73,11 +75,15 @@
            05  EXT-A-STATE PIC X.
                88  EXT-A-ON VALUE "Y".
        01  EXT-B IS EXTERNAL PIC X(3).
+           88  EXT-B-ON VALUE "XYZ".
        PROCEDURE DIVISION.
        XB-PARA.
            DISPLAY "XB SEES " EXT-A-NAME " " EXT-B.
            IF EXT-A-ON
                DISPLAY "XB ON"
+           END-IF.
+           IF EXT-B-ON
+               DISPLAY "XB B ON"
            END-IF.
            MOVE "WXYZ" TO EXT-A-NAME.
            MOVE "FILE1" TO EXT-REC.

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-X_5_3_4-5
-      *> rules: [1985-GR-X.5.3.4-5]
+      *> rules: [1985-GR-X.5.3.4-5, 1985-GR-X.5.3.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -9,6 +9,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> GR1: the literal "identifies the program to be cancelled".
+      *> SUBC, which the CANCEL statement does not name, keeps its
+      *> count: 3 at the last call. Fails if CANCEL cancels every
+      *> called program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPGM.
        PROCEDURE DIVISION.

@@ -173,13 +173,14 @@ P300 BOLT
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002`
 - `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002-control`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_external_file_85`
+- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/keys-past-a-short-description-of-fixed-length-records-85`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-FMT-IX_2_7_2`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-SR-IX_2_7_3-1`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/1985-SR-IX_2_7_3-2`

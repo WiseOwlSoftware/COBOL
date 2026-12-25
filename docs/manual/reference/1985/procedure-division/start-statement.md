@@ -227,8 +227,10 @@ NO REGION D OR LATER, STATUS 23
 ## Proven by
 
 <!-- generated:proven-by -->
-66 conformance-suite test(s) name a rule of this entry in their header:
+70 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3`
+- `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-3-control`
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5`
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5-control`
 - `conformance-suite/cases/14.9.27-OPEN/pb325-start-random-access`
@@ -255,6 +257,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/8.7.5-Relational-operators/pb333_start_general_relation_operators`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
+- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/e85-idx-keys-in-native-order`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-statement-not-permitted-in-mode`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_09`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-FMT-IX_4_7_2`
@@ -267,6 +270,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08-use-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/pb5979-start-key-qualified-operand-printed-as-written-85`
+- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-indexed-key-less-than-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-indexed-only-not-invalid-key-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-with-use-of-another-file-indexed-85`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/start-with-use-of-another-file-indexed-85-control`
