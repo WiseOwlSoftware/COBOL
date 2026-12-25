@@ -16,7 +16,7 @@
   {"test": "pb490_simple_insertion_strings_2023", "test-digest": "8ab3467a891738cb", "shows": ["inserted", "suppress"], "how": "read", "reader": "opus"},
   {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["es"], "how": "read", "reader": "opus"},
   {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": ["chars", "suppress"], "how": "read", "reader": "opus"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["chars", "suppress"], "how": "read", "reader": "opus"},
   {"test": "suite14_picture_symbols_size_and_value", "test-digest": "412ac335a75056e6", "shows": ["inserted", "p", "s-v"], "how": "read", "reader": "opus"}]}

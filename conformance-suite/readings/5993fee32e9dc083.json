@@ -1,5 +1,12 @@
 {"rule-digest": "5993fee32e9dc083",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "class", "text": "the parameter-name stands where a class-name is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "the parameter-name stands where an interface-name is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "and nowhere else", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "suite23_parameter_name_as_a_class", "test-digest": "dde8d721e73de94c", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "class_expanded_using_an_interface", "test-digest": "2a275bf8fdf42bae", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "pb6237-parameter-name-as-index-name", "test-digest": "f2c7f0e9fb013140", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb6237-parameter-name-as-index-name-control", "test-digest": "2ce74b276504ea44", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7806-parameter-name-as-condition-name", "test-digest": "a95095abc81cdfd1", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb7806-parameter-name-as-condition-name-control", "test-digest": "ef670493ab00d955", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_parameter_name_as_a_class", "test-digest": "dde8d721e73de94c", "shows": ["class"], "how": "read", "reader": "opus"}]}

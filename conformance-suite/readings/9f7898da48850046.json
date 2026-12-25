@@ -19,9 +19,11 @@
  "pairs": [
   {"test": "alphabet-literals-control", "test-digest": "f32af14279afba4e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "alphabet-national-literal", "test-digest": "4cfa3663884745a0", "shows": ["alnum-literal"], "how": "read", "reader": "opus"},
+  {"test": "alphabet-national-ordinal-above-the-set", "test-digest": "01ca8db2990729e8", "shows": ["national-above"], "how": "read", "reader": "opus"},
   {"test": "alphabet-ordinal-with-a-sign", "test-digest": "0381de08b3a8a6d9", "shows": ["alnum-unsigned"], "how": "read", "reader": "opus"},
   {"test": "alphabet-two-characters-after-also", "test-digest": "ff020edb0cf00786", "shows": ["alnum-also"], "how": "read", "reader": "opus"},
   {"test": "alphabet-two-characters-after-through", "test-digest": "f3eaa9ba37aa5ee5", "shows": ["alnum-through"], "how": "read", "reader": "opus"},
+  {"test": "pb1091-alphabet-ordinal-beyond-int32", "test-digest": "6263ae5d7a29e070", "shows": ["alnum-above"], "how": "read", "reader": "opus"},
   {"test": "pb770-alphabet-duplicate-character", "test-digest": "f387e3776ee30683", "shows": ["repeat"], "how": "read", "reader": "opus"},
   {"test": "pb770-alphabet-multichar-thru-operand", "test-digest": "8ba4387fb8c9c8e4", "shows": ["alnum-through"], "how": "read", "reader": "opus"},
   {"test": "pb770-alphabet-noninteger-literal", "test-digest": "c0eb8f27cc02a252", "shows": ["alnum-integer"], "how": "read", "reader": "opus"},

@@ -1,10 +1,20 @@
 {"rule-digest": "e087fc47d0510717",
  "parts": [
-  {"id": "parameter", "text": "the parameter declarations", "observable": "yes", "restricts": "yes"},
-  {"id": "returning", "text": "returning item", "observable": "yes", "restricts": "yes"},
-  {"id": "exceptions", "text": "exceptions that may be raised on the procedure division header", "observable": "yes", "restricts": "yes"}],
+  {"id": "parameter", "text": "the parameter declarations do not conform to those of the inherited method", "observable": "yes", "restricts": "yes"},
+  {"id": "returning", "text": "the returning item does not conform", "observable": "yes", "restricts": "yes"},
+  {"id": "exceptions", "text": "the exceptions that may be raised do not conform", "observable": "yes", "restricts": "yes"},
+  {"id": "implemented", "text": "the method of the same name is an IMPLEMENTED one, not an inherited one", "observable": "yes", "restricts": "yes"},
+  {"id": "literal", "text": "LITERAL-1, and not method-name-1, is the same as the method-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-11_7_3-9", "test-digest": "3b3372306d132309", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-override-adds-raising", "test-digest": "e5ac865b5a1bec1d", "shows": ["exceptions"], "how": "read", "reader": "opus"},
+  {"test": "g2002-override-adds-raising-control", "test-digest": "c71bcf3b883a419f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-override-adds-returning", "test-digest": "87c67b52b24ea523", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "g2002-override-adds-returning-control", "test-digest": "e6ecfd0335815a11", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c09-factory-implements-nonconforming-method", "test-digest": "06db0f6e5d5ad925", "shows": ["implemented"], "how": "read", "reader": "opus"},
+  {"test": "override-by-as-literal-changes-parameter", "test-digest": "88bc83fce2ab25b2", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "override-by-as-literal-changes-parameter-control", "test-digest": "3f1807bad071ca03", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6236-skeleton-override-signature-mismatch", "test-digest": "08ed69ddfeed825e", "shows": ["parameter"], "how": "read", "reader": "opus"},
+  {"test": "pb6236-skeleton-override-signature-mismatch-control", "test-digest": "c806b1aaecbe23ef", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7483_inherited_prototypes_override_2023", "test-digest": "0391f9627466e91a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb972_raising_conformance", "test-digest": "2c19432cd769abbb", "shows": [], "how": "read", "reader": "opus"}]}

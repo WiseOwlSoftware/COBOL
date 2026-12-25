@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: one_locale_specification_in_two_declarations
       *> rules: [GR-8.5.3.1-p7, 2014-GR-8.5.3-p7, 2002-GR-8.5.3-p7,
-      *>    SR-14.8.2.2-p2, 2014-SR-14.8.1.1-p2, 2002-SR-14.7.1.1-p2]
+      *>    SR-14.8.2.2-p2, 2014-SR-14.8.1.1-p2, 2002-SR-14.7.1.1-p2,
+      *>    2002-SR-10.5.2-5, 2014-SR-10.6.2-4, SR-10.6.2-4]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

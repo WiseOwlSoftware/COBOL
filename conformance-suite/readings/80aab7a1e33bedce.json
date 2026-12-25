@@ -9,6 +9,6 @@
  "pairs": [
   {"test": "classification_for_alphanumeric_leaves_national", "test-digest": "881074143f6a5970", "shows": ["omitted-2"], "how": "read", "reader": "opus"},
   {"test": "classification_for_national_leaves_alphanumeric", "test-digest": "8170aceb95f55ca6", "shows": ["omitted-1"], "how": "read", "reader": "opus"},
-  {"test": "classification_from_locale_ctype", "test-digest": "d4ef3149eb414738", "shows": ["system"], "how": "read", "reader": "opus"},
-  {"test": "classification_of_each_locale_phrase", "test-digest": "dbd566cfb2c28690", "shows": ["named", "current", "user"], "how": "read", "reader": "opus"},
+  {"test": "classification_from_locale_ctype", "test-digest": "6aeb97e20798b673", "shows": ["system"], "how": "read", "reader": "opus"},
+  {"test": "classification_of_each_locale_phrase", "test-digest": "f3e3d1f2fb9703e0", "shows": ["named", "current", "user"], "how": "read", "reader": "opus"},
   {"test": "classification_phrase_omitted", "test-digest": "075a36b2cd9a661d", "shows": ["omitted-1"], "how": "read", "reader": "opus"}]}

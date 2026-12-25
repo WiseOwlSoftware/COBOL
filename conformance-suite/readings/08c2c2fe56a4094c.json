@@ -3,5 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_5_3-6", "test-digest": "362be6cbc75b0cb4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "classification_from_locale_ctype", "test-digest": "d4ef3149eb414738", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "classification_from_locale_ctype", "test-digest": "6aeb97e20798b673", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": [], "how": "read", "reader": "opus"}]}

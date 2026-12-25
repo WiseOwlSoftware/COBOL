@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c09-factory-implements-nonconforming-method
       *> rules: [SR-11.4.3-2, GR-9.3.8.2.2-p1, 2014-GR-9.3.8.1.2-3,
-      *>    2014-SR-11.4.2-2, 2002-SR-11.3.2-2]
+      *>    2014-SR-11.4.2-2, 2002-SR-11.3.2-2, 2002-SR-11.6.2-9,
+      *>    2014-SR-11.7.2-9, SR-11.7.3-9]
       *> flag: {kind: syntax, at: {from: 2002},
       *>    why: "the violation stands in the source text of the paragraph"}
       *> control: l1c09-factory-implements-nonconforming-method-control

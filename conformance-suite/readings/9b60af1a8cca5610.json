@@ -15,7 +15,7 @@
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_picture_special_insertion", "test-digest": "4e82877071d2b91f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["digits", "sign"], "how": "read", "reader": "opus"},
-  {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "suite14_picture_floating_exponent_forms", "test-digest": "0bd3f7ab3f816185", "shows": ["exponent"], "how": "read", "reader": "opus"},
   {"test": "suite14_picture_symbols_size_and_value", "test-digest": "412ac335a75056e6", "shows": ["characters", "p", "sv"], "how": "read", "reader": "opus"},
   {"test": "suite14_symbols_of_national_and_display_items", "test-digest": "5207419887626c46", "shows": ["national"], "how": "read", "reader": "opus"}]}
