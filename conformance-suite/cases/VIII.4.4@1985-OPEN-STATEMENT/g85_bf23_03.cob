@@ -76,8 +76,8 @@
            DISPLAY "CLSQ=" ST-Q.
            DISPLAY "CLSR=" ST-R.
            DISPLAY "CLSX=" ST-X.
-           MOVE SPACES TO Q-REC R-REC X-REC.
            OPEN INPUT FQ FR FX.
+           MOVE SPACES TO Q-REC R-REC X-REC.
            DISPLAY "INQ=" ST-Q.
            DISPLAY "INR=" ST-R.
            DISPLAY "INX=" ST-X.

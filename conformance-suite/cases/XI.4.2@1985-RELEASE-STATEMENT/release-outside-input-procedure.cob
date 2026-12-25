@@ -21,7 +21,6 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           MOVE ZERO TO SK.
 <<         RELEASE SR.
            DISPLAY "DONE".
            STOP RUN.

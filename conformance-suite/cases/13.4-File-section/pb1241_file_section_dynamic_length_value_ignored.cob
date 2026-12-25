@@ -35,6 +35,7 @@
 01  LD-E PIC X.
 01  LE-E PIC X.
        PROCEDURE DIVISION.
+           OPEN OUTPUT OUTF
            MOVE FUNCTION LENGTH(DL) TO LD
            MOVE FUNCTION LENGTH(EL) TO LE
            MOVE LD TO LD-E
@@ -46,4 +47,5 @@
            MOVE LD TO LD-E
            MOVE LE TO LE-E
            DISPLAY "LEN-D=" LD-E " D=[" DL "] LEN-E=" LE-E
+           CLOSE OUTF
            STOP RUN.

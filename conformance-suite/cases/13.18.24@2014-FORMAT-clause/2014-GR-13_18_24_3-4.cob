@@ -66,8 +66,8 @@
            END-IF
            DISPLAY "[" G-NAT-E "]"
            CLOSE G
-           INITIALIZE F-REC
            OPEN INPUT F
+           INITIALIZE F-REC
            READ F
            IF F-ALPHA = "ABC" AND F-ALNUM = "X1-"
                    AND F-BOOL = B"1010" AND F-NEG = -12

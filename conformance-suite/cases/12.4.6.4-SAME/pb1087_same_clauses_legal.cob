@@ -19,6 +19,7 @@
       *>     sort file. F3 in a record-area clause AND a sort-merge-area clause is SR7's third permission.
       *>   GR2: the record-area clause makes F1, F2, F3 and S1 share ONE area, so a record moved into F1-REC is
       *>     what F2-REC, F3-REC and S1-REC hold (implicit redefinition aligned on the leftmost byte).
+      *>     The area is available while one of the files is open, so F1 is.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1087OK.
        ENVIRONMENT DIVISION.
@@ -58,6 +59,8 @@
           05 COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN.
+           OPEN OUTPUT F1
            MOVE "SHARED" TO F1-REC
            DISPLAY F2-REC " " F3-REC " " S1-REC
+           CLOSE F1
            STOP RUN.

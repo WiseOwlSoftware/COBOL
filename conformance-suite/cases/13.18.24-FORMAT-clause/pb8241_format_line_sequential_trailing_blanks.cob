@@ -39,8 +39,8 @@
            MOVE -7 TO L-LAST.
            WRITE F-REC.
            CLOSE F.
-           MOVE ALL "Z" TO F-REC.
            OPEN INPUT F.
+           MOVE ALL "Z" TO F-REC.
            READ F AT END DISPLAY "END" END-READ.
            DISPLAY "READ " FS " [" F-REC "]".
            READ F AT END DISPLAY "END" END-READ.

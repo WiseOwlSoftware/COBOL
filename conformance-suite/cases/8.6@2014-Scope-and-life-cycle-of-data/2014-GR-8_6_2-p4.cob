@@ -10,6 +10,9 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r29 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Not portable: SR-A is used outside the input and the output
+      *> procedure of a SORT, where no rule makes the record area of a
+      *> sort file available. IR is used while IF1 is open.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERP.
        ENVIRONMENT DIVISION.
@@ -27,6 +30,7 @@
        01  SR.
            05 SR-A PIC X(3).
        PROCEDURE DIVISION.
+           OPEN OUTPUT IF1
            MOVE "AAA" TO IR-A
            MOVE "AAA" TO IR-B
            MOVE "AAA" TO SR-A
@@ -34,13 +38,14 @@
            DISPLAY IR-A
            DISPLAY IR-B
            DISPLAY SR-A
+           CLOSE IF1
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INNERP.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IF1 ASSIGN TO "IF1DAT".
+           SELECT IF1 ASSIGN TO "IF1DAT2".
            SELECT SW ASSIGN TO "SWDAT".
        DATA DIVISION.
        FILE SECTION.
@@ -52,9 +57,11 @@
        01  SR.
            05 SR-A PIC X(3).
        PROCEDURE DIVISION.
+           OPEN OUTPUT IF1
            MOVE "BBB" TO IR-A
            MOVE "BBB" TO IR-B
            MOVE "BBB" TO SR-A
+           CLOSE IF1
            GOBACK.
        END PROGRAM INNERP.
        END PROGRAM OUTERP.

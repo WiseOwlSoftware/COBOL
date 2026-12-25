@@ -44,7 +44,6 @@
        WORKING-STORAGE SECTION.
        01 FS2 PIC XX.
        PROCEDURE DIVISION.
-           MOVE "IN01" TO R2
            WRITE R2
            DISPLAY "INNER WRITE UNOPENED " FS2
            OPEN OUTPUT F

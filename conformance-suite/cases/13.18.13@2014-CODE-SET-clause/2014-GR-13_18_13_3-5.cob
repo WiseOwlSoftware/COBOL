@@ -39,8 +39,8 @@
            MOVE 77 TO F-BIN.
            WRITE F-REC.
            CLOSE F.
-           MOVE SPACES TO F-REC.
            OPEN INPUT F.
+           MOVE SPACES TO F-REC.
            READ F AT END DISPLAY "END".
            IF F-KEY = "A" AND F-NUM = 1234 AND F-BIN = 77
                DISPLAY "RESTORED"

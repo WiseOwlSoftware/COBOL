@@ -36,8 +36,8 @@
            MOVE "FOUR" TO R4.
            WRITE R4.
            CLOSE F4.
-           MOVE SPACES TO R4.
            OPEN INPUT F4.
+           MOVE SPACES TO R4.
            READ F4 AT END DISPLAY "F4 EMPTY".
            DISPLAY "F4 ALPHABETIC " R4.
            CLOSE F4.

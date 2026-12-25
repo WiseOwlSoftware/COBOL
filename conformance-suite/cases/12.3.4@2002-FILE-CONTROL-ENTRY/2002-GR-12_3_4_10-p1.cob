@@ -28,8 +28,8 @@
            MOVE "ALPHA" TO PAD-REC
            WRITE PAD-REC
            CLOSE PAD-FILE
-           MOVE SPACES TO PAD-REC
            OPEN INPUT PAD-FILE
+           MOVE SPACES TO PAD-REC
            READ PAD-FILE
                AT END DISPLAY "EOF"
                NOT AT END DISPLAY PAD-REC
