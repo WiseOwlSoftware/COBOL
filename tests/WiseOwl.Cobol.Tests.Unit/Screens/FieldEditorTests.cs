@@ -19,12 +19,14 @@ public sealed class FieldEditorTests
     private static EditorField Field(int column, string content, ScreenFieldCategory category = Alphanumeric,
         ScreenBehavior behavior = None, int line = 1) => new(line, column, category, behavior | Input, content);
 
-    private static bool NumvalAdmits(int field, string text) => CobolIntrinsics.TestNumval(text) == 0;
+    /// <summary>The program's answer for a field: the argument rule of NUMVAL for a numeric field, and no rule for another.</summary>
+    private static Func<int, string, bool> Consistency(EditorField[] fields) =>
+        (field, text) => fields[field].Category != Numeric || CobolIntrinsics.TestNumval(text) == 0;
 
     /// <summary>Press the keys and answer the editor and what it said to the last key.</summary>
     private static (FieldEditor Editor, EditorAnswer Last) Press(string keys, params EditorField[] fields)
     {
-        var editor = new FieldEditor(fields, NumvalAdmits, decimalPointIsComma: false, currencySigns: "$");
+        var editor = new FieldEditor(fields, Consistency(fields), decimalPointIsComma: false, currencySigns: "$");
         EditorAnswer last = EditorAnswer.Applied;
         foreach (TerminalKey key in ScriptedTerminal.Keys(keys)) last = editor.Apply(key);
         return (editor, last);
@@ -49,7 +51,7 @@ public sealed class FieldEditorTests
     public void TheCursorLocatorPlacesTheCursorOnlyWithinAnInputField(int line, int column, int expectedLine, int expectedColumn)
     {
         EditorField[] fields = [Field(10, "AAA", line: 4), Field(20, "BBB", line: 5)];
-        var editor = new FieldEditor(fields, NumvalAdmits, false, "$");
+        var editor = new FieldEditor(fields, Consistency(fields), false, "$");
         editor.PlaceCursor(line, column);
         Assert.Equal((expectedLine, expectedColumn), (editor.CursorLine, editor.CursorColumn));
         Assert.Equal(expectedLine == 4, fields[0].Entered);
@@ -174,7 +176,7 @@ public sealed class FieldEditorTests
     [Theory]
     [InlineData("{Right}{Right}{Backspace}", Alphanumeric, "abcd", "acd ", 1)]
     [InlineData("{Right}{Delete}", Alphanumeric, "abcd", "acd ", 1)]
-    [InlineData("{Delete}", Boolean, "1011", "0110", 0)]
+    [InlineData("{Delete}", ScreenFieldCategory.Boolean, "1011", "0110", 0)]
     [InlineData("{Right}{Right}{Delete}", Numeric, "  123", "  23 ", 2)]
     public void BackspaceAndDeleteRemoveACharacter(string keys, ScreenFieldCategory category, string before, string after, int offset)
     {
@@ -212,13 +214,13 @@ public sealed class FieldEditorTests
     [InlineData(Alphabetic, "x", true)]
     [InlineData(Alphabetic, " ", true)]
     [InlineData(Alphabetic, "1", false)]
-    [InlineData(Boolean, "1", true)]
-    [InlineData(Boolean, "2", false)]
+    [InlineData(ScreenFieldCategory.Boolean, "1", true)]
+    [InlineData(ScreenFieldCategory.Boolean, "2", false)]
     [InlineData(Alphanumeric, "#", true)]
     [InlineData(National, "é", true)]
     public void ACategoryAdmitsItsCharacters(ScreenFieldCategory category, string key, bool admitted)
     {
-        EditorField field = Field(1, category is Boolean or Numeric or NumericEdited ? "000" : "   ", category);
+        EditorField field = Field(1, category is ScreenFieldCategory.Boolean or Numeric or NumericEdited ? "000" : "   ", category);
         var (_, last) = Press(key, field);
         Assert.Equal(admitted ? EditorAnswer.Applied : EditorAnswer.Refused, last);
         Assert.Equal(admitted, field.Changed);
@@ -230,7 +232,7 @@ public sealed class FieldEditorTests
     public void DecimalPointIsCommaExchangesTheSeparators()
     {
         EditorField field = Field(1, "    ", Numeric);
-        var editor = new FieldEditor([field], NumvalAdmits, decimalPointIsComma: true, currencySigns: "");
+        var editor = new FieldEditor([field], Consistency([field]), decimalPointIsComma: true, currencySigns: "");
         Assert.Equal(EditorAnswer.Refused, editor.Apply(TerminalKey.Of('.')));
         Assert.Equal(EditorAnswer.Applied, editor.Apply(TerminalKey.Of(',')));
     }
@@ -249,8 +251,8 @@ public sealed class FieldEditorTests
     [InlineData(Numeric, "000", "{Enter}", false)]
     [InlineData(Numeric, "000", "{Tab}", false)]
     [InlineData(Numeric, "000", "5{Enter}", true)]
-    [InlineData(Boolean, "00", "{Enter}", false)]
-    [InlineData(Boolean, "00", "1{Enter}", true)]
+    [InlineData(ScreenFieldCategory.Boolean, "00", "{Enter}", false)]
+    [InlineData(ScreenFieldCategory.Boolean, "00", "1{Enter}", true)]
     public void RequiredRejectsTheTerminatorAndLeavingTheField(ScreenFieldCategory category, string content, string keys, bool allowed)
     {
         var (_, last) = Press(keys, Field(1, content, category, Required), Field(10, "   "));
@@ -284,7 +286,7 @@ public sealed class FieldEditorTests
     [InlineData(NumericEdited, "**1.50", "", false)]
     [InlineData(NumericEdited, "$21.50", "", true)]
     [InlineData(NumericEdited, "   .00", "", true)]
-    [InlineData(Boolean, "0101", "", true)]
+    [InlineData(ScreenFieldCategory.Boolean, "0101", "", true)]
     public void FullRejectsTheNormalTerminationKeyUnlessSatisfied(ScreenFieldCategory category, string content, string keys, bool allowed)
     {
         var (editor, last) = Press(keys + "{Enter}", Field(1, content, category, Full));
@@ -352,9 +354,9 @@ public sealed class FieldEditorTests
     public void AutoDoesNotLeaveAFieldWithInconsistentData()
     {
         EditorField field = Field(1, "  ", Numeric, Auto);
-        var (editor, last) = Press("1-", field, Field(10, "   "));
+        var (editor, last) = Press("+-", field, Field(10, "   "));
         Assert.Equal(EditorAnswer.Refused, last);
-        Assert.Equal("1-", field.Text);
+        Assert.Equal("+-", field.Text);
         Assert.Equal((0, 1), (editor.Current, editor.Offset));
     }
 
