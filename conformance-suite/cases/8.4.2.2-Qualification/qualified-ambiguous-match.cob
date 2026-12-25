@@ -2,7 +2,8 @@
       *> id: qualified-ambiguous-match
       *> rules: [SR-8.4.2.2.1-p1, SR-8.4.2.2.3-4, SR-8.4.2.2.3-1,
       *>    2014-SR-8.4.1.1.2-1, 2002-SR-8.4.1.1.2-1,
-      *>    1985-SR-IV.4.3.8.1-L2.1, 1985-SR-IV.4.3.8.1-3]
+      *>    1985-SR-IV.4.3.8.1-L2.1, 1985-SR-IV.4.3.8.1-3,
+      *>    2002-SR-8.4.1.1-6]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: qualified-ambiguous-match-control
       *> source-format: fixed

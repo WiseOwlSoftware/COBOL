@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: classification_for_alphanumeric_leaves_national
       *> rules: [2002-GR-12.2.5.3-5, GR-12.3.6.4-5, 2014-GR-12.3.5.3-5,
-      *>    FMT-12.3.6.2]
+      *>    FMT-12.3.6.2,
+      *>    2014-FMT-12.3.5.1,
+      *>    2002-FMT-12.2.5.1]
       *> accept: {from: 2002}
       *> requires: [A.3-15, A.4.9]
       *> source-format: fixed

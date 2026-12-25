@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite23_content_validation_range_in_alphabet
-      *> rules: [SR-13.18.63.3-36, SR-13.18.63.3-38]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.63.3-36, 2014-SR-13.18.63.2-31,
+      *>    2002-SR-13.16.61.2-28,
+      *>    SR-13.18.63.3-38]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c04-implicit-index-move-target
       *> rules: [GR-8.5.2.8-1, 2014-GR-8.5.2.7-1, 2014-SR-14.9.24.2-1,
-      *>    2002-GR-8.5.2.6-1]
+      *>    2002-GR-8.5.2.6-1, 2002-SR-14.8.24.2-1]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The usage of the
       *>    group is in the source text"}
       *> control: l1c04-implicit-index-move-target-ok

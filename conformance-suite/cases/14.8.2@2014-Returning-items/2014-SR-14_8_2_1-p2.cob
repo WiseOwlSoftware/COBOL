@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-14_8_2_1-p2
       *> rules: [SR-14.8.3.2-p2, 2014-SR-14.8.2.1-p2,
-      *>    2002-SR-14.7.2.1-p2]
+      *>    2002-SR-14.7.2.1-p2, 2002-SR-14.7.2.1-p1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: strong14-returning-strong-type-legal
       *> source-format: fixed

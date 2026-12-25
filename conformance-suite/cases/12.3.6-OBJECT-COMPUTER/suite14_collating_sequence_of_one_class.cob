@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: suite14_collating_sequence_of_one_class
       *> rules: [GR-12.3.6.4-9, 2014-GR-12.3.5.3-9, 2002-GR-12.2.5.3-9,
-      *>    FMT-12.3.6.2]
+      *>    FMT-12.3.6.2,
+      *>    2014-FMT-12.3.5.1,
+      *>    2002-FMT-12.2.5.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

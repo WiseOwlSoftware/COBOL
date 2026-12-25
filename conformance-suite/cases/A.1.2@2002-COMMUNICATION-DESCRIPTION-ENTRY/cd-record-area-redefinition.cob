@@ -2,7 +2,8 @@
       *> id: cd-record-area-redefinition
       *> rules: [2002-SR-A.1.2.2-5, 2002-SR-A.1.2.2-9,
       *>     2002-SR-A.1.2.2-14, 1985-SR-XIV.2.2.3-5,
-      *>     1985-SR-XIV.2.2.3-9, 1985-SR-XIV.2.2.3-14]
+      *>     1985-SR-XIV.2.2.3-9, 1985-SR-XIV.2.2.3-14,
+      *>    2002-SR-A.1.1.2-p1]
       *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

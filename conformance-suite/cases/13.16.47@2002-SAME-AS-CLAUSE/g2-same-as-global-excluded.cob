@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-same-as-global-excluded
       *> rules: [2002-GR-13.16.47.3-1, 2014-GR-13.18.49.3-1,
-      *>    GR-13.18.49.4-1]
+      *>    GR-13.18.49.4-1, 2014-SR-10.4-p4, 2002-SR-10.3-p4]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The source text
       *>    shows that the contained program has no item S3"}
       *> control: g2-same-as-global-excluded-control

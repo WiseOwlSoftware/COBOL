@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb183_usage_pointer_placement_ok
-*> rules: [SR-13.18.60.3-14, 2014-SR-13.18.60.2-14]
-*> accept: {from: 2014}
+*> rules: [SR-13.18.60.3-14, 2014-SR-13.18.60.2-14,
+*>    2002-SR-13.16.58.2-13]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB183 - the POSITIVE witnesses for both arms ISO 13.18.60.3 SR14 admits, plus the

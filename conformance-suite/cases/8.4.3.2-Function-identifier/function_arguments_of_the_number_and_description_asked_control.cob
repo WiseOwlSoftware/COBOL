@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: function_arguments_of_the_number_and_description_asked_control
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6]
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6,
+*>    2002-SR-8.4.2.2.2-8]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

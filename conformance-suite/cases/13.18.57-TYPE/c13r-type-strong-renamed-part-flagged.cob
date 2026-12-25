@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13r-type-strong-renamed-part-flagged
       *> rules: [2002-SR-13.16.55.2-3, 2014-SR-13.18.57.2-3,
-      *>     SR-13.18.57.3-3, 2014-SR-13.18.45.2-8, SR-13.18.45.3-8]
+      *>     SR-13.18.57.3-3, 2014-SR-13.18.45.2-8, SR-13.18.45.3-8,
+      *>    2002-SR-13.16.43.2-7]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: c13r-type-clause-legal
       *> source-format: fixed

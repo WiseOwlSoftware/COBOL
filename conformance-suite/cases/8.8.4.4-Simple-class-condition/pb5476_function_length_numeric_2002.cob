@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5476_function_length_numeric_2002
-      *> rules: [SR-8.8.4.4.3-8]
+      *> rules: [SR-8.8.4.4.3-8, 2002-SR-8.8.4.1.3.2-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

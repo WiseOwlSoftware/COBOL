@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb4524_negative_offset_under_one_hour
-*> rules: [RV-15.41.4-3, RV-15.40.4-3, 2014-RV-15.37.3-3, 2014-RV-15.36.3-3]
+*> rules: [RV-15.41.4-3, RV-15.40.4-3, 2014-RV-15.37.3-3, 2014-RV-15.36.3-3,
+*>    2014-GR-15.3.1.2.4.1-p5]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

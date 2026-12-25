@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: function_argument_is_the_same_function
-*> rules: [2002-GR-8.4.2.2.3-2, 2014-GR-8.4.2.2.3-2, GR-8.4.3.2.4-2]
+*> rules: [2002-GR-8.4.2.2.3-2, 2014-GR-8.4.2.2.3-2, GR-8.4.3.2.4-2,
+*>    2002-GR-8.4.2.2.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
