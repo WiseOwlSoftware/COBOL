@@ -1,0 +1,65 @@
+*>--- conformance-case
+*> id: returning_factory_of_active_class_to_a_factory_item
+*> rules: [GR-14.8.3.3-2, 2014-SR-14.8.2.2-2, 2002-SR-14.7.2.2-2]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> §2023:14.8.3.3 rule 2 (§2014:14.8.2.2, §2002:14.7.2.2): for a returning item with the ACTIVE-CLASS phrase the
+*> rules are those of a SET statement whose receiving operand is the returning item in the activating element and
+*> whose sending operand has the FACTORY phrase as the returning item of the method has.
+*> The method returns a factory object, and the receiving item is described for the factory object of the class:
+*> the program is accepted, and the item that held NULL has the factory object after the statement.
+*> A compiler that refuses every returning item with FACTORY OF ACTIVE-CLASS refuses it.
+IDENTIFICATION DIVISION.
+CLASS-ID. ACFGC INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+IDENTIFICATION DIVISION.
+METHOD-ID. TAKE.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+PROCEDURE DIVISION USING L.
+P1.
+    DISPLAY "TAKEN".
+END METHOD TAKE.
+IDENTIFICATION DIVISION.
+METHOD-ID. GIVE.
+DATA DIVISION.
+LINKAGE SECTION.
+01 L USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+PROCEDURE DIVISION RETURNING L.
+P1.
+    INVOKE SELF "FACTORYOBJECT" RETURNING L.
+END METHOD GIVE.
+END OBJECT.
+END CLASS ACFGC.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ACGM.
+PROCEDURE DIVISION.
+    DISPLAY "RUNS"
+    CALL "ACGC"
+    GOBACK.
+END PROGRAM ACGM.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ACGC.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS ACFGC.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 X USAGE OBJECT REFERENCE ACFGC ONLY.
+01 Y USAGE OBJECT REFERENCE FACTORY OF ACFGC ONLY.
+PROCEDURE DIVISION.
+P1.
+    INVOKE ACFGC "NEW" RETURNING X
+    INVOKE X "GIVE" RETURNING Y
+    IF Y = NULL DISPLAY "NULL" ELSE DISPLAY "FACTORY OBJECT" END-IF
+    GOBACK.
+END PROGRAM ACGC.

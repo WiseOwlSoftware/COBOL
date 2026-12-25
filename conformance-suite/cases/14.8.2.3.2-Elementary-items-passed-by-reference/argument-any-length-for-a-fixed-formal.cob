@@ -7,7 +7,7 @@
 *>---
 *> §2023:14.8.2.3.2 (§2014:14.8.1.2.1, §2002:14.7.1.2.1): "If the argument is described with the ANY LENGTH
 *> clause, the corresponding formal parameter shall be described with the ANY LENGTH clause."
-*> The method OUTERM passes its ANY LENGTH item by reference to a formal parameter PIC X(4). Fails if the marked
+*> The method OUTERM passes its ANY LENGTH item by reference to a formal parameter with the same PICTURE X and no ANY LENGTH clause. Fails if the marked
 *> line is accepted in silence.
 IDENTIFICATION DIVISION.
 CLASS-ID. AAFFK INHERITS FROM BASE.
@@ -32,7 +32,7 @@ IDENTIFICATION DIVISION.
 METHOD-ID. INNERM.
 DATA DIVISION.
 LINKAGE SECTION.
-01 I PIC X(4).
+01 I PIC X.
 PROCEDURE DIVISION USING I.
 P1.
     MOVE "WXYZ" TO I.

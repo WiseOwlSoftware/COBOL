@@ -8,9 +8,10 @@
 *> §2002:14.8.9.3 GR6 (§2023:14.9.10.4 GR6): "If the RETRY phrase is specified, additional attempts may be made
 *> to delete the record", and without it, or when the attempts do not succeed, "the record operation conflict
 *> condition exists."
-*> FA holds a lock on the record. The DELETE statement through FB without the phrase is unsuccessful, 51. The
-*> number of attempts of the second statement is given by a function that releases the lock: an attempt after
-*> that succeeds, 00.
+*> FA holds a lock on the record. The statement through FB without the phrase is unsuccessful, 51. In the second one
+*> the number of attempts is given by a function that releases the lock: the statement evaluates the phrase and an
+*> attempt after that evaluation succeeds, 00. The rules do not fix whether an attempt precedes the evaluation; that a
+*> later attempt succeeds after a first one was refused takes a second run unit, which the suite does not have.
 *> A compiler that ignores the phrase gives 51 twice.
 IDENTIFICATION DIVISION.
 FUNCTION-ID. DRMAF.
