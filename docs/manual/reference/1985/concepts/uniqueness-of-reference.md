@@ -278,8 +278,9 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb567_condition_name_qualification`

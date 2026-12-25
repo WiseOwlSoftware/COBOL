@@ -208,7 +208,7 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+17 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/w85_pb7024_function_reference`
@@ -217,6 +217,7 @@ JIH
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-1`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-3`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-SR-IV_4_3_8_4_3-5`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/edited_item_in_reference_modification`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf04_04`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_bf05_01`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/g85_f04_09`
