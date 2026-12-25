@@ -6,4 +6,4 @@
  "pairs": [
   {"test": "2014-FMT-12_4_4_10_1", "test-digest": "fd9b926f703a9ef5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["feature"], "how": "read", "reader": "opus"},
-  {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["standard"], "how": "read", "reader": "opus"}]}
+  {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["standard", "is-omitted"], "how": "read", "reader": "opus"}]}

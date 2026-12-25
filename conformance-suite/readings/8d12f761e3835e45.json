@@ -9,5 +9,6 @@
   {"test": "2014-SR-12_4_4_6_2-7-2-control", "test-digest": "3e0c032faa4bdb95", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_6_2-7-control", "test-digest": "168e6dd03442746c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_7_3-7", "test-digest": "f198bf8a88902b2b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "collating-sequence-of-a-source-key-of-another-class", "test-digest": "ef5e5ade2769c2ab", "shows": ["record-key-name"], "how": "read", "reader": "opus"},
   {"test": "pb5602-collating-key-subscripted-2002", "test-digest": "b5a8d6280ae671ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": [], "how": "read", "reader": "opus"}]}

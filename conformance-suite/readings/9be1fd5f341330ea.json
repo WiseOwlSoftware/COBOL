@@ -9,7 +9,8 @@
   {"id": "linkage", "text": "an item of the linkage section is accepted", "observable": "yes", "restricts": "no"},
   {"id": "local-storage", "text": "an item of the local-storage section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-12_4_6_3_3-3", "test-digest": "1b5e66857ea98ab8", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_6_3_3-3", "test-digest": "01dddca493bf95e4", "shows": ["working-storage", "local-storage"], "how": "read", "reader": "opus"},
+  {"test": "address_of_a_commit_argument_changed", "test-digest": "8346e5dca32aad40", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-file-section-item", "test-digest": "5325233d53d32b94", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-file-section-item-control", "test-digest": "e262223aba655cd1", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-overlapping-items", "test-digest": "1f23e640a2a2a9d1", "shows": ["non-overlapping"], "how": "read", "reader": "opus"},

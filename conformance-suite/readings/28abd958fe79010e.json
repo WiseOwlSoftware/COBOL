@@ -8,6 +8,7 @@
   {"test": "2002-FMT-13_13_1", "test-digest": "a060d6f1db3d4833", "shows": ["report-file"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_3_4_2-12", "test-digest": "631c0d08da4cb13d", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_2-11", "test-digest": "572ce2196784bb95", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": ["report-file"], "how": "read", "reader": "opus"},
   {"test": "pb773-record-delimiter-on-indexed-file", "test-digest": "b800f9f52a2f85d3", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "pb773-record-delimiter-on-indexed-file-control", "test-digest": "701306a8be04b165", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773-sd-file-status-clause", "test-digest": "115ef3ad0f835173", "shows": ["not-sort-merge"], "how": "read", "reader": "opus"},

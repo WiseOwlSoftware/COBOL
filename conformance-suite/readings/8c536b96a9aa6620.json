@@ -17,9 +17,12 @@
   {"test": "GR-14_9_6_4-6", "test-digest": "c75ddeef6190bda2", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "assign_using_in_sort_and_merge", "test-digest": "ce8e330698bc9687", "shows": ["assign-to", "assign-using", "sequential", "sort"], "how": "read", "reader": "opus"},
+  {"test": "external_file_control_entries_that_differ", "test-digest": "9bd2b528a899fce1", "shows": ["assign-to", "indexed", "indexed-other", "relative", "lock-sharing"], "how": "read", "reader": "opus"},
   {"test": "fixed_records_without_record_delimiter", "test-digest": "391f87b449554000", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "pb5071_sort_merge_entry_organization", "test-digest": "dd94233a9f6e7267", "shows": ["assign-to", "optional", "sort", "sort-organization"], "how": "read", "reader": "opus"},
+  {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "sharing_clause_each_mode", "test-digest": "12e4b977a6c6ab9c", "shows": ["lock-sharing"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["to-omitted", "relative"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "suite23_assign_using_data_item", "test-digest": "852563e4df0e225e", "shows": ["assign-using"], "how": "read", "reader": "opus"},
-  {"test": "suite23_suppress_when_literals", "test-digest": "2636428c08d254a7", "shows": ["indexed"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_suppress_when_literals", "test-digest": "2636428c08d254a7", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["to-omitted", "indexed"], "how": "read", "reader": "opus"}]}

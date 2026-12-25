@@ -20,4 +20,6 @@
   {"test": "pb743-record-key-mixed-categories-control", "test-digest": "9c3e97059623a71b", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb743-record-key-numeric", "test-digest": "1cf5c5a20ee3d0dc", "shows": ["category-1"], "how": "read", "reader": "opus"},
   {"test": "pb743-record-key-numeric-control", "test-digest": "9d3dd9fdaa0f4337", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "record-key-source-numeric", "test-digest": "5f161e404be9cbae", "shows": ["category-2"], "how": "read", "reader": "opus"},
+  {"test": "record-key-source-outside-record", "test-digest": "1f32cf704a646f6f", "shows": ["outside-2"], "how": "read", "reader": "opus"},
   {"test": "record_key_national_and_source_categories", "test-digest": "9c97c947588a4d2d", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"}]}

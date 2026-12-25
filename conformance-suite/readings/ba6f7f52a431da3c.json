@@ -9,6 +9,9 @@
   {"id": "national", "text": "a key of category national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_4_5_6_3-2", "test-digest": "8133461b583e3529", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "alternate-key-source-numeric", "test-digest": "9ab6b5c67ee0b784", "shows": ["category-2"], "how": "read", "reader": "opus"},
+  {"test": "alternate-key-source-outside-record", "test-digest": "63897a606289323d", "shows": ["outside-2"], "how": "read", "reader": "opus"},
+  {"test": "national_file_key_sequence", "test-digest": "4452c5ccb80d7f37", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "pb5602-indexed-keys-subscripted-2002", "test-digest": "b945389cad88e96d", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5871-keys-status-alphabetic-2002", "test-digest": "fd1fefcf3541d092", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6123-keys-status-alphabetic-abnormal-2002", "test-digest": "64d7c7e76390a173", "shows": [], "how": "read", "reader": "opus"},

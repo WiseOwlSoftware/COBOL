@@ -52,6 +52,6 @@
   {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["lock-sharing"], "how": "read", "reader": "opus"},
   {"test": "pb773-record-delimiter-on-indexed-file", "test-digest": "b800f9f52a2f85d3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773-record-delimiter-on-indexed-file-control", "test-digest": "701306a8be04b165", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["sequential"], "how": "read", "reader": "opus"},
   {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["indexed", "relative", "optional-words"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_media_round_trip", "test-digest": "67c06d4bd891569c", "shows": [], "how": "read", "reader": "opus"}]}

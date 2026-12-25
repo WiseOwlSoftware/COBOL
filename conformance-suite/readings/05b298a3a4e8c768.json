@@ -21,6 +21,8 @@
   {"id": "alike", "text": "entries that agree are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "external_file_control_entries_that_differ", "test-digest": "9bd2b528a899fce1", "shows": ["optional", "reserve", "organization", "access", "collating", "relative-key", "file-status", "record-key", "alternate-key", "suppress", "duplicates", "sharing", "lock-mode", "multiple", "alike"], "how": "read", "reader": "opus"},
+  {"test": "external_file_number_of_alternate_keys_differs", "test-digest": "0d2b133e31acef78", "shows": ["number", "alike"], "how": "read", "reader": "opus"},
+  {"test": "external_file_record_delimiter_differs", "test-digest": "103f8cc931aa1400", "shows": ["delimiter", "alike"], "how": "read", "reader": "opus"},
   {"test": "pb3212-external-fd-item-relative-key", "test-digest": "1d21b1c5b9f95420", "shows": ["alike"], "how": "read", "reader": "opus"},
   {"test": "pb3212-external-fd-key-invalid-key", "test-digest": "989875037dd61b15", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5069_external_entries_agree", "test-digest": "27e78a67ff6d1f99", "shows": ["alike"], "how": "read", "reader": "opus"},

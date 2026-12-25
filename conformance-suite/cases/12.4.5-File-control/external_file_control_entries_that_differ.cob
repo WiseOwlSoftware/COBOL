@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: external_file_control_entries_that_differ
-*> rules: [GR-12.4.5.3-1]
+*> rules: [GR-12.4.5.3-1, FMT-12.4.5.1]
 *> accept: {from: 2023}
 *> requires: [A.3-40, A.3-41, A.3-46, A.4.7]
 *> files: [S23XFSAM.cbl, S23XFOPT.cbl, S23XFRES.cbl, S23XFORG.cbl, S23XFACC.cbl, S23XFCOL.cbl, S23XFRLK.cbl, S23XFSTA.cbl,
