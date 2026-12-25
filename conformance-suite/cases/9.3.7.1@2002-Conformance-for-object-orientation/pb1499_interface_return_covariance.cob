@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1499_interface_return_covariance
-*> rules: [2002-GR-9.3.7.1.2-5, 2002-FMT-10.5.1]
+*> rules: [2002-GR-9.3.7.1.2-5, 2002-FMT-10.5.1, 2002-SR-8.4.5.4-p3]
 *> accept: [2002]
 *> source-format: free
 *>---

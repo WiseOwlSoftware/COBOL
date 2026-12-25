@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: read_previous_at_the_beginning_10
-*> rules: [2002-GR-9.1.12.3-1, 2014-GR-9.1.12.3-1, GR-9.1.13.4-1, 2014-GR-14.9.29.3-19]
+*> rules: [2002-GR-9.1.12.3-1, 2014-GR-9.1.12.3-1, GR-9.1.13.4-1, 2014-GR-14.9.29.3-19,
+*>    2002-GR-14.8.29.3-18]
 *> accept: {from: 2002}
 *> requires: [A.3-39]
 *> source-format: free

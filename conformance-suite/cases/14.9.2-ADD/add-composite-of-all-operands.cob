@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: add-composite-of-all-operands
-*> rules: [2002-SR-14.8.2.2-1, 2014-SR-14.9.2.2-1, SR-14.9.2.3-1]
+*> rules: [2002-SR-14.8.2.2-1, 2014-SR-14.9.2.2-1, SR-14.9.2.3-1,
+*>    2002-SR-14.6.6-2]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: add_composite_of_31_digits
 *> source-format: free

@@ -2,7 +2,7 @@
       *> id: set-pointer-by-standard-sdidi-amount
       *> rules: [2002-GR-14.8.35.3-16, 2002-GR-14.8.35.3-17,
       *>    2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20, 2014-GR-5.5-3,
-      *>    2002-GR-5.4-3]
+      *>    2002-GR-5.4-3, 2002-FMT-14.8.35.1]
       *> accept: [2002, 2014]
       *> requires: [A.3-46, A.4.12, arithmetic-standard-2002]
       *> source-format: fixed

@@ -2,7 +2,7 @@
       *> id: w85_l1_integer_floor_85
       *> rules: [1989-AR-A.2.15.3-1, 1989-FMT-A.2.15.2,
       *>    1989-FMT-A.2.18.2, 1989-RV-A.2.15.4-1, 1989-RV-A.2.18.4-1,
-      *>    1989-RV-A.2.18.4-2, 1989-RV-A.2.18.4-3]
+      *>    1989-RV-A.2.18.4-2, 1989-RV-A.2.18.4-3, 2002-RV-15.34.3-2]
       *> accept: [85, 2002]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

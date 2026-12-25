@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: sort_output_procedure_calls_a_sort
-      *> rules: [GR-14.9.40.4-13]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.40.4-13, 2002-GR-14.8.36.3-12]
+      *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
       *>---

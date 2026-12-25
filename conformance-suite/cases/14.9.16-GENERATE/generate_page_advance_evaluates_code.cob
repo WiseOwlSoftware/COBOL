@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: generate_page_advance_evaluates_code
-*> rules: [2002-GR-14.8.15.3-6, 2014-GR-14.9.15.3-6, GR-14.9.16.4-6]
+*> rules: [2002-GR-14.8.15.3-6, 2014-GR-14.9.15.3-6, GR-14.9.16.4-6,
+*>    2002-GR-14.8.15.3-5]
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free

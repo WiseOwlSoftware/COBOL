@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: open_optional_file_that_is_present
 *> rules: [2002-GR-14.8.26.3-15, 2014-GR-14.9.26.3-15, GR-14.9.27.4-17,
-*>    GR-14.9.27.4-13]
+*>    GR-14.9.27.4-13,
+*>    2014-GR-14.9.26.3-11,
+*>    2002-GR-14.8.26.3-11]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-34]
 *> source-format: free

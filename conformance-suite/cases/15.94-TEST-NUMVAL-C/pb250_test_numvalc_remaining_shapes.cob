@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb250_test_numvalc_remaining_shapes
 *> rules: [2014-DOC-A.4.8-12, FMT-15.94.2, 2002-FMT-15.76.1, 2014-RV-15.6-T22.81,
-*>    2014-AR-15.87.2-1, 2014-FMT-15.87.1]
+*>    2014-AR-15.87.2-1, 2014-FMT-15.87.1, 2002-AR-15.76.2-3]
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
