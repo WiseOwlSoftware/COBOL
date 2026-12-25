@@ -12,7 +12,7 @@
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        M-1.
-           ALTER SW TO PROCEED TO I-ALT.
+<<         ALTER SW TO PROCEED TO I-ALT.
            PERFORM IND-SEC.
            STOP RUN.
        IND-SEC SECTION 49.

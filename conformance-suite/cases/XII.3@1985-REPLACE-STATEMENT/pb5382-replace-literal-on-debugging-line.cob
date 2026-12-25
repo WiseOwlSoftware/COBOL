@@ -9,9 +9,9 @@
       *> §1985:XII.3.4 GR11: "If replacement requires the continued
       *> literal to be continued on a debugging line, the program is in
       *> error."
-      *> The literal of pseudo-text-2 has 78 characters, more than area
-      *> B of one line holds, so it is continued. XLIT stands on a
-      *> debugging line; in the control on a source line.
+      *> XLIT stands on a debugging line. The literal of pseudo-text-2
+      *> has 78 characters, more than area B of one line holds, so it is
+      *> continued; the literal of the control has two and is not.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5382L.
        ENVIRONMENT DIVISION.

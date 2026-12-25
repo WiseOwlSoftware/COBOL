@@ -154,7 +154,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5466-debugging-line-no-mode-parses-both-ways`
 - `conformance-suite/cases/VI.7@1985-DEBUGGING-IN-THE-NUCLEUS-MODULE/1985-GR-VI_7_2-p3`
@@ -166,13 +166,19 @@ DONE
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-XV_1_3_2-p1`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-XV_1_3_4-p2`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-contents-85`
+- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-contents-85-control`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-item-85`
+- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-item-85-control`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-line-85`
+- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-line-85-control`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-name-85`
+- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-name-85-control`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-1-85`
+- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-1-85-control`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-2-85`
+- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-2-85-control`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-3-85`
-- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/words-near-the-debug-words-85`
+- `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-sub-3-85-control`
 - `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/1985-GR-XV_1_2-p2`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/w85_pb7024_debugging_forms_switch_free`
 <!-- /generated:proven-by -->
