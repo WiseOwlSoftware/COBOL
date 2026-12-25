@@ -29,9 +29,9 @@
       *> upward" only, G-M; the JUSTIFIED item matches both and
       *> neither exactly, so the class of the object is taken
       *> first, D-M; the literal is an item of the implied PICTURE
-      *> X(4) (§2023:13.16.3 SR9), an exact match of D-M. On a P7812GE
-      *> it is one of E-M, and the JUSTIFIED item binds G-M, the first class in the
-      *> INHERITS order.
+      *> X(4) (§2023:13.16.3 SR9), an exact match of D-M. On a
+      *> P7812GE it is one of E-M, and the JUSTIFIED item binds G-M,
+      *> the first class in the INHERITS order.
       *> SELF is resolved in the class of the object: by reference
       *> and by content EL binds the PIC X(4) method and GR the
       *> group's. SUPER searches from the superclass of the class
