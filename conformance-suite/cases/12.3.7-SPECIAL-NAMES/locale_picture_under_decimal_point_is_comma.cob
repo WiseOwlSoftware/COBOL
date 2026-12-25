@@ -9,14 +9,16 @@
 *> on the editing or de-editing of a data item described with the locale format of the PICTURE clause", and in its
 *> character-string the decimal separator is always the period (the NOTE of b). S23LPNO has the clause and S23LPYE has not.
 *> Both edit 12.34 to the same PICTURE Z9.99 LOCALE item, so the two results are the same characters, whatever the current
-*> locale writes; and S23LPNO de-edits its item to 12.34. In S23LPNO the item N shows that the clause is in effect there.
+*> locale writes; and S23LPNO de-edits its item to 12.34. The current locale is made one that has a decimal
+*> separator, which not every locale has. In S23LPNO the item N shows that the clause is in effect there.
 *> Fails if the clause makes the period of the character-string a grouping separator, or changes the separator inserted.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23LPNO.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SPECIAL-NAMES.
-    DECIMAL-POINT IS COMMA.
+    DECIMAL-POINT IS COMMA
+    LOCALE LM IS SUITE-OTHER-LC-MONETARY.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 V PIC 99V99 VALUE 12,34.
@@ -26,6 +28,7 @@ WORKING-STORAGE SECTION.
 01 G PIC X(12) VALUE SPACES.
 PROCEDURE DIVISION.
 MAIN-P.
+    SET LOCALE LC_MONETARY TO LM
     MOVE V TO N
     DISPLAY N
     MOVE V TO A

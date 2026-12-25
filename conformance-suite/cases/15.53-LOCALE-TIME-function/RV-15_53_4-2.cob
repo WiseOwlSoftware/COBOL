@@ -11,8 +11,14 @@
       *> from written and run by the 2023 hand audit of the API drafts
       *> (checked against the 2023 text, §2023:15.53.4 RV2) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The format is the locale's. The locale named shows the hour,
+      *> the minute and the second (the harness promises it).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LTIME.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           LOCALE L1 IS SUITE-LOCALE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T1 PIC X(6) VALUE "093015".
@@ -25,11 +31,11 @@
        01 R3 PIC X(60).
        01 R4 PIC X(60).
        PROCEDURE DIVISION.
-           MOVE FUNCTION LOCALE-TIME(T1) TO R1
-           MOVE FUNCTION LOCALE-TIME(T1) TO R1B
-           MOVE FUNCTION LOCALE-TIME(T2) TO R2
-           MOVE FUNCTION LOCALE-TIME(T3) TO R3
-           MOVE FUNCTION LOCALE-TIME(T4) TO R4
+           MOVE FUNCTION LOCALE-TIME(T1 L1) TO R1
+           MOVE FUNCTION LOCALE-TIME(T1 L1) TO R1B
+           MOVE FUNCTION LOCALE-TIME(T2 L1) TO R2
+           MOVE FUNCTION LOCALE-TIME(T3 L1) TO R3
+           MOVE FUNCTION LOCALE-TIME(T4 L1) TO R4
            IF R1 = R1B
               DISPLAY "SAME TIME SAME TEXT"
            ELSE

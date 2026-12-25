@@ -18,8 +18,10 @@
       *> effect for character classification and there is no
       *> uppercase correspondence specified in the locale for a given
       *> letter or letters, the letter or letters are unchanged in
-      *> the returned value." The letter has no uppercase form in any
-      *> language, so the locale specifies none.
+      *> the returned value." What a locale specifies is its own: if the
+      *> value is another letter, the class conditions, which ask the
+      *> same locale, shall say that the locale has the two as a letter
+      *> of each case.
       *> The position: the UCS-4 sequence is "the order in which
       *> characters appear in ISO/IEC 10646-1" (§2002:12.2.6.3 GR7f).
       *> Every code position up to U+0138 is taken, so its position
@@ -77,10 +79,13 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 C PIC N(1).
+       01 D PIC N(1).
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE FUNCTION CHAR-NATIONAL (313) TO C
-           IF FUNCTION UPPER-CASE (C) = C
+           MOVE FUNCTION UPPER-CASE (C) TO D
+           IF D = C OR (C IS ALPHABETIC-LOWER
+               AND D IS ALPHABETIC-UPPER)
                DISPLAY "LOCALE OK"
            ELSE
                DISPLAY "LOCALE WRONG"

@@ -11,9 +11,10 @@
 *> the ALPHABETIC condition is true of the "characters identified as
 *> alphabetic in locale category LC_CTYPE of the current locale"
 *> (§2023:8.8.4.4.4 GR3b), and without one of the letters A to Z and a to z
-*> and the space alone, which are 53 characters.
-*> Two programs count the alphabetic characters among all that CHAR
-*> gives. CTYLOC has CHARACTER CLASSIFICATION IS LOCALE, CTYNONE has
+*> and the space alone. The space is left out of the count, for a
+*> locale need not have it as alphabetic; the letters are 52.
+*> Two programs count the alphabetic characters but the space among all
+*> that CHAR gives. CTYLOC has CHARACTER CLASSIFICATION IS LOCALE, CTYNONE has
 *> no such clause. The locale has at least one more alphabetic
 *> character (the promise of the adapter), so CTYLOC counts more. A
 *> compiler whose class condition does not ask the locale counts
@@ -33,7 +34,7 @@ MAIN-P.
     SET LOCALE LC_CTYPE TO L1
     CALL "CTYLOC" USING WITH-LOCALE
     CALL "CTYNONE" USING WITHOUT-LOCALE
-    IF WITHOUT-LOCALE = 53 DISPLAY "BASIC LETTERS AND SPACE" ELSE DISPLAY "OTHER CHARACTERS TOO" END-IF
+    IF WITHOUT-LOCALE = 52 DISPLAY "BASIC LETTERS" ELSE DISPLAY "OTHER CHARACTERS TOO" END-IF
     IF WITH-LOCALE > WITHOUT-LOCALE DISPLAY "MORE BY THE LOCALE" ELSE DISPLAY "NO MORE BY THE LOCALE" END-IF
     STOP RUN.
 END PROGRAM CTYMAIN.
@@ -48,6 +49,7 @@ WORKING-STORAGE SECTION.
 01  LAST-ONE PIC 9(7).
 01  I        PIC 9(7).
 01  C        PIC X.
+01  BLANK-ONE PIC X VALUE SPACE.
 LINKAGE SECTION.
 01  N        PIC 9(7).
 PROCEDURE DIVISION USING N.
@@ -58,6 +60,7 @@ MAIN-P.
         MOVE FUNCTION CHAR(I) TO C
         IF C IS ALPHABETIC ADD 1 TO N END-IF
     END-PERFORM
+    IF BLANK-ONE IS ALPHABETIC SUBTRACT 1 FROM N END-IF
     GOBACK.
 END PROGRAM CTYLOC.
 
@@ -68,6 +71,7 @@ WORKING-STORAGE SECTION.
 01  LAST-ONE PIC 9(7).
 01  I        PIC 9(7).
 01  C        PIC X.
+01  BLANK-ONE PIC X VALUE SPACE.
 LINKAGE SECTION.
 01  N        PIC 9(7).
 PROCEDURE DIVISION USING N.
@@ -78,5 +82,6 @@ MAIN-P.
         MOVE FUNCTION CHAR(I) TO C
         IF C IS ALPHABETIC ADD 1 TO N END-IF
     END-PERFORM
+    IF BLANK-ONE IS ALPHABETIC SUBTRACT 1 FROM N END-IF
     GOBACK.
 END PROGRAM CTYNONE.

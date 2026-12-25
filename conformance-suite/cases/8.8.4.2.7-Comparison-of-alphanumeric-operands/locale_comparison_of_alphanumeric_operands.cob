@@ -10,8 +10,9 @@
       *> consisting of all spaces is truncated to a single space"
       *> (lines 1 and 2: operands that differ only in trailing spaces
       *> are equal). An alphabetic and an alphanumeric item with the
-      *> same letters are equal (line 3), with other letters not (line
-      *> 4). The order of two values is the locale's and is not shown;
+      *> same letter are equal (line 3); i and I, which the locale puts
+      *> in an order (the harness promises it), are not (line 4). The
+      *> order of two values is the locale's and is not shown;
       *> LOCALE-COMPARE compares by the same locale with the same
       *> truncation (§2023:15.51.4), so the relation condition agrees
       *> with it (line 5). Z, never written, has the length zero
@@ -37,9 +38,9 @@
        01  X2 PIC X(2) VALUE "AB".
        01  S4 PIC X(4) VALUE SPACES.
        01  S1 PIC X(1) VALUE SPACE.
-       01  A5 PIC A(5) VALUE "apple".
-       01  X7 PIC X(7) VALUE "apple".
-       01  Z5 PIC X(5) VALUE "Zebra".
+       01  A5 PIC A(5) VALUE "i".
+       01  X7 PIC X(7) VALUE "i".
+       01  Z5 PIC X(5) VALUE "I".
        01  Z  PIC X DYNAMIC LENGTH.
        01  R  PIC X.
        PROCEDURE DIVISION.
