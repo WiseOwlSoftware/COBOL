@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: GR-14_9_39_4-10
-      *> rules: [GR-14.9.39.4-10, GR-14.9.39.1-p1, FMT-14.9.39.2]
+      *> rules: [GR-14.9.39.4-10, GR-14.9.39.1-p1, FMT-14.9.39.2,
+      *>    SR-14.9.39.3-13]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
@@ -9,6 +10,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> F-REF2 has no class-name in its description, so it needs no
+      *> FACTORY phrase (§2023:14.9.39.3 SR13).
        IDENTIFICATION DIVISION.
        CLASS-ID. GREETER.
        ENVIRONMENT DIVISION.

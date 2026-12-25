@@ -39,7 +39,7 @@
                EXCEPTION DISPLAY "SERVER: NOT SENT"
            END-SEND
            SEND "NO-SUCH-SERVER-25" FROM R RETURNING U
-               NOT ON EXCEPTION DISPLAY "SERVER: SENT"
+               NOT EXCEPTION DISPLAY "SERVER: SENT"
            END-SEND
            DISPLAY "DONE"
            STOP RUN.

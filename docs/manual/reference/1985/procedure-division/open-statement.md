@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-193 conformance-suite test(s) name a rule of this entry in their header:
+197 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -505,8 +505,10 @@ THREE
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-dynamic`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random-control`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open_extend_indexed_after_the_highest_key`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_length_conflict_indexed`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_maximum_length_conflict_indexed`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_minimum_length_conflict_indexed`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-11-use-85`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_sequential`
@@ -571,6 +573,7 @@ THREE
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb7031_open_write_status_and_extend_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/rewrite-of-a-closed-sequential-file-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/suite02-open-reversed-flagged`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/suite85_maximum_length_conflict_sequential`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/suite85_minimum_length_conflict_sequential`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/suite85_reversed_where_it_may_not_apply`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_l1_open_no_first_record`
@@ -618,6 +621,7 @@ THREE
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/open_of_a_relative_file_releases_no_record_85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/relative_write_to_a_closed_file_85`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/suite85_maximum_length_conflict_relative`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/suite85_minimum_length_conflict_relative`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-11`
