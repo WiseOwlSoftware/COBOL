@@ -26,8 +26,10 @@ order: 23
 > GR10, "integer-2 distinct report items"), every operand of a multiple LINE clause (§2023:13.18.35.4 GR9) or COLUMN clause. So
 > after `LINE 3 OCCURS 3 TIMES STEP 2` (lines 3, 5 and 7) a `LINE 6` is out of order by SR6 a), though it falls between two
 > repetitions; the line below the last repetition is legal. Two consecutive repetitions of an entry with a STEP phrase
-> are §2023:13.18.38.3 SR26's: the lines of the later one lie beneath the earlier one, and on a line the two share no column
-> (they may interleave when their columns are relative or integer-3 leaves them apart). Different PRESENT WHEN clauses
+> are §2023:13.18.38.3 SR26's when they overlap, that is, when they share a line, or on one line a column. They may interleave: a
+> STEP 1 over two relative lines three lines apart gives the lines 4 and 7, then 5 and 8, printed in the order of the page
+> (`pb9611_interleaved_repetitions_of_relative_lines`). Absolute lines and columns that interleave are out of order (SR6 a), §2023:13.18.14.3 SR7),
+> and two repetitions further apart that share a line break SR6 b). Different PRESENT WHEN clauses
 > excuse that pair too: §2023:13.18.41.4 GR3 takes the clauses "into account when assessing the validity of the arrangement of
 > LINE and COLUMN clauses" (`pb7850_line_groups_in_order`, `pb7850_step_keeps_repetitions_apart`). (2) **The limits of a
 > report group (GR7, GR8) that depend on the run** — whether a report heading shares its page with a page heading, whether
