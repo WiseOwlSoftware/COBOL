@@ -15,7 +15,7 @@
            DISPLAY "START".
            GO TO P2.
        P1.
-           GO TO.
+<<         GO TO.
        P2.
            DISPLAY "DONE".
            STOP RUN.
