@@ -212,7 +212,7 @@ instance ~[System.Runtime]System.ReadOnlySpan`1::CopyTo(~[System.Runtime]System.
 instance ~[System.Runtime]System.ReadOnlySpan`1::get_Length()i4
 instance [System.Runtime]System.Runtime.CompilerServices.CompilationRelaxationsAttribute::.ctor(i4)void
 instance [System.Runtime]System.Runtime.CompilerServices.CompilerGeneratedAttribute::.ctor()void
-# The C# compiler marks with it the method it writes for a base-class call inside a lambda (a property or method of a superclass, 2014/pb1425_object_property_identifier).
+# The C# compiler marks with it the method it writes for a base-class call inside a lambda (a property or method of a superclass, conformance:cases/8.4.3.1-Identifier/pb1425_object_property_identifier).
 instance [System.Runtime]System.Diagnostics.DebuggerHiddenAttribute::.ctor()void
 instance [System.Runtime]System.Runtime.CompilerServices.InlineArrayAttribute::.ctor(i4)void
 instance [System.Runtime]System.Runtime.CompilerServices.IsReadOnlyAttribute::.ctor()void
