@@ -291,10 +291,12 @@ internal static class StatementRaiseDeclarations
         // statement's condition for a negative value (Q5).
         // The screen statements (docs/rearchitecture/DESIGN-screen-facility.md section 2.10). PRECISE: the engine reports the events of the statement and
         // ScreenStatementEmitter raises the one that checking enables. DISPLAY: overlap (§2023:14.9.11.4 GR13), the placement conditions (§2023:13.18.35.4 GR14,
-        // §2023:13.18.14.4 GR19) and the implementor's. ACCEPT: the same (§2023:14.9.1.4 GR22) and EC-DATA-INCOMPATIBLE for inconsistent data that remains (GR21).
+        // §2023:13.18.14.4 GR19) and the implementor's. ACCEPT: the same (§2023:14.9.1.4 GR22) and EC-DATA-INCOMPATIBLE for inconsistent data that remains (GR21);
+        // and, when an item of the record is transferred by a COMPUTE (GR22 a, b), the size error of that COMPUTE (§2023:14.7.5).
         new(s => s is BoundDisplayScreen, ["EC-SCREEN-FIELD-OVERLAP", "EC-SCREEN-ITEM-TRUNCATED", "EC-SCREEN-LINE-NUMBER", "EC-SCREEN-STARTING-COLUMN", "EC-SCREEN-IMP"]),
         new(s => s is BoundAcceptScreen, ["EC-SCREEN-FIELD-OVERLAP", "EC-SCREEN-ITEM-TRUNCATED", "EC-SCREEN-LINE-NUMBER", "EC-SCREEN-STARTING-COLUMN", "EC-SCREEN-IMP",
             "EC-DATA-INCOMPATIBLE"]),
+        new(s => s is BoundAcceptScreen accept && accept.Record.Items.Any(item => item.Store?.Checked is not null), ["EC-SIZE-TRUNCATION"]),
         new(s => s is BoundSendToServer, ["EC-MCS-NO-SERVER", "EC-MCS-MESSAGE-LENGTH", "EC-MCS-IMP"]),
         new(s => s is BoundSendResponse, ["EC-MCS-NO-REQUESTER", "EC-MCS-INVALID-TAG", "EC-MCS-MESSAGE-LENGTH", "EC-MCS-IMP"]),
         new(s => s is BoundReceiveMessage, ["EC-MCS-INVALID-TAG", "EC-MCS-REQUESTOR-FAILED", "EC-MCS-MESSAGE-LENGTH", "EC-MCS-NO-REQUESTER",

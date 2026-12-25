@@ -18,17 +18,20 @@ public static class ScreenStatement
     ];
 
     /// <summary>The condition the statement raises (row U7); 0 when no enabled condition happened. A condition exists only under
-    /// checking (§2023:14.6.13.1.1). EC-DATA-INCOMPATIBLE comes before every other: an ACCEPT without an exception phrase and
-    /// without an exception processing procedure ends by it alone, "If the EC-DATA-INCOMPATIBLE exception condition exists,
-    /// execution continues as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.9.1.4 GR25 c), so a nonfatal
-    /// EC-SCREEN condition of the same statement shall not stand in its place. Then the condition detected first when checking
-    /// enables it, else the first of <see cref="Order"/> that happened and is enabled.</summary>
+    /// checking (§2023:14.6.13.1.1). The two fatal conditions come before every other, so that a nonfatal EC-SCREEN condition of
+    /// the same statement does not stand in the place of one. EC-SIZE-TRUNCATION is first: no phrase of the ACCEPT takes a size
+    /// error of a field's transfer, which "proceeds as specified in 14.6.13.1.3, Fatal exception conditions" (§2023:14.7.5).
+    /// Then EC-DATA-INCOMPATIBLE: an ACCEPT without an exception phrase and without an exception processing procedure ends by it
+    /// alone, "If the EC-DATA-INCOMPATIBLE exception condition exists, execution continues as specified in 14.6.13.1.3, Fatal
+    /// exception conditions" (§2023:14.9.1.4 GR25 c). Then the condition detected first when checking enables it, else the first
+    /// of <see cref="Order"/> that happened and is enabled.</summary>
     [GeneratedCodeCallable]
     public static int Raised(ScreenOutcome outcome, ScreenConditions enabled)
     {
         ArgumentNullException.ThrowIfNull(outcome);
         var exist = outcome.Conditions & enabled;
         if (exist == ScreenConditions.None) return 0;
+        if ((exist & ScreenConditions.SizeTruncation) != ScreenConditions.None) return (int)ScreenConditions.SizeTruncation;
         if ((exist & ScreenConditions.DataIncompatible) != ScreenConditions.None) return (int)ScreenConditions.DataIncompatible;
         if ((outcome.First & exist) != ScreenConditions.None) return (int)(outcome.First & exist);
         foreach (var condition in Order)
@@ -37,8 +40,9 @@ public static class ScreenStatement
     }
 
     /// <summary>Whether the statement takes its ON EXCEPTION phrase: an ACCEPT whose completion is unsuccessful or that a function
-    /// key terminated, which is every CRT status but 0000 (§2023:9.2.3), or a statement in which an enabled condition exists
-    /// (§2023:14.9.1.4 GR25, §2023:14.9.11.4 GR18 and GR19).</summary>
+    /// key terminated, which is every CRT status but 0000 (§2023:9.2.3), or a statement in which a condition of
+    /// <paramref name="enabled"/> exists (§2023:14.9.1.4 GR25, §2023:14.9.11.4 GR18 and GR19). The caller leaves
+    /// EC-SIZE-TRUNCATION out of <paramref name="enabled"/>: the phrase does not take it.</summary>
     [GeneratedCodeCallable]
     public static bool IsException(ScreenOutcome outcome, ScreenConditions enabled)
     {

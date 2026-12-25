@@ -8,6 +8,7 @@ using WiseOwl.Cobol.Compiler.Binding.Model;
 using WiseOwl.Cobol.Lowering.Emit;
 using WiseOwl.Cobol.Lowering.Tree;
 using WiseOwl.Cobol.Lowering.Verbs;
+using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Exceptions;
 
 namespace WiseOwl.Cobol.Lowering;
@@ -651,6 +652,19 @@ internal sealed partial class EcEmitter
         bool standing = ecState.FlagsStanding;
         ecState.FlagsStanding = true;
         return [.. opening, Restoring(saved, standing, body())];
+    }
+
+    /// <summary>The engine call(s) of a statement whose implicit arithmetic is compiled outside every statement, inside the checking scope that carries the statement's
+    /// EC-SIZE enablement to that code at run time: a GENERATE or TERMINATE, whose report compose runs the implicit COMPUTE of each printable item
+    /// (<c>ReportSectionEmitter.UnderPresentingChecking</c>), and an ACCEPT screen, whose record's store runs the COMPUTE of each numeric field's transfer
+    /// (<c>ScreenSectionEmitter</c>; §2023:14.9.1.4 GR22). One run-time flag for each size condition the statement's line enables (<see cref="EcState.SizeCheckRows"/>);
+    /// the compile-time question is <see cref="EcState.EnabledChecks"/>, asked once here. The scope is the ONE save/set/restore every statement guard opens
+    /// (<see cref="GateScope"/>), so a procedure the engine runs meanwhile starts from its own baseline and the flags stand again afterwards. A statement whose line
+    /// enables none of them emits the bare calls.</summary>
+    internal ImmutableArray<EmitStmt> SizeCheckingScope(Func<ImmutableArray<EmitStmt>> calls)
+    {
+        var enabled = ecState.EnabledChecks;
+        return enabled == SizeChecks.None ? calls() : GateScope([.. EcState.SizeCheckRows.Where(row => (enabled & row.Bit) != 0).Select(row => row.Flag)], calls);
     }
 
     /// <summary>The setter of the ambient flag <paramref name="flag"/> (<c>ExceptionState.&lt;Flag&gt;</c>).</summary>
