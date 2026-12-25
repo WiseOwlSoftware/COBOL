@@ -31,7 +31,8 @@ back end. Do not repeat that run locally. Before a push, on the built merged tre
 3. **The static checks**, side by side: `python conformance-suite/harness/generate.py --check`, `python scripts/doc_audits.py
    --check`, `python scripts/spec/work.py check`, `python scripts/spec/audit_witness_loss.py --check`. When a file of
    `conformance-suite/harness/` changed, also `python conformance-suite/harness/generate.py --self-test`. CI's merge queue does not
-   run `doc_audits.py` or `work.py check`, so these are the only run of those two.
+   run `doc_audits.py` or `work.py check`, so these are the only run of those two. `doc_audits.py` also runs the gate audits that
+   are scripts of their own (`scripts/docchecks/gates.py` lists them); a new one is added there.
 
 A change that can move many programs at once (the grammar, the preprocessor, a shared lowering) takes a wider filter: every
 test class of the areas it feeds. Agents run the same checks for their own part on their sub-branch.

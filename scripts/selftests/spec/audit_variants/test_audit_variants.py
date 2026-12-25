@@ -237,6 +237,25 @@ def case_13_each_judgment_has_one_refuter_record(expect):
            _has(_reach(doc, {"A": {"tokens": ["X"], "why": "w"}}, judged, [rec]), "names no `judged` question"), "")
 
 
+def case_18_what_a_refuter_owes_is_listed_and_only_that_is_recorded(expect):
+    doc = {"items": [{"id": "A", "verdict": "variant", "title": "t", "why": "w"}, {"id": "B", "verdict": "not-variant", "title": "t", "why": "w"}]}
+    reach = {"reach": {"A": {"judged": "q?"}}}
+    judged = {"judgments": {"t-1": {"A": {"reached": True, "why": "y"}}, "t-2": {"A": {"reached": False, "why": "n"}}}}
+    rec = {"test": "t-1", "item": "A", "outcome": "UPHELD", "reason": "r"}
+    owing = T.owed(doc, reach, judged, [{"item": "A"}], [rec])
+    expect.equal("the item and the judgment with no record", owing,
+                 [{"item": "B", "verdict": "not-variant", "title": "t", "why": "w"},
+                  {"test": "t-2", "item": "A", "question": "q?", "reached": False, "why": "n"}])
+    outcomes = RULES["refutation"]["outcomes"]
+    good = {**rec, "test": "t-2"}
+    expect.equal("a record for each fits", T.misfit_records([good, {"item": "B", "outcome": "AMENDED", "reason": "r"}], owing, outcomes), [])
+    expect("a record nothing owes does not", _has(T.misfit_records([rec], owing, outcomes), "no such record is owed"), "")
+    expect("nor a second one", _has(T.misfit_records([good, good], owing, outcomes), "record 2"), "")
+    expect("nor one with no reason", _has(T.misfit_records([{**good, "reason": ""}], owing, outcomes), "and a reason"), "")
+    lost = _reach(_register(), {"A": {"judged": "q?", "tokens": ["X"], "why": "w"}}, {"t-1": {"A": {"reached": True, "why": "y"}}}, [])
+    expect("the message of a missing record names what settles it", _has(lost, "cobol-refuter") and _has(lost, "--record FILE --edge '85|2002'"), str(lost))
+
+
 def case_14_a_token_no_program_matches_is_dead(expect):
     entries = {"reach": {"A": {"tokens": ["ALL <A:[2-9]:[^>]*>"], "written": ["REPLACE"], "why": "w"}}}
     programs = [("MOVE ALL <A:2:AB> TO X", "REPLACE ==A== BY ==B== ."), ("STOP RUN", "STOP RUN")]
