@@ -1,5 +1,9 @@
 {"rule-digest": "b2eb5832355bf664",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "level", "text": "conditions connected by only AND or only OR at the same level establish a hierarchical level", "observable": "yes", "restricts": "no"},
+  {"id": "left-to-right", "text": "the evaluation begins at the left", "observable": "yes", "restricts": "no"},
+  {"id": "explicit", "text": "explicit parentheses denote a level, against the precedence of AND over OR", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "implicit parentheses: AND connects before OR where none are written", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf15_02", "test-digest": "88ddee8ad5c51586", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf15_02", "test-digest": "88ddee8ad5c51586", "shows": ["level", "left-to-right"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_complex_condition_table1_85", "test-digest": "d123c69a6f3cc1e0", "shows": ["level", "explicit", "implicit"], "how": "read", "reader": "opus"}]}

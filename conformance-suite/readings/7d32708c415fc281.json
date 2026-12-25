@@ -8,8 +8,9 @@
   {"id": "locale", "text": "with a locale in effect: the characters of LC_CTYPE", "observable": "yes", "restricts": "no"},
   {"id": "boolean-class", "text": "BOOLEAN and class-name-1", "observable": "yes", "restricts": "no"},
   {"id": "alphabet", "text": "alphabet-name-1: true of characters in the coded character set", "observable": "yes", "restricts": "no"},
-  {"id": "outside-alphabet", "text": "alphabet-name-1: false of a character outside the coded character set", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.1", "quote": "The implementor shall specify the set of characters in and the encoding of each of the computer's alphanumeric character set and the computer's national character set."}],
+  {"id": "outside-alphabet", "text": "alphabet-name-1: false of an item with a character outside the coded character set", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_6_3_1_2-1", "test-digest": "f41092c41d444cc2", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "class_condition_of_national_items_and_functions", "test-digest": "0cc9c622e133adbc", "shows": ["numeric-national"], "how": "read", "reader": "opus"},
   {"test": "classification_from_locale_ctype", "test-digest": "6aeb97e20798b673", "shows": ["alphabetic", "locale"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["numeric", "numeric-usage", "alphabetic", "boolean-class", "alphabet"], "how": "read", "reader": "opus"}]}

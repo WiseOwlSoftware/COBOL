@@ -2,7 +2,8 @@
       *> id: pb7030_complex_condition_table1_85
       *> rules: [1985-SR-VI.6.3.2.3-T1.1, 1985-SR-VI.6.3.2.3-T1.2,
       *>     1985-SR-VI.6.3.2.3-T1.3, 1985-SR-VI.6.3.2.3-T1.4,
-      *>     1985-SR-VI.6.3.2.3-T1.5]
+      *>     1985-SR-VI.6.3.2.3-T1.5,
+      *>    1985-GR-VI.6.3.4-p1]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

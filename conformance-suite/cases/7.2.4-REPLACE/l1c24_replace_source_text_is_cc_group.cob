@@ -2,7 +2,7 @@
       *> id: l1c24_replace_source_text_is_cc_group
       *> rules: [GR-7.2.1-p9, GR-7.2.4.4-1, 2002-GR-7.1.3.3-1,
       *>    2014-GR-7.2-p7, 2014-GR-7.2-p8, 2014-GR-7.2.3.3-1,
-      *>    2002-GR-7.1-3]
+      *>    2002-GR-7.1-3, 2002-GR-7.1-p5, 2014-GR-7.2-p5]
       *> accept: [2002, 2014]
       *> files: [l1c24ca.cpy]
       *> source-format: fixed

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-SR-10_5_2-4
-      *> rules: [2002-SR-10.5.2-4]
+      *> rules: [2002-SR-10.5.2-4, 2002-SR-A-p3]
       *> flag: {kind: syntax, at: [2002]}
       *> control: 2002-SR-10_5_2-4-control
       *> requires: [communication-facility-removed-2014]

@@ -34,9 +34,6 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         return build();
     }
 
-    /// <summary>The fill of a reference-modified boolean receiver by a figurative bit pattern, the one figurative slice fill MOVE also uses (<see cref="PlaceTree.WriteFill"/>).</summary>
-    private ImmutableArray<EmitStmt> FillSlice(RefModPlace slice, string bits) => [ctx.RequiredTree("ArithmeticEmitter").Places.WriteFill(slice, Str(bits))];
-
     // ── the locals and small nodes ────────────────────────────────────────────────────────────────────────────────────────────
 
     private Local NewLocal(string name, EmitType type) => B.NewLocal(name, type);
@@ -237,25 +234,11 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
             run.Add(B.LocalDecl(once, value));
             value = Load(once);
         }
-        // From 2014 the value is STORED and a positionless one fills the receiver (below); §2002:14.8.7.3 GR3 MOVES it, so at
-        // 2002 the one-position value of a lone ZERO (§2002:8.3.1.2.5.3 GR2c) is zero-filled like any other.
-        bool replicate = DialectBehaviors.IsActive(DialectBehavior.BooleanComputeReplicatesPositionlessValue, ctx.Data.DialectLevel);
         foreach (var t in cb.Targets)
         {
             // OperandPic: a GROUP-USAGE BIT receiver's store width is its as-if PICTURE 1(m) length (§2023:13.18.29.4 GR1b).
             int width = t is RefModPlace ? -1 : t.Item.OperandPic?.Length ?? 0;
-            // A SOLE positionless RHS — figurative ZERO, or a B-NOT fold of one — REPLICATES its pattern over every position of the
-            // receiver, the whole item and a reference-modified slice alike (§2023:8.3.3.6.4 "the string of characters is repeated
-            // character by character until the size of the resultant string is greater than or equal to the number of character
-            // positions in the associated data item"); a slice's length is a run-time value, so its repetition is the runtime's,
-            // through the one figurative slice fill MOVE also uses.
-            if (replicate && cb.Rhs is BoundBoolAll fill && t is RefModPlace slice)
-            {
-                run.AddRange(brackets.Receive(t, null, () => FillSlice(slice, fill.Bits)));
-                continue;
-            }
-            EmitExpr store = replicate && cb.Rhs is BoundBoolAll all && width > 0 ? Str(ReplicateBits(all.Bits, width))
-                : width < 0 ? value   // a ref-mod boolean receiver — the slice write fits via SpliceInto (pad '0')
+            EmitExpr store = width < 0 ? value   // a ref-mod boolean receiver — the slice write fits via SpliceInto (pad '0')
                 : B.Call(RuntimeRefs.CobolBool.Store, null, value, Int(width), Flag(t.Item.Justified));
             run.AddRange(brackets.Receive(t, null, () => [ctx.RequiredTree("ArithmeticEmitter").Places.Write(t, store)]));   // GR4b: identified as it is accessed
         }
@@ -403,15 +386,5 @@ internal sealed class ArithmeticEmitter(EmitContext ctx, NumericRenderer num, Nu
         var declaration = B.LocalDecl(local, init);
         snapshot = v with { Node = Load(local), WithPrecision = null };   // the snapshot is stored, never re-evaluated through another spelling
         return declaration;
-    }
-
-    /// <summary>A positionless boolean pattern repeated to <paramref name="width"/> positions and truncated
-    /// on the right (ISO §2023:8.3.3.6.4 GR2 — "repeated as necessary"); compile-time, the pattern is a bound
-    /// constant.</summary>
-    private static string ReplicateBits(string bits, int width)
-    {
-        var sb = new System.Text.StringBuilder(width);
-        while (sb.Length < width) sb.Append(bits);
-        return sb.ToString(0, width);
     }
 }

@@ -11,7 +11,7 @@ namespace WiseOwl.Cobol.Compiler.Binding.Passes;
 /// </summary>
 /// <remarks>
 /// <para><b>Placement in the pipeline.</b>
-/// The §2023:13.16.3 SR24 condition-name ASSOCIATION screen — the entry a level-88 entry may be associated with, and whether it follows one at all. Placed HERE for the same reason as the two passes above: exclusion c) asks whether a group contains "items with a usage other than display", which §2023:13.18.60.4 GR1 inheritance can supply, so UsageInheritancePass must have run; nothing later is needed, because every other exclusion reads declared shape the entry walk already settled. It cannot live inside BindCondition at all — four exclusions ask about SUBORDINATE entries, which a condition-name on a group is written BEFORE.
+/// The §2023:13.16.3 SR24 condition-name ASSOCIATION screen — the entry a level-88 entry may be associated with, and whether it follows one at all, for both formats of the entry (3, condition-name, and 4, validation). Placed HERE for the same reason as the two passes above: exclusion c) asks whether a group contains "items with a usage other than display", which §2023:13.18.60.4 GR1 inheritance can supply, so UsageInheritancePass must have run; nothing later is needed, because every other exclusion reads declared shape the entry walk already settled. It cannot live inside BindCondition at all — four exclusions ask about SUBORDINATE entries, which a condition-name on a group is written BEFORE.
 /// </para>
 /// </remarks>
 internal sealed class CheckConditionNameAssociationsPass : IBindPass
@@ -36,12 +36,12 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
     /// (<see cref="ScreenValueSubject"/>).</summary>
     public void Run(DataBinder binder)
     {
-        foreach (var (name, variable, at) in binder.State.Clauses.ConditionAssociations)
+        foreach (var association in binder.State.Clauses.ConditionAssociations)
         {
-            using var _ = binder.Edition.At(at);
-            if (variable is null)
+            using var _ = binder.Edition.At(association.At);
+            if (association.Variable is not { } variable)
             {
-                binder.Edition.Error(DiagnosticCatalog.ConditionNameNoConditionalVariable, $"condition-name '{name}': "
+                binder.Edition.Error(DiagnosticCatalog.ConditionNameNoConditionalVariable, $"{association.Subject}: "
                     + "this level-88 entry does not immediately follow a data description entry describing a "
                     + "data item — the condition-name entries for a particular conditional variable shall "
                     + "immediately follow the entry describing the item with which the condition-name is "
@@ -51,35 +51,28 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
                 continue;
             }
             if (variable.DescriptionRefused || ConditionalVariableExclusion(variable) is not { } excluded) continue;
-            binder.Edition.Error(DiagnosticCatalog.ConditionNameVariableExcluded, $"condition-name '{name}': the entry "
-                + $"it follows describes '{variable.DisplayName}', and a condition-name may not be "
+            binder.Edition.Error(DiagnosticCatalog.ConditionNameVariableExcluded, $"{association.Subject}: the entry "
+                + $"it follows describes '{variable.DisplayName}', and a {association.Kind} may not be "
                 + $"associated with {excluded.ArticleAt(binder.Edition.Edition)} — {EditionInfo.Designated(excluded.Excludes(binder.Edition.Edition))}");
         }
         foreach (var item in binder.CompositionForest()) ScreenValueSubject(binder, item);
     }
 
     /// <summary>§2023:13.18.63.3 SR1, an ALL FORMATS rule, of the level-88 entries of the group <paramref name="group"/>: "The subject of the
-    /// entry shall not be a strongly-typed group item or a variable-length group." SR24 speaks of condition-names alone, so a content-validation
-    /// entry that writes none (§2023:13.16.2 format 4) is this rule's; and so is an entry that a TYPE or SAME AS clause brings into a strongly
-    /// typed or variable-length group, whose own description SR24 found legal. A written condition-name of either shape was refused above, by the
-    /// letter that names it, and a description copied from a group already in that shape was refused there.</summary>
+    /// entry shall not be a strongly-typed group item or a variable-length group." It is asked of an entry that a TYPE or SAME AS clause brings
+    /// into a strongly typed or variable-length group, whose own description SR24 found legal. An entry written under either shape was refused
+    /// above, by the letter that names it, and a description copied from a group already in that shape was refused there.</summary>
     private static void ScreenValueSubject(DataBinder binder, DataItem group)
     {
-        var contentEntries = group.Validation?.ContentEntries;
-        if (group.Own88s.Count == 0 && contentEntries is not { Count: > 0 }) return;
+        if (!group.Level88Entries.Any()) return;
         var edition = binder.Edition;
         if (CheckGroupValueDeclarationsPass.Sr1SubjectShape(edition.Edition, group) is not { } shape) return;
         // COBOL-2002 has no variable-length group, so its SR1 names the strongly-typed group alone; the clause that makes one is refused there.
         if (!edition.Edition.HasVariableLengthGroup && !StrongTypeModel.IsStrongGroup(group)) return;
-        foreach (var condition in group.Own88s)
-            if (condition.ClonedFrom is not null && Composed(condition) && ConditionalVariableExclusion(Written(condition).Parent) is null)
-                Refuse(condition, $"condition-name '{condition.Name}'");
-        foreach (var entry in contentEntries ?? [])
-            if (entry.Values.Name.Length == 0 && Composed(entry.Values)) Refuse(entry.Values, "the content-validation entry");
-
-        // The shape is this group's own, or the clause that copied the description made it.
-        bool Composed(Condition88 condition) => condition.ClonedFrom is not { } source
-            || CheckGroupValueDeclarationsPass.Sr1SubjectShape(edition.Edition, source.Parent) is null;
+        foreach (var entry in group.Level88Entries)
+            if (entry.ClonedFrom is { } source && CheckGroupValueDeclarationsPass.Sr1SubjectShape(edition.Edition, source.Parent) is null
+                && ConditionalVariableExclusion(Written(source).Parent) is null)
+                Refuse(entry);
 
         static Condition88 Written(Condition88 condition)
         {
@@ -87,9 +80,10 @@ internal sealed class CheckConditionNameAssociationsPass : IBindPass
             return condition;
         }
 
-        void Refuse(Condition88 condition, string subject)
+        void Refuse(Condition88 condition)
         {
-            using var _ = condition.ClonedFrom is null ? edition.At(condition.DeclaredAt) : edition.At(group.ReferenceSite);
+            using var _ = edition.At(group.ReferenceSite);
+            string subject = condition.Name.Length == 0 ? "the content-validation entry" : $"condition-name '{condition.Name}'";
             edition.Error(DiagnosticCatalog.GroupValueSubjectShape, $"{subject} of '{group.DisplayName}' has a VALUE clause and '{group.DisplayName}' is {shape}{group.ViaReference}"
                 + " — the subject of the entry shall not be a strongly-typed group item"
                 + edition.Edition.Cite("", " or a variable-length group", y2002: "", y2014: " or a variable-length group")

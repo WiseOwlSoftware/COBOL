@@ -1,5 +1,9 @@
 {"rule-digest": "a10a40c0e4138e02",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "index-name-1", "text": "index-name-1 is repeated", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-1", "text": "identifier-1 is repeated", "observable": "yes", "restricts": "no"},
+  {"id": "index-name-3", "text": "index-name-3 is repeated", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-1-rules", "text": "the syntax rules on identifier-1 bind its later occurrences", "observable": "yes", "restricts": "yes"},
+  {"id": "index-name-3-rules", "text": "the rules on index-name-3 bind its later occurrences", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-VI_6_23_3-1", "test-digest": "76a83cbe0b232723", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-VI_6_23_3-1", "test-digest": "76a83cbe0b232723", "shows": ["index-name-1", "identifier-1", "index-name-3"], "how": "read", "reader": "opus"}]}

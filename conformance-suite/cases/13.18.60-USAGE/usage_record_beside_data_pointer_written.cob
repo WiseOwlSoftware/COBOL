@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: usage_record_beside_data_pointer_written
       *> rules: [2002-SR-13.16.58.2-8, 2014-SR-13.18.60.2-9,
-      *>    SR-13.18.60.3-9, SR-13.18.24.3-3]
+      *>    SR-13.18.60.3-9, SR-13.18.24.3-3, 2002-SR-13.16.22.2-3,
+      *>    2014-SR-13.18.24.2-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

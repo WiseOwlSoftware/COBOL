@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_compile_time_result_is_truncated
-      *> rules: [GR-7.3.6.3-3]
+      *> rules: [GR-7.3.6.3-3, GR-7.3.11.4-6]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---
