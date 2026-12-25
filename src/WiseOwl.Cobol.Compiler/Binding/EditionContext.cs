@@ -186,10 +186,6 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// conformance tests, whose every compile asks it (<c>CompiledProgramCache.CompileCold</c>).</summary>
     internal ICollection<string>? UnrecordedReferences { get; init; }
 
-    /// <summary>The construction switch of the screen module (<c>CompilerDriver.Options.ScreenUnderConstruction</c>), which
-    /// <see cref="ScreenFacility.Constructing"/> alone reads.</summary>
-    internal bool ScreenUnderConstruction { get; init; }
-
     /// <summary>The compilation's §2023:4.2.10 warning mechanism is ON — the CLI's <c>--flag-extensions</c>: "An implementation shall provide a warning mechanism that optionally may be invoked by the user at
     /// compile time to indicate use of a nonstandard extension in a compilation group". Orthogonal to
     /// <see cref="Edition"/> and to <see cref="Permissive"/> (a user can flag extensions at any edition, strict or
@@ -721,7 +717,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// compile would change the ANSWER, so Annex A.4.1's "shall accept the syntax … only when support … is
     /// claimed" applies to an optional element, and §2023:4.2.6 ¶3's "The implementor is not required to produce
     /// executable code when unsupported processor-dependent language elements are used" to a
-    /// processor-dependent one: COBOL1560/1705/1706/1707).</para>
+    /// processor-dependent one: COBOL1705/1706).</para>
     /// <para>⛔ THE BAND SPLITS ON WHETHER AN INERT READING EXISTS, NOT ON WHICH ANNEX LISTS THE ELEMENT, and
     /// that is why there is ONE method and not two: a facility whose absence leaves every program-visible value
     /// unchanged is accepted-and-named, and one whose absence would change the ANSWER is refused-and-named.
@@ -738,8 +734,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// and never a second Report/Declined twin (feedback_one_mechanism_per_job).</para>
     /// <para>⛔ NOT routed through <see cref="Removed"/>: that is the strict/permissive migration seam for
     /// constructs an edition REMOVED. A declined optional element has no pre-removal semantics to preserve, and every
-    /// refused decline would REBIND the source to a different construct if it were accepted: an inert A.4.2 screen
-    /// ACCEPT is re-read as the device ACCEPT and moves the wrong data (COBOL1560/1707), an inert FORMAT clause changes
+    /// refused decline would REBIND the source to a different construct if it were accepted: an inert FORMAT clause changes
     /// which bytes reach the medium (1705), an inert WRITE FILE writes the wrong record (1706). So <c>--permissive</c>
     /// moves none of them in either direction.</para>
     /// <para><paramref name="seen"/> is the site's naming of WHICH element of the module was written (the

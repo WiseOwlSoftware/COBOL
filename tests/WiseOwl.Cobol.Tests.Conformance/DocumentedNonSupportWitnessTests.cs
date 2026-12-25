@@ -23,16 +23,8 @@ namespace WiseOwl.Cobol.Tests.Conformance;
 /// corpus structurally cannot make. (feedback_green_test_can_hold_a_gap_open: a warning nothing asserts reads
 /// as implemented support.)</para>
 ///
-/// <para>⛔ SCREEN HANDLING (Annex A.4.2) IS NOT WITNESSED HERE, and its absence is the point. An accept-inert WARNING
-/// is the wrong posture: A.4.1 — "An implementation shall accept the syntax and provide the functionality for an
-/// optional element only when support for that language element is claimed by the implementor" — is a
-/// prohibition on ACCEPTING, so an unclaimed A.4 module is REFUSED, not warned. The whole module is now an
-/// ERROR by name (COBOL1560 data/environment surface, COBOL1707 procedure surface) through the one funnel
-/// <see cref="WiseOwl.Cobol.Compiler.Binding.ScreenFacility"/>, which puts its witnesses where a refusal belongs: the NEGATIVE
-/// refusals, 41 programs <c>a42-*</c> under <c>conformance-suite/wiseowl/cases/</c>, each refusal's expected text
-/// naming the construct as well as the code. <c>ScreenFacilityConstructDriftTests</c> holds that coverage complete against
-/// <c>CobolScreen.g4</c>. Adding a screen test back here would need it to COMPILE, which is exactly what the
-/// module must not do.</para>
+/// <para>Screen handling (Annex A.4.2) is claimed, so it has no witness here: its tests are the screen tests of the conformance
+/// suite.</para>
 ///
 /// <para>THE SPEC BASIS, per remaining facility. (Commit, rollback, VALIDATE and asynchronous messaging are built
 /// facilities, so no fact here witnesses them.) The OPTIONS FLOAT-DECIMAL clause (A.3
@@ -151,18 +143,6 @@ public sealed class DocumentedNonSupportWitnessTests
         Assert.False(ok, $"the asynchronous messaging formats compiled at COBOL-{edition}");
         Assert.Equal(2, errors.Count(e => e.Contains("COBOL0900", StringComparison.Ordinal)));
         Assert.Empty(warnings);
-    }
-
-    /// <summary>An inert screen statement would move the wrong data, so <c>--permissive</c> still refuses EC-SCREEN's names: the one declined module
-    /// left in the exception-name funnel (<c>EcNameResolution.DeclinedEcFamilies</c>) keeps its posture. (The EC-VALIDATE family is not in the table:
-    /// VALIDATE is built.)</summary>
-    [Fact]
-    public void DeclinedModuleExceptionName_Permissive_ScreenStillRefused()
-    {
-        var (screenOk, screenErrors, _) = EditionHarness.CompileFull(Golden("a42-ec-screen-raise"), 2023, format: TestSourceFormat.OfSuiteCase(Golden("a42-ec-screen-raise")),
-                                                                     permissive: true);
-        Assert.False(screenOk, "EC-SCREEN is refused; --permissive must not accept its names");
-        Assert.Contains(screenErrors, e => e.Contains("COBOL1707", StringComparison.Ordinal));
     }
 
     /// <summary>The OPTIONS FLOAT-DECIMAL clause → COBOL2424 (kb/Work R43 / PB579). Annex A.3 item 13 makes

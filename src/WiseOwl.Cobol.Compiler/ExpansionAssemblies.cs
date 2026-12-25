@@ -78,7 +78,7 @@ internal static class ExpansionAssemblies
                     FlagExtensions: state.FlagExtensions, NumericDisplay: RepositoryVocabulary.FromPersisted(state.NumericDisplay),
                     RepositoryUpdate: options.RepositoryUpdate, RepositoryPaths: options.RepositoryDirectories(),
                     ReferencePaths: references, RepositoryCheck: false, Suppress: options.Suppress,
-                    ConformanceChecking: options.ConformanceChecking, RepositoryDefinitions: options.RepositoryDefinitions) { PublishAs = placement.Identity, ClientWritten = ClientWrittenTokens.OfTexts(clientWritten), ScreenUnderConstruction = options.ScreenUnderConstruction },
+                    ConformanceChecking: options.ConformanceChecking, RepositoryDefinitions: options.RepositoryDefinitions) { PublishAs = placement.Identity, ClientWritten = ClientWrittenTokens.OfTexts(clientWritten) },
                     backend);
                 // Who answers for the text's warnings (DiagnosticRegion): the text of a skeleton read from the
                 // repository is this compilation's, reported at the entry, and the group's bind of it withdraws what it raised; the text

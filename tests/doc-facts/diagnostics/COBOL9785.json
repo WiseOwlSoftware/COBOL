@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9785",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "screen-source-category",
+      "severity": "error",
+      "title": "The operand of the FROM or USING clause of a screen description entry cannot be moved to the screen item. ISO §2023:13.18.25.3 SR2: \"The category of identifier-1 and literal-1 shall be a permissible category as a sending operand in a MOVE statement where the receiving operand has the same PICTURE clause as the subject of the entry.\" §2023:13.18.61.3 SR2 says the same of the USING clause.",
+      "rule": "ISO §2023:13.18.25.3 SR2 / §2023:13.18.61.3 SR2",
+      "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
+    }
+  ]
+}
