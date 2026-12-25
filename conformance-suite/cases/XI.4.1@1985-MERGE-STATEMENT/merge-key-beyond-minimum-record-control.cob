@@ -7,7 +7,8 @@
       *>---
       *> The control of
       *> merge-key-beyond-minimum-record:
-      *> the same program with the violation removed.
+      *> the same program, in which SK ends at character 4, the last
+      *> of the minimum record.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGKMIN-C.
        ENVIRONMENT DIVISION.
@@ -24,8 +25,9 @@
        01  SR-S.
            05 SS PIC X(4).
        01  SR.
+           05 SV PIC X(2).
            05 SK PIC 99.
-           05 SV PIC X(6).
+           05 FILLER PIC X(4).
        FD  F1.
        01  R1 PIC X(8).
        FD  F2.

@@ -12,6 +12,7 @@
       *> cite.py --check 13.4.4 "A data-item format or table format VALUE
       *>   clause specified in the file section is ignored" -> OK
       *>   13.4.4 1)
+      *> The file is open, so its record area is accessible (9.1.2).
       *> Derivation: before any INITIALIZE both dynamic-length items in the
       *>   file record have length zero, VALUE or not: LEN-D=0 LEN-E=0.
       *>   INITIALIZE R ALL TO VALUE then applies the clause: D takes its
@@ -35,6 +36,7 @@
 01  LD-E PIC X.
 01  LE-E PIC X.
        PROCEDURE DIVISION.
+           OPEN OUTPUT OUTF
            MOVE FUNCTION LENGTH(DL) TO LD
            MOVE FUNCTION LENGTH(EL) TO LE
            MOVE LD TO LD-E
@@ -46,4 +48,5 @@
            MOVE LD TO LD-E
            MOVE LE TO LE-E
            DISPLAY "LEN-D=" LD-E " D=[" DL "] LEN-E=" LE-E
+           CLOSE OUTF
            STOP RUN.
