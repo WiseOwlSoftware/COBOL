@@ -15,6 +15,8 @@
 *>  BITS 01101001 (2:3) is 110, for usage display, usage bit and a bit group; VWXYZ (2:3) is WXY; ABCDE (4:) is DE; the group
 *>  ABCDE12345 (4:4) is DE12; $1,234.50 (2:5) is 1,234; AB/CD (3:2) is /C; 12345 (2:3) is 234; -123 with a separate leading
 *>  sign (1:2) is -1, the sign being position 1 (GR4).
+*> The last line: a reference-modified boolean item receives. MOVE B"00" to positions 2 and 3 of 01101001 gives 00001001,
+*> for usage bit and usage display.
 *> Fails if one of these items is refused, or if the position is counted in bytes where it is a national or a boolean position.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23C8RMC.
@@ -59,4 +61,11 @@ MAIN-P.
     DISPLAY "NUMERIC DISPLAY " ND(2:3)
     IF NN(2:3) = N"234" DISPLAY "NUMERIC NATIONAL" ELSE DISPLAY "NUMERIC NATIONAL WRONG" END-IF
     DISPLAY "SEPARATE SIGN " NS(1:2)
+    MOVE B"00" TO BB(2:2)
+    MOVE B"00" TO BD(2:2)
+    IF BB = B"00001001" AND BD = B"00001001"
+        DISPLAY "BOOLEAN RECEIVING"
+    ELSE
+        DISPLAY "BOOLEAN RECEIVING WRONG"
+    END-IF
     STOP RUN.

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb8201_item_identification_when_phrase
-*> rules: [GR-14.7.5-p2, GR-14.9.28.4-20, FMT-14.9.28.2]
+*> rules: [GR-14.7.5-p2, GR-14.9.28.4-20, FMT-14.9.28.2, GR-14.9.28.4-17]
 *> accept: {from: 2023}
 *> requires: [A.3-46]
 *> source-format: free

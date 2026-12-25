@@ -3,6 +3,7 @@
       *> rules: [GR-7.3.25.4-3, GR-7.3.25.4-6, 2014-GR-7.3.20.3-3,
       *>    2002-GR-7.2.19.3-3]
       *> accept: {from: 2002}
+      *> requires: [A.4.12]
       *> source-format: fixed
       *>---
       *> ISO §2023:7.3.25.4 GR3 — level-2 EC-I-O + file-name-1
@@ -30,6 +31,12 @@
       *>     the level-2 expansion, so it is raised: "F1 AT END [EC-I-O-
       *>     AT-END]". An implementation not expanding the level-2 name
       *>     (or expanding it without the file-name) prints [] here.
+      *>   A second READ of each file, after its end, is '46', another
+      *>     name subordinate to EC-I-O: EC-I-O-LOGIC-ERROR. It exists
+      *>     for F1 and not for F2. The USE procedure of the files shows
+      *>     the last exception status, set to OFF before, and goes on
+      *>     after the READ. A TURN expanded to EC-I-O-AT-END alone
+      *>     leaves both lines empty.
       *> EDITION: >>TURN and FUNCTION EXCEPTION-STATUS are COBOL-2002.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C33D.
@@ -45,6 +52,14 @@
        FD F2.
        01 R2 PIC X(10).
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D-S SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON F1 F2.
+       D-P.
+           DISPLAY "USE [" FUNCTION EXCEPTION-STATUS "]".
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       M-S SECTION.
        M1.
            OPEN OUTPUT F1 F2.
            CLOSE F1 F2.
@@ -58,5 +73,11 @@
                AT END
                  DISPLAY "F1 AT END [" FUNCTION EXCEPTION-STATUS "]"
            END-READ.
+           SET LAST EXCEPTION TO OFF.
+           DISPLAY "F2 AGAIN".
+           READ F2.
+           SET LAST EXCEPTION TO OFF.
+           DISPLAY "F1 AGAIN".
+           READ F1.
            CLOSE F1 F2.
            STOP RUN.

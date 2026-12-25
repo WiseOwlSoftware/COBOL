@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: exception_perform_and_invalid_key_phrases
-*> rules: [GR-9.1.13.1-p5, GR-9.1.14-2, GR-9.1.14-3]
+*> rules: [GR-9.1.13.1-p5, GR-9.1.14-2, GR-9.1.14-3, GR-14.9.30.4-24]
 *> accept: {from: 2023}
 *> requires: [A.4.12]
 *> source-format: free
@@ -16,8 +16,10 @@
 *>  2. an absent record, with an INVALID KEY phrase: the phrase, and not the WHEN phrase;
 *>  3. the same without a phrase: the WHEN phrase, and then the next statement, for the condition is nonfatal
 *>     (§2023:14.9.28.4 GR20).
+*>  4. at the end of the file, without an AT END phrase: the WHEN phrase, and then the next statement (§2023:14.9.30.4
+*>     GR24 d).
 *> Fails if a phrase leaves the WHEN phrase in effect beside it (1, 2), or if an invalid key condition is offered to
-*> USE procedures alone (3).
+*> USE procedures alone (3), or an at end condition (4).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. EXPERIVK.
 ENVIRONMENT DIVISION.
@@ -64,6 +66,15 @@ MAIN-P.
         DISPLAY "3 AFTER"
     WHEN EC-I-O-INVALID-KEY
         DISPLAY "3 WHEN " ST
+    END-PERFORM
+    CLOSE F
+    OPEN INPUT F
+    READ F NEXT RECORD AT END DISPLAY "NO RECORD" END-READ
+    PERFORM
+        READ F NEXT RECORD
+        DISPLAY "4 AFTER"
+    WHEN EC-I-O-AT-END
+        DISPLAY "4 WHEN " ST
     END-PERFORM
     CLOSE F
     STOP RUN.
