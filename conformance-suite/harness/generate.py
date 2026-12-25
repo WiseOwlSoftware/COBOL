@@ -1347,7 +1347,8 @@ def check_cases(reader: Reader) -> None:
         expect = entry.get("expect") if isinstance(entry, dict) else None
         shape = isinstance(entry, dict) and set(entry) <= {"refuse-at", "warn-at", "expect"}
         lists = {key: entry.get(key) for key in ("refuse-at", "warn-at")} if shape else {}
-        if (not shape or not isinstance(expect, str) or not expect or not any(lists.values())
+        # A code or a text of a message holds a word or a number; a mark that stands for one still to be written holds neither.
+        if (not shape or not isinstance(expect, str) or not re.search(r"\w", expect) or not any(lists.values())
                 or any(v is not None and (not isinstance(v, list) or not v) for v in lists.values())):
             reader.refuse(where, 1, f"{test_id}: an entry is {{\"refuse-at\": [<editions>], \"warn-at\": [<editions>], "
                                     f"\"expect\": \"<code or text>\"}}, with one of the two lists or both")
@@ -3469,6 +3470,8 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/ar-why.cob"] = _fixed(
         ["id: ar-why", "rules: [AR-1.1.1-1]", "flag: {kind: syntax, at: [85], why: \"the class of argument-1 is a syntax rule's\"}",
          "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:])
+    # A test like it whose wiseowl/diagnostics/ file holds a mark in place of the code (§9).
+    base["cases/1.1.1-Rule/placeholder.cob"] = base["cases/1.1.1-Rule/ar-why.cob"].replace("id: ar-why", "id: placeholder")
     # A returned-value rule that states the class of the value, which a syntax rule reads, with its `why` (§3.2).
     base["cases/1.1.1-Rule/rv-why.cob"] = _fixed(
         ["id: rv-why", "rules: [RV-1.1.1-1]", "flag: {kind: syntax, at: [85], why: \"the class of the value is what a syntax rule reads\"}",
@@ -3476,6 +3479,7 @@ def self_test() -> int:
     diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in ("ar-why", "rv-why", "rv-flag", "doc-flag",
         "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl", "refused-there")}
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
+    diagnostics["placeholder"] = {"refuse-at": ["85"], "expect": "?"}
     diagnostics["ok"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["rough"] = {"warn-at": ["2002"], "expect": "X"}
     diagnostics["unclaimed"] = {"refuse-at": ["2023"], "expect": "X"}
@@ -3507,6 +3511,8 @@ def self_test() -> int:
                   not any(f"/{ok}.cob" in r for r in refused), [r for r in refused if ok in r][:3])
         check("arm: a wiseowl/diagnostics/ file naming no test is refused",
               any("an entry for 'ghost', which is no test" in r for r in refused), refused[:3])
+        check("arm: a wiseowl/diagnostics/ file whose `expect` is a mark in place of a code or a text is refused",
+              any("placeholder: an entry is {" in r for r in refused), refused[:3])
         check("arm: a wiseowl/diagnostics/ refusal where the test must be accepted is refused",
               any("ok: WiseOwl refuses it at 85, where the test must be accepted" in r for r in refused))
         check("arm: a refusal of an element WiseOwl's profile does not claim is no contradiction of the test's `accept`",
