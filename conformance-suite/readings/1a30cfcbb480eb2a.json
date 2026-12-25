@@ -6,7 +6,8 @@
   {"id": "range-national", "text": "so it is when literal-2 is of class national", "observable": "yes", "restricts": "yes"},
   {"id": "the-false-value-equals-an-end-of-the-range", "text": "the FALSE value equals an end of the range", "observable": "yes", "restricts": "yes"},
   {"id": "the-false-value-equals-the-second-value-of-the-l", "text": "the FALSE value equals the second value of the list", "observable": "yes", "restricts": "yes"},
-  {"id": "the-false-value-within-a-range-of-a-locale-s-seq", "text": "the FALSE value within a range of a locale's sequence is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "the-false-value-within-a-range-of-a-locale-s-seq", "text": "the FALSE value within a range of a locale's sequence is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-range", "text": "any occurrence of literal-2 through literal-3: a FALSE value in a range after the first is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-value-false-in-numeric-range", "test-digest": "86aa2f1cc40e47c9", "shows": ["range-other-class"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-false-in-numeric-range-ok", "test-digest": "ae88abdda231a51b", "shows": [], "how": "read", "reader": "opus"},
