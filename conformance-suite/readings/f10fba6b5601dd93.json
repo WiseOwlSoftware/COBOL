@@ -3,6 +3,7 @@
   {"id": "with-of", "text": "ADDRESS OF identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "without-of", "text": "ADDRESS identifier-1, the optional word OF left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-FMT-8_4_2_11_1", "test-digest": "6fccce2a745e9e79", "shows": ["with-of", "without-of"], "how": "read", "reader": "opus"},
   {"test": "FMT-8_4_3_11_2", "test-digest": "131eff0b000ea0f3", "shows": ["with-of"], "how": "read", "reader": "opus"},
   {"test": "pb1407_address_of_reference_modified", "test-digest": "27fc80876ce82eee", "shows": ["with-of"], "how": "read", "reader": "opus"},
   {"test": "pb239_call_address_identifier", "test-digest": "12876991db9ff0ec", "shows": ["with-of", "without-of"], "how": "read", "reader": "opus"}]}
