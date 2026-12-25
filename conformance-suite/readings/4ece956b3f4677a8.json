@@ -9,6 +9,6 @@
   {"id": "references-of-out", "text": "the optional words REFERENCES and OF left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "w85_pb7024_debug_level2_forms", "test-digest": "846b4c81e673b88e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "b6f8cd4a27d18a14", "shows": ["identifier", "all"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_debugging_all_procedures_switch_free", "test-digest": "c0ace230a7f5ce2a", "shows": ["identifier", "all", "for-on-out", "references-of-out"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": ["identifier", "file", "procedure"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7175_debugging_cd_name_switch_free", "test-digest": "1b8a1d5c14f9de1b", "shows": ["cd"], "how": "read", "reader": "opus"}]}

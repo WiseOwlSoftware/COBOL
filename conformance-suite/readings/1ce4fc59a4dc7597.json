@@ -3,4 +3,4 @@
   {"id": "from-50", "text": "the segment 50 is independent", "observable": "yes", "restricts": "no"},
   {"id": "through-99", "text": "the segment 99 is independent", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XVI_3_2_4-3", "test-digest": "94a00f674f06c51f", "shows": ["from-50"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XVI_3_2_4-3", "test-digest": "bb8b935f58152d41", "shows": ["from-50", "through-99"], "how": "read", "reader": "opus"}]}

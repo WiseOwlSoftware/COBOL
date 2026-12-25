@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: w85_pb7151_computer_name_placeholder
       *> rules: [1985-GR-IV.4.2.2.1.2-1, 1985-SR-IV.4.2.2.1.2-p1,
-      *>    1985-SR-VI.4.3.3-1, 1985-SR-VI.4.4.3-1]
+      *>    1985-SR-VI.4.3.3-1, 1985-SR-VI.4.4.3-1, 1985-FMT-VI.4.3.2,
+      *>    1985-FMT-XV.2.1.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

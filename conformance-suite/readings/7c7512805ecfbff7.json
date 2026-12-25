@@ -6,4 +6,5 @@
   {"id": "phrases", "text": "POINTER, TALLYING, OVERFLOW, NOT OVERFLOW, END-UNSTRING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_27_2", "test-digest": "3670cbfafd8ae725", "shows": ["into"], "how": "read", "reader": "opus"},
+  {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["by-out"], "how": "read", "reader": "opus"},
   {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["delimited", "into", "phrases"], "how": "read", "reader": "opus"}]}

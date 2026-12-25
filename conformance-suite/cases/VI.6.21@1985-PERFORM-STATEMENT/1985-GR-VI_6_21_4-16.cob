@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_21_4-16
-      *> rules: [1985-GR-VI.6.21.4-16]
+      *> rules: [1985-GR-VI.6.21.4-16, 1985-SR-XVI.3.3.2-L2.2]
       *> accept: [85]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed

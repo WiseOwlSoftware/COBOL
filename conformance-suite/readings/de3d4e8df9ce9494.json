@@ -1,5 +1,8 @@
 {"rule-digest": "de3d4e8df9ce9494",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "executed", "text": "without overflow ON OVERFLOW is ignored and imperative-statement-2 is executed, then control goes to the end", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "without NOT ON OVERFLOW control goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "jump", "text": "a procedure branching statement in imperative-statement-2 takes control out of the UNSTRING statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_27_4-18", "test-digest": "cdec3139d2ec1895", "shows": ["jump"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["executed", "no-phrase"], "how": "read", "reader": "opus"}]}

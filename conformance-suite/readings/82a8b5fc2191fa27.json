@@ -4,5 +4,5 @@
   {"id": "through-49", "text": "the segment 49, the last of the range, belongs to the fixed portion", "observable": "yes", "restricts": "no"},
   {"id": "memory", "text": "whether such a segment is permanent or overlayable is a matter of memory", "observable": "no", "restricts": "no", "clause": "§1985:XVI.1.4.2", "quote": "although logically treated as if it were always in memory, can be overlaid by another segment to optimize memory utilization."}],
  "pairs": [
-  {"test": "1985-GR-XVI_2_3_4-1", "test-digest": "58d5786fb801fcc2", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XVI_2_3_4-1", "test-digest": "6ffa5814dfeef83d", "shows": ["fixed", "through-49"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XVI_2_3_4-2", "test-digest": "216ca083b9bb847b", "shows": ["fixed"], "how": "read", "reader": "opus"}]}

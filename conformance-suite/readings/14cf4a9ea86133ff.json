@@ -11,7 +11,7 @@
   {"test": "move_length_once_and_zero_length_sender", "test-digest": "c375e5fd72e951d7", "shows": ["length", "zero-sender"], "how": "read", "reader": "opus"},
   {"test": "pb370_move_first_condition", "test-digest": "c3de2e74efb595b8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb425_zero_length_sender_shapes", "test-digest": "921e317f76e497b7", "shows": ["zero-sender"], "how": "read", "reader": "opus"},
-  {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "04bc2c4eb9fc8120", "shows": ["order", "length", "depending"], "how": "read", "reader": "opus"},
+  {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["order", "length", "depending"], "how": "read", "reader": "opus"},
   {"test": "pb5386_move_property_refmod_function", "test-digest": "1df1937d3153d665", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5386_move_receiver_identified_at_store", "test-digest": "f1eb1a9059d10be8", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb5678_move_edited_sender_multi_receiver", "test-digest": "39a2b69a0f608149", "shows": [], "how": "read", "reader": "opus"},

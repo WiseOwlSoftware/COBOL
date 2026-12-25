@@ -4,6 +4,8 @@
   {"id": "more-segments", "text": "the range is of sections in more than one non-independent segment", "observable": "yes", "restricts": "no"},
   {"id": "paragraphs", "text": "the range is of paragraphs in non-independent segments", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XVI_1_4_3-L2_1", "test-digest": "12dabc9fd7460759", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XVI_2_2_4-3", "test-digest": "e14521c8fd6016c6", "shows": ["paragraphs"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-1", "test-digest": "b458ead9cc6501c9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-1-control", "test-digest": "12abf860377f151b", "shows": ["more-segments"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-L2_1", "test-digest": "5e06218f7d5028f1", "shows": [], "how": "read", "reader": "opus"},

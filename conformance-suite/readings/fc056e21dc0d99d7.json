@@ -8,4 +8,5 @@
   {"test": "pb5442-reached-section-refused-85", "test-digest": "b3fb6f9b21294bb9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5442-reached-section-refused-85-control", "test-digest": "84c16e19fbe11e41", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5442-unreached-section-s1", "test-digest": "4ca1fda03faa47f4", "shows": ["sections"], "how": "read", "reader": "opus"},
-  {"test": "pb5442-unreached-section-s5", "test-digest": "42f4e293a9ab3f0d", "shows": ["sections"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5442-unreached-section-s5", "test-digest": "42f4e293a9ab3f0d", "shows": ["sections"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-seg-controls-operate-85", "test-digest": "b5e2c8e6429d35d8", "shows": ["paragraphs"], "how": "read", "reader": "opus"}]}

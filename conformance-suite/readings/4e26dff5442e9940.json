@@ -8,5 +8,7 @@
   {"id": "memory", "text": "MEMORY SIZE with WORDS, CHARACTERS and MODULES", "observable": "yes", "restricts": "no"},
   {"id": "empty", "text": "the paragraph header alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "ca3_figurative_display_pcs", "test-digest": "d7f633826c27e9f6", "shows": ["collating", "is-out"], "how": "read", "reader": "opus"},
   {"test": "object-computer-memory-size-and-empty-85", "test-digest": "4f8f222c767d8d97", "shows": ["memory", "empty"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-computer-paragraph-forms-85", "test-digest": "07d0b5b4b8b286a4", "shows": ["program-out", "collating-out"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_segment_limit_collating", "test-digest": "6d728133e35bf932", "shows": ["collating", "limit"], "how": "read", "reader": "opus"}]}

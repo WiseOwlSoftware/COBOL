@@ -7,4 +7,5 @@
   {"test": "da7-string-into-binary", "test-digest": "417202f4d2abd62b", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "g2str02-usage-packed", "test-digest": "2169ab74bd27718e", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "g2str04-national-with-alphanumeric", "test-digest": "c4306674461603d5", "shows": ["national"], "how": "read", "reader": "opus"},
-  {"test": "pb664-string-numeric-literal", "test-digest": "60c2ff9528f7b770", "shows": ["literals"], "how": "read", "reader": "opus"}]}
+  {"test": "pb664-string-numeric-literal", "test-digest": "60c2ff9528f7b770", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "pb664_string_operand_screen", "test-digest": "32c324513192bdd7", "shows": [], "how": "read", "reader": "opus"}]}
