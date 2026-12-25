@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23-max-strong-group-argument
-*> rules: [SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2023}}
+*> rules: [SR-8.4.3.2.3-8, 2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8]
+*> flag: {kind: syntax, at: {from: 2002}}
 *> control: suite23_argument_classes_control
 *> source-format: free
 *>---

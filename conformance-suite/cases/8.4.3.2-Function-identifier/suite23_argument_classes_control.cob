@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: suite23_argument_classes_control
-*> rules: [SR-8.4.3.2.3-8, AR-15.59.3-1, AR-15.71.3-1, AR-15.72.3-1]
-*> accept: {from: 2023}
+*> rules: [SR-8.4.3.2.3-8, AR-15.59.3-1, AR-15.71.3-1, AR-15.72.3-1,
+*>    2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:8.4.3.2.3 SR8, a syntax rule: "Specific rules governing the
