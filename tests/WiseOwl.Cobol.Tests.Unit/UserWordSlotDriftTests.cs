@@ -33,8 +33,6 @@ public sealed class UserWordSlotDriftTests
         ["residueOpening"] = "the error production's word run (its opening, and every tail item but an `&` operand), refused "
             + "by name (kb/Work PB829, PB3373, PB3390)",
         ["decimalPointClause"] = "DECIMAL-POINT IS COMMA: the keyword COMMA has no lexer token",
-        ["screenLineClause"] = "the keyword MINUS has no lexer token (the declined screen module, kb/Work PB260)",
-        ["screenColumnClause"] = "the keyword MINUS has no lexer token (the declined screen module, kb/Work PB260)",
     };
 
     internal static readonly Regex Comment = new(@"//[^\n]*|/\*.*?\*/", RegexOptions.Singleline | RegexOptions.CultureInvariant);

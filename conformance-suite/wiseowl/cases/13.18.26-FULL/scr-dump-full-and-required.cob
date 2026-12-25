@@ -1,8 +1,7 @@
 *>--- conformance-case
 *> id: scr-dump-full-and-required
-*> rules: [GR-13.18.26.3-2, GR-13.18.26.3-3, GR-13.18.26.3-5, GR-13.18.47.3-2, GR-13.18.47.3-3, 2014-GR-13.18.26.2-2,
-*>     2014-GR-13.18.26.2-5, 2014-GR-13.18.47.2-2, 2002-GR-13.16.24.2-2, 2002-GR-13.16.24.2-3, 2002-GR-13.16.24.2-5,
-*>     2002-GR-13.16.45.2-2]
+*> rules: [GR-13.18.26.3-3, GR-13.18.26.3-5, GR-13.18.47.3-3, 2014-GR-13.18.26.2-5, 2002-GR-13.16.24.2-3,
+*>     2002-GR-13.16.24.2-5]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-dump-full-and-required.in
@@ -24,7 +23,11 @@
 *> next statements; one that applies FULL to F1 never ends the third.
 *> The file WISEOWL_COBOL_SCREEN_DUMP names holds the virtual screen after each screen statement
 *> (docs/rearchitecture/DESIGN-screen-facility.md section 5.2): a heading with the size and the cursor, the lines,
-*> then one line for each run of cells that have attributes or colors.
+*> then one line for each run of cells that have attributes or colors. The heading of a dump ends with the count of
+*> the audio tones the terminal was asked for since the dump before (bell N), when there were any. A refused key
+*> sounds one audio tone (WiseOwl COBOL's determination: row I3 of docs/rearchitecture/DESIGN-screen-facility.md
+*> section 2.14 and the key table of its section 4.4). The first ACCEPT refuses one enter key and the second one, so
+*> each of their headings counts one audio tone; the third refuses no key and its heading has no count.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SDFULREQ.
 ENVIRONMENT DIVISION.

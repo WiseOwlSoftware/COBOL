@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: scr-fmt-from-to-using
 *> rules: [2002-FMT-13.16.23.1, 2014-FMT-13.18.25.1, FMT-13.18.25.2, 2002-FMT-13.16.54.1, 2014-FMT-13.18.56.1,
-*>    FMT-13.18.56.2, 2002-FMT-13.16.59.1, 2014-FMT-13.18.61.1, FMT-13.18.61.2]
+*>     FMT-13.18.56.2, 2002-FMT-13.16.59.1, 2014-FMT-13.18.61.1, FMT-13.18.61.2, DOC-A.4.2-14, 2014-DOC-A.4.1-14,
+*>     DOC-A.4.2-26, 2014-DOC-A.4.1-25]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-from-to-using.in

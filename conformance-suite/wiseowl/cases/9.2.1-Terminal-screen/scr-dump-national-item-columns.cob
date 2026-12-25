@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-dump-national-item-columns
-*> rules: [GR-9.2.1-p1, DOC-A.1-199]
+*> rules: [GR-9.2.1-p1, DOC-A.1-199, 2014-DOC-A.1-181, 2002-DOC-B.1-164]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> output-file: {name: SCREEN.DMP, expected: scr-dump-national-item-columns.screen}

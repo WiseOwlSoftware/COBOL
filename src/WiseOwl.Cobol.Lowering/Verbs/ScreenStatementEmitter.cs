@@ -45,10 +45,15 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
         ("EC-SCREEN-IMP", ScreenConditions.Implementor),
     ];
 
-    /// <summary>The conditions an ACCEPT screen statement can raise: DISPLAY's, and EC-DATA-INCOMPATIBLE for inconsistent data that remains in a field
-    /// (§2023:14.9.1.4 GR21).</summary>
+    /// <summary>The conditions an ACCEPT screen statement can raise: DISPLAY's, EC-DATA-INCOMPATIBLE for inconsistent data that remains in a field
+    /// (§2023:14.9.1.4 GR21), and EC-SIZE-TRUNCATION for a size error of the COMPUTE that transfers a numeric field (GR22 a and b; §2023:14.7.5).</summary>
     internal static readonly ImmutableArray<(string Ec, ScreenConditions Flag)> AcceptConditions =
-        [.. DisplayConditions, ("EC-DATA-INCOMPATIBLE", ScreenConditions.DataIncompatible)];
+        [.. DisplayConditions, ("EC-DATA-INCOMPATIBLE", ScreenConditions.DataIncompatible), (SizeTruncation, ScreenConditions.SizeTruncation)];
+
+    /// <summary>The size error condition of a field's transfer. No phrase of the ACCEPT takes it: general rule 25 gives the ON EXCEPTION phrase an unsuccessful
+    /// completion, a function key and the EC-SCREEN conditions, and a fatal condition goes to a conditional phrase only when "the rules for that statement indicate
+    /// that the fatal exception condition is to be processed by the conditional phrase" (§2023:14.6.13.1.3 item 1).</summary>
+    private const string SizeTruncation = "EC-SIZE-TRUNCATION";
 
     private TreeEmission Tree => ctx.RequiredTree("a screen statement");
 
@@ -85,7 +90,16 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
             { Item.IsGroup: true } group => b.Call(RuntimeRefs.ScreenStatement.CursorLocatorOf, null, places.GroupImage(group, transfer: true, "the cursor locator of ACCEPT screen,")),
             { } item => NumericRenderer.HostInt64Node(num.AsNum(new BoundFieldOperand(item), ReceiverContext.None)),
         };
-        body.Add(b.LocalDecl(outcome, b.Call(RuntimeRefs.CobolScreen.Accept, Engine(n.Record), b.Constant(Int, n.Item.Index), At(n.Line), At(n.Column), locator)));
+        var accept = b.Call(RuntimeRefs.CobolScreen.Accept, Engine(n.Record), b.Constant(Int, n.Item.Index), At(n.Line), At(n.Column), locator);
+        if (ecState.Active && ec.EnabledHere(SizeTruncation))
+        {
+            // GR22 a and b: the COMPUTE of a numeric field's transfer runs in the record's store, which is compiled outside every statement, as part of this statement;
+            // the statement's EC-SIZE enablement reaches it at run time (§2023:14.7.5)
+            body.Add(b.LocalDecl(outcome, b.Constant(RuntimeRefs.Types.ScreenOutcome, null)));
+            body.AddRange(ec.SizeCheckingScope(() => [b.Do(b.Store(b.LocalAt(outcome), accept))]));
+        }
+        else
+            body.Add(b.LocalDecl(outcome, accept));
         // GR23 and §2023:9.2.3: the CRT status and the cursor locator are stored before any imperative statement of the two phrases runs
         if (n.SpecialNames.CrtStatus is { } status)
         {
@@ -126,20 +140,30 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
         var enabled = ecState.Active ? conditions.Where(condition => ec.EnabledHere(condition.Ec)).ToImmutableArray() : [];
         var enabledType = RuntimeRefs.ScreenStatement.Raised.ParameterTypes[1];
         EmitExpr Read() => b.Load(b.LocalAt(outcome));
-        EmitExpr Enabled() => b.Constant(enabledType, enabled.Aggregate(0, static (mask, condition) => mask | (int)condition.Flag));
-        if (enabled.Length > 0)
+        EmitExpr Mask(IEnumerable<(string Ec, ScreenConditions Flag)> names) =>
+            b.Constant(enabledType, names.Aggregate(0, static (mask, condition) => mask | (int)condition.Flag));
+        // The conditions the phrases answer: every enabled one but the size error, which no phrase takes.
+        EmitExpr Exception() => b.Call(RuntimeRefs.ScreenStatement.IsException, null, Read(), Mask(enabled.Where(static condition => condition.Ec != SizeTruncation)));
+        ImmutableArray<EmitStmt> Phrases() => ConditionalPhrase.Pair(b, statements, Exception(), onException, notOnException,
+            new NotPhraseNodes(b.Unary(UnaryOp.Not, Exception()), ComplementsPhrase: true, Gate: null));
+        if (enabled.Length == 0)
+            return Phrases();
+        // One condition is raised: the first the engine detected, when it is enabled (row U7 of the design). The ON EXCEPTION phrase takes it (§2023:14.6.13.1.3 1),
+        // §2023:14.6.13.1.4 1)); without the phrase the WHEN phrase of an exception-checking PERFORM or a USE declarative is selected (§2023:14.9.1.4 GR25 b,
+        // §2023:14.9.11.4 GR18 b), and Table 13's fatality decides what follows when none applies (GR25 c).
+        var raised = b.NewLocal(ctx.Names.Next(NameStems.ScreenOutcome), Int);
+        result.Add(b.LocalDecl(raised, b.Call(RuntimeRefs.ScreenStatement.Raised, null, Read(), Mask(enabled))));
+        var sections = enabled.Select(condition => b.Section([(int)condition.Flag], b.Block(onException is null || condition.Ec == SizeTruncation
+            ? ec.RaiseCondition(condition.Ec, Why(condition.Flag))
+            : ec.EmitConditionSet(condition.Ec, Why(condition.Flag))))).ToImmutableArray();
+        result.Add(b.Switch(b.Load(b.LocalAt(raised)), sections));
+        if (!enabled.Any(static condition => condition.Ec == SizeTruncation))
         {
-            // One condition is raised: the first the engine detected, when it is enabled (row U7 of the design). The ON EXCEPTION phrase takes it (§2023:14.6.13.1.3 1),
-            // §2023:14.6.13.1.4 1)); without the phrase the WHEN phrase of an exception-checking PERFORM or a USE declarative is selected (§2023:14.9.1.4 GR25 b,
-            // §2023:14.9.11.4 GR18 b), and Table 13's fatality decides what follows when none applies (GR25 c).
-            var sections = enabled.Select(condition => b.Section([(int)condition.Flag], b.Block(onException is null
-                ? ec.RaiseCondition(condition.Ec, Why(condition.Flag))
-                : ec.EmitConditionSet(condition.Ec, Why(condition.Flag))))).ToImmutableArray();
-            result.Add(b.Switch(b.Call(RuntimeRefs.ScreenStatement.Raised, null, Read(), Enabled()), sections));
+            result.AddRange(Phrases());
+            return result.ToImmutable();
         }
-        EmitExpr Exception() => b.Call(RuntimeRefs.ScreenStatement.IsException, null, Read(), Enabled());
-        result.AddRange(ConditionalPhrase.Pair(b, statements, Exception(), onException, notOnException,
-            new NotPhraseNodes(b.Unary(UnaryOp.Not, Exception()), ComplementsPhrase: true, Gate: null)));
+        // The size error ends the statement: no phrase takes it, so where a procedure resumes at the next statement neither phrase runs (§2023:14.6.13.1.3 item 1).
+        result.Add(b.If(b.Binary(BinaryOp.NotEqual, b.Load(b.LocalAt(raised)), b.Constant(Int, (int)ScreenConditions.SizeTruncation)), b.Block(Phrases())));
         return result.ToImmutable();
     }
 
@@ -152,6 +176,7 @@ internal sealed class ScreenStatementEmitter(EmitContext ctx, NumericRenderer nu
         ScreenConditions.StartingColumn => "a screen item's starting column is not a column of the terminal (§2023:13.18.14.4 GR19)",
         ScreenConditions.Implementor => "the terminal cannot run the screen statement (implementor-defined, §2023:9.2.3 status 9xxx)",
         ScreenConditions.DataIncompatible => "inconsistent data remains in a screen item (§2023:14.9.1.4 GR21)",
+        ScreenConditions.SizeTruncation => "the value of a numeric screen item is further from zero than its receiving item permits (§2023:14.9.1.4 GR22, §2023:14.7.5)",
         _ => throw new ArgumentOutOfRangeException(nameof(condition), condition, "no single screen condition"),
     };
 }

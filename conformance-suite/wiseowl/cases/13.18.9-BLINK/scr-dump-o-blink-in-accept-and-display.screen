@@ -1,0 +1,17 @@
+=== screen 1: 6 lines, 30 columns, cursor 1,4 shown ===
+LIT
+
+
+
+
+
+1,1-3: BLINK
+=== screen 2: 6 lines, 30 columns, cursor 2,3 shown ===
+LIT
+ab
+
+
+
+
+1,1-3: BLINK
+2,1-3: BLINK

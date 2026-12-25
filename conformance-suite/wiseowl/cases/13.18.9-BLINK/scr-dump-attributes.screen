@@ -1,7 +1,7 @@
-=== screen 1: 6 lines, 30 columns, cursor 2,6 shown ===
+=== screen 1: 6 lines, 30 columns, cursor 3,6 shown ===
 BL UN RV HI LO PL
 G1 G2
-
+R1 R2
 
 
 
@@ -12,3 +12,5 @@ G1 G2
 1,13-14: LOWLIGHT
 2,1-2: BLINK UNDERLINE
 2,4-5: BLINK REVERSE-VIDEO UNDERLINE
+3,1-2: REVERSE-VIDEO
+3,4-5: REVERSE-VIDEO
