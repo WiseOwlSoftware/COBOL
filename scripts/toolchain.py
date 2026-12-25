@@ -6,6 +6,7 @@
     python scripts/toolchain.py latest                   # is the manifest at each publisher's newest stable release?
     python scripts/toolchain.py bump                     # move the manifest (and its cloud copy) to those releases
     python scripts/toolchain.py ci-installs              # the tools setup-toolchain installs with install-tool.sh
+    python scripts/toolchain.py compiler [--tree DIR] [--configuration C] [--name cobol.dll]  # the last build's released compiler
     python scripts/toolchain.py --self-test
 
 Two questions: does every host run the manifest's versions, and is the manifest at each publisher's newest
@@ -78,6 +79,34 @@ def target_framework(props: Path = BUILD_PROPS) -> str:
     if len(found) != 1:
         raise ValueError(f"{props} must name exactly one <TargetFramework> of the form netN.0, found {found}")
     return found[0]
+
+
+def compiler(tree: Path = REPO, configuration: str = "Debug", name: str = "cobol.exe" if os.name == "nt" else "cobol") -> Path:
+    """The compiler the last successful build of `tree` released (DESIGN-test-build-ci.md §3.21): `name` in the folder that
+    `release/<configuration>/latest` names. The one way a script finds a built compiler: it never starts the one in the build's
+    output, whose files a build must be free to replace. Raises FileNotFoundError when there is none."""
+    latest = tree / "release" / configuration / "latest"
+    if not latest.is_file():
+        raise FileNotFoundError(f"no compiler released in {tree} ({latest}): build WiseOwl.Cobol.sln, configuration {configuration}")
+    found = tree / latest.read_text(encoding="utf-8-sig").strip() / name
+    if not found.is_file():
+        raise FileNotFoundError(f"{latest} names {found}, which does not exist: build WiseOwl.Cobol.sln, configuration {configuration}")
+    return found
+
+
+def build_output_problem(command: str) -> str | None:
+    """Why `command`, the compiler a run was told to start, may not be started: it lies in the build output of a tree whose builds
+    release the compiler elsewhere, so the run would lock the files the tree's next build replaces. None when it may."""
+    path = Path(command).absolute()
+    for tree in path.parents:
+        output = tree / "src" / "WiseOwl.Cobol.Cli" / "bin"
+        if output in path.parents:
+            latest = tree / "release" / path.relative_to(output).parts[0] / "latest"
+            if latest.is_file() and (tree / latest.read_text(encoding="utf-8-sig").strip()) not in path.parents:
+                return (f"{command} is in a build's output, which a run would lock against the next build: start the released compiler, "
+                        f"`python scripts/toolchain.py compiler --tree {tree.as_posix()}` (DESIGN-test-build-ci.md §3.21)")
+    return None
+
 
 #: The scopes `check` holds. `ci`: what a CI job runs once setup-toolchain installed it (a runner image's own tool is
 #: reported there, never failed). `image`: the runner image's own tools against the manifest and the image's newest
@@ -772,6 +801,29 @@ def self_test() -> int:
            block(live) == block(COPIES[1].read_text(encoding="utf-8")))
     expect("the live install-tool.sh lists exactly TOOLS' install-tool rows",
            installer_problems(INSTALLER.read_text(encoding="utf-8")) == [])
+    with tempfile.TemporaryDirectory(prefix="toolchain-release-") as tmp:
+        tree = Path(tmp)
+        for release in ("a", "b"):
+            (tree / "release" / "Debug" / release).mkdir(parents=True)
+            (tree / "release" / "Debug" / release / "cobol").touch()
+
+        def found() -> Path | None:
+            try:
+                return compiler(tree, "Debug", "cobol")
+            except FileNotFoundError:
+                return None
+
+        expect("a tree with no release has no compiler, whatever else it holds", found() is None)
+        (tree / "release" / "Debug" / "latest").write_text("release/Debug/b\n", encoding="utf-8")
+        expect("the compiler is the one `latest` names", found() == tree / "release" / "Debug" / "b" / "cobol")
+        (tree / "release" / "Debug" / "latest").write_text("release/Debug/c\n", encoding="utf-8")
+        expect("a `latest` that names no release is refused, never another release taken", found() is None)
+        output = tree / "src" / "WiseOwl.Cobol.Cli" / "bin" / "Debug" / "net11.0" / "cobol"
+        expect("the compiler in the output of a tree that releases elsewhere may not be started", build_output_problem(str(output)) is not None)
+        expect("a released compiler, and a command on PATH, may be started",
+               build_output_problem(str(tree / "release" / "Debug" / "b" / "cobol")) is None and build_output_problem("cobol") is None)
+        (tree / "release" / "Debug" / "latest").write_text("src/WiseOwl.Cobol.Cli/bin/Debug/net11.0\n", encoding="utf-8")
+        expect("the output may be started where it is itself the release (a CI job, which builds once)", build_output_problem(str(output)) is None)
     images = {"CI_LINUX_IMAGE": "ubuntu-26.04", "CI_WINDOWS_IMAGE": "windows-2025-vs2026"}
     good = "\n".join([BEGIN, *(f"{t.key}=1.2.3" for t in TOOLS), *(f"{k}=x" for k in OTHER_KEYS), END]) + "\n"
     expect("a block naming every tool and key parses", parse(good)[TOOLS[0].key] == "1.2.3")
@@ -1167,6 +1219,10 @@ def main(argv: list[str]) -> int:
     sub.add_parser("latest")
     sub.add_parser("bump")
     sub.add_parser("ci-installs")
+    k = sub.add_parser("compiler")
+    k.add_argument("--tree", type=Path, default=REPO)
+    k.add_argument("--configuration", default="Debug")
+    k.add_argument("--name")
     args = ap.parse_args(argv)
     if args.self_test:
         return self_test()
@@ -1174,6 +1230,13 @@ def main(argv: list[str]) -> int:
         manifest = load()
         for tool in TOOLS:
             print(f"{tool.name} {manifest[tool.key]}")
+        return 0
+    if args.cmd == "compiler":
+        try:
+            print(compiler(args.tree.resolve(), args.configuration, **({"name": args.name} if args.name else {})).as_posix())
+        except FileNotFoundError as e:
+            print(e, file=sys.stderr)
+            return 1
         return 0
     if args.cmd == "ci-installs":
         print(" ".join(ci_installs()))

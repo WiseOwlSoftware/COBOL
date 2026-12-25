@@ -138,7 +138,7 @@ def main(argv: list[str]) -> int:
     mode.add_argument("--record", action="store_true")
     mode.add_argument("--survey", type=Path, metavar="OUT.json")
     ap.add_argument("--all", action="store_true", help="run every test, also those whose entry is current")
-    ap.add_argument("--cobol", help="the cobol command (default: this tree's Debug build)")
+    ap.add_argument("--cobol", help="the cobol command (default: the one this tree's last Debug build released)")
     ap.add_argument("--jobs", type=int, default=max(1, min(8, (os.cpu_count() or 2) // 2)))
     args = ap.parse_args(argv)
     import generate  # noqa: PLC0415  (this directory's)
@@ -146,7 +146,8 @@ def main(argv: list[str]) -> int:
     reader = generate.Reader(SUITE, inputs)
     reader.read_tree()
     cases = reader.cases
-    cobol = args.cobol or str(REPO / "src" / "WiseOwl.Cobol.Cli" / "bin" / "Debug" / "net11.0" / "cobol.exe")
+    import toolchain  # noqa: PLC0415  (scripts/)
+    cobol = args.cobol or str(toolchain.compiler())
     if shutil.which(cobol) is None:   # every test would read `unrun`, a record of nothing measured
         ap.error(f"no compiler at {cobol}: build the tree's Debug configuration or name one with --cobol")
     if args.survey:

@@ -963,10 +963,11 @@ def argued_upheld(edition: str) -> int:
 
 
 def cobol_dll(given: str | None) -> Path:
-    found = [Path(given)] if given else sorted((REPO / "src" / "WiseOwl.Cobol.Cli" / "bin" / "Debug").glob("*/cobol.dll"))
-    if not found or not found[0].is_file():
-        raise RuntimeError("no built cobol.dll: build WiseOwl.Cobol.sln, or pass --cobol")
-    return found[0]
+    import toolchain  # noqa: PLC0415  (scripts/)
+    found = Path(given) if given else toolchain.compiler(name="cobol.dll")
+    if not found.is_file():
+        raise RuntimeError(f"no cobol.dll at {found}")
+    return found
 
 
 def read_parses(dll: Path, tests: list, frames: list[str], operands: tuple[str, ...], flat: tuple[str, ...], edition: str):
@@ -1146,7 +1147,7 @@ def main(argv: list[str]) -> int:
     ap.add_argument("--verify", action="store_true",
                     help="--check, then re-parse every test with the built cobol and exit 1 naming every test whose credit "
                          "differs from the record; writes nothing (the nightly's check, kb/Work PB6565)")
-    ap.add_argument("--cobol", help="the built cobol.dll (default: src/WiseOwl.Cobol.Cli/bin/Debug/*/cobol.dll)")
+    ap.add_argument("--cobol", help="the built cobol.dll (default: the one this tree's last Debug build released)")
     args = ap.parse_args(argv)
     try:
         if args.record:
