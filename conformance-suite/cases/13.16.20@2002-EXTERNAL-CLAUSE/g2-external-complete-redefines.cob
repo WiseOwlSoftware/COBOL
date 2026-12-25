@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-external-complete-redefines
       *> rules: [2002-GR-13.16.20.3-4, 2014-GR-13.18.22.3-4,
-      *>    GR-13.18.22.4-6]
+      *>    GR-13.18.22.4-6, SR-13.18.44.3-8, 2014-SR-13.18.44.2-8,
+      *>    2002-SR-13.16.42.2-9]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

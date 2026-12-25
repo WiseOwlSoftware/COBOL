@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: redefines_unnamed_and_filler_subject
-*> rules: [FMT-13.18.44.2, 2002-FMT-13.16.42.1, 2014-FMT-13.18.44.1]
+*> rules: [FMT-13.18.44.2, 2002-FMT-13.16.42.1, 2014-FMT-13.18.44.1,
+*>    SR-13.18.44.3-1, 2014-SR-13.18.44.2-1, 2002-SR-13.16.42.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

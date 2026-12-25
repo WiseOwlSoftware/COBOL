@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: redefines_weakly_typed_target
       *> rules: [SR-13.18.44.3-14, 2014-SR-13.18.44.2-14,
-      *>    2002-SR-13.16.42.2-14]
+      *>    2002-SR-13.16.42.2-14, SR-13.18.57.3-4,
+      *>    2014-SR-13.18.57.2-4, 2002-SR-13.16.55.2-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

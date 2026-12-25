@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: same_as_item_of_a_national_group_with_a_sign_clause
-*> rules: [2002-GR-13.16.47.3-5, 2014-GR-13.18.49.3-5, GR-13.18.49.4-5]
+*> rules: [2002-GR-13.16.47.3-5, 2014-GR-13.18.49.3-5, GR-13.18.49.4-5,
+*>    GR-13.18.52.4-6, 2014-GR-13.18.52.3-6, 2002-GR-13.16.50.3-6]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
