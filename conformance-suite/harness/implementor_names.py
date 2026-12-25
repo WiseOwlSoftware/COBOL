@@ -41,6 +41,11 @@ SUITE_OTHER_LC_TIME = "SUITE-OTHER-LC-TIME"
 SUITE_OTHER_LC_COLLATE = "SUITE-OTHER-LC-COLLATE"
 SUITE_OTHER_LC_CTYPE = "SUITE-OTHER-LC-CTYPE"
 SUITE_OTHER_LC_MONETARY = "SUITE-OTHER-LC-MONETARY"
+SUITE_OTHER_LC_MONETARY_SIGN = "SUITE-OTHER-LC-MONETARY-SIGN"
+SUITE_OTHER_LC_MONETARY_GROUP = "SUITE-OTHER-LC-MONETARY-GROUP"
+SUITE_LOCALE_CURRENCY = "SUITE-LOCALE-CURRENCY"
+SUITE_WIDER_LC_CTYPE = "SUITE-WIDER-LC-CTYPE"
+SUITE_DISTINCT_LC_NUMERIC = "SUITE-DISTINCT-LC-NUMERIC"
 SUITE_LOCALE_NAME = "SUITE-LOCALE-NAME"
 SUITE_LOCALE_MISSING = "SUITE-LOCALE-MISSING"
 SUITE_ORDER_TABLE = "SUITE-ORDER-TABLE"
@@ -52,8 +57,8 @@ SUITE_PARTIAL_LC_COLLATE = "SUITE-PARTIAL-LC-COLLATE"
 SUITE_LOCALE_NATIONAL = "SUITE-LOCALE-NATIONAL"
 SUITE_ORDER_TABLE_NATIONAL = "SUITE-ORDER-TABLE-NATIONAL"
 SUITE_CODE_NAME = "SUITE-CODE-NAME"
-SUITE_OTHER_MONETARY_GROUPS = "SUITE-OTHER-MONETARY-GROUPS"
-SUITE_OTHER_MONETARY_SIGNS = "SUITE-OTHER-MONETARY-SIGNS"
+SUITE_LABEL_ITEM = "SUITE-LABEL-ITEM"
+SUITE_LABEL_ITEM_2 = "SUITE-LABEL-ITEM-2"
 
 #: The three forms of a value: a system-name, a COBOL word of the basic letters, digits and hyphens, at most 30 long, neither
 #: beginning nor ending with a hyphen and holding a letter (the shape every edition gives one before the implementor's own rules
@@ -95,6 +100,20 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                   "than SUITE-LOCALE's, and gives TEST-NUMVAL-C another result for 1,234.50, for the "
                                                   "two have other separators; each has a decimal separator, and its currency "
                                                   "code has three letters"),
+    SUITE_OTHER_LC_MONETARY_SIGN: Placeholder(LITERAL, "the same for a locale that edits a negative amount by a picture with the symbol + in "
+                                                       "another way than SUITE-LOCALE's"),
+    SUITE_OTHER_LC_MONETARY_GROUP: Placeholder(LITERAL, "the same for a locale that edits the amount 1234567 with more than one digit before the "
+                                                        "first separator, and with another number of them than SUITE-LOCALE's, which has a "
+                                                        "separator there too"),
+    SUITE_LOCALE_CURRENCY: Placeholder(LITERAL, "three letters, the first three characters of int_curr_symbol of SUITE-LOCALE and not its "
+                                                "currency_symbol: TEST-NUMVAL-C accepts them, a space and an amount with SUITE-LOCALE, and "
+                                                "does not with SUITE-OTHER-LC-MONETARY, which has another int_curr_symbol and "
+                                                "currency_symbol"),
+    SUITE_WIDER_LC_CTYPE: Placeholder(LITERAL, "a literal of a locale whose LC_CTYPE identifies as alphabetic at least one character that "
+                                               "CHAR gives under the native alphanumeric collating sequence and that is none of A to Z, a "
+                                               "to z and the space"),
+    SUITE_DISTINCT_LC_NUMERIC: Placeholder(LITERAL, "a literal of a locale whose LC_NUMERIC has another decimal_point than the period and "
+                                                    "another thousands_sep than the comma"),
     SUITE_LOCALE_NAME: Placeholder(SYSTEM_NAME, "an external-locale-name, a word, of the locale SUITE-LOCALE gives"),
     SUITE_LOCALE_MISSING: Placeholder(LITERAL, "a literal the LOCALE clause accepts though no locale of it is available when the "
                                                "program runs"),
@@ -121,16 +140,15 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                               "sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose "
                                               "coded character set represents each of A, B, 1 to 4, + and - by another character code "
                                               "than the native set"),
-    SUITE_OTHER_MONETARY_GROUPS: Placeholder(LITERAL, "a literal of a locale whose LC_MONETARY has a grouping separator and does not "
-                                                      "put it after the digit 1 of 1234567.89, for its groups are not all of three "
-                                                      "digits"),
-    SUITE_OTHER_MONETARY_SIGNS: Placeholder(LITERAL, "a literal of a locale that edits -123 by the picture +9(3) in another way than "
-                                                     "SUITE-LOCALE's"),
+    SUITE_LABEL_ITEM: Placeholder(SYSTEM_NAME, "an implementor-name the VALUE OF clause of a sequential file accepts with an "
+                                               "alphanumeric literal"),
+    SUITE_LABEL_ITEM_2: Placeholder(SYSTEM_NAME, "another implementor-name than SUITE-LABEL-ITEM's that the same clause accepts, with an "
+                                                 "alphanumeric literal or a data-name"),
 }
 
 #: The placeholders whose promise is about the characters CHAR gives under the native sequence. A program that writes one may read
 #: them by CHAR (`cobol_source.collating_issues`): what it expects of them is the promise, not the place of one of them.
-PROMISES_OF_CHAR = frozenset({SUITE_PARTIAL_LC_COLLATE})
+PROMISES_OF_CHAR = frozenset({SUITE_PARTIAL_LC_COLLATE, SUITE_WIDER_LC_CTYPE})
 
 #: The characters of a COBOL word (letters, digits, hyphen and, from 2002, underscore); a run of them is one word to the
 #: substitution, which therefore never replaces part of a longer word such as SUITE-COMPUTER-2.
@@ -145,9 +163,9 @@ DATA = "data"
 
 #: The placeholders that promise another locale than SUITE-LOCALE's.
 OTHER_LOCALES = (SUITE_LOCALE_2, SUITE_OTHER_LC_TIME, SUITE_OTHER_LC_COLLATE, SUITE_OTHER_LC_CTYPE, SUITE_OTHER_LC_MONETARY,
-                 SUITE_LONGER_LC_TIME, SUITE_OTHER_MONETARY_GROUPS, SUITE_OTHER_MONETARY_SIGNS)
+                 SUITE_OTHER_LC_MONETARY_SIGN, SUITE_OTHER_LC_MONETARY_GROUP, SUITE_LONGER_LC_TIME)
 #: The placeholders a test may ask to have as a default locale of its run (`default-locales`, §3.1): each names a locale that is there.
-DEFAULT_LOCALES = (SUITE_LOCALE, *OTHER_LOCALES, SUITE_PARTIAL_LC_COLLATE)
+DEFAULT_LOCALES = (SUITE_LOCALE, *OTHER_LOCALES, SUITE_PARTIAL_LC_COLLATE, SUITE_WIDER_LC_CTYPE, SUITE_DISTINCT_LC_NUMERIC)
 
 
 def problems(names: object) -> list[str]:
@@ -167,6 +185,8 @@ def problems(names: object) -> list[str]:
     for k in OTHER_LOCALES:
         if first is not None and k in names and first[1:-1].casefold() == names[k][1:-1].casefold():
             out.append(f"implementor-names: {SUITE_LOCALE} and {k} name two different locales")
+    if SUITE_LABEL_ITEM in names and names[SUITE_LABEL_ITEM].casefold() == names.get(SUITE_LABEL_ITEM_2, "").casefold():
+        out.append(f"implementor-names: {SUITE_LABEL_ITEM} and {SUITE_LABEL_ITEM_2} are two different implementor-names")
     return out
 
 

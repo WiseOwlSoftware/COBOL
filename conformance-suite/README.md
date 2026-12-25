@@ -27,7 +27,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/process_memory.py` | What a process of a test and its children hold in memory, for the limit that ends a runaway |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
 | `harness/normalization-fixture.json` | The cases of the output normalization (each input and the text both runners make of it) and of the comparison (what both runners answer, exactly and by result lines) |
-| `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`, `SUITE-RECORD-DELIMITER`, `SUITE-ENTRY-CONVENTION`, `SUITE-SEND-FEATURE`, `SUITE-LONGER-LC-TIME`, `SUITE-PARTIAL-LC-COLLATE`, `SUITE-LOCALE-NATIONAL`, `SUITE-ORDER-TABLE-NATIONAL`, `SUITE-CODE-NAME`, `SUITE-OTHER-MONETARY-GROUPS`, `SUITE-OTHER-MONETARY-SIGNS`), what an adapter promises of each, and their substitution (design §3.3) |
+| `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-OTHER-LC-MONETARY-SIGN`, `SUITE-OTHER-LC-MONETARY-GROUP`, `SUITE-LOCALE-CURRENCY`, `SUITE-WIDER-LC-CTYPE`, `SUITE-DISTINCT-LC-NUMERIC`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`, `SUITE-RECORD-DELIMITER`, `SUITE-ENTRY-CONVENTION`, `SUITE-SEND-FEATURE`, `SUITE-LONGER-LC-TIME`, `SUITE-PARTIAL-LC-COLLATE`, `SUITE-LOCALE-NATIONAL`, `SUITE-ORDER-TABLE-NATIONAL`, `SUITE-CODE-NAME`, `SUITE-LABEL-ITEM`, `SUITE-LABEL-ITEM-2`), what an adapter promises of each, and their substitution (design §3.3) |
 | `harness/implementor-names-fixture.json` | The placeholders' cases: each source and what the substitution makes of it with an adapter's names |
 | `harness/implementor-names-baseline.json` | The tests in a suite that still write a LOCALE or ORDER TABLE operand out; the list only shrinks |
 | `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the options and environment variables that turn on what an edition requires, the implementor's names it supplies (written over a test's placeholders), how a diagnostic's line is read, which exit statuses indicate a normal and an error termination, file-name limits, crash codes |
@@ -72,7 +72,9 @@ are: a diagnostic at either is the flag. A violation that is a construct never c
 line where it opens and says in the flag's `unclosed` what is never closed: a diagnostic there or at a later line is the flag, unless the control, which marks the same place, draws it too.
 A violation inside a library text is marked in that text, and a diagnostic at the marked line or at the COPY statement is the flag. In free form a
 comment line that is only the mark marks the next line, for a line that can hold no comment. A test of what a FLAG directive flags (kind `directive`) is accepted and flagged at the same editions, and its control, the
-program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. A test of the
+program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. A test of an obsolete or
+archaic element (kinds `obsolete` and `archaic`) is accepted and flagged too: its marked line holds that one element, and its control has it replaced
+or taken away and marks the place. A test of the
 external repository lists its `compilations`, each with the update and the flagging of differences asked for or declined; kind
 `repository` is such a test that must be flagged. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
 
@@ -246,15 +248,15 @@ the compiler's own computer-name, switch-name, device-name, locales and so on fo
 APPLICABLE. `crash-exit-codes` and `crash-report` (a line of the compile's output) say how the compiler shows that it crashed, and
 `compiler-remark` matches the diagnostics in which it speaks of itself, such as a facility it has not implemented: they flag
 nothing. An adapter turns on what an edition requires and its compiler leaves off, never what relaxes a check. Its `flag` command invokes
-every warning mechanism the edition requires; at 85 that is the one for nonstandard extensions, which is what flags a violation there
-(design §3.2). The
+the warning mechanism for violations; at 85 that is the one for nonstandard extensions, which is what flags a violation there. Its `elements`
+command invokes the one that indicates the use of obsolete and archaic elements (design §3.2). The
 shapes for two
 compilers this repository cannot run, unverified:
 
 - **IBM Enterprise COBOL** (z/OS, Python for z/OS): the warning mechanism is the `FLAGSTD` compiler option, the
   editions map to `FLAGSTD` levels, and an ASSIGN name is a DD name, so the adapter's `assign` sets an environment
-  variable per declared file, or a `hook` (a `.py` file beside the adapter defining `compile(ctx)`, `run(ctx)` and
-  `flag(ctx)`, each returning a `config.Step`) submits the compile and go steps as a batch job and reads the listing.
+  variable per declared file, or a `hook` (a `.py` file beside the adapter defining `compile(ctx)`, `run(ctx)`,
+  `flag(ctx)` and `elements(ctx)`, each returning a `config.Step`) submits the compile and go steps as a batch job and reads the listing.
 - **Rocket (Micro Focus) Visual COBOL**: `cob -x {source} -o {program}` with the standard-flagging directive (`FLAG`
   set to the edition's level) for the flag-mode; an ASSIGN name maps through `dd_<name>` environment variables.
 

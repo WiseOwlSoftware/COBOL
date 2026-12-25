@@ -15,7 +15,8 @@
          forbids or requires a form of the source text, so that only a refused program shows it, `no` when it permits, defines or
          has an effect; `distinguishable: no`, only on a part that restricts, when the source text does not show the violation (a
          value at execution, another program, a limit the implementor sets), with the `clause` and `quote` that say so: 1985 asks
-         no compiler to flag it (EXTENSIONS_ONLY). A rule nobody divided has one part, WHOLE.
+         no compiler to flag it (EXTENSIONS_ONLY); `reason`, optional beside a `clause` and `quote`, why they leave the part
+         open: a person reads it, and no count does. A rule nobody divided has one part, WHOLE.
   pair   one test's reading: `shows`, the parts it shows (none: it was read and shows nothing of the rule); `how`: `read`,
          `mutation` (a changed copy was run) or `screen:<name>@<version>` (a script's verdict, which may only say that nothing is
          shown); `reader`, who read it; `places`, only where one test claims several rows of this one text at an edition (the
@@ -68,7 +69,7 @@ READ_HOW = ("read", "mutation")
 SCREEN = re.compile(r"screen:[a-z][a-z0-9-]*@[0-9]+")
 PART_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 _FILE_KEYS = {"rule-digest", "parts", "pairs"}
-_PART_KEYS = ({"id", "text", "observable", "restricts"}, {"distinguishable", "clause", "quote"})
+_PART_KEYS = ({"id", "text", "observable", "restricts"}, {"distinguishable", "clause", "quote", "reason"})
 _PAIR_KEYS = ({"test", "test-digest", "shows", "how", "reader"}, {"places"})
 _LINE_KEYS = ({"edition", "row"}, {"parts", "test", "shows", "how", "reader", "test-digest", "note"})
 #: The edition that asks for a flag of a violation only as an extension the compiler includes, "required to flag only extensions that
@@ -88,6 +89,8 @@ class Part:
     quote: str | None = None
     #: of a part that restricts: does the source text show the violation?
     distinguishable: bool = True
+    #: why the clause leaves the part open, for a person
+    reason: str | None = None
 
     def owes_refusal(self, edition: str) -> bool:
         """Does only a program `edition` refuses show the part (section 3.2)?"""
@@ -96,7 +99,7 @@ class Part:
     def as_json(self) -> dict[str, Any]:
         out = {"id": self.id, "text": self.text, "observable": self.observable, "restricts": "yes" if self.restricts else "no"}
         out |= {} if self.distinguishable else {"distinguishable": "no"}
-        return out | {k: v for k, v in (("clause", self.clause), ("quote", self.quote)) if v is not None}
+        return out | {k: v for k, v in (("clause", self.clause), ("quote", self.quote), ("reason", self.reason)) if v is not None}
 
 
 @dataclass(frozen=True)
@@ -165,6 +168,8 @@ def parse_part(raw: Any) -> tuple[Part | None, list[str]]:
     if opened == "observable: yes":
         if "clause" in raw or "quote" in raw:
             bad.append(f"{what} is observable, so it cites no clause that leaves it open")
+        if "reason" in raw:
+            bad.append(f"{what} is observable, so it states no reason why it is open")
     elif raw["observable"] in OBSERVABLE:
         if not _is_text(raw.get("clause")) or not _is_text(raw.get("quote")):
             bad.append(f"{what} is `{opened}` with no `clause` and `quote` that say so")
@@ -173,12 +178,14 @@ def parse_part(raw: Any) -> tuple[Part | None, list[str]]:
                 citation.parse(raw["clause"])
             except citation.CitationError as e:
                 bad.append(f"{what}: {e}")
+        if "reason" in raw and not _is_text(raw["reason"]):
+            bad.append(f"{what}: its reason is a text")
     if raw["restricts"] not in YES_NO:
         bad.append(f"{what}: restricts is yes or no, not {raw['restricts']!r}")
     if bad:
         return None, bad
     return Part(raw["id"], raw["text"], raw["observable"], raw["restricts"] == "yes", raw.get("clause"), raw.get("quote"),
-                "distinguishable" not in raw), []
+                "distinguishable" not in raw, raw.get("reason")), []
 
 
 def parse_parts(raw: Any) -> tuple[tuple[Part, ...], list[str]]:

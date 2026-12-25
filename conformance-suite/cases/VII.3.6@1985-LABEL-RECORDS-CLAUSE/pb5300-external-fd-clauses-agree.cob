@@ -10,7 +10,7 @@
       *> connector", §1985:VII.3.6.3 GR4; likewise BLOCK CONTAINS, §1985:VII.3.3.3
       *> GR5, and VALUE OF, §1985:VII.3.9.4 GR2). MAIN and the program it calls
       *> write LABEL RECORDS STANDARD and BLOCK CONTAINS 5 both ways, MAIN
-      *> writes VALUE OF FILE-ID "A" and the other entry writes none: they agree.
+      *> writes VALUE OF SUITE-LABEL-ITEM "A" and the other entry writes none: they agree.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MP5300X6.
        ENVIRONMENT DIVISION.
@@ -22,7 +22,7 @@
        FD  SF IS EXTERNAL
            LABEL RECORDS ARE STANDARD
            BLOCK CONTAINS 5 RECORDS
-           VALUE OF FILE-ID "A".
+           VALUE OF SUITE-LABEL-ITEM "A".
        01  SF-REC PIC X(4).
        PROCEDURE DIVISION.
        P.

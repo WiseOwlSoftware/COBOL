@@ -25,8 +25,8 @@ internal readonly record struct SuiteResult(string Verdict, string Reason, Failu
 ///   <item><b>PASS</b>: an accepted test compiled, ran, and its standard output, normalized
 ///     (<see cref="CutRunner.Normalize"/>), equals its expected output for the profile's Annex A.1 values; a flagged
 ///     test's control compiled and, with the warning mechanism invoked (<c>--flag-extensions</c>, the adapter's
-///     <c>flag</c>; ISO §2023:4.2.2), a diagnostic was reported at its marked line that its control does not draw at its own; a test of the
-///     flag kind <c>directive</c> (design §3.2) is both: accepted, and its ordinary compile reports that diagnostic.</item>
+///     <c>flag</c>; ISO §2023:4.2.2), a diagnostic was reported at its marked line that its control does not draw at its own; a test
+///     flagged where it is accepted (design §3.2) is both: accepted, and the compile of <see cref="SuiteTest.Mechanism"/> reports that diagnostic.</item>
 ///   <item><b>FAIL</b>: the output differs, or the run unit's exit status does not indicate the termination the test declares; an accepted test did not translate; a flagged test's control compiled
 ///     but no diagnostic was reported at the marked line. Whether a flagged program also translates is not judged,
 ///     and neither is the exit status of a test that declares no termination.</item>
@@ -163,15 +163,19 @@ internal static partial class ConformanceSuiteRunner
     {
         CompilerDriver.Options options = AcceptOptions(test, edition, work);
         string dll = options.OutputPath!;
-        // A test that is flagged where it is accepted (kind `directive`, design §3.2): its control is judged first, as every flagged test's.
+        // A test that is flagged where it is accepted (design §3.2): its control is judged first, as every flagged test's.
         IReadOnlySet<DiagnosticKind> unflagged = NoKinds;
         if (test.Control is not null && ControlVerdict(edition, test, work, seen, out unflagged) is { } settled) return settled;
         if (Units(test, OwnStep, edition, work, seen) is { } unbuilt) return unbuilt;
         var (own, ownCrash) = Compile(options, seen, "compile", test.Id);
         if (own is null) return new(NoVerdict, $"the compiler crashed on it: {ownCrash}", FailureKind.Abend);
         if (!own.Success) return new(Fail, $"it did not translate ({own.Status}): {FirstLines(own.Errors)}", FailureKind.RefusedLegal);
-        if (test.Control is not null
-            && NotFlagged(test, Diagnostics(own, test), unflagged) is { } silent) return silent;
+        if (test.Control is not null)
+        {
+            var (shown, shownCrash) = test.Mechanism == "compile" ? (own, "") : Compile(options, seen, test.Mechanism, test.Id);
+            if (shown is null) return new(NoVerdict, $"the compiler crashed on it: {shownCrash}", FailureKind.Abend);
+            if (NotFlagged(test, Diagnostics(shown, test), unflagged) is { } silent) return silent;
+        }
         if (WarnsVerdict(own, test, sited: test.Control is not null) is { } unwarned)
             return unwarned;
         if (Units(test, LaterSteps, edition, work, seen) is { } unbuiltLater) return unbuiltLater;
@@ -259,7 +263,7 @@ internal static partial class ConformanceSuiteRunner
     {
         CompilerDriver.Options flagOptions = FlagOptions(test, edition, work);
         if ((ControlVerdict(edition, test, work, seen, out IReadOnlySet<DiagnosticKind> unflagged) ?? Units(test, OwnStep, edition, work, seen)) is { } settled) return settled;
-        var (flagged, flagCrash) = Compile(flagOptions, seen, "flag", test.Id);
+        var (flagged, flagCrash) = Compile(flagOptions, seen, test.Mechanism, test.Id);
         if (flagged is null) return new(NoVerdict, $"the compiler crashed: {flagCrash}", FailureKind.Abend);
         return NotFlagged(test, Diagnostics(flagged, test), unflagged) ?? WarnsVerdict(flagged, test, sited: true) ?? new(Pass, "");
     }
@@ -282,10 +286,11 @@ internal static partial class ConformanceSuiteRunner
             return new(NotApplicable, $"its control {control.Id} did not compile ({compiled.Status}), so the compiler "
                 + "lacks what the test needs (§2023:3.2)");
         if (!control.Site.Any()) return null;
-        if (test.Expect == "flag")
+        if (test.Mechanism != "compile")
         {
-            CompilerDriver.Options flagOptions = FlagOptions(control, edition, controlWork);
-            (compiled, crash) = Compile(flagOptions, seen, "flag", control.Id);
+            // WiseOwl's warnings of obsolete and archaic elements are on in every compile, so its `elements` is its ordinary compile.
+            CompilerDriver.Options shown = test.Expect == "flag" ? FlagOptions(control, edition, controlWork) : options;
+            (compiled, crash) = Compile(shown, seen, test.Mechanism, control.Id);
             if (compiled is null) return new(NoVerdict, $"the compiler, on its control {control.Id}, crashed: {crash}", FailureKind.Abend);
         }
         unflagged = KindsAt(control.Site, Diagnostics(compiled, control), test.Unclosed);

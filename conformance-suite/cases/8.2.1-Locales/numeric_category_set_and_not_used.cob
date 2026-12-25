@@ -8,8 +8,8 @@
 *> §2023:8.2.1, §2014:8.2, §2002:8.2: "The locale categories LC_MESSAGES and LC_NUMERIC are not used directly by COBOL; however, the
 *> ability to set and query these locale categories is provided so that applications may use it."
 *>  NOT USED  editing without a LOCALE phrase writes 1234.5 by the picture 9,999.99 as 1,234.50 (the comma and the period are
-*>            simple insertion and the decimal point), whatever locale has given LC_NUMERIC and LC_MESSAGES. SUITE-LOCALE and
-*>            SUITE-OTHER-LC-MONETARY have different separators for amounts of money.
+*>            simple insertion and the decimal point), whatever locale has given LC_NUMERIC and LC_MESSAGES. The LC_NUMERIC of
+*>            SUITE-DISTINCT-LC-NUMERIC has another decimal_point than the period and another thousands_sep than the comma.
 *>  QUERY     SET pointer TO LOCALE LC_ALL saves the current locale, these two categories included, and SET LOCALE LC_NUMERIC
 *>            LC_MESSAGES TO pointer takes them back from it.
 *> Fails if a category name is refused, or if numeric editing takes a separator from LC_NUMERIC.
@@ -19,7 +19,7 @@ ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SPECIAL-NAMES.
     LOCALE L1 IS SUITE-LOCALE
-    LOCALE L2 IS SUITE-OTHER-LC-MONETARY.
+    LOCALE L2 IS SUITE-DISTINCT-LC-NUMERIC.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 P USAGE POINTER.

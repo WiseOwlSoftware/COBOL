@@ -16,7 +16,7 @@
        01  R.
            05 A PIC 9.
        01  M PIC A VALIDATE-STATUS
-               "E" WHEN ERROR FOR A.
+<<             "E" WHEN ERROR FOR A.
        PROCEDURE DIVISION.
        MAIN-P.
            VALIDATE R

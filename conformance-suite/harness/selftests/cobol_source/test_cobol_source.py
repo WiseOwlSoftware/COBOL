@@ -1282,6 +1282,24 @@ def case_entry_convention_and_record_delimiter_names_are_placeholders(expect):
                  [issues((e,), *files, delimiter.format(n)) for e, n in
                   (("85", "SUITE-RECORD-DELIMITER"), ("2002", "SUITE-RECORD-DELIMITER"), ("2002", "BINARY-SEQUENTIAL"))],
                  [[], [], [("RECORD DELIMITER BINARY-SEQUENTIAL", 4)]])
+    label = ("       DATA DIVISION.", "       FILE SECTION.", "       FD  F")
+    expect.equal("the VALUE OF clause takes its placeholder, and no other implementor-name (§1985:C.2 item 59)",
+                 [issues(("85",), *label, f"           VALUE OF {n} IS \"A\".") for n in ("SUITE-LABEL-ITEM", "FILE-ID")],
+                 [[], [("VALUE OF FILE-ID", 4)]])
+    expect.equal("each implementor-name of a series in the VALUE OF clause is judged, and no word of an operand or a later clause",
+                 [issues(("85",), *label, "           VALUE OF SUITE-LABEL-ITEM IS N OF G (1)", f"           {n} \"A\" DATA RECORD R.")
+                  for n in ("SUITE-LABEL-ITEM-2", "OWNER")],
+                 [[], [("VALUE OF OWNER", 5)]])
+    expect.equal("the name of a VALUE OF clause is refused as any other name",
+                 issues(("85",), *label, "           DATA RECORD IS SUITE-LABEL-ITEM."), [("SUITE-LABEL-ITEM", 4)])
+
+
+def case_the_currency_of_a_locale_is_the_literal_of_a_value_clause(expect):
+    def issues(line):
+        return [(i.operand, i.line) for i in T.system_name_issues(
+            _toks("       DATA DIVISION.", "       WORKING-STORAGE SECTION.", line), ("2002",))]
+    expect.equal("with IS or without it", [issues(f"       01 C PIC X(3) VALUE {n}SUITE-LOCALE-CURRENCY.") for n in ("", "IS ")], [[], []])
+    expect.equal("anywhere else it is refused", issues("       01 SUITE-LOCALE-CURRENCY PIC X(3)."), [("SUITE-LOCALE-CURRENCY", 3)])
 
 
 def case_special_registers_have_the_class_the_standard_gives(expect):
@@ -1695,6 +1713,11 @@ def case_a_locale_or_an_ordering_table_written_out_is_refused(expect):
     expect.equal("nor are the placeholders of the national literals and of a partial order", written(
         "LOCALE L1 IS SUITE-LOCALE-NATIONAL", "LOCALE L2 IS SUITE-PARTIAL-LC-COLLATE", "LOCALE L3 IS SUITE-LONGER-LC-TIME",
         "ORDER TABLE OT IS SUITE-ORDER-TABLE-NATIONAL."), [])
+    expect.equal("nor those of a locale that differs in one thing", written(
+        "LOCALE L1 IS SUITE-WIDER-LC-CTYPE", "LOCALE L2 IS SUITE-DISTINCT-LC-NUMERIC", "LOCALE L3 IS SUITE-OTHER-LC-MONETARY-SIGN",
+        "LOCALE L4 IS SUITE-OTHER-LC-MONETARY-GROUP."), [])
+    expect.equal("the currency of a locale names no locale", written("LOCALE L1 IS SUITE-LOCALE-CURRENCY."),
+                 ["LOCALE IS SUITE-LOCALE-CURRENCY"])
     expect.equal("a literal, a national literal, a word and an ordering table's literal are refused", written(
         'LOCALE L1 IS "en-US"', 'LOCALE L2 IS N"C"', "LOCALE L3 IS TR", 'ORDER TABLE OT IS "ISO14651_2010_TABLE1".'),
         ['LOCALE IS "en-US"', 'LOCALE IS N"C"', "LOCALE IS TR", 'ORDER TABLE IS "ISO14651_2010_TABLE1"'])
