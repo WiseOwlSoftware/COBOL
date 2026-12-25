@@ -1,0 +1,11 @@
+{"rule-digest": "100fe9df732cad0c",
+ "parts": [
+  {"id": "data", "text": "a numeric data description entry whose picture character-string contains the symbol 'S'", "observable": "yes", "restricts": "yes"},
+  {"id": "screen", "text": "a numeric screen description entry whose picture character-string contains the symbol 'S'", "observable": "yes", "restricts": "yes"},
+  {"id": "report", "text": "a numeric report group description entry whose picture character-string contains the symbol 'S'", "observable": "yes", "restricts": "yes"},
+  {"id": "group", "text": "an alphanumeric group item, national group item, or strongly-typed group item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13r-sign-alphanumeric-item-flagged", "test-digest": "5be439e856c09a7c", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-numeric-edited-flagged", "test-digest": "899f3448d18660e2", "shows": ["data"], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-report-unsigned-flagged", "test-digest": "d97564c73c323bbc", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-unsigned-numeric-flagged", "test-digest": "e0dedb79d56dd0f1", "shows": ["data"], "how": "read", "reader": "opus"}]}

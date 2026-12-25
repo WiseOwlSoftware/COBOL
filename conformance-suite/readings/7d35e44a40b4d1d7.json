@@ -1,0 +1,7 @@
+{"rule-digest": "7d35e44a40b4d1d7",
+ "parts": [
+  {"id": "least", "text": "a lesser number of character positions than that specified by integer-2", "observable": "yes", "restricts": "yes"},
+  {"id": "greatest", "text": "a greater number of character positions than that specified by integer-3", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-record-above-maximum-flagged", "test-digest": "aede9e4b3f2f153e", "shows": ["greatest"], "how": "read", "reader": "opus"},
+  {"test": "c13r-record-below-minimum-flagged", "test-digest": "1dfaacd8b2c6e685", "shows": ["least"], "how": "read", "reader": "opus"}]}

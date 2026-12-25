@@ -1,0 +1,11 @@
+{"rule-digest": "d255001c88d1a45f",
+ "parts": [
+  {"id": "index-record", "text": "class index in a record description entry of the file", "observable": "yes", "restricts": "yes"},
+  {"id": "index-from", "text": "class index in the entry of the FROM identifier", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "class object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "class pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-format-index-item-in-record-flagged", "test-digest": "d01f7d6f458eb222", "shows": ["index-record"], "how": "read", "reader": "opus"},
+  {"test": "c13r-format-index-item-in-rewrite-from-flagged", "test-digest": "924a5b9a15bcb978", "shows": ["index-from"], "how": "read", "reader": "opus"},
+  {"test": "c13r-format-index-item-in-write-from-flagged", "test-digest": "d22e58a04eb248d3", "shows": ["index-from"], "how": "read", "reader": "opus"},
+  {"test": "c13r-format-object-item-in-record-flagged", "test-digest": "80bb9ac623149908", "shows": ["object"], "how": "read", "reader": "opus"}]}

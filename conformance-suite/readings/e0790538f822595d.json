@@ -1,0 +1,15 @@
+{"rule-digest": "e0790538f822595d",
+ "parts": [
+  {"id": "rh", "text": "REPORT HEADING", "observable": "yes", "restricts": "yes"},
+  {"id": "ph", "text": "PAGE HEADING", "observable": "yes", "restricts": "yes"},
+  {"id": "ch-final", "text": "CONTROL HEADING FINAL", "observable": "yes", "restricts": "yes"},
+  {"id": "cf-final", "text": "CONTROL FOOTING FINAL", "observable": "yes", "restricts": "yes"},
+  {"id": "pf", "text": "PAGE FOOTING", "observable": "yes", "restricts": "yes"},
+  {"id": "rf", "text": "REPORT FOOTING", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-type-report-two-final-footings-flagged", "test-digest": "699ba829e96113e3", "shows": ["cf-final"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-final-headings-flagged", "test-digest": "7d78fa90314ba7b0", "shows": ["ch-final"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-page-footings-flagged", "test-digest": "572823ac427307e7", "shows": ["pf"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-page-headings-flagged", "test-digest": "5dbbc1d2d2db398a", "shows": ["ph"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-report-footings-flagged", "test-digest": "4b28bd45253f2081", "shows": ["rf"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-report-headings-flagged", "test-digest": "9c40b70b088bbea4", "shows": ["rh"], "how": "read", "reader": "opus"}]}

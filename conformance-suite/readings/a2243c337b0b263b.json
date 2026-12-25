@@ -1,0 +1,9 @@
+{"rule-digest": "a2243c337b0b263b",
+ "parts": [
+  {"id": "elementary", "text": "a numeric data description entry whose PICTURE contains the character 'S'", "observable": "yes", "restricts": "yes"},
+  {"id": "group", "text": "or a group item containing at least one such numeric data description entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-sign-alphanumeric-item-flagged", "test-digest": "5be439e856c09a7c", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-group-without-signed-item-flagged", "test-digest": "89d637040afcaaf8", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-numeric-edited-flagged", "test-digest": "899f3448d18660e2", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-unsigned-numeric-flagged", "test-digest": "e0dedb79d56dd0f1", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "c9858840b9c5388a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-sign-code-set-no-sign-clause-flagged", "test-digest": "1c69f3059b8a15e4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-code-set-not-separate-flagged", "test-digest": "7f64a6c441b74bdf", "shows": ["rule"], "how": "read", "reader": "opus"}]}

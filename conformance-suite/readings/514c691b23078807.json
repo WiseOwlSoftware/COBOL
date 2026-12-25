@@ -1,0 +1,7 @@
+{"rule-digest": "514c691b23078807",
+ "parts": [
+  {"id": "elementary", "text": "only for an elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "whose PICTURE is specified as numeric or numeric edited", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-blank-when-zero-alphanumeric-item-flagged", "test-digest": "259046fe959ccb93", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "c13r-blank-when-zero-group-item-flagged", "test-digest": "eebfa757befd5f45", "shows": ["elementary"], "how": "read", "reader": "opus"}]}
