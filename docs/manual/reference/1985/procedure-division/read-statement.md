@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-122 conformance-suite test(s) name a rule of this entry in their header:
+124 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
@@ -458,6 +458,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/9.1.13.4-At-end-condition-with-unsuccessful-completion/pb336_optional_absent_read_46_85`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_length_conflict_indexed`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-FMT-IX_4_5_2`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-10`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-11`
@@ -500,6 +501,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-not-a-record-key-control`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5882_io_status_1985_values`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_sequential`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-FMT-VII_4_4_2`

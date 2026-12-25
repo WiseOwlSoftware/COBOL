@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-153 conformance-suite test(s) name a rule of this entry in their header:
+157 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -495,7 +495,9 @@ THREE
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random-control`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/suite85_length_conflict_indexed`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-11-use-85`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_sequential`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1-use-85`
 - `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/1985-GR-VII_4_2_4-3-use-85`
@@ -551,6 +553,7 @@ THREE
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb7031_open_extend_outside_multiple_file_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb7031_open_write_status_and_extend_85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/suite02-open-reversed-flagged`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/suite85_reversed_where_it_may_not_apply`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_l1_open_no_first_record`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_l1_open_optional_input_absent`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_pb7024_close_any_category`
@@ -560,6 +563,7 @@ THREE
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/g85_f20_03-io-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_4-L2_5`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
+- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/suite85_length_conflict_relative`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`
 - `conformance-suite/cases/VIII.4.2@1985-CLOSE-STATEMENT/1985-GR-VIII_4_2_4-2`

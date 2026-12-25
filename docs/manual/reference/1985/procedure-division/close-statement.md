@@ -254,7 +254,7 @@ OPEN AGAIN:  38
 ## Proven by
 
 <!-- generated:proven-by -->
-56 conformance-suite test(s) name a rule of this entry in their header:
+57 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.6-CLOSE/suite14_close_by_file_category`
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
@@ -285,6 +285,7 @@ OPEN AGAIN:  38
 - `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5210_close_lock_exception_paths_85`
 - `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5847_cancel_implicit_close_status-use-85`
 - `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb5847_initial_exit_implicit_close_status-use-85`
+- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/suite85_optional_phrases_on_mass_storage`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/w85_pb7024_close_any_category`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_statement_optional_words_omitted_85`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
