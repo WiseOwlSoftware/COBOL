@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: SR-12_3_3-3
-*> rules: [SR-12.3.3-3, 2014-SR-12.3.2-3]
-*> accept: {from: 2014}
+*> rules: [SR-12.3.3-3, 2014-SR-12.3.2-3, 2002-SR-12.2.2-3]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:12.3.3 SR3 and §2014:12.3.2 SR3: "The SOURCE-COMPUTER, OBJECT-COMPUTER, and REPOSITORY paragraphs shall not be

@@ -106,7 +106,7 @@ def strength_of(row: str, kind: str, edition: str, claims: readings.Claims, held
     def is_(state: str, reason: str = "") -> RowStrength:
         return RowStrength(row, kind, state, reason, digest, tuple(c.test_id for c in tests), to_read)
 
-    owed = reading.owed_at(edition)
+    owed = reading.owed_at(edition, row)
     if not owed:
         return replace(is_(NOT_OBSERVABLE, IMPLEMENTOR if any(p.observable == "implementor" for p in reading.parts) else NO_PROGRAM),
                        clauses=tuple(dict.fromkeys(p.clause for p in reading.parts if p.clause)))
