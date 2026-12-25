@@ -227,7 +227,7 @@ SECOND FILE
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
@@ -238,6 +238,10 @@ SECOND FILE
 - `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-VII_2_10_2`
 - `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VII_2_10_4-1`
 - `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/pb7770_io_control_lone_period_85`
+- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/obsolete-85-multiple-file-tape`
+- `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/obsolete-85-multiple-file-tape-control`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/obsolete-85-rerun`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/obsolete-85-rerun-control`
 - `conformance-suite/cases/VII.2.13@1985-SAME-CLAUSE/pb7031_same_clause_forms_85`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-VIII_2_6_2`

@@ -148,7 +148,7 @@ AFTER
 ## Proven by
 
 <!-- generated:proven-by -->
-12 conformance-suite test(s) name a rule of this entry in their header:
+14 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-FMT-VI_6_24_2`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-GR-VI_6_24_4-4`
@@ -156,6 +156,8 @@ AFTER
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-SR-VI_6_24_3-2`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-SR-VI_6_24_3-3`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/g85_z07`
+- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/obsolete-85-stop-literal`
+- `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/obsolete-85-stop-literal-control`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/pb5809_stop_symbolic_character`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/pb7030_stop_forms_85`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/suite02-stop-literal-removed-flagged`

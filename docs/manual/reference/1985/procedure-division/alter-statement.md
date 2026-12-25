@@ -119,13 +119,15 @@ SECOND PATH
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
+10 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-FMT-VI_6_7_2`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-GR-VI_6_7_4-1`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-GR-VI_6_7_4-2`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-SR-VI_6_7_3-1`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/1985-SR-VI_6_7_3-2`
+- `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/obsolete-85-alter`
+- `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/obsolete-85-alter-control`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/pb5195-alter-one-paragraph-section-85`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/pb7030_alter_proceed_to_85`
 - `conformance-suite/cases/VI.6.7@1985-ALTER-STATEMENT/suite02-alter-removed-flagged`

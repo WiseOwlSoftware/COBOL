@@ -175,13 +175,15 @@ ABABA
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/l1c10_figurative_space_quote_zero_chars`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb1415_all_zero_numeric_85`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb3846_all_zero_in_expression_85`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb8240_long_all_literal`
 - `conformance-suite/cases/8.3.3.6-Figurative-constant-values/pb8240_many_all_literals`
+- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric`
+- `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/obsolete-85-all-literal-numeric-control`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb7005_all_literal_opposite_literal_85`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-numeric-literal-85`
 - `conformance-suite/cases/IV.4.2.2.2.3@1985-Figurative-Constant-Values/pb9231-all-of-an-all-literal-85`

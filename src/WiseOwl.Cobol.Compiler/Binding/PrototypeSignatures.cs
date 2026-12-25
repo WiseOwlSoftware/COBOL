@@ -126,26 +126,37 @@ internal static class PrototypeSignatures
         };
 
     /// <summary>Where two signatures first differ, in the words a diagnostic names it with (<c>the number of USING
-    /// formals</c>, <c>USING formal 2</c>, <c>the RETURNING item</c>), or null when they are <see cref="Same"/>: the ONE
-    /// comparison, which <see cref="Same"/> reads and §2023:9.2's repository check (REPO-9) reports from
+    /// formals</c>, <c>USING formal 2's description</c>, <c>the RETURNING item's description</c>), or null when they are
+    /// <see cref="Same"/>: what <see cref="Same"/> reads and §2023:9.2's repository check (REPO-9) reports from
     /// (DESIGN-external-repository §9.2: "naming the entry and the first differing position").</summary>
-    public static string? FirstDifference(CalleeSignature a, CalleeSignature b)
+    public static string? FirstDifference(CalleeSignature a, CalleeSignature b) => FirstMismatch(a, b)?.What;
+
+    /// <summary>A first difference of two signatures: <paramref name="What"/> names it in a diagnostic's words, and
+    /// <paramref name="Described"/> is the first signature's linkage item where the difference is between two
+    /// descriptions, the entry a diagnostic stands at (§2023:13.7.3 SR2 speaks of the descriptions). It is null where the
+    /// difference is one no data description entry states: the count of formals, a formal's mode or OPTIONAL phrase, or
+    /// whether there is a RETURNING item.</summary>
+    public readonly record struct Mismatch(string What, DataItem? Described = null);
+
+    /// <summary>The ONE comparison of two signatures: their first <see cref="Mismatch"/>, or null.</summary>
+    public static Mismatch? FirstMismatch(CalleeSignature a, CalleeSignature b)
     {
         if (a.Formals.Count != b.Formals.Count)
-            return $"the number of USING formals ({a.Formals.Count} and {b.Formals.Count})";
+            return new($"the number of USING formals ({a.Formals.Count} and {b.Formals.Count})");
         for (int i = 0; i < a.Formals.Count; i++)
         {
             var (fa, fb) = (a.Formals[i], b.Formals[i]);
             // §2023:14.8.2's positional correspondence carries the MODE as well as the description: a BY VALUE formal
             // and a BY REFERENCE formal of identical description are different prototype information (§2023:14.2.3
             // GR10 copies one and aliases the other), and OPTIONAL changes §2023:14.8.2.1's required count.
-            if (fa.ByValue != fb.ByValue) return $"USING formal {i + 1}'s BY VALUE / BY REFERENCE";
-            if (fa.Optional != fb.Optional) return $"USING formal {i + 1}'s OPTIONAL";
-            if (!SameDescription(fa.Item, fb.Item)) return $"USING formal {i + 1}'s description";
+            if (fa.ByValue != fb.ByValue) return new($"USING formal {i + 1}'s BY VALUE / BY REFERENCE");
+            if (fa.Optional != fb.Optional) return new($"USING formal {i + 1}'s OPTIONAL");
+            if (!SameDescription(fa.Item, fb.Item)) return new($"USING formal {i + 1}'s description", fa.Item);
         }
         // §2023:14.8.3.1 — a returning item is present "if and only if"; presence is half the fact, description the other.
-        if ((a.Returning is null) != (b.Returning is null)) return "the presence of a RETURNING item";
-        return a.Returning is null || SameDescription(a.Returning, b.Returning!) ? null : "the RETURNING item's description";
+        if ((a.Returning is null) != (b.Returning is null)) return new("the presence of a RETURNING item");
+        return a.Returning is null || SameDescription(a.Returning, b.Returning!)
+            ? null : new("the RETURNING item's description", a.Returning);
     }
 
     /// <summary>ISO §2023:13.7.3 SR2 — a prototype's formal parameter or returning item "shall match the description of

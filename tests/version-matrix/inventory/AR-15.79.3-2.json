@@ -3,9 +3,9 @@
  "rule-digest": "847e46458176",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DateTimeFormatArgument.cs#DateTimeFormatArgument",
- "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar; conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form; conformance:cases/15.79.3-Argument-rules/l1-sfft-arg1-date-format",
+ "test-ref": "conformance:cases/15.3.3.6.1-Offset-subformats/pb23_week_date_beyond_integer_date_form; conformance:cases/15.79.3-Argument-rules/l1-sfft-arg1-date-format",
  "editions": "2014,2023",
- "notes": "Was DIVERGES. Rule 2 admits a time format OR a combined format. Same set-not-value correction as 15.48.3 r2.",
+ "notes": "Was DIVERGES. Rule 2 admits a time format OR a combined format. Same set-not-value correction as 15.48.3 r2. retired-witness: conformance:cases/15.3.3.6.1-Offset-subformats/pb11_datetime_format_grammar (pb11_datetime_format_grammar never calls the function of this rule)",
  "sets-exception": "no",
  "facility": "function:SECONDS-FROM-FORMATTED-TIME"
 }

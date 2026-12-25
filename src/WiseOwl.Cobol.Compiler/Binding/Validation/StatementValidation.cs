@@ -1007,8 +1007,7 @@ internal sealed class StatementValidation(DataBinder data)
         if (data.Symbols.Files.FileWhoseRecordIs(record.Item) is { } owner) 
         {
             file = Recorded(owner);
-            return !data.Edition.NoteCauseReportedAtEntry(owner)   // (reported where the file is described)
-                && ReferenceAdmitted(record.Item, verb, refText);
+            return !data.Edition.NoteCauseReportedAtEntry(owner);  // (reported where the file is described)
         }
         if (data.State.Inherited.ContainerLocalFiles.FirstOrDefault(f => f.HoldsRecord(record.Item)) is { } hiddenFile)
         {
@@ -1019,7 +1018,7 @@ internal sealed class StatementValidation(DataBinder data)
             if (containedRule is null || !data.Edition.Edition.ContainedInputOutputNeedsGlobalFile)
             {
                 file = Recorded(hiddenFile);
-                return ReferenceAdmitted(record.Item, verb, refText);
+                return true;
             }
             data.Edition.Error(DiagnosticCatalog.StatementOperandRule,
                 $"{verb} '{refText}' — '{refText}' is a logical record of '{hiddenFile.DisplayName}', which a containing "
@@ -1050,18 +1049,10 @@ internal sealed class StatementValidation(DataBinder data)
         // The file record-name-1 is a logical record of, recorded for the post-bind reader.
         FileModel Recorded(FileModel owning)
         {
+            data.State.ResolvedOperands.RecordItem(recordReference, record.Item);
             data.State.ResolvedOperands.RecordFile(recordReference, owning);
             return owning;
         }
-    }
-
-    /// <summary>Refuse <paramref name="verb"/> naming <paramref name="item"/> when the item's usage lists the statements that
-    /// may name it and this is not one (<see cref="ExplicitReferenceRules"/>). True when the statement may.</summary>
-    public bool ReferenceAdmitted(DataItem item, string verb, string refText)
-    {
-        if (ExplicitReferenceRules.Refusal(data.Edition.Edition, item, verb) is not { } why) return true;
-        data.Edition.Error(DiagnosticCatalog.StatementOperandRule, $"{verb} '{refText}' — {why}");
-        return false;
     }
 
     /// <summary>Refuse a counter register written as record-name-1: LINAGE-COUNTER, LINE-COUNTER and PAGE-COUNTER are integer data items

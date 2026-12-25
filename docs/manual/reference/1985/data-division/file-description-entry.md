@@ -458,11 +458,13 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-60 conformance-suite test(s) name a rule of this entry in their header:
+68 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read-control`
+- `conformance-suite/cases/13.4.5-File-description/pb1171-report-fd-record-entry`
+- `conformance-suite/cases/13.4.5-File-description/pb1171-report-fd-record-entry-ok`
 - `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/IX.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-FMT-IX_3_2_2`
@@ -483,6 +485,12 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_02`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/pb7031_code_set_data_records_fd_85`
+- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/obsolete-85-data-records`
+- `conformance-suite/cases/VII.3.5@1985-DATA-RECORDS-CLAUSE/obsolete-85-data-records-control`
+- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records`
+- `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/obsolete-85-label-records-control`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of`
+- `conformance-suite/cases/VII.3.9@1985-VALUE-OF-CLAUSE/obsolete-85-value-of-control`
 - `conformance-suite/cases/VIII.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_relative_access_modes_85`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`

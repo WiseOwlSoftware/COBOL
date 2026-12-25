@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-116 conformance-suite test(s) name a rule of this entry in their header:
+118 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
@@ -519,6 +519,8 @@ THREE
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf25_01`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_01`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_02`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/obsolete-85-open-reversed`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/obsolete-85-open-reversed-control`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5200_use_mode_of_open_refused_closed_with_lock_38`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5200_use_mode_of_open_refused_closed_with_lock_38-use-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_not_read_back_85`
