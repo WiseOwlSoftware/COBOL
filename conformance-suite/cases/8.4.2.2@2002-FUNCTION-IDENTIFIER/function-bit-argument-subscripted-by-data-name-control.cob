@@ -1,12 +1,15 @@
       *>--- conformance-case
       *> id: function-bit-argument-subscripted-by-data-name-control
-      *> rules: [2002-SR-8.4.2.2.2-12]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.2.2-12, 2014-SR-8.4.2.2.2-14,
+      *>    SR-8.4.3.2.3-14]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of
       *> function-bit-argument-subscripted-by-data-name:
-      *> the same program with the violation removed.
+      *> the same program with the violation removed. The control of
+      *> function-bit-argument-subscripted-by-a-floating-point-literal
+      *> as well.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. BITF1.
        DATA DIVISION.

@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb7704-type-referenced-in-contained-program
 *> rules: [SR-8.4.2.2.1-4, 2014-SR-8.4.1.1-4, 2014-SR-8.4.1.1-p1,
-*>    SR-8.4.2.2.1-p1]
+*>    SR-8.4.2.2.1-p1, 2002-SR-8.4.1.1-4]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb7704-type-referenced-in-contained-program-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB7704. Rule 4 of qualification (§2002:8.4.1.1, §2014:8.4.1.1, §2023:8.4.2.2.1): a member of a type declaration is no
       *> other definition of a name only while the type-name is referenced in no TYPE clause "in the source unit", and a source
@@ -20,7 +21,7 @@
           05 X PIC X VALUE "G".
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY X
+           DISPLAY X *> <<
            CALL "PB7704AI"
            STOP RUN.
        IDENTIFICATION DIVISION.
