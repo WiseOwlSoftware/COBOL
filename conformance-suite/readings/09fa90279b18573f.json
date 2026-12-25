@@ -1,5 +1,7 @@
 {"rule-digest": "09fa90279b18573f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "other-word", "text": ">> indicates a compiler-directive line when followed by a compiler-directive word: a line where another word follows >> is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-GR-6_1_2-T1_2", "test-digest": "273c96f8e2d039dc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-6_1_2-T1_2", "test-digest": "273c96f8e2d039dc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8235-if-branch-unknown-directive", "test-digest": "8229bbf3c9c33741", "shows": ["other-word"], "how": "read", "reader": "opus"}]}

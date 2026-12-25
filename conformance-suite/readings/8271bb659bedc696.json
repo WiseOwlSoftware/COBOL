@@ -8,7 +8,7 @@
  "pairs": [
   {"test": "1985-GR-VI_5_14_4-8", "test-digest": "22e3b3083e11ec32", "shows": ["through-group"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_4_1_1-p2-control-85", "test-digest": "49e34e1b30f77b92", "shows": ["using"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf15_07", "test-digest": "a2d95ea30c0d92f2", "shows": ["set-relation", "search"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf15_07", "test-digest": "5cea9c404841a273", "shows": ["search"], "how": "read", "reader": "opus"},
   {"test": "pb7029-usage-numeric-pictures-index-items-85", "test-digest": "5bc68948efa1759f", "shows": ["set-relation"], "how": "read", "reader": "opus"},
   {"test": "usage-index-all-subscript-argument", "test-digest": "7017368112dd037d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "usage-index-received-from-a-queue", "test-digest": "b3595e177f314e39", "shows": ["only"], "how": "read", "reader": "opus"},

@@ -2,5 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "blank-when-zero-item-as-an-addend-85", "test-digest": "8fd488b30c15db70", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_y92", "test-digest": "f4988da8c4d7ef0e", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5771_blank_when_zero_relation_compares_characters_85", "test-digest": "799ff873270f67f3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "6629afae3a202991",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-found", "text": "a method that only another superclass defines is not found: the search does not go on beyond object-class-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5580-super-through-copy", "test-digest": "f2ef2fc7989236a1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

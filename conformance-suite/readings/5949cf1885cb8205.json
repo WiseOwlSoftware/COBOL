@@ -5,8 +5,11 @@
   {"id": "third", "text": "arithmetic-expression-3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-7_3_13_3-14", "test-digest": "2fb7385b78fafaf9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_directive_arithmetic_after_the_match", "test-digest": "877438eae4a5b36f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "evaluate_directive_expression_after_through", "test-digest": "c6e720d872162123", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_directives_with_a_when_behind_the_true_one", "test-digest": "a4bf06ac1d2e4b7b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exponentiation-after-through-in-a-when-directive", "test-digest": "ff68fb8c35c2e84e", "shows": ["third"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "exponentiation-in-a-when-directive", "test-digest": "fba2ae8c07e722c4", "shows": ["second"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "exponentiation-in-an-evaluate-directive", "test-digest": "9be7015dbc20c423", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "exponentiation-in-an-evaluate-directive", "test-digest": "9be7015dbc20c423", "shows": ["first"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1364-when-after-match-arithmetic-formation", "test-digest": "cd730b9c149f8a87", "shows": ["second"], "how": "read", "reader": "opus"}]}

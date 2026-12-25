@@ -1,8 +1,11 @@
 {"rule-digest": "ff1a7eb37cd8595d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "terminal", "text": "the INPUT phrase with the word TERMINAL: an input-output CD is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-A_2_3_2-1-2", "test-digest": "775a294ebb8c736d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-disable-input-io-cd", "test-digest": "77254c944be3dd46", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-disable-input-output-cd", "test-digest": "ff64db1afa3d6c0e", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "comm-enable-input-io-cd", "test-digest": "79d2d9c2d96c1459", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "comm-disable-input-terminal-io-cd", "test-digest": "7e55d966cb5fd843", "shows": ["terminal"], "how": "read", "reader": "opus"},
+  {"test": "comm-enable-input-io-cd", "test-digest": "79d2d9c2d96c1459", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-enable-input-terminal-io-cd", "test-digest": "5078d8e266b5cd8a", "shows": ["terminal"], "how": "read", "reader": "opus"}]}

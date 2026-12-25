@@ -3,8 +3,13 @@
   {"id": "all", "text": "ALL", "observable": "yes", "restricts": "no"},
   {"id": "options", "text": "each named option, and several in one directive", "observable": "yes", "restricts": "no"},
   {"id": "implied-on", "text": "the optional word ON omitted", "observable": "yes", "restricts": "no"},
-  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"}],
+  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"},
+  {"id": "implied-all", "text": "the optional word ALL omitted, with OFF and with no word at all", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-7_2_11_1", "test-digest": "fbab66bcad9c393d", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "flag_85_every_option_word", "test-digest": "330a01c8f623f536", "shows": ["options", "implied-on", "off"], "how": "read", "reader": "opus"},
-  {"test": "flag_85_every_option_word_control", "test-digest": "2c6a7a678fd02966", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "flag_85_every_option_word_control", "test-digest": "2c6a7a678fd02966", "shows": ["all", "options", "off"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_no_word", "test-digest": "b3d4c43014be36df", "shows": ["implied-on", "implied-all"], "how": "read", "reader": "opus"},
+  {"test": "flag_85_off_alone", "test-digest": "faa1ac54eba9fd9d", "shows": ["off", "implied-all"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2014-flag-85-directive", "test-digest": "b3a777669b0bc195", "shows": ["all", "off"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2014-flag-85-directive-control", "test-digest": "27986137f3c033c3", "shows": [], "how": "read", "reader": "opus"}]}

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "national", "text": "category national is of class national", "observable": "yes", "restricts": "no"},
   {"id": "national-edited", "text": "category national-edited too", "observable": "yes", "restricts": "no"},
-  {"id": "numeric-edited", "text": "category numeric-edited of usage national too", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric-edited", "text": "category numeric-edited of usage national too", "observable": "yes", "restricts": "no"},
+  {"id": "usage-display", "text": "category numeric-edited of usage display is not of class national", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_5_2-T3_5", "test-digest": "42ac7023b7b86325", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-8_5_2_1-T2_6", "test-digest": "37d12b89af0ec7a9", "shows": ["national", "national-edited", "numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "display-of-a-numeric-edited-item-of-usage-display", "test-digest": "fc830609312fe836", "shows": ["usage-display"], "how": "read", "reader": "opus"},
   {"test": "g2dof01-argument-class-national", "test-digest": "af99662d58509d97", "shows": ["national", "national-edited", "numeric-edited"], "how": "read", "reader": "opus"}]}

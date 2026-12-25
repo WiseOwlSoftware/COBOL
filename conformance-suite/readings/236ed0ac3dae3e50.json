@@ -6,4 +6,5 @@
   {"test": "g2-log10-standard-arithmetic", "test-digest": "bc67972049dd7694", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_log10_format", "test-digest": "986e527bac5b0cb7", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "trig_log_arc_and_annuity_to_five_decimals", "test-digest": "5d025b5f97bc8462", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": [], "how": "read", "reader": "opus"}]}

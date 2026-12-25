@@ -1,7 +1,9 @@
 {"rule-digest": "55ab2af55b35fd9b",
  "parts": [
   {"id": "scheduled", "text": "the queue names when the MCS schedules the program, and the message of the first RECEIVE", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR28", "quote": "Whenever a program is scheduled by the MCS to process a message"},
-  {"id": "spaces", "text": "in all other cases data-name-1 to data-name-4 are initialized to spaces before the first statement", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces", "text": "in all other cases data-name-1 to data-name-4 are initialized to spaces before the first statement", "observable": "yes", "restricts": "no"},
+  {"id": "rest", "text": "only data-name-1 to data-name-4 are initialized: the other items of that CD keep their initial values", "observable": "yes", "restricts": "no"},
+  {"id": "without-initial", "text": "only the CD associated with the INITIAL clause: the queue names of another input CD keep their initial values", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-A_1_2_3-6", "test-digest": "f279f4f85c25cdc3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-GR-A_1_2_3-6-2", "test-digest": "f7f5b022c7e23560", "shows": ["spaces"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-A_1_2_3-6", "test-digest": "f279f4f85c25cdc3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-A_1_2_3-6-2", "test-digest": "f96b8d9ed6998175", "shows": ["spaces", "rest", "without-initial"], "how": "read", "reader": "opus"}]}

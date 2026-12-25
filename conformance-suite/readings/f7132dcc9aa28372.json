@@ -1,7 +1,8 @@
 {"rule-digest": "f7132dcc9aa28372",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "the DESTINATION TABLE OCCURS clause too may stand at another place among the clauses", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-XIV_2_2_3-7", "test-digest": "8eaa19b4b1bb6edf", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-SR-A_1_2_2-7", "test-digest": "977216dc9eb9903f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb7196_cd_output_optional_phrases", "test-digest": "36d10015abbcdf0f", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-SR-XIV_2_2_3-7", "test-digest": "2911361349a4daac", "shows": ["rule", "table"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-7", "test-digest": "977216dc9eb9903f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_output_optional_phrases", "test-digest": "36d10015abbcdf0f", "shows": [], "how": "read", "reader": "opus"}]}

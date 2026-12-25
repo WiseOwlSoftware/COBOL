@@ -6,7 +6,12 @@
   {"id": "combined", "text": "such identifiers, figurative constants and literals separated by operators, and two arithmetic expressions separated by an operator", "observable": "yes", "restricts": "no"},
   {"id": "parenthesized", "text": "an arithmetic expression enclosed in parentheses", "observable": "yes", "restricts": "no"},
   {"id": "unary", "text": "any arithmetic expression may be preceded by a unary operator", "observable": "yes", "restricts": "no"},
-  {"id": "table", "text": "The permissible combinations are given in table 4", "observable": "no", "restricts": "no", "clause": "§2002:8.8.1", "quote": "The permissible combinations of identifiers, numeric literals, arithmetic operators, and parentheses are given in table 4"}],
+  {"id": "table", "text": "The permissible combinations are given in table 4", "observable": "no", "restricts": "no", "clause": "§2002:8.8.1", "quote": "The permissible combinations of identifiers, numeric literals, arithmetic operators, and parentheses are given in table 4"},
+  {"id": "not-numeric-item", "text": "an identifier that references an item that is not numeric is refused as an operand", "observable": "yes", "restricts": "yes"},
+  {"id": "other-figurative", "text": "a figurative constant other than ZERO is refused as an operand", "observable": "yes", "restricts": "yes"},
+  {"id": "nonnumeric-literal", "text": "a literal that is not numeric is refused as an operand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_8_1-p1", "test-digest": "392e19235f5aab58", "shows": ["identifier", "combined", "parenthesized", "unary"], "how": "read", "reader": "opus"},
+  {"test": "arithmetic-expression-alphanumeric-operand", "test-digest": "5f1f72bc53c00745", "shows": ["not-numeric-item"], "how": "read", "reader": "opus"},
+  {"test": "arithmetic-expression-figurative-space", "test-digest": "11ed6867c617d70d", "shows": ["other-figurative"], "how": "read", "reader": "opus"},
   {"test": "expression_of_one_literal_or_zero", "test-digest": "a222c007dfe37b33", "shows": ["literal", "zero"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,11 @@
 {"rule-digest": "c8f758015f1edd85",
  "parts": [
   {"id": "same-prototype", "text": "a program-pointer restricted to the prototype takes the address", "observable": "yes", "restricts": "no"},
-  {"id": "other-signature", "text": "a program-pointer restricted to a prototype of another signature refuses the address", "observable": "yes", "restricts": "no"}],
+  {"id": "other-signature", "text": "a program-pointer restricted to a prototype of another signature refuses the address", "observable": "yes", "restricts": "no"},
+  {"id": "unrestricted", "text": "without program-prototype-name-1 (a literal) the address is not restricted: a program-pointer restricted to a prototype refuses it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_4_3_13_4-3", "test-digest": "2d8c8c5c3abd0254", "shows": ["same-prototype"], "how": "mutation", "reader": "opus"},
   {"test": "l1m7-program-address-prototype-signature", "test-digest": "a9306482fd3093ea", "shows": ["other-signature"], "how": "read", "reader": "opus"},
   {"test": "l1m7-program-address-prototype-signature-control", "test-digest": "697e01e6e778ade4", "shows": ["same-prototype"], "how": "read", "reader": "opus"},
-  {"test": "l1m7_program_address_prototype_restricted", "test-digest": "b2826bf3b1edb728", "shows": ["same-prototype"], "how": "mutation", "reader": "opus"}]}
+  {"test": "l1m7_program_address_prototype_restricted", "test-digest": "b2826bf3b1edb728", "shows": ["same-prototype"], "how": "mutation", "reader": "opus"},
+  {"test": "pb3224-set-program-address-unrestricted-first-literal", "test-digest": "4139c9d6becde96c", "shows": ["unrestricted"], "how": "read", "reader": "opus"}]}

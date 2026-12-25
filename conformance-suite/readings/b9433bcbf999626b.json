@@ -1,5 +1,7 @@
 {"rule-digest": "b9433bcbf999626b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "another-statement", "text": "as a receiving operand of a statement of another kind too (an arithmetic statement besides MOVE)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_2_4_2-1", "test-digest": "759c72fc2a8b054b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_4_2-1", "test-digest": "759c72fc2a8b054b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1142-divide-into-inline-receiver", "test-digest": "f96fc62411193ba1", "shows": ["rule", "another-statement"], "how": "read", "reader": "opus"}]}

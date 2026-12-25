@@ -2,9 +2,14 @@
  "parts": [
   {"id": "object", "text": "a returning item of usage OBJECT REFERENCE matches a returning item that a SET statement could send to it", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "so does a returning item of usage POINTER", "observable": "yes", "restricts": "no"},
-  {"id": "index", "text": "so does a returning item of usage INDEX", "observable": "yes", "restricts": "no"}],
+  {"id": "index", "text": "so does a returning item of usage INDEX", "observable": "yes", "restricts": "no"},
+  {"id": "object-refused", "text": "no match when a SET statement could not send the returning item of the method to the object reference", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-refused", "text": "no match when a SET statement could not send it to the pointer", "observable": "yes", "restricts": "no"},
+  {"id": "index-refused", "text": "no match when a SET statement could not send it to the index data item, a numeric item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_7_2_2-2", "test-digest": "042cddf4b95bf53c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "inherited_methods_that_return_unrelated_classes", "test-digest": "52f29e7b19400a1d", "shows": ["object", "object-refused"], "how": "read", "reader": "opus"},
   {"test": "pb1165_active_class_returning_subclass", "test-digest": "77e9319e21288433", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb2076_universal_returning_move_match", "test-digest": "794a876cfe149283", "shows": ["pointer", "index"], "how": "read", "reader": "opus"},
-  {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": ["object"], "how": "read", "reader": "opus"}]}
+  {"test": "pb2076_universal_returning_move_match", "test-digest": "95fb6ee34d268483", "shows": ["pointer", "index", "pointer-refused", "index-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": ["object-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": ["object", "object-refused"], "how": "read", "reader": "opus"}]}

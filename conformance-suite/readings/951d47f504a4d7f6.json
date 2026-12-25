@@ -4,6 +4,7 @@
   {"id": "headers", "text": "and for the procedure division headers that follow", "observable": "implementor", "restricts": "no", "clause": "§2002:14.5.12.1.2", "quote": "If checking for the exception condition is not enabled, the implementor defines whether or not execution will continue"},
   {"id": "until-on", "text": "until a TURN directive with ON", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "with file-name-1 only for that file", "observable": "yes", "restricts": "no"},
-  {"id": "within", "text": "not for the statement it stands within", "observable": "yes", "restricts": "no"}],
+  {"id": "within", "text": "not for the statement it stands within", "observable": "yes", "restricts": "no"},
+  {"id": "only-named", "text": "only for the exception condition associated with exception-name-1: another condition stays checked", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2trn06_off_disables_following", "test-digest": "ce267b3e1ebf6c4d", "shows": ["following", "until-on", "file", "within"], "how": "read", "reader": "opus"}]}
+  {"test": "g2trn06_off_disables_following", "test-digest": "d6f547e75f1e0116", "shows": ["following", "until-on", "file", "within", "only-named"], "how": "read", "reader": "opus"}]}

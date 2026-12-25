@@ -3,5 +3,6 @@
   {"id": "factory", "text": "an object reference that identifies a factory object resolves to a factory method", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_5-1", "test-digest": "5efcec014ce6c173", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_5-2", "test-digest": "70cc2506c7d0a844", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "pb389_object_reference_descriptor", "test-digest": "0209e60ec7e2e160", "shows": ["factory"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,4 @@
   {"id": "range", "text": "integer-4 and integer-5 name the smallest and the largest size", "observable": "no", "restricts": "no", "clause": "§1985:VII.3.8.4 GR14", "quote": "refer to the minimum number of characters in the smallest size data record"}],
  "pairs": [
   {"test": "1985-GR-VII_3_8_4-14", "test-digest": "54424d54f45b3129", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5197_record_contains_range_documents_1985", "test-digest": "a4db12466d2fecdc", "shows": ["size"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5197_record_contains_range_documents_1985", "test-digest": "c15cfdb7d978b241", "shows": ["size"], "how": "read", "reader": "opus"}]}

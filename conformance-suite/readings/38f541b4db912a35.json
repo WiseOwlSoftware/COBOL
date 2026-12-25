@@ -2,8 +2,11 @@
  "parts": [
   {"id": "identifier", "text": "the address of the function an identifier names", "observable": "yes", "restricts": "no"},
   {"id": "prototype", "text": "the address of the function of a prototype", "observable": "yes", "restricts": "no"},
-  {"id": "externalized", "text": "the name goes through the REPOSITORY paragraph", "observable": "yes", "restricts": "no"}],
+  {"id": "externalized", "text": "the name goes through the REPOSITORY paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "the data item is of category function-pointer", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "function-address-in-a-data-pointer", "test-digest": "64bb0b09fb059661", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "function-address-in-a-data-pointer-control", "test-digest": "ce78047f9a94bb2b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "pb7800_address_of_function_prototype_word", "test-digest": "c9eb68d49fbfcaa3", "shows": ["identifier", "prototype", "externalized"], "how": "read", "reader": "opus"}]}

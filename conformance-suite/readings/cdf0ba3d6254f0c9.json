@@ -1,7 +1,12 @@
 {"rule-digest": "cdf0ba3d6254f0c9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "within-statement", "text": "also where directive-name may stand only between statements: refused inside a statement", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "accepted where directive-name may be specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-7_3_20_3-2", "test-digest": "b333fad03745f57a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_20_3-2", "test-digest": "b333fad03745f57a", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "suite23-pop-flag-14-inside-a-statement", "test-digest": "d8317a081a49d92f", "shows": ["within-statement"], "how": "read", "reader": "opus"},
   {"test": "suite23-pop-propagate-inside-the-program", "test-digest": "e1d836b889148b54", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite23_push_and_pop_of_named_directives", "test-digest": "b6edd81da89baa9b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_push_and_pop_of_flags_leap_second_and_words", "test-digest": "41a75bea55b91b04", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "suite23_push_and_pop_of_further_directives", "test-digest": "1ad5c89826c71fd7", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "suite23_push_and_pop_of_named_directives", "test-digest": "b6edd81da89baa9b", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

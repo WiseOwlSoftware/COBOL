@@ -2,7 +2,9 @@
  "parts": [
   {"id": "missing", "text": "a prototype of the implemented interface has no method in the object", "observable": "yes", "restricts": "yes"},
   {"id": "second-prototype", "text": "the second prototype of an interface has none while the first has one", "observable": "yes", "restricts": "yes"},
-  {"id": "second-interface", "text": "a prototype of the second implemented interface has none", "observable": "yes", "restricts": "yes"}],
+  {"id": "second-interface", "text": "a prototype of the second implemented interface has none", "observable": "yes", "restricts": "yes"},
+  {"id": "inherited", "text": "all implemented interfaces: the object lacks a method whose prototype the implemented interface inherits", "observable": "yes", "restricts": "yes"},
+  {"id": "property", "text": "each method prototype: the prototype without a method in the object is a property method", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-11_8_3-2", "test-digest": "76d94a630e47dd96", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-object-lacks-interface-method", "test-digest": "fcfe7d26f07509c2", "shows": ["missing"], "how": "read", "reader": "opus"},
@@ -13,4 +15,5 @@
   {"test": "pb1051-implements-by-reference-vs-prototype-by-value", "test-digest": "5d57bc9c3a876caf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051-implements-by-reference-vs-prototype-by-value-control", "test-digest": "bf9cb66dc78d6c19", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1449-implements-without-property-accessor", "test-digest": "57420e598ef92d51", "shows": ["missing", "property"], "how": "read", "reader": "opus"},
   {"test": "pb7760_variable_length_group_lengths", "test-digest": "27ec87fd01308446", "shows": [], "how": "read", "reader": "opus"}]}

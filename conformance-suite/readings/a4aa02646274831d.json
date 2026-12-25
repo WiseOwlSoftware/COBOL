@@ -3,7 +3,9 @@
   {"id": "equality", "text": "equal and unequal of such strongly-typed groups are accepted", "observable": "yes", "restricts": "no"},
   {"id": "ordering-boolean", "text": "an ordering operator on groups with an element of class boolean is refused", "observable": "yes", "restricts": "yes"},
   {"id": "ordering-object", "text": "an ordering operator on groups with an element of class object is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "ordering-pointer", "text": "an ordering operator on groups with an element of class pointer is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "ordering-pointer", "text": "an ordering operator on groups with an element of class pointer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "ordering-accepted", "text": "groups that contain no such element: an ordering operator is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nested", "text": "the element stands in a group subordinate to the strongly-typed group: an ordering operator is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_8_4_1_1_2-4", "test-digest": "de897d2b2357d51e", "shows": ["equality"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_4_1_1_2-4", "test-digest": "96185de8aa205a1a", "shows": ["ordering-boolean"], "how": "read", "reader": "opus"},
@@ -11,5 +13,8 @@
   {"test": "2014-SR-8_8_4_1_1_2-4-legal", "test-digest": "104316667993cf60", "shows": ["equality"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_4_1_1_2-4-legal-2", "test-digest": "412c3d7a2eef25f9", "shows": ["equality"], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_4_2_3-4", "test-digest": "dee601b26889787d", "shows": ["equality"], "how": "read", "reader": "opus"},
+  {"test": "g2_relation_operand_classes", "test-digest": "54fb5153d58efdbf", "shows": ["ordering-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb7806-strong-group-ordering-cites-2002", "test-digest": "32b3defb2d02adc5", "shows": ["ordering-pointer"], "how": "read", "reader": "opus"},
-  {"test": "pb7806-strong-group-ordering-cites-2002-control", "test-digest": "d333812e7827a540", "shows": ["equality"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7806-strong-group-ordering-cites-2002-control", "test-digest": "d333812e7827a540", "shows": ["equality"], "how": "read", "reader": "opus"},
+  {"test": "strong-group-order-with-a-nested-pointer", "test-digest": "6d8c9ce5d7fb0c9c", "shows": ["ordering-pointer", "nested"], "how": "read", "reader": "opus"},
+  {"test": "strong-group-ordering-inner-boolean", "test-digest": "15acc9af7f89bff3", "shows": ["ordering-boolean", "nested"], "how": "read", "reader": "opus"}]}

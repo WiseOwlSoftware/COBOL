@@ -5,5 +5,6 @@
   {"id": "beginning", "text": "identifier-3 is used as it was at the beginning", "observable": "yes", "restricts": "no"},
   {"id": "occurrences", "text": "the value corresponds to a number of occurrences: a table whose elements are longer than one character", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VI_5_8_2", "test-digest": "4790b07691333660", "shows": ["occurrences"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-VI_6_23_2", "test-digest": "82990114c393b32f", "shows": ["down"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_23_4-4", "test-digest": "4a67ea7311854623", "shows": ["up", "beginning"], "how": "read", "reader": "opus"}]}

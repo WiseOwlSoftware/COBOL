@@ -2,8 +2,10 @@
  "parts": [
   {"id": "class-name-2", "text": "class-name-2", "observable": "yes", "restricts": "yes"},
   {"id": "class-name-3", "text": "class-name-3", "observable": "yes", "restricts": "yes"},
-  {"id": "interface-name-1", "text": "interface-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "interface-name-1", "text": "interface-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "later-parameter", "text": "only a later actual parameter of the EXPANDS phrase has no specifier in the paragraph", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_3_7_2-4", "test-digest": "3e48a189fd162c11", "shows": ["class-name-3"], "how": "read", "reader": "opus"},
+  {"test": "expands-second-parameter-not-in-repository", "test-digest": "e7278ded67d920a5", "shows": ["class-name-3", "later-parameter"], "how": "read", "reader": "opus"},
   {"test": "g2002-expanded-class-interface-not-in-repository", "test-digest": "eaec6f710afd8d76", "shows": ["interface-name-1"], "how": "read", "reader": "opus"},
   {"test": "g2002-expanded-class-not-in-repository", "test-digest": "f2c27fc214f49d79", "shows": ["class-name-2"], "how": "read", "reader": "opus"}]}

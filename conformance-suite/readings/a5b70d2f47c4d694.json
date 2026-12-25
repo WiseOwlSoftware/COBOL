@@ -7,4 +7,5 @@
   {"id": "characters-matched", "text": "CHARACTERS counts only the characters matched, not those a BEFORE or AFTER phrase leaves out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_21_3-11", "test-digest": "d95e4f50603fc672", "shows": ["all", "leading", "characters"], "how": "read", "reader": "opus"},
+  {"test": "g2-inspect-length-and-scan", "test-digest": "acde2de3c036b53e", "shows": ["all", "leading", "characters", "incremented", "characters-matched"], "how": "read", "reader": "opus"},
   {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["leading"], "how": "read", "reader": "opus"}]}

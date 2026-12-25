@@ -7,6 +7,7 @@
   {"id": "boolean-function", "text": "a boolean function is refused", "observable": "yes", "restricts": "yes"},
   {"id": "storage-other-name", "text": "identifier-1 names the same storage area under another name: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_30_2-2", "test-digest": "ae5884003ad25e10", "shows": ["storage"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_30_2-2-legal", "test-digest": "778f32934efd1073", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "release-from-boolean-function", "test-digest": "6f4c4fd202f46b21", "shows": ["boolean-function"], "how": "read", "reader": "opus"},
   {"test": "release-from-numeric-function", "test-digest": "c746bd2496acd410", "shows": ["function"], "how": "read", "reader": "opus"},

@@ -3,6 +3,7 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "function-address-as-receiving-operand-of-initialize", "test-digest": "2289a8674151e439", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "function-address-as-receiving-operand-of-set", "test-digest": "66a42a8f240bee55", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "gn1-data-address-receiving-initialize", "test-digest": "389ad7182c2d3414", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1m7-program-address-receiving", "test-digest": "aece32e351cbd980", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1551-self-receiving", "test-digest": "669f1788825af082", "shows": ["rule"], "how": "read", "reader": "opus"}]}

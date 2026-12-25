@@ -2,7 +2,13 @@
  "parts": [
   {"id": "organization", "text": "the organization of a file stays that of its creation", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "what a changed attribute does at a later OPEN", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4 GR10", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement."},
-  {"id": "sharing", "text": "whether sharing is a fixed attribute", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.6", "quote": "The implementor shall specify whether the ability to share a physical file is a fixed file attribute."}],
+  {"id": "sharing", "text": "whether sharing is a fixed attribute", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.6", "quote": "The implementor shall specify whether the ability to share a physical file is a fixed file attribute."},
+  {"id": "record-size", "text": "the logical record size stays that of the creation", "observable": "yes", "restricts": "no"},
+  {"id": "keys", "text": "the prime and the alternate record keys stay those of the creation", "observable": "yes", "restricts": "no"},
+  {"id": "key-sequence", "text": "the collating sequence of the keys stays that of the creation", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "a_later_open_leaves_the_record_size_of_the_file", "test-digest": "dc669d0d65e1f43d", "shows": ["record-size"], "how": "read", "reader": "opus"},
+  {"test": "another_description_leaves_the_file", "test-digest": "e155167531b389c0", "shows": ["organization", "keys", "key-sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_fixed_file_attributes_shared", "test-digest": "a496a0414eaf6ef8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23_organization_of_a_file", "test-digest": "1f0e7056e0a4d4b0", "shows": ["organization"], "how": "read", "reader": "opus"}]}

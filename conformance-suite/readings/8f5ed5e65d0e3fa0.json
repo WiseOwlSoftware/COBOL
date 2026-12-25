@@ -5,6 +5,7 @@
   {"id": "several", "text": "IMPLEMENTS with several interface-names", "observable": "yes", "restricts": "no"},
   {"id": "different", "text": "IMPLEMENTS with two different interface-names: both are implemented", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "object_implements_two_interfaces", "test-digest": "f7d4821b0f915ccd", "shows": ["several", "different"], "how": "read", "reader": "opus"},
   {"test": "oo_hello", "test-digest": "248f62439741ed0e", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "oo_implements_repeated", "test-digest": "b7be995619e9cee1", "shows": ["several"], "how": "read", "reader": "opus"},
   {"test": "oo_interface", "test-digest": "196ba7312927a056", "shows": ["one"], "how": "read", "reader": "opus"},

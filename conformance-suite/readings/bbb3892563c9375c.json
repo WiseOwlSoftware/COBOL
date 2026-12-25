@@ -1,8 +1,14 @@
 {"rule-digest": "bbb3892563c9375c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "contained", "text": "within a compilation unit: between the statements of a program and the program it contains", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "within a compilation unit that is a function definition", "observable": "yes", "restricts": "yes"},
+  {"id": "between", "text": "outside a compilation unit it is allowed, between two units too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_2_14_2-1", "test-digest": "6c7ec112e3359331", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "leap-second-before-a-contained-program", "test-digest": "466d391630181133", "shows": ["rule", "contained"], "how": "read", "reader": "opus"},
+  {"test": "leap-second-inside-a-function", "test-digest": "3088fa594558db3b", "shows": ["rule", "function"], "how": "read", "reader": "opus"},
   {"test": "leap-second-inside-the-program", "test-digest": "0504ebd464d356b8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "leap_second_and_propagate_before_the_program", "test-digest": "d81a0d736f1fb018", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1378_leap_second_between_units", "test-digest": "e3aafff69ad4107f", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "leap_second_and_propagate_between_the_units", "test-digest": "5b8a84fbf275c93e", "shows": ["between"], "how": "read", "reader": "opus"},
+  {"test": "pb1378_leap_second_between_units", "test-digest": "3943865e71d30b8f", "shows": ["between"], "how": "read", "reader": "opus"}]}

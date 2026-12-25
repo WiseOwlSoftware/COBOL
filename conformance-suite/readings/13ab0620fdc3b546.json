@@ -2,8 +2,10 @@
  "parts": [
   {"id": "own", "text": "by an IMPLEMENTS clause that names the interface", "observable": "yes", "restricts": "no"},
   {"id": "interface", "text": "by implementing an interface that inherits it", "observable": "yes", "restricts": "no"},
-  {"id": "class", "text": "by inheriting a class whose object implements it", "observable": "yes", "restricts": "no"}],
+  {"id": "class", "text": "by inheriting a class whose object implements it", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "in none of the three cases the factory object does not implement the interface, though the object of the class does", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-11_3_3-2", "test-digest": "99e9ac39c8cbc3ac", "shows": ["own", "class"], "how": "read", "reader": "opus"},
   {"test": "GR-11_4_4-2", "test-digest": "072b73ffed67284e", "shows": ["own", "class"], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-factory-not-implements", "test-digest": "a6aa1512b0298d53", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "pb451_set_format5_self_sender", "test-digest": "5d745ecc417c0878", "shows": ["interface", "class"], "how": "read", "reader": "opus"}]}

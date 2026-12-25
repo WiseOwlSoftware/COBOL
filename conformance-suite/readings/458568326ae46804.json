@@ -1,5 +1,9 @@
 {"rule-digest": "458568326ae46804",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "a name that the REPOSITORY paragraph specifies as an interface is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later", "text": "a later name of the INHERITS clause that the REPOSITORY paragraph does not specify is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-11_3_2-2", "test-digest": "9fb668d1482d98a9", "shows": ["rule", "later"], "how": "read", "reader": "opus"},
+  {"test": "class-inherits-an-interface", "test-digest": "377cf3afff84dd4b", "shows": ["rule", "interface"], "how": "read", "reader": "opus"},
   {"test": "pb1086-inherits-class-not-in-repository", "test-digest": "9c40d6444aa60bab", "shows": ["rule"], "how": "read", "reader": "opus"}]}

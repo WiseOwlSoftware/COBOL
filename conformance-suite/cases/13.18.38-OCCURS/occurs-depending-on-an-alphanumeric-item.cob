@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: occurs-depending-on-an-alphanumeric-item
       *> rules: [SR-13.18.38.3-17, 2014-SR-13.18.38.2-17,
-      *>     2002-SR-13.16.36.2-16, 1985-SR-VI.5.8.3-6]
+      *>     2002-SR-13.16.36.2-16, 1985-SR-VI.5.8.3-6, 2002-SR-5.4-2,
+      *>    2014-SR-5.5-2, SR-5.5-2]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-occurs-depending-on-non-integer-control
       *> source-format: fixed

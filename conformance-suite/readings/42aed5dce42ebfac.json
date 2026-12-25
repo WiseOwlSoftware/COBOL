@@ -1,5 +1,7 @@
 {"rule-digest": "42aed5dce42ebfac",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "set", "text": "property-name-1 of a SET PROPERTY method, beside a PROPERTY clause WITH NO SET", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-11_6_2-5-property-clause", "test-digest": "b0396cd7c8b05a3f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-11_6_2-5-property-clause", "test-digest": "b0396cd7c8b05a3f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-11_7_2-5", "test-digest": "b1810b33eafffe84", "shows": ["set"], "how": "read", "reader": "opus"}]}

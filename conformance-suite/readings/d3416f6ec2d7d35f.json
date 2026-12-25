@@ -5,7 +5,9 @@
   {"id": "class", "text": "the item is treated as a character string whatever its class", "observable": "yes", "restricts": "no"},
   {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VI_6_18_2", "test-digest": "7f09adca5b1e3345", "shows": ["comparison", "boundaries"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_18_4-2", "test-digest": "49c4d6fc6f0f183c", "shows": ["comparison", "boundaries", "class"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_21_3-2", "test-digest": "4519ff3419b3e395", "shows": ["comparison", "class"], "how": "read", "reader": "opus"},
   {"test": "g2-inspect-length-and-scan", "test-digest": "8ee125126e3a16da", "shows": ["comparison", "boundaries"], "how": "read", "reader": "opus"},
-  {"test": "pb856_inspect_national_identifier_operands", "test-digest": "8460e632f51f1478", "shows": ["boundaries", "class", "format-4"], "how": "read", "reader": "opus"}]}
+  {"test": "pb856_inspect_national_identifier_operands", "test-digest": "8460e632f51f1478", "shows": ["boundaries", "class", "format-4"], "how": "read", "reader": "opus"},
+  {"test": "r85-inspect-converting-before-an-identifier", "test-digest": "bff0753418abc5c0", "shows": ["boundaries", "format-4"], "how": "read", "reader": "opus"}]}

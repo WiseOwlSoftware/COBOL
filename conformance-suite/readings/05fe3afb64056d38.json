@@ -1,7 +1,11 @@
 {"rule-digest": "05fe3afb64056d38",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "another-kind", "text": "as a user-defined word: one of another kind than a data-name", "observable": "yes", "restricts": "yes"},
+  {"id": "group", "text": "within this compilation group: in a later program too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "cobol-words-reserve-rejects", "test-digest": "aaa32de07264931a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "cobol_words_reserve_leaves_other_words", "test-digest": "4f80fae63b3a4261", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "cobol-words-reserve-holds-in-the-second-program", "test-digest": "0710e02f9ef709e5", "shows": ["rule", "group"], "how": "read", "reader": "opus"},
+  {"test": "cobol-words-reserve-rejects", "test-digest": "aaa32de07264931a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "cobol_words_reserve_leaves_other_words", "test-digest": "4f80fae63b3a4261", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8027-reserved-by-directive-paragraph-name", "test-digest": "3511533fa040249a", "shows": ["rule", "another-kind"], "how": "read", "reader": "opus"}]}

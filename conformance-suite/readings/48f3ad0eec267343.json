@@ -10,7 +10,8 @@
   {"id": "complex", "text": "a complex condition formed by combining the above forms", "observable": "yes", "restricts": "no"},
   {"id": "abbreviated", "text": "Abbreviated combined relation conditions shall not be specified", "observable": "yes", "restricts": "yes"},
   {"id": "another-condition", "text": "shall be one of the following: no other condition", "observable": "yes", "restricts": "yes"},
-  {"id": "category-of-expression", "text": "an arithmetic expression is of the category numeric, a boolean expression of the category boolean, in the rule on one category", "observable": "yes", "restricts": "yes"}],
+  {"id": "category-of-expression", "text": "an arithmetic expression is of the category numeric, a boolean expression of the category boolean, in the rule on one category", "observable": "yes", "restricts": "yes"},
+  {"id": "operators-national", "text": "if they are not numeric literals: national literals too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "cce-abbreviated-relation", "test-digest": "b201812defcddc91", "shows": ["abbreviated"], "how": "read", "reader": "opus"},
   {"test": "cce-arithmetic-expression-and-alphanumeric-literal", "test-digest": "8ba22542fb367743", "shows": ["category-of-expression"], "how": "read", "reader": "opus"},
@@ -18,6 +19,8 @@
   {"test": "cce-class-condition", "test-digest": "d8cfd1af19c9cc29", "shows": ["another-condition"], "how": "read", "reader": "opus"},
   {"test": "cce-operands-of-two-categories", "test-digest": "14652e81aadeb006", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "cce-ordering-of-alphanumeric-literals", "test-digest": "118069358e68f6c5", "shows": ["operators"], "how": "read", "reader": "opus"},
+  {"test": "cce-ordering-of-national-literals", "test-digest": "55b3dd5e3d095ece", "shows": ["operators-national"], "how": "read", "reader": "opus"},
   {"test": "cce-sign-condition", "test-digest": "3f21442a59128ade", "shows": ["another-condition"], "how": "read", "reader": "opus"},
+  {"test": "cce_national_and_boolean_literals", "test-digest": "56fa80c61a3f1371", "shows": ["literals", "boolean-condition"], "how": "read", "reader": "opus"},
   {"test": "cce_relations_well_formed", "test-digest": "017eed954c72d9cd", "shows": ["literals", "arithmetic", "complex"], "how": "read", "reader": "opus"},
   {"test": "g2cce01_permitted_forms", "test-digest": "f85684eb6013bf6d", "shows": ["literals", "arithmetic", "boolean-expressions", "boolean-condition", "defined", "complex"], "how": "read", "reader": "opus"}]}

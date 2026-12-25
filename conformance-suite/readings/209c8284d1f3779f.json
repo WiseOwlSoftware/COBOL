@@ -11,4 +11,4 @@
  "pairs": [
   {"test": "r85-status-key-of-unknown-names", "test-digest": "3ae9e936fb91a6e7", "shows": ["unknown-destination", "unknown-queue", "unknown-source"], "how": "read", "reader": "opus"},
   {"test": "status-key-of-purge-enable-and-disable-85", "test-digest": "5cf983c0089b9b4b", "shows": ["count-others"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "2d6eb61a1438e08b", "shows": ["count-send"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7175_destination_count_invalid", "test-digest": "8ff81f76d5a1b672", "shows": ["count-send"], "how": "read", "reader": "opus"}]}

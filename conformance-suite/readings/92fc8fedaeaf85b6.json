@@ -16,9 +16,10 @@
   {"id": "comments", "text": "comments are treated as a single space", "observable": "yes", "restricts": "no"},
   {"id": "case-of-words", "text": "c 3: a lowercase letter of a COBOL word is equivalent to its uppercase letter", "observable": "yes", "restricts": "no"},
   {"id": "separator-in-pseudo-text", "text": "c 1: a separator comma or semicolon in pseudo-text-1 is a single space", "observable": "yes", "restricts": "no"},
-  {"id": "no-rescan", "text": "f: after a match the comparison goes on with the text-word after the matched ones, so replaced text is not compared again", "observable": "yes", "restricts": "no"}],
+  {"id": "no-rescan", "text": "f: after a match the comparison goes on with the text-word after the matched ones, so replaced text is not compared again", "observable": "yes", "restricts": "no"},
+  {"id": "restart", "text": "f: after a match the comparison cycle starts again with the first operand of the REPLACING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "copy_replacing_matching_items", "test-digest": "b0d50d6227db8e0a", "shows": ["partial", "deleted", "separator-comma", "separator-semicolon", "concatenation", "case-of-literals", "quotation", "doubled", "national-literals", "directive", "case-of-words", "separator-in-pseudo-text", "no-rescan"], "how": "read", "reader": "opus"},
+  {"test": "copy_replacing_matching_items", "test-digest": "74e42f8a47efb175", "shows": ["partial", "deleted", "separator-comma", "separator-semicolon", "concatenation", "case-of-literals", "quotation", "doubled", "national-literals", "directive", "case-of-words", "separator-in-pseudo-text", "no-rescan", "restart"], "how": "read", "reader": "opus"},
   {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["concatenation"], "how": "read", "reader": "opus"},
   {"test": "pb6963-partial-word-2-spaced", "test-digest": "232f1bf23223e2f7", "shows": ["order", "partial", "deleted"], "how": "read", "reader": "opus"},

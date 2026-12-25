@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "pb158_arith_precedence_spine", "test-digest": "c52bf6ade98582fe", "shows": ["exponentiation", "multiplication-division", "addition-subtraction"], "how": "read", "reader": "opus"},
   {"test": "pb3538_chained_division_standard_decimal", "test-digest": "2b1d8702ee0516fc", "shows": ["multiplication-division"], "how": "read", "reader": "opus"},
-  {"test": "pb3538_unbounded_operand_products", "test-digest": "5b31257264ed32c4", "shows": ["multiplication-division"], "how": "read", "reader": "opus"}]}
+  {"test": "pb3538_unbounded_operand_products", "test-digest": "5b31257264ed32c4", "shows": ["multiplication-division"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_arith_order_and_pairs_85", "test-digest": "fd58dfb4646bcb1c", "shows": ["multiplication-division", "addition-subtraction"], "how": "read", "reader": "opus"}]}

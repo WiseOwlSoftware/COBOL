@@ -4,14 +4,16 @@
   {"id": "no-usage", "text": "A USAGE clause shall not be specified for the subject of the entry", "observable": "yes", "restricts": "yes"},
   {"id": "elementary", "text": "All elementary items subordinate to the subject of the entry shall be explicitly or implicitly described as usage national.", "observable": "yes", "restricts": "yes"},
   {"id": "sign", "text": "Any signed numeric data items shall be described with the SIGN IS SEPARATE clause.", "observable": "yes", "restricts": "yes"},
-  {"id": "groups", "text": "All subordinate group items shall be explicitly or implicitly described as GROUP-USAGE NATIONAL.", "observable": "yes", "restricts": "yes"}],
+  {"id": "groups", "text": "All subordinate group items shall be explicitly or implicitly described as GROUP-USAGE NATIONAL.", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-later", "text": "all elementary items: a later item, in an inner group, is not of usage national where the others are", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2-group-usage-national-sign-separate", "test-digest": "13d2cc6a8bd4934c", "shows": ["implied"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-group-usage-national-sign-separate", "test-digest": "13d2cc6a8bd4934c", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "g2-gu-ws-national-signed-not-separate", "test-digest": "270fb8b9bdf892db", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "group-usage-national-over-a-bit-subgroup", "test-digest": "8cba60179ba0e204", "shows": ["groups"], "how": "read", "reader": "opus"},
+  {"test": "group-usage-national-over-a-later-inner-item", "test-digest": "08214bfce3a5d070", "shows": ["elementary", "elementary-later"], "how": "read", "reader": "opus"},
   {"test": "group-usage-national-over-alphanumeric", "test-digest": "ae880d48f8800f42", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "group-usage-national-with-a-usage-clause", "test-digest": "1bad9772b1bf722b", "shows": ["no-usage"], "how": "read", "reader": "opus"},
-  {"test": "group_usage_national_over_a_national_subgroup", "test-digest": "eeee6369616c48b4", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "group_usage_national_over_national_item", "test-digest": "8d97f64816019ef6", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "group_usage_national_signed_separate", "test-digest": "0a30f490dcf5a1bf", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "group_usage_national_without_usage", "test-digest": "60f03630ba19deb4", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "group_usage_national_over_a_national_subgroup", "test-digest": "eeee6369616c48b4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "group_usage_national_over_national_item", "test-digest": "8d97f64816019ef6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "group_usage_national_signed_separate", "test-digest": "0a30f490dcf5a1bf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "group_usage_national_without_usage", "test-digest": "60f03630ba19deb4", "shows": [], "how": "read", "reader": "opus"}]}

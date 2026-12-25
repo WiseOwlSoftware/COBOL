@@ -1,5 +1,7 @@
 {"rule-digest": "1dfaaeae34200428",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "the operation is the implicit increase by a receiving subscript", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_6_12_1_5-T14_13", "test-digest": "0edf095e07a9f26b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-14_6_12_1_5-T14_13", "test-digest": "0edf095e07a9f26b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "receiving_subscript_beyond_any_capacity", "test-digest": "cf4cc29ff8714c8f", "shows": ["rule", "implicit"], "how": "read", "reader": "opus"}]}

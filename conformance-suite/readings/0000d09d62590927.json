@@ -4,7 +4,9 @@
   {"id": "followed", "text": "an arithmetic operator, binary or unary, shall be followed by a space", "observable": "yes", "restricts": "yes"},
   {"id": "open-unary", "text": "no space is required between a left parenthesis and a unary operator", "observable": "yes", "restricts": "no"},
   {"id": "unary-open", "text": "no space is required between a unary operator and a left parenthesis", "observable": "yes", "restricts": "no"},
-  {"id": "binary-open", "text": "the exception is for a unary operator: a binary operator before a left parenthesis shall be followed by a space", "observable": "yes", "restricts": "yes"}],
+  {"id": "binary-open", "text": "the exception is for a unary operator: a binary operator before a left parenthesis shall be followed by a space", "observable": "yes", "restricts": "yes"},
+  {"id": "unary-preceded", "text": "a unary operator that follows no left parenthesis shall be preceded by a space", "observable": "yes", "restricts": "yes"},
+  {"id": "power", "text": "the operator ** of two characters needs its spaces too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_7_1-p1-legal", "test-digest": "6fc3ad1b5ab32b45", "shows": ["open-unary", "unary-open"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_operators_with_spaces_control", "test-digest": "5284627621aefc84", "shows": [], "how": "read", "reader": "opus"},
@@ -14,4 +16,6 @@
   {"test": "pb2017-binary-operator-no-spaces", "test-digest": "8ed2a6d3c66a9189", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb2017-unary-operator-no-space-after", "test-digest": "ba4b8aad5d29ab4e", "shows": ["followed"], "how": "read", "reader": "opus"},
   {"test": "pb2017_arithmetic_operator_spacing", "test-digest": "9d45c9ae5fdfc511", "shows": ["open-unary", "unary-open"], "how": "read", "reader": "opus"},
-  {"test": "pb8017_display_directive_signed_operands", "test-digest": "0c7b86f10d459c50", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb8017_display_directive_signed_operands", "test-digest": "0c7b86f10d459c50", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "power-operator-no-spaces", "test-digest": "ad59e5a204cbe1a5", "shows": ["power"], "how": "read", "reader": "opus"},
+  {"test": "unary-operator-no-space-before", "test-digest": "fd99f897d712deaa", "shows": ["unary-preceded"], "how": "read", "reader": "opus"}]}

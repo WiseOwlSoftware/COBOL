@@ -1,6 +1,8 @@
 {"rule-digest": "12bb207a9d5cad66",
  "parts": [
   {"id": "description", "text": "The description of an object property used as a receiving item is that of the USING parameter of the set property method", "observable": "yes", "restricts": "no"},
-  {"id": "anywhere", "text": "it may be specified wherever a data item with that description would be valid as a receiving item", "observable": "yes", "restricts": "no"}],
+  {"id": "anywhere", "text": "it may be specified wherever a data item with that description would be valid as a receiving item", "observable": "yes", "restricts": "no"},
+  {"id": "not-valid", "text": "where a data item with that description would not be valid as a receiving item, the property is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-8_4_3_9_3-6", "test-digest": "7583712da91573b9", "shows": ["description", "anywhere"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_3_9_3-6", "test-digest": "7583712da91573b9", "shows": ["description", "anywhere"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric-property-computed", "test-digest": "fcbac885e105673b", "shows": ["not-valid"], "how": "read", "reader": "opus"}]}

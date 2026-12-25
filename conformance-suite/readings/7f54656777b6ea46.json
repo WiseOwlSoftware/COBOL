@@ -1,7 +1,10 @@
 {"rule-digest": "7f54656777b6ea46",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "when-phrase", "text": "within the statement also in its WHEN phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "other-perform", "text": "the restriction is on an exception checking PERFORM only: a PUSH within another PERFORM is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-7_3_22_3-4", "test-digest": "166d302f626ce545", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_22_3-4", "test-digest": "166d302f626ce545", "shows": ["other-perform"], "how": "read", "reader": "opus"},
+  {"test": "suite23-push-in-a-when-phrase-of-an-exception-checking-perform", "test-digest": "06ba2711286155ff", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
   {"test": "suite23-push-inside-an-exception-checking-perform", "test-digest": "33735daaedd6157b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_push_before_an_exception_checking_perform", "test-digest": "b7ed06c7fbb5dd4b", "shows": [], "how": "read", "reader": "opus"}]}

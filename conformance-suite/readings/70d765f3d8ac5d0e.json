@@ -1,5 +1,7 @@
 {"rule-digest": "70d765f3d8ac5d0e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "sentence", "text": "a statement after the STOP statement in a sentence that no other statement encloses is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb397-stop-not-last", "test-digest": "075b0558d96206cb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb397-stop-not-last", "test-digest": "075b0558d96206cb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "stop-run-not-last-in-a-sentence", "test-digest": "882a5ddefbf80d38", "shows": ["rule", "sentence"], "how": "read", "reader": "opus"}]}

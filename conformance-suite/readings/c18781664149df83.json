@@ -2,11 +2,14 @@
  "parts": [
   {"id": "number", "text": "corresponding methods have the same number of parameters", "observable": "yes", "restricts": "yes"},
   {"id": "passing", "text": "with consistent BY REFERENCE and BY VALUE", "observable": "yes", "restricts": "yes"},
-  {"id": "more-parameters", "text": "a method with more parameters than the prototype does not conform", "observable": "yes", "restricts": "yes"}],
+  {"id": "more-parameters", "text": "a method with more parameters than the prototype does not conform", "observable": "yes", "restricts": "yes"},
+  {"id": "passing-later", "text": "the BY REFERENCE and BY VALUE specifications of a later parameter are consistent too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-GR-9_3_8_1_2-1", "test-digest": "bf5b5a70e70e4a05", "shows": ["number"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_8_1_2-1-control", "test-digest": "bdb023c8ef394ef6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-9_3_8_2_3-1", "test-digest": "eb1761a48b76ec33", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-second-parameter-by-reference-vs-by-value", "test-digest": "5d592c48befb0806", "shows": ["passing-later"], "how": "read", "reader": "opus"},
+  {"test": "implements-second-parameter-by-reference-vs-by-value-control", "test-digest": "fc80660ced76d8eb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-with-fewer-parameters", "test-digest": "dcae459b2ef6a6b5", "shows": ["number"], "how": "read", "reader": "opus"},
   {"test": "implements-with-fewer-parameters-control", "test-digest": "cb25b1cdd7062db0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-with-more-parameters", "test-digest": "ea615f2e8e9a3a8b", "shows": ["more-parameters"], "how": "read", "reader": "opus"},

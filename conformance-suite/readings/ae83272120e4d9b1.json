@@ -5,7 +5,7 @@
   {"id": "divisor", "text": "the divisor is one of the operands of the composite", "observable": "yes", "restricts": "yes"},
   {"id": "native-only", "text": "when native arithmetic is not in effect this rule sets no composite", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_9_11_3-7", "test-digest": "097922117427311c", "shows": ["native-only"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_11_3-7", "test-digest": "6788907afb86c3f4", "shows": ["native-only"], "how": "read", "reader": "opus"},
   {"test": "divide-composite-with-the-divisor", "test-digest": "c2bca0b870152324", "shows": ["divisor"], "how": "read", "reader": "opus"},
   {"test": "divide-composite-with-the-quotient", "test-digest": "781383b40a9e526a", "shows": ["all-operands"], "how": "read", "reader": "opus"},
   {"test": "divide_composite_with_the_divisor_control", "test-digest": "55c61856afd870b3", "shows": [], "how": "read", "reader": "opus"},

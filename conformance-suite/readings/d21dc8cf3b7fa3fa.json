@@ -1,7 +1,10 @@
 {"rule-digest": "d21dc8cf3b7fa3fa",
  "parts": [
   {"id": "treated", "text": "identifier-1 is treated as though it were described as USAGE OBJECT REFERENCE class-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "exception", "text": "If the object referenced by identifier-1 is not such an object, the EC-OO-CONFORMANCE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "exception", "text": "If the object referenced by identifier-1 is not such an object, the EC-OO-CONFORMANCE exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "factory-object", "text": "the factory object of class-name-1 is no object of class-name-1: the EC-OO-CONFORMANCE exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "superclass", "text": "an object of a superclass of class-name-1 is no object of class-name-1 or of a subclass: the EC-OO-CONFORMANCE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_4_2_5_3-2", "test-digest": "70d65ad7916eb59b", "shows": ["treated"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_4_2_5_3-3-2", "test-digest": "c1d7751ab46212d8", "shows": ["factory-object", "superclass"], "how": "read", "reader": "opus"},
   {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["treated", "exception"], "how": "read", "reader": "opus"}]}

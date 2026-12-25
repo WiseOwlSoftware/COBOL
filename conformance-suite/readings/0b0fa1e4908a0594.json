@@ -11,4 +11,4 @@
   {"test": "packed_decimal_digits_have_less_than_a_byte", "test-digest": "5c88da84c2997fc4", "shows": ["radix", "range"], "how": "read", "reader": "opus"},
   {"test": "pb570-group-no-sign-signed-picture", "test-digest": "49eab43a3a97ee98", "shows": ["no-s"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb570_group_no_sign", "test-digest": "aa9a0b6528f77e22", "shows": ["radix", "no-sign"], "how": "read", "reader": "opus"},
-  {"test": "usage_packed_no_sign", "test-digest": "d6710604856aa1b5", "shows": ["radix", "no-sign"], "how": "read", "reader": "opus"}]}
+  {"test": "usage_packed_no_sign", "test-digest": "136b304f60955665", "shows": ["radix", "no-sign", "positive"], "how": "read", "reader": "opus"}]}

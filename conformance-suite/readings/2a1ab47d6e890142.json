@@ -6,7 +6,8 @@
   {"id": "final", "text": "IS FINAL", "observable": "yes", "restricts": "no"},
   {"id": "get", "text": "GET PROPERTY", "observable": "yes", "restricts": "no"},
   {"id": "set", "text": "SET PROPERTY", "observable": "yes", "restricts": "no"},
-  {"id": "no-is", "text": "FINAL without the optional word IS", "observable": "yes", "restricts": "no"}],
+  {"id": "no-is", "text": "FINAL without the optional word IS", "observable": "yes", "restricts": "no"},
+  {"id": "property-phrases", "text": "GET PROPERTY and SET PROPERTY with OVERRIDE and IS FINAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-11_6_2-8", "test-digest": "129f93296ab3627b", "shows": ["no-is"], "how": "read", "reader": "opus"},
   {"test": "SR-11_7_3-8", "test-digest": "e02084b523834eab", "shows": ["as", "no-is"], "how": "read", "reader": "opus"},

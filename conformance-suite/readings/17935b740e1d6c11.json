@@ -5,4 +5,4 @@
   {"id": "exclusive-or", "text": "the word EXCLUSIVE-OR", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "logical_xor", "test-digest": "cf0a9ce1545783bd", "shows": ["both-or-none"], "how": "read", "reader": "opus"},
-  {"test": "w73a_xor_parenthesized_condition", "test-digest": "ff031d00ee15cf40", "shows": ["one", "exclusive-or"], "how": "read", "reader": "opus"}]}
+  {"test": "w73a_xor_parenthesized_condition", "test-digest": "a20e69d14142c2e5", "shows": ["one", "exclusive-or"], "how": "read", "reader": "opus"}]}

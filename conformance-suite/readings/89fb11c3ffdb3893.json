@@ -3,5 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_39_3-11", "test-digest": "4a2113842ee87b38", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb451-classname-sender-factory-not-implements", "test-digest": "8b6fcd349b94d7b6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-factory-not-implements", "test-digest": "a6aa1512b0298d53", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-factory-not-implements-control", "test-digest": "219269029d8aa7a1", "shows": [], "how": "read", "reader": "opus"}]}

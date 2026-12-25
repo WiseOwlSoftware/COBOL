@@ -1,9 +1,12 @@
 {"rule-digest": "5986483b7cbb269f",
  "parts": [
   {"id": "class", "text": "Identifier-3 and identifier-4 shall reference data items of class pointer or object", "observable": "yes", "restricts": "yes"},
-  {"id": "category", "text": "both shall be of the same category", "observable": "yes", "restricts": "yes"}],
+  {"id": "category", "text": "both shall be of the same category", "observable": "yes", "restricts": "yes"},
+  {"id": "class-identifier-3", "text": "identifier-3 alone references a data item of another class: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-8_8_4_1_1_2-2", "test-digest": "dcb475570dc3324b", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "numeric-item-first-with-an-object", "test-digest": "6456ecd07925d18d", "shows": ["class", "class-identifier-3"], "how": "read", "reader": "opus"},
   {"test": "object-reference-compared-with-a-data-pointer", "test-digest": "fd663b5c49682d21", "shows": ["category"], "how": "read", "reader": "opus"},
-  {"test": "pb399-pointer-relation-category-mix", "test-digest": "4c7cc26764854c12", "shows": ["category"], "how": "read", "reader": "opus"}]}
+  {"test": "pb399-pointer-relation-category-mix", "test-digest": "4c7cc26764854c12", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "relation-of-a-numeric-item-with-a-pointer", "test-digest": "7954a63bfb86a849", "shows": ["class", "class-identifier-3"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,11 @@
 {"rule-digest": "0ae2d35aade03473",
  "parts": [
   {"id": "identifier-1", "text": "dentifier-1", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-1", "text": "literal-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-1", "text": "literal-1", "observable": "yes", "restricts": "yes"},
+  {"id": "file-phrase", "text": "with the FILE phrase in place of record-name-1 the rule does not hold: an operand that no MOVE to the record of the file takes is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-6", "test-digest": "678ac9184a918234", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_35_3-6", "test-digest": "06c450ea1584d961", "shows": ["file-phrase"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_51_3-6", "test-digest": "a33c4cd20a9839ef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2_write_from_valid_move_sender-ws", "test-digest": "81d47643f44f6b80", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c25-rewrite-from-invalid-move-sender", "test-digest": "aa9cd5860e9f8fde", "shows": ["identifier-1"], "how": "read", "reader": "opus"},

@@ -1,5 +1,11 @@
 {"rule-digest": "c46a8229928d229e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "class-data-pointer", "text": "category data-pointer is of class pointer: refused where that class is excluded", "observable": "yes", "restricts": "yes"},
+  {"id": "class-program-pointer", "text": "category program-pointer is of class pointer: refused where that class is excluded", "observable": "yes", "restricts": "yes"},
+  {"id": "two-categories", "text": "data-pointer and program-pointer are two categories: one does not serve for the other", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-GR-8_5_2-T3_8", "test-digest": "082c26600bad8762", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_2-T3_8", "test-digest": "082c26600bad8762", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1-display-program-pointer-operand", "test-digest": "08c5bb99c775ab56", "shows": ["class-program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb488-cond-var-class-pointer", "test-digest": "ab29b3f9802d6bd0", "shows": ["class-data-pointer"], "how": "read", "reader": "opus"},
+  {"test": "strong02-initialize-program-pointer-by-pointer", "test-digest": "cebfef206f6b5508", "shows": ["two-categories"], "how": "read", "reader": "opus"}]}

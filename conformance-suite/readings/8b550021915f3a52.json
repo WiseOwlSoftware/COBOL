@@ -20,10 +20,12 @@
   {"id": "locale", "text": "d) IN an alphabet of a locale", "observable": "yes", "restricts": "yes"},
   {"id": "integer-alphanumeric", "text": "a numeric literal-5 that is not an integer, alphanumeric class", "observable": "yes", "restricts": "yes"},
   {"id": "integer-national", "text": "a numeric literal-5 that is not an integer, national class", "observable": "yes", "restricts": "yes"},
-  {"id": "ordinal-accepted", "text": "an ordinal without IN, accepted, for both classes", "observable": "yes", "restricts": "no"}],
+  {"id": "ordinal-accepted", "text": "an ordinal without IN, accepted, for both classes", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-length-after", "text": "b 4) two characters in the literal after THROUGH", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "class-national-noninteger-ordinal", "test-digest": "e944781c336ac1f6", "shows": ["integer-national"], "how": "read", "reader": "opus"},
   {"test": "class-noninteger-ordinal", "test-digest": "ea5241fa1a2dbd7f", "shows": ["integer-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "class-two-characters-after-through", "test-digest": "e5993ebe8aaf0603", "shows": ["alphanumeric-length-after"], "how": "read", "reader": "opus"},
   {"test": "pb7726-class-in-alphabet-of-other-class", "test-digest": "955b0efdd3cb4384", "shows": ["alphanumeric-in"], "how": "read", "reader": "opus"},
   {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "pb976-class-national-alnum-literal", "test-digest": "e19021f63ebf2a02", "shows": ["national-literal"], "how": "read", "reader": "opus"},

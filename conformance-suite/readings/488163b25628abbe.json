@@ -3,5 +3,9 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-7_3_13_3-16", "test-digest": "75018e3567fe9a8f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_directive_condition_after_the_match", "test-digest": "e4389e2629553902", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "evaluate_directives_with_a_when_behind_the_true_one", "test-digest": "a4bf06ac1d2e4b7b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate_true_directive_conditions", "test-digest": "b48761b4cbba9040", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "when-directive-condition-of-two-categories", "test-digest": "1a2346744084ea4b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1364-when-format2-after-match-malformed", "test-digest": "96974c2aa639f95d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "when-directive-condition-of-two-categories", "test-digest": "1a2346744084ea4b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "when-directive-condition-of-two-categories-after-the-match", "test-digest": "5331843f8f004f4e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

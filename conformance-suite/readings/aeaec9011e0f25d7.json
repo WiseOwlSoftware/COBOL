@@ -4,8 +4,10 @@
   {"id": "boolean", "text": "with a boolean literal; 1(length) is implied", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "with a national literal; N(length) is implied", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a zero-length literal does not permit the omission", "observable": "yes", "restricts": "yes"},
-  {"id": "numeric-literal-refused", "text": "may be omitted for an elementary item when an alphanumeric, boolean, or national literal that is not a zero-length literal is specified [numeric literal refused]", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric-literal-refused", "text": "may be omitted for an elementary item when an alphanumeric, boolean, or national literal that is not a zero-length literal is specified [numeric literal refused]", "observable": "yes", "restricts": "yes"},
+  {"id": "table-format", "text": "may be omitted when the literal is specified in the data-item format of the VALUE clause [a literal in the table format does not permit the omission]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_16_2-9-3", "test-digest": "9581487c4b6987ff", "shows": ["table-format"], "how": "read", "reader": "opus"},
   {"test": "pb6679-flag14-national-no-picture", "test-digest": "a3e19cb14c00ef24", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-value-zero-length-literal-without-picture", "test-digest": "ff43c149c3d36e2e", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "suite14_value_literal_without_picture", "test-digest": "f4f71d2b3320f223", "shows": ["alnum"], "how": "read", "reader": "opus"},

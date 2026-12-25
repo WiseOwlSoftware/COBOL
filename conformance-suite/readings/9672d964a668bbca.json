@@ -4,5 +4,5 @@
   {"id": "data-name", "text": "the content of data-name-4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["data-name"], "how": "read", "reader": "sonnet"},
-  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": ["integer"], "how": "read", "reader": "sonnet"},
+  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "491bba40f495e1f1", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "suite23_linage_logical_page_sizes", "test-digest": "df85e65515073119", "shows": ["integer"], "how": "read", "reader": "opus"}]}

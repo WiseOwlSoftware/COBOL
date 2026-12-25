@@ -1,6 +1,8 @@
 {"rule-digest": "d595ef7a7f5a6107",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-alphanumeric", "text": "the item is not alphanumeric: refused as the sender of a MOVE to an alphanumeric item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_5_2_7-1", "test-digest": "dca33ee85fc5cabc", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_2_10-1", "test-digest": "7fddcfb4c638e49a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_5_2_10-1", "test-digest": "7fddcfb4c638e49a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14-move-national-to-alphanumeric", "test-digest": "14e63975f5838de0", "shows": ["not-alphanumeric"], "how": "read", "reader": "opus"}]}

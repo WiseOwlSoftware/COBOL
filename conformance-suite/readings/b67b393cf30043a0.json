@@ -1,5 +1,7 @@
 {"rule-digest": "b67b393cf30043a0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "single-item", "text": "the whole condition is one boolean item longer than 1: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-8_8_4_1_2_2-1", "test-digest": "e780421a9224523e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_8_4_1_2_2-1", "test-digest": "e780421a9224523e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1-bool-condition-length-8", "test-digest": "91fa18b42a0d60d1", "shows": ["rule", "single-item"], "how": "read", "reader": "opus"}]}

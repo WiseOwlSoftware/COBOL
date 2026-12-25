@@ -19,7 +19,9 @@
   {"test": "pb555-false-in-collated-range", "test-digest": "515b1be35df89891", "shows": ["range-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb555-false-in-collated-range-ok", "test-digest": "58d817ffc5ac4f91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb920_false_value_cross_class_distinct", "test-digest": "cf78e32cf6814a8b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "value-false-equals-lower-end-of-range", "test-digest": "c28c3eae93aa535a", "shows": ["the-false-value-equals-an-end-of-the-range"], "how": "read", "reader": "opus"},
+  {"test": "value-false-between-two-ranges-ok", "test-digest": "b843212febdd9a7c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-false-equals-lower-end-of-range", "test-digest": "2888293d9ede9a83", "shows": ["the-false-value-equals-an-end-of-the-range"], "how": "read", "reader": "opus"},
   {"test": "value-false-equals-upper-end-of-range", "test-digest": "dcb7a0116c6f5942", "shows": ["the-false-value-equals-an-end-of-the-range"], "how": "read", "reader": "opus"},
+  {"test": "value-false-in-the-second-range", "test-digest": "33352e67998f4bb2", "shows": ["range-other-class", "later-range"], "how": "read", "reader": "opus"},
   {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value_range_in_a_locale_sequence", "test-digest": "47c70e80fe163aa8", "shows": ["the-false-value-within-a-range-of-a-locale-s-seq"], "how": "read", "reader": "opus"}]}

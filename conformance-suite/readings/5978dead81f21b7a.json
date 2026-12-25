@@ -5,5 +5,6 @@
   {"id": "not-found", "text": "EC-OO-METHOD when no class has the method", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_5-L2_2", "test-digest": "94f3f542c1853c45", "shows": ["upward"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_5-L2_2-2", "test-digest": "6d1d696560e81260", "shows": ["left-to-right"], "how": "read", "reader": "opus"},
   {"test": "method_of_no_inspected_class", "test-digest": "5eb3d3490221dfe1", "shows": ["not-found"], "how": "read", "reader": "opus"},
   {"test": "pb6804_second_arm_overrides_new", "test-digest": "f0388d9d2c38c94c", "shows": ["left-to-right"], "how": "read", "reader": "opus"}]}

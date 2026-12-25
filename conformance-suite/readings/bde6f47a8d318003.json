@@ -4,10 +4,12 @@
   {"id": "files", "text": "file-name-1, one and several", "observable": "yes", "restricts": "no"},
   {"id": "on-with-location", "text": "ON WITH LOCATION", "observable": "yes", "restricts": "no"},
   {"id": "on", "text": "ON, written or omitted, without LOCATION", "observable": "yes", "restricts": "no"},
-  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"}],
+  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"},
+  {"id": "repeat", "text": "a further exception-name written after a file-name (the outer repetition after the inner one)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1365_turn_checking_implied_on", "test-digest": "a300f2dd603ef1b6", "shows": ["on"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_location_optional_with", "test-digest": "272d67111e0da70f", "shows": ["on-with-location"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_with_location_implied_on", "test-digest": "8a4df08bb0cc0afa", "shows": ["on-with-location"], "how": "read", "reader": "opus"},
-  {"test": "turn_directive_with_a_file_name", "test-digest": "2205ae00650e6c37", "shows": ["files", "on"], "how": "read", "reader": "opus"},
+  {"test": "pb5725_turn_name_with_two_files", "test-digest": "d2e9229a3487893b", "shows": ["on", "repeat"], "how": "read", "reader": "opus"},
+  {"test": "turn_directive_with_a_file_name", "test-digest": "e3b1175610bf9f9f", "shows": ["files", "on", "repeat"], "how": "read", "reader": "opus"},
   {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": ["names", "on", "off"], "how": "read", "reader": "opus"}]}

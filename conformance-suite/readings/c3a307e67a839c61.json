@@ -1,7 +1,9 @@
 {"rule-digest": "c3a307e67a839c61",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "a method references the external file connector that its object describes and another runtime element opened", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function references the external file connector that it describes and another runtime element opened", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_5-1", "test-digest": "7783161a4bedb021", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "GR-9_1_5-1", "test-digest": "2d6f5a7991b253cb", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["rule", "method"], "how": "read", "reader": "opus"}]}

@@ -13,4 +13,7 @@
   {"test": "pb780_constant_names_slot_witnesses", "test-digest": "103d08922fe74a6d", "shows": ["literal", "other-class"], "how": "read", "reader": "opus"},
   {"test": "pb8021_index_subscript_constant_integer", "test-digest": "867d28f05ffff851", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb8211_index_offset_constant", "test-digest": "07a9952e22d42dfb", "shows": ["literal"], "how": "read", "reader": "opus"},
-  {"test": "pb9186_constant_of_an_expression_is_unsigned", "test-digest": "5d783bccee48ada9", "shows": ["literal", "picture"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9186-signed-constant-as-occurs", "test-digest": "b2d79af470dd5a9b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9186-signed-constant-as-occurs-control", "test-digest": "019acbb5f0cbe268", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb9186_constant_of_an_expression_is_unsigned", "test-digest": "5d783bccee48ada9", "shows": ["literal", "picture"], "how": "read", "reader": "opus"},
+  {"test": "picture-repetition-factor-not-an-integer", "test-digest": "d14efaba42a766ad", "shows": ["not-an-integer"], "how": "read", "reader": "opus"}]}

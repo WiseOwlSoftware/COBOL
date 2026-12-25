@@ -2,8 +2,11 @@
  "parts": [
   {"id": "recursive", "text": "activating an APPLY COMMIT clause in an element invoked by a recursive runtime element raises the exception", "observable": "yes", "restricts": "no"},
   {"id": "sort", "text": "so it does under the control of a SORT statement", "observable": "yes", "restricts": "no"},
-  {"id": "merge", "text": "so it does under the control of a MERGE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "merge", "text": "so it does under the control of a MERGE statement", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "so it does in an element invoked by a function, which is always recursive", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "so it does in an element invoked by a method, which is always recursive", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "ec_flow_under_a_function_and_a_method", "test-digest": "18e956ba9068611e", "shows": ["function", "method"], "how": "read", "reader": "opus"},
   {"test": "pb8071_activation_under_a_merge", "test-digest": "e2eaafbecea7951b", "shows": ["merge"], "how": "read", "reader": "opus"},
   {"test": "suite23_apply_commit_under_a_recursive_program", "test-digest": "df14442171a92de8", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "suite23_apply_commit_under_a_sort", "test-digest": "4fce9996a1537fa6", "shows": ["sort"], "how": "read", "reader": "opus"}]}

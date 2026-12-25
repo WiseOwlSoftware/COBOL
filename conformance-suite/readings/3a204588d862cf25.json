@@ -1,8 +1,10 @@
 {"rule-digest": "3a204588d862cf25",
  "parts": [
   {"id": "same", "text": "the same description and place, whatever the names, is the same key", "observable": "yes", "restricts": "no"},
-  {"id": "validated", "text": "what a later OPEN with another description does", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4 GR10", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement."}],
+  {"id": "validated", "text": "what a later OPEN with another description does", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4 GR10", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement."},
+  {"id": "same-source", "text": "the same for a key made of the items of the SOURCE phrase (data-name-2)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5602-indexed-keys-subscripted-2002", "test-digest": "b945389cad88e96d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5602-record-key-source-subscripted-2002", "test-digest": "374cfa315c553110", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "record_key_same_description_as_created", "test-digest": "dd555979d54bfde8", "shows": ["same"], "how": "read", "reader": "opus"}]}
+  {"test": "record_key_same_description_as_created", "test-digest": "dd555979d54bfde8", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "record_key_source_same_description_as_created", "test-digest": "333abeeb9f2ab675", "shows": ["same-source"], "how": "read", "reader": "opus"}]}

@@ -4,9 +4,10 @@
   {"id": "previous", "text": "02 when the prior record has the same key, for READ PREVIOUS", "observable": "yes", "restricts": "no"},
   {"id": "write", "text": "02 when a WRITE creates a duplicate alternate key", "observable": "yes", "restricts": "no"},
   {"id": "rewrite", "text": "02 when a REWRITE creates a duplicate alternate key", "observable": "yes", "restricts": "no"},
-  {"id": "next-implied", "text": "02 when the next record has the same key, for a READ with NEXT implied", "observable": "yes", "restricts": "no"}],
+  {"id": "next-implied", "text": "02 when the next record has the same key, for a READ with NEXT implied", "observable": "yes", "restricts": "no"},
+  {"id": "later-alternate-key", "text": "02 when the duplicate stands only in an alternate record key that is not the first one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-24", "test-digest": "c78a1bd87d16ac38", "shows": ["next-implied"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_12_1-2", "test-digest": "49c35d2ed91a59e0", "shows": ["next", "write"], "how": "read", "reader": "opus"},
-  {"test": "l1_rewrite_alt_key_order", "test-digest": "16993ec30c6a0c9c", "shows": ["rewrite"], "how": "read", "reader": "opus"},
+  {"test": "l1_rewrite_alt_key_order", "test-digest": "53f07fafc05b14ad", "shows": ["next", "write", "rewrite", "later-alternate-key"], "how": "read", "reader": "opus"},
   {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["next", "previous", "write"], "how": "read", "reader": "opus"}]}

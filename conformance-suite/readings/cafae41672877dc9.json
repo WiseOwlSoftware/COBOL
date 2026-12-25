@@ -199,6 +199,8 @@
   {"test": "user-function-argument-of-another-category", "test-digest": "864e879899ab6e80", "shows": ["user-category"], "how": "read", "reader": "opus"},
   {"test": "user-function-argument-of-another-class", "test-digest": "91b739211d8d5723", "shows": ["user-class"], "how": "read", "reader": "opus"},
   {"test": "user-function-argument-of-another-type", "test-digest": "0868de7630f2bb9e", "shows": ["user-type"], "how": "read", "reader": "opus"},
+  {"test": "user-function-second-argument-of-another-class", "test-digest": "40e7ac722dfe0bc7", "shows": ["user-class"], "how": "read", "reader": "opus"},
+  {"test": "user-function-second-argument-of-another-class-control", "test-digest": "95f51a21cdc4cbbe", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "user-function-with-an-argument-too-many", "test-digest": "6b087c97cbc1b5a1", "shows": ["user-number"], "how": "read", "reader": "opus"},
   {"test": "variable-length-group-as-argument", "test-digest": "3a67b74b47911d85", "shows": [], "how": "read", "reader": "opus"},
   {"test": "variable-length-type-declaration-as-argument", "test-digest": "4cb8f266d9016695", "shows": [], "how": "read", "reader": "opus"},

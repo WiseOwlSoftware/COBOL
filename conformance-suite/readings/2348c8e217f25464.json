@@ -7,7 +7,7 @@
  "pairs": [
   {"test": "2002-GR-14_8_11_3-7", "test-digest": "0e99db1a6e011524", "shows": ["native"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_11_3-7-standard", "test-digest": "6526563bfed17ea9", "shows": ["standard"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_11_3-7", "test-digest": "097922117427311c", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_11_3-7", "test-digest": "6788907afb86c3f4", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "divide_standard_binary", "test-digest": "e3034735442afc07", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
   {"test": "l1_divide_quotient_remainder_native", "test-digest": "d193b6e569ad775a", "shows": ["native"], "how": "read", "reader": "opus"},
   {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "16545a6a4ca8b429", "shows": [], "how": "read", "reader": "opus"}]}

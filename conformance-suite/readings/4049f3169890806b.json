@@ -2,7 +2,10 @@
  "parts": [
   {"id": "identifier", "text": "the content of the data item referenced by identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "the value of literal-1", "observable": "yes", "restricts": "no"},
-  {"id": "prototype", "text": "program-prototype-name-1", "observable": "yes", "restricts": "no"}],
+  {"id": "prototype", "text": "program-prototype-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "the data item is of category program-pointer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-8_4_2_12_1", "test-digest": "50fe6015d0532082", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
-  {"test": "pb549_program_address_identifier", "test-digest": "ecd9639dbf4de5cf", "shows": ["literal", "prototype"], "how": "read", "reader": "opus"}]}
+  {"test": "pb549_program_address_identifier", "test-digest": "ecd9639dbf4de5cf", "shows": ["literal", "prototype"], "how": "read", "reader": "opus"},
+  {"test": "program-address-in-a-data-pointer", "test-digest": "cc5f210245be05a2", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "program-address-in-a-data-pointer-control", "test-digest": "55b2caecd3dc30ae", "shows": [], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,5 @@
   {"id": "b128", "text": "syntax accepted: FLOAT-BINARY-128", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_60_4-14", "test-digest": "557a947c53a4f672", "shows": ["b32"], "how": "read", "reader": "opus"},
-  {"test": "GR-13_18_60_4-15", "test-digest": "1855900443ed6029", "shows": ["b64"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-13_18_60_4-15", "test-digest": "1855900443ed6029", "shows": ["b64"], "how": "read", "reader": "opus"},
+  {"test": "usage_float_binary_128_with_and_without_endianness", "test-digest": "c94ea846c4261001", "shows": ["b128"], "how": "read", "reader": "opus"}]}

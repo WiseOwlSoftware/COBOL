@@ -12,4 +12,5 @@
   {"test": "generate-contained-detail-report-not-global", "test-digest": "dd9ede8f67040c3a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "global_report_two_groups_and_two_sums", "test-digest": "9f858610add2df8b", "shows": ["name", "groups", "every-group", "sums", "every-sum"], "how": "read", "reader": "opus"},
   {"test": "l1c27_global_report_counters", "test-digest": "56dfa573b1a7b979", "shows": ["name", "groups", "counters", "sums"], "how": "read", "reader": "opus"},
-  {"test": "pb1523_global_fd_records_and_redefiners", "test-digest": "37d72c940170c84b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1523_global_fd_records_and_redefiners", "test-digest": "37d72c940170c84b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8151-page-counter-of-a-containers-local-report", "test-digest": "d03af549ec2b1c3a", "shows": ["without-global"], "how": "read", "reader": "opus"}]}

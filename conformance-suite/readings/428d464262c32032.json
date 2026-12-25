@@ -8,7 +8,8 @@
   {"id": "active", "text": "an ACTIVE-CLASS parameter only to an ACTIVE-CLASS one with the same FACTORY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "universal-other-usage", "text": "interface-1 has no object reference at all against a universal parameter", "observable": "yes", "restricts": "yes"},
   {"id": "active-factory-dropped", "text": "FACTORY dropped beside ACTIVE-CLASS", "observable": "yes", "restricts": "yes"},
-  {"id": "class-subclass", "text": "a subclass of the class of the parameter", "observable": "yes", "restricts": "yes"}],
+  {"id": "class-subclass", "text": "a subclass of the class of the parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "class-superclass", "text": "a parameter of a superclass of the class of the parameter does not correspond", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-2", "test-digest": "f107c3034e1c73e3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-active-class-factory-added", "test-digest": "e3b1291bf36acdb6", "shows": ["active"], "how": "read", "reader": "opus"},
@@ -20,6 +21,7 @@
   {"test": "implements-parameter-class-for-universal-control", "test-digest": "12a7ebce0dcc1205", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-other-class", "test-digest": "3a79fb4ef717368f", "shows": ["class-name"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-subclass", "test-digest": "f663bd7787da3e11", "shows": ["class-subclass"], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-superclass", "test-digest": "3e9516dee7801bcb", "shows": ["class-superclass"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-universal-for-active-class", "test-digest": "fbb9721799768355", "shows": ["active"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-universal-for-active-class-control", "test-digest": "433a35efd73d8237", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-object-parameter-class-for-interface", "test-digest": "f06fddd3f9ac0fa1", "shows": ["interface"], "how": "read", "reader": "opus"},

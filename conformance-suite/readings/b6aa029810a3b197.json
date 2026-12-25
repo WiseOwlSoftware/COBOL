@@ -6,4 +6,5 @@
   {"id": "value", "text": "the natural logarithm of argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "AR-15_55_3-1", "test-digest": "00f9218cf27dfab8", "shows": ["num", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "l1_log_domain_ec", "test-digest": "20169693e154d0f2", "shows": ["num-fraction"], "how": "read", "reader": "opus"},
   {"test": "logarithm_of_a_number_that_is_not_positive", "test-digest": "ea917698f8344577", "shows": [], "how": "read", "reader": "opus"}]}

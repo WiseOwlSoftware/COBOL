@@ -1,6 +1,8 @@
 {"rule-digest": "2be36c01e6471736",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "other-outermost", "text": "the same name in programs contained in two different outermost programs is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-11_9_2-3", "test-digest": "75c3dce21268b54d", "shows": ["other-outermost"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-11_10_2-3", "test-digest": "5384662049231b59", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-11_10_2-3-control", "test-digest": "728593c96997bb66", "shows": [], "how": "read", "reader": "opus"}]}

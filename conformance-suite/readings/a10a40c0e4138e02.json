@@ -6,4 +6,7 @@
   {"id": "identifier-1-rules", "text": "the syntax rules on identifier-1 bind its later occurrences", "observable": "yes", "restricts": "yes"},
   {"id": "index-name-3-rules", "text": "the rules on index-name-3 bind its later occurrences", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-VI_6_23_3-1", "test-digest": "76a83cbe0b232723", "shows": ["index-name-1", "identifier-1", "index-name-3"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-VI_6_23_3-1", "test-digest": "76a83cbe0b232723", "shows": ["index-name-1", "identifier-1", "index-name-3"], "how": "read", "reader": "opus"},
+  {"test": "set-second-identifier-1-not-an-integer-85", "test-digest": "f0c3aa2b07057346", "shows": ["identifier-1-rules"], "how": "read", "reader": "opus"},
+  {"test": "set-second-index-name-3-a-data-item-85", "test-digest": "7d50af8de54c770e", "shows": ["index-name-3-rules"], "how": "read", "reader": "opus"},
+  {"test": "set-second-receivers-85-control", "test-digest": "38e986698623d6ba", "shows": ["identifier-1", "index-name-3"], "how": "read", "reader": "opus"}]}

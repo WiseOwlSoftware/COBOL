@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "created_and_filled_elements_have_spaces_not_their_value", "test-digest": "571f49c5db5c457a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1144_dyn_move_recreate", "test-digest": "c5abca206a5aa3d6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

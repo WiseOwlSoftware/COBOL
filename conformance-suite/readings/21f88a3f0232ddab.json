@@ -1,8 +1,10 @@
 {"rule-digest": "21f88a3f0232ddab",
  "parts": [
   {"id": "signature", "text": "the signatures of these two compilation units shall be the same", "observable": "yes", "restricts": "yes"},
-  {"id": "externalized", "text": "with the same externalized name: the names of the two units differ and AS gives the same one", "observable": "yes", "restricts": "yes"}],
+  {"id": "externalized", "text": "with the same externalized name: the names of the two units differ and AS gives the same one", "observable": "yes", "restricts": "yes"},
+  {"id": "parameter", "text": "the signatures differ in the description of a formal parameter alone", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-10_6_2-3", "test-digest": "05c97540d1320f59", "shows": ["signature", "externalized", "parameter"], "how": "read", "reader": "opus"},
   {"test": "SR-10_6_2-3", "test-digest": "b02a8698f0c7bf4a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-prototype-returning-differs", "test-digest": "110f3d48922d5d8b", "shows": ["signature", "externalized"], "how": "read", "reader": "opus"},
   {"test": "g2002-sr-10-5-2-3-function-signatures-differ", "test-digest": "0dd0def722f3c921", "shows": ["signature"], "how": "read", "reader": "opus"},

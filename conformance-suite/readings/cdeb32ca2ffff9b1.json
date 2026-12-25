@@ -5,4 +5,5 @@
   {"id": "parameterized-repository", "text": "a class described with the USING phrase may be specified in the REPOSITORY paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_3_8_4-1", "test-digest": "712dbc4d89ee6d33", "shows": ["scope"], "how": "read", "reader": "opus"},
+  {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["parameterized-repository"], "how": "read", "reader": "opus"},
   {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["scope"], "how": "read", "reader": "opus"}]}

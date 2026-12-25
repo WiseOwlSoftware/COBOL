@@ -4,9 +4,11 @@
   {"id": "at-end", "text": "with an AT END phrase that applies no other exception processing statement runs", "observable": "yes", "restricts": "no"},
   {"id": "invalid-key", "text": "with an INVALID KEY phrase that applies no other exception processing statement runs", "observable": "yes", "restricts": "no"},
   {"id": "on-exception", "text": "with ON EXCEPTION on DELETE FILE only its statements may run", "observable": "yes", "restricts": "no"},
-  {"id": "otherwise", "text": "otherwise the applicable exception processing statements run", "observable": "yes", "restricts": "no"}],
+  {"id": "otherwise", "text": "otherwise the applicable exception processing statements run", "observable": "yes", "restricts": "no"},
+  {"id": "perform-when", "text": "with an AT END or INVALID KEY phrase that applies, the WHEN phrase of an enclosing exception-checking PERFORM statement is not executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "delete_file_on_exception_instead_of_use", "test-digest": "381489a037f88b71", "shows": ["set", "on-exception", "otherwise"], "how": "read", "reader": "opus"},
+  {"test": "exception_perform_and_invalid_key_phrases", "test-digest": "cb05b75e6c9f7367", "shows": ["set", "at-end", "invalid-key", "otherwise", "perform-when"], "how": "read", "reader": "opus"},
   {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["invalid-key", "otherwise"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["at-end"], "how": "read", "reader": "opus"},
   {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["set", "on-exception", "otherwise"], "how": "read", "reader": "opus"},

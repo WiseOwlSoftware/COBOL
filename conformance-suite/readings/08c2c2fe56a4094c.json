@@ -4,5 +4,6 @@
   {"id": "contained", "text": "a source unit without the clause contained in one that has it: not the classification of the coded character set", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_5_3-6", "test-digest": "362be6cbc75b0cb4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "classification_from_locale_ctype", "test-digest": "6aeb97e20798b673", "shows": ["not-contained"], "how": "read", "reader": "opus"},
+  {"test": "classification_from_locale_ctype", "test-digest": "90a221ed189bbbf4", "shows": ["not-contained"], "how": "read", "reader": "opus"},
+  {"test": "classification_of_a_contained_program", "test-digest": "04db94fdcbe7c3d8", "shows": ["contained"], "how": "read", "reader": "opus"},
   {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": [], "how": "read", "reader": "opus"}]}

@@ -2,9 +2,11 @@
  "parts": [
   {"id": "unique", "text": "Data-name-1 to data-name-6 shall be unique within the CD entry", "observable": "yes", "restricts": "yes"},
   {"id": "filler", "text": "Within this series any data-name may be replaced by the reserved word FILLER", "observable": "yes", "restricts": "no"},
-  {"id": "other-entry", "text": "the same data-name in another CD entry is no violation", "observable": "yes", "restricts": "no"}],
+  {"id": "other-entry", "text": "the same data-name in another CD entry is no violation", "observable": "yes", "restricts": "no"},
+  {"id": "unique-series", "text": "the rule holds for the series of data-names (the second option) too: a name used twice in it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-A_1_2_2-15", "test-digest": "4e44b668e49ba310", "shows": ["filler"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-A_1_2_2-15-3", "test-digest": "aaac5a86fc00a0f1", "shows": ["unique-series"], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control-input-names", "test-digest": "a6b72fa1ebc1553a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control-io-names", "test-digest": "24c55b4090099086", "shows": [], "how": "read", "reader": "opus"},

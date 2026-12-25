@@ -4,6 +4,6 @@
   {"id": "another", "text": "or until another SOURCE FORMAT directive in the library text", "observable": "yes", "restricts": "no"},
   {"id": "revert", "text": "after the library text the format of the COPY statement is in effect again", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-7_3_24_3-5", "test-digest": "45f12d2589d82804", "shows": ["another"], "how": "read", "reader": "opus"},
+  {"test": "GR-7_3_24_3-5", "test-digest": "3063f0c6373d863e", "shows": ["another"], "how": "read", "reader": "opus"},
   {"test": "g2_source_format_library_text", "test-digest": "ed00bb48f96e4f92", "shows": ["end", "revert"], "how": "read", "reader": "opus"},
   {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["end", "revert"], "how": "read", "reader": "opus"}]}

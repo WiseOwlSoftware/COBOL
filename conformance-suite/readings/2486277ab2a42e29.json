@@ -3,6 +3,6 @@
   {"id": "rule", "text": "the square root of the mean of the squared differences from the mean", "observable": "yes", "restricts": "no"},
   {"id": "number", "text": "squares divided by the number of values, for a series of more than two", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_41_1-p1", "test-digest": "5b0d05ebb4b4401f", "shows": ["rule", "number"], "how": "read", "reader": "opus"},
+  {"test": "1989-RV-A_2_41_1-p1", "test-digest": "c99b4563fe3167bc", "shows": ["rule", "number"], "how": "read", "reader": "opus"},
   {"test": "fn85-spread-of-one-occurrence", "test-digest": "790bdac614accbb6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["rule"], "how": "read", "reader": "opus"}]}

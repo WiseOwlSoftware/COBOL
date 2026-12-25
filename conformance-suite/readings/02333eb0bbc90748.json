@@ -1,7 +1,11 @@
 {"rule-digest": "02333eb0bbc90748",
  "parts": [
   {"id": "direct", "text": "the entries apply to a directly contained source unit", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "the entries apply to an indirectly contained source unit", "observable": "yes", "restricts": "no"}],
+  {"id": "indirect", "text": "the entries apply to an indirectly contained source unit", "observable": "yes", "restricts": "no"},
+  {"id": "paragraphs", "text": "the entries of the OBJECT-COMPUTER, SPECIAL-NAMES and REPOSITORY paragraphs, as those of SOURCE-COMPUTER", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "the containing source unit is a class: its entries apply in the methods it contains", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-12_2_3-1", "test-digest": "5cb9315e8d24105e", "shows": ["direct"], "how": "read", "reader": "opus"},
+  {"test": "class_configuration_applies_to_its_methods", "test-digest": "cbdfd45513ddf065", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "g2cfg02_contained_inherit", "test-digest": "809dbb54d042db9c", "shows": ["direct", "indirect", "paragraphs"], "how": "read", "reader": "opus"},
   {"test": "g2src01_debugging_mode_contained", "test-digest": "03d42819361e6743", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"}]}

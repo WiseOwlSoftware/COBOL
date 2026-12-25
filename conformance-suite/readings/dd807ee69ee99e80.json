@@ -4,10 +4,12 @@
   {"id": "override", "text": "the subclass may override methods to provide different implementations", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-11_7_3-9", "test-digest": "3b3372306d132309", "shows": ["override"], "how": "read", "reader": "opus"},
-  {"test": "g2014-subclass-parameter-of-other-class", "test-digest": "c6226b1bae376889", "shows": ["conform"], "how": "read", "reader": "opus"},
+  {"test": "g2014-subclass-parameter-of-other-class", "test-digest": "c6226b1bae376889", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2014-subclass-parameter-of-other-class-control", "test-digest": "d56ed6cd62616c02", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2014-subclass-returns-other-class", "test-digest": "9f0b92e0dbc7ab5c", "shows": ["conform"], "how": "read", "reader": "opus"},
+  {"test": "g2014-subclass-returns-other-class", "test-digest": "9f0b92e0dbc7ab5c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2014-subclass-returns-other-class-control", "test-digest": "6cbda4b85deca4a8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7483_inherited_prototypes_override_2023", "test-digest": "0391f9627466e91a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7811_redefined_and_overridden_methods", "test-digest": "7e83655c3cecdfd3", "shows": ["override"], "how": "read", "reader": "opus"},
-  {"test": "pb7811_redefinition_by_signature", "test-digest": "7e6fdf970bfe2bcb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7811_redefinition_by_signature", "test-digest": "7e6fdf970bfe2bcb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb972-raising-override-widens", "test-digest": "11dbe5cdd02a47a5", "shows": ["conform"], "how": "read", "reader": "opus"},
+  {"test": "pb972-raising-override-widens-control", "test-digest": "3af18cf0318a685e", "shows": ["override"], "how": "read", "reader": "opus"}]}

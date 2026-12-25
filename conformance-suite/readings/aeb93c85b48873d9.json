@@ -6,4 +6,4 @@
  "pairs": [
   {"test": "logical_operators_and_or_not_2023", "test-digest": "8f756d6826ec02f5", "shows": ["and-or-not"], "how": "read", "reader": "opus"},
   {"test": "logical_xor", "test-digest": "cf0a9ce1545783bd", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w73a_xor_parenthesized_condition", "test-digest": "ff031d00ee15cf40", "shows": ["exclusive-or"], "how": "read", "reader": "opus"}]}
+  {"test": "w73a_xor_parenthesized_condition", "test-digest": "a20e69d14142c2e5", "shows": ["exclusive-or"], "how": "read", "reader": "opus"}]}

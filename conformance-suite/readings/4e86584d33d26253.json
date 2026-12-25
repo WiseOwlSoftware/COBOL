@@ -1,8 +1,10 @@
 {"rule-digest": "4e86584d33d26253",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "group", "text": "an alphanumeric group item, of class alphanumeric, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "comm-send-from-boolean", "test-digest": "ac5b22cbba00ae10", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-send-from-index", "test-digest": "e920f60920d8c8b7", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "comm-send-from-national", "test-digest": "2ff58585ae238ddf", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "comm-send-from-numeric", "test-digest": "4c4f3ea2477a933b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "comm-send-from-numeric", "test-digest": "4c4f3ea2477a933b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "comm-send-refusal-control", "test-digest": "2bf141ec1a2288b0", "shows": ["group"], "how": "read", "reader": "opus"}]}

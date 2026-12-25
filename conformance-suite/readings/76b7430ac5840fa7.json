@@ -4,6 +4,7 @@
   {"id": "other-pair", "text": "the same file-name-2 with two exception-names is two pairs and is accepted", "observable": "yes", "restricts": "no"},
   {"id": "division", "text": "the same pair in a USE statement of each of two procedure divisions is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_9_45_3-3", "test-digest": "05876de0438d6a17", "shows": ["other-pair"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_49_3-14", "test-digest": "25d1595b629d1655", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2_use_file_phrase_ec_i_o", "test-digest": "7c4d7285f7d16f0d", "shows": ["other-pair"], "how": "read", "reader": "opus"},
   {"test": "l1-use-sr14-pair-in-two-statements", "test-digest": "c33d941d09126c5a", "shows": ["rule"], "how": "read", "reader": "opus"},

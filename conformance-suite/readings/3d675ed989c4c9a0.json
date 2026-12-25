@@ -1,10 +1,12 @@
 {"rule-digest": "3d675ed989c4c9a0",
  "parts": [
   {"id": "reference", "text": "the expansion is treated as an interface: a reference is described with it", "observable": "yes", "restricts": "no"},
-  {"id": "implement", "text": "the expansion is treated as an interface: a class implements it and its method is invoked", "observable": "yes", "restricts": "no"}],
+  {"id": "implement", "text": "the expansion is treated as an interface: a class implements it and its method is invoked", "observable": "yes", "restricts": "no"},
+  {"id": "inherit", "text": "the expansion is treated as an interface: an interface inherits from it and has its prototypes", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_13-p1", "test-digest": "99c0647575fea7df", "shows": ["reference", "implement"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_13-p2", "test-digest": "be47b100643bcc84", "shows": ["reference"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_13-p2", "test-digest": "bcd285ab6162bf67", "shows": ["reference", "inherit"], "how": "read", "reader": "opus"},
   {"test": "GR-11_6_4-3", "test-digest": "f945348f2ade5137", "shows": ["reference", "implement"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_8_4-4", "test-digest": "1c014e1b52ba6514", "shows": ["reference", "implement"], "how": "read", "reader": "opus"},
   {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["reference", "implement"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "6a09c1af214fd718",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-name", "text": "a later data-name-1 of the CONTROL clause has the variable-occurrence entry, in an inner group, subordinate to it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_15_2-5", "test-digest": "b4b9525cb8ce231d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "control-second-name-with-inner-occurs-depending", "test-digest": "719c7981c07f9134", "shows": ["rule", "later-name"], "how": "read", "reader": "opus"},
   {"test": "pb177-control-occurs-depending", "test-digest": "891696f3a64597e7", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb177-control-occurs-depending-ok", "test-digest": "ca0a4801eadd13e2", "shows": [], "how": "read", "reader": "opus"}]}

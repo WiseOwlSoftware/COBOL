@@ -1,5 +1,7 @@
 {"rule-digest": "62453aa70d0ab6e9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "other-mode", "text": "the rules depend on the mode in effect: another mode of arithmetic gives another result for the same expression", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "mode_of_arithmetic_decides_the_evaluation", "test-digest": "5a8db314e845d9ce", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "mode_of_arithmetic_decides_the_evaluation", "test-digest": "5a8db314e845d9ce", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "one_expression_in_two_modes_of_arithmetic", "test-digest": "2b9b8f818a16dc66", "shows": ["rule", "other-mode"], "how": "read", "reader": "opus"}]}

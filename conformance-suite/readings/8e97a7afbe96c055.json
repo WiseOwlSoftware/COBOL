@@ -7,7 +7,8 @@
   {"id": "leftmost-exception", "text": "a leftmost-position that is zero, not an integer or beyond the item raises EC-BOUND-REF-MOD", "observable": "yes", "restricts": "no"},
   {"id": "length-exception", "text": "a length that is zero or not an integer raises EC-BOUND-REF-MOD", "observable": "yes", "restricts": "no"},
   {"id": "sum-exception", "text": "a leftmost-position within the item with a length that passes its end raises EC-BOUND-REF-MOD", "observable": "yes", "restricts": "no"},
-  {"id": "last-position", "text": "a leftmost-position equal to the number of positions is within the item and raises nothing", "observable": "yes", "restricts": "no"}],
+  {"id": "last-position", "text": "a leftmost-position equal to the number of positions is within the item and raises nothing", "observable": "yes", "restricts": "no"},
+  {"id": "bound-positions", "text": "the number of positions that bounds leftmost-position and length is counted in bit positions of a bit item and in character positions of a national item: the last one is accepted, one more raises EC-BOUND-REF-MOD", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_4_3_3_2", "test-digest": "013d9b499a830701", "shows": ["leftmost", "length", "to-end"], "how": "read", "reader": "opus"},
   {"test": "ec_bound_ref_mod", "test-digest": "a17769194b1607cd", "shows": ["leftmost-exception"], "how": "read", "reader": "opus"},
@@ -16,6 +17,7 @@
   {"test": "pb7951_slice_length_compared", "test-digest": "3d86939491d90f85", "shows": ["length", "to-end"], "how": "read", "reader": "opus"},
   {"test": "positions_of_bits_and_of_characters", "test-digest": "927523147900b16d", "shows": ["bit", "leftmost"], "how": "read", "reader": "opus"},
   {"test": "ref_mod_length_past_the_end", "test-digest": "62dbe197db91ad8b", "shows": ["leftmost", "length", "sum-exception"], "how": "read", "reader": "opus"},
+  {"test": "reference_modification_bounds_of_national_and_bit_items", "test-digest": "649a0f4b9ce786d5", "shows": ["sum-exception", "last-position", "bound-positions"], "how": "read", "reader": "opus"},
   {"test": "reference_modification_of_every_class", "test-digest": "f0a70abfdcf7bf62", "shows": ["bit", "leftmost", "length", "to-end"], "how": "read", "reader": "opus"},
   {"test": "suite14_ref_mod_position_values", "test-digest": "9beb88f68d96cb51", "shows": ["leftmost", "leftmost-exception", "length-exception", "last-position"], "how": "read", "reader": "opus"},
   {"test": "suite14_ref_mod_zero_length", "test-digest": "fc9ad5c22bf98a66", "shows": ["length", "length-exception"], "how": "read", "reader": "opus"}]}

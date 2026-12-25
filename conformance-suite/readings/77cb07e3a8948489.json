@@ -8,7 +8,8 @@
   {"id": "active", "text": "an ACTIVE-CLASS parameter only to an ACTIVE-CLASS one with the same FACTORY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "active-factory-dropped", "text": "FACTORY of an ACTIVE-CLASS parameter of interface-2 may not be left out in interface-1", "observable": "yes", "restricts": "yes"},
   {"id": "universal-other-usage", "text": "an item of interface-1 that is no object reference does not correspond to a universal parameter", "observable": "yes", "restricts": "yes"},
-  {"id": "class-subclass", "text": "a parameter of a subclass does not correspond to a parameter of its superclass", "observable": "yes", "restricts": "yes"}],
+  {"id": "class-subclass", "text": "a parameter of a subclass does not correspond to a parameter of its superclass", "observable": "yes", "restricts": "yes"},
+  {"id": "class-superclass", "text": "a parameter of a superclass of the class of the parameter does not correspond", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "implements-parameter-active-class-factory-added", "test-digest": "e3b1291bf36acdb6", "shows": ["active"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-active-class-factory-added-control", "test-digest": "78718d718464bc62", "shows": [], "how": "read", "reader": "opus"},
@@ -19,6 +20,7 @@
   {"test": "implements-parameter-class-for-universal-control", "test-digest": "12a7ebce0dcc1205", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-other-class", "test-digest": "3a79fb4ef717368f", "shows": ["class-name"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-subclass", "test-digest": "f663bd7787da3e11", "shows": ["class-subclass"], "how": "read", "reader": "opus"},
+  {"test": "implements-parameter-superclass", "test-digest": "3e9516dee7801bcb", "shows": ["class-superclass"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-universal-for-active-class", "test-digest": "fbb9721799768355", "shows": ["active"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-universal-for-active-class-control", "test-digest": "433a35efd73d8237", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1112_active_class_override", "test-digest": "c2079d9031943c38", "shows": [], "how": "read", "reader": "opus"},

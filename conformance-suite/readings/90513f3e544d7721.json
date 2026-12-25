@@ -3,11 +3,14 @@
   {"id": "object", "text": "no get property method in the object referenced by identifier-1: refused", "observable": "yes", "restricts": "yes"},
   {"id": "factory", "text": "no get property method in the factory object of the class: refused", "observable": "yes", "restricts": "yes"},
   {"id": "exists", "text": "with the method the property is a sending item", "observable": "yes", "restricts": "no"},
-  {"id": "receiving-only", "text": "a property without a get property method is accepted where it is a receiving item only", "observable": "yes", "restricts": "no"}],
+  {"id": "receiving-only", "text": "a property without a get property method is accepted where it is a receiving item only", "observable": "yes", "restricts": "no"},
+  {"id": "sending-and-receiving", "text": "a property that is both a sending and a receiving item of one operand (ADD ... TO) needs the get property method too: refused without it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-8_4_3_9_3-3", "test-digest": "c7d890e53ca0d28a", "shows": ["exists"], "how": "read", "reader": "opus"},
   {"test": "g2opr04-factory-property-sender-no-get", "test-digest": "0746f05b608f26a6", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "g2opr04-factory-property-sender-no-get-control", "test-digest": "ce55d6846fce67eb", "shows": ["receiving-only"], "how": "read", "reader": "opus"},
   {"test": "g2opr06-instance-property-sender-no-get", "test-digest": "428669eeabd32302", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "g2opr06-instance-property-sender-no-get-control", "test-digest": "78d723ac00be6d9b", "shows": ["receiving-only"], "how": "read", "reader": "opus"},
-  {"test": "pb1275_property_set_formats", "test-digest": "4117cef5524cff6a", "shows": ["exists", "receiving-only"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1275_property_set_formats", "test-digest": "4117cef5524cff6a", "shows": ["exists", "receiving-only"], "how": "read", "reader": "opus"},
+  {"test": "property-with-no-get-added-to", "test-digest": "5606176e36276c1b", "shows": ["sending-and-receiving"], "how": "read", "reader": "opus"},
+  {"test": "property-without-get-is-added-to", "test-digest": "c2478b6970888749", "shows": ["sending-and-receiving"], "how": "read", "reader": "opus"}]}

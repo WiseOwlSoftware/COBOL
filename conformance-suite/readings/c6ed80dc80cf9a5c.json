@@ -2,13 +2,15 @@
  "parts": [
   {"id": "concatenation", "text": "A literal in a compiler directive shall not be specified as a concatenation expression", "observable": "yes", "restricts": "yes"},
   {"id": "figurative", "text": "a figurative constant", "observable": "yes", "restricts": "yes"},
-  {"id": "floating-point", "text": "or a floating-point numeric literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "floating-point", "text": "or a floating-point numeric literal", "observable": "yes", "restricts": "yes"},
+  {"id": "another-directive", "text": "in a compiler directive: in another one than the DEFINE directive too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-7_2_2-10", "test-digest": "b0046b86b28af4bd", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "SR-7_3_3-10", "test-digest": "99ebe1d2f55d5daf", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "figurative-constant-in-a-define-directive", "test-digest": "52feb304e4b8e112", "shows": ["figurative"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "floating-point-literal-in-a-define-directive", "test-digest": "6f9173abd0270237", "shows": ["floating-point"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "literals_in_a_define_directive", "test-digest": "c8372a501d29ab66", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb807-define-directive-concatenation", "test-digest": "b843d739a2318f6f", "shows": ["concatenation"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb807-display-directive-concatenation", "test-digest": "c8aff8d933c82b76", "shows": ["concatenation"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_display_directives_well_formed", "test-digest": "124f15b2100245d5", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-7_2_2-10", "test-digest": "b0046b86b28af4bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-7_3_2-10-2", "test-digest": "bf4623bee01e22b3", "shows": ["figurative", "another-directive"], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_3-10", "test-digest": "99ebe1d2f55d5daf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "figurative-constant-in-a-define-directive", "test-digest": "52feb304e4b8e112", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "floating-point-literal-in-a-define-directive", "test-digest": "6f9173abd0270237", "shows": ["floating-point"], "how": "read", "reader": "opus"},
+  {"test": "literals_in_a_define_directive", "test-digest": "c8372a501d29ab66", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb807-define-directive-concatenation", "test-digest": "b843d739a2318f6f", "shows": ["concatenation"], "how": "read", "reader": "opus"},
+  {"test": "pb807-display-directive-concatenation", "test-digest": "c8aff8d933c82b76", "shows": ["concatenation", "another-directive"], "how": "read", "reader": "opus"},
+  {"test": "suite23_display_directives_well_formed", "test-digest": "124f15b2100245d5", "shows": [], "how": "read", "reader": "opus"}]}

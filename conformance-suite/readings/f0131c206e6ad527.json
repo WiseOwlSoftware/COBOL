@@ -1,5 +1,7 @@
 {"rule-digest": "f0131c206e6ad527",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "operator-in-words", "text": "the simple or extended relational operator of the abbreviated relation written in words, with and without the optional words", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1390_abbreviated_tail_xor", "test-digest": "33ae47b862c004dc", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "abbreviated_relation_operators_in_words", "test-digest": "eaa5c3e0ab5bf3a0", "shows": ["operator-in-words"], "how": "read", "reader": "opus"},
+  {"test": "pb1390_abbreviated_tail_xor", "test-digest": "33ae47b862c004dc", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -7,6 +7,7 @@
   {"id": "unnamed", "text": "a level 1 entry without a data-name is accepted: the data-name is optional", "observable": "yes", "restricts": "no"},
   {"id": "subordinate-group", "text": "further subordinate group entries may be specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_7_5_1_3-p1-printed", "test-digest": "ecbee18b33ab8a9f", "shows": ["name", "further", "unnamed", "subordinate-group"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_7_4-p2-legal", "test-digest": "34e333aa1a21add8", "shows": ["order", "name", "further"], "how": "read", "reader": "opus"},
   {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-first-entry-not-level-1", "test-digest": "67102bddff108c5e", "shows": ["first"], "how": "read", "reader": "opus"},

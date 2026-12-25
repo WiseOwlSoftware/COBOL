@@ -7,12 +7,12 @@
  "pairs": [
   {"test": "2002-SR-7_1_2_2-1", "test-digest": "9e69c8950474d921", "shows": ["source"], "how": "read", "reader": "opus"},
   {"test": "GR-7_2_3_4-12", "test-digest": "72f4cafb1fe15c46", "shows": ["library"], "how": "read", "reader": "opus"},
-  {"test": "SR-7_2_3_3-1", "test-digest": "c110e3e30f343931", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "SR-7_2_3_3-1", "test-digest": "67a6839512a2d2d5", "shows": ["source"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-introduces-a-copy-statement", "test-digest": "badba60af55b3640", "shows": ["not-within"], "how": "read", "reader": "opus"},
   {"test": "copy-within-a-copy-statement", "test-digest": "5e34e05c0a9297d4", "shows": ["not-within"], "how": "read", "reader": "opus"},
   {"test": "copy-within-a-copy-statement-control", "test-digest": "aaca8c95e26ec416", "shows": [], "how": "read", "reader": "opus"},
   {"test": "copy_nested_five_levels", "test-digest": "a6cb28d03d943def", "shows": ["library"], "how": "read", "reader": "opus"},
-  {"test": "copy_replacing_matching_items", "test-digest": "b0d50d6227db8e0a", "shows": ["source", "not-in-a-literal"], "how": "read", "reader": "opus"},
+  {"test": "copy_replacing_matching_items", "test-digest": "74e42f8a47efb175", "shows": ["source", "not-in-a-literal"], "how": "read", "reader": "opus"},
   {"test": "copy_two_statements_partial_word", "test-digest": "edd38f9e6ca13ded", "shows": ["source"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-line-no-mode", "test-digest": "000017572f332c33", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-copy-placement-debugging-mode", "test-digest": "192e779bc1fc7464", "shows": ["source", "library"], "how": "read", "reader": "opus"}]}

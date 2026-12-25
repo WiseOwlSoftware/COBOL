@@ -1,5 +1,7 @@
 {"rule-digest": "8fa3ed09e5475f9d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "with VARYING identifier-2, or an index-name of another table, the only index-name of identifier-1 is used", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf15_07", "test-digest": "a2d95ea30c0d92f2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_22_4-10", "test-digest": "42495e18fed9911d", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf15_07", "test-digest": "5cea9c404841a273", "shows": ["rule"], "how": "read", "reader": "opus"}]}

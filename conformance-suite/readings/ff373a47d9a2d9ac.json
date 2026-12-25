@@ -4,7 +4,7 @@
   {"id": "varying", "text": "VARYING identifier-2 or index-name-1", "observable": "yes", "restricts": "no"},
   {"id": "all", "text": "format 2 with its conditions, AND, condition-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf15_07", "test-digest": "a2d95ea30c0d92f2", "shows": ["varying"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf15_07", "test-digest": "5cea9c404841a273", "shows": ["varying"], "how": "read", "reader": "opus"},
   {"test": "pb351_delimited_conditional_operand", "test-digest": "1a0bec64f8a2510b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb444_search_next_sentence", "test-digest": "76d85ecf46dece33", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_search_forms_85", "test-digest": "81177519eb152711", "shows": ["serial", "all"], "how": "read", "reader": "opus"},

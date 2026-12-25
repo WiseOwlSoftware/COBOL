@@ -34,7 +34,7 @@
   {"test": "SR-13_18_60_3-6", "test-digest": "baa8e0c4a054f9de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "float_binary_byte_order_of_each_phrase", "test-digest": "f6a5d783d625f1bb", "shows": ["endianness"], "how": "read", "reader": "opus"},
   {"test": "float_usage", "test-digest": "576965dfba9bad50", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2-usage-every-2002-form", "test-digest": "5fe158fcc83069a2", "shows": ["binary", "neither", "unsigned", "simple", "words", "object", "factory", "active", "pointer", "program", "of-omitted-active"], "how": "read", "reader": "opus"},
+  {"test": "g2-usage-every-2002-form", "test-digest": "a2b673724338b877", "shows": ["binary", "neither", "unsigned", "simple", "words", "object", "factory", "active", "pointer", "program", "to-omitted", "of-omitted-active"], "how": "read", "reader": "opus"},
   {"test": "pb1112_active_class_universal", "test-digest": "3593f8ea73629f29", "shows": ["active"], "how": "read", "reader": "opus"},
   {"test": "pb5189_sync_index_item_2002", "test-digest": "cd0b010a767132f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb548_set_restricted_pointer_plain", "test-digest": "f6eb6e5ede6a62d9", "shows": [], "how": "read", "reader": "opus"},
@@ -43,5 +43,6 @@
   {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["of-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb848_pointer_usage_to_optional", "test-digest": "667fe6d45d3e3d1a", "shows": ["function", "to-omitted"], "how": "read", "reader": "opus"},
   {"test": "usage_float_binary_128_with_and_without_endianness", "test-digest": "c94ea846c4261001", "shows": ["binary-128"], "how": "read", "reader": "opus"},
+  {"test": "usage_float_binary_64_storage_format", "test-digest": "26328e34f437372d", "shows": ["endianness", "endianness-64"], "how": "read", "reader": "opus"},
   {"test": "usage_float_decimal_phrases_in_either_order", "test-digest": "0409bbd6bac12e80", "shows": ["decimal"], "how": "read", "reader": "opus"},
   {"test": "w59_numeric_category_usages", "test-digest": "50d7e5d23d0a26be", "shows": ["neither", "float"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "8ea6b65b5d2057fa",
  "parts": [
   {"id": "inside", "text": "not within an exception processing PERFORM statement", "observable": "yes", "restricts": "yes"},
-  {"id": "other-perform", "text": "the restriction is on an exception processing PERFORM only: a TURN within another PERFORM is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "other-perform", "text": "the restriction is on an exception processing PERFORM only: a TURN within another PERFORM is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase", "text": "within the statement also in its WHEN phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "suite23-turn-in-a-when-phrase-of-an-exception-checking-perform", "test-digest": "4e7534c37aee516a", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
   {"test": "suite23-turn-inside-an-exception-checking-perform", "test-digest": "2582a929db691ccb", "shows": ["inside"], "how": "read", "reader": "opus"},
   {"test": "suite23_turn_around_an_exception_checking_perform", "test-digest": "25c3625e08f6c416", "shows": ["other-perform"], "how": "read", "reader": "opus"}]}

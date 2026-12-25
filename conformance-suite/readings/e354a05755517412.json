@@ -1,5 +1,13 @@
 {"rule-digest": "e354a05755517412",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "program", "text": "under a program with the RECURSIVE clause", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "under a function", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "under a method", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "the activating element is not recursive and is itself under the control of a recursive one", "observable": "yes", "restricts": "no"},
+  {"id": "not-recursive", "text": "with no recursive runtime element active, before one is activated and after it has returned, the condition does not exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb3338_ec_flow_apply_commit_under_recursive_element", "test-digest": "d4f9d0a2cb07e9f1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "apply_commit_under_a_function", "test-digest": "368ac5747b0d6a73", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "apply_commit_under_a_method", "test-digest": "08f94a467e264083", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "apply_commit_under_a_recursive_program_indirectly", "test-digest": "fa58359932c01b4f", "shows": ["indirect", "not-recursive"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_ec_flow_apply_commit_under_recursive_element", "test-digest": "d4f9d0a2cb07e9f1", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "suite23_apply_commit_under_a_recursive_program", "test-digest": "df14442171a92de8", "shows": ["program"], "how": "read", "reader": "opus"}]}

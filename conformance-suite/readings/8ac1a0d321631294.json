@@ -1,9 +1,10 @@
 {"rule-digest": "8ac1a0d321631294",
  "parts": [
   {"id": "factory", "text": "the expansion is treated as a class: a factory method of it is invoked", "observable": "yes", "restricts": "no"},
-  {"id": "instance", "text": "the expansion is treated as a class: an object of it is created, referenced and invoked", "observable": "yes", "restricts": "no"}],
+  {"id": "instance", "text": "the expansion is treated as a class: an object of it is created, referenced and invoked", "observable": "yes", "restricts": "no"},
+  {"id": "superclass", "text": "the expansion is treated as a class: another class inherits from it and has its methods", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_12-p2", "test-digest": "b502d259f689794f", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_8_4-3", "test-digest": "baa6fdb566d4f549", "shows": ["factory"], "how": "read", "reader": "opus"},
-  {"test": "class_expanded_using_an_interface", "test-digest": "2a275bf8fdf42bae", "shows": ["factory", "instance"], "how": "read", "reader": "opus"},
+  {"test": "class_expanded_using_an_interface", "test-digest": "cbcd3b5e7ff8d3f4", "shows": ["factory", "instance", "superclass"], "how": "read", "reader": "opus"},
   {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["factory", "instance"], "how": "read", "reader": "opus"}]}

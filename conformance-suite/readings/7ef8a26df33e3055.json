@@ -4,9 +4,11 @@
   {"id": "all", "text": "it releases all of them, not one", "observable": "yes", "restricts": "no"},
   {"id": "since-start", "text": "without a COMMIT it releases the locks set since the start of the run unit", "observable": "yes", "restricts": "no"},
   {"id": "deactivate-canceled", "text": "it deactivates the APPLY COMMIT clauses of canceled elements", "observable": "yes", "restricts": "no"},
-  {"id": "deactivate-initial", "text": "it deactivates the APPLY COMMIT clauses of exited initial programs", "observable": "yes", "restricts": "no"}],
+  {"id": "deactivate-initial", "text": "it deactivates the APPLY COMMIT clauses of exited initial programs", "observable": "yes", "restricts": "no"},
+  {"id": "other-files", "text": "the record locks of a file that is not subject to commit and rollback stay", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_1_16-p4", "test-digest": "6301dbc06c12b5ba", "shows": ["since-commit"], "how": "read", "reader": "opus"},
+  {"test": "commit_and_rollback_leave_other_files_alone", "test-digest": "787f06134b96e988", "shows": ["other-files"], "how": "read", "reader": "opus"},
   {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rollback_deactivates_the_clause_of_a_canceled_program", "test-digest": "e5351e014dde0415", "shows": ["deactivate-canceled"], "how": "read", "reader": "opus"},
   {"test": "rollback_deactivates_the_clause_of_an_exited_initial_program", "test-digest": "c313106c84ee2ceb", "shows": ["deactivate-initial"], "how": "read", "reader": "opus"},

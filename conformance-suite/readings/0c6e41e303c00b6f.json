@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "a numeric value that approximates the standard deviation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_41_1-p1", "test-digest": "5b0d05ebb4b4401f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-RV-A_2_41_1-p1", "test-digest": "c99b4563fe3167bc", "shows": ["rule"], "how": "read", "reader": "opus"}]}

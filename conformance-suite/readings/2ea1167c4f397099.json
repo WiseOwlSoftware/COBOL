@@ -6,7 +6,10 @@
   {"id": "object", "text": "OBJECT REFERENCE with every alternative", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "POINTER [TO type-name-1], PROGRAM-POINTER [TO program-prototype-name-1]", "observable": "yes", "restricts": "no"},
   {"id": "binary-long-signed", "text": "BINARY-LONG SIGNED", "observable": "yes", "restricts": "no"},
-  {"id": "binary-bare", "text": "BINARY-SHORT and BINARY-DOUBLE with neither SIGNED nor UNSIGNED", "observable": "yes", "restricts": "no"}],
+  {"id": "binary-bare", "text": "BINARY-SHORT and BINARY-DOUBLE with neither SIGNED nor UNSIGNED", "observable": "yes", "restricts": "no"},
+  {"id": "to-left-out", "text": "POINTER type-name-1 and PROGRAM-POINTER program-prototype-name-1 without the optional word TO", "observable": "yes", "restricts": "no"},
+  {"id": "of-left-out", "text": "FACTORY class-name-1 without the optional word OF", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-usage-every-2002-form", "test-digest": "5fe158fcc83069a2", "shows": ["binary", "others", "float", "object", "pointer", "binary-bare"], "how": "read", "reader": "opus"},
-  {"test": "g2002_cd_record_binary_ranges-ws", "test-digest": "6efe076b330efef4", "shows": ["binary-long-signed"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-usage-every-2002-form", "test-digest": "a2b673724338b877", "shows": ["binary", "others", "float", "object", "pointer", "binary-bare", "to-left-out"], "how": "read", "reader": "opus"},
+  {"test": "g2002_cd_record_binary_ranges-ws", "test-digest": "6efe076b330efef4", "shows": ["binary-long-signed"], "how": "read", "reader": "opus"},
+  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["of-left-out"], "how": "read", "reader": "opus"}]}

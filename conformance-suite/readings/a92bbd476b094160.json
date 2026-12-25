@@ -1,7 +1,16 @@
 {"rule-digest": "a92bbd476b094160",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "class", "text": "all other references: a class is not referenced by its externalized name", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "all other references: a function is not referenced by its externalized name", "observable": "yes", "restricts": "yes"},
+  {"id": "file", "text": "all other references: an external file is not referenced by its externalized name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_1_1-p12", "test-digest": "de8541352bedfd5d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_1-p12-control", "test-digest": "62c9e031621044ee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_1-p12-legal", "test-digest": "e16f25da1286705e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_1_1-p12", "test-digest": "7406c97f6f54f214", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_1_1-p12-2", "test-digest": "c4ca908686917a3a", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_1_1-p12-3", "test-digest": "3339491b84711e47", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "SR-8_3_2_2-p12", "test-digest": "530f79e8da5dfc62", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "SR-8_3_2_2-p12-control", "test-digest": "29190bc6373d992b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_3_2_2-p12-control", "test-digest": "29190bc6373d992b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "externalized_names_named_by_their_words", "test-digest": "5b880858c70aea8b", "shows": [], "how": "read", "reader": "opus"}]}

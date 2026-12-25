@@ -1,8 +1,14 @@
 {"rule-digest": "d9aefd043771f6d7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "arithmetic", "text": "the receiving operand of an arithmetic statement, a second member of the class", "observable": "yes", "restricts": "yes"},
+  {"id": "program", "text": "of a function: a formal parameter of a program may be a receiving operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_6_2-3", "test-digest": "a324b65b2c1f7e44", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_7_3-3", "test-digest": "32d195779fa31017", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "SR-13_7_3-5", "test-digest": "cdbbef135deb5308", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-function-formal-receiving", "test-digest": "576ce85e7a12ebb6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13n2-function-formal-receiving-ok", "test-digest": "d664f89e5c355582", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2lk03_function_archaic_receivers_local", "test-digest": "39d0c5b230298d50", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2lk03_function_archaic_receivers_local", "test-digest": "39d0c5b230298d50", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1250-function-formal-arithmetic-receiver", "test-digest": "cfb4eca2464c735b", "shows": ["rule", "arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "pb1250-function-formal-refmod-receiver", "test-digest": "df75e27c5a3ac902", "shows": ["rule"], "how": "read", "reader": "opus"}]}
