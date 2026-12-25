@@ -1,43 +1,58 @@
-*>--- conformance-case
-*> id: l1-use-sr8-file-in-two-statements
-*> rules: [SR-14.9.49.3-8, 2014-SR-14.9.45.2-8]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.49.3 SR8 - "The same file-name shall not appear in more than one USE AFTER
-      *> EXCEPTION statement within the same procedure division." Two Format-1 USE statements in
-      *> ONE procedure division each name F1, so the file-name appears in more than one such
-      *> statement and the source shall be rejected. SR8 is a FORMAT 1 rule and Format 1 exists
-      *> at every edition, so all four reject.
-      *> (The accepting complement - ONE statement naming the same file twice - is
-      *> conformance-suite/cases/14.9.49-USE/l1_use_sr8_file_named_twice.)
+      *>--- conformance-case
+      *> id: l1-use-sr8-file-in-two-statements
+      *> rules: [SR-14.9.49.3-8, 2014-SR-14.9.45.2-8,
+      *>     2002-SR-14.8.45.2-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: use-file-and-exception-once-refusal-control
+      *> source-format: fixed
+      *>---
+      *> ISO 14.9.49.3 SR8: "The same file-name shall not appear in
+      *> more than one USE AFTER EXCEPTION statement within the same
+      *> procedure division." The marked line breaks it: F1 is named by
+      *> a second USE statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1USE8N.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F1 ASSIGN TO "l1use8n-1.dat"
-               ORGANIZATION IS SEQUENTIAL
-               FILE STATUS IS ST1.
+           SELECT F1 ASSIGN TO "L1USE8NF1.dat".
+           SELECT F2 ASSIGN TO "L1USE8NF2.dat".
+           SELECT F3 ASSIGN TO "L1USE8NF3.dat".
+           SELECT F4 ASSIGN TO "L1USE8NF4.dat".
+           SELECT F5 ASSIGN TO "L1USE8NF5.dat".
        DATA DIVISION.
        FILE SECTION.
        FD F1.
-       01 R1 PIC X(8).
-       WORKING-STORAGE SECTION.
-       01 ST1 PIC XX.
+       01 F1-R PIC X(4).
+       FD F2.
+       01 F2-R PIC X(4).
+       FD F3.
+       01 F3-R PIC X(4).
+       FD F4.
+       01 F4-R PIC X(4).
+       FD F5.
+       01 F5-R PIC X(4).
        PROCEDURE DIVISION.
        DECLARATIVES.
-       ONE-SECT SECTION.
+       E1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F1.
-       ONE-PARA.
+       E1P.
            CONTINUE.
-       TWO-SECT SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON F1.
-       TWO-PARA.
+<<     E2 SECTION. USE AFTER STANDARD ERROR PROCEDURE ON F1.
+       E2P.
+           CONTINUE.
+       E3 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-I-O-AT-END FILE F3.
+       E3P.
+           CONTINUE.
+       E4 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O-AT-END FILE F4.
+       E4P.
+           CONTINUE.
+       E5 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O-EOP FILE F5.
+       E5P.
            CONTINUE.
        END DECLARATIVES.
-       MAIN-SECT SECTION.
-       MAIN.
-           OPEN INPUT F1
-           DISPLAY "ST1=" ST1
+       MAIN SECTION.
+       M1.
+           DISPLAY "OK".
            STOP RUN.

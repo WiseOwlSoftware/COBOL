@@ -1,21 +1,30 @@
       *>--- conformance-case
       *> id: 2002-SR-A-p3
       *> rules: [2002-SR-A-p3]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: comm-section-in-function-refusal-control
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:A p3 (?). A refusal: the rule forbids line 6 of the
-      *> program below, and WiseOwl refuses it at 2002 with COBOL6169
-      *> there; a compiler that accepts it fails. Placed from the
-      *> confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A: "The communications facility may be used only in a
+      *> program definition." The marked section stands in a function
+      *> definition.
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. COMMFN.
+       PROGRAM-ID. C4APFT.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "OK".
+           STOP RUN.
+       END PROGRAM C4APFT.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. C4APFTF.
        DATA DIVISION.
        LINKAGE SECTION.
        01 RES PIC X.
-       COMMUNICATION SECTION.
+<<     COMMUNICATION SECTION.
+       CD CIN FOR INPUT.
+       01 R1 PIC X(87).
        PROCEDURE DIVISION RETURNING RES.
+       P1.
            MOVE "A" TO RES.
-           EXIT FUNCTION.
-       END FUNCTION COMMFN.
+       END FUNCTION C4APFTF.

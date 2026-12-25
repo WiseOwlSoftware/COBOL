@@ -1,21 +1,15 @@
       *>--- conformance-case
       *> id: l1c31-suppress-outside-use-before-reporting
-      *> rules: [SR-14.9.45.3-1, 2014-SR-14.9.41.2-1]
+      *> rules: [SR-14.9.45.3-1, 2014-SR-14.9.41.2-1,
+      *>     2002-SR-14.8.41.2-1, 1985-SR-XIII.4.6.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: suppress-refusal-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:14.9.45.3 SR1 — SUPPRESS written in a nondeclarative
-      *> procedure (not a USE BEFORE REPORTING procedure).
-      *> Rule: "The SUPPRESS statement may appear only in a USE BEFORE
-      *> REPORTING procedure."
-      *> cite.py --check 14.9.45.3 "The SUPPRESS statement may appear
-      *>   only in a USE BEFORE REPORTING procedure."
-      *>   -> OK  §2023:14.9.45.3 SR1  (Syntax rule)
-      *> The program is otherwise a valid Report Writer program (the
-      *> same shape as conformance:cases/13.18.16-CONTROL/rw_suppress with the SUPPRESS
-      *> moved out of its declarative into MAIN-PARA and no
-      *> DECLARATIVES at all), so the only reason to reject it is SR1:
-      *> expect COBOL1581 (report-suppress-context).
+      *> ISO 14.9.45.3 SR1: "The SUPPRESS statement may appear only in
+      *> a USE BEFORE REPORTING procedure." The marked line breaks it:
+      *> it stands in a nondeclarative procedure.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C31C.
        ENVIRONMENT DIVISION.
@@ -24,24 +18,29 @@
            SELECT RPT ASSIGN TO "L1C31C.RPT".
        DATA DIVISION.
        FILE SECTION.
-       FD RPT REPORT IS R-SUP.
-       WORKING-STORAGE SECTION.
-       01 WS-AMT  PIC 99 VALUE 0.
+       FD RPT REPORT IS R-S.
        REPORT SECTION.
-       RD R-SUP
-           PAGE LIMIT IS 20 LINES HEADING 1 FIRST DETAIL 3
-           LAST DETAIL 15.
-       01 DET-A TYPE DE LINE PLUS 1.
-          02 COLUMN 1 PIC X(4) VALUE "AMT=".
-          02 COLUMN 5 PIC 99 SOURCE IS WS-AMT.
+       RD R-S.
+       01 DET TYPE DE LINE PLUS 1.
+          02 COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
-       MAIN SECTION.
-       MAIN-PARA.
-           OPEN OUTPUT RPT.
-           INITIATE R-SUP.
-           MOVE 10 TO WS-AMT.
+       DECLARATIVES.
+       BR SECTION.
+           USE BEFORE REPORTING DET.
+       BR-P.
            SUPPRESS PRINTING.
-           GENERATE DET-A.
-           TERMINATE R-SUP.
+       ER SECTION.
+           USE AFTER STANDARD ERROR PROCEDURE ON RPT.
+       ER-P.
+           CONTINUE.
+       END DECLARATIVES.
+       MAIN SECTION.
+       M1.
+           OPEN OUTPUT RPT.
+           INITIATE R-S.
+<<         SUPPRESS PRINTING.
+           GENERATE DET.
+           TERMINATE R-S.
            CLOSE RPT.
+           DISPLAY "OK".
            STOP RUN.

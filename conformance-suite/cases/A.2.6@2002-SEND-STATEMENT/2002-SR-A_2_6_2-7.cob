@@ -1,30 +1,51 @@
       *>--- conformance-case
       *> id: 2002-SR-A_2_6_2-7
       *> rules: [2002-SR-A.2.6.2-7]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: comm-send-refusal-control-function
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:A.2.6.2 SR7 (SEND statement). A refusal: the rule forbids
-      *> line 18 of the program below, and WiseOwl refuses it at 2002
-      *> with COBOL6171 there; a compiler that accepts it fails. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A.2.6.2 SR7: "If identifier-1 is a function-identifier,
+      *> it shall reference an alphanumeric function." The marked line
+      *> breaks it: a numeric function.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SENDFN.
+       PROGRAM-ID. C4SF0.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-MSG PIC X(5) VALUE "HELLO".
+       01 MSG PIC X(10) VALUE "HELLO".
+       01 NI PIC 9(3) VALUE 1.
+       01 NA PIC N(5) VALUE N"HELLO".
+       01 BO PIC 1(8) VALUE B"1".
+       01 IX USAGE INDEX.
+       01 K1 PIC 9 VALUE 1.
+       01 KS PIC S9 VALUE 1.
+       01 K2 PIC 99 VALUE 1.
+       01 KV PIC V9 VALUE 0.1.
+       01 KX PIC X VALUE "1".
+       01 LN PIC 9 VALUE 1.
+       01 LV PIC 9V9 VALUE 1.5.
        COMMUNICATION SECTION.
-       CD OUT-CD FOR OUTPUT.
-       01 OUT-REC.
-          02 DEST-COUNT PIC 9(4).
-          02 TEXT-LEN PIC 9(4).
-          02 STAT-KEY PIC XX.
-          02 ERR-KEY PIC X.
-          02 SYM-DEST PIC X(12).
+       CD CIN FOR INPUT SYMBOLIC QUEUE IS IN-Q STATUS KEY IS IST.
+       CD CIO FOR I-O SYMBOLIC TERMINAL IS IOT STATUS KEY IS IOS.
+       CD COUT FOR OUTPUT DESTINATION TABLE OCCURS 2 TIMES
+           ERROR KEY IS EK
+           SYMBOLIC DESTINATION IS SD1
+           STATUS KEY IS OS.
        PROCEDURE DIVISION.
-           MOVE 1 TO DEST-COUNT
-           MOVE 5 TO TEXT-LEN
-           MOVE "TERM1" TO SYM-DEST
-           SEND OUT-CD FROM FUNCTION LENGTH(WS-MSG)
+       MAIN-P.
+           GO TO DONE-P.
+       NEVER-P.
+           SEND
+               COUT FROM MSG WITH EMI.
+           SEND COUT FROM
+               MSG WITH EMI.
+           SEND COUT FROM MSG
+               WITH K1.
+           SEND COUT FROM MSG WITH EMI AFTER ADVANCING
+               LN LINES.
+           SEND COUT FROM
+<<             FUNCTION LENGTH (MSG) WITH EMI.
+       DONE-P.
+           DISPLAY "OK".
            STOP RUN.
