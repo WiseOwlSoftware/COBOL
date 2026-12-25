@@ -1854,13 +1854,15 @@ text one test shows. `harness/readings.py` stores and refuses the readings, `har
   `scripts/spec/audit_doc_citations.py`, and may carry a `reason`, a sentence for a person that says why they leave it open. `restricts` is `yes` when the part forbids or requires a form of the source text.
   `open-at` lists the editions that leave an observable part open though a program of another edition with the same text shows it (one SPACE,
   not many, is seen in a record of dynamic length, which 2002 has not); it takes the `clause` and `quote` of such an edition and the
-  `reason`, and the part is owed at the other editions alone. A test that
+  `reason`, and the part is owed at the other editions alone. An entry may also be one row, where the text of an edition stands at
+  several places and one of them leaves the part open (the medium of a file shows at the ASSIGN clause of a sequential file and not at
+  that of a sort file, which has no OPEN, no FILE STATUS and no second connector); the other rows owe the part. A test that
   shows some of an undivided rule does not show its one part: divide the rule, or record `shows: []`.
 - **A pair** says which parts the test shows (`[]`: read, and it shows nothing), how (`read`, `mutation`, or `screen:<name>@<version>`, a
   script's verdict, which may only say that nothing is shown) and who read it. One test can claim several rows of one text at an edition
   (two functions whose argument rules are printed alike); `places` is then the number of them read, and the pair counts only where the
   test claims no more.
-- **Nothing derived is stored**: no row id, edition or date. An edited test, expected output or declared file makes its pair stale, an edited
+- **Nothing derived is stored**: no row id, edition or date but those an `open-at` names. An edited test, expected output or declared file makes its pair stale, an edited
   rule text leaves its file without a row, and nobody touches the file. `readings.py prune` deletes both kinds.
 
 **A row is strong** at an edition when a current pair of a test in that edition's suite shows each observable part it does not leave open. What can show a
