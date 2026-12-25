@@ -35,8 +35,23 @@ public sealed partial class DataBinder
     /// <summary>Whether the PICTURE clause writes the LOCALE phrase (§2023:13.17.3 SR9 asks).</summary>
     internal bool ScreenPictureHasLocale(Core.PictureClauseContext picture, string where) => PictureLocaleOf(picture, where) is not null;
 
+    /// <summary>A SCREEN SECTION that was refused where it stands, by the edition's gate (screen-section-2002) or in a method
+    /// definition (§2023:13.9.3 SR1, COBOL1519): no entry of it is bound, and its screen-names are declared on the refusal
+    /// ledger (§2023:8.3.2.2), so a reference to one is that report's consequence and draws no report of its own.</summary>
+    internal void DeclareRefusedScreenSection(Core.ScreenSectionContext section)
+    {
+        Edition.NoteEntryRefusalReported(section);
+        List<string> names = [];
+        foreach (var entry in section.screenDescriptionEntry())
+            if (entry.dataName()?.cobolWord()?.GetText() is { } name) names.Add(name);
+        foreach (var name in Symbols.DataNames.DeclareScreenNames(section, names)) Words.DeclareUserWord(name, UserWordKind.ScreenName);
+    }
+
     /// <summary>The literal operands of a VALUE clause as written, or null when the clause is not a list of literals.</summary>
     internal List<string>? ScreenValueLiterals(Core.ValueClauseContext value, string where) => ExtractValueOperandList(value, where);
+
+    /// <summary>The word of a VALUE operand written as one bare word (a constant-name), or null.</summary>
+    internal Core.DataReferenceContext? ScreenValueWord(Core.ValueClauseOperandContext operand) => BareValueOperandWord(operand);
 
     /// <summary>The PICTURE of an elementary screen item: the written one, analyzed under the item's usage, sign, editing and locale,
     /// or the one its VALUE literal implies (§2023:13.17.3 SR10, by the classifier of §2023:13.16.3 SR9); null when it has neither.</summary>

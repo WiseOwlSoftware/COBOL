@@ -4452,22 +4452,20 @@ public static class DiagnosticCatalog
         "ISO §2023:14.9.1.3 SR4",
         No1985Rule: No1985Screen);
 
-    /// <summary>COBOL9812: the LINE or COLUMN operand of an ACCEPT screen statement (§2023:14.9.1.3 SR5; §2023:5.5 SR1).</summary>
+    /// <summary>COBOL9812: the LINE or COLUMN identifier of an ACCEPT screen statement (§2023:14.9.1.3 SR5).</summary>
     public static readonly DiagnosticDescriptor AcceptScreenPositionOperand = new(
         "COBOL9812", "accept-screen-position-operand", DiagnosticSeverity.Error,
-        "The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer. ISO §2023:14.9.1.3 SR5: "
-        + "\"Identifier-3 and identifier-4 shall be unsigned integer data items.\" An integer written in the phrase is unsigned and not "
-        + "zero (ISO §2023:5.5 SR1).",
-        "ISO §2023:14.9.1.3 SR5; §2023:5.5 SR1",
+        "The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that is not an unsigned integer data item. ISO "
+        + "§2023:14.9.1.3 SR5: \"Identifier-3 and identifier-4 shall be unsigned integer data items.\"",
+        "ISO §2023:14.9.1.3 SR5",
         No1985Rule: No1985Screen);
 
-    /// <summary>COBOL9813: the LINE or COLUMN operand of a DISPLAY screen statement (§2023:14.9.11.3 SR3; §2023:5.5 SR1).</summary>
+    /// <summary>COBOL9813: the LINE or COLUMN identifier of a DISPLAY screen statement (§2023:14.9.11.3 SR3).</summary>
     public static readonly DiagnosticDescriptor DisplayScreenPositionOperand = new(
         "COBOL9813", "display-screen-position-operand", DiagnosticSeverity.Error,
-        "The LINE or COLUMN phrase of a DISPLAY screen statement names an operand that is not an unsigned integer. ISO §2023:14.9.11.3 SR3: "
-        + "\"Identifier-2 and identifier-3 shall be unsigned integer data items.\" An integer written in the phrase is unsigned and not "
-        + "zero (ISO §2023:5.5 SR1).",
-        "ISO §2023:14.9.11.3 SR3; §2023:5.5 SR1",
+        "The LINE or COLUMN phrase of a DISPLAY screen statement names an identifier that is not an unsigned integer data item. ISO "
+        + "§2023:14.9.11.3 SR3: \"Identifier-2 and identifier-3 shall be unsigned integer data items.\"",
+        "ISO §2023:14.9.11.3 SR3",
         No1985Rule: No1985Screen);
 
     /// <summary>COBOL9814: an attribute written twice in one SET ATTRIBUTE statement (§2023:14.9.39.3 SR15).</summary>
@@ -4688,11 +4686,13 @@ public static class DiagnosticCatalog
         + "description entry also includes a LINE clause with a PLUS or MINUS phrase.\" SR15 says the same of the LINE clause.",
         "ISO §2023:13.18.38.3 SR14 / §2023:13.18.38.3 SR15");
 
-    /// <summary>COBOL9795 (warning): two items of a screen record overlap at every execution.</summary>
+    /// <summary>COBOL9795 (warning): an ACCEPT or DISPLAY screen statement references two items that overlap at every execution.</summary>
     public static readonly DiagnosticDescriptor ScreenItemsOverlap = ScreenRule("COBOL9795", "screen-items-overlap",
-        "Two items of a screen record whose LINE and COLUMN operands are all integers occupy the same character position, so every "
-        + "DISPLAY or ACCEPT of both sets the EC-SCREEN-FIELD-OVERLAP exception condition to exist (ISO §2023:14.9.11.4 GR13, "
-        + "§2023:14.9.1.4 GR22). The program is legal: the later item is shown over the earlier.",
+        "An ACCEPT or DISPLAY screen statement names an entry that holds two items at the same character position, in a screen "
+        + "record whose LINE and COLUMN operands are all integers, so the statement sets the EC-SCREEN-FIELD-OVERLAP exception "
+        + "condition to exist each time it is executed (ISO §2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). The program is legal: the "
+        + "later item is shown over the earlier. Two items at one position that are shown by statements of their own draw no "
+        + "warning.",
         "ISO §2023:14.9.11.4 GR13 / §2023:14.9.1.4 GR22", DiagnosticSeverity.Warning);
 
     /// <summary>COBOL9796 (warning): a numeric screen item whose field cannot show all its values.</summary>

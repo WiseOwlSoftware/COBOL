@@ -638,16 +638,13 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // one is that report's consequence and no §2023:8.4.2.1 UNDEFINED report of its own.
         if (program.dataDivision()?.screenSection() is { } scr)
         {
-            List<string> screenNames = [];
-            bool refused = Edition.GateRefuses(Constructs.ScreenSection2002);
-            if (refused)
+            if (Edition.GateRefuses(Constructs.ScreenSection2002)) DeclareRefusedScreenSection(scr);
+            else
             {
-                Edition.NoteEntryRefusalReported(scr);
-                foreach (var entry in scr.screenDescriptionEntry())
-                    if (entry.dataName()?.cobolWord()?.GetText() is { } sn) screenNames.Add(sn);
+                List<string> screenNames = [];
+                ScreenSection.BindSection(scr, screenNames);
+                foreach (var sn in Symbols.DataNames.DeclareScreenNames(null, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
             }
-            else ScreenSection.BindSection(scr, screenNames);
-            foreach (var sn in Symbols.DataNames.DeclareScreenNames(refused ? scr : null, screenNames)) Words.DeclareUserWord(sn, UserWordKind.ScreenName);
             // A constant entry among the screen entries (§2023:13.9.2) is a constant of this source element
             // like any other (§2023:13.10), bound as the report section binds its own (BindReportSectionEntries).
             foreach (var constant in scr.constantEntry())

@@ -52,7 +52,7 @@ claim ("that subset shall be identified as a standard extension", §2002:3.1.5),
 |---|---|---|
 | `SCREEN SECTION.` holds constant entries and screen description entries, in a program or function definition and in a factory or instance definition; never in a method or interface ("The screen section shall not be specified within an interface definition") | §2023:13.9.2, §2023:13.9.3 SR1 | grammar; binder (placement) |
 | The entry-name is a screen-name or FILLER, directly after the level-number; "The remaining clauses may be specified in any order" | §2023:13.17.3 SR1, §2023:13.18.20 | grammar; binder |
-| Level 1 to 48 for a group, 1 to 49 for an elementary item; no 66, 77 or 88 | §2023:13.17.3 SR3, SR5 | binder |
+| Level 1 to 49 ("Screen description entries shall have level-numbers 1 through 49"); no 66, 77 or 88. A group's 1 to 48 (SR3) follows, since its subordinate has a higher level-number. A record begins at level 1 and the members of a group have equal level-numbers | §2023:13.18.33.3 SR6, §2023:13.17.3 SR3 and SR5; §2023:8.5.1.3.2 | `LevelNumberPass` (COBOL1746) and the rule of every level-number hierarchy (COBOL2771): the screen entry has no code of its own for either. An entry at a refused level-number is not bound and leaves the entry before it as it was written |
 | A group entry may write only: GLOBAL, LINE, COLUMN, BLANK SCREEN, the attribute clauses, SIGN, FULL, AUTO, SECURE, REQUIRED, OCCURS, USAGE | §2023:13.17.2 format 1 | binder (clause placement table) |
 | An elementary entry adds BLANK LINE, ERASE, PICTURE, FROM, TO, USING, VALUE, BLANK WHEN ZERO, JUSTIFIED | §2023:13.17.2 format 2 | binder |
 | Source and destination: one of `{FROM and/or TO}`, `USING`, `VALUE` | §2023:13.17.2 | binder |
@@ -61,7 +61,8 @@ claim ("that subset shall be identified as a standard extension", §2002:3.1.5),
 | "If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified" | §2023:13.17.3 SR9 | binder |
 | PICTURE implied by a VALUE literal: X(n), 1(n) or N(n) of the literal's length | §2023:13.17.3 SR10 | binder (`DataBinder.ImpliedPicture`, the existing rule) |
 | USAGE: "In a screen description entry, only DISPLAY or NATIONAL may be specified" | §2023:13.18.60.3 SR17 | binder |
-| VALUE: an alphanumeric literal under usage display, a national one under usage national; "Literal-1 shall not be a figurative constant" | §2023:13.18.63.3 SR15 | binder |
+| VALUE: an alphanumeric literal under usage display, a national one under usage national; "Literal-1 shall not be a figurative constant". SR7 of the entry names two more literals, "a PICTURE clause with a VALUE clause specifying a numeric literal" and a VALUE "specifying an alphanumeric, boolean, or national literal", so SR15 is read as the rule between an alphanumeric and a national literal: a numeric literal with a PICTURE and a boolean literal are accepted | §2023:13.18.63.3 SR15, §2023:13.17.3 SR7 | binder |
+| A constant-name stands wherever a clause has an integer or a literal: LINE, COLUMN, the colors, OCCURS, the PICTURE's repetition, VALUE, FROM, and the AT phrase of the statements ("constant-name-1 may be used anywhere that a format specifies a literal of the class and category of constant-name-1"). It meets the literal's rules: an integer of LINE, COLUMN or AT is "unsigned and nonzero" (a zero line or column number of §2023:13.18.35.4 GR14 and §2023:13.18.14.4 GR18 is the value of identifier-1), a color integer is 0 to 7 | §2023:13.10.3 SR2, §2023:13.10.4 GR1, §2023:5.5 rule 1 | the one reader of an integer constant-name (`IntegerOperandConstants`) and `IntegerOperandPass` (COBOL2386, COBOL7737), as for LINAGE and PERFORM TIMES |
 | GLOBAL only on a level-1 entry with a screen-name ("the screen-name format of the entry-name clause shall be specified and level-number shall be 1"); "All data-names and screen-names subordinate to a global name are global names" | §2023:13.17.3 SR2, §2023:13.18.27.3 SR1, §2023:8.4.6.2.2 | binder; name table |
 | A screen-name is referenced qualified by `IN`/`OF` screen-names, never subscripted | §2023:8.4.2.2.2 format 5 (qualified-screen-name) | name resolution |
 
@@ -82,9 +83,9 @@ the hierarchy is the one that takes effect").
 | HIGHLIGHT, LOWLIGHT (§2023:13.18.30, 13.18.36) | one of the two | D A: highest or lowest intensity of the foreground color | each elementary item; when both stand in the hierarchy the lowest level wins (§2023:13.17.4 GR2) |
 | FOREGROUND-COLOR, BACKGROUND-COLOR (§2023:13.18.23, 13.18.4) | `{identifier\|integer}`; identifier "an unsigned integer data item" (SR1); "Integer-1 shall have a value in the range of 0 to 7" (SR2) | D A: color numbers of §2023:9.2.7; unspecified or out of range at run time, "the background color is implementor-defined" (§2023:13.18.4.4 GR4) | each elementary item (GR3) |
 | PICTURE (§2023:13.18.40) | any category a DISPLAY or NATIONAL item may have | D: "subject to any editing implied in the character-string" (§2023:14.9.11.4 GR13). A: the keyed data "shall be consistent with the PICTURE clause" (§2023:14.9.1.4 GR20) | not on a group |
-| FROM (§2023:13.18.25) | identifier or literal, a legal MOVE sender for the item's PICTURE (SR2); no variable-length group (SR4); no zero-length literal (SR5) | makes the item an output item (GR1) | not on a group |
-| TO (§2023:13.18.56) | identifier, a legal MOVE receiver for the item's PICTURE (SR1) | makes the item an input item; acts only in ACCEPT (GR2) | not on a group |
-| USING (§2023:13.18.61) | identifier, legal both ways (SR1, SR2) | "equivalent to specifying both the TO and FROM clauses, each specifying the same identifier" (§2023:13.18.61.4 GR1) | not on a group |
+| FROM (§2023:13.18.25) | identifier or literal; the identifier "defined in the file, working-storage, local-storage, or linkage section" (§2023:13.18.25.3 SR1), so no screen item, no item of the report section and none of the communication section; a legal MOVE sender for the item's PICTURE (SR2); no variable-length group (SR4); no zero-length literal (SR5) | makes the item an output item (GR1) | not on a group |
+| TO (§2023:13.18.56) | identifier of the same four sections (SR2), a legal MOVE receiver for the item's PICTURE (SR1) | makes the item an input item; acts only in ACCEPT (GR2) | not on a group |
+| USING (§2023:13.18.61) | identifier of the same four sections (SR3), legal both ways (SR1, SR2) | "equivalent to specifying both the TO and FROM clauses, each specifying the same identifier" (§2023:13.18.61.4 GR1) | not on a group |
 | VALUE (§2023:13.18.63) | literal (section 2.2) | "the value of the screen item that is displayed on the screen" (§2023:13.18.63.4 GR10) in both statements | not on a group |
 | BLANK WHEN ZERO, JUSTIFIED, SIGN (§2023:13.18.8, 13.18.32, 13.18.52) | as for a data item of the same PICTURE | the item's own description: they shape the MOVE into the item | SIGN: lowest level |
 | AUTO (§2023:13.18.3) | none | A: after data enters the last character of the field the cursor moves to the next input field (GR4); with no next field, "successful completion with normal termination" (GR5) | each input item (GR1) |
@@ -300,8 +301,12 @@ Found by comparing the sections of the three transcriptions rule by rule; every 
 
 These are new diagnostics of the facility, each a warning because the program is legal and its run-time result is the standard's:
 
-- **Overlap known at compile time.** When every LINE and COLUMN operand of a screen record is an integer, the record's layout is constant
-  and two items that overlap will raise EC-SCREEN-FIELD-OVERLAP at every execution.
+- **Overlap known at compile time.** The condition belongs to a statement: "If two or more of these elementary screen items overlap, the
+  EC-SCREEN-FIELD-OVERLAP exception condition is set to exist" speaks of the items the DISPLAY or ACCEPT references, those subordinate to
+  its screen-name-1 (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). Two messages at one position, each shown by a statement that names it, are
+  legal and common, so the record alone draws no warning. When every LINE and COLUMN operand of a screen record is an integer the layout
+  is constant, and a DISPLAY that names an entry holding two overlapping output items, or an ACCEPT that names one holding two
+  overlapping input items, sets the condition each time it runs: the warning (COBOL9795) is given at that statement.
 - **A numeric item whose field cannot show all its values.** The device form of a numeric item (row I4) writes the decimal separator and a
   minus sign, and the field has only the character positions of the PICTURE. An item whose PICTURE has decimal places after an assumed
   point, a `P`, or a sign without `SIGN … SEPARATE` therefore has values the field shows as asterisks. No value is lost (section 2.8); the
@@ -369,6 +374,21 @@ MOVE. Editing, justification, the written point and sign, de-editing by NUMVAL, 
 table (`MoveTable16.Validity`, which is §2023:13.18.25.3 SR2 and §2023:13.18.56.3 SR1) and every edition difference of MOVE arrive with no
 screen-specific copy. That is the one rule for all paths: a screen adds no conversion code to the compiler, the lowering or the runtime.
 
+**A numeric screen item whose TO or USING operand COMPUTE does not take.** GR22 writes the transfer as a COMPUTE into the receiving field,
+and the receiving field of a COMPUTE is numeric or numeric-edited (§2023:14.9.8.3 SR1), while the clause admits every operand the screen
+item can be moved to (§2023:13.18.56.3 SR1: `PIC 9(3) TO` an alphanumeric item is legal). The two rules meet in this choice of ours: the
+value NUMVAL or NUMVAL-C returns is stored in the screen item, and the screen item is moved to the operand, the MOVE the syntax rule
+measures. For an operand COMPUTE takes, the store is the COMPUTE of GR22 itself.
+
+**An item without FROM, USING and VALUE.** In an ACCEPT its initial value is that of §2023:14.9.1.4 GR13, "as if a MOVE statement were
+executed with the screen item as the receiving field": the load is the MOVE of ZEROS for a boolean, numeric or numeric-edited item and of
+SPACES for every other category. A DISPLAY does not show the item, which is no output item.
+
+**Two binders.** `ScreenSectionBinder` runs with the data division: the entry tree, the clause hierarchy, the PICTURE and every rule that
+reads the entry alone. `ScreenTransferBinder` runs when the procedure division's binders exist, because an identifier of LINE, COLUMN, a
+color, FROM, TO or USING is a data reference like any other (subscripts, reference modification, qualification), and the transfers are
+statements those binders make.
+
 ### 3.2 What is resolved at compile time
 
 | Resolved by the binder | Left to run time |
@@ -378,7 +398,7 @@ screen-specific copy. That is the one rule for all paths: a screen adds no conve
 | The clause hierarchy: for each elementary item, the attribute set, the behavior flags, the color operands, input or output | Color identifiers' values; SET ATTRIBUTE settings |
 | The field list: elementary items in declaration order, OCCURS expanded to a count per dimension | |
 | The position recipe of each item (absolute, relative, defaulted; integer or identifier operand) | Identifier operands; the record's start; the terminal's size; hence validity, truncation, overlap |
-| A constant layout, when every operand is an integer: positions relative to the record's start, and the overlap warning of section 2.13 | |
+| A constant layout, when every operand is an integer: positions relative to the record's start, and for a DISPLAY or ACCEPT the overlap warning of section 2.13 | |
 | The conceptual item of each elementary item and its two bound transfers | The transfers' execution |
 | For each screen-name a statement may reference: the range of field ordinals it covers | |
 | Whether a screen-name is legal for ACCEPT (§2023:14.9.1.3 SR4) | Whether any input field participates (CRT status 8000) |
