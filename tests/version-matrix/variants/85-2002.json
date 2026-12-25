@@ -3679,7 +3679,7 @@
      "CORRESPONDING order and item identification. The order of execution of the implied statements created for corresponding operands for ADD, MOVE, and SUBTRACT with the CORRESPONDING"
     ]
    ],
-   "why": "the previous standard specified no order for the implied statements; FLAG-85 CORRESPONDING"
+   "why": "The previous standard specified no order for the implied statements: that half of the item is undefined in 1985 (FLAG-85 CORRESPONDING). The other half, the subscripts evaluated once, is judged by R:1985-GR-VI.6.19.4-1 for MOVE, whose 1985 rules evaluate them for each pair; it changes nothing for ADD and SUBTRACT, which §1985:IV.4.3.8 governs."
   },
   {
    "id": "F.1-18",
@@ -23856,7 +23856,7 @@
     ],
     [
      "§1985:IV.4.3.8",
-     "Unless otherwise specified by the rules for a statement, any subscripting and reference modification are evaluated only once"
+     "Unless otherwise specified by the rules for a statement, any subscripting and reference modification are evaluated only once as the first operation of the execution of that statement."
     ]
    ],
    "title": "MOVE CORRESPONDING identifies its two groups before each pair in 1985, once at the start of the statement from 2002",
@@ -23875,7 +23875,7 @@
     ]
    ],
    "verdict": "variant",
-   "why": "The 1985 rule of MOVE says otherwise than the general once-only evaluation: the results are those of separate MOVE statements, each of which evaluates its subscripts, so a pair that stores into a subscript of a group operand moves the element of the later pairs. 2002 takes the subscripts out of that sentence and evaluates them at the start. The 1985 text gives the pairs no order (F.1-16); a source whose two subscripts are both stored shows the change in either order.",
+   "why": "The 1985 rule of MOVE says otherwise than the general once-only evaluation: the results are those of separate MOVE statements, each of which evaluates its subscripts, so a pair that stores into a subscript of a group operand moves the element of the later pairs. 2002 takes the subscripts out of that sentence and evaluates them at the start. The 1985 text gives the pairs no order (F.1-16); a source whose two subscripts are both stored shows the change in either order. §2002:F.1 item 16 remarks that the previous standard implied the single evaluation; the remark is informative and does not outweigh the 1985 rule.",
    "change": "alters"
   },
   {

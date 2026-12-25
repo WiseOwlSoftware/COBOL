@@ -2318,7 +2318,8 @@
     "2002-GR-14.8.24.3-4"
    ],
    "rows-newer": [
-    "2014-GR-14.9.24.3-6"
+    "2014-GR-14.9.24.3-6",
+    "2014-GR-14.6.12.2-1"
    ],
    "quotes-older": [
     [
@@ -2331,7 +2332,8 @@
      "§2014:14.6.12.2 GR1",
      "When the content of a boolean sending item is referenced during the execution of a statement and the content of that sending operand would evaluate to false in a boolean class condition"
     ]
-   ]
+   ],
+   "why": "The change is the absence of the sentence of §2002:14.8.24.3 GR4d from §2014:14.9.24.3 GR6; the general check that remains covers a boolean sending item only."
   },
   {
    "id": "VCR-7.120",
