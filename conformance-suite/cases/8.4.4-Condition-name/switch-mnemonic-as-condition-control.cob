@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: switch-mnemonic-as-condition-control
-      *> rules: [2002-SR-8.4.3.2-1, SR-8.4.4.3-1, 2014-SR-8.4.3.2-1]
+      *> rules: [2002-SR-8.4.3.2-1, SR-8.4.4.3-1, 2014-SR-8.4.3.2-1,
+      *>    2002-SR-8.8.4.1.5-p1, 2014-SR-8.8.4.1.5-p1, SR-8.8.4.6.1-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

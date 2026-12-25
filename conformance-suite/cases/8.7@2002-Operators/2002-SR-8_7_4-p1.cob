@@ -33,7 +33,7 @@
        WORKING-STORAGE SECTION.
        01 X PIC 9(2).
        PROCEDURE DIVISION.
-<<         MOVE C1::"GETV" TO X
+<<         MOVE C1:: "GETV" TO X
            DISPLAY "OK"
            STOP RUN.
        END PROGRAM P1.

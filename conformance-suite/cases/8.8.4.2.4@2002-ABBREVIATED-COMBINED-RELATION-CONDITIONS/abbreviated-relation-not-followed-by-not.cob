@@ -12,7 +12,7 @@
        01 A PIC 9 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-PARA.
-<<         IF A = 1 AND NOT NOT A = 2
+<<         IF A = 1 AND NOT NOT = 2
                DISPLAY "Y"
            END-IF
            DISPLAY "DONE"
