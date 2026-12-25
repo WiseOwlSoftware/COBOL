@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-133 conformance-suite test(s) name a rule of this entry in their header:
+134 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`

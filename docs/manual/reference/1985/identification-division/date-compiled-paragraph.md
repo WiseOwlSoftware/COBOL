@@ -107,12 +107,13 @@ DATECOMP RAN
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+7 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/1985-FMT-VI_3_4_2`
 - `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/1985-SR-VI_3_4_3-1`
 - `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/pb5168-date-compiled-header-without-period`
 - `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/pb5169-date-compiled-hyphen-continuation`
+- `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/pb5169-date-compiled-hyphen-continuation-control`
 - `conformance-suite/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/pb7029-date-compiled-comment-entry-85`
 - `conformance-suite/wiseowl/cases/VI.3.4@1985-DATE-COMPILED-PARAGRAPH/w85_pb7146_pin_date_compiled_listing`
 <!-- /generated:proven-by -->
