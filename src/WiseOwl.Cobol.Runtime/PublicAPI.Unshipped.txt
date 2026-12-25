@@ -1752,6 +1752,7 @@ WiseOwl.Cobol.Runtime.Screens.TerminalSize.Lines.init -> void
 WiseOwl.Cobol.Runtime.Screens.TerminalSize.TerminalSize() -> void
 WiseOwl.Cobol.Runtime.Screens.TerminalSize.TerminalSize(int Lines, int Columns) -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.BeginsRun(int line, int column) -> bool
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.BlankScreen(int foreground, int background) -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Clear() -> void
 WiseOwl.Cobol.Runtime.Screens.VirtualScreen.ClearToEndOfLine(int line, int column) -> void
