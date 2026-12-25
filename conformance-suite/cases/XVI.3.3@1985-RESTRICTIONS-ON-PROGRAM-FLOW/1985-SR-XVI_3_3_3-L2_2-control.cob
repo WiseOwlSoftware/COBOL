@@ -1,0 +1,52 @@
+      *>--- conformance-case
+      *> id: 1985-SR-XVI_3_3_3-L2_2-control
+      *> rules: [1985-SR-XVI.3.3.3-p2, 1985-SR-XVI.3.3.3-L2.2]
+      *> accept: [85]
+      *> requires: [segment-numbers-removed-2002]
+      *> source-format: fixed
+      *>---
+      *> The control of 1985-SR-XVI_3_3_3-L2_2: the same program without
+      *> the violation.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. SEGMG4C.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT F1 ASSIGN TO "SEGMG41.DAT".
+           SELECT F2 ASSIGN TO "SEGMG42.DAT".
+           SELECT M ASSIGN TO "SEGMG4W.DAT".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  F1.
+       01  R1 PIC X(2).
+       FD  F2.
+       01  R2 PIC X(2).
+       SD  M.
+       01  MR.
+           05  K PIC 9.
+           05  T PIC X.
+       PROCEDURE DIVISION.
+       MAIN-SEC SECTION.
+       M-1.
+           OPEN OUTPUT F1 F2.
+           MOVE "1A" TO R1.
+           WRITE R1.
+           MOVE "3C" TO R1.
+           WRITE R1.
+           MOVE "2B" TO R2.
+           WRITE R2.
+           CLOSE F1 F2.
+           GO TO MERGE-1.
+       MERGE-SEC SECTION 60.
+       MERGE-1.
+           MERGE M ON ASCENDING KEY K USING F1 F2
+               OUTPUT PROCEDURE IS OA THRU OB.
+           STOP RUN.
+       OA SECTION 60.
+       OA-1.
+           RETURN M AT END GO TO OB-1.
+           DISPLAY T.
+           GO TO OA-1.
+       OB SECTION 60.
+       OB-1.
+           DISPLAY "END".

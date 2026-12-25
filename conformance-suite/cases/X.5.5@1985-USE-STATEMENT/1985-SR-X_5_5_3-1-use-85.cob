@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-X_5_5_3-1-use-85
-      *> rules: [1985-SR-X.5.5.3-1]
+      *> rules: [1985-SR-X.5.5.3-1, 1985-FMT-X.5.5.2]
       *> accept: [85]
       *> requires: [A.3-34]
       *> source-format: fixed
