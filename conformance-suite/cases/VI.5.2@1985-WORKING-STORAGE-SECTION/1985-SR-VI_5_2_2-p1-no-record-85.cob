@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_5_2_2-p1-no-record-85
-      *> rules: [1985-SR-VI.5.2.2-p1]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.5.2.2-p1, 1985-GR-VI.5.7.4-1]
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "the entry is in the text"}
       *> control: 1985-SR-VI_5_3_3-1-control-85
       *> source-format: fixed
       *>---
@@ -10,6 +11,8 @@
       *> grouped into records according to the rules for formation of
       *> record descriptions." The section begins with the marked entry
       *> of level 05, which belongs to no record.
+      *> §1985:VI.5.7.4 GR1: "The level-number 01 identifies the first
+      *> entry in each record description." The first entry has 05.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P3LEVEL.
        DATA DIVISION.

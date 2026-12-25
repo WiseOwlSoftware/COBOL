@@ -152,7 +152,7 @@ TALLY 1
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
+19 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.14-EXIT/pb404-exit-program-in-global-declarative`
 - `conformance-suite/cases/14.9.14-EXIT/pb404-exit-program-in-global-declarative-ok`
@@ -169,4 +169,8 @@ TALLY 1
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/g85_f26_02`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb5847_initial_exit_implicit_close_status_85`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/pb7033_exit_program_forms_85`
+- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/r85-exit-program-in-a-global-reporting-declarative`
+- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/r85-exit-program-in-a-global-reporting-declarative-control`
+- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/r85-exit-program-not-last-in-an-if-branch`
+- `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/r85-exit-program-not-last-in-an-if-branch-control`
 <!-- /generated:proven-by -->
