@@ -318,10 +318,11 @@ TEXT LENGTH 11      50
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
+53 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-5-legal`
 - `conformance-suite/cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-6`
+- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/r85-status-key-of-unknown-names`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7175_destination_count_invalid`
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5278_receive_send_any_category_85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-FMT-XIV_3_6_2`
