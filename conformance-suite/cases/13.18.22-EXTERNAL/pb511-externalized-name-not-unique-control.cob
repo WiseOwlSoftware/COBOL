@@ -8,7 +8,7 @@
       *> The control of pb511-externalized-name-not-unique: the same
       *> program without the violation, accepted.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB511DUPC.
+       PROGRAM-ID. PB511NUQC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  DUP-A IS EXTERNAL AS "PB511DUP" PIC X(3).

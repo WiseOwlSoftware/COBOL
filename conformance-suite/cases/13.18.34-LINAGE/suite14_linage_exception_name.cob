@@ -9,8 +9,10 @@
 *> source-format: free
 *>---
       *> A LINAGE page size of zero sets EC-I-O-LINAGE at the OPEN and at
-      *> every later WRITE, and LINAGE-COUNTER is 0 (§2023:13.18.34.4
-      *> GR6b, §2014:13.18.34.3 GR6).
+      *> every later WRITE. When execution continues with the next
+      *> statement, LINAGE-COUNTER is 0 (§2023:13.18.34.4 GR6b,
+      *> §2014:13.18.34.3 GR6): it is shown there and not in the
+      *> declarative.
       *> The standard gives the condition no I-O status of its own, so
       *> the status is one of the implementor's, 9x (§2014:9.1.12.9 GR1):
       *> only its first character is shown.
@@ -36,9 +38,7 @@
        EC-SECT SECTION.
            USE AFTER EXCEPTION CONDITION EC-I-O-LINAGE FILE LPC.
        EC-PARA.
-           MOVE LINAGE-COUNTER OF LPC TO LC-C.
-           MOVE LC-C TO LC-C-E
-           DISPLAY "EC-USE FS=" FS-C (1:1) " LC=" LC-C-E
+           DISPLAY "EC-USE FS=" FS-C (1:1)
                " ST=" FUNCTION EXCEPTION-STATUS.
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
@@ -46,8 +46,14 @@
        MAIN-P.
            OPEN OUTPUT LPC.
            DISPLAY "C-OPEN FS=" FS-C (1:1).
+           PERFORM SHOW-LC.
            MOVE "AAAA" TO C-REC.
            WRITE C-REC.
            DISPLAY "C-W1 FS=" FS-C (1:1).
+           PERFORM SHOW-LC.
            CLOSE LPC.
            STOP RUN.
+       SHOW-LC.
+           MOVE LINAGE-COUNTER OF LPC TO LC-C.
+           MOVE LC-C TO LC-C-E.
+           DISPLAY "LC=" LC-C-E.

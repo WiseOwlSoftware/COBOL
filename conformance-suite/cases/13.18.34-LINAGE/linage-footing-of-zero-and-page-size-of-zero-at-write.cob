@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: linage-footing-of-zero-and-page-size-of-zero-at-write
       *> rules: [2002-GR-13.16.32.3-6, 2014-GR-13.18.34.3-6,
-      *>    GR-13.18.34.4-6, 2002-GR-13.16.32.3-3, 2014-GR-13.18.34.3-3]
+      *>    GR-13.18.34.4-6, 2002-GR-13.16.32.3-3, 2014-GR-13.18.34.3-3,
+      *>    GR-13.18.34.4-3]
       *> accept: {from: 2002}
       *> requires: [A.3-37, A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
@@ -10,8 +11,11 @@
       *> GR6): "The page size shall be greater than zero" and "The
       *> footing start shall be greater than zero and not greater than
       *> the page size", else "the EC-I-O-LINAGE exception condition is
-      *> set to exist". Then LINAGE-COUNTER is 0 and all later WRITE
-      *> statements for the file set the condition again.
+      *> set to exist". Execution continues here with the statement that
+      *> follows (RESUME AT NEXT STATEMENT); from there on
+      *> LINAGE-COUNTER is 0, and all later WRITE statements for the
+      *> file set the condition again. The declaratives do not show the
+      *> counter: the text does not say when the 0 is stored.
       *> P1 has a footing start of 0 when it is opened: the OPEN and the
       *> WRITE set the condition.
       *> P2 has a page size of 3 when it is opened: the OPEN and the
@@ -45,23 +49,23 @@
        D1 SECTION.
            USE AFTER EXCEPTION CONDITION EC-I-O-LINAGE FILE P1.
        D1-P.
-           MOVE LINAGE-COUNTER OF P1 TO W-LC.
-           DISPLAY "  P1 LINAGE COUNTER" W-LC.
+           DISPLAY "  EC-I-O-LINAGE P1".
            RESUME AT NEXT STATEMENT.
        D2 SECTION.
            USE AFTER EXCEPTION CONDITION EC-I-O-LINAGE FILE P2.
        D2-P.
-           MOVE LINAGE-COUNTER OF P2 TO W-LC.
-           DISPLAY "  P2 LINAGE COUNTER" W-LC.
+           DISPLAY "  EC-I-O-LINAGE P2".
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.
            DISPLAY "OPEN P1".
            OPEN OUTPUT P1.
+           PERFORM SHOW-1.
            DISPLAY "WRITE P1".
            MOVE "A" TO R1.
            WRITE R1.
+           PERFORM SHOW-1.
            DISPLAY "OPEN P2".
            OPEN OUTPUT P2.
            DISPLAY "WRITE P2 A".
@@ -71,7 +75,15 @@
            DISPLAY "WRITE P2 B".
            MOVE "B" TO R2.
            WRITE R2 AFTER ADVANCING PAGE.
+           PERFORM SHOW-2.
            DISPLAY "WRITE P2 C".
            MOVE "C" TO R2.
            WRITE R2 AFTER ADVANCING 1 LINE.
+           PERFORM SHOW-2.
            STOP RUN.
+       SHOW-1.
+           MOVE LINAGE-COUNTER OF P1 TO W-LC.
+           DISPLAY "  LINAGE-COUNTER P1" W-LC.
+       SHOW-2.
+           MOVE LINAGE-COUNTER OF P2 TO W-LC.
+           DISPLAY "  LINAGE-COUNTER P2" W-LC.

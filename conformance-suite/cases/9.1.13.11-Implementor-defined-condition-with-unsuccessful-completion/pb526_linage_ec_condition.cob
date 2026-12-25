@@ -92,10 +92,11 @@
       *>         page body, so this is a page overflow WRITE and GR6 b) 3
       *>         re-reads the operands during it — reading 0, which
       *>         violates value rule 1. The declarative for LPA fires
-      *>         (USE-A), reading FS=90 and LC=000 MID-STATEMENT, and on
-      *>         its return execution continues with the DISPLAY
-      *>         FOLLOWING the WRITE. That DISPLAY is A-W2 and it reads
-      *>         the same 90 / 000.
+      *>         (USE-A), reading FS=90, and on its return execution
+      *>         continues with the DISPLAY FOLLOWING the WRITE. That
+      *>         DISPLAY is A-W2 and it reads 90 / 000: the text sets
+      *>         the counter to 0 "If execution continues", so USE-A
+      *>         does not show it.
       *> A-W3    "all subsequent WRITE statements referencing the file
       *>         cause the EC-I-O-LINAGE exception condition to continue
       *>         to exist": the same status, the same declarative, the
@@ -123,7 +124,8 @@
       *> specified 0 silently took GR1's reading and the program ran to
       *> completion printing NO-EOP).
       *> B-OPEN  the violation is detected at the completion of the OPEN
-      *>         OUTPUT (GR6 b) 1), so USE-B fires there: FS=90, LC=000.
+      *>         OUTPUT (GR6 b) 1), so USE-B fires there: FS=90; LC=000
+      *>         at B-OPEN.
       *>         The connector STAYS OPEN — GR6 b) 2's "until the file is
       *>         closed" and "all subsequent WRITE statements referencing
       *>         the file" both presuppose it. (COBOL-85 has no such
@@ -176,13 +178,11 @@
        ERR-A-SECT SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON LPA.
        ERR-A-PARA.
-           MOVE LINAGE-COUNTER OF LPA TO LA.
-           DISPLAY "USE-A FS=" FS-A " LC=" LA.
+           DISPLAY "USE-A FS=" FS-A.
        ERR-B-SECT SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON LPB.
        ERR-B-PARA.
-           MOVE LINAGE-COUNTER OF LPB TO LB.
-           DISPLAY "USE-B FS=" FS-B " LC=" LB.
+           DISPLAY "USE-B FS=" FS-B.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        MAIN-P.
