@@ -7,7 +7,7 @@
       *> requires: [A.4.10]
       *> source-format: fixed
       *>---
-      *> §2002:11.5.3 GR4: "Parameter-name-1 may be specified within
+      *> §2002:11.5.3 GR4: "Parameter-name-1 shall be specified within
       *> this interface definition only where a class-name or an
       *> interface-name is permitted." T is the parameter-name of the
       *> interface, and the linkage section of its method prototype

@@ -62,4 +62,9 @@
                - 5.0000001E-34) - 1) * 1.0E+33
            MOVE T TO T-E
            DISPLAY "BELOW-TIE-2=" T-E
+      *> (-1 - 2.5E-33) is the exact tie between -1.0...02 and -1.0...03 at the 34th digit: the value
+      *> farther from zero is the lesser one, so the result is -3 (a tie rounded up gives -2).
+           COMPUTE T = ((-1 - 2.5E-33) + 1) * 1.0E+33
+           MOVE T TO T-E
+           DISPLAY "NEGATIVE-TIE=" T-E
            STOP RUN.
