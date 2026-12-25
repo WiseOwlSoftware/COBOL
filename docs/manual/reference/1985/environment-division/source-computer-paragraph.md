@@ -122,11 +122,12 @@ ALWAYS SHOWN
 ## Proven by
 
 <!-- generated:proven-by -->
-33 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb1088_dbg_contained`
 - `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb5920-source-computer-literal-name`
 - `conformance-suite/cases/12.3.5-SOURCE-COMPUTER/pb6011-source-computer-reserved-word-name`
+- `conformance-suite/cases/IV.6.2.3@1985-Structure/1985-FMT-IV_6_2_3_1`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-FMT-VI_4_3_2`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_4-4`
