@@ -1860,7 +1860,8 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
     {
         var c = new OccursSpec
         {
-            Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand, DependingOccurrence = s.DependingOccurrence,
+            Min = s.Min, Max = s.Max, DependingOperand = s.DependingOperand, DependingAt = s.DependingAt,
+            DependingOccurrence = s.DependingOccurrence,
             DependingWritten = s.DependingWritten,
             IsDynamic = s.IsDynamic,
             CapacityName = s.CapacityName, CapacityNameWritten = s.CapacityNameWritten, InitialCap = s.InitialCap, ExpectedMax = s.ExpectedMax,
