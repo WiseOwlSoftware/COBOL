@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_1_3-6
-      *> rules: [2014-GR-14.9.1.3-6, 2014-RV-15.18-p1]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.1.3-6, 2014-RV-15.18-p1,
+      *>    2002-GR-14.8.1.3-6, GR-14.9.1.4-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.1.3 GR6 (ACCEPT statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -12,6 +12,12 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ACCGR6.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER.
+           SUITE-COMPUTER PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
+       SPECIAL-NAMES.
+           ALPHABET ISO-SEQ IS STANDARD-1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 C1            PIC X(21).

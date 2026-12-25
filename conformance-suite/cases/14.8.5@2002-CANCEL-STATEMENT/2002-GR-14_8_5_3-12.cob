@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_5_3-12
-      *> rules: [2002-GR-14.8.5.3-12, 2014-GR-14.9.5.3-12]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-14.8.5.3-12, 2014-GR-14.9.5.3-12,
+      *>    GR-14.9.5.4-12]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.5.3 GR12 (CANCEL statement). An output test: the

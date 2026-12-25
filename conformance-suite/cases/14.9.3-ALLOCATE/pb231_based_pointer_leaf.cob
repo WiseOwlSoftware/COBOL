@@ -214,7 +214,12 @@
            DISPLAY "SAME=[" T-N IN S "]"
       *> GR7 - ALL TO VALUE for T-N, THEN TO DEFAULT for T-P, whose
       *> 14.9.20.4 GR6c default is the predefined address NULL.
-           INITIALIZE R WITH FILLER ALL TO VALUE THEN TO DEFAULT
+           FREE WS-RS
+      *> The storage "is initialized as if an INITIALIZE data-name-1
+      *> WITH FILLER ALL TO VALUE THEN TO DEFAULT statement were
+      *> executed" (§2014:14.9.3.3 GR7): T-N takes its VALUE again. An
+      *> ALLOCATE that ignores INITIALIZED prints no VVVV.
+           ALLOCATE R INITIALIZED RETURNING WS-RS
            IF T-P IN R = NULL
               DISPLAY "GR7=NULL"
            ELSE

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1430-invocation-operator-spacing
-*> rules: [FMT-8.4.3.4.2, SR-8.7.4-p1, 2014-SR-8.7.4-p1]
+*> rules: [FMT-8.4.3.4.2, SR-8.7.4-p1, 2014-SR-8.7.4-p1,
+*>    2002-SR-8.7.4-p1]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1430-invocation-operator-spacing-control
 *>---
       *> kb/Work PB1430 - ISO 8.7.4: "The invocation operator is the two
       *> contiguous COBOL characters '::', which shall be immediately
@@ -22,7 +24,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1430N2C "NEW" RETURNING A1.
-           MOVE A1:: "GETNAME" TO W.
+           MOVE A1:: "GETNAME" TO W.  *> <<
            DISPLAY W.
            STOP RUN.
        END PROGRAM PB1430N2.

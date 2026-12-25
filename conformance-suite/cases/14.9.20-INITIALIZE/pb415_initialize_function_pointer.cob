@@ -5,7 +5,6 @@
 *>    2014-GR-14.9.19.3-4, 2014-FMT-14.9.19.1, 2014-GR-14.9.19.3-2]
 *> accept: [2014]
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        FUNCTION-ID. PBF415D.

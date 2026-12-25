@@ -285,10 +285,10 @@ public sealed class DeclarativesStructuralRulesTests
         Assert.DoesNotContain(d, x => x.Contains("COBOL2378"));
     }
 
-    /// <summary>COBOL9760: SR11 is about the statements of the procedure itself. Of GENERATE, INITIATE and TERMINATE §1985:XIII.4.9.3 SR3 says
-    /// that a PERFORM of the procedure must not have them in its range; of a store into a control data item SR4 does not. So a
-    /// store the procedure reaches through a PERFORM is legal at every edition, and is warned of, once, at the PERFORM (kb/Work PB9230). The
-    /// range is the whole of what runs under the PERFORM: a paragraph, a THRU range, and a paragraph performed from one.</summary>
+    /// <summary>COBOL9760: §2023:14.9.49.3 SR11 forbids the procedure to alter a control data item and does not say whether a performed
+    /// statement counts (docs/CONFORMANCE.md D-RW-PERFORMED-CONTROL-STORE), so a store the procedure reaches through a PERFORM is warned of,
+    /// once, at the PERFORM, and not refused. The range is the whole of what runs under the PERFORM: a paragraph, a THRU range, and a
+    /// paragraph performed from one.</summary>
     [Theory]
     [InlineData(85, "PERFORM E-P", "§1985:XIII.4.9.3 SR4")]
     [InlineData(2002, "PERFORM E-P", "§2002:14.8.45.2 SR11")]
@@ -297,7 +297,7 @@ public sealed class DeclarativesStructuralRulesTests
     [InlineData(85, "PERFORM E-N THRU E-Q", "§1985:XIII.4.9.3 SR4")]
     [InlineData(2023, "PERFORM E-N THRU E-Q", "§2023:14.9.49.3 SR11")]
     [InlineData(2023, "IF WS-N = 0 PERFORM E-Q 2 TIMES END-IF", "§2023:14.9.49.3 SR11")]
-    public void AStoreIntoAControlDataItemInAPerformedRange_IsLegalAndWarnedOf(int level, string statement, string citation)
+    public void AStoreIntoAControlDataItemInAPerformedRange_IsWarnedOf(int level, string statement, string citation)
     {
         var d = BindDiagnostics(PerformingReportProgram(statement), level);
         Assert.Single(d, x => x.Contains("COBOL9760") && x.Contains("changes the control data item 'WS-GRP'") && x.Contains(citation));

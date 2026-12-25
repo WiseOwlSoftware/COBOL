@@ -30,4 +30,9 @@
            ELSE
                DISPLAY "NUMERIC BAD"
            END-IF
+           IF FUNCTION VARIANCE(7) = 0
+               DISPLAY "ONE ARGUMENT 0"
+           ELSE
+               DISPLAY "ONE ARGUMENT WRONG"
+           END-IF
            STOP RUN.

@@ -483,7 +483,7 @@ title alone and the headings start on page 2.
 ## Proven by
 
 <!-- generated:proven-by -->
-72 conformance-suite test(s) name a rule of this entry in their header:
+76 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/pb957_next_group_control_85`
@@ -550,6 +550,10 @@ title alone and the headings start on page 2.
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-first-detail`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-its-own-page-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-past-the-page`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-page-footing-below-the-page`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-page-footing-on-the-footing-line`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-report-heading-above-the-heading-line`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85_page_footing_on_the_last_line`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_bf36_07`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f29_02`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03`

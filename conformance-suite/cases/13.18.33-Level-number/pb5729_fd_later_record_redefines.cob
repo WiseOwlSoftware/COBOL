@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5729_fd_later_record_redefines
-      *> rules: [GR-13.18.33.4-3]
+      *> rules: [GR-13.18.33.4-3, 2014-GR-13.18.33.3-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,0 +1,7 @@
+{"rule-digest": "88c04916db9609b7",
+ "parts": [
+  {"id": "external", "text": "shall not be used as the name of an external record and as the name of any other external data item", "observable": "yes", "restricts": "yes"},
+  {"id": "global", "text": "shall not be used as the name of an item possessing the global attribute and as the name of any other data item described in the source element that describes that global data item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5073-global-data-name-duplicated", "test-digest": "7252524373235d58", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "same-data-name-for-two-external-items-85", "test-digest": "23f3ecb9117f2b2a", "shows": ["external"], "how": "read", "reader": "opus"}]}

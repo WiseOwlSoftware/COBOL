@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: ordinal_date_year_bounds
-      *> rules: [GR-15.3.1.5-p1]
+      *> rules: [GR-15.3.1.5-p1, 2014-GR-15.3.1.1.4-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

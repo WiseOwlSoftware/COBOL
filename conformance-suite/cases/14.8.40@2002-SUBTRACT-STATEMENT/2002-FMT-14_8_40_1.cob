@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-FMT-14_8_40_1
-      *> rules: [2002-FMT-14.8.40.1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-14.8.40.1, FMT-14.9.44.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.40.1 (SUBTRACT statement). An output test: the

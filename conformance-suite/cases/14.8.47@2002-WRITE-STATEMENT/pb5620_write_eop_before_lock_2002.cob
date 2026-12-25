@@ -1,11 +1,11 @@
 *>--- conformance-case
 *> id: pb5620_write_eop_before_lock_2002
-*> rules: [2002-SR-14.8.47.2-2, 2002-SR-14.8.47.2-18, 2002-SR-14.8.47.2-19]
+*> rules: [2002-SR-14.8.47.2-2, 2002-SR-14.8.47.2-18, 2002-SR-14.8.47.2-19,
+*>    2002-FMT-14.8.47.1]
 *> accept: [2002]
 *> constructs: [write-lock-phrases-after-end-of-page-2002]
 *> requires: [A.3-37, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB5620 - the 2002 Format 1 (sequential) WRITE writes its END-OF-PAGE phrases BEFORE [ retry-phrase ] and
 *> WITH LOCK / WITH NO LOCK (§2002:14.8.47.1, rendered PDF page 580); 2014 moved the pair before them (§2014:E.2

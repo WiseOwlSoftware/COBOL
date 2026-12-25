@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: renames_without_redefines
       *> rules: [SR-13.18.44.3-2, 2014-SR-13.18.44.2-2,
-      *>    2002-SR-13.16.42.2-2, 1985-SR-VI.5.10.3-2]
+      *>    2002-SR-13.16.42.2-2, 1985-SR-VI.5.10.3-2, FMT-13.16.2,
+      *>    2002-FMT-13.14.1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

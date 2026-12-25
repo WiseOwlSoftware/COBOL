@@ -31,11 +31,11 @@
        PH-USE SECTION.
            USE BEFORE REPORTING PHG.
        PH-PARA.
-           PERFORM GEN-PARA.
+<<         PERFORM GEN-PARA.
        ERR-USE SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON RPT-FILE.
        GEN-PARA.
-           CONTINUE.
+<<         CONTINUE.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.

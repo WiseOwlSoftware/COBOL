@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf28_03
-      *> rules: [1985-SR-IX.4.8.3-5, 1985-SR-IX.4.8.3-6, 1985-GR-IX.4.8.4-4]
+      *> rules: [1985-SR-IX.4.8.3-5, 1985-SR-IX.4.8.3-6, 1985-GR-IX.4.8.4-4,
+      *>     1985-FMT-IX.4.8.2]
       *> accept: [85, 2002, 2014]
       *> requires: [A.3-32, A.3-34, A.3-36]
       *> source-format: fixed

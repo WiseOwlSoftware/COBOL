@@ -1,0 +1,4 @@
+GENERATE D1             1
+GENERATE D1             2
+GENERATE R              2
+GENERATE R, K CHANGED   3

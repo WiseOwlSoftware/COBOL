@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb577_odo_value_initial_state
-      *> rules: [GR-13.18.63.4-6, GR-13.18.63.4-9, 1985-GR-VI.5.15.6-6,
-      *>    2014-GR-13.18.63.3-6]
+      *> rules: [GR-13.18.63.4-6, GR-13.18.63.4-9,
+      *>    1985-GR-VI.5.15.6-6, 2014-GR-13.18.63.3-6,
+      *>    2002-GR-13.16.61.3-6]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

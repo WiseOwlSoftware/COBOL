@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_3_3-1
       *> rules: [2002-GR-14.8.3.3-1, 2014-GR-14.9.3.3-1,
-      *>    2014-FMT-14.9.3.1]
-      *> accept: [2002, 2014]
+      *>    2014-FMT-14.9.3.1, GR-14.9.3.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.3.3 GR1 (ALLOCATE statement). An output test: the

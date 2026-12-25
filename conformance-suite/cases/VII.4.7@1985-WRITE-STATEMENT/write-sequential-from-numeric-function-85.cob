@@ -10,8 +10,8 @@
       *> function-identifier, it must reference an alphanumeric
       *> function. Record-name-1 and identifier-1 must not reference
       *> the same storage area." The marked statement breaks it: a
-      *> numeric function (which §1985:IV.4.3.4 bars outside arithmetic
-      *> expressions too).
+      *> numeric function (which §1985:IV.4.3.8.3.3 SR4 bars outside
+      *> arithmetic expressions too).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C5W0A.
        ENVIRONMENT DIVISION.

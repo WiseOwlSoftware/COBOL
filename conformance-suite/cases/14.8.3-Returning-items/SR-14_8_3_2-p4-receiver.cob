@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-14_8_3_2-p4-receiver
-      *> rules: [SR-14.8.3.2-p4]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.8.3.2-p4, 2014-SR-14.8.2.1-p4,
+      *>    2002-SR-14.7.2.1-p3]
+      *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: tables_correspond_by_their_positions
-      *> rules: [GR-8.5.1.12.2-p2]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.5.1.12.2-p2, 2014-GR-8.5.1.9.1-p2]
+      *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
       *>---

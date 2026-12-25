@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb77_move_past_the_carrier
 *> rules: [GR-12.3.6.4-4, GR-14.6.8.2-1, GR-14.6.8.2-2, GR-14.6.8.2-4,
-*>    GR-14.6.13.1.3-8, DOC-A.1-70, 2014-GR-14.6.8.1-4, 2014-DOC-A.1-63]
+*>    GR-14.6.13.1.3-8, DOC-A.1-70, 2014-GR-14.6.8.1-4, 2014-DOC-A.1-63,
+*>    2014-GR-14.6.8.1-1]
 *> accept: {from: 2002}
 *> requires: [A.3-22]
 *> source-format: free

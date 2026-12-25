@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7032_indexed_fd_record_forms_85
-      *> rules: [1985-SR-IX.3.2.3-1, 1985-SR-IX.3.2.3-3]
+      *> rules: [1985-SR-IX.3.2.3-1, 1985-SR-IX.3.2.3-3,
+      *>     1985-FMT-IX.3.2.2]
       *> accept: [85]
       *> source-format: fixed
       *>---

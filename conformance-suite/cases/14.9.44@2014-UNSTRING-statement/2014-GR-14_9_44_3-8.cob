@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_44_3-8
-      *> rules: [2014-GR-14.9.44.3-8]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.44.3-8, GR-14.9.48.4-8,
+      *>    2002-GR-14.8.44.3-8]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.44.3 GR8 (UNSTRING statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

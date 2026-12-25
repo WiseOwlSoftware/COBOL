@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf02_05
-      *> rules: [1985-GR-VI.6.27.4-8]
-      *> accept: [85, 2002, 2014]
+      *> rules: [1985-GR-VI.6.27.4-8, GR-14.9.48.4-7]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.27.4 GR8 - a figurative constant delimiter stands for

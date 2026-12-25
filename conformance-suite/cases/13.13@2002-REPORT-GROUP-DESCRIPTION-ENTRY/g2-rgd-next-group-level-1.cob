@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-rgd-next-group-level-1
       *> rules: [2002-SR-13.13.2-6, 2014-SR-13.15.2-6,
-      *>    2014-FMT-13.18.37.1]
+      *>    2014-FMT-13.18.37.1, 2002-FMT-13.16.35.1]
       *> accept: [2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed

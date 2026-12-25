@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2-class-boolean-on-numeric
-      *> rules: [2002-SR-8.8.4.1.3.2-4]
+      *> rules: [2002-SR-8.8.4.1.3.2-4, SR-8.8.4.4.3-5,
+      *>    2014-SR-8.8.4.1.3.2-5]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-class-boolean-on-numeric-control
       *>---
       *> §2002:8.8.4.1.3.2 SR4: "BOOLEAN shall not be specified if the
       *> category of the data item referenced by identifier-1 is
@@ -19,5 +21,5 @@
        01  OP PIC 9(4) VALUE 12.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF OP IS BOOLEAN DISPLAY "B" END-IF
+<<         IF OP IS BOOLEAN DISPLAY "B" END-IF
            STOP RUN.

@@ -1,0 +1,5 @@
+{"rule-digest": "789b6be8fb005a72",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "reference-modifier-on-a-numeric-function", "test-digest": "050402d542612287", "shows": ["rule"], "how": "read", "reader": "opus"}]}

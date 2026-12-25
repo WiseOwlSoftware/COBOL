@@ -503,7 +503,7 @@ public static class DiagnosticCatalog
         + "obligation is §2023:14.9.30.4 GR13c, which transfers control to NOT INVALID KEY on a successful read.",
         "ISO §2023:14.9.10.3 SR2 · §2023:14.9.35.3 SR2 · §2023:14.9.51.3 SR2 · §2023:14.9.51.3 SR3 · §2023:14.9.30.3 SR6 · §2023:14.9.30.3 SR7 "
         + "· §2023:14.9.30.3 SR8 · §2023:14.9.30.3 SR9 · §2023:14.9.30.4 GR19 · §2023:14.9.30.2 Format 1",
-        Rule1985: "§1985:IX.4.5.2 / §1985:IX.4.5.3 SR4 / §1985:IX.4.5.3 SR6 / §1985:IX.4.9.2 / §1985:VII.4.4.2 / §1985:VII.4.5.2 / §1985:VII.4.7.2 / §1985:VIII.4.3.3 SR1 / §1985:VIII.4.5.2 / §1985:VIII.4.5.3 SR2 / §1985:VIII.4.5.3 SR4 / §1985:VIII.4.6.3 SR3 / §1985:VIII.4.9.2");
+        Rule1985: "§1985:IX.4.3.3 SR1 / §1985:IX.4.5.2 / §1985:IX.4.5.3 SR4 / §1985:IX.4.5.3 SR6 / §1985:IX.4.9.2 / §1985:VII.4.4.2 / §1985:VII.4.5.2 / §1985:VII.4.7.2 / §1985:VIII.4.3.3 SR1 / §1985:VIII.4.5.2 / §1985:VIII.4.5.3 SR2 / §1985:VIII.4.5.3 SR4 / §1985:VIII.4.6.3 SR3 / §1985:VIII.4.9.2");
     // The MIRROR of COBOL1720, and the falsely-PERMISSIVE twin of the OCR's falsely-restrictive bias.
     // §2023:5.2.6.2 makes BRACKETS the only thing that lets a portion of a general format be
     // omitted, and §2023:5.2.2 makes an underlined keyword required subject to those conventions — so a phrase
@@ -4621,7 +4621,7 @@ public static class DiagnosticCatalog
         + "bind — the statement is not run.",
         "ISO §2023:14.9.2.3 / §2023:14.9.16.3 / §2023:14.9.21.3 / §2023:14.9.25.3 / §2023:14.9.32.3 / §2023:14.9.34.3 / §2023:14.9.35.3 / "
         + "§2023:14.9.40.3 / §2023:14.9.44.3 / §2023:14.9.46.3 / §2023:14.9.51.3",
-        Rule1985: "§1985:IV.4.2.2.1.2 / §1985:IV.4.2.2.2.1 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.4.4 GR2 / §1985:IX.2.4.3 SR1 / §1985:IX.4.6.3 SR2 / §1985:IX.4.9.3 SR2 / §1985:VI.4.5.4 GR2 / §1985:VI.5.14.3 SR5 / §1985:VI.6.18.3 SR3 / §1985:VI.6.19.3 SR3 / §1985:VI.6.22.2 / §1985:VI.6.22.3 SR3 / §1985:VI.6.23.3 SR5 / §1985:VI.6.23.3 SR6 / §1985:VI.6.25.3 SR1 / §1985:VI.6.4.3 GR3 / §1985:VI.6.6.3 SR1 / §1985:VII.4.5.3 SR2 / §1985:VII.4.7.3 SR2 / §1985:VIII.2.4.3 SR4 / §1985:VIII.4.6.3 SR2 / §1985:VIII.4.9.3 SR2 / §1985:X.1.3.8.2 GR3a / §1985:XI.4.1.2 / §1985:XI.4.1.3 SR10 / §1985:XI.4.1.3 SR11 / §1985:XI.4.1.3 SR2 / §1985:XI.4.1.3 SR3 / §1985:XI.4.1.3 SR4 / §1985:XI.4.1.3 SR5 / §1985:XI.4.1.3 SR7 / §1985:XI.4.1.3 SR8 / §1985:XI.4.2.3 SR1 / §1985:XI.4.3.3 SR2 / §1985:XI.4.4.2 / §1985:XI.4.4.3 SR10 / §1985:XI.4.4.3 SR2 / §1985:XI.4.4.3 SR3 / §1985:XI.4.4.3 SR4 / §1985:XI.4.4.3 SR6 / §1985:XI.4.4.3 SR8 / §1985:XI.4.4.3 SR9 / §1985:XIII.4.3.3 SR1 / §1985:XIII.4.4.3 SR1 / §1985:XIII.4.7.3 SR1");
+        Rule1985: "§1985:IV.4.2.2.1.2 / §1985:IV.4.2.2.2.1 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.4.4 GR2 / §1985:IX.2.4.3 SR1 / §1985:IX.4.6.3 SR2 / §1985:IX.4.9.3 SR2 / §1985:VI.4.5.4 GR2 / §1985:VI.5.14.3 SR5 / §1985:VI.6.18.3 SR3 / §1985:VI.6.19.3 SR3 / §1985:VI.6.22.2 / §1985:VI.6.22.3 SR3 / §1985:VI.6.23.3 SR5 / §1985:VI.6.23.3 SR6 / §1985:VI.6.25.3 SR1 / §1985:VI.6.26.3 SR1 / §1985:VI.6.4.3 GR3 / §1985:VI.6.6.3 SR1 / §1985:VII.4.5.3 SR2 / §1985:VII.4.7.3 SR2 / §1985:VIII.2.4.3 SR4 / §1985:VIII.4.6.3 SR2 / §1985:VIII.4.9.3 SR2 / §1985:X.1.3.8.2 GR3a / §1985:XI.4.1.2 / §1985:XI.4.1.3 SR10 / §1985:XI.4.1.3 SR11 / §1985:XI.4.1.3 SR2 / §1985:XI.4.1.3 SR3 / §1985:XI.4.1.3 SR4 / §1985:XI.4.1.3 SR5 / §1985:XI.4.1.3 SR7 / §1985:XI.4.1.3 SR8 / §1985:XI.4.2.3 SR1 / §1985:XI.4.3.3 SR2 / §1985:XI.4.4.2 / §1985:XI.4.4.3 SR10 / §1985:XI.4.4.3 SR2 / §1985:XI.4.4.3 SR3 / §1985:XI.4.4.3 SR4 / §1985:XI.4.4.3 SR6 / §1985:XI.4.4.3 SR8 / §1985:XI.4.4.3 SR9 / §1985:XIII.4.3.3 SR1 / §1985:XIII.4.4.3 SR1 / §1985:XIII.4.7.3 SR1");
     /// <summary>COBOL2700 — a SORT or MERGE statement written where its syntax rules bar it. The
     /// FILE-format SORT "shall not appear in imperative-statement-1 of an exception-checking PERFORM statement, in an
     /// input or output procedure, or in a declarative procedure" (§2023:14.9.40.3 SR3, FORMAT 1 — a table SORT is not
@@ -7691,7 +7691,7 @@ public static class DiagnosticCatalog
     //    reallocated.
 
     /// <summary>§2023:14.9.49.3 SR3 — a statement in a declarative procedure references a nondeclarative procedure, and
-    /// the statement is not RESUME. A WARNING by determination (docs/CONFORMANCE.md §3): §2023:4.2.2 asks
+    /// the statement is not RESUME (of a debugging section, §1985:XV.3.2.3 SR2). A WARNING by determination (docs/CONFORMANCE.md §3): §2023:4.2.2 asks
     /// only for a warning mechanism, the reference is executable as written, and the owner's precedence follows
     /// GnuCOBOL, which warns.</summary>
     public static readonly DiagnosticDescriptor DeclarativeReferencesNondeclarative = new(
@@ -7701,7 +7701,7 @@ public static class DiagnosticCatalog
         + "nondeclarative procedures except in a RESUME statement.\" The program compiles and the statement runs "
         + "as written; the warning is the §2023:4.2.2 indication that the source is outside the standard.",
         "ISO §2023:14.9.49.3 SR3",
-        Rule1985: "§1985:IX.4.8.4 GR2 / §1985:VII.4.6.4 GR2 / §1985:VIII.4.8.4 GR2 / §1985:XIII.4.9.4 GR2");
+        Rule1985: "§1985:IX.4.8.4 GR2 / §1985:VII.4.6.4 GR2 / §1985:VIII.4.8.4 GR2 / §1985:XIII.4.8.4 GR2 / §1985:XIII.4.9.4 GR2 / §1985:XV.3.2.3 SR2");
 
     /// <summary>§2023:14.9.49.3 SR4 — a procedure of a declarative section is referenced from outside that section by a
     /// statement other than PERFORM. An ERROR by determination (docs/CONFORMANCE.md §3).</summary>
@@ -7741,18 +7741,18 @@ public static class DiagnosticCatalog
         "ISO §2023:14.9.49.3 SR10 / SR11",
         Rule1985: "§1985:XIII.4.9.3 SR3 / §1985:XIII.4.9.3 SR4");
 
-    /// <summary>COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11
-    /// ("A USE BEFORE REPORTING procedure shall not alter the value of any control data item") is a rule about the procedure's own
-    /// statements: §1985:XIII.4.9.3 SR3 says of GENERATE, INITIATE and TERMINATE, in a sentence of its own, that a PERFORM of the
-    /// procedure must not have them in its range, and SR4 says no such thing of a store. The program is legal at every edition, so this is
-    /// an advisory, never a refusal: the store changes the value the control break test compares.</summary>
+    /// <summary>COBOL9760 — a PERFORM in a USE BEFORE REPORTING procedure whose range stores into a control data item. §2023:14.9.49.3 SR11:
+    /// "A USE BEFORE REPORTING procedure shall not alter the value of any control data item." The rule speaks of the effect of the
+    /// procedure and does not say whether a performed statement counts (§1985:XIII.4.9.3 SR3 names the range of a PERFORM for
+    /// GENERATE, INITIATE and TERMINATE; SR4 does not), so this is a warning, never a refusal (docs/CONFORMANCE.md
+    /// D-RW-PERFORMED-CONTROL-STORE): the store changes the value the control break test compares.</summary>
     public static readonly DiagnosticDescriptor BeforeReportingPerformAltersControl = new(
         "COBOL9760", "before-reporting-perform-alters-control", DiagnosticSeverity.Warning,
-        "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The rule \"A USE BEFORE "
-        + "REPORTING procedure shall not alter the value of any control data item\" (ISO §2023:14.9.49.3 SR11) is about the statements of the "
-        + "procedure itself, so the program is legal, but the store has the effect the rule guards against: \"A control break occurs when a change of value is "
-        + "detected in a control data item during the execution of a GENERATE statement\" (§2023:13.8.6.3), and the changed value is the one "
-        + "the next GENERATE statement tests.",
+        "The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The standard forbids the "
+        + "procedure to alter the item (ISO §2023:14.9.49.3 SR11: \"A USE BEFORE REPORTING procedure shall not alter the value of any control "
+        + "data item.\") and does not say whether a performed statement counts, so the program compiles. The store affects the control "
+        + "break: \"A control break occurs when a change of value is detected in a control data item during the execution of a GENERATE "
+        + "statement\" (§2023:13.8.6.3), and the changed value is the one the next GENERATE statement tests.",
         "ISO §2023:14.9.49.3 SR11", Rule1985: "§1985:XIII.4.9.3 SR4");
 
     /// <summary>§2023:11.9.7 — an ENTRY-CONVENTION clause written where §2023:11.9.7.3 SR1 does not permit it, or naming an

@@ -2,7 +2,8 @@
       *> id: 2014-SR-8_3_1_2_1_2-1
       *> rules: [2014-SR-8.3.1.2.1.2-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2014]}
+      *> control: 2014-SR-8_3_1_2_1_2-1-control
       *>---
       *> §2014:8.3.1.2.1.2 SR1 (Alphanumeric literals). A refusal: the
       *> rule forbids line 7 of the program below, and WiseOwl refuses
@@ -15,7 +16,7 @@
        WORKING-STORAGE SECTION.
        01 W PIC X(8192).
        PROCEDURE DIVISION.
-           MOVE "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
+<<         MOVE "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
       -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA

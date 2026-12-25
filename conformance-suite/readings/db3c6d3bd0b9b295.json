@@ -1,0 +1,9 @@
+{"rule-digest": "db3c6d3bd0b9b295",
+ "parts": [
+  {"id": "object", "text": "Identifier-1 shall be an object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "universal", "text": "neither a universal object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "null", "text": "nor the predefined object reference NULL shall be specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c20-property-of-universal-reference", "test-digest": "1fb85c8b2d927cab", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "pb1425-property-object-null", "test-digest": "9953cd3b5b7f7af8", "shows": ["null"], "how": "read", "reader": "opus"},
+  {"test": "pb7805-property-of-an-elementary-item", "test-digest": "dd6126dbbeb11fea", "shows": ["object"], "how": "read", "reader": "opus"}]}

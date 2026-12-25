@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2imi04-inline-invocation-returning-any-length
-      *> rules: [2002-SR-8.4.2.4.2-4, 2014-SR-8.4.2.4.2-4]
+      *> rules: [2002-SR-8.4.2.4.2-4, 2014-SR-8.4.2.4.2-4,
+      *>    SR-8.4.3.4.3-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2imi04-inline-invocation-returning-any-length-control
       *>---
       *> §2002:8.4.2.4.2 SR4 - "The data item referenced in the RETURNING
       *> phrase of the invoked method's procedure division header shall
@@ -27,7 +29,7 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE G2IMI04C "NEW" RETURNING OBJ.
-           MOVE OBJ :: "GETV" TO W.
+<<         MOVE OBJ :: "GETV" TO W.
            DISPLAY "W=" W.
            STOP RUN.
        END PROGRAM G2IMI04.

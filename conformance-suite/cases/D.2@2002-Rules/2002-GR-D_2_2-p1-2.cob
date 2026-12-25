@@ -4,7 +4,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.4.6]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:D.2.2 p1 (?). An output test: the program must translate
       *> and run at 2002 and DISPLAY exactly the lines its .out holds,

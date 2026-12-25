@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_45_3-9
-      *> rules: [2014-GR-14.9.45.3-9]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.45.3-9, GR-14.9.49.4-9]
+      *> accept: {from: 2014}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.45.3 GR9 (USE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

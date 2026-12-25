@@ -1,14 +1,15 @@
 *>--- conformance-case
 *> id: external-linage-externality-at-2023
 *> rules: [GR-14.8.4.2-p1]
+*> flag: {kind: syntax, at: {from: 2023}, why: "the 2023 text states the rule among its general rules of conformance"}
+*> control: external_file_linage_item_is_external
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
-*> ISO 14.8.4.2 conjunct 1 (Annex E.2 item 9): at >=2023 a LINAGE data item of an external
-*> file connector shall ITSELF be an external data item. Here a SINGLE program declares
-*> FD F IS EXTERNAL LINAGE IS WS-LN LINES, where WS-LN is a plain (non-external) item. A
-*> LITERAL LINAGE operand would be exempt. The 1985 text has it too (§1985:VII.3.7.4 GR11c,
-*> pb5982-external-linage-not-external); 2002 and 2014 are not screened (kb/Work PB5982).
+*> §2023:14.8.4.2: "For each external file connector, the file status, linage and relative key data items shall be
+*> external data items". WS-LN is the linage item of an external file and has no EXTERNAL clause. Fails if the
+*> marked line is accepted in silence. The 1985 text has the rule too (§1985:VII.3.7.4 GR11c,
+*> pb5982-external-linage-not-external).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. XLNE.
        ENVIRONMENT DIVISION.
@@ -17,7 +18,9 @@
            SELECT F ASSIGN "fdata".
        DATA DIVISION.
        FILE SECTION.
-       FD F IS EXTERNAL LINAGE IS WS-LN LINES.
+       FD F IS EXTERNAL
+           LINAGE IS WS-LN LINES *> <<
+           .
        01 REC PIC X(10).
        WORKING-STORAGE SECTION.
        01 WS-LN PIC 99 VALUE 10.

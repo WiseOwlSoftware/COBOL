@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:A.1.1.2 p2 (Communication section). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
@@ -20,14 +19,14 @@
           05 PART-A.
              10 A1      PIC X(3).
              10 FILLER  PIC X.
-          05 PART-B     PIC 9(2).
+          05 PART-B     PIC X(2).
           05 TBL        OCCURS 3 TIMES PIC X(2).
           05 FILLER     PIC X(75).
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE SPACES TO CD-REC
            MOVE "ABC" TO A1
-           MOVE 42 TO PART-B
+           MOVE "42" TO PART-B
            MOVE "XY" TO TBL (2)
            DISPLAY PART-A
            DISPLAY A1

@@ -7,6 +7,7 @@ using WiseOwl.Cobol.Editions.Diagnostics;
 namespace WiseOwl.Cobol.Compiler.Binding;
 
 using WiseOwl.Cobol.Runtime;
+using WiseOwl.Cobol.Runtime.Exceptions;
 
 /// <summary>
 /// ⛔ THE RUN UNIT'S RULES FOR AN EXTERNAL FILE CONNECTOR'S FILE CONTROL ENTRIES, ASKED OF THE COMPILATION GROUP. Every edition says that the entries of the run unit that describe one external file connector agree, and that
@@ -35,6 +36,12 @@ using WiseOwl.Cobol.Runtime;
 /// under strict, a warning under --permissive), the contract the continuity witnesses need: an 85 NIST program that
 /// violates the new rule (IC227A, two differently-named non-external FILE STATUS items) still compiles under permissive.</item>
 /// </list>
+/// <para>⛔ WHERE TWO DESCRIBERS DISAGREE AND THE CONDITION IS CHECKED, THE RUN TIME ANSWERS. From COBOL-2023 a disagreement of two
+/// runtime elements is a fatal exception condition, EC-EXTERNAL-FILE-MISMATCH for the entries (§2023:14.8.4.4) and
+/// EC-EXTERNAL-DATA-MISMATCH for the items they name (§2023:14.8.4.2). "If checking is not enabled for a fatal exception condition and
+/// the exception condition is detected by the compiler, the implementor is not required to produce executable code"
+/// (§2023:14.6.13.1.3), so a disagreement is refused here when no element of the pair enables the condition, and is the activation's
+/// (<c>ExternalTable</c>) when one does (<see cref="Checked"/>). An item that is not external is the entry's own fault, refused always.</para>
 /// The compile-time reach is the group's source elements, its programs and its classes' OBJECT and FACTORY files (<see cref="Connectors"/>);
 /// cross-compilation sameness is the run time's
 /// (<c>ExternalTable</c>, EC-EXTERNAL-DATA-MISMATCH and EC-EXTERNAL-FILE-MISMATCH).
@@ -69,8 +76,15 @@ internal static class ExternalFileConnectorRules
             .Where(f => f is { IsExternal: true, ExternalName: not null })
             .GroupBy(f => f.ExternalName!, CobolNames.Comparer);
 
+    /// <summary>The files of the elements that enable <paramref name="condition"/> before their environment division (§2023:14.8.4.1), the activated
+    /// half of its check; none before the edition that has the conditions. A class's files are described at no activation the check reads, so they are in none.</summary>
+    private static HashSet<FileModel> Checked(IReadOnlyList<BoundUnit> units, ExternalChecks condition, EditionContext edition) =>
+        !edition.Edition.ExternalDisagreementIsRunTime ? [] : [.. units.Where(u => ((ExternalChecks)u.Data.UnitChecking.ExternalCheckMask & condition) != 0).SelectMany(u => u.Data.Files.Declared)];
+
     public static void Check(IReadOnlyList<BoundUnit> units, IReadOnlyList<OoClassUnit> classes, EditionContext edition)
     {
+        var entriesChecked = Checked(units, ExternalChecks.FileMismatch, edition);
+        var itemsChecked = Checked(units, ExternalChecks.DataMismatch, edition);
         var byExternalName = Connectors(units, classes);
         bool itemsShallBeExternal = edition.Edition.ExternalFileItemsShallBeExternal;
         var newIn2023 = EditionSeverityPolicy.For(ConstructAvailability.Removed, edition.Edition);
@@ -115,9 +129,11 @@ internal static class ExternalFileConnectorRules
                 continue;
             }
 
+            bool itemsAreRunTime = conns.Any(itemsChecked.Contains);   // EC-EXTERNAL-DATA-MISMATCH's, above
+
             // FILE STATUS (VCR 18, new in 2023): if ANY corresponding SELECT specifies FILE STATUS, ALL shall, each naming
             // the same corresponding external data item (§2023:12.4.5.3 GR1i).
-            if (itemsShallBeExternal && conns.Any(f => f.FileStatusOperand is not null))
+            if (itemsShallBeExternal && !itemsAreRunTime && conns.Any(f => f.FileStatusOperand is not null))
                 SameItem(edition, [.. conns.Where(f => !f.FileStatusRefused)], f => f.FileStatusItem?.ExternalItemIdentity(f.FileStatusOccurrence), f => f.ClauseOrEntryAt(f.FileStatusAt),
                     DiagnosticCatalog.ExternalFileStatusConsistency, newIn2023,
                     $"external file '{externalName}': all corresponding SELECT statements in the run unit shall "
@@ -130,7 +146,7 @@ internal static class ExternalFileConnectorRules
             // the same storage (§2023:14.8.4.2 "shall refer to the same corresponding storage"): ExternalItemIdentity carries the
             // item's character positions in the external record, and never a name below the record: not the
             // groups between, not the item's own.
-            if (conns.Any(f => f.Organization == FileOrganization.Relative) && conns.Any(f => f.RelativeKeyOperand is not null))
+            if (!itemsAreRunTime && conns.Any(f => f.Organization == FileOrganization.Relative) && conns.Any(f => f.RelativeKeyOperand is not null))
                 SameItem(edition, [.. conns.Where(f => !f.RelativeKeyRefused)], f => f.RelativeKeyItem?.ExternalItemIdentity(f.RelativeKeyOccurrence), f => f.ClauseOrEntryAt(f.RelativeKeyAt),
                     DiagnosticCatalog.ExternalRelativeKeyConsistency, DiagnosticSeverity.Error,
                     $"external relative file '{externalName}': all corresponding SELECT statements in the run unit "
@@ -145,13 +161,14 @@ internal static class ExternalFileConnectorRules
             // segment's own agreement (FileEntrySegment.Agrees). Pairwise, because the RECORD DELIMITER item's agreement is not
             // transitive (an omitted clause agrees with STANDARD-1 and with BINARY-SEQUENTIAL, which disagree),
             // so agreeing with the first describer proves nothing about the second; the run time compares pairwise too.
-            var seen = new List<IReadOnlyList<FileEntrySegment>>();
+            var seen = new List<(FileModel File, IReadOnlyList<FileEntrySegment> Entry)>();
             foreach (var f in conns)
             {
                 var mine = FileEntryIdentity.Segments(f);
-                var differing = seen.SelectMany(earlier => Enumerable.Range(0, mine.Count).Where(i => !mine[i].Agrees(earlier[i])))
+                var differing = seen.Where(earlier => !entriesChecked.Contains(f) && !entriesChecked.Contains(earlier.File))
+                    .SelectMany(earlier => Enumerable.Range(0, mine.Count).Where(i => !mine[i].Agrees(earlier.Entry[i])))
                     .Select(i => (int?)i).FirstOrDefault();
-                seen.Add(mine);
+                seen.Add((f, mine));
                 if (differing is not { } d) continue;   // one report per entry: the first clause that differs
                 using (edition.At(f.EntryAt))
                     edition.Error(DiagnosticCatalog.ExternalFileEntryDisagreement,

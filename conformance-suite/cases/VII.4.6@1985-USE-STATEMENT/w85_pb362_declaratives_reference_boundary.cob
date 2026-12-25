@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_pb362_declaratives_reference_boundary
-      *> rules: [1985-GR-VII.4.6.4-3, 1985-GR-VIII.4.8.4-3]
+      *> rules: [1985-GR-VII.4.6.4-3, 1985-GR-VIII.4.8.4-3,
+      *>     1985-GR-IX.4.8.4-3, 1985-GR-XIII.4.8.4-3]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

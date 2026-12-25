@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: pb5254-perform-range-transitive-terminate-85
       *> rules: [1985-SR-XIII.4.9.3-3]
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85],
+      *>    conflict: "the PERFORM and the TERMINATE statement in its
+      *>    range"}
       *> control: pb5254-perform-range-transitive-terminate-85-ok
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -43,7 +45,7 @@
        MID-END.
            EXIT.
        FIN-PARA.
-           TERMINATE RPT.
+<<         TERMINATE RPT.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.

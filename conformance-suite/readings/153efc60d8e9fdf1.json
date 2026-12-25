@@ -1,0 +1,7 @@
+{"rule-digest": "153efc60d8e9fdf1",
+ "parts": [
+  {"id": "balanced", "text": "parentheses may appear only in balanced pairs", "observable": "yes", "restricts": "yes"},
+  {"id": "delimiting", "text": "delimiting subscripts, a list of function or method arguments, a reference modifier, arithmetic or boolean expressions, or conditions", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_2-4", "test-digest": "6038f624dd747b11", "shows": ["balanced"], "how": "read", "reader": "opus"},
+  {"test": "parentheses-around-a-move-operand", "test-digest": "c57dc53170ddc3b3", "shows": ["delimiting"], "how": "read", "reader": "opus"}]}

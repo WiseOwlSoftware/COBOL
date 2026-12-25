@@ -1,0 +1,8 @@
+{"rule-digest": "4014c3ef256eb9ec",
+ "parts": [
+  {"id": "point", "text": "shall include a decimal point", "observable": "yes", "restricts": "yes"},
+  {"id": "digits", "text": "The significand shall be 1 through 31 digits in length.", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "If the significand is signed, the floating-point numeric literal is considered to be signed. If the significand is unsigned, the floating-point numeric literal is considered to be positive.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_2_2_2-2", "test-digest": "d52028548593a4a2", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "floating-literal-significand-without-decimal-point", "test-digest": "e133d8ecffed635a", "shows": ["point"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> EC-EXTERNAL-DATA-MISMATCH (ISO §2023:14.8.4.2; raise point §2023:14.9.4.4 GR3e; VCR 15).
       *> §2023:14.8.4.2: for each external file connector, the file status, LINAGE and

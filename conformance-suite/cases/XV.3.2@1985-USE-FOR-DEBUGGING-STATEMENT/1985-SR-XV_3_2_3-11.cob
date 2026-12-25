@@ -1,31 +1,35 @@
       *>--- conformance-case
       *> id: 1985-SR-XV_3_2_3-11
       *> rules: [1985-SR-XV.3.2.3-11]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XV_3_2_3-11-ok
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:XV.3.2.3 SR11 (THE USE FOR DEBUGGING STATEMENT). A
-      *> refusal: the rule forbids line 18 of the program below, and
-      *> WiseOwl refuses it at 85 with COBOL6442 there; a compiler that
-      *> accepts it fails. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XV.3.2.3 SR11: DEBUG-ITEM may be referenced only from
+      *> within a debugging section. P1, a non-declarative paragraph,
+      *> references it. The control references it in the debugging
+      *> section instead. Fails if the marked line is accepted in
+      *> silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DBGTST.
+       PROGRAM-ID. DBGITM.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. COMPUTER-1 WITH DEBUGGING MODE.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  W PIC X(30).
+       01  WS-A PIC X(4) VALUE "ABCD".
+       01  WS-B PIC X(4) VALUE SPACE.
        PROCEDURE DIVISION.
        DECLARATIVES.
-       DBG SECTION.
-           USE FOR DEBUGGING ON P.
-       DBG-1.
-           MOVE DEBUG-ITEM TO W.
+       D1 SECTION.
+           USE FOR DEBUGGING ON P2.
+       D1-PARA.
+           CONTINUE.
        END DECLARATIVES.
-       MAIN SECTION.
-       P.
-           MOVE DEBUG-ITEM TO W.
-           DISPLAY "OK".
+       MAIN-SECT SECTION.
+       P1.
+<<         MOVE DEBUG-ITEM TO WS-B.
+       P2.
+           DISPLAY "DONE".
            STOP RUN.

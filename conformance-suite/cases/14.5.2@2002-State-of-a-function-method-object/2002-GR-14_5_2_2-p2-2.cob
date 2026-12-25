@@ -3,7 +3,6 @@
       *> rules: [2002-GR-14.5.2.2-p2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.2.2 p2: the collating sequence is determined before
       *> object data is placed in the initial state, so VALUE LOW-VALUE

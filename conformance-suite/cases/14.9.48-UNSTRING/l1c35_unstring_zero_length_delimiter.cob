@@ -2,10 +2,9 @@
       *> id: l1c35_unstring_zero_length_delimiter
       *> rules: [GR-14.9.48.4-9, 2014-GR-14.9.44.3-9,
       *>    2014-GR-14.9.44.3-13]
-      *> accept: [2014]
+      *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.48.4 GR9 — a zero-length delimiter item is ignored
       *> "If the data item referenced by identifier-2 or identifier-3 is
@@ -71,6 +70,8 @@
        01 A3 PIC X(4).
        01 P  PIC 99.
        01 T  PIC 9.
+       01 PE PIC Z9.
+       01 TE PIC X.
        PROCEDURE DIVISION.
            PERFORM PRESET
            UNSTRING S DELIMITED BY Z OR ","
@@ -78,14 +79,18 @@
                ON OVERFLOW DISPLAY "ZA OVF"
                NOT ON OVERFLOW DISPLAY "ZA NOT"
            END-UNSTRING
-           DISPLAY "ZA [" A1 "][" A2 "][" A3 "] P=" P " T=" T
+           MOVE P TO PE
+           MOVE T TO TE
+           DISPLAY "ZA [" A1 "][" A2 "][" A3 "] P=" PE " T=" TE
            PERFORM PRESET
            UNSTRING S DELIMITED BY Z OR Z2
                INTO A1 A2 WITH POINTER P TALLYING IN T
                ON OVERFLOW DISPLAY "ZB OVF"
                NOT ON OVERFLOW DISPLAY "ZB NOT"
            END-UNSTRING
-           DISPLAY "ZB [" A1 "][" A2 "] P=" P " T=" T
+           MOVE P TO PE
+           MOVE T TO TE
+           DISPLAY "ZB [" A1 "][" A2 "] P=" PE " T=" TE
            STOP RUN.
        PRESET.
            MOVE "****" TO A1 A2 A3

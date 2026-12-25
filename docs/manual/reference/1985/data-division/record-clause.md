@@ -245,8 +245,9 @@ AFTER END: 13
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
+56 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.32-JUSTIFIED/pb339_into_current_record_85`
 - `conformance-suite/cases/13.18.43-RECORD/c13r-record-above-maximum-flagged`
 - `conformance-suite/cases/13.18.43-RECORD/c13r-record-below-minimum-flagged`
 - `conformance-suite/cases/13.18.43-RECORD/c13r-record-clause-legal`
@@ -261,6 +262,7 @@ AFTER END: 13
 - `conformance-suite/cases/13.18.43-RECORD/pb1276_record_contains_sizes_file`
 - `conformance-suite/cases/13.18.43-RECORD/pb5785_read_into_record_clause_larger`
 - `conformance-suite/cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description`
+- `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5197_record_contains_range_documents_1985`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-FMT-VII_3_8_2`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-1`
@@ -270,6 +272,9 @@ AFTER END: 13
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-15`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-2`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-SR-VII_3_8_3-4`
+- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-contains-too-few`
+- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-record-contains-too-few-control`
+- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/e85-varying-size-from-table`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf22_07`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf23_01`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_bf23_01-use-85`
@@ -293,6 +298,9 @@ AFTER END: 13
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7031_record_varying_sizes_85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/pb7375-record-contains-inverted-85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/w85_l1c23_record_format3_variable`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf24_01`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb3256_fd_record_size_redefiners_add_nothing_85`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-max-use-85`
+- `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-min-use-85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb6854-seq-varying-depending-on-85`
 <!-- /generated:proven-by -->

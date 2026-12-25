@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-add-three-formats
       *> rules: [2002-FMT-14.8.2.1, 2014-GR-14.9.2.3-2,
-      *>    2014-FMT-14.9.2.1]
-      *> accept: [2002, 2014]
+      *>    2014-FMT-14.9.2.1, FMT-14.9.2.2, GR-14.9.2.4-1,
+      *>    GR-14.9.2.4-2, 2002-GR-14.8.2.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.2.1 - the three general formats of ADD, PDF page

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: usage_data_pointer_based_by_set
       *> rules: [2002-SR-13.16.58.2-8, 2014-SR-13.18.60.2-9,
-      *>    SR-13.18.60.3-9]
+      *>    SR-13.18.60.3-9, FMT-13.16.2, 2002-FMT-13.14.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

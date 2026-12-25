@@ -1,0 +1,9 @@
+{"rule-digest": "8ff97d318b89d3dc",
+ "parts": [
+  {"id": "sections", "text": "Identifier-1 shall reference a data item defined in the file section, working-storage section, local-storage section, or linkage section.", "observable": "yes", "restricts": "yes"},
+  {"id": "object-storage", "text": "Identifier-1 shall not be defined in the working-storage or file section of an object or a factory object.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_2_11_2-1-2-of-2002", "test-digest": "243db4fc286f32ce", "shows": ["object-storage"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_2_11_2-1-2", "test-digest": "16b481a6e7db8073", "shows": ["object-storage"], "how": "read", "reader": "opus"},
+  {"test": "address-of-communication-section-item", "test-digest": "3a15500b4df14a73", "shows": ["sections"], "how": "read", "reader": "opus"},
+  {"test": "address-of-report-section-item", "test-digest": "da1bb3abe7145dde", "shows": ["sections"], "how": "read", "reader": "opus"}]}

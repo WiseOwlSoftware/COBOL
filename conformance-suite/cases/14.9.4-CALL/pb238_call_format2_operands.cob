@@ -1,11 +1,11 @@
 *>--- conformance-case
 *> id: pb238_call_format2_operands
 *> rules: [SR-14.9.4.3-17, SR-14.9.4.3-23, GR-14.9.4.4-8, GR-14.9.4.4-9,
-*>    2014-SR-14.9.4.2-23, 2014-GR-14.9.4.3-8, 2014-SR-14.9.4.2-22]
+*>    2014-SR-14.9.4.2-23, 2014-GR-14.9.4.3-8, 2014-SR-14.9.4.2-22,
+*>    2014-FMT-14.9.4.1, FMT-14.9.4.2]
 *> accept: {from: 2014}
 *> requires: [A.3-22]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB238 - ISO 14.9.4.4 GR8: "An argument that consists merely of a single identifier or
       *> literal is regarded as an identifier or literal rather than an arithmetic or boolean expression."
@@ -81,11 +81,14 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB238S4.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 LB-X PIC X(4).
        LINKAGE SECTION.
        01 LB PIC 1(4) USAGE BIT.
        PROCEDURE DIVISION USING BY REFERENCE LB.
        M4.
-           DISPLAY "S4=" LB
+           MOVE LB TO LB-X
+           DISPLAY "S4=" LB-X
            GOBACK.
        END PROGRAM PB238S4.
 
@@ -106,12 +109,15 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB238S6.
        DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 LB6-X PIC X(4).
        LINKAGE SECTION.
        01 LT PIC X(2).
        01 LB6 PIC 1(4) USAGE BIT.
        PROCEDURE DIVISION USING BY REFERENCE LT LB6.
        M6.
-           DISPLAY "S6=" LT " " LB6
+           MOVE LB6 TO LB6-X
+           DISPLAY "S6=" LT " " LB6-X
            GOBACK.
        END PROGRAM PB238S6.
        END PROGRAM PB238OPS.

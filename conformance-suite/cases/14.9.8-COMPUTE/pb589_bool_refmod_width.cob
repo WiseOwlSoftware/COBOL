@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb589_bool_refmod_width
 *> rules: [GR-14.9.8.4-3, 2002-GR-14.8.7.3-3, 2014-GR-14.9.7.3-3]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB589 - a boolean operand whose LENGTH is a run-time

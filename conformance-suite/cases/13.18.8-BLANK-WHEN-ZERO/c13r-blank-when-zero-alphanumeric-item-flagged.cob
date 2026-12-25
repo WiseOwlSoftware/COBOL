@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: c13r-blank-when-zero-alphanumeric-item-flagged
       *> rules: [2014-SR-13.18.8.2-1, SR-13.18.8.3-1,
-      *>     1985-SR-VI.5.4.3-1]
+      *>    1985-SR-VI.5.4.3-1, 2002-SR-13.16.8.2-1]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13r-blank-when-zero-clause-legal
       *> source-format: fixed

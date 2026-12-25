@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2002-alnum-literal-zero-length-quote
-      *> rules: [2002-FMT-8.3.1.2.1.1, 2002-SR-8.3.1.2.1.2-1]
+      *> rules: [2002-FMT-8.3.1.2.1.1, 2002-SR-8.3.1.2.1.2-1,
+      *>    1985-SR-IV.4.2.2.2.1-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85, 2002]}
+      *> control: g2002-alnum-literal-zero-length-quote-control
       *>---
       *> §2002:8.3.1.2.1.1 writes the content of every alphanumeric
       *> literal
@@ -16,5 +18,6 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        PROCEDURE DIVISION.
-           DISPLAY ""
+       MAIN-PARA.
+<<         DISPLAY ""
            STOP RUN.
