@@ -177,7 +177,7 @@ RECORDS WRITTEN: 004
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-FMT-VII_2_12_2`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/1985-GR-VII_2_12_4-1`
@@ -199,8 +199,12 @@ RECORDS WRITTEN: 004
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/pb7031_rerun_every_forms_85`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-clock-units-without-name`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-clock-units-without-name-control`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-and-unit-same-file`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-and-unit-same-file-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-same-file-twice`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-reel-same-file-twice-control`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-unit-not-sequential`
+- `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/r85-rerun-unit-not-sequential-control`
 - `conformance-suite/cases/VII.2.12@1985-RERUN-CLAUSE/suite02-rerun-flagged`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
