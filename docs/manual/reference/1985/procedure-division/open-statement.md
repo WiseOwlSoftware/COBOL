@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-181 conformance-suite test(s) name a rule of this entry in their header:
+183 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
 - `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
@@ -635,6 +635,8 @@ THREE
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o-ok`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input-ok`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-later-in-input-phrase`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-later-in-input-phrase-ok`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb5819_record_sizes_kept_after_extend_85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb7034_open_attribute_conflict_85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/report-multiple-file-reel-relative-member-85`

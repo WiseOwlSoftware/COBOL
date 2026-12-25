@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-159 conformance-suite test(s) name a rule of this entry in their header:
+169 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb337_into_receiver_admissible_85`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -505,6 +505,8 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb810_read_46_takes_no_at_end-indexed-use-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-use-of-another-file-85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-use-of-another-file-85-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-with-not-at-end-alone`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-with-not-at-end-alone-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-without-invalid-key-or-use`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-indexed-without-invalid-key-or-use-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-into-own-record-indexed`
@@ -515,6 +517,10 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-not-a-record-key-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-of-another-file`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-of-another-file-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-phrase-on-sequential-indexed`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-key-phrase-on-sequential-indexed-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-next-on-random-indexed`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/read-next-on-random-indexed-control`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/g85_f22_07`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5882_io_status_1985_values`
@@ -600,6 +606,10 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-into-own-record-relative-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-relative`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-invalid-key-on-sequential-relative-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-next-on-random-relative`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-next-on-random-relative-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-with-not-invalid-key-alone`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-with-not-invalid-key-alone-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-without-invalid-key-or-use`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-without-invalid-key-or-use-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-relative-use-of-another-file-85`
