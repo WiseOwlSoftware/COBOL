@@ -9,6 +9,7 @@
   {"test": "g2rw09_from_user_defined_numeric_function", "test-digest": "76dd2f6482f3339d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb348-rewrite-from-integer-function", "test-digest": "a59a16d9206f0c81", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb348-rewrite-from-integer-function-control", "test-digest": "dd55c9db52ad265b", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "475d3056f8d8750b", "shows": ["national"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "strong02_rewrite_from_a_boolean_function", "test-digest": "4a603afa63a67eaf", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "w-from-numeric-function", "test-digest": "4ea4087a1cba3a13", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"}]}
