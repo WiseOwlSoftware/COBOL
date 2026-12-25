@@ -157,6 +157,9 @@ its items then inherit by the rule above; an item whose own entry writes the att
   specified" (§2023:13.18.38.4 GR6 a to d).
 - Transfer is element by element: "the data values for corresponding table elements are moved from the data table element to the screen
   table element or from the screen table element to the data table element" (GR5).
+- A field names its table element by occurrence numbers: one for each entry of its hierarchy that writes OCCURS, the outermost first,
+  each from 1. `OCCURS 1 TIMES` is a dimension like any other. The layout says 0 for an entry that writes no OCCURS clause
+  (`ScreenFieldSpec.Occurs`), so a number is never guessed from the integer.
 
 ### 2.7 The SPECIAL-NAMES clauses
 
