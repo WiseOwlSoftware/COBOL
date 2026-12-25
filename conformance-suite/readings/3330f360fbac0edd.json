@@ -33,4 +33,5 @@
   {"test": "pb370_use_file_beats_mode-use-85", "test-digest": "67584603e16e8020", "shows": ["file", "except-input"], "how": "read", "reader": "opus"},
   {"test": "pb370_use_file_beats_mode-use2-85", "test-digest": "bd69d80ed5c7ad4e", "shows": ["input-opening"], "how": "read", "reader": "opus"},
   {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["at-end", "invalid-key", "file"], "how": "read", "reader": "opus"},
+  {"test": "use_file_name_before_output_and_extend", "test-digest": "f7dadc854e2c3c6c", "shows": ["file", "output-opening", "extend", "except-output", "except-extend"], "how": "read", "reader": "opus"},
   {"test": "w85_pb370_read_relative_invalid_key", "test-digest": "b68c6ebb903df744", "shows": ["invalid-key", "file"], "how": "read", "reader": "opus"}]}

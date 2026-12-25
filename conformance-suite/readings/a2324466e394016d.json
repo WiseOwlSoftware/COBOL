@@ -6,7 +6,7 @@
   {"id": "odo", "text": "the range of an OCCURS DEPENDING ON table comes from its object", "observable": "yes", "restricts": "no"},
   {"id": "atleastone", "text": "ALL must give at least one argument, else the result is undefined", "observable": "no", "restricts": "no", "clause": "§2023:15.3", "quote": "otherwise the result of the reference to the function-identifier is undefined"}],
  "pairs": [
-  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": ["each", "order"], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-all-function-and-sort", "test-digest": "4c64cadf94612d1e", "shows": ["each", "order", "additional"], "how": "read", "reader": "opus"},
   {"test": "pb7934_all_subscript_run_time_count", "test-digest": "1dce17e57f7277f5", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},
   {"test": "pb7934_present_value_dynamic_table", "test-digest": "be87bc3543b07cc3", "shows": ["each", "order"], "how": "read", "reader": "opus"},
   {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},

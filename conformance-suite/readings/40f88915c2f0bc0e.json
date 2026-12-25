@@ -15,4 +15,4 @@
   {"test": "AR-15_85_3-1", "test-digest": "311f4fe4341b1a2f", "shows": ["alph1", "anum1", "alph2", "anum2", "value"], "how": "read", "reader": "opus"},
   {"test": "AR-15_85_3-5", "test-digest": "b8bc9a8b5f0dee51", "shows": ["anum1", "anum2", "value"], "how": "read", "reader": "opus"},
   {"test": "RV-15_85_4-3", "test-digest": "7d6ea0653a89f8e8", "shows": ["anum1", "nat2", "value"], "how": "read", "reader": "opus"},
-  {"test": "standard_compare_by_class_table_and_level", "test-digest": "6828d4b5038a3147", "shows": ["anum1", "nat1", "alph2", "anum2", "nat2", "ord", "level", "type", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "standard_compare_by_class_table_and_level", "test-digest": "1bf9a141040d7904", "shows": ["anum1", "nat1", "alph2", "anum2", "nat2", "ord", "level", "type", "value"], "how": "read", "reader": "opus"}]}

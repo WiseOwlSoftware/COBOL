@@ -7,5 +7,5 @@
   {"id": "function-pointer", "text": "an item of usage function-pointer is ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["fails"], "how": "read", "reader": "opus"},
-  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["index-pointer"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f3a14b7057fa319e", "shows": ["index-pointer"], "how": "read", "reader": "sonnet"},
   {"test": "validate_passes_over_pointers_and_references", "test-digest": "a12c79fbbcc1d3f2", "shows": ["object-reference", "function-pointer"], "how": "read", "reader": "sonnet"}]}

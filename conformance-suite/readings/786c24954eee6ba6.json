@@ -7,4 +7,5 @@
  "pairs": [
   {"test": "pb367_use_procedure_is_the_section_ec_io", "test-digest": "da30ba63b89eac40", "shows": ["nonfatal"], "how": "read", "reader": "opus"},
   {"test": "pb367b_sort_use_not_normal", "test-digest": "b5719d5f36ee5b65", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb994_sort_giving_indexed_io_warning", "test-digest": "f135303ca45df180", "shows": ["sort"], "how": "read", "reader": "opus"}]}
+  {"test": "pb994_sort_giving_indexed_io_warning", "test-digest": "f135303ca45df180", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "use_procedures_during_merge", "test-digest": "77f6290769e263cf", "shows": ["merge"], "how": "read", "reader": "opus"}]}

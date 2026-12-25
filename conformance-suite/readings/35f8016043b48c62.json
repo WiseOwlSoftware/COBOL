@@ -9,5 +9,7 @@
   {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-other-occurrence", "test-digest": "02f0fd0a68c875e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9189_validate_default_names_an_earlier_item", "test-digest": "d827be48beaa638a", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "validate_default_in_a_redefinition", "test-digest": "1a76f61118e9c3c3", "shows": ["overlap"], "how": "read", "reader": "opus"},
+  {"test": "validate_default_in_a_redefinition_control", "test-digest": "161340454650902b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate_default_names_an_item_that_follows", "test-digest": "88609429f47058e3", "shows": ["contain"], "how": "read", "reader": "opus"},
   {"test": "validate_default_names_an_item_that_follows_control", "test-digest": "eff7e0b1c21c58c3", "shows": ["permitted"], "how": "read", "reader": "opus"}]}

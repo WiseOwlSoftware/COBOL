@@ -15,6 +15,7 @@
   {"id": "t-nat", "text": "the result is national", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the concatenation of the arguments", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "concat_result_by_argument_class_and_usage", "test-digest": "21f71e6944e516d0", "shows": ["alph1", "anum1", "nat1", "int1", "bool1", "alph2", "int2", "bool2", "repeat", "t-anum", "t-nat", "value"], "how": "read", "reader": "opus"},
   {"test": "intrinsics_string_2023", "test-digest": "2a5f6542f7532aa9", "shows": ["anum1", "anum2", "repeat", "value"], "how": "read", "reader": "opus"},
   {"test": "pb124_boolean_argument_boundary", "test-digest": "75021a481676513e", "shows": ["anum1", "bool2", "repeat", "value"], "how": "read", "reader": "opus"},
   {"test": "table_national_functions_of_2023", "test-digest": "51aec25bbeffcb94", "shows": ["alph1", "nat1", "int1", "alph2", "anum2", "nat2", "int2", "bool2", "repeat", "t-anum", "t-nat", "value"], "how": "read", "reader": "opus"}]}

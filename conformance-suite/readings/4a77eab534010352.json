@@ -4,4 +4,4 @@
   {"id": "not-phrase", "text": "with NOT ON OVERFLOW control goes to imperative-statement-2, and then to the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "no-not-phrase", "text": "without NOT ON OVERFLOW control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_48_4-17", "test-digest": "5891625eee1233ce", "shows": ["on-ignored", "not-phrase"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_48_4-17", "test-digest": "b463e208f06b60ea", "shows": ["on-ignored", "not-phrase", "no-not-phrase"], "how": "read", "reader": "opus"}]}

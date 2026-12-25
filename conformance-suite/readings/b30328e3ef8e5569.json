@@ -10,6 +10,7 @@
  "pairs": [
   {"test": "2014-SR-14_9_47_2-7", "test-digest": "7fa917e68d09dc00", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_47_2-7-2", "test-digest": "25397f5f3296212f", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-no-from", "test-digest": "fb76d3d6e55ff9bd", "shows": ["from"], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-no-from-control", "test-digest": "9529fcaa7b0f8345", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-write-file-numeric-literal", "test-digest": "7207654db0949417", "shows": ["literal-class"], "how": "read", "reader": "opus"},
@@ -24,4 +25,6 @@
   {"test": "rewrite-file-from-index-data-item-control", "test-digest": "06fad1633f84dd61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-numeric-literal", "test-digest": "d1b1f0d34cdc5124", "shows": ["literal-class"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-numeric-literal-control", "test-digest": "47f76582d7799040", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "w-file-without-from", "test-digest": "7cc5df75d5f1e72a", "shows": ["from"], "how": "read", "reader": "opus"}]}
+  {"test": "rewrite_from_boolean_and_national", "test-digest": "79e04760ddf2f53b", "shows": ["boolean", "national"], "how": "read", "reader": "opus"},
+  {"test": "w-file-without-from", "test-digest": "7cc5df75d5f1e72a", "shows": ["from"], "how": "read", "reader": "opus"},
+  {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"}]}

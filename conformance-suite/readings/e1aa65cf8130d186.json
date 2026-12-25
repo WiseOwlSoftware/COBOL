@@ -3,4 +3,5 @@
   {"id": "form", "text": "SUPPRESS PRINTING", "observable": "yes", "restricts": "no"},
   {"id": "short", "text": "the optional word PRINTING is left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-FMT-14_8_41_1-legal", "test-digest": "cfc670f1d7f06015", "shows": ["short"], "how": "read", "reader": "opus"},
   {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["form"], "how": "read", "reader": "opus"}]}

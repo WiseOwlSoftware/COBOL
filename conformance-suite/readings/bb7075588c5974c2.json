@@ -4,4 +4,5 @@
   {"id": "line", "text": "with the next line when it follows", "observable": "yes", "restricts": "no"},
   {"id": "group", "text": "with the next report group when it follows", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["item"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-14_9_42_3-5", "test-digest": "aef7f4a342431eb5", "shows": ["item", "line"], "how": "read", "reader": "opus"},
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "a9fcfcf9f4c64956", "shows": ["item", "group"], "how": "read", "reader": "opus"}]}

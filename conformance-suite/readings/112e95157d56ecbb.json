@@ -10,4 +10,5 @@
   {"test": "pb5579-rewrite-file-object-reference", "test-digest": "fa592ad87aa83e9a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-object-reference-control", "test-digest": "1e7d743263d97b0b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-group-with-object", "test-digest": "3d02478a164e5ecd", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "rewrite-file-from-group-with-object-control", "test-digest": "10a2786b4d28e54a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "rewrite-file-from-group-with-object-control", "test-digest": "10a2786b4d28e54a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"}]}

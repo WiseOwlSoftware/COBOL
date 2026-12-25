@@ -17,6 +17,7 @@
   {"id": "t-nat", "text": "the result is national", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the matches of argument-2 replaced by argument-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "argument_classes_of_character_functions", "test-digest": "5ec7b77457e58cc1", "shows": ["alph1", "anum1", "nat1", "alph2", "nat2", "key-alph", "key-nat", "alph3", "anum3", "nat3", "value"], "how": "read", "reader": "opus"},
   {"test": "pb124_keyword_positions", "test-digest": "687ab6cb34336342", "shows": ["anum1", "key-anum", "anum3", "value"], "how": "read", "reader": "opus"},
   {"test": "substitute", "test-digest": "7204eb9b6525c737", "shows": ["anum1", "anum2", "key-anum", "anum3", "pairs", "value"], "how": "read", "reader": "opus"},
   {"test": "table_national_functions_of_2023", "test-digest": "51aec25bbeffcb94", "shows": ["alph1", "nat1", "anum2", "nat2", "anum3", "nat3", "t-anum", "t-nat", "value"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "a9fcfcf9f4c64956", "shows": ["rule"], "how": "read", "reader": "opus"}]}

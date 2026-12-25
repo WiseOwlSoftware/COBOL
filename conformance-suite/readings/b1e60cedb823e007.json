@@ -15,5 +15,7 @@
   {"id": "t-nat", "text": "the result is national", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "argument-1 with the leading, trailing or both characters deleted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "argument_classes_of_character_functions", "test-digest": "5ec7b77457e58cc1", "shows": ["alph1", "anum1", "nat1", "alph2", "anum2", "nat2", "key-alph", "key-nat", "value"], "how": "read", "reader": "opus"},
   {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["anum1", "key", "key-anum", "value"], "how": "read", "reader": "opus"},
+  {"test": "l1_trim_leading_trailing_multi_arg2", "test-digest": "767615d78c29bd44", "shows": ["anum1", "key-alph", "repeat", "value"], "how": "read", "reader": "opus"},
   {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["alph1", "anum1", "nat1", "t-anum", "t-nat", "value"], "how": "read", "reader": "opus"}]}

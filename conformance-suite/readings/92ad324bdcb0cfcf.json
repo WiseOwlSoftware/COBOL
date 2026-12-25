@@ -8,6 +8,9 @@
   {"id": "working-storage", "text": "an item of the working-storage section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_50_3-1", "test-digest": "97df7ea8f6c57038", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-destination-method-scope", "test-digest": "c1faf60a652a5cf6", "shows": ["local-storage", "working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-record-varying-fill", "test-digest": "8ff2ac9009f1212d", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-validate-run-time-occurrence-storage-forms", "test-digest": "3404ef84f881ad3c", "shows": ["linkage", "working-storage"], "how": "read", "reader": "opus"},
   {"test": "validate-linage-counter", "test-digest": "0b675e4130abb6e4", "shows": ["other-section"], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control", "test-digest": "735741253b07814a", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-any-length", "test-digest": "422903ee8c4f20d9", "shows": [], "how": "read", "reader": "opus"},

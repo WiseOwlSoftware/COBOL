@@ -8,5 +8,5 @@
  "pairs": [
   {"test": "GR-14_9_49_4-14", "test-digest": "8a8bcf72f11416ad", "shows": ["subclass", "order"], "how": "read", "reader": "opus"},
   {"test": "oo_ec_raise_object", "test-digest": "375f36f800d8359c", "shows": ["subclass"], "how": "read", "reader": "opus"},
-  {"test": "pb365_use_eo_interface_two_pass", "test-digest": "bbcf2e63f9880c5f", "shows": ["instance", "interface"], "how": "read", "reader": "opus"},
+  {"test": "pb365_use_eo_interface_two_pass", "test-digest": "33bd73b3bdebd7a5", "shows": ["instance", "interface"], "how": "read", "reader": "opus"},
   {"test": "use_object_class_before_interface", "test-digest": "3f9407e5bb7045a4", "shows": ["instance", "factory", "subclass", "interface", "order"], "how": "read", "reader": "opus"}]}

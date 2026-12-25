@@ -6,7 +6,7 @@
   {"id": "several", "text": "more than one subscript", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "format 2: a subscripted qualified-condition-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": ["all", "several"], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-all-function-and-sort", "test-digest": "4c64cadf94612d1e", "shows": ["all", "several"], "how": "read", "reader": "opus"},
   {"test": "pb136_subscript_expressions", "test-digest": "79540d8828ded79f", "shows": ["arithmetic", "several"], "how": "read", "reader": "opus"},
   {"test": "pb4305_arithmetic_expression_subscript_2002", "test-digest": "c21f991a2b50426e", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
   {"test": "pb5074_noninteger_dataname_subscript_2002", "test-digest": "c14f55cf7ecc4b37", "shows": ["arithmetic"], "how": "read", "reader": "opus"},

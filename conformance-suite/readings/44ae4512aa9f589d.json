@@ -25,7 +25,11 @@
   {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": ["distribution", "level-88", "content-order", "ec-content"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["picture", "default", "class", "level-88", "ec-format", "ec-content"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["picture", "ec-format"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-relation-stage", "test-digest": "ee8dff9b96520507", "shows": ["picture", "relation", "relation-or", "relation-order", "ec-format", "ec-relation"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["picture", "level-88", "group", "status"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["default", "level-88", "relation", "status"], "how": "read", "reader": "opus"},
   {"test": "pb7243-validate-first-condition-selects", "test-digest": "5798d8389ea58750", "shows": ["level-88", "relation", "ec-content", "ec-relation"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["picture"], "how": "read", "reader": "opus"},
-  {"test": "validate_condition_of_each_invalidity", "test-digest": "baa1c9184f25c971", "shows": ["picture", "class", "relation", "ec-format", "ec-content", "ec-relation"], "how": "read", "reader": "opus"}]}
+  {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["sign", "usage", "status"], "how": "read", "reader": "opus"},
+  {"test": "validate_condition_of_each_invalidity", "test-digest": "baa1c9184f25c971", "shows": ["picture", "class", "relation", "ec-format", "ec-content", "ec-relation"], "how": "read", "reader": "opus"},
+  {"test": "validate_status_of_groups_and_in_order", "test-digest": "138483d13efd1d1c", "shows": ["relation", "group", "status"], "how": "read", "reader": "opus"}]}

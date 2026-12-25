@@ -10,5 +10,6 @@
  "pairs": [
   {"test": "2014-GR-14_9_47_3-38", "test-digest": "cce2897a3812b555", "shows": ["prime-22", "alternate-22", "locks-ignored"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_51_4-42", "test-digest": "f4e7fcf647227a48", "shows": ["output-21", "prime-22", "alternate-22"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["output-21", "extend-21"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["output-21", "extend-21", "prime-22", "alternate-22", "collating"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_uniqueness_by_the_collating_sequence", "test-digest": "16bc9bb446d33189", "shows": ["prime-22", "alternate-22", "collating"], "how": "read", "reader": "opus"}]}

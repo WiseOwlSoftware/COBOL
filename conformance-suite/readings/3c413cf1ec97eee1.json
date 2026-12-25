@@ -14,4 +14,5 @@
   {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb367_use_procedure_is_the_section_ec_io", "test-digest": "da30ba63b89eac40", "shows": [], "how": "read", "reader": "opus"},
   {"test": "use_global_and_file_name_2023", "test-digest": "73f1800860dfb338", "shows": ["file", "global"], "how": "read", "reader": "opus"},
+  {"test": "use_no_declarative_qualifies", "test-digest": "cdac5d700ebf4542", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "use_selected_in_containing_program", "test-digest": "498f0d691fa791a7", "shows": ["global"], "how": "read", "reader": "opus"}]}

@@ -12,4 +12,4 @@
   {"id": "value", "text": "the character that states the result of the comparison", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_5-T22_64-legal", "test-digest": "34be1ab43954f94c", "shows": ["anum1", "anum2"], "how": "read", "reader": "opus"},
-  {"test": "standard_compare_by_class_table_and_level", "test-digest": "6828d4b5038a3147", "shows": ["anum1", "nat1", "alph2", "anum2", "nat2", "ord", "level", "type", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "standard_compare_by_class_table_and_level", "test-digest": "1bf9a141040d7904", "shows": ["alph1", "anum1", "nat1", "alph2", "anum2", "nat2", "ord", "level", "type", "value"], "how": "read", "reader": "opus"}]}

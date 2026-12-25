@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "2002-AR-15_2-p1", "test-digest": "a9dca7442d724bde", "shows": ["values", "order", "more", "variable"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_4-2", "test-digest": "b08fd1bf45d08254", "shows": ["values", "order", "one", "more"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["zero", "one", "more"], "how": "read", "reader": "opus"},
   {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["values", "order", "one", "more", "variable"], "how": "read", "reader": "opus"}]}

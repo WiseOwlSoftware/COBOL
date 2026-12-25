@@ -3,7 +3,7 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "b0fe58210900a1f2", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "suite14-test-formatted-datetime-one-argument", "test-digest": "0fb710305caa5d66", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "suite14-test-formatted-datetime-three-arguments", "test-digest": "7fbcdf855529e314", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_format_argument_counts", "test-digest": "3f18af12b1ae5e74", "shows": ["rule"], "how": "read", "reader": "sonnet"},

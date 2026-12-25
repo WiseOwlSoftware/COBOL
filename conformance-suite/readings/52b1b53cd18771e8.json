@@ -3,6 +3,6 @@
   {"id": "acc", "text": "argument-2 of an agreeing class accepted", "observable": "yes", "restricts": "no"},
   {"id": "ref", "text": "a disagreeing class refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": ["acc"], "how": "read", "reader": "sonnet"},
+  {"test": "argument_classes_of_character_functions", "test-digest": "5ec7b77457e58cc1", "shows": ["acc"], "how": "read", "reader": "sonnet"},
   {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["acc"], "how": "read", "reader": "sonnet"},
   {"test": "find-string-of-another-class", "test-digest": "a29eff0ec1178f25", "shows": ["ref"], "how": "read", "reader": "sonnet"}]}

@@ -9,4 +9,5 @@
   {"test": "2002-GR-14_8_46_3-9", "test-digest": "c9100be31ad23b15", "shows": ["elements"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["elements"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-redefines-boolean", "test-digest": "633a18d9f6a8e845", "shows": ["elements"], "how": "read", "reader": "opus"},
-  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["except-index", "except-pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f3a14b7057fa319e", "shows": ["except-index", "except-object", "except-pointer"], "how": "read", "reader": "opus"},
+  {"test": "validate_passes_over_pointers_and_references", "test-digest": "a12c79fbbcc1d3f2", "shows": ["except-object", "except-pointer"], "how": "read", "reader": "opus"}]}

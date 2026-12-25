@@ -5,4 +5,5 @@
   {"id": "fatal", "text": "the action for a fatal I-O status", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.45.3 GR12", "quote": "the implementor determines what action is taken"}],
  "pairs": [
   {"test": "2002-DOC-B_1-181", "test-digest": "74dd67fb4b4ceb21", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_45_3-12", "test-digest": "b8cf89eef767aceb", "shows": ["name-1"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_45_3-12", "test-digest": "b8cf89eef767aceb", "shows": ["name-1"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["name-1", "name-2"], "how": "read", "reader": "opus"}]}

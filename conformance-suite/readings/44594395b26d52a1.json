@@ -9,5 +9,7 @@
   {"test": "SR-14_9_35_3-9", "test-digest": "d2be3d45670f7ac7", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb348-rewrite-from-integer-function", "test-digest": "a59a16d9206f0c81", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "pb348-rewrite-from-integer-function-control", "test-digest": "dd55c9db52ad265b", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_from_boolean_and_national", "test-digest": "79e04760ddf2f53b", "shows": ["boolean", "national"], "how": "read", "reader": "opus"},
   {"test": "w-from-numeric-function", "test-digest": "4ea4087a1cba3a13", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "write_release_from_function_2023", "test-digest": "ad035e811091c921", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"}]}

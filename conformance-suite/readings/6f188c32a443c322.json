@@ -15,5 +15,6 @@
  "pairs": [
   {"test": "lengths_of_bits_and_of_a_type", "test-digest": "b11d59d483a9c000", "shows": ["bool", "typ", "value"], "how": "read", "reader": "opus"},
   {"test": "lengths_of_handles_and_of_a_type", "test-digest": "f1d2c91bb6a1c878", "shows": ["ind", "obj", "ptr", "typ"], "how": "read", "reader": "opus"},
+  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "f2c27dd9cea8f17d", "shows": ["anum", "ind", "nat", "num", "ptr", "typ", "phys", "value"], "how": "read", "reader": "opus"},
   {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["alph", "t-int", "value"], "how": "read", "reader": "opus"},
   {"test": "table_length_functions_by_class", "test-digest": "32d157fcfe2b3bc4", "shows": ["alph", "anum", "bool", "nat", "num", "value"], "how": "read", "reader": "opus"}]}

@@ -9,6 +9,7 @@
   {"id": "value", "text": "the value of the maximum argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "max_min_leftmost_tie", "test-digest": "fd0468bdcdcf1017", "shows": ["anum", "int", "value"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["num", "value"], "how": "read", "reader": "opus"},
   {"test": "pb124_index_function", "test-digest": "101e87fc6a9efd67", "shows": ["ind", "value"], "how": "read", "reader": "opus"},
   {"test": "pb65_selection_alignment", "test-digest": "82e84234ab220bf0", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "value"], "how": "read", "reader": "opus"},

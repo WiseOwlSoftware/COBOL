@@ -8,4 +8,4 @@
  "pairs": [
   {"test": "2002-GR-13_16_58_3-3", "test-digest": "82c8b29cc938fe29", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_58_3-3-2", "test-digest": "49ba95ae84112b0d", "shows": ["check"], "how": "read", "reader": "opus"},
-  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["ignored-index", "ignored-pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f3a14b7057fa319e", "shows": ["ignored-index", "ignored-pointer"], "how": "read", "reader": "opus"}]}

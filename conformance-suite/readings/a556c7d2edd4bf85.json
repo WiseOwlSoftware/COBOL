@@ -9,5 +9,6 @@
   {"test": "2002-RV-15_3_1-p3-2", "test-digest": "96865ceb6b6540f2", "shows": ["standard", "same"], "how": "read", "reader": "opus"},
   {"test": "2014-RV-15_24_2-2", "test-digest": "b7a2e7aa6b5c4ad3", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "2014-RV-15_68_2-2", "test-digest": "e172178db71f8eb4", "shows": ["standard"], "how": "read", "reader": "opus"},
+  {"test": "function_value_in_standard_binary", "test-digest": "ac7f344940df6c98", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
   {"test": "pb125_factorial_standard_decimal", "test-digest": "ed386bb2bdad5a66", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb620_combined_datetime_eae", "test-digest": "085db2ce0010c773", "shows": ["standard-decimal", "same"], "how": "read", "reader": "opus"}]}
