@@ -6,7 +6,7 @@
       *>    GR-13.18.41.4-2, 2014-GR-13.18.41.3-2, GR-13.18.41.4-3,
       *>    2014-GR-13.18.41.3-3]
       *> accept: {from: 2002}
-      *> requires: [A.1-159]
+      *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---
       *> §2002:13.16.39.3 GR2: an entry whose condition-1 is false
