@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: program-pointer-with-picture
-*> rules: [2014-SR-13.16.2-8, SR-13.16.3-8]
+*> rules: [2014-SR-13.16.2-8, SR-13.16.3-8,
+*>    2002-SR-13.14.2-8]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: program-pointer-with-picture-ok
 *> source-format: free

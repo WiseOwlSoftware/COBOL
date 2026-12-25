@@ -13,7 +13,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 NUM-REC.
-          05 NUM      PIC X(4) CLASS IS NUMERIC.
+<<        05 NUM      PIC X(4) CLASS IS NUMERIC.
        PROCEDURE DIVISION.
            DISPLAY "UNREACHABLE"
            STOP RUN.

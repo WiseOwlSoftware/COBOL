@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-dde-ws-sync-group-ok
-      *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11,
+      *>    1985-GR-VI.5.3.4-1]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> The control of g2-dde-ws-sync-group:
