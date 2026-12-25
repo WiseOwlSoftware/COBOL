@@ -900,8 +900,11 @@
     "1985-SR-XIV.3.6.3-4": {
       "citation": "§1985:XIV.3.6.3 SR4",
       "quote": "the name is identified with a particular feature specified by the implementor",
-      "argument": "SR4: \"When the mnemonic-name phrase is used, the name is identified with a particular feature specified by the implementor. The mnemonic-name is defined in the SPECIAL-NAMES paragraph\". The only way to define such a mnemonic-name is the SPECIAL-NAMES entry 'implementor-name IS mnemonic-name', and an implementor-name is a system-name: \"Rules for the formation of a system-name are defined by the implementor\" (§1985:IV.4.2.2.1.2), and which implementor-names exist and what feature each names is the implementor's. So every program that writes the phrase names an implementor-name (C01 in the existing test is WiseOwl's/IBM's, not the standard's): a compiler without that name rightly refuses even the compilation, and the run-time effect (the feature) is the implementor's too. No program text reaches the rule without an implementor's choice, at compile time or run time.",
-      "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
+      "argument": "(a) The row owes an accepted test of the legal form, a SEND statement with a defined mnemonic-name. The only way to define one is the SPECIAL-NAMES entry 'implementor-name IS mnemonic-name', and an implementor-name is a system-name: \"Rules for the formation of a system-name are defined by the implementor\" (§1985:IV.4.2.2.1.2). Which implementor-names exist and what feature each names is the implementor's, so no program with a defined mnemonic-name is a legal form on every implementation. (b) A SEND statement whose ADVANCING phrase holds a word the program defines nowhere is illegal whatever the implementor's names are, since \"The mnemonic-name is defined in the SPECIAL-NAMES paragraph\"; the named test shows that.",
+      "refusal": [
+        "1985-SR-XIV_3_6_3-4"
+      ],
+      "refuted": "conformance-suite/implementor-only-refutations/1985-beside-refusal.jsonl"
     },
     "1985-GR-VI.5.13.4-10": {
       "citation": "§1985:VI.5.13.4 GR10",

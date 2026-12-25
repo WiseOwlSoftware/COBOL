@@ -227,7 +227,7 @@ NO REGION D OR LATER, STATUS 23
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
+49 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5`
 - `conformance-suite/cases/14.8.37@2002-START-STATEMENT/2002-SR-14_8_37_2-5-control`
@@ -242,6 +242,12 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/14.9.41-START/pb354-start-operand-too-long-control`
 - `conformance-suite/cases/14.9.41-START/pb358_start_no_key_phrase`
 - `conformance-suite/cases/14.9.41-START/pb602_start_key_identity`
+- `conformance-suite/cases/14.9.41-START/start-operand-alphanumeric-edited`
+- `conformance-suite/cases/14.9.41-START/start-operand-alphanumeric-edited-control`
+- `conformance-suite/cases/14.9.41-START/start-operand-not-leftmost`
+- `conformance-suite/cases/14.9.41-START/start-operand-not-leftmost-control`
+- `conformance-suite/cases/14.9.41-START/start-operand-numeric-display`
+- `conformance-suite/cases/14.9.41-START/start-operand-numeric-display-control`
 - `conformance-suite/cases/14.9.41-START/start-random-access-relative`
 - `conformance-suite/cases/14.9.41-START/start-random-access-relative-control`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb333_start_general_relation_operators`

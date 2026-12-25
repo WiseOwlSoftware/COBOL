@@ -6,17 +6,15 @@
       *> control: pb444-search-end-search-next-sentence-control
       *> source-format: fixed
       *>---
-      *> ISO 1989:2023 §2023:14.9.37.3 SR4 (ALL FORMATS): "If the END-SEARCH phrase is specified, the NEXT SENTENCE phrase
-      *> shall not be specified." Format 1 arm. The pair used to compile and be given a MEANING - NEXT SENTENCE jumped
-      *> past END-SEARCH to the separator period - with no diagnostic below 2023 and only the unrelated archaic-feature
-      *> warning at 2023. Every edition refuses: the rule is unchanged since 1985. COBOL2409 (kb/Work PB444).
+      *> §2023:14.9.37.3 SR4. The marked SEARCH statement has the NEXT
+      *> SENTENCE phrase and the END-SEARCH phrase.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB444ESNS1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  T.
            05 E OCCURS 5 ASCENDING KEY K INDEXED BY IX.
-              10 K PIC 9(2).
+              10 K PIC 9(2) VALUE 0.
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1

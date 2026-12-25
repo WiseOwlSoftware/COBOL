@@ -16912,6 +16912,64 @@
     "reached": false,
     "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the figurative constants moved go to alphanumeric items or group items."
    }
+  },
+  "pb443-search-all-condition-name-skips-preceding-key-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "IX is referred to unqualified; OF qualifies the condition-name CN by its conditional variable only."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH statement is SEARCH ALL, whose incoming index value is ignored; no serial SEARCH starts with an index outside the table."
+   },
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The one fill, MOVE ALL \"0\" TO T, goes to the group item T, which is alphanumeric; no numeric receiver is filled."
+   }
+  },
+  "pb445-search-all-skips-preceding-key-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name reference is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH statement is SEARCH ALL, whose incoming index value is ignored; no serial SEARCH starts with an index outside the table."
+   }
+  },
+  "search-all-key-second-index-control": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "The one ALL literal, \"05aaa\", goes to the group item T, which is alphanumeric, never to a numeric or numeric-edited item."
+   },
+   "F.2-108": {
+    "reached": false,
+    "why": "IX is referred to unqualified; OF qualifies the data-name K only."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH statement is SEARCH ALL, whose incoming index value is ignored; no serial SEARCH starts with an index outside the table."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "The one ALL literal, \"05aaa\", goes to the group item T, which is alphanumeric, never to a numeric or numeric-edited item."
+   },
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The one fill, MOVE ALL \"05aaa\" TO T, goes to the group item T, which is alphanumeric; no numeric receiver is filled."
+   }
+  },
+  "pb1139-sort-same-sort-merge-area-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The one SAME clause names a sort file and a sequential file; the program has no report file."
+   }
+  },
+  "string-delimiter-all-literal-control": {
+   "VCR-7.138": {
+    "reached": false,
+    "why": "The one MOVE of a figurative constant, MOVE SPACES TO WS-A, goes to an alphanumeric item."
+   }
   }
  }
 }

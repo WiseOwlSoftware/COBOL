@@ -5,8 +5,10 @@
       *> control: stop-signed-literal-85-control
       *> source-format: fixed
       *>---
-      *> §1985:VI.6.24.3 SR3. The numeric literal of the marked STOP
-      *> statement is signed.
+      *> §1985:VI.6.24.3 SR3. The marked line holds two STOP statements
+      *> with a literal, an obsolete element, so a compiler may report
+      *> the element there. The first is legal; the literal of the
+      *> second is numeric and signed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STOPSGN.
        DATA DIVISION.
@@ -15,7 +17,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            IF W = 2
-<<             STOP -1
+<<             STOP "Y" STOP -1
            END-IF
            DISPLAY "DONE".
            STOP RUN.

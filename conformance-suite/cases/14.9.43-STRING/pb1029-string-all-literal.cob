@@ -6,11 +6,8 @@
       *> control: pb1029-string-all-literal-control
       *> source-format: fixed
       *>---
-      *> kb/Work PB1029 - ISO 14.9.43.3 SR2: "Literal-1 or literal-2 shall not be a figurative
-      *> constant that begins with the word ALL." The refusal was bound as an operand error node
-      *> WITHOUT a diagnostic: the program compiled clean and aborted the run unit with
-      *> NotImplementedCobolFeatureException when the STRING was reached. Expected: COBOL1757
-      *> (statement-operand-rule) at every edition.
+      *> §2023:14.9.43.3 SR2. Literal-1 of the marked STRING statement
+      *> is a figurative constant that begins with the word ALL.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1029NSA.
        DATA DIVISION.
@@ -19,7 +16,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE SPACES TO WS-A
-<<         STRING ALL "AB" DELIMITED BY SIZE INTO WS-A
+<<         STRING ALL "A" DELIMITED BY SIZE INTO WS-A
            END-STRING
            DISPLAY WS-A
            STOP RUN.

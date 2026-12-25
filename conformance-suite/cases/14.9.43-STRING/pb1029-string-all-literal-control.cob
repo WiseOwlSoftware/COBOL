@@ -6,7 +6,7 @@
       *> source-format: fixed
       *>---
       *> Control of pb1029-string-all-literal: literal-1 is not a
-      *> figurative constant beginning with ALL.
+      *> figurative constant.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1029NSA.
        DATA DIVISION.
@@ -15,7 +15,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE SPACES TO WS-A
-           STRING "AB" DELIMITED BY SIZE INTO WS-A
+           STRING "A" DELIMITED BY SIZE INTO WS-A
            END-STRING
            DISPLAY WS-A
            STOP RUN.
