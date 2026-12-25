@@ -2,8 +2,14 @@
       *> id: pb5887-replace-pseudo-text-debugging-line
       *> rules: [1985-GR-XII.3.4-11]
       *> accept: [85]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: §1985:XII.3.4 GR11 may be read to put a line that
+      *> REPLACE introduces on a line like that of the replaced text, a
+      *> source line here; that a debugging line of pseudo-text-2 stays
+      *> one is the choice of WiseOwl COBOL
+      *> (D-85-REPLACE-DEBUGGING-LINES).
       *> kb/Work PB5887. Whether a line written as a debugging line in
       *> REPLACE pseudo-text-2 stays one the 1985 text leaves open:
       *> "the indicator area of the introduced lines contains the same

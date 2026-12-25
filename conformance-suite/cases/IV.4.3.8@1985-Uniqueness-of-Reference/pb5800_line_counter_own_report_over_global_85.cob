@@ -3,8 +3,13 @@
       *> rules: [1985-SR-IV.4.3.8.1-L2.9]
       *> accept: [85, 2002]
       *> requires: [A.4.11]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: the text does not say which report an unqualified
+      *> LINE-COUNTER refers to beside a global report of the containing
+      *> program; the choice is that of WiseOwl COBOL
+      *> (D-85-COUNTER-QUAL).
       *> kb/Work PB5800. §1985:IV.4.3.8.1 SRL2.9 asks for qualification
       *> "if more than one report description entry is specified in the
       *> source program", and with a GLOBAL report "the special

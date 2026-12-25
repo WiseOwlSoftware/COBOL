@@ -3,8 +3,13 @@
       *> rules: [1985-SR-VI.5.14.3-2]
       *> accept: [85, 2002]
       *> requires: [A.3-15]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> NOT PORTABLE: "the same usage" may be read as the same word, and
+      *> a compiler that reads it so, or that represents COMPUTATIONAL in
+      *> another way than BINARY, refuses the program; the representation
+      *> is the choice of WiseOwl COBOL (DOC-A.1-208).
       *> kb/Work PB5849 (the ruling: kb/Work/PB5683/
       *> 2026-11-16-ruling-same-usage.md). §1985:VI.5.14.3 SR2: a
       *> usage written for a group may be written for a subordinate,
