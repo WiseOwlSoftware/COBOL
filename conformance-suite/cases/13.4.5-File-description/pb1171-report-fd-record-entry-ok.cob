@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1171-report-fd-record-entry-ok
-      *> rules: [2002-SR-13.3.4.2-7, 2014-SR-13.4.4.2-7, SR-13.4.5.3-8]
-      *> accept: {from: 2002}
+      *> rules: [2002-SR-13.3.4.2-7, 2014-SR-13.4.4.2-7, SR-13.4.5.3-8,
+      *>    1985-SR-XIII.3.2.3-4]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

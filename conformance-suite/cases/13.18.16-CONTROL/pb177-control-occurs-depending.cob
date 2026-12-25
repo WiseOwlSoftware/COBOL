@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb177-control-occurs-depending
       *> rules: [2002-SR-13.16.15.2-5, 2014-SR-13.18.16.2-5,
-      *>    SR-13.18.16.3-5]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-13.18.16.3-5, 1985-SR-XIII.3.7.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb177-control-occurs-depending-ok
       *> requires: [A.4.11]
       *> source-format: fixed

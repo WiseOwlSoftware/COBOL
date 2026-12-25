@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: g2-dde-ws-sync-group
-      *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> rules: [2002-SR-13.14.2-11, 2014-SR-13.16.2-11,
+      *>    1985-GR-VI.5.3.4-1]
+      *> flag: {kind: syntax, at: [85, 2002, 2014],
+      *>    why: "the SYNCHRONIZED clause and the subordinate entries
+      *>    that make the item a group are both in the source text"}
       *> control: g2-dde-ws-sync-group-ok
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: dde-entry-name-after-a-clause
-      *> rules: [2014-SR-13.16.2-4, SR-13.16.3-4]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [2014-SR-13.16.2-4, SR-13.16.3-4, 1985-SR-VI.5.3.3-2]
+      *> flag: {kind: syntax, at: [85, 2014, 2023]}
       *> control: dde-entry-name-after-a-clause-ok
       *> source-format: fixed
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: dde-picture-on-a-renames-entry
-      *> rules: [2002-SR-13.14.2-8, 2014-SR-13.16.2-8, SR-13.16.3-8]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-13.14.2-8, 2014-SR-13.16.2-8, SR-13.16.3-8,
+      *>    1985-SR-VI.5.3.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: dde-picture-on-a-renames-entry-ok
       *> source-format: fixed
       *>---

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: level-77-after-a-sort-record
       *> rules: [2002-SR-13.16.31.2-2, 2014-SR-13.18.33.2-2,
-      *>    SR-13.18.33.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-13.18.33.3-2, 1985-SR-VI.5.7.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: level-77-after-a-sort-record-ok
       *> source-format: fixed
       *>---

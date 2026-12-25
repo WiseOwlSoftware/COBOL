@@ -13,7 +13,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  Z PIC X VALUE "N".
-       01  X PIC X INVALID WHEN Z = "Q".
+<<     01  X PIC X INVALID WHEN Z = "Q".
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "OK"

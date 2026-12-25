@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb177-control-occurs-depending-ok
       *> rules: [2002-SR-13.16.15.2-5, 2014-SR-13.18.16.2-5,
-      *>    SR-13.18.16.3-5]
-      *> accept: {from: 2002}
+      *>    SR-13.18.16.3-5, 1985-SR-XIII.3.7.3-3]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

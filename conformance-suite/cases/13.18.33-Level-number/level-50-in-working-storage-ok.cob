@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: level-50-in-working-storage-ok
       *> rules: [2002-SR-13.16.31.2-5, 2014-SR-13.18.33.2-5,
-      *>    SR-13.18.33.3-5]
-      *> accept: {from: 2002}
+      *>    SR-13.18.33.3-5, 1985-SR-VI.5.7.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of level-50-in-working-storage:

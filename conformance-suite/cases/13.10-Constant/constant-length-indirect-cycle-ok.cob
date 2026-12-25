@@ -11,8 +11,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  K CONSTANT AS LENGTH OF W.
-       01  J CONSTANT AS K + 1.
-       01  W PIC X(3).
+       01  W.
+           05  V PIC X(3).
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "OK"

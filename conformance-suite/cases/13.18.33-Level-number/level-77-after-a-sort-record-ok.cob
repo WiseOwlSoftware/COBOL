@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: level-77-after-a-sort-record-ok
       *> rules: [2002-SR-13.16.31.2-2, 2014-SR-13.18.33.2-2,
-      *>    SR-13.18.33.3-2]
-      *> accept: {from: 2002}
+      *>    SR-13.18.33.3-2, 1985-SR-VI.5.7.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of level-77-after-a-sort-record:

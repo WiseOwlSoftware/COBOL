@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: level-77-after-a-cd-record-ok
-      *> rules: [2002-SR-13.16.31.2-2]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.31.2-2, 1985-SR-VI.5.7.3-2]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---

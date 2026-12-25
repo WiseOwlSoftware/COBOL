@@ -272,8 +272,12 @@ PAGE  2
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+26 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-no-clause`
+- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-no-clause-ok`
+- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses`
+- `conformance-suite/cases/13.14-Report-description/pb1285-report-in-two-clauses-ok`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb1523_global_fd_records_and_redefiners`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
 - `conformance-suite/cases/8.4.3.1-Identifier/pb429_page_counter_receiving`

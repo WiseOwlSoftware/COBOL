@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1285-report-in-no-clause-ok
       *> rules: [SR-13.14.3-1, 2014-SR-13.14.2-1,
-      *>    2002-SR-13.12.2-1]
-      *> accept: {from: 2002}
+      *>    2002-SR-13.12.2-1, 1985-SR-XIII.3.5.3-1]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
