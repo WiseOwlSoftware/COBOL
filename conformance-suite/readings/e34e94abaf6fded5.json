@@ -1,0 +1,6 @@
+{"rule-digest": "e34e94abaf6fded5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "set-up-by-alphanumeric-85", "test-digest": "3abc7f3e073d2b39", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "set-up-by-non-integer-85", "test-digest": "46be07ba377bd245", "shows": ["rule"], "how": "read", "reader": "opus"}]}

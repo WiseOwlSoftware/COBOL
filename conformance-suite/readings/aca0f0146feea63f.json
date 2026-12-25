@@ -1,0 +1,5 @@
+{"rule-digest": "aca0f0146feea63f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb64t1-set-locale-pointer-sr27", "test-digest": "1835f2040c3652f9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

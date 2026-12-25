@@ -1,5 +1,10 @@
 {"rule-digest": "f9cfa991c233c65e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "sort-area", "text": "No pair of file-names in the same SORT statement may be specified in the same SAME SORT AREA", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-merge-area", "text": "or SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "giving", "text": "File-names associated with the GIVING phrase shall not be specified in the same SAME AREA clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_8_36_2-10", "test-digest": "5ea17193e4e0888e", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "2002-SR-14_8_36_2-10", "test-digest": "5ea17193e4e0888e", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "pb1139-sort-giving-same-area", "test-digest": "b2df70e9d9316097", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-same-sort-area", "test-digest": "52fb15fcba942d73", "shows": ["sort-area"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-same-sort-merge-area", "test-digest": "a3d1dd6cabab30ed", "shows": ["sort-merge-area"], "how": "read", "reader": "opus"}]}

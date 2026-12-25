@@ -1,0 +1,8 @@
+{"rule-digest": "10f2ca01c5752d30",
+ "parts": [
+  {"id": "literals", "text": "All literals must be described as nonnumeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "usage", "text": "all identifiers, except identifier-4, must be described implicitly or explicitly as USAGE IS DISPLAY", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "da7-string-into-binary", "test-digest": "417202f4d2abd62b", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "g2str02-usage-packed", "test-digest": "2169ab74bd27718e", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "pb664-string-numeric-literal", "test-digest": "60c2ff9528f7b770", "shows": ["literals"], "how": "read", "reader": "opus"}]}

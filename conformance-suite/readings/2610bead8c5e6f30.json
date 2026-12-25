@@ -3,4 +3,6 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "l1c23-program-address-zero-length-literal", "test-digest": "0e5aa21ec9bb6aca", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8066-program-address-numeric-literal", "test-digest": "337d063b24c85c45", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "send-to-boolean-literal", "test-digest": "6307ec78bff16983", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "send-to-numeric-literal", "test-digest": "043503857f185ee3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

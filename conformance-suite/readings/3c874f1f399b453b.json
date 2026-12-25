@@ -1,0 +1,5 @@
+{"rule-digest": "3c874f1f399b453b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb456-set-object-sender-numeric-receiver", "test-digest": "ca474c34f37e89bc", "shows": ["rule"], "how": "read", "reader": "opus"}]}

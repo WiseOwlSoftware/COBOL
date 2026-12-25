@@ -1,0 +1,6 @@
+{"rule-digest": "d54a932ef3367d81",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1182-string-non-integer-sender", "test-digest": "4f1a0365847a6253", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "string-sender-with-p-symbol", "test-digest": "8b61b1b41bfc2953", "shows": ["rule"], "how": "read", "reader": "opus"}]}

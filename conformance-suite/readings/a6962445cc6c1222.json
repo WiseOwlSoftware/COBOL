@@ -1,0 +1,5 @@
+{"rule-digest": "a6962445cc6c1222",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "send-advancing-non-integer-85", "test-digest": "eb5ea914f48a5926", "shows": ["rule"], "how": "read", "reader": "opus"}]}

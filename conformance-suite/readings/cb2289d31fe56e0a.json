@@ -1,0 +1,10 @@
+{"rule-digest": "cb2289d31fe56e0a",
+ "parts": [
+  {"id": "first-index", "text": "shall be subscripted by the first index-name associated with identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "in-key", "text": "shall be referenced in the KEY phrase in the OCCURS clause associated with identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "no-increment", "text": "The index-name subscript shall not be followed by a '+' or a '", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb445-search-all-when-index-plus", "test-digest": "cddf7377e552c536", "shows": ["no-increment"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-when-literal-subscript", "test-digest": "22ce6b97041bfcf3", "shows": ["first-index"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-when-not-a-key", "test-digest": "ea9fe03a3e6d4778", "shows": ["in-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "e0d856067e7ba70a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c29-sort-collating-for-alnum-national", "test-digest": "a6e8c07ec039e11f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-collating-slot1-national", "test-digest": "7cd5ea06c88ad1bd", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,18 @@
+{"rule-digest": "11ef137cb70d7187",
+ "parts": [
+  {"id": "in-table", "text": "The data item identified by a key data-name shall be the same as, or subordinate to, the data item referenced by data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted", "text": "Key data names shall not be subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "class", "text": "Key data items shall not be of class boolean, object, or pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "variable-length", "text": "A key data item shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs-depending", "text": "or an occurs-depending group item", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.38.3", "quote": "Has an occurs-depending table subordinate to it"},
+  {"id": "occurs", "text": "it shall not be described with an OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "under-occurs", "text": "it shall not be subordinate to an entry that is also subordinate to data-name-2 and contains an OCCURS clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_36_2-14", "test-digest": "8b3a86cce8d8dda4", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_36_2-14-object", "test-digest": "94e107cc82122ae2", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_36_2-14-pointer", "test-digest": "7a59f64a563e1135", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-table-key-boolean", "test-digest": "2ecb28f28b1834f6", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-table-key-inner-occurs", "test-digest": "c15669ecc5d9cb47", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-table-key-outside-table", "test-digest": "fb9686309a74b63d", "shows": ["in-table"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-table-key-subscripted", "test-digest": "a9d6072e2de82645", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "pb1173-sort-table-key-variable-group", "test-digest": "2cc10bcce1dd2dd1", "shows": ["variable-length"], "how": "read", "reader": "opus"}]}

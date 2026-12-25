@@ -1,0 +1,11 @@
+{"rule-digest": "8a3e9aea54661908",
+ "parts": [
+  {"id": "perform", "text": "imperative-statement-1 of an exception-checking PERFORM statement", "observable": "yes", "restricts": "yes"},
+  {"id": "input", "text": "in an input", "observable": "yes", "restricts": "yes"},
+  {"id": "output", "text": "or output procedure", "observable": "yes", "restricts": "yes"},
+  {"id": "declarative", "text": "in a declarative procedure", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1139-sort-in-declarative", "test-digest": "db28c3966d6f7b01", "shows": ["declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-in-sort-output-procedure", "test-digest": "d76a633b9cbb011d", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-in-sort-procedure", "test-digest": "a5b688b6d848e605", "shows": ["input"], "how": "read", "reader": "opus"},
+  {"test": "pb1154-file-sort-in-f3", "test-digest": "2bad350e77070620", "shows": ["perform"], "how": "read", "reader": "opus"}]}
