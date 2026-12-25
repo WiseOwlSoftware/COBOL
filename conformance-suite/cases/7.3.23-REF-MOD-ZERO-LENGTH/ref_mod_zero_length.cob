@@ -24,6 +24,7 @@
        01 WS-Y PIC X(5) VALUE "-----".
        01 WS-Z PIC X(2) VALUE "??".
        01 WS-P PIC 9 VALUE 0.
+       01 WS-L PIC S9 VALUE -1.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -50,4 +51,14 @@
       *> directive lets zero pass for both operands.
            MOVE WS-X (WS-P:2) TO WS-Z.
            DISPLAY "P=[" WS-Z "]".
+      *> A negative length is no zero length: "the result may also be zero", no more.
+      *> Fails if the directive drops the check of the length.
+           MOVE WS-X (2:WS-L) TO WS-Z.
+           DISPLAY "L=[" WS-Z "]".
+      *> The leftmost position 6 is beyond the 5 positions of WS-X, also with the
+      *> length zero, which GR5 c alone relaxes: GR5 b has no exception.
+      *> Fails if an empty slice behind the last position is allowed.
+           MOVE 6 TO WS-P.
+           MOVE WS-X (WS-P:0) TO WS-Z.
+           DISPLAY "E=[" WS-Z "]".
            STOP RUN.

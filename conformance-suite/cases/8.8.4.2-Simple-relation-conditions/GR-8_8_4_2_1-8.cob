@@ -11,12 +11,17 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The elements of TBW have four characters. Fails if a
+      *> displacement in characters is compared, not the occurrence
+      *> number.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IDXCMP.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  TBL.
            05  ELT PIC X OCCURS 5 TIMES INDEXED BY IX1 IX2.
+       01  TBW.
+           05  EW PIC X(4) OCCURS 5 TIMES INDEXED BY IW.
        01  IDX1 USAGE INDEX.
        01  IDX2 USAGE INDEX.
        01  N    PIC 99 VALUE 3.
@@ -61,5 +66,16 @@
               DISPLAY "DATA-DATA-EQ"
            ELSE
               DISPLAY "DATA-DATA-NE"
+           END-IF
+           SET IW TO 3
+           IF IW = 3
+              DISPLAY "WIDE-LIT-EQ"
+           ELSE
+              DISPLAY "WIDE-LIT-NE"
+           END-IF
+           IF IW = N
+              DISPLAY "WIDE-ITEM-EQ"
+           ELSE
+              DISPLAY "WIDE-ITEM-NE"
            END-IF
            STOP RUN.

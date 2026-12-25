@@ -15,6 +15,10 @@
       *> RESUME statement goes on after the DIVIDE statement
       *> (§2023:14.9.33.4 GR2): nothing is propagated. P3BPRC handles
       *> nothing, and the declarative of P3BPRA runs.
+      *> P3BPRD divides by zero in a PERFORM statement whose WHEN phrase
+      *> names another condition: it is not handled there either.
+      *> Fails if any PERFORM statement with a WHEN phrase counts as
+      *> the handler of what is raised in it.
       *> Fails if the condition that the WHEN phrase handles is
       *> propagated too, or if none is.
        >>TURN EC-SIZE-ZERO-DIVIDE CHECKING ON
@@ -34,6 +38,8 @@
            DISPLAY "A AFTER B"
            CALL "P3BPRC"
            DISPLAY "A AFTER C"
+           CALL "P3BPRD"
+           DISPLAY "A AFTER D"
            STOP RUN.
        END PROGRAM P3BPRA.
        >>PROPAGATE ON
@@ -66,3 +72,19 @@
            DISPLAY "C CONTINUES"
            GOBACK.
        END PROGRAM P3BPRC.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P3BPRD.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 Z PIC 9 VALUE 0.
+       01 Q PIC 9 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           PERFORM
+               DIVIDE Z INTO 5 GIVING Q
+           WHEN EC-OVERFLOW-STRING
+               DISPLAY "WRONG WHEN"
+           END-PERFORM
+           DISPLAY "D CONTINUES"
+           GOBACK.
+       END PROGRAM P3BPRD.
