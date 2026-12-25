@@ -133,7 +133,7 @@ INITIATE AGAIN:  0000000001 0000000000
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/1985-GR-XIII_4_4_4-2`
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/1985-GR-XIII_4_4_4-3`
@@ -141,4 +141,6 @@ INITIATE AGAIN:  0000000001 0000000000
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_bf37_03`
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_f29_08`
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_f31_02`
+- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/initiate-85-names-no-report`
+- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/initiate-85-names-no-report-ok`
 <!-- /generated:proven-by -->
