@@ -7,12 +7,13 @@ using Xunit;
 namespace WiseOwl.Cobol.Tests.Unit;
 
 /// <summary>
-/// The report writer's HELD-BACK PRINT LINE is a property of the FILE CONNECTOR, not of one report.
-/// ISO §2023:13.18.35.4 GR3 lets a relative line with an integer-2 of zero overwrite the preceding line's characters, and a
-/// print stream cannot rewrite a line it has emitted, so <c>CobolReport</c> keeps its most recent line unwritten.
-/// The connector holds at most ONE such line (<see cref="FileConnector.HeldLineDrain"/>): a producer that is about to
-/// write claims the device first (<see cref="FileRegistry.HoldLine"/>), which writes out a DIFFERENT holder's line —
-/// produced earlier, so it must reach the medium first — and every CLOSE writes the holder's line before the file
+/// The report writer's HELD-BACK PRINT LINES are a property of the FILE CONNECTOR, not of one report.
+/// ISO §2023:13.18.35.4 GR3 lets a relative line with an integer-2 of zero overwrite the preceding line's characters, and
+/// GR7 a) lets an absolute line stand above the one before it. A print stream cannot go back to a line it has emitted, so
+/// <c>CobolReport</c> keeps the lines that a later one can still change unwritten.
+/// The connector has at most ONE holder of such lines (<see cref="FileConnector.HeldLineDrain"/>): a producer that is about to
+/// write claims the device first (<see cref="FileRegistry.HoldLine"/>), which writes out a DIFFERENT holder's lines —
+/// produced earlier, so they must reach the medium first — and every CLOSE writes the holder's lines before the file
 /// closes. These facts reach the arms a golden barely can: a second producer on one file (several reports on one
 /// file, §2023:13.18.46 REPORTS ARE — conformance:cases/13.18.12-CODE/pb1050_reports_share_file drives it end to end) and
 /// the re-claim by the same holder.

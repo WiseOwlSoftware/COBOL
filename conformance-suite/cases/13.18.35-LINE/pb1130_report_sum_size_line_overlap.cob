@@ -16,8 +16,11 @@
       *> §2023:14.9.21.4 GR1a: INITIATE sets the counter to zero.
       *> The entry is absent in the first run (13.18.41.4: the
       *> counter is not printed and is not reset to zero), so the 5
-      *> is there until the second INITIATE. §2023:13.18.35.4 GR3:
-      *> with WS-K = 2 the lines 5 and 3 overlap,
+      *> is there until the second INITIATE. In the second run the
+      *> entry is present: the control footing prints the 7 and the
+      *> counter is reset to zero "at the end of the processing of
+      *> the report group in which it is printed" (GR2). §2023:13.18.35.4 GR3:
+      *> with WS-K = 2 two lines are on line 5,
       *> EC-REPORT-LINE-OVERLAP is set to exist "and the results
       *> are undefined", so the procedure ends the run unit. A
       *> compiler whose INITIATE leaves the counter shows 65, one
@@ -52,8 +55,8 @@
        01  DET-O TYPE DE.
            02  LINE 5 PRESENT WHEN WS-K > 0.
                03  COLUMN 1 PIC X(2) VALUE "O5".
-           02  LINE 3 PRESENT WHEN WS-K > 1.
-               03  COLUMN 1 PIC X(2) VALUE "O3".
+           02  LINE 5 PRESENT WHEN WS-K > 1.
+               03  COLUMN 1 PIC X(2) VALUE "P5".
        PROCEDURE DIVISION.
        DECLARATIVES.
        OV SECTION.
@@ -77,6 +80,14 @@
            MOVE S-CTR TO LC.
            DISPLAY "ABSENT, NOT RESET=" LC.
            MOVE 1 TO WS-K.
+           INITIATE R-S.
+           MOVE 7 TO WS-N.
+           GENERATE DET-S.
+           MOVE S-CTR TO LC.
+           DISPLAY "S-CTR=" LC.
+           TERMINATE R-S.
+           MOVE S-CTR TO LC.
+           DISPLAY "PRINTED AND RESET=" LC.
            INITIATE R-S.
            MOVE 60 TO WS-N.
            GENERATE DET-S.

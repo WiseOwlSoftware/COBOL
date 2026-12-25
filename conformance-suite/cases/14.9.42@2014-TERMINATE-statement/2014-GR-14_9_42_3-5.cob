@@ -50,7 +50,7 @@
              03 COLUMN 6 PIC X VALUE "C".
           02 LINE 9 PRESENT WHEN WS-ON = 1.
              03 COLUMN 1 PIC X VALUE "N".
-          02 LINE 8 PRESENT WHEN WS-TWO = 1.
+          02 LINE 9 PRESENT WHEN WS-TWO = 1.
              03 COLUMN 1 PIC X VALUE "O".
           02 LINE PLUS 1.
              03 COLUMN 1 PIC X VALUE "Z".

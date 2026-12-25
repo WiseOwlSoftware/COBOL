@@ -159,6 +159,10 @@ public sealed class ReportGroup(ReportGroupKind kind, string name, int controlLe
 
     public ReportGroupLine[] Lines { get; } = lines;
 
+    /// <summary>The lowest line number at which the group can print a line above one it has printed
+    /// (<see cref="ReportLinePlacement.LowestReturn"/>).</summary>
+    internal long LowestReturn { get; } = ReportLinePlacement.LowestReturn(lines);
+
     /// <summary>The group's ordinal within its report, in report-description order — assigned by
     /// <see cref="CobolReport.AddGroup"/>, which the generated construction calls in that order. It is the key a
     /// statement's USE BEFORE REPORTING selector is asked with (ISO §2023:14.9.49.4 GR4/GR8).
@@ -833,7 +837,7 @@ public sealed class CobolReport
                 // (docs/conformance/3/D-RESUME-BEFORE-REPORTING.md), and the control items still get their values back.
                 if (current is not null) _controls.RestoreCurrent(current);
             }
-            _page.FlushPendingLine();   // the report's last line: nothing of this report can overprint it now
+            _page.FlushHeldLines();   // the last page is complete
         }
         _active = false;   // GR6: the associated file stays open
         _started = false;

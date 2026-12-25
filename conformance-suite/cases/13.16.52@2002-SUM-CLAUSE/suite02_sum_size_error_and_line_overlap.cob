@@ -17,8 +17,8 @@
       *> second run shows 5 and no condition, and GR2 resets the
       *> printed counter. The third run raises the condition in
       *> TERMINATE, and the procedure transfers control.
-      *> §2002:13.16.33.3 GR3: with WS-K = 2 the lines 5 and 3
-      *> overlap, EC-REPORT-LINE-OVERLAP is set to exist "and the
+      *> §2002:13.16.33.3 GR3: with WS-K = 2 two lines are
+      *> on line 5, EC-REPORT-LINE-OVERLAP is set to exist "and the
       *> results are undefined", so the procedure ends the run
       *> unit. A compiler that truncates shows 20, one whose
       *> INITIATE leaves the counter or the indicator shows 65 or
@@ -53,8 +53,8 @@
        01  DET-O TYPE DE.
            02  LINE 5 PRESENT WHEN WS-K > 0.
                03  COLUMN 1 PIC X(2) VALUE "O5".
-           02  LINE 3 PRESENT WHEN WS-K > 1.
-               03  COLUMN 1 PIC X(2) VALUE "O3".
+           02  LINE 5 PRESENT WHEN WS-K > 1.
+               03  COLUMN 1 PIC X(2) VALUE "P5".
        PROCEDURE DIVISION.
        DECLARATIVES.
        OV SECTION.

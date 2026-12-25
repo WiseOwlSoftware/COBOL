@@ -68,6 +68,10 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// <summary>Every group of the report, indexed by <see cref="ReportGroup.Index"/> (report-description order).</summary>
     private readonly List<ReportGroup> _groups = [];
 
+    /// <summary>The lowest line of a page that a group of the report can print above a line already printed
+    /// (<see cref="ReportGroup.LowestReturn"/>).</summary>
+    private long _lowestReturn = long.MaxValue;
+
     /// <summary>Slot <paramref name="slot"/> of group <paramref name="group"/>'s current presence snapshot — what a
     /// generated compose asks for a conditioned printable item (ISO §2023:13.18.41.4 GR2). The compose
     /// runs only inside that group's presentation, after <see cref="BeginPresentation"/> took the snapshot.</summary>
@@ -93,6 +97,7 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     {
         g.Index = _groups.Count;
         _groups.Add(g);
+        _lowestReturn = Math.Min(_lowestReturn, g.LowestReturn);
         switch (g.Kind)
         {
             case ReportGroupKind.ReportHeading: _reportHeading = g; break;
@@ -656,6 +661,9 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
             if (!PresentLine(target, l)) { whole = false; break; }
         }
         _page.Presented(group.Kind);
+        // The next group starts at or below LINE-COUNTER (§2023:13.18.35.4 GR4 b), GR5), and only a line that a description puts
+        // out of order goes above it.
+        _page.Settle(Math.Min(_page.LineCounter, _lowestReturn));
         return whole;
     }
 
@@ -729,15 +737,16 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
     /// composed (§2023:13.18.53.4 GR3 — the implicit MOVEs execute when the line is printed) and placed at the line's
     /// vertical position. The single method ordering makes the GR6-before-compose sequence impossible to reorder
     /// per group.
-    /// <para>⛔ A LINE ON OR ABOVE ONE ALREADY PRINTED. §2023:13.18.35.4 GR3's one legal
-    /// case — a relative line with integer-2 zero — OVERWRITES the preceding line's characters: it is merged into
-    /// the held-back image, so the page carries one line and LINE-COUNTER still names it (GR1 / §2023:8.4.3.15.4 GR4).
-    /// Every other such line violates GR3: EC-REPORT-LINE-OVERLAP is set to exist, and when it is RAISED (checking
-    /// enabled) §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume "at the next report item, line, or report group" — this line
-    /// is abandoned. With checking off GR3's "the results are undefined" stands: a line on the device's own line
-    /// overprints, one above it prints on the next physical line, and the device (<see cref="PageAdvance.Print"/>) records the line it
-    /// really occupies. The engine does not force a one-line advance for BOTH cases and record the TARGET as the
-    /// physical line: a LINE PLUS 0 would print one line low and every later line of the page would drift with it.</para>
+    /// <para>⛔ A LINE ON ONE ALREADY PRINTED. §2023:13.18.35.4 GR3 allows one case: a relative line with integer-2 zero
+    /// OVERWRITES the preceding line's characters, so the page carries one line and LINE-COUNTER still names it (GR1 /
+    /// §2023:8.4.3.15.4 GR4). Every other line whose number the page already holds violates GR3: EC-REPORT-LINE-OVERLAP is
+    /// set to exist, and when it is RAISED (checking enabled) §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 resume "at the next
+    /// report item, line, or report group": this line is abandoned. With checking off GR3's "the results are undefined"
+    /// stands, and the line is printed over the other.</para>
+    /// <para>⛔ A LINE ABOVE ONE ALREADY PRINTED does not overlap it. §2023:13.18.35.3 SR6 states two rules, a) for absolute lines
+    /// "that are not in increasing numerical order" and b) for lines that "overlap each other", and GR3 names the second
+    /// alone. GR7 gives the line integer-1 and prints it "on the page at that vertical location": line 3 after line 5 stands
+    /// above it, and LINE-COUNTER is then 3 (GR1). <see cref="PageAdvance"/> holds back the lines this needs (kb/Work PB9610).</para>
     /// <para>⛔ A LINE PAST THE PAGE LIMIT. §2023:13.18.35.4 GR2: "A report group shall never be split
     /// between two pages. If this rule is violated the EC-REPORT-PAGE-LIMIT exception condition is set to exist and
     /// the results are undefined." A line of a paged report placed below the page's last line is exactly that
@@ -765,23 +774,18 @@ internal sealed class ReportGroupPresentation(CobolReport report, PageAdvance pa
         // moving the seed would compound it.
         if (line.Anchor != 0 && (line.Kind != ReportLineKind.Step || Anchor(line.Anchor) == 0))
             SeedAnchor(line.Anchor, ReportLinePlacement.AnchorSeed(line.Kind, line.Value, target));
-        bool overprint = false;
-        if (_page.DeviceLine is { } device && target <= device)
-        {
-            bool zeroRelative = target == device && line.Kind == ReportLineKind.Relative && line.Value == 0;
-            // An abandoned line is never printed, so LINE-COUNTER keeps naming the line that was (GR1 — "the line
-            // number within the page of the most recent line to have been printed"): the raise precedes GR6's set.
-            if (!zeroRelative
-                && ExceptionState.ReportLineOverlapError($"report {_report.Name}: line {target} is on or above line {device}, "
-                    + "already printed on this page (ISO §2023:13.18.35.4 GR3)"))
-                return true;                        // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 — resume at the next line
-            overprint = target == device;
-        }
+        // An abandoned line is never printed, so LINE-COUNTER keeps naming the line that was (GR1 — "the line
+        // number within the page of the most recent line to have been printed"): the raise precedes GR6's set.
+        bool overwrites = line.Kind == ReportLineKind.Relative && line.Value == 0 && target == _page.PrecedingLine;
+        if (_page.IsPrinted(target) && !overwrites
+            && ExceptionState.ReportLineOverlapError($"report {_report.Name}: line {target} is already printed on this page "
+                + "(ISO §2023:13.18.35.4 GR3)"))
+            return true;                            // §2023:14.9.16.4 GR8 / §2023:14.9.46.4 GR5 — resume at the next line
         _page.LineCounter = target;                     // §2023:13.18.35.4 GR6 — BEFORE the compose
         // §2023:13.18.12.4 GR1 — the CODE characters stand "in the first characters of each logical record written to the
         // report file for this report" (the line the compose returns is the report line alone, GR2).
         string image = _code + line.Compose();    // §2023:13.18.53.4 GR1/GR3 — evaluated at presentation time
-        _page.Print(target, image, overprint);
+        _page.Print(target, image);
         return true;
     }
 }
