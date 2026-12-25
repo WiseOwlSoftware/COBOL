@@ -15,6 +15,6 @@
        01 AAA PIC X(3) VALUE "AAA".
        PROCEDURE DIVISION.
        MAIN-PARA.
-           REPLACE ==XX1== BY ==AAA==.
+<<         REPLACE ==XX1== BY ==AAA==.
            DISPLAY XX1.
            STOP RUN.

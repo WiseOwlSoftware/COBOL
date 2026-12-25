@@ -53,9 +53,18 @@ OPERATIONS = ("compile", "run", "flag")
 #: A placeholder of a command template: `{name}`.
 PLACEHOLDER = re.compile(r"\{([a-z][a-z0-9-]*)\}")
 #: The placeholders the harness fills for every test: the source file and program name it chose in the test's own
-#: working directory, that directory, the adapter's spelling of the edition and of the test's reference format, and
+#: working directory, that directory, the adapter's spelling of the edition, and
 #: the Python interpreter running the harness (for a compiler driven by a script).
-BUILTIN_PLACEHOLDERS = frozenset({"source", "program", "work", "std", "source-format", "python"})
+BUILTIN_PLACEHOLDERS = frozenset({"source", "program", "work", "std", "python"})
+#: The argument of a compile template that stands for the arguments of the test's reference format (`source-formats`), none or many.
+FORMAT_OPTIONS = "{source-format}"
+#: What a test can say of its reference format (§3.1): the form its text begins in, stated to the compiler, or `default`, a text in
+#: fixed form of which nothing is stated to the compiler: "The default reference format of a compilation group is fixed form"
+#: (§2023:7.3.24.3 GR2). The keys of an adapter's `source-formats`.
+DEFAULT_FORMAT = "default"
+SOURCE_FORMATS = ("fixed", "free", DEFAULT_FORMAT)
+#: The two default locales of a run unit (§2023:8.2.1), the keys of a test's and of an adapter's `default-locales`.
+DEFAULT_LOCALES = ("user", "system")
 #: The placeholders of an ASSIGN mapping, per declared file: its base name without the extension, and its path.
 ASSIGN_PLACEHOLDERS = frozenset({"name", "path"})
 #: The argument of a compile or flag template that stands for the edition's own arguments (`edition-options`), none or many.
@@ -63,6 +72,8 @@ EDITION_OPTIONS = "{edition-options}"
 #: The argument of a compile or flag template that stands for what a compilation asks of the external repository (`repository`),
 #: none for a test that is one compilation.
 REPOSITORY_OPTIONS = "{repository-options}"
+#: The arguments of a compile template that stand for other arguments.
+_OPTIONS = (EDITION_OPTIONS, FORMAT_OPTIONS, REPOSITORY_OPTIONS)
 #: The two mechanisms the implementor provides (§2023:8.13 p3, p4): whether a compilation updates the external repository, and
 #: whether it flags differences from the information there. The keys of an adapter's `repository` and of a step of a test's
 #: `compilations`.
@@ -81,7 +92,7 @@ WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "implementor-names",
                             "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
                             "crash-exit-codes", "environment", "assign", "hook", "compile-server", "edition-options",
-                            "termination", "repository"})
+                            "termination", "repository", "default-locales"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "constructs", "implementor-defined",
                             "extra-reserved-words", "versions"})
 #: The directory of every compiler's baseline, under the suite: `baselines/<compiler>/<edition>/<test id>.json`.
@@ -95,8 +106,10 @@ class Adapter:
     profile: str
     #: suite edition -> the compiler's spelling of it ({std}); an edition absent here is one the adapter cannot run.
     editions: dict[str, str]
-    #: `fixed` / `free` -> the compiler's spelling ({source-format}).
-    source_formats: dict[str, str]
+    #: `fixed`, `free` and `default` (`SOURCE_FORMATS`) -> the arguments a compile gets where the template says `{source-format}`:
+    #: those that state the form, and for `default` none, or, where the compiler's own default is not fixed form, those that ask for
+    #: the standard's.
+    source_formats: dict[str, tuple[str, ...]]
     #: placeholder -> the name of that kind the compiler accepts, which the harness writes over the placeholder in a test's
     #: staged source (§3.3; implementor_names.py); a placeholder absent here makes the tests that write it NOT APPLICABLE.
     implementor_names: dict[str, str]
@@ -133,20 +146,31 @@ class Adapter:
     #: how the compiler makes the compilations of a test that is several, or None: such a test is NOT APPLICABLE to it.
     repository: "Repository | None" = None
 
+    #: `user` and `system` -> the environment that makes a locale that default of a program's run (variable -> template over
+    #: {locale}, the content of the literal that names it in a LOCALE clause), or None: a test that asks for its default locales
+    #: (§3.1 `default-locales`) is NOT APPLICABLE to it.
+    default_locales: dict[str, dict[str, str]] | None = None
+
+    def locale_environment(self, asked: Mapping[str, str]) -> dict[str, str]:
+        """The variables that give a run the default locales a test asks for (`user`, `system` -> a placeholder)."""
+        assert self.default_locales is not None   # Profile.declines
+        return {k: v.replace("{locale}", self.implementor_names[asked[which]][1:-1])
+                for which, variables in self.default_locales.items() for k, v in variables.items()}
+
     def terminated(self, status: int | None) -> str | None:
         """How a run unit that ended with the exit status `status` says it ended, or None where the adapter reads neither from it."""
         return next((how for how, statuses in self.termination.items() if status in statuses), None)
 
-    def arguments(self, op: str, edition: str, compilation: Mapping[str, Any] | None = None) -> tuple[str, ...] | None:
-        """The operation's argv template at `edition`, its `{edition-options}` argument replaced by the edition's own and its
-        `{repository-options}` by those of `compilation`, a step of the test's `compilations` (§3.1), or None. A step that names a
+    def arguments(self, op: str, edition: str, source_format: str, compilation: Mapping[str, Any] | None = None) -> tuple[str, ...] | None:
+        """The operation's argv template at `edition`, its `{edition-options}` argument replaced by the edition's own, its
+        `{source-format}` by those of `source_format` (`SOURCE_FORMATS`) and its `{repository-options}` by those of `compilation`, a step of the test's `compilations` (§3.1), or None. A step that names a
         file compiles a separate unit, with the command `repository` gives for one."""
         separate = compilation is not None and compilation["file"] is not None
         assert compilation is None or self.repository is not None  # Profile.declines: NOT APPLICABLE before any compile
         template = self.repository.compile if separate else self.commands[op]
         if template is None:
             return None
-        own = {EDITION_OPTIONS: self.edition_options.get(edition, ()),
+        own = {EDITION_OPTIONS: self.edition_options.get(edition, ()), FORMAT_OPTIONS: self.source_formats[source_format],
                REPOSITORY_OPTIONS: () if compilation is None else self.repository.options(compilation)}
         return tuple(b for a in template for b in own.get(a, (a,)))
 
@@ -228,6 +252,8 @@ class Profile:
         unnamed = implementor_names.missing(entry.get("implementor-names", ()), adapter.implementor_names)
         if unnamed:
             return f"it writes {', '.join(unnamed)}, for which the adapter supplies no name of the compiler's (§3.3)"
+        if "default-locales" in entry and adapter.default_locales is None:
+            return "it asks for a user default and a system default locale, and the adapter does not say how a run gets them (§3.1)"
         if "compilations" in entry and adapter.repository is None:
             return "it is several compilations, and the adapter names no mechanism of the external repository (§3.1)"
         reserved = sorted(set(entry.get("words", ())) & self.extra_reserved_words.get(edition, frozenset()))
@@ -330,9 +356,12 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
         known = list(editions)
         problems += [f"{name}: edition {e!r} is not one of {', '.join(known)}" for e in eds if e not in known]
     formats = raw.get("source-formats")
-    if not _string_map(formats) or set(formats) != {"fixed", "free"}:
-        problems.append(f"{name}: source-formats maps both fixed and free to the compiler's spelling")
-        formats = {"fixed": "fixed", "free": "free"}
+    if (not isinstance(formats, dict) or set(formats) != set(SOURCE_FORMATS)
+            or not all(isinstance(v, list) and all(isinstance(a, str) and not PLACEHOLDER.search(a) for a in v) for v in formats.values())
+            or formats["fixed"] == formats["free"]):
+        problems.append(f"{name}: source-formats maps each of {', '.join(SOURCE_FORMATS)} to the arguments (a list of strings, taken as "
+                        f"they are) that ask for it, those of fixed and free not the same")
+        formats = {f: [] for f in SOURCE_FORMATS}
     names = raw.get("implementor-names", {})
     if wrong := implementor_names.problems(names):
         problems += [f"{name}: {w}" for w in wrong]
@@ -374,13 +403,15 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
             commands[op] = None
             continue
         for arg in template:
-            if arg in (EDITION_OPTIONS, REPOSITORY_OPTIONS) and op != "run":
+            if arg in _OPTIONS and op != "run":
                 continue
             for p in PLACEHOLDER.findall(arg):
                 if p not in allowed:
                     problems.append(f"{name}: {op} uses {{{p}}}, which is neither a harness placeholder "
                                     f"({', '.join(sorted(BUILTIN_PLACEHOLDERS))}) nor one of its variables")
         commands[op] = tuple(template)
+    problems += [f"{name}: {op} has no {FORMAT_OPTIONS} argument, so source-formats would not reach it"
+                 for op in ("compile", "flag") if commands.get(op) is not None and FORMAT_OPTIONS not in commands[op]]
     options = raw.get("edition-options", {})
     if not isinstance(options, dict) or not all(_template(v) and v for v in options.values()):
         problems.append(f"{name}: edition-options maps an edition to its arguments (a list of strings)")
@@ -420,6 +451,14 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     if not _string_map(environment):
         problems.append(f"{name}: environment maps variable names to templates")
         environment = {}
+    locales = raw.get("default-locales")
+    if locales is not None and (not isinstance(locales, dict) or set(locales) != set(DEFAULT_LOCALES)
+                                or not all(_string_map(v) and v and all(PLACEHOLDER.findall(t) == ["locale"] for t in v.values())
+                                           for v in locales.values())
+                                or locales["user"] == locales["system"]):
+        problems.append(f"{name}: default-locales maps each of {' and '.join(DEFAULT_LOCALES)} to its own environment, variable names to "
+                        f"templates over {{locale}}")
+        locales = None
     assign = raw.get("assign", {})
     assign_env: dict[str, str] = {}
     if not isinstance(assign, dict) or set(assign) - {"environment"} or not _string_map(assign.get("environment", {})):
@@ -433,10 +472,10 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
                     problems.append(f"{name}: assign uses {{{p}}}; its placeholders are {{name}} and {{path}}")
     if problems:
         return None, problems
-    return Adapter(compiler=raw["compiler"], profile=raw["profile"], editions=dict(eds), source_formats=dict(formats),
+    return Adapter(compiler=raw["compiler"], profile=raw["profile"], editions=dict(eds), source_formats={k: tuple(v) for k, v in formats.items()},
                    implementor_names=dict(names), variables=dict(variables), source_extension=extension, name_limit=limit, commands=commands,
                    diagnostic=diagnostic, crash_exit_codes=frozenset(crash), environment=dict(environment),
-                   assign_environment=assign_env, hook=hook, path=path, compile_server=server, repository=repository,
+                   assign_environment=assign_env, hook=hook, path=path, compile_server=server, repository=repository, default_locales=locales,
                    edition_options={e: tuple(v) for e, v in options.items()},
                    termination={how: frozenset(statuses) for how, statuses in termination.items()}), []
 
@@ -460,9 +499,11 @@ def _load_repository(name: str, raw: Any, commands: dict[str, tuple[str, ...] | 
     problems += [f"{name}: {what} has no {REPOSITORY_OPTIONS} argument, so repository would not reach it"
                  for what, has in (*((op, op in reach) for op in ("compile", "flag") if commands.get(op) is not None),
                                    ("repository's compile", REPOSITORY_OPTIONS in raw["compile"])) if not has]
+    if FORMAT_OPTIONS not in raw["compile"]:
+        problems.append(f"{name}: repository's compile has no {FORMAT_OPTIONS} argument, so source-formats would not reach it")
     if edition_options and EDITION_OPTIONS not in raw["compile"]:
         problems.append(f"{name}: repository's compile has no {EDITION_OPTIONS} argument, so edition-options would not reach it")
-    for p in (p for a in (*raw["compile"], *(x for one in lists for x in one)) if a not in (EDITION_OPTIONS, REPOSITORY_OPTIONS)
+    for p in (p for a in (*raw["compile"], *(x for one in lists for x in one)) if a not in _OPTIONS
               for p in PLACEHOLDER.findall(a)):
         if p not in allowed:
             problems.append(f"{name}: repository uses {{{p}}}, which is neither a harness placeholder nor one of its variables")

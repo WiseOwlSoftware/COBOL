@@ -46,6 +46,12 @@ def case_the_placeholders_of_a_program_and_those_without_a_name(expect):
     expect.equal("those the adapter gives no name", T.missing(got, {T.SUITE_SWITCH: "SWITCH-1"}), [T.SUITE_LOCALE_2])
 
 
+def case_the_placeholders_a_text_holds(expect):
+    text = '       LOCALE L IS SUITE-LOCALE-2 *> SUITE-SWITCH\n           DISPLAY "SUITE-FEATURE" suite-locale.\n'
+    expect.equal("where the program text writes them, in the table's order", T.written(text, "fixed"), [T.SUITE_LOCALE, T.SUITE_LOCALE_2])
+    expect.equal("anywhere in data", T.written(text, T.DATA), [T.SUITE_SWITCH, T.SUITE_FEATURE, T.SUITE_LOCALE, T.SUITE_LOCALE_2])
+
+
 if __name__ == "__main__":
     ensure_utf8()
     sys.exit(selftest_cases.run(sys.modules[__name__]))
