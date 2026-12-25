@@ -10,7 +10,9 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by the PB5453 reader of
       *> lineage-reads-1985/s-21.json by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> (kb/Work PB4995). PV3: "The type of this function is numeric",
+      *> so 5 / (1 + 1) keeps its fraction, 2.5; a function typed or
+      *> rounded as an integer gives 2 or 3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S21PV.
        DATA DIVISION.
@@ -31,5 +33,8 @@
            IF NOT (R = 11)
                DISPLAY "BAD PV2" MOVE 1 TO E.
            COMPUTE W = FUNCTION PRESENT-VALUE(0 4) + 0.
+           COMPUTE R ROUNDED = FUNCTION PRESENT-VALUE(1 5).
+           IF NOT (R = 2.5)
+               DISPLAY "BAD PV3" MOVE 1 TO E.
            IF E = 0 DISPLAY "S21PV OK" ELSE DISPLAY "S21PV FAIL".
            STOP RUN.

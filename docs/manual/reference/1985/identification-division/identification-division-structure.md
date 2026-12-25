@@ -146,7 +146,7 @@ PAYROLL RUNS
 ## Proven by
 
 <!-- generated:proven-by -->
-40 conformance-suite test(s) name a rule of this entry in their header:
+42 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p212`
 - `conformance-suite/cases/IV.5.3@1985-STRUCTURE/1985-FMT-IV_5_3_1`
@@ -168,6 +168,8 @@ PAYROLL RUNS
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5169-comment-entry-hyphen-continuation-control`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb7197-comment-entries-on-two-lines-85`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/suite02-id-comment-removed-flagged`
+- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/program-id-without-a-program-name-85`
+- `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/program-id-without-a-program-name-85-control`
 - `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1`
 - `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-control-85`
 - `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1-division-85`

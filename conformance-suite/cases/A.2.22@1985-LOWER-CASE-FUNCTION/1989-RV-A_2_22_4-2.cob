@@ -9,12 +9,14 @@
       *> the program must translate and run at 85 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995). PAD ends in
+      *> three spaces, which belong to the length of the result.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LCTEST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 SRC PIC X(5) VALUE "HELLO".
+       01 PAD PIC X(5) VALUE "AB".
        01 TGT PIC X(5) VALUE SPACES.
        01 N   PIC 99 VALUE ZERO.
        01  N-E PIC Z9.
@@ -25,4 +27,5 @@
            DISPLAY N-E.
            MOVE FUNCTION LOWER-CASE (SRC) TO TGT.
            DISPLAY "[" TGT "]".
+           DISPLAY "[" FUNCTION LOWER-CASE (PAD) "]".
            STOP RUN.
