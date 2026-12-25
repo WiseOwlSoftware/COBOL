@@ -1,23 +1,37 @@
       *>--- conformance-case
       *> id: 2014-RV-15_81-T1_2
-      *> rules: [2014-RV-15.81-T1.2]
+      *> rules: [2002-RV-15.71-T1.2, 2014-RV-15.81-T1.2, RV-15.88.1-T1.2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the types of the arguments decide the type of the
+      *>    function, and a syntax rule of the function-identifier
+      *>    refuses a numeric function where an integer is required"}
+      *> control: 2014-RV-15_81-T1_2-control
       *>---
-      *> §2014:15.81 Table 1 row 2 (Intrinsic functions). A refusal: the
-      *> rule forbids line 10 of the program below, and WiseOwl refuses
-      *> it at 2014 with COBOL1627 there; a compiler that accepts it
-      *> fails. Placed from written and run by inventory-2014 r35 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> SUM with one integer argument and one that is not an integer
+      *> is a function of type numeric: "Numeric (some arguments may be
+      *> integer)" gives "Numeric" (§2023:15.88.1, the same in
+      *> §2014:15.81, §2002:15.71). The argument of FACTORIAL
+      *> shall be an integer, and "A numeric function shall not be
+      *> specified where an integer operand is required"
+      *> (§2023:8.4.3.2.3 SR11, §2014:8.4.2.2.2 SR11,
+      *> §2002:8.4.2.2.2 SR9). The marked line has the integer literal 1
+      *> before N, which is PIC 9V9. A compiler that takes the type of
+      *> the function from its first argument, or from any integer
+      *> argument, accepts the line.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. NEG1.
+       PROGRAM-ID. T12SUM.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 R PIC 9(9).
-       01 I PIC 9 VALUE 3.
-       01 N PIC 9V9 VALUE 2.5.
+       01  R PIC 9(4).
+       01  R-E PIC ZZZ9.
+       01  I PIC 9 VALUE 3.
+       01  N PIC 9V9 VALUE 2.5.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           COMPUTE R = FUNCTION FACTORIAL(FUNCTION SUM(I N))
-           DISPLAY R
+           MOVE 0 TO R.
+<<         COMPUTE R = FUNCTION FACTORIAL(FUNCTION SUM(1 N)).
+           MOVE R TO R-E.
+           DISPLAY R-E.
+           IF N = 2.5 AND I = 3 DISPLAY "END".
            STOP RUN.
