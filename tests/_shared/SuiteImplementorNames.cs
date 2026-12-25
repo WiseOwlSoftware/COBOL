@@ -24,7 +24,7 @@ internal static partial class SuiteImplementorNames
         "SUITE-OTHER-LC-MONETARY", "SUITE-LOCALE-NAME", "SUITE-LOCALE-MISSING", "SUITE-ORDER-TABLE",
         "SUITE-RECORD-DELIMITER", "SUITE-ENTRY-CONVENTION", "SUITE-SEND-FEATURE", "SUITE-LONGER-LC-TIME",
         "SUITE-PARTIAL-LC-COLLATE", "SUITE-LOCALE-NATIONAL", "SUITE-ORDER-TABLE-NATIONAL",
-        "SUITE-CODE-NAME",
+        "SUITE-CODE-NAME", "SUITE-LABEL-ITEM",
     };
 
     /// <summary>The format of a declared file that is no COBOL text: no comment, literal or area, so every whole word that is a placeholder is

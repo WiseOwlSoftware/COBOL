@@ -52,6 +52,7 @@ SUITE_PARTIAL_LC_COLLATE = "SUITE-PARTIAL-LC-COLLATE"
 SUITE_LOCALE_NATIONAL = "SUITE-LOCALE-NATIONAL"
 SUITE_ORDER_TABLE_NATIONAL = "SUITE-ORDER-TABLE-NATIONAL"
 SUITE_CODE_NAME = "SUITE-CODE-NAME"
+SUITE_LABEL_ITEM = "SUITE-LABEL-ITEM"
 
 #: The three forms of a value: a system-name, a COBOL word of the basic letters, digits and hyphens, at most 30 long, neither
 #: beginning nor ending with a hyphen and holding a letter (the shape every edition gives one before the implementor's own rules
@@ -118,6 +119,8 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                               "sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose "
                                               "coded character set represents each of A, B, 1 to 4, + and - by another character code "
                                               "than the native set"),
+    SUITE_LABEL_ITEM: Placeholder(SYSTEM_NAME, "an implementor-name the VALUE OF clause of a sequential file accepts with an "
+                                               "alphanumeric literal"),
 }
 
 #: The placeholders whose promise is about the characters CHAR gives under the native sequence. A program that writes one may read

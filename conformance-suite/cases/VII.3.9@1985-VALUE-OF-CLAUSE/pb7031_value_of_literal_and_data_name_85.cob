@@ -26,10 +26,10 @@
        DATA DIVISION.
        FILE SECTION.
        FD  FA
-           VALUE OF FILE-ID IS "pb7031ba.dat".
+           VALUE OF SUITE-LABEL-ITEM IS "pb7031ba.dat".
        01  FA-REC PIC X(6).
        FD  FB
-           VALUE OF FILE-ID IS FNAME OF WS-NAMES.
+           VALUE OF SUITE-LABEL-ITEM IS FNAME OF WS-NAMES.
        01  FB-REC PIC X(6).
        WORKING-STORAGE SECTION.
        01  WS-NAMES.

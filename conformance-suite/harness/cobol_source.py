@@ -24,7 +24,7 @@ from typing import Callable, Iterable, Mapping
 
 from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
                         SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
-from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, PROMISES_OF_CHAR, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME, SUITE_COMPUTER,
+from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, PROMISES_OF_CHAR, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME, SUITE_COMPUTER, SUITE_LABEL_ITEM,
                                SUITE_DISPLAY_DEVICE,
                                SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LOCALE, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME,
                                SUITE_LOCALE_NATIONAL, SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL, SUITE_PARTIAL_LC_COLLATE,
@@ -2334,7 +2334,8 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
       tape file's (§1985:VII.2.8.3 SR2), a hardware element an implementation need not implement (§1985:I.1.5.2.5.1). From
       2002 that element is on the list of processor-dependent elements, so a test whose `requires` names it
       (`TAPE_DELIMITER_ELEMENT`) may write STANDARD-1, a word of the format and no implementor's name: an implementation
-      that claims the element accepts it, and the test is NOT APPLICABLE to any other."""
+      that claims the element accepts it, and the test is NOT APPLICABLE to any other;
+    - a VALUE OF clause of any implementor-name but the placeholder SUITE_LABEL_ITEM (§1985:C.2 item 59)."""
     accepted = set(editions)
     held = [e for e in _SYSTEM_NAME_RULES if e in accepted]  # oldest first
     if not held:
@@ -2349,6 +2350,7 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
     not_names = _NOT_COMPUTER_NAMES_85 if at85 else NOT_COMPUTER_NAMES
     issues: list[PortabilityIssue] = []
     slots: set[int] = set()
+    after_value = {id(b) for a, b in zip(tokens, tokens[1:]) if a.kind == WORD and a.upper == "VALUE"}
     for env in _environment_divisions(tokens):
         n = len(env)
         for i, t in enumerate(env):
@@ -2393,6 +2395,15 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
                 f"{name.upper} is an entry-convention-name, which a conforming {year} implementation need not define "
                 f"(§2002:B.1 item 44); a portable test writes {SUITE_ENTRY_CONVENTION}, which the harness replaces with a name of "
                 f"the compiler's own"))
+    for of, name in zip(tokens, tokens[1:]):
+        if of.kind == WORD and of.upper == "OF" and name.kind == WORD and id(of) in after_value:
+            if name.upper == SUITE_LABEL_ITEM:
+                slots.add(id(name))
+            else:
+                issues.append(PortabilityIssue(
+                    name.line, name.source, f"VALUE OF {name.upper}",
+                    f"{name.upper} is an implementor-name, which a conforming {year} implementation need not define (§1985:C.2 item 59); "
+                    f"a portable test writes {SUITE_LABEL_ITEM}, which the harness replaces with a name of the compiler's own"))
     in_place = {t.upper for t in tokens if id(t) in slots}
     at_85 = "85" in accepted
     for t in tokens:

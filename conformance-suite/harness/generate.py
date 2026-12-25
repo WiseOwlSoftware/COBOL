@@ -174,8 +174,9 @@ FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-depende
 #: §3.2: the kinds whose test is also accepted where it is flagged. The warning mechanism of a FLAG directive is enabled by the
 #: program itself, and that of the external repository (§2023:8.13 p4) by the test's compilation, so its test is a legal program
 #: that runs and draws a diagnostic at its marked line, which its control, the program without what enables the mechanism or
-#: without what it flags, does not draw at its own.
-ACCEPTED_KINDS = ("directive", "repository")
+#: without what it flags, does not draw at its own. An obsolete or archaic element is legal text of its edition too, and the
+#: mechanism that indicates its use is one the user invokes (§1985:I.1.5.2.3; §2023:4.2.12, 4.2.13).
+ACCEPTED_KINDS = ("directive", "repository", *config.ELEMENT_KINDS)
 #: §3.2: the rows whose violation is a syntax violation, and those whose `flag: syntax` says in `why` what makes it one: a general rule,
 #: and an argument rule, whose "number, class, category, and type of argument-1" a syntax rule takes up (§2023:8.4.3.2.3 SR8).
 SYNTAX_RULE_KINDS = ("SR", "FMT")
@@ -352,6 +353,9 @@ class Inputs:
     #: wiseowl/diagnostics/<id>.json: test id -> {"refuse-at": [...], "warn-at": [...], "expect": "..."}: the editions at
     #: which WiseOwl refuses the program and those at which it compiles it with a warning, and the code or text reported.
     diagnostics: dict[str, dict[str, Any]]
+    #: Does WiseOwl's profile claim the optional or processor-dependent element (a name of `requires`)? A test that requires one it does
+    #: not claim is NOT APPLICABLE to WiseOwl, and its diagnosis may be the refusal of that element.
+    claimed: Callable[[str], bool]
     #: The two evidence predicates of the report, injectable so the self-test can drive every witness kind.
     determined: Callable[[dict[str, Any]], bool]
     derived: Callable[[dict[str, Any]], bool]
@@ -1353,7 +1357,8 @@ def check_cases(reader: Reader) -> None:
         except ValueError as e:
             reader.refuse(where, 1, f"{test_id}: {key}: {e}")
             continue
-        if overlap := sorted(set(spelled.get("refuse-at", ())) & set(case.accept), key=inputs.editions.index):
+        if overlap := sorted((e for e in set(spelled.get("refuse-at", ())) & set(case.accept)
+                              if not _unclaimed(case, e, inputs)), key=inputs.editions.index):
             reader.refuse(where, 1, f"{test_id}: WiseOwl refuses it at {', '.join(overlap)}, where the test must be "
                                     f"accepted")
         # A warning is the compiler's report on a program it COMPILES: at an edition the test is accepted at, or at one
@@ -1540,7 +1545,7 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
         if refused := [e for e in flag.at if e not in case.accept]:
             reader.refuse(rel, 1, f"flag {flag.kind} at {', '.join(refused)}, where the test is not accepted: the mechanism "
                                   f"flags legal text (§3.2)")
-        if "85" in flag.at:
+        if "85" in flag.at and flag.kind != "obsolete":
             reader.refuse(rel, 1, f"flag {flag.kind} at 85, whose text has no such mechanism (§3.2)")
         if flag.kind == "repository" and not (case.compilations and case.compilations[-1][2]):
             reader.refuse(rel, 1, "flag repository on a test whose own compilation does not ask for the check (`compilations`, §3.1)")
@@ -1572,8 +1577,15 @@ def _check_site(reader: Reader, case: Case, control: Case) -> None:
     if len(control.marks) != marks:
         reader.refuse(case.path, 1, f"it marks {marks} line(s) and its control {case.control} "
                                     f"{len(control.marks)}: a control marks the place its test marks (§3.2)")
+    if flag.kind in config.ELEMENT_KINDS:
+        for e in flag.at:
+            held, there = case.marked_elements.get(e, []), control.marked_elements.get(e, [])
+            if len(held) != 1 or not held[0].startswith(flag.kind) or there:
+                reader.refuse(case.path, 1, f"flag {flag.kind} at {e}, where its marked place holds {', '.join(held) or 'no element'} and "
+                                            f"that of its control {case.control} {', '.join(there) or 'none'}: the place holds one "
+                                            f"{flag.kind} element of the edition's list, and the control's none (§3.2)")
     if flag.kind in ACCEPTED_KINDS:
-        return   # the text a directive flags can be what its control lacks
+        return   # the text that is flagged can be what its control lacks
     for e in flag.at:
         held, there = set(case.marked_elements.get(e, ())), set(control.marked_elements.get(e, ()))
         if held != there:
@@ -1652,6 +1664,11 @@ def several(case: Case) -> dict[str, Any]:
         return {}
     return {"compilations": [{"file": None if f is None else _posix(case.path.parent / f), "update": update, "check": check}
                              for f, update, check in case.compilations]}
+
+
+def _unclaimed(case: Case, edition: str, inputs: Inputs) -> bool:
+    """Does the test need an element at the edition that WiseOwl's profile does not claim, so that the edition lets WiseOwl refuse it?"""
+    return any(requires.applies(n, edition, inputs.optional) and not inputs.claimed(n) for n in case.requires)
 
 
 def staging(case: Case) -> dict[str, Any]:
@@ -1987,6 +2004,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     problems += bad_closed
     diagnostics, bad_diagnostics = config.load_sidecars(DIAGNOSTICS_DIR, SUITE)
     bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
+    wiseowl_profile, _ = config.load_profile(SUITE / "profiles" / "wiseowl.json")   # its problems are `config.problems`'
     options, bad_options = config.load_sidecars(OPTIONS_DIR, SUITE)
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
@@ -2023,7 +2041,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     inputs = Inputs(
         schema=schema, rows=rows, facilities=facility.Registry.from_repository(schema.editions),
         requirable=annex_names(spec) | frozenset(requires.ASSUMED) | frozenset(optional), optional=optional,
-        implementor_defined=a1, diagnostics=diagnostics,
+        implementor_defined=a1, diagnostics=diagnostics, claimed=wiseowl_profile.claims if wiseowl_profile else lambda name: True,
         determined=schema.determined, derived=derived, reserved=reserved_words(), keywords=standard_keywords(spec),
         options=options, older=older, device_accept_rule=device_accept_rule, measured=measured,
         implementor_only=lambda row: row.get("rule-id") in implementor_only,
@@ -2246,6 +2264,7 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
             "directed": {"warn-at": ["2002", "2014", "2023"], "expect": "W2"},
             "apart": {"warn-at": ["2002", "2014", "2023"], "expect": "W3"},
             "own": {"warn-at": ["2023"], "expect": "W1"}},
+        claimed=lambda name: name != "A.3-2",
         determined=lambda r: r["rule-id"] in ("DOC-A.1-9", "DOC-A.1-10"), derived=lambda r: bool(r.get("derivation")),
         reserved={"85": frozenset({"IDENTIFICATION", "DIVISION", "PROGRAM-ID", "DATA", "WORKING-STORAGE", "SECTION",
                                    "PIC", "VALUE", "PROCEDURE", "DISPLAY", "STOP", "RUN"})},
@@ -2699,7 +2718,8 @@ def self_test() -> int:
                 "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
                 "source-formats": {"fixed": [], "free": ["-free"], "default": []}, "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER"},
                 "compile": ["stub-compile", "{source}", "{source-format}"],
-                "run": ["stub-run"], "flag": ["stub-flag", "{source}", "{source-format}"], "diagnostic": "^(?P<line>[0-9]+):"}),
+                "run": ["stub-run"], "flag": ["stub-flag", "{source}", "{source-format}"],
+                "elements": ["stub-elements", "{source}", "{source-format}"], "diagnostic": "^(?P<line>[0-9]+):"}),
             "baselines/stub/85/nobody.json": json.dumps({"verdict": "PASS"})})
         rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)
         check("arm: a baseline entry of a test no suite holds is a stale record: reported against its file, the tree "
