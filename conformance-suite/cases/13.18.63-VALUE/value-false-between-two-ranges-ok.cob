@@ -20,6 +20,6 @@
        MAIN-P.
            IF CN DISPLAY "TRUE" ELSE DISPLAY "FALSE".
            SET CN TO FALSE.
-           DISPLAY CV.
+           IF CV = 5 DISPLAY "FIVE".
            IF CN DISPLAY "TRUE" ELSE DISPLAY "FALSE".
            STOP RUN.
