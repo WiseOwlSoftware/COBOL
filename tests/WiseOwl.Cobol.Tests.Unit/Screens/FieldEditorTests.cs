@@ -17,7 +17,12 @@ namespace WiseOwl.Cobol.Tests.Unit;
 public sealed class FieldEditorTests
 {
     private static EditorField Field(int column, string content, ScreenFieldCategory category = Alphanumeric,
-        ScreenBehavior behavior = None, int line = 1) => new(line, column, category, behavior | Input, content);
+        ScreenBehavior behavior = None, int line = 1, int fullDigits = 0, string? unchanged = null) =>
+        new(line, column, category, behavior | Input, content, "", fullDigits, unchanged);
+
+    // U+1F600 and U+1F60E, each a surrogate pair: one character of two character positions (row I11).
+    private const string Grin = "\uD83D\uDE00";
+    private const string Cool = "\uD83D\uDE0E";
 
     /// <summary>The program's answer for a field: the argument rule of NUMVAL for a numeric field, and no rule for another.</summary>
     private static Func<int, string, bool> Consistency(EditorField[] fields) =>
@@ -270,28 +275,100 @@ public sealed class FieldEditorTests
         Assert.Equal("1002", Press("{F2}", Field(1, "   ", behavior: Required)).Editor.CrtStatus);
     }
 
-    // §2023:13.18.26.3 GR3: FULL rejects "the normal termination key unless that clause is satisfied": an alphanumeric item all
-    // spaces or with non-space first and last positions; a numeric item zero or with no zero-suppressed digit position; a boolean
-    // item holding only 0 and 1.
+    // §2023:13.18.26.3 GR3: FULL rejects "the normal termination key unless that clause is satisfied". GR3 a: an alphanumeric item
+    // is all spaces or has non-space first and last positions. GR3 d: a boolean item holds only 0 and 1.
     [Theory]
     [InlineData(Alphanumeric, "    ", "", true)]
     [InlineData(Alphanumeric, "    ", "A", false)]
     [InlineData(Alphanumeric, "    ", "A{Right}{Right}Z", true)]
     [InlineData(Alphanumeric, "ab d", "", true)]
     [InlineData(Alphanumeric, " bcd", "", false)]
-    [InlineData(Numeric, "0000", "", true)]
-    [InlineData(Numeric, "  12", "", false)]
-    [InlineData(Numeric, "0012", "", true)]
-    [InlineData(NumericEdited, "  1.50", "", false)]
-    [InlineData(NumericEdited, "**1.50", "", false)]
-    [InlineData(NumericEdited, "$21.50", "", true)]
-    [InlineData(NumericEdited, "   .00", "", true)]
     [InlineData(ScreenFieldCategory.Boolean, "0101", "", true)]
     public void FullRejectsTheNormalTerminationKeyUnlessSatisfied(ScreenFieldCategory category, string content, string keys, bool allowed)
     {
         var (editor, last) = Press(keys + "{Enter}", Field(1, content, category, Full));
         Assert.Equal(allowed ? EditorAnswer.Terminated : EditorAnswer.Refused, last);
         Assert.Equal(allowed ? "0000" : null, editor.CrtStatus);
+    }
+
+    // §2023:13.18.26.3 GR3 c: a number satisfies FULL when "either the value shall be zero, or there shall be no digit position in
+    // which zero suppression has taken effect". The PICTURE of each row says how many digits the field shows when no zero is
+    // suppressed (ScreenFieldSpec.FullDigits). A space in a sign position, of a B or of a CR is no suppressed digit; a space, an
+    // asterisk or the floating currency sign in a digit position is one.
+    [Theory]
+    [InlineData("-9(3)", 3, " 123", "", true)]
+    [InlineData("-9(3)", 3, "-123", "", true)]
+    [InlineData("-9(3)", 3, " 123", "{End}{Backspace}", false)]        // " 13 ": the operator removed a digit
+    [InlineData("9(3)CR", 3, "123  ", "", true)]
+    [InlineData("9(3)CR", 3, "123CR", "", true)]
+    [InlineData("99B99", 4, "12 34", "", true)]
+    [InlineData("99/99/9999", 8, "12/25/2026", "", true)]
+    [InlineData("ZZ9.99", 5, "  1.50", "", false)]
+    [InlineData("ZZ9.99", 5, " 21.50", "", false)]
+    [InlineData("ZZ9.99", 5, "321.50", "", true)]
+    [InlineData("ZZ9.99", 5, "  1.50", "321.50", true)]                 // the operator keys every digit
+    [InlineData("**9.99", 5, "**1.50", "", false)]
+    [InlineData("**9.99", 5, "321.50", "", true)]
+    [InlineData("$$$9.99", 5, " $21.50", "", false)]
+    [InlineData("$$$9.99", 5, "$321.50", "", true)]
+    [InlineData("ZZ00", 4, " 500", "", false)]
+    [InlineData("ZZ00", 4, "1200", "", true)]
+    [InlineData("ZZZ.ZZ", 5, "      ", "", true)]                       // the value is zero
+    [InlineData("ZZ9.99", 5, "  0.00", "", true)]                       // the value is zero
+    public void FullOfANumericEditedFieldCountsTheDigitPositionsOfItsPicture(string picture, int fullDigits, string content,
+        string keys, bool allowed)
+    {
+        _ = picture;
+        var (_, last) = Press(keys + "{Enter}", Field(1, content, NumericEdited, Full, fullDigits: fullDigits));
+        Assert.Equal(allowed ? EditorAnswer.Terminated : EditorAnswer.Refused, last);
+    }
+
+    // The same rule for a numeric field, whose characters are free text (row I4): it is full when it shows as many digits as its
+    // PICTURE has digit positions, and also when no position is blank, because the decimal separator and the minus sign take
+    // positions the PICTURE does not have and such a field has no place for another digit.
+    [Theory]
+    [InlineData("9(4)", 4, "0000", "", true)]                           // zero
+    [InlineData("9(4)", 4, "0012", "", true)]
+    [InlineData("9(4)", 4, "  12", "", false)]
+    [InlineData("9(4)", 4, "0012", "{Delete}{Delete}", false)]          // "12  "
+    [InlineData("S9(4) SIGN LEADING SEPARATE", 4, " 0012", "", true)]   // the sign position of a positive value is blank
+    [InlineData("S9(4) SIGN LEADING SEPARATE", 4, "-0012", "", true)]
+    [InlineData("S9(4) SIGN LEADING SEPARATE", 4, "-0012", "{End}{Backspace}", false)]
+    [InlineData("9(3)V99", 5, "12.50", "", true)]                       // four digits and no place for a fifth
+    [InlineData("9(3)V99", 5, "12.50", "{End}{Backspace}", false)]      // "12.5 "
+    [InlineData("S9(3)", 3, "-12", "", true)]
+    public void FullOfANumericFieldCountsItsDigitsOrFindsNoBlankPosition(string picture, int fullDigits, string content, string keys,
+        bool allowed)
+    {
+        _ = picture;
+        var (_, last) = Press(keys + "{Enter}", Field(1, content, Numeric, Full, fullDigits: fullDigits));
+        Assert.Equal(allowed ? EditorAnswer.Terminated : EditorAnswer.Refused, last);
+    }
+
+    // §2023:13.18.26.3 GR4: FULL "may be satisfied by the contents of the literal or identifier referenced in the FROM or USING
+    // clause", and §2023:13.18.47.3 GR4 says the same of REQUIRED. A value the field's positions cannot show appears as asterisks (row I4)
+    // and is still that value: it is not zero, so REQUIRED is satisfied, and it leaves no position blank, so FULL is.
+    [Theory]
+    [InlineData(Required)]
+    [InlineData(Full)]
+    [InlineData(Full | Required)]
+    public void AValueTheFieldCannotShowSatisfiesRequiredAndFull(ScreenBehavior clause)
+    {
+        EditorField field = Field(1, "*****", Numeric, clause, fullDigits: 5, unchanged: "123.45");
+        var (editor, last) = Press("{Enter}", field);
+        Assert.Equal(EditorAnswer.Terminated, last);
+        Assert.Equal("0000", editor.CrtStatus);
+        Assert.Equal("123.45", field.Transfer);
+    }
+
+    // Row I4: a field the operator did not change transfers the whole device form of its value; once changed, its characters.
+    [Fact]
+    public void AFieldTransfersItsDeviceFormUntilTheOperatorChangesIt()
+    {
+        EditorField field = Field(1, "12.50", NumericEdited, unchanged: "012.50");
+        Assert.Equal("012.50", field.Transfer);
+        Press("7", field);
+        Assert.Equal("72.50", field.Transfer);
     }
 
     // §2023:13.18.26.3 GR2: FULL is effective "provided the cursor enters the screen item at some time"; GR3 names only the
@@ -381,6 +458,163 @@ public sealed class FieldEditorTests
         var (editor, _) = Press("XYZW", field);
         Assert.Equal("XYWdef", field.Text);
         Assert.Equal(2, editor.Offset);
+    }
+
+    // ── A character of two character positions (row I11) ──────────────────────────────────────
+    //
+    // §2023:9.2.1: "There is a fixed correspondence, specified by the implementor, between a column and a character in the computer's
+    // national coded character set". Row I11 specifies it: one UTF-16 code unit is one column. A character outside the basic plane is a
+    // surrogate pair: two character positions, one character. Every key takes it whole, so a field never keeps half of it,
+    // which no MOVE to the receiving item could encode.
+
+    [Fact]
+    public void BackspaceRemovesBothHalvesOfAPair()
+    {
+        EditorField field = Field(1, "    ");
+        var (editor, last) = Press(Grin + "{Backspace}{Enter}", field);
+        Assert.Equal(EditorAnswer.Terminated, last);
+        Assert.Equal("0000", editor.CrtStatus);
+        Assert.Equal("    ", field.Text);
+    }
+
+    [Fact]
+    public void AKeyedPairEntersAsOneCharacterOfTwoPositions()
+    {
+        EditorField field = Field(1, "abcd");
+        var (editor, _) = Press(Grin, field);
+        Assert.Equal(Grin + "cd", field.Text);
+        Assert.Equal(2, editor.Offset);
+    }
+
+    [Fact]
+    public void LeftAndRightStepOverAPair()
+    {
+        EditorField field = Field(1, "a" + Grin + "b");
+        var (editor, _) = Press("{Right}", field);
+        Assert.Equal(1, editor.Offset);
+        editor.Apply(new TerminalKey(TerminalKeyKind.Right));
+        Assert.Equal(3, editor.Offset);
+        editor.Apply(new TerminalKey(TerminalKeyKind.Left));
+        Assert.Equal(1, editor.Offset);
+        Assert.False(field.Changed);
+    }
+
+    [Fact]
+    public void DeleteRemovesBothHalvesOfAPair()
+    {
+        EditorField field = Field(1, Grin + "ab");
+        Press("{Delete}", field);
+        Assert.Equal("ab  ", field.Text);
+    }
+
+    // Overtype: the new character takes the first position of the pair and the second becomes a space.
+    [Fact]
+    public void ACharacterKeyedOverAPairReplacesTheWholePair()
+    {
+        EditorField field = Field(1, Grin + "ab");
+        var (editor, _) = Press("X", field);
+        Assert.Equal("X ab", field.Text);
+        Assert.Equal(1, editor.Offset);
+    }
+
+    // A pair keyed over a character and the first half of another pair: the other pair's second half goes too.
+    [Fact]
+    public void APairKeyedOverHalfOfAnotherPairReplacesTheWholeOtherPair()
+    {
+        EditorField field = Field(1, "a" + Grin + "b");
+        Press(Cool, field);
+        Assert.Equal(Cool + " b", field.Text);
+    }
+
+    // A pair needs two positions: at the last position of a field it is refused and the field keeps its characters.
+    [Fact]
+    public void APairDoesNotEnterTheLastPositionAlone()
+    {
+        EditorField field = Field(1, "ab");
+        var (_, last) = Press("{Right}" + Grin, field);
+        Assert.Equal(EditorAnswer.Refused, last);
+        Assert.Equal("ab", field.Text);
+        Assert.False(field.Changed);
+    }
+
+    // Insert: the characters at the right fall off, and a pair that would lose its second half goes whole.
+    [Fact]
+    public void AnInsertThatPushesHalfAPairOffTheFieldRemovesThePair()
+    {
+        EditorField field = Field(1, "ab" + Grin);
+        Press("{Insert}X", field);
+        Assert.Equal("Xab ", field.Text);
+    }
+
+    // Half a pair is no character: a second half with no first is refused, and a first half that no second half follows is
+    // dropped by the next key.
+    [Fact]
+    public void HalfAPairIsNeverEntered()
+    {
+        EditorField field = Field(1, "    ");
+        EditorField[] fields = [field];
+        var editor = new FieldEditor(fields, Consistency(fields), false, "$");
+        Assert.Equal(EditorAnswer.Refused, editor.Apply(TerminalKey.Of('\uDE00')));
+        Assert.Equal(EditorAnswer.Applied, editor.Apply(TerminalKey.Of('\uD83D')));
+        Assert.Equal(EditorAnswer.Applied, editor.Apply(TerminalKey.Of('A')));
+        Assert.Equal(EditorAnswer.Applied, editor.Apply(TerminalKey.Of('\uD83D')));
+        Assert.Equal(EditorAnswer.Applied, editor.Apply(new TerminalKey(TerminalKeyKind.Home)));
+        Assert.Equal(EditorAnswer.Refused, editor.Apply(TerminalKey.Of('\uDE00')));
+        Assert.Equal("A   ", field.Text);
+    }
+
+    // The cursor never stands on the second half: not by the cursor locator, not by End, not when it comes from the next field.
+    [Fact]
+    public void TheCursorNeverStandsBetweenTheHalvesOfAPair()
+    {
+        EditorField first = Field(10, "ab" + Grin), second = Field(20, "xyz");
+        EditorField[] fields = [first, second];
+        var editor = new FieldEditor(fields, Consistency(fields), false, "$");
+        editor.PlaceCursor(1, 13);
+        Assert.Equal((0, 2), (editor.Current, editor.Offset));
+        editor.Apply(new TerminalKey(TerminalKeyKind.Home));
+        editor.Apply(new TerminalKey(TerminalKeyKind.End));
+        Assert.Equal(2, editor.Offset);
+        editor.Apply(new TerminalKey(TerminalKeyKind.Tab));
+        editor.Apply(new TerminalKey(TerminalKeyKind.Left));
+        Assert.Equal((0, 2), (editor.Current, editor.Offset));
+    }
+
+    // The category decides for the character, not for its halves: a numeric field takes no pair, an alphabetic field takes a
+    // letter outside the basic plane (U+1D400) and no other pair.
+    [Theory]
+    [InlineData(Numeric, Grin, false)]
+    [InlineData(ScreenFieldCategory.Boolean, Grin, false)]
+    [InlineData(Alphabetic, Grin, false)]
+    [InlineData(Alphabetic, "\uD835\uDC00", true)]
+    [InlineData(Alphanumeric, Grin, true)]
+    [InlineData(National, Grin, true)]
+    public void TheCategoryAdmitsOrRefusesAPairAsOneCharacter(ScreenFieldCategory category, string pair, bool admitted)
+    {
+        EditorField field = Field(1, category is Numeric or ScreenFieldCategory.Boolean ? "0000" : "    ", category);
+        var (_, last) = Press(pair, field);
+        Assert.Equal(admitted ? EditorAnswer.Applied : EditorAnswer.Refused, last);
+        Assert.Equal(admitted, field.Changed);
+    }
+
+    // §2023:13.18.3.3 GR5: AUTO ends the statement when data enters the last character position, which a pair's second half does.
+    [Fact]
+    public void APairThatFillsTheLastPositionsTriggersAuto()
+    {
+        var (editor, last) = Press(Grin, Field(1, "  ", behavior: Auto));
+        Assert.Equal(EditorAnswer.Terminated, last);
+        Assert.Equal("0000", editor.CrtStatus);
+    }
+
+    // Row U8 with a pair that the end of the line cuts: the operator reaches neither half, so the pair stays whole.
+    [Fact]
+    public void APairCutByTheEndOfTheLineIsBeyondTheOperatorsReach()
+    {
+        var field = new EditorField(1, 78, Alphanumeric, Input, "ab\uD83D", "\uDE00d");
+        Assert.Equal(2, field.Length);
+        var (editor, _) = Press("XYZ{Delete}", field);
+        Assert.Equal("X " + Grin + "d", field.Text);
+        Assert.Equal(1, editor.Offset);
     }
 
     // The cursor entering a field is what FULL and REQUIRED ask about; data the operator keys is what GR20 asks about.

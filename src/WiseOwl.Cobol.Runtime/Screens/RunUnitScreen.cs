@@ -4,51 +4,44 @@
 namespace WiseOwl.Cobol.Runtime.Screens;
 
 /// <summary>
-/// The one screen of a run unit (docs/rearchitecture/DESIGN-screen-facility.md section 4.1): every screen record of the run unit
-/// draws on it. It exists from the run unit's first screen statement, which also puts the run unit's terminal in screen mode, and
-/// the run unit's end takes the terminal out of it. A program with no screen statement creates no screen and never asks its
-/// terminal for anything.
+/// A run unit's use of its terminal's screen (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). The screen and the screen
+/// mode belong to the terminal (<see cref="TerminalSession"/>); the run unit joins its terminal's session at its first screen
+/// statement and leaves it when it ends. A program with no screen statement joins nothing and never asks its terminal for
+/// anything.
 /// </summary>
 internal sealed class RunUnitScreen
 {
     private readonly RunUnit _runUnit;
-    private VirtualScreen? _screen;
-    private ITerminal? _entered;
+    private TerminalSession? _session;
 
     public RunUnitScreen(RunUnit runUnit) => _runUnit = runUnit;
 
-    /// <summary>A terminal of this run unit is in screen mode.</summary>
-    public bool InScreenMode => _entered is not null;
+    /// <summary>The run unit has joined its terminal's session, and owes the leaving.</summary>
+    public bool UsesTerminal => _session is not null;
 
-    /// <summary>The screen at the start of a screen statement: created at the first one, of the terminal's size now, which fixes
-    /// the statement's placement (rows I12 and U10), with the run unit's terminal in screen mode. False when the terminal could
-    /// not be put in screen mode (row I7, CRT status 9002): the screen is then kept and not shown.</summary>
+    /// <summary>The screen and the terminal at the start of a screen statement (<see cref="TerminalSession.Begin"/>). A run unit
+    /// whose host gave it another terminal since its last statement leaves the session of the one and joins that of the other,
+    /// whose screen it then draws on.</summary>
     public bool Begin(out VirtualScreen screen, out ITerminal terminal)
     {
         terminal = _runUnit.Terminal;
-        TerminalSize size = terminal.Size;
-        screen = _screen ??= new VirtualScreen(size);
-        screen.Resize(size);
-        if (ReferenceEquals(_entered, terminal)) return true;
-        Leave();
-        try
+        if (!ReferenceEquals(_session?.Terminal, terminal))
         {
-            terminal.EnterScreenMode(screen);
+            Leave();
+            _session = TerminalSession.Join(terminal);
+            _runUnit.NoteTerminalUse();
         }
-        catch (IOException)
-        {
-            return false;
-        }
-        _entered = terminal;
-        _runUnit.NoteScreenMode();
-        return true;
+        return _session.Begin(out screen);
     }
 
-    /// <summary>Take the terminal out of screen mode. Idempotent.</summary>
+    /// <summary>The device failed during a statement of this run unit (<see cref="TerminalSession.DeviceFailed"/>).</summary>
+    public void DeviceFailed() => _session?.DeviceFailed();
+
+    /// <summary>Leave the terminal's session. Idempotent.</summary>
     public void Leave()
     {
-        ITerminal? entered = _entered;
-        _entered = null;
-        entered?.LeaveScreenMode();
+        TerminalSession? session = _session;
+        _session = null;
+        session?.Leave();
     }
 }
