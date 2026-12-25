@@ -245,6 +245,8 @@ times, giving 6. REPLACE OFF ends the replacement ([§1985:XII.3.4 GR2](../../..
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-comma-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-semicolon`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-pseudo-text-1-semicolon-control`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-second-pseudo-text-1-comma`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-second-pseudo-text-1-comma-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-without-period`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/r85-replace-without-period-control`
 - `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-comment-and-blank-line-in-pseudo-text-2-85`

@@ -308,6 +308,8 @@ receiving item is aligned by its decimal point and truncated on the left
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-comma-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-semicolon`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-pseudo-text-1-semicolon-control`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-second-pseudo-text-1-comma`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-second-pseudo-text-1-comma-control`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-text-words-of-322-characters`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-without-space-before`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/r85-copy-without-space-before-control`
