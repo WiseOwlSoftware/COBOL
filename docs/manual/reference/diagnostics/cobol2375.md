@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** warning
 - **Reported by:** the descriptor `declarative-references-nondeclarative`
 - **Rule:** ISO [§2023:14.9.49.3 SR3](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr3)
-- **At `--std 85`:** [§1985:IX.4.8.4 GR2](../../../standard/1985/section-ix/#ix-4-8-4-gr2) / [§1985:VII.4.6.4 GR2](../../../standard/1985/section-vii/#vii-4-6-4-gr2) / [§1985:VIII.4.8.4 GR2](../../../standard/1985/section-viii/#viii-4-8-4-gr2)
+- **At `--std 85`:** [§1985:IX.4.8.4 GR2](../../../standard/1985/section-ix/#ix-4-8-4-gr2) / [§1985:VII.4.6.4 GR2](../../../standard/1985/section-vii/#vii-4-6-4-gr2) / [§1985:VIII.4.8.4 GR2](../../../standard/1985/section-viii/#viii-4-8-4-gr2) / [§1985:XIII.4.9.4 GR2](../../../standard/1985/section-xiii/#xiii-4-9-4-gr2)
 
 A statement in a declarative procedure names a procedure in the nondeclarative portion of the procedure division. ISO [§2023:14.9.49.3 SR3](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr3): "Within a declarative procedure, there shall be no reference to any nondeclarative procedures except in a RESUME statement." The program compiles and the statement runs as written; the warning is the [§2023:4.2.2](../../../standard/2023/clause-4/#4-2-2) indication that the source is outside the standard.
 <!-- /generated:summary -->

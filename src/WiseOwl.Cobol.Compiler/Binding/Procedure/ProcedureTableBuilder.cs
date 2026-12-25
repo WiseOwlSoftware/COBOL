@@ -500,6 +500,7 @@ internal sealed class ProcedureTableBuilder(BinderContext ctx)
         else
         {
             _nonDebuggingDeclarativeSeen = true;
+            if (use.REPORTING() is not null) info.MarkBeforeReporting();
             scope = _use.DeclBindUse(use, name);
             // The USE statement is COMPLETE — fold its operands into the procedure division's registers. Until
             // this point a repeated operand belongs to the statement being bound, and §2023:14.9.49.3 SR7/SR8/SR9/

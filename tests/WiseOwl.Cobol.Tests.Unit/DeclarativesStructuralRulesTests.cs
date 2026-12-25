@@ -213,6 +213,18 @@ public sealed class DeclarativesStructuralRulesTests
 
     // ── SR10 / SR11 — USE BEFORE REPORTING ─────────────────────────────────────────────────────────
 
+    /// <summary>COBOL-85 states the two rules on the procedures of a USE BEFORE REPORTING section in the Report Writer module, with
+    /// its own words for the second one, so the messages cite that module alone.</summary>
+    [Theory]
+    [InlineData("CONTINUE", "GO TO BR-P", "COBOL2376", "\"Procedure-names associated with a USE BEFORE REPORTING statement may", "(§1985:XIII.4.9.4 GR3)")]
+    [InlineData("PERFORM M1", "CONTINUE", "COBOL2375", "\"Within a declarative procedure, there must be no reference", "(§1985:XIII.4.9.4 GR2)")]
+    public void AReferenceToOrFromABeforeReportingProcedure_CitesTheReportWriterRuleAt85(
+        string declarative, string main, string code, string quotation, string citation)
+    {
+        var d = BindDiagnostics(ReportProgram(declarative).Replace("GENERATE DET-A.", main + "."), 85);
+        Assert.Single(d, x => x.Contains(code) && x.Contains(quotation) && x.Contains(citation));
+    }
+
     [Theory]
     [InlineData("GENERATE DET-A")]
     [InlineData("INITIATE R-1")]

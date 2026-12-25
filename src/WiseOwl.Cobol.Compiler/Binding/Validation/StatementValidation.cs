@@ -667,13 +667,16 @@ internal sealed class StatementValidation(DataBinder data)
                 + "statement is " + (fromDeclarative
                     ? $"in a different declarative section, '{referencingSection!.Name}'"
                     : "in the nondeclarative portion of the procedure division")
-                + " — \"" + data.Edition.Edition.Cite("Procedure-names associated with a USE statement",
+                + " — \"" + data.Edition.Edition.Cite(target.Section!.IsBeforeReporting
+                        ? "Procedure-names associated with a USE BEFORE REPORTING statement" : "Procedure-names associated with a USE statement",
                     "Procedure-names within a declarative section", y2002: "Procedure-names within a declarative section",
                     y2014: "Procedure-names within a declarative section")
                 + " may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM "
                 + "statement\" ("
-                + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR4", "§1985:VII.4.6.4 GR3", "§1985:VIII.4.8.4 GR3", "§1985:IX.4.8.4 GR3",
-                    "§2002:14.8.45.2 SR4", "§2014:14.9.45.2 SR4").AtEveryOrganization(data.Edition.Edition.Year))
+                + EditionInfo.Designated((target.Section.IsBeforeReporting
+                    ? new EditionCite("§2023:14.9.49.3 SR4", "§1985:XIII.4.9.4 GR3", Iso2002: "§2002:14.8.45.2 SR4", Iso2014: "§2014:14.9.45.2 SR4")
+                    : new EditionCite("§2023:14.9.49.3 SR4", "§1985:VII.4.6.4 GR3", "§1985:VIII.4.8.4 GR3", "§1985:IX.4.8.4 GR3",
+                        "§2002:14.8.45.2 SR4", "§2014:14.9.45.2 SR4")).AtEveryOrganization(data.Edition.Edition.Year))
                 + "). A USE "
                 + "procedure is entered by its USE dispatch or performed; PERFORM it, or move the shared code out of "
                 + "the declaratives.");
@@ -687,8 +690,10 @@ internal sealed class StatementValidation(DataBinder data)
                 + data.Edition.Edition.Cite("Within a declarative procedure, there must be no reference to any nondeclarative procedures",
                     DeclarativeNoReference, y2002: DeclarativeNoReference, y2014: DeclarativeNoReference)
                 + "\" ("
-                + EditionInfo.Designated(new EditionCite("§2023:14.9.49.3 SR3", "§1985:VII.4.6.4 GR2", "§1985:VIII.4.8.4 GR2", "§1985:IX.4.8.4 GR2",
-                    "§2002:14.8.45.2 SR3", "§2014:14.9.45.2 SR3").AtEveryOrganization(data.Edition.Edition.Year))
+                + EditionInfo.Designated((referencingSection.IsBeforeReporting
+                    ? new EditionCite("§2023:14.9.49.3 SR3", "§1985:XIII.4.9.4 GR2", Iso2002: "§2002:14.8.45.2 SR3", Iso2014: "§2014:14.9.45.2 SR3")
+                    : new EditionCite("§2023:14.9.49.3 SR3", "§1985:VII.4.6.4 GR2", "§1985:VIII.4.8.4 GR2", "§1985:IX.4.8.4 GR2",
+                        "§2002:14.8.45.2 SR3", "§2014:14.9.45.2 SR3")).AtEveryOrganization(data.Edition.Edition.Year))
                 + ")");
         return true;
     }
