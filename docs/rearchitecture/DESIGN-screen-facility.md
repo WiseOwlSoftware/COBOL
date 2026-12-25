@@ -602,12 +602,16 @@ select graphic rendition (SGR 0, 1 HIGHLIGHT, 2 LOWLIGHT, 4 UNDERLINE, 5 BLINK, 
 and 49 for the defaults), cursor visibility (DECTCEM), and BEL. COBOL's color numbers are not ECMA-48's: 1 blue, 3 cyan, 4 red and 6
 brown/yellow map to 34, 36, 31 and 33.
 
-- Every field is positioned absolutely before it is drawn. Nothing depends on where the device left its cursor, and the layer never asks
+- Every stretch it draws is positioned absolutely first. Nothing depends on where the device left its cursor, and the layer never asks
   the device for the cursor position.
+- It keeps a copy of what the device shows and writes the cells that differ, on the lines the virtual screen records as changed. It erases
+  the display when it begins (after a line feed for every line, so that what the device showed moves into the scrollback), when the size
+  changes, and when every line is changed (`VirtualScreen.Invalidate`).
+- A control character of the data is drawn as a space: a data item never sends the device a control function.
 - The main screen buffer is used, never the alternate one: a program's device DISPLAYs before, between and after its screens stay in the
   scrollback, and a program that ends leaves its last screen visible.
-- On Windows the writer enables virtual terminal processing on the output handle (`GetConsoleMode`, `SetConsoleMode`, two source-generated
-  P/Invokes) and restores the mode on leaving. Under the Windows 11 pseudoconsole of the probe the sequences were interpreted without the
+- On Windows the console terminal enables virtual terminal processing on the output handle (`GetStdHandle`, `GetConsoleMode`,
+  `SetConsoleMode`, three source-generated P/Invokes in `Interop/Kernel32.cs`) and restores the mode on leaving. Under the Windows 11 pseudoconsole of the probe the sequences were interpreted without the
   call (M2); a classic console host needs it (not measured). The characters go through `Console.Out`, which on a Windows console is the
   wide-character interface `StandardStreams` installed, so no code page is touched.
 - `LeaveScreenMode` resets the rendition, shows the cursor, puts it below the lowest line drawn and restores the console mode. It runs at

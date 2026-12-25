@@ -8,9 +8,10 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// <summary>
 /// Makes a device that reads ECMA-48 control sequences show a <see cref="VirtualScreen"/>
 /// (docs/rearchitecture/DESIGN-screen-facility.md section 5.3). It keeps a copy of what the device shows and writes only what
-/// differs: cursor position (CUP) before everything it draws, select graphic rendition (SGR) when the rendition changes, erase
-/// in display (ED) when it begins and when the size changes, cursor visibility (DECTCEM), and BEL. It never asks the device for
-/// anything.
+/// differs, on the lines the screen records as changed: cursor position (CUP) before everything it draws, select graphic
+/// rendition (SGR) when the rendition changes, erase in display (ED) when it begins, when the size changes and when every line
+/// of the screen is changed (<see cref="VirtualScreen.Invalidate"/>: the device may show anything), cursor visibility (DECTCEM),
+/// and BEL. It never asks the device for anything.
 /// </summary>
 /// <remarks>
 /// <para><b>Colors.</b> COBOL numbers the colors black 0, blue 1, green 2, cyan 3, red 4, magenta 5, brown or yellow 6 and
@@ -42,7 +43,7 @@ internal sealed class VtWriter
     /// <summary>For each line, whether what the device shows of it holds a character that is not one cell wide.</summary>
     private bool[] _uneven = [];
     private int[] _cellOf = [];
-    private Rendition _pen;
+    private Rendition _pen = Plain;
     private bool _cursorShown = true;
     private bool _drawn;
 
@@ -54,6 +55,9 @@ internal sealed class VtWriter
     }
 
     private readonly record struct Rendition(ScreenAttributes Attributes, int Foreground, int Background);
+
+    /// <summary>The rendition of a device after SGR 0: no attribute, the default colors.</summary>
+    private static readonly Rendition Plain = new(ScreenAttributes.None, -1, -1);
 
     /// <summary>Begin showing screens on a device of <paramref name="size"/>: what the device shows now moves up into its
     /// scrollback (a line feed for every line, wherever the cursor is), and the display is erased.</summary>
@@ -69,11 +73,13 @@ internal sealed class VtWriter
     public void Present(VirtualScreen screen)
     {
         _text.Clear();
-        if (screen.Size != _size) Erase(screen.Size);
+        bool whole = screen.Size != _size || EveryLineChanged(screen);
+        if (whole) Erase(screen.Size);
         int columns = _size.Columns;
         ScreenCell[] row = new ScreenCell[columns];
         for (int line = 1; line <= _size.Lines; line++)
         {
+            if (!whole && !screen.TryGetChanged(line, out _, out _)) continue;
             bool uneven = false;
             for (int c = 0; c < columns; c++)
             {
@@ -96,16 +102,16 @@ internal sealed class VtWriter
         }
         MoveTo(screen.CursorLine, CellOf(screen.CursorLine, screen.CursorColumn));
         Flush();
+        screen.MarkPresented();
     }
 
-    /// <summary>Forget what the device shows and draw <paramref name="screen"/> whole: the device was resized or another
-    /// writer drew on it.</summary>
-    public void Repaint(VirtualScreen screen)
+    private static bool EveryLineChanged(VirtualScreen screen)
     {
-        _text.Clear();
-        Erase(screen.Size);
-        Flush();
-        Present(screen);
+        for (int line = 1; line <= screen.Size.Lines; line++)
+        {
+            if (!screen.TryGetChanged(line, out int first, out int last) || first != 1 || last != screen.Size.Columns) return false;
+        }
+        return true;
     }
 
     /// <summary>Sound the bell.</summary>
@@ -121,7 +127,7 @@ internal sealed class VtWriter
     {
         _text.Clear();
         _text.Append(Csi).Append("0m").Append(Csi).Append("?25h");
-        _pen = default;
+        _pen = Plain;
         _cursorShown = true;
         if (_drawn)
         {
@@ -153,7 +159,7 @@ internal sealed class VtWriter
         _shown.AsSpan().Fill(Empty);
         _uneven = new bool[size.Lines];
         _cellOf = new int[size.Columns + 1];
-        _pen = default;
+        _pen = Plain;
         _text.Append(Csi).Append("0m").Append(Csi).Append('H').Append(Csi).Append("2J");
     }
 
