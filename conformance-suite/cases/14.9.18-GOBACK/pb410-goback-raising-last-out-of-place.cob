@@ -1,21 +1,31 @@
-*>--- conformance-case
-*> id: pb410-goback-raising-last-out-of-place
-*> rules: [SR-14.9.18.3-5, 2014-SR-14.9.17.2-5]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB410. ISO 14.9.18.3 SR5: "The LAST phrase may be specified only in a declarative procedure
-      *> or WHEN phrase of a PERFORM statement." MAIN-PARA is neither, so this program is in error at every
-      *> edition that has the RAISING phrase (a 2002 introduction), and 4.2.2 obliges a compile-time
-      *> indication. The rule carries NO method qualifier - the same statement inside a method's PERFORM WHEN
-      *> is LEGAL, which is the half the compiler used to refuse.
-      *> POSITIVE CONTROLS: the declarative position -
-      *> ExitPlacementContextDriftTests.RaisingLastInADeclarative_IsAccepted; the WHEN-phrase position, on
-      *> BOTH arms of the 14.9.18.4 GR2/GR4 fork -
-      *> GobackStatusArmParityTests.RaisingLastInAPerformWhenPhrase_IsAcceptedOnBothArms.
+      *>--- conformance-case
+      *> id: pb410-goback-raising-last-out-of-place
+      *> rules: [SR-14.9.18.3-5, 2014-SR-14.9.17.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: strong14-goback-last-legal
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.18.3 SR5: "The LAST phrase may be specified only in
+      *> a declarative procedure or WHEN phrase of a PERFORM
+      *> statement." The marked statement is in neither.
+      *> (§2014:14.9.17.2 SR5 names the declarative procedure alone.)
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. NEGPB410.
+       PROGRAM-ID. S14GAM.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           DISPLAY "RAN".
+           DISPLAY "GOBACK RAISING LAST"
+           GOBACK.
+       END PROGRAM S14GAM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14GAS.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       D1 SECTION.
+           USE AFTER EXCEPTION CONDITION EC-SIZE.
+       D1-P.
            GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       MAIN-S SECTION.
+       MAIN-P.
+<<         GOBACK RAISING LAST EXCEPTION.
+       END PROGRAM S14GAS.
