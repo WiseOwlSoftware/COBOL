@@ -219,7 +219,7 @@ new page for it and prints it on line 4, below the new page heading ([§1985:XII
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-unpaged-legal`
@@ -244,6 +244,7 @@ new page for it and prints it on line 4, below the new page heading ([§1985:XII
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-SR-XIII_3_15_3-3`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-SR-XIII_3_15_3-4`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-SR-XIII_3_15_3-9`
+- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/1985-SR-XIII_3_15_3-9-control`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/c13r-line-unpaged-integer-2-beyond-999-flagged`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_bf36_07`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f29_02`
@@ -253,6 +254,8 @@ new page for it and prints it on line 4, below the new page heading ([§1985:XII
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb5252_line_and_next_group_three_digits`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb5252_line_plus_1000_refused_at_85`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb7034_line_and_next_group_forms_85`
+- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/r85-printable-item-without-line`
+- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/r85-printable-item-without-line-control`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/w85_pb1247_line_placement_unpaged_85`
 - `conformance-suite/cases/XIII.4.3@1985-GENERATE-STATEMENT/w85_l1c12_generate_detail_and_summary`
 <!-- /generated:proven-by -->
