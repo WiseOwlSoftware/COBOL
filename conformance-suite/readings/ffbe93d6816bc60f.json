@@ -1,0 +1,5 @@
+{"rule-digest": "ffbe93d6816bc60f",
+ "parts": [
+  {"id": "rule", "text": "A cd-name (obsolete element) may be referenced only by statements and entries in the source element that contains the communication section in which it is declared", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_5-p7-2", "test-digest": "5e5727565119a3c9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb7803-accessor-synchronized-differs
-      *> rules: [SR-8.4.3.9.3-7, 2002-SR-8.4.2.9.2-7, 2014-SR-8.4.2.9.2-7]
+      *> rules: [SR-8.4.3.9.3-7, 2002-SR-8.4.2.9.2-7,
+      *>    2014-SR-8.4.2.9.2-7]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb7803-accessor-synchronized-differs-control
       *>---
       *> ISO SR7 of the object property (2002 and 2014 8.4.2.9.2,
       *> 2023 8.4.3.9.3): "The data description of the item specified
@@ -33,7 +35,7 @@
            MOVE W-VAL TO LK-R
            GOBACK.
        END METHOD.
-       METHOD-ID. SET PROPERTY VAL.
+<<     METHOD-ID. SET PROPERTY VAL.
        DATA DIVISION.
        LINKAGE SECTION.
        01 LK-V PIC 9(3) COMP.

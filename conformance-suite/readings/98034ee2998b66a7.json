@@ -1,0 +1,5 @@
+{"rule-digest": "98034ee2998b66a7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5705-address-of-strong-subgroup-no-type", "test-digest": "eb307feb6123e15f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

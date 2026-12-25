@@ -1,0 +1,9 @@
+{"rule-digest": "1743b76d925a02c7",
+ "parts": [
+  {"id": "exponent-zero", "text": "all the digits of the exponent shall also be zero", "observable": "yes", "restricts": "yes"},
+  {"id": "significand-sign", "text": "neither significand ... shall have a negative sign", "observable": "yes", "restricts": "yes"},
+  {"id": "exponent-sign", "text": "nor exponent shall have a negative sign", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_2_2_2-4-2", "test-digest": "01e846139f7caef5", "shows": ["exponent-zero"], "how": "read", "reader": "opus"},
+  {"test": "pb9185-negative-zero-literal-in-compute", "test-digest": "05160c0b33f421f6", "shows": ["significand-sign"], "how": "read", "reader": "opus"},
+  {"test": "zero-floating-literal-of-negative-exponent", "test-digest": "00380d1565121fa6", "shows": ["exponent-sign"], "how": "read", "reader": "opus"}]}

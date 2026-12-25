@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.2.11@2002-Data-address-identifier", "cause": "gnucobol-nonconformance", "citation": "§2002:8.4.2.11.2 SR4", "defects": ["PB4521"]}

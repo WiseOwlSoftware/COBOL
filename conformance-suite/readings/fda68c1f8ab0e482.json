@@ -1,0 +1,5 @@
+{"rule-digest": "fda68c1f8ab0e482",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_3_8_1-L2_8", "test-digest": "52110ca2f60df8f1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

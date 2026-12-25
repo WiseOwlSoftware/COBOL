@@ -1,0 +1,5 @@
+{"rule-digest": "2b9ff2026f6dbf94",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "func-omitted-arg", "test-digest": "a6deabee1f1736de", "shows": ["rule"], "how": "read", "reader": "opus"}]}
