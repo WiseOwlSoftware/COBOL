@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1502-interface-inherits-conflicting-prototypes
-*> rules: [SR-11.6.3-5, DOC-A.4.10-2, GR-9.3.10-p1, 2014-SR-11.6.2-5,
+*> rules: [SR-11.6.3-5, GR-9.3.10-p1, 2014-SR-11.6.2-5,
 *>    2014-GR-9.3.10-p1, 2002-GR-9.3.10-p1]
 *> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
 *>    between interfaces are among those the warning mechanism checks
