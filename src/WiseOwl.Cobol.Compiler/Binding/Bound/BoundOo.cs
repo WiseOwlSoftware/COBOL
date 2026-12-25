@@ -71,7 +71,7 @@ public sealed record BoundInvoke(
 
     /// <inheritdoc/>
     public BoundStatement WithCheckingProfile(WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile profile)
-        => this with { CheckingProfile = profile, OfSubclasses = [.. OfSubclasses.Select(call => (BoundInvoke)call.WithCheckingProfile(profile))] };
+        => this with { CheckingProfile = profile, OfSubclasses = OfSubclasses is { Count: > 0 } calls ? [.. calls.Select(call => (BoundInvoke)call.WithCheckingProfile(profile))] : OfSubclasses };
 
     /// <summary>⛔ THE SAME INVOCATION ON AN OBJECT OF A CLASS THAT RESOLVES IT IN ANOTHER CLR MEMBER (§2023:9.3.6: "it is the class of the actual object referenced at runtime that is used in
     /// resolving a method invocation"): one for each such class the compilation knows (<see cref="FoundClass"/>), in the order the class of the object is asked for. The first
