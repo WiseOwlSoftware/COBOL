@@ -1,0 +1,13 @@
+{"rule-digest": "9728e55c33694ec4",
+ "parts": [
+  {"id": "numeric", "text": "all literals in the VALUE clause shall be numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "picture-range", "text": "shall be permissible values within the range indicated by the PICTURE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "usage-range", "text": "the USAGE clause", "observable": "implementor", "restricts": "yes", "clause": "§2023:13.18.60.4 GR12", "quote": "The implementor may allow a wider range"},
+  {"id": "truncation", "text": "The values specified shall be representable exactly in the subject of the entry, without truncation of leading or trailing nonzero digits", "observable": "yes", "restricts": "yes"},
+  {"id": "float-exception", "text": "When the usage of the subject of the entry is float-short, float-long, or float-extended, the implementor defines whether truncation of any nonzero leading or trailing digits may occur", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.63.3 SR2", "quote": "the implementor defines whether truncation of any nonzero leading or trailing digits may occur"},
+  {"id": "binary-float-exception", "text": "When the usage of the subject of the entry is a standard binary floating-point usage and the value is a noninteger literal, truncation of trailing nonzero digits", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13n2-value-p-position", "test-digest": "e8e0c0cb87a1d832", "shows": ["truncation"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-value-truncation", "test-digest": "0205ca152775bdeb", "shows": ["truncation"], "how": "read", "reader": "opus"},
+  {"test": "pb586-level88-literal-out-of-range", "test-digest": "9719eff3503e4bf2", "shows": ["picture-range"], "how": "read", "reader": "opus"},
+  {"test": "pb94-value-alphanumeric-on-numeric", "test-digest": "b172402b893f1010", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

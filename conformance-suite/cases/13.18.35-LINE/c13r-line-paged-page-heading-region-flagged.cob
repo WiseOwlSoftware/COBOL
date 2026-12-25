@@ -1,0 +1,39 @@
+      *>--- conformance-case
+      *> id: c13r-line-paged-page-heading-region-flagged
+      *> rules: [2002-SR-13.16.33.2-6, 2014-SR-13.18.35.2-6,
+      *>     SR-13.18.35.3-6, 1985-SR-XIII.3.8.3-8]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: c13r-line-clause-heading-region-legal
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      *> §2023:13.18.35.3 SR6 "Any absolute report lines shall be defined
+      *> in such a way that no line appears above the upper limit or
+      *> below the lower limit allowed for the report group."
+      *> A page heading ends above FIRST DETAIL, line 4, and this line is
+      *> 4.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C13RLN45.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT RPT ASSIGN TO "c13rlreg.txt".
+       DATA DIVISION.
+       FILE SECTION.
+       FD  RPT REPORT IS R1.
+       WORKING-STORAGE SECTION.
+       01  CX PIC X VALUE "A".
+       REPORT SECTION.
+       RD  R1 CONTROLS ARE FINAL CX
+           PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 4
+           LAST DETAIL 15 FOOTING 17.
+       01  TYPE PH.
+<<         03  LINE 4.
+               05  COLUMN 1 PIC X VALUE "H".
+       01  TYPE DE.
+           03  LINE 7.
+               05  COLUMN 1 PIC X VALUE "D".
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "OK"
+           STOP RUN.

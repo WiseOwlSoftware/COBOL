@@ -1,0 +1,6 @@
+{"rule-digest": "9d003ee604378a16",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "global-clause-at-level-77", "test-digest": "9d441354168f4482", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "global-clause-below-level-1", "test-digest": "537fcbdd159a2926", "shows": ["rule"], "how": "read", "reader": "opus"}]}

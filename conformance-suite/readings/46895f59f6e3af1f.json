@@ -1,0 +1,11 @@
+{"rule-digest": "46895f59f6e3af1f",
+ "parts": [
+  {"id": "level-01", "text": "level-number 1", "observable": "yes", "restricts": "yes"},
+  {"id": "level-66", "text": "66", "observable": "yes", "restricts": "yes"},
+  {"id": "level-77", "text": "77", "observable": "yes", "restricts": "yes"},
+  {"id": "level-88", "text": "88", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1283-renames-level-01-record", "test-digest": "9bc9754b96107d0e", "shows": ["level-01"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-level-77-item", "test-digest": "eb8c51e7c4190305", "shows": ["level-77"], "how": "read", "reader": "opus"},
+  {"test": "pb7868-renames-level-66-entry", "test-digest": "438837304813aa92", "shows": ["level-66"], "how": "read", "reader": "opus"},
+  {"test": "pb7868-renames-thru-condition-name", "test-digest": "eb7b063d2c749010", "shows": ["level-88"], "how": "read", "reader": "opus"}]}

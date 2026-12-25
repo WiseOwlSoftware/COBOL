@@ -105,8 +105,13 @@ leaves both items all spaces ([§1985:VI.5.4.4 GR1](../../../../standard/1985/se
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
+15 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-alphanumeric-item-flagged`
+- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-binary-usage-flagged`
+- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-clause-legal`
+- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-group-item-flagged`
+- `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/c13r-blank-when-zero-packed-usage-flagged`
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings`
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb566_blank_when_zero_stored_value`
 - `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/1985-SR-VI_5_4_3-1`

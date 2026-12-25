@@ -1,0 +1,11 @@
+{"rule-digest": "9b63591e25fb0c6a",
+ "parts": [
+  {"id": "permitted", "text": "The working-storage section may be specified in a function definition or a program definition. Within a class definition, the working-storage section may be specified only in a factory definition or an instance definition", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "but not in a method definition.", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "The working-storage section shall not be specified within an interface definition.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-13_4_3-1", "test-digest": "f5659db05c95723a", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_5_3-1", "test-digest": "67e27efa2bbfbc7f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-working-storage-in-interface", "test-digest": "dfa20ca079e3bfb3", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "c13d-working-storage-in-method", "test-digest": "2426fa507387ada9", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "pb1308_method_storage_is_local_or_object", "test-digest": "eb686f6df4064be9", "shows": ["permitted"], "how": "read", "reader": "opus"}]}

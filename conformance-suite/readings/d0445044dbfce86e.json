@@ -1,0 +1,7 @@
+{"rule-digest": "d0445044dbfce86e",
+ "parts": [
+  {"id": "repeating", "text": "If the VALUE clause has more than one operand, the entry shall be a repeating entry or shall be subordinate to a repeating entry", "observable": "yes", "restricts": "yes"},
+  {"id": "number", "text": "The number of operands of the VALUE clause shall be equal to the number of repetitions of the repeating entry or the same number multiplied by the number of repetitions of any number of successive repeating entries at higher levels than the repeating entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb506-report-value-not-repeating", "test-digest": "33c2dc0221ce49de", "shows": ["repeating"], "how": "read", "reader": "opus"},
+  {"test": "pb506-report-value-operand-count", "test-digest": "bd5ed251ffcbd2a7", "shows": ["number"], "how": "read", "reader": "opus"}]}

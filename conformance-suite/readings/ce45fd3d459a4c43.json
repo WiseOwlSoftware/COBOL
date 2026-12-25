@@ -1,0 +1,4 @@
+{"rule-digest": "ce45fd3d459a4c43",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "yes", "clause": "§2023:13.18.38.3", "quote": "The implementor shall specify a maximum permissible value for integer-4 and integer-5."}],
+ "pairs": []}

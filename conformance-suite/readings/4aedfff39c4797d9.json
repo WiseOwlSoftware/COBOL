@@ -1,0 +1,7 @@
+{"rule-digest": "4aedfff39c4797d9",
+ "parts": [
+  {"id": "directly", "text": "The description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that directly references this type definition.", "observable": "yes", "restricts": "yes"},
+  {"id": "indirectly", "text": "The description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that indirectly references this type definition.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-typedef-indirect-reference", "test-digest": "bc5fff71b32444dc", "shows": ["indirectly"], "how": "read", "reader": "opus"},
+  {"test": "c13d-typedef-self-reference", "test-digest": "821b0ab3b2289e5d", "shows": ["directly"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "f4f6fa7a9d9f9ed9",
+ "parts": [
+  {"id": "one-sign", "text": "A literal shall not contain more than one sign character.", "observable": "yes", "restricts": "yes"},
+  {"id": "leftmost", "text": "If a sign is used, it shall appear as the leftmost character of the literal.", "observable": "yes", "restricts": "yes"},
+  {"id": "unsigned", "text": "If the literal is unsigned, the literal is nonnegative.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-SR-8_3_1_2_2_1-2", "test-digest": "130124487a931f53", "shows": ["leftmost"], "how": "read", "reader": "opus"},
+  {"test": "pb1445-value-double-sign", "test-digest": "9ce5718a4cd01336", "shows": ["one-sign"], "how": "read", "reader": "opus"}]}

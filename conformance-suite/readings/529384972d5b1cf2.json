@@ -1,0 +1,7 @@
+{"rule-digest": "529384972d5b1cf2",
+ "parts": [
+  {"id": "referenced-by", "text": "A program-name may be referenced only by the CALL statement, the CANCEL statement, the program-address-identifier, and the end program marker.", "observable": "yes", "restricts": "yes"},
+  {"id": "unique", "text": "The names assigned to programs that are contained directly or indirectly within the same outermost program shall be unique within that outermost program.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_5_2-p1", "test-digest": "c40796e7b2d2d265", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "program-name-in-a-move-statement", "test-digest": "5393fe641aef0225", "shows": ["referenced-by"], "how": "read", "reader": "opus"}]}

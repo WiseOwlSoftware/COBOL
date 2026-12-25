@@ -1,0 +1,6 @@
+{"rule-digest": "233299ce12d2367d",
+ "parts": [
+  {"id": "based", "text": "A based data item may be referenced", "observable": "yes", "restricts": "no"},
+  {"id": "conditions", "text": "a data item defined in the linkage section of a source element may be referenced within the procedure division of that source element if, and only if, it satisfies one of the following conditions", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1249-linkage-item-not-referenceable", "test-digest": "1199234ec310dd84", "shows": ["conditions"], "how": "read", "reader": "opus"}]}

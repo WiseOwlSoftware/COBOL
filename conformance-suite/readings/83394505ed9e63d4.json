@@ -1,0 +1,5 @@
+{"rule-digest": "83394505ed9e63d4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-redefines-cd-level-01", "test-digest": "37a1582b7c43cde6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

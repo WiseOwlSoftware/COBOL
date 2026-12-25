@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb2518-redefines-past-intervening-storage
-*> rules: [SR-13.18.44.3-10, 2014-SR-13.18.44.2-10]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb2518-redefines-past-intervening-storage
+      *> rules: [SR-13.18.44.3-10, 2014-SR-13.18.44.2-10,
+      *>    2002-SR-13.16.42.2-11, 1985-SR-VI.5.10.3-11]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: redefines_directly_after_the_original
+      *> source-format: fixed
+      *>---
       *> kb/Work PB2518 - ISO/IEC 1989:2023 section 13.18.44.3 SR10: "The entries giving the new descriptions of the
       *> storage area shall follow the entries defining the area of data-name-2, without intervening entries that
       *> define new storage areas."
@@ -16,9 +18,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 R.
-          05 A PIC X(2).
-          05 C PIC X.
-          05 B REDEFINES A PIC X(2).
+           05 A PIC X(2).
+           05 C PIC X.
+<<         05 B REDEFINES A PIC X(2).
        PROCEDURE DIVISION.
-           DISPLAY "SHOULD NOT COMPILE"
+       MAIN-P.
+           DISPLAY "DONE"
            STOP RUN.

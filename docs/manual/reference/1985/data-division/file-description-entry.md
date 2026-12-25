@@ -461,6 +461,8 @@ WRITTEN BY ADDLINE
 60 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
+- `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
+- `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read-control`
 - `conformance-suite/cases/13.4.5-File-description/pb1238_fd_formats_admitted`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file-control`

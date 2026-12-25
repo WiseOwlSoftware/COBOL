@@ -1,0 +1,4 @@
+{"rule-digest": "7f67b94d539f5a85",
+ "parts": [
+  {"id": "term", "text": "All exception-names are context-sensitive because they may appear only following [the phrases listed].", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,7 @@
+{"rule-digest": "0d4b7009c30d6a17",
+ "parts": [
+  {"id": "subordinate", "text": "shall not be immediately followed by a subordinate data description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "level-88", "text": "or level 88 entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c27-same-as-followed-by-88", "test-digest": "d0722d7cfb0e9ee5", "shows": ["level-88"], "how": "read", "reader": "opus"},
+  {"test": "l1c27-same-as-followed-by-subordinate", "test-digest": "aec958a9f0bb5ebc", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

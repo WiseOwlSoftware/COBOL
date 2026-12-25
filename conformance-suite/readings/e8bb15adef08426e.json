@@ -1,0 +1,5 @@
+{"rule-digest": "e8bb15adef08426e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1280-redefines-level-01-file-section", "test-digest": "5a06c7475016c761", "shows": ["rule"], "how": "read", "reader": "opus"}]}

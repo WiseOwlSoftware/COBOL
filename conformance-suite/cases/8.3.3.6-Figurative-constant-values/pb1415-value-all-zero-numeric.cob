@@ -2,7 +2,8 @@
 *> id: pb1415-value-all-zero-numeric
 *> rules: [SR-8.3.3.6.3-1, 2014-SR-8.3.1.2.5.2-1]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1415-value-all-zero-numeric-control
 *>---
       *> ALL ZERO IN THE VALUE CLAUSE OF A NUMERIC ITEM (kb/Work PB1415).
       *> ISO/IEC 1989:2023 §2023:8.3.3.6.3 SR1a: "If the literal is restricted to a numeric
@@ -15,9 +16,9 @@
        PROGRAM-ID. PB1415VZ.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 V6 PIC 9(3) VALUE ALL ZEROES.
+       01 V6 PIC 9(3) VALUE ALL ZEROES.  *> <<
        01 V4 PIC 9.
-          88 C4 VALUE ALL ZERO.
+          88 C4 VALUE ZERO.
        PROCEDURE DIVISION.
-           DISPLAY V6
+           IF V6 = 0 DISPLAY "OK" END-IF
            STOP RUN.

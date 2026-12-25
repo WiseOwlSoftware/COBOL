@@ -1,0 +1,4 @@
+{"rule-digest": "caf53fbb6d444870",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "yes", "clause": "§2023:12.3.7.4", "quote": "The maximum size of records described with a DYNAMIC LENGTH phrase is defined by the implementor."}],
+ "pairs": []}

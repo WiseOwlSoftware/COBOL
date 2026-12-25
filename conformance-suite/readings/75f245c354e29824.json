@@ -1,0 +1,5 @@
+{"rule-digest": "75f245c354e29824",
+ "parts": [
+  {"id": "characters", "text": "A fixed-point numeric literal is a character-string whose characters are selected from the digits '0' through '9', the plus sign, the minus sign, and the decimal point.", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "The implementor shall allow for fixed-point numeric literals of 1 through 31 digits in length.", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

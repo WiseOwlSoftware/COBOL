@@ -35,7 +35,6 @@ COBOL0866 _: identifier-_ (_
 COBOL0867 _
 COBOL0869 _
 COBOL0874 _/_ key _
-COBOL0881 data item _
 COBOL0901 _
 COBOL1504 _
 COBOL1511 a boolean _ receiver takes a boolean expression, not _
@@ -45,23 +44,17 @@ COBOL1530 _
 COBOL1533 _ to strongly-typed group _
 COBOL1540 national symbolic-character _
 COBOL1541 _
-COBOL1542 data item _
 COBOL1547 _ (_): the integer operand _
 COBOL1547 _ clause (_): the integer operand _
-COBOL1547 constant entry _
 COBOL1553 _ formal parameter _
-COBOL1557 _
 COBOL1559 _
 COBOL1568 _
 COBOL1572 _
-COBOL1573 external file _
-COBOL1575 external relative file _
 COBOL1618 >>_: compilation variable _
 COBOL1619 >>_
 COBOL1619 >>_: malformed compile-time expression _
 COBOL1622 >>_ is malformed: _
 COBOL1623 >>_: the word names the compilation variable _
-COBOL1624 external file _
 COBOL1626 _
 COBOL1626 _ identifier-_
 COBOL1626 _ sending operand _
@@ -115,7 +108,6 @@ COBOL1697 _
 COBOL1698 _
 COBOL1736 _
 COBOL1736 _ of program-prototype _
-COBOL1747 level-number _ on _
 COBOL1757 _
 COBOL1757 _ file _
 COBOL1757 _ files _
@@ -138,19 +130,16 @@ COBOL1818 _ on file _
 COBOL1911 >>_ directive is malformed: _
 COBOL1911 >>_ is malformed: _
 COBOL1920 _
-COBOL1924 data item _
 COBOL1931 _ involving the variable-length group _
 COBOL1938 _
 COBOL1939 _
 COBOL1940 _
 COBOL1941 _
-COBOL1958 data item _
 COBOL1959 _
 COBOL1960 _
 COBOL1964 _
 COBOL1965 _
 COBOL1966 _
-COBOL1976 condition-name _
 COBOL1997 an _ range: _
 COBOL1998 an _ range: _
 COBOL2024 _ on _
@@ -174,12 +163,9 @@ COBOL2122 _
 COBOL2125 _
 COBOL2144 _
 COBOL2157 _
-COBOL2168 data item _
 COBOL2186 _
 COBOL2210 _
 COBOL2211 _
-COBOL2213 _ data item _
-COBOL2213 property _
 COBOL2239 _
 COBOL2240 _
 COBOL2240 _ class _
@@ -192,7 +178,6 @@ COBOL2274 _
 COBOL2306 _
 COBOL2325 _ identifier-_
 COBOL2326 _
-COBOL2333 data item _
 COBOL2353 _
 COBOL2371 _
 COBOL2372 _
@@ -200,7 +185,6 @@ COBOL2376 _
 COBOL2378 this statement alters control data item _
 COBOL2386 _ (_): the integer operand _
 COBOL2392 _: report _
-COBOL2404 data item _
 COBOL2448 _: class _
 COBOL2452 _ argument _
 COBOL2452 _ item _
@@ -209,17 +193,13 @@ COBOL2453 _ item _
 COBOL2473 _
 COBOL2474 _
 COBOL2492 _
-COBOL2563 data item _
 COBOL2633 the literal _ is immediately followed by _
-COBOL2634 file-name _
-COBOL2635 file _
 COBOL2643 _
 COBOL2648 _: formal parameter _
 COBOL2650 _
 COBOL2651 >>_ is malformed: _
 COBOL2692 _
 COBOL2700 a file _ of _
-COBOL2714 file _
 COBOL2723 _
 COBOL2728 _ argument _
 COBOL2728 _ item _
@@ -236,7 +216,6 @@ COBOL2741 _ operand _
 COBOL2741 the inline method invocation of _ operand _
 COBOL2746 _
 COBOL2755 program _
-COBOL2771 _
 COBOL2777 _
 COBOL2787 _
 COBOL2788 _
@@ -261,10 +240,6 @@ COBOL4709 _
 COBOL4777 _
 COBOL4779 _
 COBOL5092 _
-COBOL5977 data item _
-COBOL5978 data item _
-COBOL5979 data item _
-COBOL5980 _
 COBOL5981 _ argument _
 COBOL5981 _ item _
 COBOL5985 _
@@ -290,7 +265,6 @@ COBOL6979 _ item _
 COBOL7081 a _ statement of _
 COBOL7144 _ of indexed file _
 COBOL7144 _ of relative file _
-COBOL7282 data-name _
 COBOL7342 _
 COBOL7342 the _ identifier _
 COBOL7343 _
@@ -299,8 +273,6 @@ COBOL7351 _ file-name-_ on _
 COBOL7353 _
 COBOL7355 _
 COBOL7369 _
-COBOL7735 external record _
-COBOL7735 record _
 COBOL7736 _
 COBOL9098 _
 COBOL9511 _ argument _

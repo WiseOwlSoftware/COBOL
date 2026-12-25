@@ -1,0 +1,7 @@
+{"rule-digest": "8b85fbf7a2db414c",
+ "parts": [
+  {"id": "min", "text": "shall be greater than zero", "observable": "yes", "restricts": "yes"},
+  {"id": "max", "text": "less than or equal to 160", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_2_4_2-1", "test-digest": "dcc1f0a664cd3526", "shows": ["min"], "how": "read", "reader": "opus"},
+  {"test": "national-literal-of-161-positions", "test-digest": "80a146853f98e9ec", "shows": ["max"], "how": "read", "reader": "opus"}]}
