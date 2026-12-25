@@ -191,12 +191,13 @@ SEND    00 0
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-1-2`
 - `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-2-2`
 - `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-3-2`
 - `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-input-io-cd`
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-input-terminal-io-cd`
 - `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-output-input-cd`
 - `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-refusal-control`
 - `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-refusal-control-output`

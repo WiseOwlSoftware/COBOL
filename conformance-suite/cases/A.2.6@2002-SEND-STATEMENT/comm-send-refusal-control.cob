@@ -7,6 +7,8 @@
       *> source-format: fixed
       *>---
       *> The legal twin of the refused SEND operands of §2002:A.2.6.2.
+      *> The last SEND names a group item: "an alphanumeric group item
+      *> has class and category alphanumeric" (§2002:8.5.2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C4SNOK.
        DATA DIVISION.
@@ -23,6 +25,9 @@
        01 KX PIC X VALUE "1".
        01 LN PIC 9 VALUE 1.
        01 LV PIC 9V9 VALUE 1.5.
+       01 GRP.
+          05 G1 PIC X(3).
+          05 G2 PIC 99.
        COMMUNICATION SECTION.
        CD CIN FOR INPUT SYMBOLIC QUEUE IS IN-Q STATUS KEY IS IST.
        CD CIO FOR I-O SYMBOLIC TERMINAL IS IOT STATUS KEY IS IOS.
@@ -44,6 +49,7 @@
                LN LINES.
            SEND COUT FROM
                FUNCTION UPPER-CASE (MSG) WITH EMI.
+           SEND COUT FROM GRP WITH EMI.
        DONE-P.
            DISPLAY "OK".
            STOP RUN.
