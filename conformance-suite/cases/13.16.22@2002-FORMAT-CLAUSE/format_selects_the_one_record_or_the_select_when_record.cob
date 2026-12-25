@@ -1,11 +1,11 @@
       *>--- conformance-case
       *> id: format_selects_the_one_record_or_the_select_when_record
-      *> rules: [2002-GR-13.16.22.3-2]
-      *> accept: [2002]
-      *> requires: [A.3-15, A.3-23]
+      *> rules: [2002-GR-13.16.22.3-2, 2014-GR-13.18.24.3-2]
+      *> accept: [2002, 2014]
+      *> requires: [A.3-15, A.3-23, A.4.8]
       *> source-format: fixed
       *>---
-      *> §2002:13.16.22.3 GR2: which description formats a record.
+      *> §2002:13.16.22.3 GR2, §2014:13.18.24.3 GR2: which description formats a record.
       *> a) F1 has one record description entry, and that one is
       *> selected. b) F2 has two, and the one its SELECT WHEN
       *> clause identifies is selected. Under FORMAT NUMERIC DATA

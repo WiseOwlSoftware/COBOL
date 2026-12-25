@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: implements-second-prototype-missing
-      *> rules: [SR-11.8.3-2, 2014-SR-11.8.2-2, 2002-SR-11.7.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [SR-11.8.3-2, 2014-SR-11.8.2-2, 2002-SR-11.7.2-2,
+      *>    GR-9.3.8.2.3-p2, 2014-GR-9.3.8.1.2-p1, 2002-GR-9.3.7.1.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "a syntax rule of
+      *>    the IMPLEMENTS clause asks for the conformance that the general
+      *>    rule defines"}
       *> control: implements_two_interfaces_with_every_method
       *> source-format: fixed
       *>---

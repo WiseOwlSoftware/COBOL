@@ -14,7 +14,10 @@
       *> KD is a reference of MUD, a subclass of MUC, so its class-name is
       *> not the same; KF has the FACTORY phrase and the parameter of TK
       *> has not. N3 and N4 are numeric display items that differ in the
-      *> PICTURE clause alone.
+      *> PICTURE clause alone. JFR is described with MUJ, an interface that
+      *> inherits from MUI: a SET statement could store it in the parameter
+      *> of TI, but the interface-name is not the same, so TI does not
+      *> match.
        >>TURN EC-OO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MU.
@@ -24,7 +27,8 @@
            CLASS BASE
            CLASS MUC
            CLASS MUD
-           INTERFACE MUI.
+           INTERFACE MUI
+           INTERFACE MUJ.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 U  USAGE OBJECT REFERENCE.
@@ -34,6 +38,7 @@
        01 KD USAGE OBJECT REFERENCE MUD.
        01 KF USAGE OBJECT REFERENCE FACTORY OF MUC.
        01 IFR USAGE OBJECT REFERENCE MUI.
+       01 JFR USAGE OBJECT REFERENCE MUJ.
        01 A  PIC ZZ9.
        01 B  PIC ZZ9 BLANK WHEN ZERO.
        01 J  PIC X(4) JUSTIFIED.
@@ -60,6 +65,7 @@
            DISPLAY "D2 interface"
            INVOKE U "TI" USING IFR
            INVOKE U "TI" USING K
+           INVOKE U "TI" USING JFR
            DISPLAY "D3 class"
            INVOKE U "TK" USING K
            INVOKE U "TK" USING KO
@@ -88,6 +94,13 @@
        INTERFACE-ID. MUI.
        PROCEDURE DIVISION.
        END INTERFACE MUI.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. MUJ INHERITS FROM MUI.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           INTERFACE MUI.
+       END INTERFACE MUJ.
        IDENTIFICATION DIVISION.
        CLASS-ID. MUC INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
