@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb1285-report-in-no-clause
-      *> rules: [SR-13.14.3-1, 2014-SR-13.14.2-1]
+      *> rules: [SR-13.14.3-1, 2014-SR-13.14.2-1,
+      *>    2002-SR-13.12.2-1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb1285-report-in-no-clause-ok
       *> requires: [A.4.11]

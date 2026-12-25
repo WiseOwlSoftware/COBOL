@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb1285-report-in-two-clauses-ok
       *> rules: [SR-13.14.3-1, SR-13.18.46.3-2, 2014-SR-13.14.2-1,
-      *>    2014-SR-13.18.46.2-2]
+      *>    2014-SR-13.18.46.2-2,
+      *>    2002-SR-13.12.2-1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
