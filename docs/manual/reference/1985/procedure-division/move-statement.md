@@ -286,7 +286,7 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+27 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats`
 - `conformance-suite/cases/14.9.25-MOVE/pb6096-move-corr-two-receivers`
@@ -303,6 +303,7 @@ leaves CODE-X and the FILLER alone
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/1985-SR-VI_6_19_3-3`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/g85_bf05_02`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/g85_f13_04`
+- `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/move_scaled_edited_and_alphabetic_85`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5185_move_corresponding_subscript_per_pair`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5677_figurative_digit_to_noninteger_85`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb5767_move_corresponding_redefined_subscript_per_pair_85`
