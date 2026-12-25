@@ -5,5 +5,5 @@
  "code-location": "src/WiseOwl.Cobol.Compiler/Oo/OoClassTableBuilder.cs#Build",
  "test-ref": "conformance:cases/9.3.5.3-Parametric-polymorphism/oo-parametric-polymorphism",
  "editions": "2002,2014,2023",
- "notes": "§2023:9.3.6. A preference among two or more matching methods in a class. Parametric polymorphism is optional (§2023:9.3.5.3) and not claimed (docs/conformance/5/A.4.10.md item 3): two methods of one name in a class are refused COBOL0822, and two inherited ones that no one method conforms to are refused COBOL2791 (OoConformance.ValidateMultipleInheritance)."
+ "notes": "§2023:9.3.6. A preference among two or more matching methods in a class. Parametric polymorphism is optional (§2023:9.3.5.3) and not claimed (docs/conformance/5/A.4.10.md item 3): two methods of one name in a class are refused COBOL0822. Two inherited ones are methods of two classes, between which steps 1 to 5 decide; at COBOL-2002, two that no one method conforms to are refused COBOL2791 (§2002:11.2.2 SR7, OoConformance.ValidateMultipleInheritance)."
 }

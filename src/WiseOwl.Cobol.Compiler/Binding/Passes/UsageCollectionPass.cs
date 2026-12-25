@@ -297,6 +297,7 @@ internal static class UsageCollectionPass
                     if (a.WriteBack) Channel(a.Source);   // BY REFERENCE identifier (BY CONTENT copies — no channel)
                 }
             Channel(n.Returning);
+            foreach (var call in n.OfSubclasses) Visit(call);   // the same operands, crossing into another method
             return false;
         }
         public bool Visit(BoundInvokeUniversal n)

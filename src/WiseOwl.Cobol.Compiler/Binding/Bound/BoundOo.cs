@@ -71,14 +71,22 @@ public sealed record BoundInvoke(
 
     /// <inheritdoc/>
     public BoundStatement WithCheckingProfile(WiseOwl.Cobol.Runtime.Exceptions.EcCheckingProfile profile)
-        => this with { CheckingProfile = profile };
+        => this with { CheckingProfile = profile, OfSubclasses = OfSubclasses is { Count: > 0 } calls ? [.. calls.Select(call => (BoundInvoke)call.WithCheckingProfile(profile))] : OfSubclasses };
+
+    /// <summary>⛔ THE SAME INVOCATION ON AN OBJECT OF A CLASS THAT RESOLVES IT IN ANOTHER CLR MEMBER (§2023:9.3.6: "it is the class of the actual object referenced at runtime that is used in
+    /// resolving a method invocation"): one for each such class the compilation knows (<see cref="FoundClass"/>), in the order the class of the object is asked for. The first
+    /// whose class the object is of is made, and this one on any other object. Each has this statement's operands, evaluated once, and its own method's marshaling.</summary>
+    public IReadOnlyList<BoundInvoke> OfSubclasses { get; init; } = [];
+
+    /// <summary>For one of <see cref="OfSubclasses"/>, the class (or its factory object) the object was found to be of; null otherwise.</summary>
+    public ObjectRefDescriptor? FoundClass { get; init; }
 
     /// <summary>⛔ WHAT THE INVOCATION TELLS THE CLASS OF THE OBJECT, which resolves the method (§2023:9.3.6): the last argument of a method that takes it
     /// (<see cref="OoMethodSymbol.TakesInvocation"/>). Null when the object's class is known and has one method of the name, and at COBOL-2002,
     /// which binds by the name (§2002:9.3.5).</summary>
     public InvocationMatch? Invocation { get; init; }
 
-    /// <summary>The first method of the name in the described class, whose CLR member the call names: <see cref="Method"/> itself unless the invocation
+    /// <summary>The first of the described class's methods that share the CLR member of <see cref="Method"/>, which the call names: <see cref="Method"/> itself unless the invocation
     /// binds a later one of the class's methods (<see cref="MethodRoster.Candidates"/>), which the member then selects.</summary>
     public OoMethodSymbol? Presented { get; init; }
 
@@ -201,6 +209,10 @@ public sealed record BoundInvokeArg(
     /// <summary>Whether the argument matches its formal EXACTLY (§2023:9.3.6): every argument passed by reference or omitted, and one passed by
     /// content or by value whose description is the formal's. Read by the method search alone.</summary>
     public bool MatchesExactly { get; init; }
+
+    /// <summary>Whether the argument is a literal that the MOVE to its formal truncates (<see cref="WiseOwl.Cobol.Compiler.Oo.LiteralTruncation"/>), so that the invocation matches the
+    /// method in resolution step 5 only (§2023:9.3.6). Read by the method search alone.</summary>
+    public bool Truncated { get; init; }
 
     /// <summary>How the argument meets the parameter of a method of the name whose parameter is of the other kind (<see cref="OoMethodSymbol.ParameterKinds"/>):
     /// an alphanumeric group for an elementary <see cref="Formal"/>, an elementary item for a group. <see cref="MethodMatch.None"/> for a formal
