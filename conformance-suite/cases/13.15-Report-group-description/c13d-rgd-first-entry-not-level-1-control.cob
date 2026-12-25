@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: c13d-rgd-first-entry-not-level-1-control
-      *> rules: [SR-13.15.3-4, 2014-SR-13.15.2-4, 2002-SR-13.13.2-4]
-      *> accept: {from: 2002}
+      *> rules: [SR-13.15.3-4, 2014-SR-13.15.2-4, 2002-SR-13.13.2-4,
+      *>     1985-SR-XIII.3.9.3-4]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

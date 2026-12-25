@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-occurs-integer-2-not-greater-control
       *> rules: [SR-13.18.38.3-16, 2014-SR-13.18.38.2-16,
-      *>     2002-SR-13.16.36.2-15]
-      *> accept: {from: 2002}
+      *>     2002-SR-13.16.36.2-15, 1985-SR-VI.5.8.3-5]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of c13d-occurs-integer-2-not-greater: the same

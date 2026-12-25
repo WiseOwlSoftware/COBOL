@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-occurs-key-later-not-under
       *> rules: [SR-13.18.38.3-3, 2014-SR-13.18.38.2-3,
-      *>     2002-SR-13.16.36.2-3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-13.16.36.2-3, 1985-SR-VI.5.8.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-occurs-key-later-not-under-control
       *> source-format: fixed
       *>---

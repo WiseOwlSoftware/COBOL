@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-occurs-key-has-occurs
       *> rules: [SR-13.18.38.3-6, 2014-SR-13.18.38.2-6,
-      *>     2002-SR-13.16.36.2-6]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-13.16.36.2-6, 1985-SR-VI.5.8.3-11]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-occurs-key-has-occurs-control
       *> source-format: fixed
       *>---

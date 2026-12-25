@@ -2,8 +2,8 @@
       *> id: c13d-occurs-key-subscripted
       *> rules: [SR-13.18.38.3-5, 2014-SR-13.18.38.2-5,
       *>     2002-SR-13.16.36.2-5, SR-13.18.38.3-2,
-      *>     2014-SR-13.18.38.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2014-SR-13.18.38.2-2, 1985-SR-VI.5.8.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-occurs-key-subscripted-control
       *> source-format: fixed
       *>---

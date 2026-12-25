@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: c13d-rgd-value-without-column-control
       *> rules: [SR-13.15.3-13, 2014-SR-13.15.2-13,
-      *>     2002-SR-13.13.2-13]
-      *> accept: {from: 2002}
+      *>     2002-SR-13.13.2-13, 1985-SR-XIII.3.9.3-11,
+      *>     1985-SR-XIII.3.9.3-10]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

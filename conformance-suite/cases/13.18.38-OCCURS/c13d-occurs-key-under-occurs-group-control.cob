@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-occurs-key-under-occurs-group-control
       *> rules: [SR-13.18.38.3-4, 2014-SR-13.18.38.2-4,
-      *>     2002-SR-13.16.36.2-4]
-      *> accept: {from: 2002}
+      *>     2002-SR-13.16.36.2-4, 1985-SR-VI.5.8.3-12]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of c13d-occurs-key-under-occurs-group: the same

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-rgd-source-without-picture-control
       *> rules: [SR-13.15.3-12, 2014-SR-13.15.2-12,
-      *>     2002-SR-13.13.2-12]
-      *> accept: {from: 2002}
+      *>     2002-SR-13.13.2-12, 1985-SR-XIII.3.9.3-11]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

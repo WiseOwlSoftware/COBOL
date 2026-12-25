@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-rgd-column-without-content
       *> rules: [SR-13.15.3-10, 2014-SR-13.15.2-10,
-      *>     2002-SR-13.13.2-10]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-13.13.2-10, 1985-SR-XIII.3.9.3-11]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-rgd-column-without-content-control
       *> requires: [A.4.11]
       *> source-format: fixed

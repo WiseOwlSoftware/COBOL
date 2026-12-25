@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-occurs-depending-inside-range
       *> rules: [SR-13.18.38.3-20, 2014-SR-13.18.38.2-20,
-      *>     2002-SR-13.16.36.2-18]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-13.16.36.2-18, 1985-SR-VI.5.8.3-7]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-occurs-depending-inside-range-control
       *> source-format: fixed
       *>---

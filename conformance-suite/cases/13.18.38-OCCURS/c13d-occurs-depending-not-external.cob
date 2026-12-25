@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-occurs-depending-not-external
       *> rules: [SR-13.18.38.3-21, 2014-SR-13.18.38.2-21,
-      *>     2002-SR-13.16.36.2-19]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-13.16.36.2-19, 1985-SR-VI.5.8.3-8]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-occurs-depending-not-external-control
       *> source-format: fixed
       *>---

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-code-literal-numeric-control
       *> rules: [SR-13.18.12.3-1, 2014-SR-13.18.12.2-1,
-      *>     2002-SR-13.16.12.2-1]
-      *> accept: {from: 2002}
+      *>     2002-SR-13.16.12.2-1, 1985-SR-XIII.3.6.3-1]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

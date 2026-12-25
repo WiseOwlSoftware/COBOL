@@ -14,8 +14,10 @@
        WORKING-STORAGE SECTION.
        01  N PIC 9(4).
        01  R.
-           05 T PIC X OCCURS DYNAMIC CAPACITY IN C FROM 2 TO 9.
+           05 G OCCURS 2.
+               10 T PIC X OCCURS DYNAMIC CAPACITY IN C
+                   FROM 2 TO 9.
        PROCEDURE DIVISION.
-           MOVE C TO N
+           MOVE 1 TO N
            DISPLAY "OK"
            STOP RUN.

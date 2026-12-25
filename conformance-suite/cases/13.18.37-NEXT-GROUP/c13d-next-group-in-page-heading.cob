@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: c13d-next-group-in-page-heading
       *> rules: [SR-13.18.37.3-4, 2014-SR-13.18.37.2-4,
-      *>     2002-SR-13.16.35.2-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>     2002-SR-13.16.35.2-4, 1985-SR-XIII.3.16.3-5]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-next-group-in-page-heading-control
       *> requires: [A.4.11]
       *> source-format: fixed
