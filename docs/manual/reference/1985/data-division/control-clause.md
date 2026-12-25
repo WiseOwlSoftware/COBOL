@@ -193,7 +193,7 @@ END REGION S
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.16-CONTROL/pb177-control-occurs-depending`
 - `conformance-suite/cases/13.18.16-CONTROL/pb177-control-occurs-depending-ok`
@@ -201,6 +201,7 @@ END REGION S
 - `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-not-unique-ok`
 - `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-report-section`
 - `conformance-suite/cases/13.18.16-CONTROL/pb205-control-operand-report-section-ok`
+- `conformance-suite/cases/13.18.16-CONTROL/pb5782_numeric_control_signed_zero`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/g85_bf35_01`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/g85_f29_01`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5573-control-clause-ref-mod-85`
@@ -211,4 +212,5 @@ END REGION S
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5866-controls-renames-one-item-85`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb5866_controls_distinct_items_85`
 - `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/pb7034_code_and_control_clauses_85`
+- `conformance-suite/cases/XIII.3.7@1985-CONTROL-CLAUSE/rw85-levels-of-four-controls`
 <!-- /generated:proven-by -->

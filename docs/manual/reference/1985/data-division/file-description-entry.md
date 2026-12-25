@@ -458,7 +458,7 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
+63 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
@@ -522,4 +522,5 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_file_and_io_clause_forms_85`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7034_report_files_open_close_use_85`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7198_report_file_value_of_85`
+- `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
 <!-- /generated:proven-by -->
