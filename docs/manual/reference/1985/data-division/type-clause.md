@@ -316,8 +316,25 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Proven by
 
 <!-- generated:proven-by -->
-25 conformance-suite test(s) name a rule of this entry in their header:
+42 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-body-group-legal`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-groups-legal`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-no-body-group-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-no-page-legal`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-operand-final-not-a-control-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-operand-not-a-control-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-operands-85-legal`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-page-footing-without-page-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-page-heading-without-page-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-control-footings-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-control-headings-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-final-footings-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-final-headings-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-page-footings-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-page-headings-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-report-footings-flagged`
+- `conformance-suite/cases/13.18.57-TYPE/c13r-type-report-two-report-headings-flagged`
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-10`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-11`
