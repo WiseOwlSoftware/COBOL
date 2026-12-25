@@ -45,6 +45,17 @@ public readonly record struct MethodRoster(OoClassSymbol? Class, OoInterfaceSymb
         return null;
     }
 
+    /// <summary>The first class that the INHERITS clause of <paramref name="containing"/> names whose factory (<paramref name="factory"/>) or instance
+    /// interface has a method <paramref name="key"/>, and that method, or null when no inherited class has one: what an INVOKE through SUPER asks of literal-1
+    /// (§2023:14.9.23.3 SR4 h), i): a method contained in the interface "of a class inherited by the class containing the INVOKE
+    /// statement"). An object-class-name-1 written before OF SUPER limits the search for the method (§2023:8.4.3.8.4 GR4), not this rule.</summary>
+    public static (OoMethodSymbol Method, OoClassSymbol Class)? InSuperclassOf(OoClassSymbol containing, bool factory, ExternalizedMethodName key)
+    {
+        foreach (var superclass in containing.Superclasses)
+            if (Of(superclass, factory).Find(key) is { } method) return (method, superclass);
+        return null;
+    }
+
     /// <summary>⛔ THE METHODS AN INVOCATION OF <paramref name="key"/> CAN BIND, in the order resolution inspects them (<see cref="Resolve"/>):
     /// each class of the lineage's own method of the name, but none whose resolution signature
     /// (<see cref="OoMethodSymbol.ResolutionSignature"/>) an earlier one has, because that one matches whatever the later one matches,

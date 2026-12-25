@@ -29,6 +29,8 @@ internal sealed partial class OoEmitter
     /// type-preserving marshaling).</summary>
     public ImmutableArray<EmitStmt> EmitInvoke(BoundInvoke inv) => inv.Form switch
     {
+        // An object whose class makes the search (ByName) answers for itself; any other invocation that locates no method raises here, New among them.
+        _ when inv is { ByName: null, NoMatch: { } why } => EmitNotLocated(inv, why),
         InvokeForm.New or InvokeForm.NewSelf or InvokeForm.NewSuper or InvokeForm.NewSuperOf => EmitNew(inv),
         InvokeForm.Instance or InvokeForm.Self or InvokeForm.Super or InvokeForm.Factory when inv.ByName is { } named => EmitByClassOfObject(inv, named),
         InvokeForm.Instance or InvokeForm.Self or InvokeForm.Super or InvokeForm.SuperOf or InvokeForm.Factory => EmitInstanceInvoke(inv),
@@ -97,6 +99,28 @@ internal sealed partial class OoEmitter
             ? links.Through(b, call, NamingConvention.ClassOfType(name), method)
             : call;
 
+    /// <summary>⛔ NO METHOD IS LOCATED (<see cref="BoundInvoke.NoMatch"/>, kb/Work PB7491, PB9811): the source conforms (§2023:14.9.23.3 SR4, SR5c) and the search finds no
+    /// method, because an argument does not match its formal (§2023:9.3.6 rule 3) or the class named before OF SUPER has no method of the name (§2023:8.4.3.8.4 GR4). The
+    /// operands were identified ahead of this node (§2023:14.9.23.4 GR7a); a null identifier-1 is still GR5's EC-OO-NULL, which terminates the statement first; then GR7b's
+    /// EC-OO-METHOD in place of the activation — nothing is passed, nothing returned.</summary>
+    private ImmutableArray<EmitStmt> EmitNotLocated(BoundInvoke inv, string why)
+    {
+        var b = Statement(out var tree, out var family);
+        using var scope = family;
+        var m = inv.Method ?? throw new InvalidOperationException($"OoEmitter: the INVOKE of '{inv.MethodClrName}' carries no method symbol");
+        var body = ImmutableArray.CreateBuilder<EmitStmt>();
+        body.AddRange(ReceivingElements(tree, inv));
+        if (inv.Form is InvokeForm.Instance && inv.Receiver is { } nullable)
+            body.Add(b.Commented(b.Do(RequireNonNull(b, tree.Places.Read(nullable), ObjectTypeOf(nullable))), "§2023:14.9.23.4 GR5"));
+        body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationMatch.NoMatchingMethod, null, b.Constant(Str, m.DisplayName), b.Constant(Str, why))),
+            "§2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b — no method is located: EC-OO-METHOD"));
+        return body.ToImmutable();
+    }
+
+    /// <summary>The elements that the statement's receiving operands reference (§2023:14.9.23.3 SR20, SR22).</summary>
+    private static ImmutableArray<EmitStmt> ReceivingElements(TreeEmission tree, BoundInvoke inv) =>
+        [.. tree.Places.ReferenceElements([.. (inv.Args ?? []).Where(a => a.WriteBack).Select(a => a.Source), inv.Returning], AccessDir.Receiving)];
+
     // ── The typed INVOKE ─────────────────────────────────────────────────────────────────────────
 
     /// <summary>The instance-call marshaling (D6; §2023:14.9.23.4 GR6/GR7a/GR8): every formal crosses as its argument's CARRIER, its AREA and its omitted flag
@@ -112,18 +136,7 @@ internal sealed partial class OoEmitter
         using var scope = family;
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         var m = inv.Method ?? throw new InvalidOperationException($"OoEmitter: the typed INVOKE of '{inv.MethodClrName}' carries no method symbol");
-        body.AddRange(tree.Places.ReferenceElements([.. (inv.Args ?? []).Where(a => a.WriteBack).Select(a => a.Source), inv.Returning], AccessDir.Receiving));   // §2023:14.9.23.3 SR20, SR22
-        // ⛔ NO METHOD MATCHES (kb/Work PB7491): the arguments conform (§2023:14.9.23.3 SR5c) and one does not match its formal (§2023:9.3.6 rule 3), so the method
-        // is never located (§2023:14.9.23.4 GR7b, §2023:9.3.6 6)). The operands were identified ahead of this node (GR7a); a null identifier-1 is still GR5's
-        // EC-OO-NULL, which terminates the statement first; then EC-OO-METHOD in place of the activation — nothing is passed, nothing returned.
-        if (inv.NoMatch is { } noMatch)
-        {
-            if (inv.Form is InvokeForm.Instance && inv.Receiver is { } nullable)
-                body.Add(b.Commented(b.Do(RequireNonNull(b, tree.Places.Read(nullable), ObjectTypeOf(nullable))), "§2023:14.9.23.4 GR5"));
-            body.Add(b.Commented(b.Do(b.Call(RuntimeRefs.ActivationMatch.NoMatchingMethod, null, b.Constant(Str, m.DisplayName), b.Constant(Str, noMatch))),
-                "§2023:9.3.6 GRL2.6; §2023:14.9.23.4 GR7b — no method matches: EC-OO-METHOD"));
-            return body.ToImmutable();
-        }
+        body.AddRange(ReceivingElements(tree, inv));
         int id = Ctx.Names.Ordinal(NameSequence.Invoke);
         var argList = ImmutableArray.CreateBuilder<EmitExpr>();
         var args = inv.Args ?? [];

@@ -134,6 +134,16 @@ internal sealed class ProcedureBindState
                 foreach (var op in PropertyOps.Since(0))
                     if (ReferenceEquals(op.Temp, receiver.Item)) { op.Interleaved = true; break; }
     }
+
+    /// <summary>The binder refused <paramref name="receiver"/>, reported why and binds the rest of the statement without it. An object-property
+    /// reference then stands in no operand of the bound statement, so its polarity cannot be read there
+    /// (<c>BoundStores.StoreKindOf</c> would answer a sending item, §2023:8.4.3.9.3 SR3, of an operand written to receive), and
+    /// <c>OperandEvaluationWindow.TakePropertyOps</c> leaves it out.</summary>
+    public void WithdrawReceiver(Place receiver)
+    {
+        foreach (var op in PropertyOps.Since(0))
+            if (ReferenceEquals(op.Temp, receiver.Item)) { op.Withdrawn = true; break; }
+    }
 }
 
 /// <summary>What a statement's operands evaluate (<see cref="ProcedureBindState.OperandEvaluations"/>).</summary>
