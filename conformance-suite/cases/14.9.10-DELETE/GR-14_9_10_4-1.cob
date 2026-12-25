@@ -2,15 +2,16 @@
       *> id: GR-14_9_10_4-1
       *> rules: [GR-14.9.10.4-1]
       *> accept: {from: 2023}
-      *> requires: [A.3-31, A.3-32]
+      *> requires: [A.3-31, A.3-32, A.4.12]
       *> source-format: fixed
       *>---
-      *> §2023:14.9.10.4 GR1 (DELETE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the 2023 hand audit of the API drafts
-      *> (checked against the 2023 text, §2023:14.9.10.4 GR1) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.10.4 GR1: "The open mode of the file connector
+      *> referenced by file-name-1 shall be I-O". The DELETE of record
+      *> 2 in that mode succeeds, and the record is gone. The DELETE of
+      *> a file that has been closed gives status 49 (§2023:9.1.13.7
+      *> item 9: "not open in the I-O mode"). The declarative ends in
+      *> RESUME AT NEXT STATEMENT, so the program goes on past it.
+      *> Fails if a file that is not open gets another status.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DELTST.
        ENVIRONMENT DIVISION.
@@ -31,6 +32,14 @@
        01 WS-STAT PIC XX.
        01 WS-EOF PIC X VALUE "N".
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       IO-ERR SECTION.
+           USE AFTER STANDARD EXCEPTION PROCEDURE ON F.
+       IO-ERR-P.
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN-S SECTION.
+       MAIN-P.
            OPEN OUTPUT F
            MOVE "1" TO F-KEY
            MOVE "ONE" TO F-DATA
@@ -57,4 +66,7 @@
                END-READ
            END-PERFORM
            CLOSE F
+           MOVE "XX" TO WS-STAT
+           DELETE F RECORD
+           DISPLAY "CLOSED " WS-STAT
            STOP RUN.
