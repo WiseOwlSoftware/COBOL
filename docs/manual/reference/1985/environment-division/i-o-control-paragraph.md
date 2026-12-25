@@ -227,7 +227,7 @@ SECOND FILE
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
@@ -251,7 +251,9 @@ SECOND FILE
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/pb7032_relative_io_control_rerun_only_85`
 - `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-SR-XI_2_4_3-1`
 - `conformance-suite/cases/XI.2.4@1985-I-O-CONTROL-PARAGRAPH/g85_bf07_10`
+- `conformance-suite/cases/XI.3.2@1985-SORT-MERGE-FILE-DESCRIPTION-ENTRY/pb7033_sd_record_forms_85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-entry-without-optional-words`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/rw85-report-file-clauses-ok`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-XIII_2_4_2`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/1985-GR-XIII_2_4_1-p1`

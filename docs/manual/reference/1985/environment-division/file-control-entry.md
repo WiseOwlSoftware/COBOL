@@ -349,7 +349,7 @@ CLOSE: 00
 ## Proven by
 
 <!-- generated:proven-by -->
-129 conformance-suite test(s) name a rule of this entry in their header:
+131 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3`
 - `conformance-suite/cases/12.4.4@2014-File-control-entry/2014-SR-12_4_4_2-4-3-control`
@@ -380,6 +380,7 @@ CLOSE: 00
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_03-use-85`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_f17_06`
+- `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/indexed-assign-to-two-operands-85`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5565-padding-on-indexed-85`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5567-external-alternate-keys-duplicates-differ`
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/pb5567-external-alternate-keys-in-another-order`
@@ -466,6 +467,7 @@ CLOSE: 00
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/g85_bf19_04-use-85`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-assign-literal-report-control`
+- `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-entry-without-optional-words`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-in-two-entries`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-in-two-entries-control`
 - `conformance-suite/cases/XIII.2.3@1985-FILE-CONTROL-ENTRY/r85-report-file-without-description`
