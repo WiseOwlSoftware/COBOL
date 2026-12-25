@@ -2,6 +2,7 @@
       *> id: strong14-accept-message-tag-legal
       *> rules: [SR-14.9.1.3-1, SR-14.9.1.3-3]
       *> accept: {from: 2023}
+      *> requires: [A.3-4]
       *> source-format: fixed
       *>---
       *> §2023:14.9.1.3 SR1: "Identifier-1 shall reference neither a

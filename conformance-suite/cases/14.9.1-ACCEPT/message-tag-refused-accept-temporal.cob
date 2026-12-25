@@ -3,6 +3,7 @@
       *> rules: [SR-14.9.1.3-3]
       *> flag: {kind: syntax, at: {from: 2023}}
       *> control: strong14-accept-message-tag-legal
+      *> requires: [A.3-4]
       *> source-format: fixed
       *>---
       *> §2023:14.9.1.3 SR3: "Identifier-2 shall not reference a data
