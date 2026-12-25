@@ -94,7 +94,7 @@ public sealed class OoInterfaceSymbol
     }
 
     /// <summary>This interface's OWN prototype of the given roster key (<see cref="OoMethodSymbol.RosterKey"/>),
-    /// or null — the question §2023:11.7.3 SR4b asks of every interface in the INHERITS closure.</summary>
+    /// or null: a method-name is declared once in an interface (COBOL0822), and each interface of the closure is asked (§2023:11.7.3 SR4b, SR9).</summary>
     internal OoMethodSymbol? FindOwnPrototype(ExternalizedMethodName key) => _protos.GetValueOrDefault(key);
 
     /// <summary>⛔ THE ONE WALK OF AN INTERFACE'S INHERITS GRAPH: every interface this one inherits from,

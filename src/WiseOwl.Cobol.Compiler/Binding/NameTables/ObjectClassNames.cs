@@ -59,7 +59,7 @@ internal sealed class ObjectClassNames
 
     /// <summary>Per interface, the prototype it PRESENTS for a method-name it inherits from several interfaces
     /// (§2023:11.6.3 SR5, <see cref="ChooseInheritedPrototype"/>), keyed by method-name as <see cref="AllPrototypes"/> is.</summary>
-    private readonly Dictionary<OoInterfaceSymbol, Dictionary<CobolName, OoMethodSymbol>> _conformingChoice = [];
+    private readonly Dictionary<OoInterfaceSymbol, Dictionary<ExternalizedMethodName, OoMethodSymbol>> _conformingChoice = [];
 
     internal ObjectClassNames(OoClassTable table, SourceElementScopes elements) => (_table, _elements) = (table, elements);
 
@@ -429,23 +429,24 @@ internal sealed class ObjectClassNames
     internal void ChooseInheritedPrototype(OoInterfaceSymbol iface, OoMethodSymbol proto)
     {
         if (!_conformingChoice.TryGetValue(iface, out var chosen)) _conformingChoice[iface] = chosen = [];
-        chosen[NameKeys.Key(proto.Name)] = proto;
+        chosen[proto.RosterKey] = proto;
         iface.Present([.. chosen.Values]);
     }
 
     /// <summary>The interface's FULL method surface: own prototypes + the INHERITS closure (§2023:9.3.8.2.2), ONE prototype per
-    /// method-name. An inherited name cannot also be an own prototype (§2023:11.7.3 SR4b, refused at Build), and a name
+    /// method-name, the externalized one (§2023:11.7.4 GR1b). A name the interface declares presents its own prototype, which conforms
+    /// to each inherited one of the name (<c>OverrideResolver.CheckPrototypes</c>); another name
     /// inherited from several interfaces presents the prototype every other one conforms to (<see cref="ChooseInheritedPrototype"/>;
     /// §2023:11.6.3 SR5) — before that pass, the nearest (<see cref="OoInterfaceSymbol.InheritedClosure"/>'s order).</summary>
     internal IReadOnlyList<OoMethodSymbol> AllPrototypes(OoInterfaceSymbol iface)
     {
         var surface = new List<OoMethodSymbol>();
         var choice = _conformingChoice.GetValueOrDefault(iface);
-        var seen = new HashSet<CobolName>();
+        var seen = new HashSet<ExternalizedMethodName>();
         foreach (var i in iface.InheritedClosure(includeSelf: true))
             foreach (var m in i.Prototypes)
-                if (NameKeys.Key(m.Name) is var name && seen.Add(name))
-                    surface.Add(choice?.GetValueOrDefault(name) ?? m);
+                if (seen.Add(m.RosterKey))
+                    surface.Add(choice?.GetValueOrDefault(m.RosterKey) ?? m);
         return surface;
     }
 
