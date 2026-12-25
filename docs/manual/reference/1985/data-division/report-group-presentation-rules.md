@@ -483,7 +483,7 @@ title alone and the headings start on page 2.
 ## Proven by
 
 <!-- generated:proven-by -->
-46 conformance-suite test(s) name a rule of this entry in their header:
+72 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/pb1270_report_page_region_boundaries`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/pb957_next_group_control_85`
@@ -527,8 +527,34 @@ title alone and the headings start on page 2.
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb7008_page_heading_below_report_heading_85`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb7034_page_advance_and_fit_test_85`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb9112_saved_next_group_line_counter_85`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-body-and-footing-next-group-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-body-next-group-after-footing`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-body-next-group-before-first-detail`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-footings-within-the-limits-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-headings-within-the-limits-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-next-page-with-a-saved-next-group`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-footing-next-group-not-greater`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-footing-next-group-past-the-page`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-footing-next-group-relative-sum`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-heading-on-first-detail`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-page-heading-on-the-report-heading`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-after-the-footing-line-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-on-the-footing-line`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-on-the-page-footing`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-footing-past-the-page`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-before-first-detail-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-next-group-first-detail`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-next-group-not-greater`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-next-group-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-next-group-relative-sum`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-first-detail`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-its-own-page-ok`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-past-the-page`
+- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_bf36_07`
+- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/g85_f29_02`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/g85_bf36_03`
 - `conformance-suite/cases/XIII.3.16@1985-NEXT-GROUP-CLAUSE/pb6025_relative_next_group_past_page_limit_85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981-report-heading-past-first-detail-85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981_report_heading_lower_limit_first_detail_85`
+- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/w85_l1c20_page_clause_defaults`
 <!-- /generated:proven-by -->

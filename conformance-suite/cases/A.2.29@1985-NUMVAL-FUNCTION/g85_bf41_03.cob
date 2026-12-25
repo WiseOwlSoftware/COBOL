@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85_bf41_03
-      *> rules: [1989-FMT-A.2.29.2]
+      *> rules: [1989-FMT-A.2.29.2, 1989-AR-A.2.29.3-1]
       *> accept: [85, 2002]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

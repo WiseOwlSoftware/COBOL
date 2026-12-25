@@ -278,7 +278,7 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+63 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
@@ -340,5 +340,7 @@ SECOND
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p4`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb5924-uniq-ref-ambiguous-85`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb5924-uniq-ref-qualified-85`
+- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-line-counter-of-no-report`
+- `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/rw85-page-counter-of-no-report`
 - `conformance-suite/wiseowl/cases/XII.2@1985-COPY-STATEMENT/pb5473-copy-every-text-qualified`
 <!-- /generated:proven-by -->
