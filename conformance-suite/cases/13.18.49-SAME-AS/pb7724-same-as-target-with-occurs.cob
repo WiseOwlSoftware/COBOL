@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb7724-same-as-target-with-occurs
 *> rules: [SR-13.18.49.3-5, 2014-SR-13.18.49.2-5,
-*>    2002-SR-13.16.47.2-5]
+*>    2002-SR-13.16.47.2-5, SR-13.18.49.3-1]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: same_as_a_group_holding_the_table
 *> source-format: free
