@@ -76,6 +76,17 @@ it checks the tables that an ORDER TABLE clause names.
 | `WISEOWL_COBOL_DEBUG` | the object-time debug switch of COBOL-85, for a program compiled at `--std 85` with the WITH DEBUGGING MODE clause | `ON` (default) or `OFF`, which keeps every USE FOR DEBUGGING section from running |
 | `COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `COBOL_SWITCH_1`, and `UPSI-0` is `COBOL_UPSI_0` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
 
+## The terminal
+
+A program that is run as a process shows its screens (the SCREEN SECTION) on the console when standard output is a console. When standard
+output is a file or a pipe the program draws nothing, and it reads its keys from standard input: a line end is the Enter key.
+
+| Variable | What it sets | Values |
+|---|---|---|
+| `WISEOWL_COBOL_TERMINAL` | which terminal the screens use | `auto` (default): the console when standard output is one. `vt`: the program writes its control sequences to standard output, whatever it is. `none`: no screen and no keyboard |
+| `WISEOWL_COBOL_TERMINAL_SIZE` | the size of the screen when standard output is not a console | `<lines>x<columns>`, each from 1 to 999; the default is `24x80` |
+| `WISEOWL_COBOL_SCREEN_DUMP` | a file to which the program appends its screen, as text, after every ACCEPT and DISPLAY of a screen | a file path; unset or empty, there is no dump |
+
 ## Communication and messaging
 
 [Communication](../communication/) describes the facilities that these variables belong to.

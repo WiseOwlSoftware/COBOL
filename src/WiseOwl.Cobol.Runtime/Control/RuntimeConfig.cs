@@ -139,6 +139,20 @@ public static class RuntimeConfig
             "the path of a file the server may create and append to; unset or empty = standard output and error are the process's own",
             typeof(Messaging.ServerActivation), "Messaging/ServerActivation.cs"),
 
+        // ── the terminal of the screen facility (Screens/TerminalSettings.cs — DESIGN-screen-facility.md section 5.2) ──
+        new(Screens.TerminalSettings.TerminalVariable, "terminal",
+            "which terminal the screens of a program that is the process use: the console when standard output is one, control sequences to standard output whatever it is, or no screen and no keyboard",
+            "auto | vt | none (case-insensitive); unset or blank = auto; any other value stops the run; read at the run unit's first screen statement",
+            typeof(Screens.TerminalSettings), "Screens/TerminalSettings.cs"),
+        new(Screens.TerminalSettings.SizeVariable, "terminal",
+            "the lines and columns of the screen when no device reports a size (standard output is not a console)",
+            "<lines>x<columns>, each from 1 to 999 (\"24x80\"); unset or blank = 24x80; any other value stops the run",
+            typeof(Screens.TerminalSettings), "Screens/TerminalSettings.cs"),
+        new(Screens.TerminalSettings.DumpVariable, "terminal",
+            "the SCREEN DUMP: the file the run unit appends its screen to, as text, after every ACCEPT and DISPLAY of a screen: what a test of a screen reads",
+            "the path of a file the run may create and append to; unset or blank = no dump",
+            typeof(Screens.TerminalSettings), "Screens/TerminalSettings.cs"),
+
         // ── file I-O (IO/FileRegistry.cs — the §2023:14.9.27.4 GR10 / A.1 item 129 key-check opt-out) ──
         new(FileRegistry.KeyCheckVariable, "files",
             "whether an INDEXED file's KEY TABLE is part of the §2023:14.9.27.4 GR10 fixed-file-attribute set the OPEN statement validates (docs/CONFORMANCE.md DOC-A.1-129; GnuCOBOL's COB_KEYCHECK) — off means an OPEN whose declared keys disagree with the store header's succeeds instead of answering '39', and the organization, record type and record sizes are still validated",
