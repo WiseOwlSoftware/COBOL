@@ -15,6 +15,9 @@
       *> A compiler that moves the spaces as text prints spaces in
       *> E, or fails on them. One that takes B for zero whatever the
       *> receiving item prints 000 in X.
+      *> With 5 in B its content is 005, not all spaces, and E gets the
+      *> value 5. A compiler that takes each such sender for zero prints
+      *> 0.00 there.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23BZE.
        DATA DIVISION.
@@ -32,4 +35,7 @@
            DISPLAY "[" E "]"
            MOVE B TO X
            DISPLAY "[" X "]"
+           MOVE 5 TO B
+           MOVE B TO E
+           DISPLAY "[" E "]"
            STOP RUN.

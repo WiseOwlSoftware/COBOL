@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite02_control_values_in_a_break
       *> rules: [GR-13.18.16.4-4, 2014-GR-13.18.16.3-4,
-      *>    2002-GR-13.16.15.3-4]
+      *>    2002-GR-13.16.15.3-4, GR-13.18.16.4-5,
+      *>    2014-GR-13.18.16.3-5, 2002-GR-13.16.15.3-5]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
@@ -20,6 +21,10 @@
       *> TERMINATE prints the footing with the prior value too
       *> (GR5), B, although K holds C. A compiler that prints the
       *> current value in the footing prints F B and F C.
+      *> GR5 puts the prior controls into the control data items "if
+      *> any control footing is defined for the report": R2 has none,
+      *> so K, which is R at its TERMINATE and was P at the last
+      *> GENERATE, is R after it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S02CVB.
        ENVIRONMENT DIVISION.
@@ -72,7 +77,9 @@
            GENERATE D2
            MOVE "P" TO K
            GENERATE D2
+           MOVE "R" TO K
            TERMINATE R2
+           DISPLAY "AFTER " K
            CLOSE PRT
            MOVE "N" TO W-END
            MOVE 1 TO W-L

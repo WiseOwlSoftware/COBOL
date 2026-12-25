@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: pb7686_inherited_method_implements
-      *> rules: [2002-GR-9.3.7.1.2-5, 2002-GR-11.7.3-2,
+      *> rules: [SR-11.8.3-2, 2002-GR-9.3.7.1.2-5, 2002-GR-11.7.3-2,
       *>    2014-GR-9.3.8.1.2-p1, 2014-GR-9.3.8.1.1-p1,
       *>    2002-GR-9.3.7.1.1-p1]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB7686. SUBB implements IFA with the method ME it
