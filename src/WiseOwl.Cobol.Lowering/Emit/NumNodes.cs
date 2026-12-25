@@ -142,10 +142,12 @@ internal readonly struct NumNodes(EmitBuilder b)
     /// <summary><c>CobolFloat.WidenContent(x)</c>: a binary32 content as a binary64, a signaling NaN kept signaling.</summary>
     public EmitExpr FloatWidenContent(EmitExpr single) => b.Call(RuntimeRefs.CobolFloat.WidenContent, null, single);
 
-    /// <summary><c>CobolDec.FromBinary64(x, mode)</c>: a float item's value as the SDIDI (§2023:8.8.1.5.1).</summary>
-    public EmitExpr DecFromBinary64(EmitExpr real, EmitExpr mode) => b.Call(RuntimeRefs.CobolDec.FromBinary64, null, real, mode);
-    /// <summary><c>CobolDec.FromApproximation(x)</c>: an approximation's shortest round-trip decimal. Under native arithmetic an infinity (a power or a
-    /// function past binary64's range) is an operand too, <c>CobolDec.FromNativeApproximation(x)</c>; a standard mode refuses it.</summary>
+    /// <summary><c>CobolDec.FromBinary64(x, mode)</c>: a float item's value as the SDIDI (§2023:8.8.1.5.1). Outside standard-decimal arithmetic
+    /// (<paramref name="native"/>) an infinity is the native one, <c>CobolDec.OfNative(x, mode)</c>: an invalid operation over it is no exception condition.</summary>
+    public EmitExpr DecFromBinary64(EmitExpr real, EmitExpr mode, bool native) =>
+        b.Call(native ? RuntimeRefs.CobolDec.OfNative : RuntimeRefs.CobolDec.FromBinary64, null, real, mode);
+    /// <summary><c>CobolDec.FromApproximation(x)</c>: an approximation's shortest round-trip decimal, <c>CobolDec.FromNativeApproximation(x)</c> outside
+    /// standard-decimal arithmetic (<paramref name="native"/>, as <see cref="DecFromBinary64"/>'s).</summary>
     public EmitExpr DecFromApproximation(EmitExpr real, bool native) =>
         b.Call(native ? RuntimeRefs.CobolDec.FromNativeApproximation : RuntimeRefs.CobolDec.FromApproximation, null, real);
     /// <summary><c>CobolDec.Add/Sub/Mul/Div</c> under <paramref name="mode"/>.</summary>

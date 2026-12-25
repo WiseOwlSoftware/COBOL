@@ -939,6 +939,7 @@ public static class CobolArgAdapt
     [GeneratedCodeCallable]
     public static CobolArg SdidiValue(CobolPassMode mode, CobolDec value, SignEncoding signEncoding)
     {
+        if (value.IsNonFinite) return new CobolArg(mode, ManagedPointer<double>.Cell(value.ToDouble()), null);   // no digits to scale: a floating-point value
         int scale = Math.Clamp(-value.Exp, 0, SdidiCellScaleCap);
         Int128 unscaled = value.ToUnscaledIntermediate(scale, CobolRounding.Truncation);
         var profile = new NumProfile
