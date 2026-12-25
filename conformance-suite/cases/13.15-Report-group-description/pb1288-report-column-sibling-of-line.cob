@@ -1,42 +1,45 @@
-*>--- conformance-case
-*> id: pb1288-report-column-sibling-of-line
-*> rules: [SR-13.15.3-9, SR-13.18.14.3-3, 2014-SR-13.15.2-9,
-*>    2014-SR-13.18.14.2-3]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB1224 + PB1288 - ISO 13.15.3 SR9: "Every elementary entry with a COLUMN clause but no LINE clause shall be
-      *> subordinate to an entry with a LINE clause."   cite.py: OK  13.15.3 9)  (Syntax rules)
-      *> (13.18.14.3 SR3 is the same rule from the COLUMN clause: "The entry shall also contain a LINE clause or shall be
-      *> subordinate to an entry containing a LINE clause.")
-      *> The second 03 entry is a SIBLING of the 03 LINE entry, subordinate only to the 01, which has no LINE clause. The binder
-      *> asked whether a line was open (the last one opened, never cleared when the walk left its subtree), so the entry compiled
-      *> and printed B on A's line.
+      *>--- conformance-case
+      *> id: pb1288-report-column-sibling-of-line
+      *> rules: [SR-13.15.3-9, SR-13.18.14.3-3, 2014-SR-13.15.2-9,
+      *>    2014-SR-13.18.14.2-3, 2002-SR-13.13.2-9,
+      *>    2002-SR-13.16.14.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1288-report-column-sibling-of-line-control
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      *> §2023:13.18.14.3 SR3: "The entry shall also contain a LINE
+      *> clause or shall be subordinate to an entry containing a LINE
+      *> clause." (§2002:13.16.14.2 SR3, §2014:13.18.14.2 SR3;
+      *> §2023:13.15.3 SR9 states it for the entry.)
+      *> The second entry with a COLUMN clause follows the entry with
+      *> the LINE clause and has its level-number: it is subordinate to
+      *> the level 1 entry only, which has no LINE clause. A compiler
+      *> that asks whether a LINE clause came earlier in the report
+      *> group accepts it. (kb/Work PB1288)
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. W11EPB1288REPORTCOLUMNSI.
+       PROGRAM-ID. COLSIB.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RPT ASSIGN TO "W11EPB1288REPORTCOLUMNSI.rpt".
+           SELECT RPT ASSIGN TO "colsib.rpt".
        DATA DIVISION.
        FILE SECTION.
        FD  RPT REPORT IS R1.
        WORKING-STORAGE SECTION.
-       01  WA PIC X VALUE "A".
-       01  WB PIC X VALUE "B".
-       01  WN PIC 9 VALUE 1.
-       01  WS-ON PIC 9 VALUE 1.
+       01  W-A PIC X VALUE "A".
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES.
        01  D1 TYPE DE.
            03  LINE PLUS 1.
-               05  COLUMN 1 PIC X VALUE "A".
-           03  COLUMN 10 PIC X VALUE "B".
+               05  COLUMN 1 PIC X SOURCE W-A.
+<<         03  COLUMN 10 PIC X VALUE "B".
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT RPT.
-           INITIATE R1.
-           GENERATE D1.
-           TERMINATE R1.
-           CLOSE RPT.
+       MAIN-P.
+           OPEN OUTPUT RPT
+           INITIATE R1
+           GENERATE D1
+           TERMINATE R1
+           CLOSE RPT
+           DISPLAY "DONE"
            STOP RUN.
