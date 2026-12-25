@@ -52,6 +52,7 @@
   "flag_14_all_ref_mod_without_directive_on",
   "flag_14_all_ref_mod_without_directive_on_control",
   "g2dir01_every_directive_spacing",
+  "g2trn04_on_enables_following",
   "initiate-multi-in-finally-control",
   "l1c20_move_dyn_table_superfluous",
   "l1c33_terminate_single_in_exc_perform",
