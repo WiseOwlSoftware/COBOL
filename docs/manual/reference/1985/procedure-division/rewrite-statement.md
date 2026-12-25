@@ -333,8 +333,9 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-98 conformance-suite test(s) name a rule of this entry in their header:
+99 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c25_rewrite_length_differs`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_relative_invalid_key`
