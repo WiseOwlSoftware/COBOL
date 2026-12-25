@@ -173,7 +173,6 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1557](cobol1557/) | error | A SAME AS reference is cyclic: neither data-name-1's description nor any subordinate of the subject may directly or… |
 | [COBOL1558](cobol1558/) | error | The EXTERNAL attribute meets a type declaration it may not. |
 | [COBOL1559](cobol1559/) | error | A report group description entry violates a PRESENT WHEN, VARYING or SUM syntax rule: a PRESENT WHEN condition shall… |
-| [COBOL1560](cobol1560/) | error | A SCREEN SECTION construct (the section header §2023:13.9, a screen description entry §2023:13.17, one of its clauses… |
 | [COBOL1561](cobol1561/) | error | The subject of a DYNAMIC LENGTH clause has no PICTURE clause, or its PICTURE is not one instance of N or X. |
 | [COBOL1563](cobol1563/) | error | An entry with a DYNAMIC LENGTH clause specifies a clause the combination does not allow. |
 | [COBOL1564](cobol1564/) | error | USAGE FLOAT-BINARY-128, FLOAT-DECIMAL-16 or FLOAT-DECIMAL-34 (ISO/IEC 60559:2020 binary128, decimal64, decimal128… |
@@ -301,7 +300,6 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL1702](cobol1702/) | error | ISO §2023:13.18.63.3 syntax rule 14: "If a VALUE clause is specified at the group level, subordinate items within that… |
 | [COBOL1703](cobol1703/) | error | ISO §2023:13.18.63.3 syntax rule 1: "The subject of the entry shall not be a strongly-typed group item or a… |
 | [COBOL1704](cobol1704/) | error | ISO §2023:14.9.42.3 syntax rule 2: "Identifier-1 shall reference an integer data item or a data item with usage display… |
-| [COBOL1707](cobol1707/) | error | A screen-handling STATEMENT or exception-name — ACCEPT format 3 (§2023:14.9.1), DISPLAY format 2 (§2023:14.9.11), SET… |
 | [COBOL1716](cobol1716/) | error | ISO §2023:13.18.60.2 general format: the endianness-phrase is written only with the standard floating-point usages… |
 | [COBOL1717](cobol1717/) | error | ISO §2023:13.18.60.2 general format: the encoding-phrase is written only with the standard DECIMAL floating-point… |
 | [COBOL1718](cobol1718/) | error | ISO §2023:5.2.6.4, Choice indicators: "When enclosed by brackets, zero or more of the alternatives contained within the… |
@@ -878,3 +876,11 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9793](cobol9793/) | error | The LINE or COLUMN clause of a screen description entry writes a word before its operand that is neither PLUS nor MINUS. |
 | [COBOL9795](cobol9795/) | warning | Two items of a screen record whose LINE and COLUMN operands are all integers occupy the same character position, so… |
 | [COBOL9796](cobol9796/) | warning | A numeric screen item has values its field cannot show. |
+| [COBOL9811](cobol9811/) | error | An ACCEPT screen statement names a group whose screen items have FROM or VALUE clauses and none has a TO or USING… |
+| [COBOL9812](cobol9812/) | error | The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer. |
+| [COBOL9813](cobol9813/) | error | The LINE or COLUMN phrase of a DISPLAY screen statement names an operand that is not an unsigned integer. |
+| [COBOL9814](cobol9814/) | error | A SET statement of the attribute format writes one attribute more than once. |
+| [COBOL9815](cobol9815/) | error | The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of… |
+| [COBOL9816](cobol9816/) | error | The data item that the SPECIAL-NAMES CURSOR clause names cannot hold the cursor locator. |
+| [COBOL9817](cobol9817/) | error | The data item that the SPECIAL-NAMES CRT STATUS clause names cannot hold the CRT status. |
+| [COBOL9818](cobol9818/) | error | The data item that the SPECIAL-NAMES CURSOR or CRT STATUS clause names is not described with the GLOBAL clause, and the… |
