@@ -471,10 +471,28 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-76 conformance-suite test(s) name a rule of this entry in their header:
+94 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-88`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-and-first`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-and-rp`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-lp-last`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-lp-rp`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-not-last`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-not-rp`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-or-last`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-rp-first`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-rp-not`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-rp-simple`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-simple-lp`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5_1`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5_2`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5_3`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5_4`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5_5`
+- `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/condition_element_pairs_control`
 - `conformance-suite/cases/8.8.4.12-Abbreviated-combined-relation-conditions/pb1390_abbreviated_tail_and_or`
 - `conformance-suite/cases/8.8.4.2.13-Comparisons-involving-index-names-or-index/l1c32_index_name_relation`
 - `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb5771_blank_when_zero_relation_compares_characters_85`
