@@ -1,9 +1,13 @@
       *>--- conformance-case
       *> id: merge_bypasses_a_giving_file_that_is_not_opened
       *> rules: [2014-GR-14.9.23.3-12]
-      *> accept: [2002, 2014]
+      *> accept: [2014]
+      *> portable: unverified
       *> source-format: fixed
       *>---
+      *> The USE procedure returns after a critical I-O status, and
+      *> §2014:9.1.12 leaves to the implementor what the run unit does
+      *> then; hence not portable.
       *> §2014:14.9.23.3 GR12: "all the merged records are written on
       *> each file referenced by file-name-4". GR12 a: "If a fatal
       *> exception condition exists as a result of this implicit OPEN

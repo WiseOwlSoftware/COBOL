@@ -2,7 +2,6 @@
       *> id: invoke_method_that_cannot_be_activated
       *> rules: [2002-GR-14.8.22.3-7]
       *> accept: [2002]
-      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.22.3 GR7, with checking on in the program and in the

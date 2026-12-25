@@ -9,10 +9,11 @@
       *> I-O status 61 (§2023:9.1.13.9 rule 1 e), which is not fatal. By
       *> GR12 a, when the USE procedure completes normally, "the file
       *> connector that caused the exception condition is processed as
-      *> if the exception did not exist". The file is not open, so each
-      *> of the three WRITE statements has status 48, and by GR12 b "the
-      *> MERGE continues execution" after each. The implicit CLOSE has
-      *> status 42. The USE procedure displays every status.
+      *> if the exception did not exist". The first record is then
+      *> written "as if a WRITE statement" had been executed, and the
+      *> file is not open: status 48. The USE procedure displays each
+      *> status and stops the run unit at 48. A MERGE that bypasses the
+      *> file, or that ends after the OPEN, shows no 48.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGCONT.
        ENVIRONMENT DIVISION.
@@ -47,7 +48,10 @@
        U-S SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON OUT1.
        U-P.
-           DISPLAY "USE " S1.
+           DISPLAY "USE " S1
+           IF S1 = "48"
+               STOP RUN
+           END-IF.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.
@@ -65,9 +69,4 @@
            MERGE SW ON ASCENDING KEY SW-R
                USING IN1 IN2 GIVING OUT1
            DISPLAY "AFTER THE MERGE"
-           READ OTHER-1
-               AT END DISPLAY "NO RECORD"
-               NOT AT END DISPLAY OTHER-1-R
-           END-READ
-           CLOSE OTHER-1
            STOP RUN.

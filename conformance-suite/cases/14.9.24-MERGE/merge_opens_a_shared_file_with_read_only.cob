@@ -2,6 +2,7 @@
       *> id: merge_opens_a_shared_file_with_read_only
       *> rules: [2014-GR-14.9.23.3-7, GR-14.9.24.4-7]
       *> accept: {from: 2014}
+      *> requires: [A.3-34, A.4.7]
       *> source-format: fixed
       *>---
       *> §2023:14.9.24.4 GR7 a: "If the file-control entry for the file
