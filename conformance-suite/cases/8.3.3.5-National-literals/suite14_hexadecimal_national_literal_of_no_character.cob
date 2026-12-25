@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_hexadecimal_national_literal_of_no_character
-      *> rules: [GR-8.3.3.5.4-4, 2014-GR-8.3.1.2.4.3-4]
+      *> rules: [GR-8.3.3.5.4-4, 2014-GR-8.3.1.2.4.3-4, GR-8.3.3.5.4-1,
+      *>    2014-GR-8.3.1.2.4.3-1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

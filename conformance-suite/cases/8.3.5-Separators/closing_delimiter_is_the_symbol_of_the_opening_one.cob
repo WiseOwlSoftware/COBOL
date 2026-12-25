@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: closing_delimiter_is_the_symbol_of_the_opening_one
-*> rules: [SR-8.3.5-5, 2014-SR-8.3.2-5, 2002-SR-8.3.2-5]
+*> rules: [SR-8.3.5-5, 2014-SR-8.3.2-5, 2002-SR-8.3.2-5, SR-8.3.3.2.3-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

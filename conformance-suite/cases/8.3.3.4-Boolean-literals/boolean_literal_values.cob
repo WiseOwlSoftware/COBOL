@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: boolean_literal_values
 *> rules: [SR-8.3.3.4.3-2, SR-8.3.3.4.3-3, GR-8.3.3.4.4-1, GR-8.3.3.4.4-3, GR-8.3.3.4.4-4, GR-8.3.3.4.4-5,
-*>    GR-8.3.3.4.4-6, GR-8.3.3.4.4-7]
+*>    GR-8.3.3.4.4-6, GR-8.3.3.4.4-7, GR-8.3.3.4.4-2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---
