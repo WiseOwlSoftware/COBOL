@@ -1,5 +1,7 @@
 {"rule-digest": "6796217318bf83f6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "truncated", "text": "truncated to the integer part, toward zero", "observable": "yes", "restricts": "no"},
+  {"id": "final-result-only", "text": "the final result is truncated, not an operand", "observable": "yes", "restricts": "no"},
+  {"id": "integer-literal", "text": "the resultant value shall be considered to be an integer numeric literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_compile_time_result_is_truncated", "test-digest": "9436efad4f8e8e99", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "suite23_compile_time_result_is_truncated", "test-digest": "9436efad4f8e8e99", "shows": ["truncated", "integer-literal"], "how": "read", "reader": "opus"}]}

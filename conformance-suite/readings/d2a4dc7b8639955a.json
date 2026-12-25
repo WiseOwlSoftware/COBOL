@@ -7,7 +7,9 @@
   {"id": "property", "text": "BY CONTENT: an object property", "observable": "yes", "restricts": "no"},
   {"id": "object-data", "text": "BY CONTENT: an object data item", "observable": "yes", "restricts": "no"},
   {"id": "not-receiving", "text": "BY CONTENT: an identifier that is not permitted as a receiving operand", "observable": "yes", "restricts": "no"},
-  {"id": "by-value", "text": "BY VALUE is assumed when the BY VALUE phrase is specified for the corresponding formal parameter", "observable": "yes", "restricts": "no"}],
+  {"id": "by-value", "text": "BY VALUE is assumed when the BY VALUE phrase is specified for the corresponding formal parameter", "observable": "yes", "restricts": "no"},
+  {"id": "not-receiving-item", "text": "a data item that is no receiving operand (a constant record) is passed BY CONTENT", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "the manner is the same when the function is activated through a function-pointer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-8_4_2_2_3-5", "test-digest": "aadc806e7dbbb885", "shows": ["object-data"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-8_4_2_2_3-5-3", "test-digest": "7afac2bf4eaa6957", "shows": ["property"], "how": "read", "reader": "opus"},

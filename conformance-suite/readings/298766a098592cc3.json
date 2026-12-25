@@ -2,7 +2,8 @@
  "parts": [
   {"id": "procedure", "text": "LINE-COUNTER shall be qualified each time it is referenced in the procedure division if more than one report description entry is specified in the source element.", "observable": "yes", "restricts": "yes"},
   {"id": "report-section", "text": "In the report section, an unqualified reference to LINE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made.", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "to reference the LINE-COUNTER of a different report in the report section, LINE-COUNTER is explicitly qualified by that report-name", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "to reference the LINE-COUNTER of a different report in the report section, LINE-COUNTER is explicitly qualified by that report-name", "observable": "yes", "restricts": "no"},
+  {"id": "one-report", "text": "with one report description entry LINE-COUNTER needs no qualifier in the procedure division", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-8_4_1_1_2-9", "test-digest": "8bb7fdc20161fa99", "shows": ["procedure"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_1_1_2-9-control", "test-digest": "149bb153299d36a7", "shows": [], "how": "read", "reader": "opus"},

@@ -7,7 +7,9 @@
   {"id": "national-literals", "text": "national literals shall be correct", "observable": "yes", "restricts": "yes"},
   {"id": "fixed-indicators", "text": "fixed indicators shall be correct", "observable": "yes", "restricts": "yes"},
   {"id": "floating-indicators", "text": "floating indicators shall be correct", "observable": "yes", "restricts": "yes"},
-  {"id": "constants", "text": "constant entries specifying a FROM phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "constants", "text": "constant entries specifying a FROM phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "library-text", "text": "the elements shall be correct in library text too", "observable": "yes", "restricts": "yes"},
+  {"id": "separators", "text": "the separators required to distinguish the elements shall be correct", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-7_1-p2-falsepath-directive-control", "test-digest": "9c40f8f29441518c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-7_1-p2-falsepath-directive-flagged", "test-digest": "d3f6ac19963debd4", "shows": ["directives"], "how": "read", "reader": "opus"},

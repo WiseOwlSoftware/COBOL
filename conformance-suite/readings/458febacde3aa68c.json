@@ -2,13 +2,15 @@
  "parts": [
   {"id": "fixed", "text": "In the case of continuation with a fixed literal continuation indicator", "observable": "yes", "restricts": "no"},
   {"id": "floating", "text": "In the case of continuation with a floating literal continuation indicator", "observable": "yes", "restricts": "no"},
-  {"id": "skip-comment", "text": "the next line that is not a comment line ... is the continuation line", "observable": "yes", "restricts": "no"},
-  {"id": "skip-blank", "text": "the next line that is not ... a blank line is the continuation line", "observable": "yes", "restricts": "no"},
+  {"id": "fixed-skip-comment", "text": "fixed: the next line that is not a comment line ... is the continuation line", "observable": "yes", "restricts": "no"},
+  {"id": "fixed-skip-blank", "text": "fixed: the next line that is not ... a blank line is the continuation line", "observable": "yes", "restricts": "no"},
+  {"id": "floating-skip-comment", "text": "floating: the next line that is not a comment line ... is the continuation line", "observable": "yes", "restricts": "no"},
+  {"id": "floating-skip-blank", "text": "floating: the next line that is not ... a blank line is the continuation line", "observable": "yes", "restricts": "no"},
   {"id": "symbol", "text": "The first nonspace character in the program-text area of the continuation line shall be a quotation symbol matching the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
   {"id": "starts-after", "text": "The continuation starts with the character immediately after the quotation symbol in the continuation line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-6_3_5-1", "test-digest": "6dc90f6ec4f1c613", "shows": ["fixed", "starts-after"], "how": "read", "reader": "opus"},
-  {"test": "SR-6_3_5-2", "test-digest": "76394c5097c45ba4", "shows": ["fixed", "skip-comment", "skip-blank", "starts-after"], "how": "read", "reader": "opus"},
+  {"test": "SR-6_3_5-2", "test-digest": "76394c5097c45ba4", "shows": ["fixed", "fixed-skip-comment", "fixed-skip-blank", "starts-after"], "how": "read", "reader": "opus"},
   {"test": "fixed-continuation-with-the-other-quotation-symbol", "test-digest": "0e9054420acf8888", "shows": ["symbol"], "how": "read", "reader": "opus"},
   {"test": "fixed-continuation-without-a-quotation-symbol", "test-digest": "5f018507bc0fe32d", "shows": ["symbol"], "how": "read", "reader": "opus"},
   {"test": "fixed_continuation_with_the_same_symbol", "test-digest": "0f7fb23aa601397c", "shows": [], "how": "read", "reader": "opus"},

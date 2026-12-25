@@ -1,5 +1,6 @@
 {"rule-digest": "0ca02de7bb692a3e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "method", "text": "an inline invocation of a method the class does not have is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "arguments", "text": "an inline invocation whose arguments make the INVOKE statement invalid is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_2_4_2-3", "test-digest": "acf7e987d5e68306", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_4_2-3", "test-digest": "acf7e987d5e68306", "shows": ["method"], "how": "read", "reader": "opus"}]}

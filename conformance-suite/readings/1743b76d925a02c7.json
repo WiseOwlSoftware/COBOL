@@ -2,8 +2,14 @@
  "parts": [
   {"id": "exponent-zero", "text": "all the digits of the exponent shall also be zero", "observable": "yes", "restricts": "yes"},
   {"id": "significand-sign", "text": "neither significand ... shall have a negative sign", "observable": "yes", "restricts": "yes"},
-  {"id": "exponent-sign", "text": "nor exponent shall have a negative sign", "observable": "yes", "restricts": "yes"}],
+  {"id": "exponent-sign", "text": "nor exponent shall have a negative sign", "observable": "yes", "restricts": "yes"},
+  {"id": "not-all-zero", "text": "a significand whose digits are not all zero, a leading zero among them, takes a negative sign and any exponent", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-8_3_1_2_2_2-4", "test-digest": "8afc89dd2b4163a9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_2_2_2-4-2", "test-digest": "01e846139f7caef5", "shows": ["exponent-zero"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_2_2_2-4-2-control", "test-digest": "73f13260bc2af0b2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9185-negative-zero-literal-in-compute", "test-digest": "05160c0b33f421f6", "shows": ["significand-sign"], "how": "read", "reader": "opus"},
-  {"test": "zero-floating-literal-of-negative-exponent", "test-digest": "00380d1565121fa6", "shows": ["exponent-sign"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9185-negative-zero-literal-in-compute-control", "test-digest": "3b3b9466779a996e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9185_signed_floating_literals_in_expressions", "test-digest": "ed56cfb1034746ff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "zero-floating-literal-of-negative-exponent", "test-digest": "00380d1565121fa6", "shows": ["exponent-sign"], "how": "read", "reader": "opus"},
+  {"test": "zero-floating-literal-of-negative-exponent-control", "test-digest": "db999981cb77b0e5", "shows": [], "how": "read", "reader": "opus"}]}

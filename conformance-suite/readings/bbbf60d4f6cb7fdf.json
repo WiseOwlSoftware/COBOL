@@ -2,7 +2,8 @@
  "parts": [
   {"id": "source", "text": "may be specified anywhere in source text that a character-string or a separator may appear", "observable": "yes", "restricts": "no"},
   {"id": "library", "text": "may be specified anywhere in library text", "observable": "yes", "restricts": "no"},
-  {"id": "not-within", "text": "a COPY statement shall not appear within a COPY statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-within", "text": "a COPY statement shall not appear within a COPY statement", "observable": "yes", "restricts": "yes"},
+  {"id": "not-in-a-literal", "text": "the word COPY where only the closing delimiter of a literal may appear, in a literal, is no COPY statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_1_2_2-1", "test-digest": "9e69c8950474d921", "shows": ["source"], "how": "read", "reader": "opus"},
   {"test": "GR-7_2_3_4-12", "test-digest": "72f4cafb1fe15c46", "shows": ["library"], "how": "read", "reader": "opus"},

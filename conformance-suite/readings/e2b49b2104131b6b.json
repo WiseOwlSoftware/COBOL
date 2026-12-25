@@ -1,13 +1,16 @@
 {"rule-digest": "e2b49b2104131b6b",
  "parts": [
-  {"id": "comparing", "text": "a collating sequence orders comparisons", "observable": "yes", "restricts": "no"},
-  {"id": "sorting-merging", "text": "it orders sorting and merging", "observable": "yes", "restricts": "no"},
+  {"id": "comparing", "text": "a collating sequence orders comparisons of usage display", "observable": "yes", "restricts": "no"},
+  {"id": "comparing-national", "text": "a national collating sequence orders data items of usage national", "observable": "yes", "restricts": "no"},
+  {"id": "sorting", "text": "it orders sorting", "observable": "yes", "restricts": "no"},
+  {"id": "merging", "text": "it orders merging", "observable": "yes", "restricts": "no"},
   {"id": "indexed", "text": "it orders the keys of indexed files", "observable": "yes", "restricts": "no"},
-  {"id": "two-sequences", "text": "an alphanumeric sequence orders usage display and a national one usage national", "observable": "yes", "restricts": "no"},
+  {"id": "two-sequences", "text": "an alphanumeric sequence orders record keys of usage display and a national one those of usage national", "observable": "yes", "restricts": "no"},
   {"id": "realization", "text": "the two sequences are defined and implemented separately or as one", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.5", "quote": "may be defined and implemented separately or may be defined and implemented as one composite collating sequence"}],
  "pairs": [
   {"test": "2002-GR-8_1_4-p1", "test-digest": "f7aeb03e339d218d", "shows": ["comparing"], "how": "read", "reader": "opus"},
-  {"test": "GR-12_3_6_4-13", "test-digest": "7a5fad4c56817fcc", "shows": ["comparing", "sorting-merging"], "how": "read", "reader": "opus"},
-  {"test": "alphanumeric_and_national_order", "test-digest": "5f8857fb96a99ea2", "shows": ["comparing", "sorting-merging", "two-sequences"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_6_4-13", "test-digest": "7a5fad4c56817fcc", "shows": ["sorting"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric_and_national_order", "test-digest": "5f8857fb96a99ea2", "shows": ["comparing", "comparing-national", "sorting", "merging"], "how": "read", "reader": "opus"},
   {"test": "g2col03_national_alphabet_name_2", "test-digest": "4da898da827d3ccb", "shows": ["indexed", "two-sequences"], "how": "read", "reader": "opus"},
-  {"test": "order_of_indexed_file_keys", "test-digest": "36f0bf27b690dafe", "shows": ["indexed", "two-sequences"], "how": "read", "reader": "opus"}]}
+  {"test": "order_of_indexed_file_keys", "test-digest": "36f0bf27b690dafe", "shows": ["indexed", "two-sequences"], "how": "read", "reader": "opus"},
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["indexed"], "how": "read", "reader": "opus"}]}

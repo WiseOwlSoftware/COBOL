@@ -1,6 +1,7 @@
 {"rule-digest": "026c32a9fad5674c",
  "parts": [
-  {"id": "all", "text": "the state of more than one directive is saved by one PUSH ALL", "observable": "yes", "restricts": "no"}],
+  {"id": "all", "text": "the state of more than one directive is saved by one PUSH ALL, shown for TURN and DEFINE", "observable": "yes", "restricts": "no"},
+  {"id": "format", "text": "all of the directives other than the five: the reference format and REF-MOD-ZERO-LENGTH too", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb8026_directives_pushed_and_popped_across_copy", "test-digest": "5e4a16cdb420629e", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "pb8340_false_path_in_library_text_and_all", "test-digest": "877c16b9fd85ae37", "shows": [], "how": "read", "reader": "opus"},

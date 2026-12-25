@@ -2,7 +2,8 @@
  "parts": [
   {"id": "propagated", "text": "a condition that nothing handles is propagated to the activating element", "observable": "yes", "restricts": "no"},
   {"id": "phrase", "text": "not one that an exception phrase of the statement handles", "observable": "yes", "restricts": "no"},
-  {"id": "procedures", "text": "not one that an exception processing procedure handles", "observable": "yes", "restricts": "no"}],
+  {"id": "procedures", "text": "not one that a declarative handles", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "not one that a WHEN phrase of an exception-checking PERFORM handles", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-7_3_21_4-2", "test-digest": "a060f08bc093e776", "shows": ["propagated"], "how": "read", "reader": "opus"},
   {"test": "g2_propagate_handled_not_propagated", "test-digest": "14d14bdf91c0affa", "shows": ["propagated", "phrase", "procedures"], "how": "read", "reader": "opus"},

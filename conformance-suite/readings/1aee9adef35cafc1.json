@@ -1,6 +1,7 @@
 {"rule-digest": "1aee9adef35cafc1",
  "parts": [
-  {"id": "all", "text": "the state of all of the directives that a PUSH directive stored is restored", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "the state of the directives that a PUSH directive stored is restored, shown for TURN and DEFINE", "observable": "yes", "restricts": "no"},
+  {"id": "format", "text": "all of the directives: the reference format and REF-MOD-ZERO-LENGTH too", "observable": "yes", "restricts": "no"},
   {"id": "removed", "text": "except the states a POP directive has removed", "observable": "yes", "restricts": "no"},
   {"id": "instances", "text": "all instances of a directive such as DEFINE that were pushed and not popped are restored", "observable": "yes", "restricts": "no"}],
  "pairs": [

@@ -4,7 +4,8 @@
   {"id": "subscript-literal", "text": "subscripting consists of only numeric literals or arithmetic expressions of numeric literals", "observable": "yes", "restricts": "yes"},
   {"id": "leftmost-literal", "text": "the leftmost position in a reference modification consists of only numeric literals or arithmetic expressions of numeric literals", "observable": "yes", "restricts": "yes"},
   {"id": "positive", "text": "whose result is a positive integer", "observable": "yes", "restricts": "yes"},
-  {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "described", "text": "an elementary bit item whose description does not align it is refused, without reference modification", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-8_4_3_2_3-14", "test-digest": "e89adcad13c82a4a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "function-bit-slice-leftmost-position-is-an-item", "test-digest": "a7f34ee2b5be43aa", "shows": ["leftmost-literal"], "how": "read", "reader": "opus"},

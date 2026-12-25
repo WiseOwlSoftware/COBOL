@@ -2,8 +2,9 @@
  "parts": [
   {"id": "same", "text": "the phrases of a given EVALUATE directive shall be specified all in the same library text or all in source text", "observable": "yes", "restricts": "yes"},
   {"id": "library", "text": "all in the same library text is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "nested", "text": "A nested EVALUATE directive in text-1 or text-2 is a new EVALUATE directive", "observable": "yes", "restricts": "no"}],
+  {"id": "nested", "text": "A nested EVALUATE directive in text-1 or text-2 is a new EVALUATE directive", "observable": "yes", "restricts": "no"},
+  {"id": "closed-in-library", "text": "opened in source text and closed in library text is refused too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-7_3_13_3-9", "test-digest": "74961f25f28c03aa", "shows": ["library", "nested"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14-evaluate-opened-in-library-text", "test-digest": "069d38d39281a738", "shows": ["same"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_evaluate_all_in_library_text", "test-digest": "84572063a9c7771e", "shows": ["library"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "SR-7_3_13_3-9", "test-digest": "74961f25f28c03aa", "shows": ["library", "nested"], "how": "read", "reader": "opus"},
+  {"test": "suite14-evaluate-opened-in-library-text", "test-digest": "069d38d39281a738", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "suite14_evaluate_all_in_library_text", "test-digest": "84572063a9c7771e", "shows": ["library"], "how": "read", "reader": "opus"}]}

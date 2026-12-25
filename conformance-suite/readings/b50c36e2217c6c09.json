@@ -1,10 +1,12 @@
 {"rule-digest": "b50c36e2217c6c09",
  "parts": [
   {"id": "begin", "text": ">>WHEN operand-2 [THROUGH operand-3] shall begin on a new line", "observable": "yes", "restricts": "yes"},
-  {"id": "entirely", "text": "shall be specified entirely on that line", "observable": "yes", "restricts": "yes"}],
+  {"id": "entirely", "text": "shall be specified entirely on that line", "observable": "yes", "restricts": "yes"},
+  {"id": "begin-truth", "text": ">>WHEN with a condition (format 2) shall begin on a new line", "observable": "yes", "restricts": "yes"},
+  {"id": "entirely-truth", "text": ">>WHEN with a condition (format 2) shall be specified entirely on that line", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-7_2_10_2-3", "test-digest": "b15a01827e5b2237", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "SR-7_3_13_3-3", "test-digest": "865ffe462bc25193", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "when-directive-after-other-text", "test-digest": "45fecd5fa0e1e980", "shows": ["begin"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "when-directive-operand-on-two-lines", "test-digest": "62b6d6a2b203ed65", "shows": ["entirely"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-7_2_10_2-3", "test-digest": "b15a01827e5b2237", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_13_3-3", "test-digest": "865ffe462bc25193", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "when-directive-after-other-text", "test-digest": "45fecd5fa0e1e980", "shows": ["begin"], "how": "read", "reader": "opus"},
+  {"test": "when-directive-operand-on-two-lines", "test-digest": "62b6d6a2b203ed65", "shows": ["entirely"], "how": "read", "reader": "opus"}]}
