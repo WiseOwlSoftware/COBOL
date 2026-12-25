@@ -41,6 +41,8 @@
       *>  L  alphanumeric literal "wxyz", BY CONTENT: "L=wxyz"
       *>  U  FUNCTION UPPER-CASE(WA), a function-identifier (not a
       *>     receiving operand), BY CONTENT with value "ABCD": "U=ABCD"
+      *>  W  WX = 43, identifier, BY REFERENCE specified (a): as R, so
+      *>     "W=  44 X=  44"
        IDENTIFICATION DIVISION.
        FUNCTION-ID. G2FNR.
        DATA DIVISION.
@@ -54,6 +56,19 @@
            MOVE L-X TO L-R.
            GOBACK.
        END FUNCTION G2FNR.
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. G2FNW.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WX PIC 9(4) EXTERNAL.
+       LINKAGE SECTION.
+       01  L-X PIC 9(4).
+       01  L-R PIC 9(4).
+       PROCEDURE DIVISION USING BY REFERENCE L-X RETURNING L-R.
+           ADD 1 TO WX.
+           MOVE L-X TO L-R.
+           GOBACK.
+       END FUNCTION G2FNW.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. G2FNV.
        DATA DIVISION.
@@ -103,6 +118,7 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            FUNCTION G2FNR
+           FUNCTION G2FNW
            FUNCTION G2FNV
            FUNCTION G2FNF
            FUNCTION G2FNB
@@ -145,5 +161,9 @@
            DISPLAY "L=" WS.
            MOVE FUNCTION G2FNA(FUNCTION UPPER-CASE(WA)) TO WS.
            DISPLAY "U=" WS.
+           COMPUTE WR = FUNCTION G2FNW(WX).
+           MOVE WR TO WR-E
+           MOVE WX TO WX-E
+           DISPLAY "W=" WR-E " X=" WX-E.
            STOP RUN.
        END PROGRAM G2FNI02.

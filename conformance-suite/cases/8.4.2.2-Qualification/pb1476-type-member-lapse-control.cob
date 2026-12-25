@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1476-type-member-lapse-control
-*> rules: [SR-8.4.2.2.1-4, 2014-SR-8.4.1.1-4]
+*> rules: [SR-8.4.2.2.1-4, 2014-SR-8.4.1.1-4, 2002-SR-8.4.1.1-4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

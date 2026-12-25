@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: pb8330_no_function_is_activated
-*> rules: [GR-8.4.3.2.4-6, 2014-GR-8.4.2.2.3-6, 2002-GR-8.4.2.2.3-5]
+*> rules: [GR-8.4.3.2.4-6, 2014-GR-8.4.2.2.3-6,
+*>    2002-GR-8.4.2.2.3-5, 2002-SR-8.4.2.2.2-12, 2014-SR-8.4.2.2.2-14,
+*>    SR-8.4.3.2.3-14]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

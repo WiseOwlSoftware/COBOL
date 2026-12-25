@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-typedef-cd-record-assumes-clauses
-      *> rules: [2002-GR-13.16.56.3-3]
+      *> rules: [2002-GR-13.16.56.3-3, 2002-GR-8.5.3-p1]
       *> accept: [2002]
       *> requires: [A.3-23, communication-facility-removed-2014]
       *> source-format: fixed
