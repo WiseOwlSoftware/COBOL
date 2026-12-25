@@ -17,7 +17,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// </summary>
 public sealed class ScreenSectionBinderTests
 {
-    private static CompilerDriver.Result Check(int edition, bool constructing, string data, string screen)
+    private static CompilerDriver.Result Check(int edition, string data, string screen)
     {
         string source = string.Join("\n",
             "IDENTIFICATION DIVISION.", "PROGRAM-ID. SCRBIND.", "DATA DIVISION.", "WORKING-STORAGE SECTION.", data,
@@ -28,7 +28,7 @@ public sealed class ScreenSectionBinderTests
             string path = Path.Combine(dir, "SCRBIND.cob");
             File.WriteAllText(path, source);
             return CompilerDriver.Compile(new CompilerDriver.Options(path, EditionInfo.Of(edition), CheckOnly: true,
-                SourceFormat: InitialReferenceFormat.Free) { ScreenUnderConstruction = constructing }, new RoslynBackend());
+                SourceFormat: InitialReferenceFormat.Free), new RoslynBackend());
         }
         finally { ScratchDirectory.Remove(dir); }
     }
@@ -53,6 +53,11 @@ public sealed class ScreenSectionBinderTests
         { "COBOL9775", "01 S1.\n  02 F1 LINE 2 COLUMN 3 HIGHLIGHT.", "§2002:13.15.2 SR7", "§2014:13.17.2 SR7", "§2023:13.17.3 SR7" },
         // §2023:13.17.3 SR8.
         { "COBOL9776", "01 S1.\n  02 F1 PIC X(5) USING WS-A FULL JUSTIFIED.", "§2002:13.15.2 SR8", "§2014:13.17.2 SR8", "§2023:13.17.3 SR8" },
+        // §2023:13.17.3 SR9: "If the LOCALE phrase of the PICTURE clause is specified, the SIGN clause shall not be specified."
+        { "COBOL9777", "01 S1.\n  02 F1 PIC +9(3) LOCALE SIZE IS 5 SIGN IS LEADING SEPARATE FROM WS-N.", "§2002:13.15.2 SR9", "§2014:13.17.2 SR9", "§2023:13.17.3 SR9" },
+        // LINE and COLUMN format 2: before the operand stands PLUS, +, MINUS or -, and no other word.
+        { "COBOL9793", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 LINE BELOW 2 PIC X(5) FROM WS-A.", "§2002:13.16.33.1", "§2014:13.18.35.1", "§2023:13.18.35.2" },
+        { "COBOL9793", "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 F1 COLUMN BEYOND 2 PIC X(5) FROM WS-A.", "§2002:13.16.14.1", "§2014:13.18.14.1", "§2023:13.18.14.2" },
         // The general format has each clause once, and HIGHLIGHT or LOWLIGHT.
         { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A BELL BELL.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
         { "COBOL9778", "01 S1.\n  02 F1 PIC X(5) FROM WS-A HIGHLIGHT LOWLIGHT.", "§2002:13.15.1", "§2014:13.17.1", "§2023:13.17.2" },
@@ -93,21 +98,22 @@ public sealed class ScreenSectionBinderTests
     {
         foreach (var (edition, rule) in new[] { (2002, y2002), (2014, y2014), (2023, y2023) })
         {
-            var result = Check(edition, constructing: true, Data, screen);
+            var result = Check(edition, Data, screen);
             Assert.False(result.Success, $"{edition}: accepted\n{screen}");
             Assert.True(result.Errors.Any(e => e.Contains(code, StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
                 $"{edition}: no {code} citing {rule}\n{string.Join("\n", result.Errors)}");
-            Assert.DoesNotContain(result.Errors, e => e.Contains("COBOL1560", StringComparison.Ordinal));
         }
     }
 
+    /// <summary>COBOL-85 has no screen section: the section's gate is the one report, and no rule of a later edition is asked of
+    /// its entries.</summary>
     [Theory]
     [MemberData(nameof(Refusals))]
-    public void WithTheSwitchOff_TheSameSourceDrawsOnlyTheDeclinedModulesRefusal(string code, string screen, string y2002, string y2014, string y2023)
+    public void At85_TheSameSourceDrawsOnlyTheGateOfTheSection(string code, string screen, string y2002, string y2014, string y2023)
     {
         _ = (y2002, y2014);
-        var result = Check(2023, constructing: false, Data, screen);
-        Assert.Contains(result.Errors, e => e.Contains("COBOL1560", StringComparison.Ordinal));
+        var result = Check(85, Data, screen);
+        Assert.Contains(result.Errors, e => e.Contains("COBOL0900", StringComparison.Ordinal) && e.Contains("the SCREEN SECTION", StringComparison.Ordinal));
         Assert.DoesNotContain(result.Errors, e => e.Contains(code, StringComparison.Ordinal) || e.Contains(y2023, StringComparison.Ordinal));
     }
 
@@ -118,7 +124,7 @@ public sealed class ScreenSectionBinderTests
     [InlineData(2023, "§2023:13.18.38.3 SR12")]
     public void AThirdDimensionIsRefused(int edition, string rule)
     {
-        var result = Check(edition, constructing: true, Data,
+        var result = Check(edition, Data,
             "01 S1.\n  02 FILLER LINE 1 VALUE \"T\".\n  02 G1 LINE PLUS 1 OCCURS 2 TIMES.\n    03 G2 LINE PLUS 1 OCCURS 2 TIMES.\n      04 F1 COLUMN PLUS 1 PIC X OCCURS 2 TIMES VALUE \"A\".");
         Assert.True(result.Errors.Any(e => e.Contains("COBOL9790", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
             string.Join("\n", result.Errors));
@@ -131,8 +137,26 @@ public sealed class ScreenSectionBinderTests
     [InlineData(2023, "§2023:13.18.25.3 SR5")]
     public void AZeroLengthLiteralInFromIsRefusedFrom2014(int edition, string rule)
     {
-        var result = Check(edition, constructing: true, Data, "01 S1.\n  02 F1 PIC X(5) FROM \"\".");
+        var result = Check(edition, Data, "01 S1.\n  02 F1 PIC X(5) FROM \"\".");
         Assert.True(result.Errors.Any(e => e.Contains("COBOL9788", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
+            string.Join("\n", result.Errors));
+    }
+
+    /// <summary>"Identifier-1 shall not be a variable-length group" (§2014:13.18.25.2 SR4, §2014:13.18.56.2 SR2, §2014:13.18.61.2
+    /// SR3): a group with a dynamic-length elementary item subordinate to it (§2023:8.5.1.12). COBOL-2002 has no such item and no
+    /// such rule.</summary>
+    [Theory]
+    [InlineData("FROM", 2014, "§2014:13.18.25.2 SR4")]
+    [InlineData("FROM", 2023, "§2023:13.18.25.3 SR4")]
+    [InlineData("TO", 2014, "§2014:13.18.56.2 SR2")]
+    [InlineData("TO", 2023, "§2023:13.18.56.3 SR2")]
+    [InlineData("USING", 2014, "§2014:13.18.61.2 SR3")]
+    [InlineData("USING", 2023, "§2023:13.18.61.3 SR3")]
+    public void AVariableLengthGroupOperandIsRefusedFrom2014(string clause, int edition, string rule)
+    {
+        var result = Check(edition, Data + "\n01 WS-V.\n  02 WS-C PIC 9.\n  02 WS-D PIC X DYNAMIC LENGTH LIMIT 10.",
+            $"01 S1.\n  02 F1 PIC X(6) {clause} WS-V.");
+        Assert.True(result.Errors.Any(e => e.Contains("COBOL9787", StringComparison.Ordinal) && e.Contains(rule, StringComparison.Ordinal)),
             string.Join("\n", result.Errors));
     }
 
@@ -144,7 +168,7 @@ public sealed class ScreenSectionBinderTests
     [InlineData(2023)]
     public void AConformingRecordBindsClean(int edition)
     {
-        var result = Check(edition, constructing: true, Data + "\n01 WS-AMT PIC 9(4)V99.\n01 WS-LINE PIC 99.",
+        var result = Check(edition, Data + "\n01 WS-AMT PIC 9(4)V99.\n01 WS-LINE PIC 99.",
             "01 S1 GLOBAL BLANK SCREEN FOREGROUND-COLOR 7.\n"
             + "  02 FILLER LINE 1 COLUMN 1 VALUE \"TITLE\" HIGHLIGHT.\n"
             + "  02 G1 AUTO LINE WS-LINE.\n"
@@ -164,7 +188,7 @@ public sealed class ScreenSectionBinderTests
     [InlineData("PIC S9(3) USING WS-S")]
     public void ANumericItemWhoseFieldCannotShowEveryValueDrawsAWarning(string clauses)
     {
-        var result = Check(2023, constructing: true, Data, $"01 S1.\n  02 F1 {clauses}.");
+        var result = Check(2023, Data, $"01 S1.\n  02 F1 {clauses}.");
         Assert.True(result.Success, string.Join("\n", result.Errors));
         Assert.Contains(result.Warnings, w => w.Contains("COBOL9796", StringComparison.Ordinal));
     }

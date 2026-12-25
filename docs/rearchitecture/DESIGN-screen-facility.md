@@ -1,10 +1,12 @@
 # DESIGN - screen handling (the SCREEN SECTION, ACCEPT and DISPLAY of a screen, SET ATTRIBUTE)
 
-> **Status: DESIGN, not built. The facility is declined** (`docs/conformance/4/SCREEN.md`): `CobolScreen.g4` parses it and the one funnel
-> `src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs` refuses it by name (COBOL1560, COBOL1707). The owner has put screen support on the
-> roadmap for after the open edition work (kb/Work PB9099). Section 9 lists the decisions that are the owner's; every other choice here is
-> the codebase's (CLAUDE.md, Ownership). Every quotation of a standard in this document passed `python scripts/spec/cite.py --check`.
-> Section 11 separates what was measured from what is not.
+> **Status: BUILT and CLAIMED.** The module is claimed whole at 2002, 2014 and 2023 (`docs/conformance/5/A.4.2.md`; section 11, row
+> 2002-DOC-B.3-1, and section 14 of the conformance statement). The choices of section 2.14 are the determinations of
+> `docs/conformance/7/` (rows I1 to I11, I13) and `docs/conformance/3/` and `3.1/` (`D-SCREEN-…`, rows I12 and U1 to U10), and the
+> user manual's chapter is `docs/manual/user-guide/screens.md`. Sections 7 and 8 say what the claim obliged and the order the
+> module was built in. Section 9 lists the decisions that are the owner's; every other choice here is the codebase's (CLAUDE.md,
+> Ownership). Every quotation of a standard in this document passed `python scripts/spec/cite.py --check`. Section 11 separates
+> what was measured from what is not.
 
 ## 1. Scope and authority
 
@@ -372,19 +374,26 @@ screen-specific copy. That is the one rule for all paths: a screen adds no conve
   position recipe, attribute set, behavior flags (AUTO, FULL, REQUIRED, SECURE), color operands, OCCURS chain (at most two counts),
   category and size, the conceptual item, the device item of a numeric item, the bound load (`BoundMove`s or a literal recipe) and the
   bound store (`BoundMove`, or `BoundCompute` over the field's characters).
-- `ScreenFieldRange(First, Count)` for every named item: the fields a statement on that name acts on.
+- A statement on a screen-name acts on that entry and every entry subordinate to it: `ScreenItems.Covered(item)` reads them from the
+  record's entries in declaration order, so no range is stored.
 - An OCCURS item's transfers are bound once, against two occurrence-number temporaries that subscript the FROM, TO or USING operand
   (the shape `ValidateLoop` and `InitializeLoop` use), never once per occurrence.
 
 Bound statements (`Binding/Bound/BoundScreen.cs`), each one node with operands as ordinary `BoundOperand`s:
 
-- `BoundAcceptScreen(ScreenModel Record, ScreenFieldRange Fields, BoundOperand? Line, BoundOperand? Column)`
+- `BoundAcceptScreen(ScreenModel Record, ScreenItemModel Item, BoundOperand? Line, BoundOperand? Column, OnException, NotOnException)`
 - `BoundDisplayScreen(…same…)`
-- `BoundSetScreenAttribute(ScreenModel Record, ScreenItemModel Item, ScreenAttributeChange[] Changes)`
+- `BoundSetScreenAttribute(ScreenModel Record, ScreenItemModel Item, ScreenAttributeChange[] Changes)`, one change per attribute in the
+  order written, each with its ON or OFF setting.
 
 The exception phrases, the EC-SCREEN raise sites and the CRT status and cursor stores are not fields of these nodes' own invention: the
 phrases are the statement's `conditionalPhrases` bound by the mechanism CALL's ON EXCEPTION uses, the raise sites are `EcRaiseSite`s, and the
-SPECIAL-NAMES items are `Place`s held once in the program's configuration slice.
+SPECIAL-NAMES items are `Place`s held once in the unit's configuration slice (`ConfigurationSlice.Screen`), which each
+`BoundAcceptScreen.SpecialNames` references. `ScreenSpecialNameClauses` keeps the two clauses when the SPECIAL-NAMES paragraph is walked and
+the pass `ResolveScreenSpecialNames` names their data items once the unit's data division is bound; a contained program shares its
+container's instance, and the outer level of a class keeps none (§2023:12.3.7.3 SR1). A statement holds its record by reference, so the
+generated walks of the bound tree do not enter it: `UsageCollectionPass` reads each declared record's operands and transfers once, and
+`BoundStores` answers for a statement from the transfers of the entries it covers.
 
 `AcceptDisplayBinder.ScreenFormatOf` already tells the screen format from the device format (the operand is a screen-name, or the
 positioning phrase proves it). It stops reporting and starts returning the bound node. `SetBinder` does the same for format 6.

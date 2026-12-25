@@ -1458,8 +1458,10 @@ result does not feed it — decision 20.
 - **ALPHABET/CLASS/CURRENCY/DECIMAL-POINT IS COMMA** = a SPECIAL-NAMES config object threaded into emit (mostly
   compile-time); CURRENCY SIGN is a SET (symbol → string, r25's implied '$' included) whose per-picture string
   travels on `PicInfo.CurrencyString` — `NUMERIC_DESIGN.md` D4's edge-case list carries the model.
-- **SCREEN SECTION, JSON/XML GENERATE/PARSE** are scope-flagged big subsystems — designed only to the
-  seam (reserve their register names, one-paragraph deferral each). Their scope is an owner question (§15).
+- **The SCREEN SECTION** is built and claimed (Annex A.4.2): its design is
+  `docs/rearchitecture/DESIGN-screen-facility.md` — a screen item is a description whose transfers are the MOVE and
+  NUMVAL the compiler already binds, one runtime engine per screen record, a virtual screen and an `ITerminal`.
+  **JSON/XML GENERATE/PARSE** is a scope-flagged subsystem, designed only to the seam; its scope is an owner question (§15).
   **REPORT WRITER is IMPLEMENTED**: the deep-dive
   is `docs/REPORT_WRITER_DESIGN.md` — the `CobolReport` engine, compose-at-presentation lines, the
   LINE-/PAGE-COUNTER registers, CONTROL/SUM, USE BEFORE REPORTING; RW101A–RW104A byte-match.
@@ -1731,9 +1733,9 @@ everywhere (§11.1); conditional phrases are always active. The differential har
    TRAILING overpunch as the no-SIGN-clause position (§6.4). Annex A.1 items 177 and 178 are documented at
    `docs/CONFORMANCE.md` DOC-A.1-177 / DOC-A.1-178; the determination is the numeric deep-dive's D5. Never re-ask.
 
-5. **SCREEN / REPORT WRITER / JSON-XML scope.** These are designed only to the seam (registers reserved, deferred to
-   their own subsystems — §12.3). Confirm they are NOT part of the near-term graded deliverable, and the intended M2/
-   M3/M4 ordering (REPORT WRITER is a COBOL-85 feature the legacy fully implements; SCREEN + JSON/XML are 2002/2014).
+5. **SCREEN / REPORT WRITER / JSON-XML scope.** Answered: REPORT WRITER and SCREEN are built, each with a design of
+   its own (`docs/REPORT_WRITER_DESIGN.md`, `docs/rearchitecture/DESIGN-screen-facility.md`); JSON/XML is a vendor
+   dialect outside the ISO catalog and is not built.
 
 6. **Program/assembly model.** Compile the whole run unit to ONE assembly (typed fast path available everywhere,
    nested = nested classes — **recommended**) vs support separately-compiled `<name>.dll` programs (the uniform opaque
@@ -1873,7 +1875,7 @@ ISO-conforming output under the `LEGACY_DIVERGENT` protocol (`tests/nist/corpus.
 > the §2023:4.2.16 full conformance-documentation set, >>PROPAGATE re-editioned ≤2014)** —
 > Phases 0–8 with exit criteria. Ratified amendments to THIS section: **JSON/XML is removed from the ISO
 > catalog** (zero hits in the 2023 spec — re-tagged vendor-dialect, deferred post-G8; the Q5 JSON-XML leg is
-> thereby resolved, SCREEN = documented non-support per the A.4 line, RW stays as implemented); a behavioral leg at
+> thereby resolved, SCREEN is built and claimed, `docs/rearchitecture/DESIGN-screen-facility.md`, RW stays as implemented); a behavioral leg at
 > `--std 2023` (318-golden re-run) attaches to the validator's permissive flip and INV-1-strong at the default
 > edition joins the G7 exit criteria; new named workstreams (W1.5 gate-diagnostic upgrades, the silent-misbind
 > loud-guard sweep, the 43-row intrinsics backlog, the ~44 VCR Table-1/5 behavior-row wave, discovery runners,

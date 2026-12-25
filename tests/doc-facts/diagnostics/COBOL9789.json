@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9789",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "screen-occurs-format",
+      "severity": "error",
+      "title": "The OCCURS clause of a screen description entry writes a phrase beside its integer. ISO §2023:13.18.38.3 SR11: \"An OCCURS clause specified in a screen description entry shall be a format 1 OCCURS clause without any optional phrases.\"",
+      "rule": "ISO §2023:13.18.38.3 SR11",
+      "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
+    }
+  ]
+}

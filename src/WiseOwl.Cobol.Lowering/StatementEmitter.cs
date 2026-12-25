@@ -316,7 +316,7 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     public Lowered Visit(BoundAccept n) => Lowered.Through(_acceptDisplay.EmitAccept(n));
 
     // ── Screen handling (docs/rearchitecture/DESIGN-screen-facility.md section 3.4) ───────────────────────────
-    // The binder builds these nodes only with the construction switch on (ScreenFacility); the lowering of each is
+    // The lowering of each screen statement is
     // ScreenStatementEmitter's.
     public Lowered Visit(BoundAcceptScreen n) => Lowered.Through(_u.ScreenStatements.Emit(n));
     public Lowered Visit(BoundDisplayScreen n) => Lowered.Through(_u.ScreenStatements.Emit(n));
