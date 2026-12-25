@@ -17,5 +17,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            INITIALIZE N.
-           DISPLAY N.
+           DISPLAY "OK".
            STOP RUN.

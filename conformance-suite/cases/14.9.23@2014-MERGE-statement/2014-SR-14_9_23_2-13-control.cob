@@ -24,7 +24,7 @@
        FILE SECTION.
        SD SW.
        01 SW-REC.
-          05 SW-K PIC XX.
+          05 SW-K PIC 99.
           05 SW-X PIC X(2).
        FD U1.
        01 U1-REC PIC X(4).

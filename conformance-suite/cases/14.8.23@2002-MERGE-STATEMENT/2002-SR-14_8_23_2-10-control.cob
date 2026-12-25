@@ -28,21 +28,22 @@
        01  IN2-REC PIC X(8).
        FD  OUTF.
        01  OUT-REC.
+           05 OUT-DATA PIC X(3).
            05 OUT-KEY  PIC X(3).
-           05 OUT-DATA PIC X(5).
+           05 OUT-REST PIC X(2).
        SD  SW.
        01  SW-REC.
-           05 SW-KEY   PIC X(3).
            05 SW-DATA  PIC X(3).
+           05 SW-KEY   PIC 9(3).
            05 SW-REST  PIC X(2).
        WORKING-STORAGE SECTION.
        01  EOF-SW PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN1
-           MOVE "AAA30011" TO IN1-REC
+           MOVE "AAA10011" TO IN1-REC
            WRITE IN1-REC
-           MOVE "CCC10033" TO IN1-REC
+           MOVE "CCC30033" TO IN1-REC
            WRITE IN1-REC
            CLOSE IN1
            OPEN OUTPUT IN2

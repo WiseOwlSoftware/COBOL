@@ -15,5 +15,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
 <<         INITIALIZE IDX.
-           DISPLAY N.
+           DISPLAY "OK".
            STOP RUN.

@@ -21,7 +21,7 @@
        FILE SECTION.
        SD  SW.
        01 SR.
-          05 SK PIC XX.
+          05 SK PIC 99.
           05 SV PIC X(4).
        FD  F1.
        01 R1 PIC X(6).

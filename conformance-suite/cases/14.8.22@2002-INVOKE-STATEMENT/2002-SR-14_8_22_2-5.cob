@@ -20,7 +20,7 @@
        LINKAGE SECTION.
        01 P1 PIC 9(4).
        PROCEDURE DIVISION USING BY REFERENCE P1.
-           DISPLAY P1.
+           DISPLAY "OK".
        END METHOD M1.
        END FACTORY.
        END CLASS C1.

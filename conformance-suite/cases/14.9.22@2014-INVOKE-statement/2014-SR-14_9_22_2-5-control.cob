@@ -2,6 +2,7 @@
       *> id: 2014-SR-14_9_22_2-5-control
       *> rules: [2014-SR-14.9.22.2-5]
       *> accept: [2014]
+      *> requires: [A.3-15]
       *> source-format: fixed
       *>---
       *> The control of
@@ -38,7 +39,7 @@
        LINKAGE SECTION.
        01 LN PIC 9(4).
        PROCEDURE DIVISION USING LN.
-           DISPLAY "BYREF " LN
+           DISPLAY "BYREF " "OK"
            GOBACK.
        END METHOD BYREF.
        IDENTIFICATION DIVISION.

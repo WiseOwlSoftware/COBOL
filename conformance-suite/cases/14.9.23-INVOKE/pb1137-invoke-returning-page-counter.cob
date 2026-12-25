@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb1137-invoke-returning-page-counter
 *> rules: [SR-14.9.23.3-11, 2014-SR-14.9.22.2-11, 2002-SR-14.8.22.2-11]
+*> requires: [A.4.11]
 *> source-format: free
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb1137-invoke-returning-page-counter-control

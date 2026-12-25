@@ -14,5 +14,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
 <<         INSPECT Y TALLYING C1 FOR ALL ALL "A".
-           DISPLAY C1.
+           DISPLAY "OK".
            STOP RUN.

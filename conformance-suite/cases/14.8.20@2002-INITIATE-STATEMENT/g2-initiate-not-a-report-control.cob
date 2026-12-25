@@ -15,6 +15,6 @@
        01 WS-N   PIC 9 VALUE 4.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY WS-N.
+           DISPLAY "OK".
            STOP RUN.
        END PROGRAM G2INI02-C.

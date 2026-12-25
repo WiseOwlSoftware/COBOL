@@ -3,6 +3,7 @@
       *> rules: [2002-SR-14.8.20.2-2, 2014-SR-14.9.20.2-2,
       *>    SR-14.9.21.3-2]
       *> accept: {from: 2002}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> The control of

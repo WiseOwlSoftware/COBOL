@@ -2,6 +2,7 @@
 *> id: pb1051-by-value-literal-alphanumeric-control
 *> rules: [SR-14.9.23.3-16, 2014-SR-14.9.22.2-16, 2002-SR-14.8.22.2-16]
 *> accept: {from: 2002}
+*> requires: [A.3-15]
 *> source-format: free
 *>---
 *> The control of
@@ -16,7 +17,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE CBVN2.
-       01 N PIC S9(4) COMP-5 VALUE 42.
+       01 N PIC S9(4) BINARY VALUE 42.
        01 X PIC X(4) VALUE "ABCD".
        PROCEDURE DIVISION.
        MAIN.
@@ -38,7 +39,7 @@
        METHOD-ID. M.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 LN PIC S9(4) COMP-5.
+       01 LN PIC S9(4) BINARY.
        PROCEDURE DIVISION USING BY VALUE LN.
            CONTINUE.
        END METHOD M.

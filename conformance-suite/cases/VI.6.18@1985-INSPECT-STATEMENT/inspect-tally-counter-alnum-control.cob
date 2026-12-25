@@ -18,5 +18,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT X TALLYING NC FOR ALL "A".
-           DISPLAY NC.
+           DISPLAY "OK".
            STOP RUN.

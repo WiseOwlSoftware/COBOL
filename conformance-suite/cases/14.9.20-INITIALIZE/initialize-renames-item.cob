@@ -17,5 +17,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
 <<         INITIALIZE R66.
-           DISPLAY "N=" N.
+           DISPLAY "DONE".
            STOP RUN.

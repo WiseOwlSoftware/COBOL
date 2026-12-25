@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c13-initiate-multi-in-exception-perform
       *> rules: [SR-14.9.21.3-3]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2023}}
       *> control: l1c13-initiate-multi-in-exception-perform-control

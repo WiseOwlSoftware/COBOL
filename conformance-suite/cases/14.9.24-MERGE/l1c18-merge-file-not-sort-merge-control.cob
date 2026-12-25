@@ -24,7 +24,7 @@
        FD  F2.
        01  F2-REC        PIC X(5).
        SD  F3.
-       01  F3-REC        PIC X(5).
+       01  F3-REC        PIC 9(5).
        FD  FO.
        01  FO-REC        PIC X(5).
        PROCEDURE DIVISION.

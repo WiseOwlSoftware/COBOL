@@ -39,7 +39,7 @@
        FD  FO.
        01  FO-REC        PIC X(5).
        SD  SM.
-       01  SM-REC        PIC X(5).
+       01  SM-REC        PIC 9(5).
        PROCEDURE DIVISION.
        MAIN-P.
 <<         MERGE SM ON ASCENDING KEY SM-REC

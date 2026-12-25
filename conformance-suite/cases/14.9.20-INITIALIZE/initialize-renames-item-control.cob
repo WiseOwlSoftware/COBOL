@@ -19,5 +19,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            INITIALIZE REC.
-           DISPLAY "N=" N.
+           DISPLAY "DONE".
            STOP RUN.

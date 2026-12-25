@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: merge-multiple-file-reel
       *> rules: [1985-SR-XI.4.1.3-6]
+      *> requires: [multiple-file-tape-removed-2002]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: merge-multiple-file-reel-control
@@ -20,7 +21,7 @@
        FILE SECTION.
        SD  SW.
        01 SR.
-          05 SK PIC XX.
+          05 SK PIC 99.
           05 SV PIC X(4).
        FD  F1.
        01 R1 PIC X(6).

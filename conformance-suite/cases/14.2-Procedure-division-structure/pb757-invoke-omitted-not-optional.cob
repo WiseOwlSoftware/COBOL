@@ -3,7 +3,7 @@
 *> rules: [GR-14.2.3-3, SR-14.9.23.3-18, 2014-GR-14.2.3-3,
 *>    2014-SR-14.9.22.2-18, 2002-SR-14.8.22.2-17]
 *> source-format: free
-*> flag: {kind: syntax, at: {from: 2002}}
+*> flag: {kind: syntax, at: {from: 2002}, why: "SR18 of INVOKE"}
 *> control: pb757-invoke-omitted-not-optional-control
 *>---
       *> kb/Work PB757 -- ISO 14.9.23.3 SR18: "If an OMITTED phrase is specified, an OPTIONAL phrase shall

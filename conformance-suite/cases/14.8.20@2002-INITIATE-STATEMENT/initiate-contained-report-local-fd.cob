@@ -2,6 +2,7 @@
       *> id: initiate-contained-report-local-fd
       *> rules: [2002-SR-14.8.20.2-2, 2014-SR-14.9.20.2-2,
       *>    SR-14.9.21.3-2]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: initiate-contained-report-local-fd-control

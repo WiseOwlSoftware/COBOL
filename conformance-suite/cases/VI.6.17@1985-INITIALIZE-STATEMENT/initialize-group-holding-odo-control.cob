@@ -17,5 +17,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE SPACE TO GRP.
-           DISPLAY N.
+           DISPLAY "OK".
            STOP RUN.

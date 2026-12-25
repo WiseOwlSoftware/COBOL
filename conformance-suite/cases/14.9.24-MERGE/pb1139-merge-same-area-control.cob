@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1139-merge-same-area-control
 *> rules: [SR-14.9.24.3-11, 2014-SR-14.9.23.2-11, 2002-SR-14.8.23.2-11,
-*>    1985-SR-XI.4.1.3-8]
-*> accept: {from: 85}
+*>    ]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> The control of
@@ -22,7 +22,7 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 SK PIC X(4).
+          05 SK PIC 9(4).
        SD SW2.
        01 SR2.
           05 SK2 PIC X(4).

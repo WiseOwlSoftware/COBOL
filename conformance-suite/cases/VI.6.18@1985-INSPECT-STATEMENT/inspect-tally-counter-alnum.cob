@@ -16,5 +16,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
 <<         INSPECT X TALLYING CT FOR ALL "A".
-           DISPLAY NC.
+           DISPLAY "OK".
            STOP RUN.

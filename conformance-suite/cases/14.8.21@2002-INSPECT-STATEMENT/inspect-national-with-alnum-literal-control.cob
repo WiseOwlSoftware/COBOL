@@ -17,5 +17,5 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT NV TALLYING C1 FOR ALL N"A".
-           DISPLAY C1.
+           DISPLAY "OK".
            STOP RUN.

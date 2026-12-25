@@ -2,6 +2,7 @@
       *> id: merge-giving-report-file
       *> rules: [2002-SR-14.8.23.2-9, 2014-SR-14.9.23.2-9,
       *>    SR-14.9.24.3-9, 1985-SR-XI.4.1.3-5]
+      *> requires: [A.4.11]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: merge-giving-report-file-control
@@ -20,7 +21,7 @@
        FILE SECTION.
        SD  SW.
        01 SR.
-          05 SK PIC XX.
+          05 SK PIC 99.
           05 SV PIC X(4).
        FD  F1.
        01 R1 PIC X(6).

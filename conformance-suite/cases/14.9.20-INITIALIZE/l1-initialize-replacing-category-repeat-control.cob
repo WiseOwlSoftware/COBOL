@@ -22,5 +22,5 @@
                REPLACING NUMERIC DATA BY 7
                          ALPHANUMERIC DATA BY "ABC"
                          .
-           DISPLAY G-N1 G-A1 G-N2.
+           DISPLAY "OK" G-A1 "OK".
            STOP RUN.

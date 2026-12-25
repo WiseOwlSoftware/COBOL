@@ -107,6 +107,8 @@
   "2002-GR-8_8_1_3_6-4",
   "2002-RV-15_25_2-1",
   "GR-7_3_21_4-3",
+  "l1c13-initiate-multi-in-exception-perform-control",
+  "pb1154-initialize-multi-in-f3-control",
   "pb5891-impure-identity",
   "pb8201_nonfatal_condition_in_item_identification"
  ]

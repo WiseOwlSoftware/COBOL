@@ -30,7 +30,7 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 SK PIC XX.
+          05 SK PIC 99.
           05 SV PIC XX.
        FD F1.
        01 FR1.

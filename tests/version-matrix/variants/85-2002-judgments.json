@@ -16650,6 +16650,62 @@
     "reached": false,
     "why": "Every figurative constant moved is SPACES, to a group item (T, U1, V); no digit fill is moved to a numeric receiver."
    }
+  },
+  "r02-inspect-characters-by-two-characters-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "r02-inspect-converting-literal-sizes-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "r02-inspect-replacing-literal-sizes-control": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "No figurative ALL literal is used with a numeric item."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "No figurative constant ALL literal is written."
+   },
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "merge-giving-report-file-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The report is never printed, so the 2002 default page width changes nothing."
+   }
+  },
+  "2014-SR-14_9_21_2-2-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "inspect-tally-counter-alnum-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "merge-giving-record-below-smallest-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "The variable records are never written; only the merge of two empty files runs."
+   }
+  },
+  "merge-using-record-below-smallest-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "The variable records are never written; only the merge of two empty files runs."
+   }
   }
  }
 }

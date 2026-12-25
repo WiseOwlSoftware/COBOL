@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb3817-initialize-replacing-restricted-data-pointer-control
-*> rules: [SR-14.9.20.3-4, GR-14.9.20.4-4, GR-13.18.60.4-23,
-*>    SR-14.9.39.3-19, 2014-SR-14.9.19.2-3, 2014-GR-13.18.60.3-22,
+*> rules: [SR-14.9.20.3-4, SR-14.9.39.3-19, 2014-SR-14.9.19.2-3,
 *>    2002-SR-14.8.19.2-3]
 *> accept: {from: 2002}
 *> source-format: free

@@ -2,6 +2,7 @@
       *> id: l1c13-initiate-multi-in-exception-perform-control
       *> rules: [SR-14.9.21.3-3]
       *> accept: {from: 2023}
+      *> requires: [A.4.11]
       *> source-format: fixed
       *>---
       *> The control of
