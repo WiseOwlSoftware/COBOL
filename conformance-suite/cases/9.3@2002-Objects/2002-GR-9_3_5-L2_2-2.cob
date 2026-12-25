@@ -3,13 +3,20 @@
       *> rules: [2002-GR-9.3.5-L2.2]
       *> accept: [2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:9.3.5 GRL2.2 (Objects). An output test: the program must
-      *> translate and run at 2002 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2002 w1 by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:9.3.5: "each inherited class upward in the hierarchy of
+      *> inheritance is inspected in left to right order as written in
+      *> the INHERITS clause until either a method with the method-name
+      *> specified in the invocation is defined in the inspected class
+      *> or all inherited classes have been inspected".
+      *> KA and KB each define the method M, and the classes KC and KD
+      *> define none. KC inherits from KA KB, KD from KB KA; KA is
+      *> defined before KB and named before it in both REPOSITORY
+      *> paragraphs. The M of an object of KC is KA's, the M of an
+      *> object of KD is KB's.
+      *> Fails if the inherited classes are inspected in the order of
+      *> their definitions or of the REPOSITORY entries (KA-M for KD),
+      *> or from right to left (KB-M for KC).
        IDENTIFICATION DIVISION.
        CLASS-ID. KA INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
