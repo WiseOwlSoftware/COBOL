@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_22_2-3
-      *> rules: [2014-SR-14.9.22.2-3, 2002-SR-14.8.22.2-3]
+      *> rules: [2014-SR-14.9.22.2-3, 2002-SR-14.8.22.2-3,
+      *>    SR-14.9.23.3-3]
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: 2014-SR-14_9_22_2-3-control
       *>---
       *> §2014:14.9.22.2 SR3 (INVOKE statement). A refusal: the rule

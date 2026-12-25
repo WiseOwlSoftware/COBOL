@@ -32,6 +32,5 @@
            OPEN INPUT X
            MOVE "K01" TO X-KEY
            READ X NEXT  *> <<
-               AT END CONTINUE
            END-READ
            STOP RUN.

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: merge-giving-report-file-control
       *> rules: [2002-SR-14.8.23.2-9, 2014-SR-14.9.23.2-9,
-      *>    SR-14.9.24.3-9, 1985-SR-XI.4.1.3-5]
+      *>    SR-14.9.24.3-9, 1985-SR-XIII.3.2.3-5]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -16770,6 +16770,74 @@
     "reached": false,
     "why": "Every RELEASE releases the sort-merge record at its declared length; none writes outside the record range."
    }
+  },
+  "perform-after-index-noninteger-by-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   },
+   "VCR-7.53": {
+    "reached": false,
+    "why": "The FROM operand of the AFTER phrase is no item the PERFORM varies, so the order of the two operations of an AFTER step changes nothing."
+   }
+  },
+  "perform-after-noninteger-from-index-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   },
+   "VCR-7.53": {
+    "reached": false,
+    "why": "The FROM operand of the AFTER phrase is no item the PERFORM varies, so the order of the two operations of an AFTER step changes nothing."
+   }
+  },
+  "perform-index-varying-by-noninteger-literal-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-from-noninteger-literal-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "perform-index-varying-noninteger-from-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "No index-name is declared twice."
+   }
+  },
+  "inspect-tallying-for-computational-item-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT in the program has equal-sized operands or only TALLIES; no size mismatch at run time."
+   }
+  },
+  "merge-files-in-same-sort-area-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The program has no report file."
+   }
+  },
+  "merge-files-in-same-sort-merge-area-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The program has no report file."
+   }
+  },
+  "merge-giving-record-larger-variable-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "No record is written by a WRITE or REWRITE statement, and the MERGE handles empty files."
+   }
+  },
+  "merge-using-record-larger-variable-control": {
+   "VCR-7.63": {
+    "reached": false,
+    "why": "No record is written by a WRITE or REWRITE statement, and the MERGE handles empty files."
+   }
   }
  }
 }

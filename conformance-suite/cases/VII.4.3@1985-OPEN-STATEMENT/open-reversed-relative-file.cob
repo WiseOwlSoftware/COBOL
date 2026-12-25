@@ -6,6 +6,9 @@
       *> flag: {kind: syntax, at: [85]}
       *> control: open-reversed-relative-file-control
       *>---
+      *> §1985:VII.4.3.3 SR1: "The REVERSED phrase can only be used with
+      *> sequential files." REVERSED is an obsolete element too, so the
+      *> control marks the same phrase, over a sequential file.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPREV.
        ENVIRONMENT DIVISION.

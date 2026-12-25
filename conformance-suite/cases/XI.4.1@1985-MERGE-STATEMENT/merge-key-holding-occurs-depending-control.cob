@@ -21,11 +21,11 @@
            SELECT FG ASSIGN TO "MRGKODOg.dat".
        DATA DIVISION.
        FILE SECTION.
-       SD  SW.
+       SD  SW RECORD CONTAINS 8 CHARACTERS.
        01  SR.
+           05 SV PIC X(6).
            05 GK.
-              10 T PIC 9.
-           05 SV PIC X(7).
+              10 T PIC 9 OCCURS 1 TO 2 TIMES DEPENDING ON N.
        FD  F1.
        01  R1 PIC X(8).
        FD  F2.
@@ -39,7 +39,7 @@
        MAIN-PARA.
            OPEN OUTPUT F1 F2.
            CLOSE F1 F2.
-           MERGE SW ASCENDING KEY GK
+           MERGE SW ASCENDING KEY SV
            COLLATING SEQUENCE IS S1
            USING F1 F2 GIVING FG.
            DISPLAY "DONE".

@@ -175,7 +175,7 @@ LAST RELEASED: BRAVO
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.32-RELEASE/suite14_release_from_converts`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/1985-FMT-XI_4_2_2`
@@ -197,6 +197,8 @@ LAST RELEASED: BRAVO
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768_release_in_declarative_performed_io_85`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb5768_release_in_declarative_reached_by_call_85`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/pb6008-release-in-unreached-section-after-85`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-integer-function`
+- `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-integer-function-control`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-own-record-area`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-from-own-record-area-control`
 - `conformance-suite/cases/XI.4.2@1985-RELEASE-STATEMENT/release-outside-input-procedure`

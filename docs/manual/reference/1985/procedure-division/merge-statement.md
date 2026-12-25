@@ -301,12 +301,10 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-62 conformance-suite test(s) name a rule of this entry in their header:
+70 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
-- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file`
-- `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/merge-giving-report-file-control`
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9`
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-control`
 - `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge`
@@ -331,14 +329,22 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-SR-XI_4_1_3-6`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_bf33_02`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/g85_f27_01`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-area`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-area-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-merge-area`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-merge-area-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-below-smallest`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-below-smallest-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-larger-fixed`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-larger-fixed-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-larger-variable`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-larger-variable-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-in-declaratives`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-in-declaratives-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-beyond-minimum-record`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-beyond-minimum-record-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-described-with-occurs`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-described-with-occurs-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-holding-occurs-depending`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-holding-occurs-depending-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-outside-sort-record`
@@ -355,6 +361,8 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-below-smallest-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-fixed`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-fixed-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-variable`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-variable-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-closes-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-use-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb7033_merge_forms_85`

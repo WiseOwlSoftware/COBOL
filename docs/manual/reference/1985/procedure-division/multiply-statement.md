@@ -142,12 +142,16 @@ TOTAL= 11.25
 ## Proven by
 
 <!-- generated:proven-by -->
-14 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-literal-operand`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-literal-operand-control`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-multiplier`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-alphanumeric-multiplier-control`
+- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-by-alphanumeric-item-giving`
+- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-by-alphanumeric-item-giving-control`
+- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-by-alphanumeric-literal-giving`
+- `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-by-alphanumeric-literal-giving-control`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-giving-alphanumeric`
 - `conformance-suite/cases/14.8.25@2002-MULTIPLY-STATEMENT/multiply-giving-alphanumeric-control`
 - `conformance-suite/cases/VI.6.20@1985-MULTIPLY-STATEMENT/1985-FMT-VI_6_20_2`

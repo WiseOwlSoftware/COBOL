@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: move-space-to-numeric-edited-control
-      *> rules: [SR-14.9.25.3-5]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.25.3-5, 2002-SR-14.8.24.2-5,
+      *>    2014-SR-14.9.24.2-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

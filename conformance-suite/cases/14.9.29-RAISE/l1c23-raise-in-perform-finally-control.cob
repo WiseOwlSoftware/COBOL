@@ -7,6 +7,7 @@
 *> The control of
 *> l1c23-raise-in-perform-finally:
 *> the same program with the violation removed.
+       >>TURN EC-SIZE-OVERFLOW CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C23L-C.
        PROCEDURE DIVISION.

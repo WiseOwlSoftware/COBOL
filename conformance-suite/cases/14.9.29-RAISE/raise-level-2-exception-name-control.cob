@@ -8,10 +8,16 @@
       *> The control of
       *> raise-level-2-exception-name:
       *> the same program with the violation removed.
+       >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RSLVL2-C.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           RAISE EXCEPTION EC-USER-SUITE.
+           IF N = 1
+               RAISE EXCEPTION EC-SIZE-OVERFLOW
+           END-IF.
            DISPLAY "DONE".
            STOP RUN.

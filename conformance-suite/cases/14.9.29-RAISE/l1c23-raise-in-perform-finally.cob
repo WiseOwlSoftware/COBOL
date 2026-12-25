@@ -12,6 +12,7 @@
       *> The exception-checking PERFORM (format 3) is new in COBOL 2023, so 2023 is the only edition.
       *> The RAISE sits in the FINALLY phrase's imperative statement -- not imperative-statement-1.
       *> Everything else is valid: EC-SIZE-OVERFLOW is a level-3 exception-name (SR1).
+       >>TURN EC-SIZE-OVERFLOW CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C23L.
        PROCEDURE DIVISION.

@@ -6,10 +6,16 @@
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: raise-level-2-exception-name-control
       *>---
+       >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RSLVL2.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 N PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-PARA.
-<<         RAISE EXCEPTION EC-SIZE.
+           IF N = 1
+<<             RAISE EXCEPTION EC-SIZE
+           END-IF.
            DISPLAY "DONE".
            STOP RUN.

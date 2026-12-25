@@ -19,11 +19,11 @@
            SELECT FG ASSIGN TO "MRGKODOg.dat".
        DATA DIVISION.
        FILE SECTION.
-       SD  SW.
+       SD  SW RECORD CONTAINS 8 CHARACTERS.
        01  SR.
+           05 SV PIC X(6).
            05 GK.
               10 T PIC 9 OCCURS 1 TO 2 TIMES DEPENDING ON N.
-           05 SV PIC X(6).
        FD  F1.
        01  R1 PIC X(8).
        FD  F2.

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: move-space-to-numeric-edited
-      *> rules: [SR-14.9.25.3-5]
+      *> rules: [SR-14.9.25.3-5, 2002-SR-14.8.24.2-5,
+      *>    2014-SR-14.9.24.2-5]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: {from: 2023}}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: move-space-to-numeric-edited-control
       *>---
        IDENTIFICATION DIVISION.
