@@ -286,10 +286,11 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-49 conformance-suite test(s) name a rule of this entry in their header:
+50 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand-control`
+- `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-sender`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-index-item-sender-control`
 - `conformance-suite/cases/14.9.25-MOVE/pb421_move_general_formats`
