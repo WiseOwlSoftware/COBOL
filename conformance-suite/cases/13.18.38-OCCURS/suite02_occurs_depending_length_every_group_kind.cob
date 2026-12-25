@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02_occurs_depending_length_every_group_kind
       *> rules: [2002-GR-13.16.36.3-8, 2014-GR-13.18.38.3-8,
-      *>    GR-13.18.38.4-8]
+      *>    GR-13.18.38.4-8, GR-8.5.4-1, 2014-GR-8.5.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

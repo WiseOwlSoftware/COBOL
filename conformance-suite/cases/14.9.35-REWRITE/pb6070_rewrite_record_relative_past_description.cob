@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb6070_rewrite_record_relative_past_description
-      *> rules: [GR-13.18.43.4-2, GR-14.9.33.4-2, GR-14.9.35.4-16, GR-14.9.35.4-18, GR-14.9.35.4-20]
+      *> rules: [GR-13.18.43.4-2, GR-14.9.33.4-2, GR-14.9.35.4-16, GR-14.9.35.4-18, GR-14.9.35.4-20,
+      *>    GR-13.18.43.4-10]
       *> accept: {from: 2023}
       *> requires: [A.3-32, A.3-35, A.4.12]
       *> source-format: fixed

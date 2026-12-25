@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: strong14_character_classification_of_a_locale
-      *> rules: [GR-14.6.6-2, 2014-GR-14.6.6-2, 2002-GR-14.5.6-2]
+      *> rules: [GR-14.6.6-2, 2014-GR-14.6.6-2, 2002-GR-14.5.6-2,
+      *>    SR-8.8.4.4.3-3, 2014-SR-8.8.4.1.3.2-3]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

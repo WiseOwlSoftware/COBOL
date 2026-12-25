@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_function_pointer_argument_control
       *> rules: [2014-SR-8.4.2.2.2-9, 2014-SR-8.4.2.2.2-13,
-      *>    SR-8.4.3.2.3-9, SR-8.4.3.2.3-13]
+      *>    SR-8.4.3.2.3-9, SR-8.4.3.2.3-13, SR-8.4.3.2.3-10,
+      *>    2014-SR-8.4.2.2.2-10]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

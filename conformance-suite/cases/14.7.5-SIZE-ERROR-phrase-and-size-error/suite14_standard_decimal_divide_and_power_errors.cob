@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_standard_decimal_divide_and_power_errors
       *> rules: [GR-14.7.5-1, GR-14.7.5-2, 2014-GR-14.7.4-1,
-      *>    2014-GR-14.7.4-2]
+      *>    2014-GR-14.7.4-2, GR-8.8.1.2-6, 2014-GR-8.8.1.1-6]
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed
