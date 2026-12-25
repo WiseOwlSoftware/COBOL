@@ -145,8 +145,8 @@ public sealed class WideRefModDiagnosticTests
     [InlineData("W1", "MOVE Y TO X(A:1)", "(100000000000000000001:1) out of range for a 10-position receiver")]
     [InlineData("W2", "MOVE Y TO X(1:A)", "(1:100000000000000000001) out of range for a 10-position receiver")]
     [InlineData("W3", "SET P TO ADDRESS OF X(A:1)", "(100000000000000000001:1) out of range for a 10-position item")]
-    [InlineData("W4", "ACCEPT X(1:A) FROM DATE", "(1:100000000000000000001) out of range for a 10-position receiver")]
-    [InlineData("W5", "ACCEPT X(A:) FROM DATE", "(100000000000000000001:) out of range for a 10-position receiver")]
+    [InlineData("W4", "ACCEPT X(1:A) FROM DATE", "(1:100000000000000000001) out of range for a 10-position item")]
+    [InlineData("W5", "ACCEPT X(A:) FROM DATE", "(100000000000000000001:) out of range for a 10-position item")]
     [InlineData("W6", "MOVE FUNCTION UPPER-CASE(X)(A:1) TO Y", "(100000000000000000001:1) out of range for a 10-position item")]
     public void WriteAddressAndAcceptConsumers_NameTheValueTheProgramHolds(string id, string statement, string expected)
     {
