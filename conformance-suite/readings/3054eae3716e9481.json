@@ -1,0 +1,7 @@
+{"rule-digest": "3054eae3716e9481",
+ "parts": [
+  {"id": "sign-place", "text": "The symbol '+' or the symbol '-', when used, shall be either the leftmost or the rightmost symbol", "observable": "yes", "restricts": "yes"},
+  {"id": "phrase-order", "text": "the first occurrence of the EDITING phrase shall be for the leftmost symbol and the second for the rightmost", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-editing-phrase-order-flagged", "test-digest": "8d9bc01a91cfcb37", "shows": ["phrase-order"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["sign-place"], "how": "read", "reader": "opus"}]}

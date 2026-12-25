@@ -1,14 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_2_2-2-2
-      *> rules: [2014-SR-13.18.2.2-2]
+      *> rules: [SR-13.18.2.3-2, 2014-SR-13.18.2.2-2,
+      *>    2002-SR-13.16.2.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_2_2-2-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.2.2 SR2 (ANY LENGTH clause). A refusal: the rule
-      *> forbids line 13 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1542 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r10 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:13.18.2.3 SR2: "The ANY LENGTH clause may be specified only
+      *> in an elementary level 1 entry in the linkage section of a
+      *> function, of a contained program, or of a method that is not a
+      *> property method." (§2002:13.16.2.2 SR1 and §2014:13.18.2.2 SR2 say
+      *> the same.)
+      *> This leg: the entry is in the working-storage section.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALWS.
       * SR2: ANY LENGTH in WORKING-STORAGE.
@@ -21,7 +24,7 @@
        PROGRAM-ID. SUB.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 M PIC X ANY LENGTH.
+<<     01 M PIC X ANY LENGTH.
        LINKAGE SECTION.
        01 L PIC X.
        PROCEDURE DIVISION USING L.

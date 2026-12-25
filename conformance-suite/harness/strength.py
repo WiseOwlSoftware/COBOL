@@ -7,20 +7,23 @@
     python conformance-suite/harness/strength.py --list unread [--edition 2002] [--kind SR]       # its rows, one JSON line each
 
 `obligations.py` counts a row as witnessed when a cleared test names it. That test may print the same under a compiler that breaks
-the rule, so each witnessed row is one of three here, computed from the readings (`readings.py`) and the tests cleared AT the
+the rule, so each witnessed row is one of four here, computed from the readings (`readings.py`) and the tests cleared AT the
 edition, those it accepts and those it flags:
 
   strong      every observable part of the rule is shown by a current reading of such a test: a part that restricts the source text
               by a test the edition refuses, a part of another syntax rule or format by one it accepts, any other part by either.
   not-shown   the row cannot be strong as it stands: `no-refusal`, the rule restricts the source text and no cleared test is refused
-              at the edition; `all-read`, every cleared test was read and a part is left; `no-observable-part`, no part of the rule
-              shows in a program, which takes a ruling (implementor-only.json), not a test.
+              at the edition; `all-read`, every cleared test was read and a part is left.
   unread      a cleared test is still to be read: `no-reading`, or `stale`, when a test, its expected output or a file of it has
               changed since its reading. A changed rule text has another digest, so its rows have no reading.
+  not-observable   a reading says that no part of the rule shows in a portable program, so no test is owed and none is missing:
+              `implementor`, what a program shows of a part is the implementor's choice; `no-program`, no program shows any part. The
+              reading's clauses say why (`--list` gives them), and the row takes a ruling (implementor-only.json).
 
 A RESTRICTION is a rule of the kind SR that stands under a Syntax rules heading and carries restricting words (`row_fields.py`; a
 2023 row's decided fields first, and what they decide holds for the same text of an older edition), unless its reading divides it
-into parts and says of each whether it restricts. It owes the refused program at every edition; at 85 a part whose violation the
+into parts and says of each whether it restricts. A part of a rule of any kind that restricts owes the same: the class of an argument is
+a condition of a syntax rule (§2023:8.4.3.2.3 SR8). It owes the refused program at every edition; at 85 a part whose violation the
 source text does not show owes none (`readings.Part.owes_refusal`). This obligation is counted here and not by `obligations.py`, whose open rows
 it does not change. The count is a measure: `suite_status.py` prints it beside its terms, and no gate reads it.
 """
@@ -32,7 +35,7 @@ import json
 import sys
 from collections import Counter
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -47,9 +50,10 @@ import readings  # noqa: E402  (this directory's: the readings and their files)
 import row_fields  # noqa: E402  (scripts/spec: what makes a rule a restriction)
 from standard_streams import ensure_utf8  # noqa: E402
 
-STRONG, NOT_SHOWN, UNREAD = "strong", "not-shown", "unread"
-STATES = (STRONG, NOT_SHOWN, UNREAD)
-NO_REFUSAL, ALL_READ, NO_PART = "no-refusal", "all-read", "no-observable-part"
+STRONG, NOT_SHOWN, UNREAD, NOT_OBSERVABLE = "strong", "not-shown", "unread", "not-observable"
+STATES = (STRONG, NOT_SHOWN, UNREAD, NOT_OBSERVABLE)
+NO_REFUSAL, ALL_READ = "no-refusal", "all-read"
+IMPLEMENTOR, NO_PROGRAM = "implementor", "no-program"
 NO_READING, STALE = "no-reading", "stale"
 #: The kinds whose rules are of the source text: what such a rule permits or defines, only a program the edition accepts shows.
 SOURCE_KINDS = frozenset({"SR", "FMT"})
@@ -61,12 +65,14 @@ class RowStrength:
     row: str
     kind: str
     state: str
-    #: why the row is not strong: NO_REFUSAL, ALL_READ or NO_PART; NO_READING or STALE; empty for a strong row
+    #: why the row is not strong: NO_REFUSAL or ALL_READ; NO_READING or STALE; IMPLEMENTOR or NO_PROGRAM; empty for a strong row
     reason: str
     rule_digest: str
     #: the cleared tests of the row at the edition; of those, the ones still to be read
     tests: tuple[str, ...]
     to_read: tuple[str, ...]
+    #: of a NOT_OBSERVABLE row, the clauses its reading gives for its parts
+    clauses: tuple[str, ...] = ()
 
 
 def refused(case: Any, edition: str) -> bool:
@@ -100,7 +106,8 @@ def strength_of(row: str, kind: str, edition: str, claims: readings.Claims, held
         return RowStrength(row, kind, state, reason, digest, tuple(c.test_id for c in tests), to_read)
 
     if not reading.observable:
-        return is_(NOT_SHOWN, NO_PART)
+        return replace(is_(NOT_OBSERVABLE, IMPLEMENTOR if any(p.observable == "implementor" for p in reading.parts) else NO_PROGRAM),
+                       clauses=tuple(dict.fromkeys(p.clause for p in reading.parts if p.clause)))
     if any(p.owes_refusal(edition) for p in reading.observable) and not any(refused(c, edition) for c in tests):
         return is_(NOT_SHOWN, NO_REFUSAL)
     if all(any(p.id in current[c.test_id].shows and can_show(p, kind, c, edition) for c in tests if c.test_id in current)
@@ -198,15 +205,15 @@ def summary(rows: list[RowStrength]) -> str:
     def of(state: str) -> str:
         why = Counter(r.reason for r in rows if r.state == state)
         return f"{state} {why.total()}" + (f" ({', '.join(f'{reason} {n}' for reason, n in why.most_common())})" if why else "")
-    return f"strong {sum(r.state == STRONG for r in rows)} of the {len(rows)} rows a cleared test witnesses; {of(NOT_SHOWN)}; {of(UNREAD)}"
+    return f"strong {sum(r.state == STRONG for r in rows)} of the {len(rows)} rows a cleared test witnesses; " + "; ".join(map(of, STATES[1:]))
 
 
 def report(edition: str, rows: list[RowStrength]) -> list[str]:
     """One edition's table by kind and its closing line."""
-    out = [f"  {'kind':<5}" + "".join(f"{s:>11}" for s in (*STATES, "rows"))]
+    out = [f"  {'kind':<5}" + "".join(f"{s:>16}" for s in (*STATES, "rows"))]
     for kind in KINDS:
         if (c := Counter(r.state for r in rows if r.kind == kind)):
-            out.append(f"  {kind:<5}" + "".join(f"{c[s]:>11}" for s in STATES) + f"{c.total():>11}")
+            out.append(f"  {kind:<5}" + "".join(f"{c[s]:>16}" for s in STATES) + f"{c.total():>16}")
     return [*out, f"=== STRENGTH {edition}: {summary(rows)} ==="]
 
 
@@ -228,7 +235,8 @@ def main(argv: list[str]) -> int:
             for r in rows:
                 if r.state == args.list and args.kind in (None, r.kind):
                     print(json.dumps({"edition": edition, "row": r.row, "kind": r.kind, "reason": r.reason,
-                                      "rule-digest": r.rule_digest, "tests": r.tests, "to-read": r.to_read}))
+                                      "rule-digest": r.rule_digest, "tests": r.tests, "to-read": r.to_read,
+                                      **({"clauses": r.clauses} if r.clauses else {})}, ensure_ascii=False))
         else:
             print("\n".join(report(edition, rows)))
     return 0

@@ -1,0 +1,7 @@
+{"rule-digest": "62a450adabe94f66",
+ "parts": [
+  {"id": "min", "text": "nonnumeric literals of 1 [character]", "observable": "yes", "restricts": "yes"},
+  {"id": "max", "text": "through 160 characters in length", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-alnum-literal-161-positions", "test-digest": "2b33dc7fc73a3b87", "shows": ["max"], "how": "read", "reader": "opus"},
+  {"test": "g2002-alnum-literal-zero-length-quote", "test-digest": "aa4174ff399e3a6f", "shows": ["min"], "how": "read", "reader": "opus"}]}

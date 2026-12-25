@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb205-control-operand-subscripted
-*> rules: [SR-13.18.16.3-3, 2014-SR-13.18.16.2-3]
+*> rules: [2014-SR-13.18.16.2-3, SR-13.18.16.3-3]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb205-control-operand-subscripted-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> A SUBSCRIPTED control operand is never legal, and it takes two rules to
       *> say so: ISO 13.18.16.3 SR3 - "Data-name-1 shall not be subject to any
@@ -30,7 +32,7 @@
              10 CT PIC X(3).
        01 WS-SRC PIC 99 VALUE 7.
        REPORT SECTION.
-       RD R-1 CONTROL IS CT(2).
+       RD R-1 CONTROL IS CT(2).  *> <<
        01 DET-A TYPE DE LINE PLUS 1.
           02 COLUMN 1 PIC 99 SOURCE IS WS-SRC.
        PROCEDURE DIVISION.

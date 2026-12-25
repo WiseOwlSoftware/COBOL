@@ -1,0 +1,10 @@
+{"rule-digest": "0ff145cc7979641e",
+ "parts": [
+  {"id": "heading", "text": "At most one CONTROL HEADING", "observable": "yes", "restricts": "yes"},
+  {"id": "footing", "text": "at most one CONTROL FOOTING", "observable": "yes", "restricts": "yes"},
+  {"id": "omitted", "text": "Either or both may be omitted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13r-type-report-two-control-footings-flagged", "test-digest": "484550f020482aa7", "shows": ["footing"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-control-headings-flagged", "test-digest": "52e131c9f2b1b5ba", "shows": ["heading"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-final-footings-flagged", "test-digest": "699ba829e96113e3", "shows": ["footing"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-two-final-headings-flagged", "test-digest": "7d78fa90314ba7b0", "shows": ["heading"], "how": "read", "reader": "opus"}]}

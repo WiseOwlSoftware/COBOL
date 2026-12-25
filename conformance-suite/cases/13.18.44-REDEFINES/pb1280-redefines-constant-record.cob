@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1280-redefines-constant-record
 *> rules: [SR-13.18.44.3-13, 2014-SR-13.18.44.2-13]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: redefines_record_that_is_not_constant
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1280 - SR13 - a CONSTANT RECORD redefined, then modified through the redefining name.
       *>   cite.py --check 13.18.44.3 "The data description entry for data-name-2 shall not contain the CONSTANT RECORD clause" -> OK
@@ -14,7 +15,7 @@
        WORKING-STORAGE SECTION.
        01 A CONSTANT RECORD.
           05 X PIC X(4) VALUE "ABCD".
-       01 B REDEFINES A PIC X(4).
+       01 B REDEFINES A PIC X(4). *> <<
        PROCEDURE DIVISION.
-           DISPLAY "SHOULD NOT COMPILE"
+           DISPLAY "DONE"
            STOP RUN.

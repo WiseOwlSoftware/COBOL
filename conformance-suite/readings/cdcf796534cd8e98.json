@@ -1,0 +1,5 @@
+{"rule-digest": "cdcf796534cd8e98",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c24-redefines-any-length-target", "test-digest": "d41452c131de3191", "shows": ["rule"], "how": "read", "reader": "opus"}]}

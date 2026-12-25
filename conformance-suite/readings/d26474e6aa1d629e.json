@@ -1,0 +1,9 @@
+{"rule-digest": "d26474e6aa1d629e",
+ "parts": [
+  {"id": "count", "text": "there shall be one subscript-2 specified for each OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same order as a subscripted reference to the subject of the entry would be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "maximum", "text": "Each instance of subscript-2 shall not exceed the maximum number of occurrences specified in the OCCURS clause associated with that instance", "observable": "yes", "restricts": "yes"},
+  {"id": "successive", "text": "The specification of subscript-2 in one TO phrase shall be such that the table element associated with subscript-2 is the same occurrence or a successive occurrence of the table element associated with the corresponding subscript-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-value-sr17-back-ws", "test-digest": "f29dd99288ef9c40", "shows": ["successive"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr17-count-ws", "test-digest": "8a8954071264d154", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr17-max-ws", "test-digest": "a93a47284ebc7f48", "shows": ["maximum"], "how": "read", "reader": "opus"}]}

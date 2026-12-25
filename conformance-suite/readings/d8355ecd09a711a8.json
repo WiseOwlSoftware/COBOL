@@ -1,0 +1,5 @@
+{"rule-digest": "d8355ecd09a711a8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "omitted-condition-of-a-working-storage-item", "test-digest": "e1f714c8ff1f3836", "shows": ["rule"], "how": "read", "reader": "opus"}]}

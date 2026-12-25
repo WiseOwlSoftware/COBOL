@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: l1m8-report-section-in-interface
-*> rules: [SR-13.8.3-1, 2014-SR-13.8.2-1]
+*> rules: [SR-13.8.3-1, 2014-SR-13.8.2-1, 2002-SR-13.7.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: interface_method_without_a_report_section
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.8.3 SR1 — a REPORT SECTION within an INTERFACE definition
       *> Rule: "The report section shall not be specified within an
@@ -37,7 +39,7 @@
        PROCEDURE DIVISION.
        METHOD-ID. SPEAK.
        DATA DIVISION.
-       REPORT SECTION.
+       REPORT SECTION. *> <<
        PROCEDURE DIVISION.
        END METHOD SPEAK.
        END INTERFACE L1M8NIF.

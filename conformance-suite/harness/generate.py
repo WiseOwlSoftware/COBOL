@@ -176,8 +176,10 @@ FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-depende
 #: that runs and draws a diagnostic at its marked line, which its control, the program without what enables the mechanism or
 #: without what it flags, does not draw at its own.
 ACCEPTED_KINDS = ("directive", "repository")
-#: §3.2: only syntax rules and general formats may carry `flag: syntax` (a general rule needs `why`).
+#: §3.2: the rows whose violation is a syntax violation, and those whose `flag: syntax` says in `why` what makes it one: a general rule,
+#: and an argument rule, whose "number, class, category, and type of argument-1" a syntax rule takes up (§2023:8.4.3.2.3 SR8).
 SYNTAX_RULE_KINDS = ("SR", "FMT")
+JUSTIFIED_KINDS = {"GR": "general rule", "AR": "argument rule"}
 SOURCE_FORMATS = ("fixed", "free")
 #: The editions at which free form exists (ISO 6.4; free-form reference format is a 2002 introduction).
 FIRST_FREE_FORM = "2002"
@@ -249,6 +251,8 @@ class Case:
     written: str = ""
     #: How a runner compares its output (`requires.comparison`, of the statements a run can execute).
     comparison: str = requires.EXACT
+    #: The optional and processor-dependent elements the program uses, at any edition (`requires.uses`).
+    uses: frozenset[str] = frozenset()
     #: How many entries and statements the marked lines are part of, and the archaic and obsolete elements those hold, by edition
     #: (`marked_elements`).
     marked_entries: int = 0
@@ -1036,7 +1040,7 @@ class Reader:
         case.written_out = r.written_out
         case.marked_lines, case.marked_entries, case.marked_elements = r.marked_lines, r.marked_entries, r.marked_elements
         case.words, case.defined = frozenset(r.words), frozenset(r.defined)
-        case.stream, case.written, case.comparison = r.stream, r.written, r.comparison
+        case.stream, case.written, case.comparison, case.uses = r.stream, r.written, r.comparison, frozenset(r.uses)
         case.observes_at, case.device_accept_at = r.observes_at, r.device_accept_at
         case.format_line = h.lines.get("source-format", 1)
 
@@ -1451,16 +1455,16 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
     flag = case.flag
     assert flag is not None
     rel = case.path
-    # §3.2: only syntax rules and general formats may carry flag: syntax; a general rule needs its justification.
+    # §3.2: syntax rules and general formats carry flag: syntax; a general rule and an argument rule need its justification.
     if flag.kind == "syntax":
         for r in known:
             kind = inputs.rows[r].get("kind")
-            if kind == "GR" and not flag.why:
-                reader.refuse(rel, 1, f"flag syntax witnessing the general rule {r}: state why its violation is "
+            if kind in JUSTIFIED_KINDS and not flag.why:
+                reader.refuse(rel, 1, f"flag syntax witnessing the {JUSTIFIED_KINDS[kind]} {r}: state why its violation is "
                                       f"syntactically detectable (`why`, §3.2)")
-            elif kind not in SYNTAX_RULE_KINDS + ("GR",):
-                reader.refuse(rel, 1, f"flag syntax witnessing {r}: only syntax rules and general formats are "
-                                      f"syntax violations (§3.2)")
+            elif kind not in SYNTAX_RULE_KINDS and kind not in JUSTIFIED_KINDS:
+                reader.refuse(rel, 1, f"flag syntax witnessing {r}: only syntax rules and general formats, and general and argument "
+                                      f"rules with their `why`, are syntax violations (§3.2)")
     # Each edition it is flagged at: inside the band of its rules (`Inputs.absent_at`), or outside a construct's window (the
     # construct does not exist there, so using it is the violation: f(case, V) = REJECT).
     for e, r in inputs.absent_at(known, [e for e in flag.at if all(e in w for w in windows.values())]):
@@ -2262,14 +2266,14 @@ def self_test() -> int:
         # A site that holds an obsolete element, which the control marks too, and one whose control marks none (§3.2).
         "cases/1.1.1-Rule/marked-ok.cob": _fixed(
             ["id: marked-ok", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "source-format: fixed"],
-            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-A"] + _PROGRAM[9:]),
-        "cases/1.1.1-Rule/marked-ok.out": "OK 121  0\n",
+            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-N"] + _PROGRAM[9:]),
+        "cases/1.1.1-Rule/marked-ok.out": "OK ABC  7\n",
         "cases/1.1.1-Rule/marked-flag.cob": _fixed(
             ["id: marked-flag", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}}", "control: marked-ok", "source-format: fixed"],
-            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-X"] + _PROGRAM[9:]),
+            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-N W-X"] + _PROGRAM[9:]),
         "cases/1.1.1-Rule/unmarked-control.cob": _fixed(
             ["id: unmarked-control", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}}", "control: accepted", "source-format: fixed"],
-            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-X"] + _PROGRAM[9:]),
+            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-N W-X"] + _PROGRAM[9:]),
         # Two entries that disagree, each marked (§3.2).
         "cases/1.1.1-Rule/conflict.cob": _fixed(
             ["id: conflict", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}, conflict: \"W-B is described twice\"}",
@@ -2932,6 +2936,11 @@ def self_test() -> int:
                                      _fixed(["id: ar-flag", "rules: [AR-1.1.1-1]", "flag: {kind: syntax, at: [85]}",
                                              "control: ok", "source-format: fixed"],
                                             _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
+                                     "witnessing the argument rule AR-1.1.1-1: state why"),
+        "flag syntax on a documentation row": ("cases/1.1.1-Rule/doc-flag.cob",
+                                     _fixed(["id: doc-flag", "rules: [DOC-A.1-9]", "flag: {kind: syntax, at: [85], why: \"x\"}",
+                                             "control: ok", "source-format: fixed"],
+                                            _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
                                      "only syntax rules and general formats"),
         "flagged outside the band": ("cases/1.1.1-Rule/early-flag.cob",
                                      _fixed(["id: early-flag", "rules: [SR-1.1.1-2]", "flag: {kind: syntax, at: [85]}",
@@ -3233,7 +3242,11 @@ def self_test() -> int:
     base["cases/1.1.1@2002-Rule/qualified-ok.cob"] = _fixed(
         ["id: qualified-ok", "rules: [GR-1.1.1-7@2002]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1@2002-Rule/qualified-ok.out"] = "OK ABC  0\n"
-    diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in (
+    # An argument rule on a condition a syntax rule takes up, which the `why` states (§3.2).
+    base["cases/1.1.1-Rule/ar-why.cob"] = _fixed(
+        ["id: ar-why", "rules: [AR-1.1.1-1]", "flag: {kind: syntax, at: [85], why: \"the class of argument-1 is a syntax rule's\"}",
+         "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:])
+    diagnostics = {t: {"refuse-at": ["85"], "expect": "X"} for t in ("ar-why", "doc-flag",
         "no-control", "late-control", "gr-flag", "unmarked", "loud", "ar-flag", "early-flag", "weak-ctl", "refused-there")}
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["ok"] = {"refuse-at": ["85"], "expect": "X"}
@@ -3255,6 +3268,8 @@ def self_test() -> int:
             # A refusal is filed against the planted file, or against the folder holding it.
             hit = [r for r in reader.refusals if (path == r.path or path.startswith(r.path + "/")) and want in r.message]
             check(f"arm: {name} is refused ({want})", bool(hit), [r for r in refused if r.startswith(path)][:6])
+        check("arm: flag syntax on an argument rule with its `why` is accepted", not any("/ar-why.cob" in r for r in refused),
+              [r for r in refused if "/ar-why.cob" in r])
         check("arm: the marked line of a `directive` test's control is not refused", not any("/dir-ctl.cob" in r for r in refused),
               [r for r in refused if "dir-ctl" in r][:3])
         for ok in ("two-editions", "later-rule", "refused-there"):

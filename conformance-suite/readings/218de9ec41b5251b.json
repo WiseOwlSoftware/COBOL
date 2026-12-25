@@ -1,0 +1,7 @@
+{"rule-digest": "218de9ec41b5251b",
+ "parts": [
+  {"id": "lines", "text": "The value of integer-3 shall be sufficient to prevent the overlapping of any line (in the case of vertical repetition)", "observable": "yes", "restricts": "yes"},
+  {"id": "columns", "text": "The value of integer-3 shall be sufficient to prevent the overlapping of any column (in the case of horizontal repetition)", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-report-step-overlaps-columns", "test-digest": "7f870a8c7e6c001a", "shows": ["columns"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-step-overlaps-lines", "test-digest": "5c370651422466a5", "shows": ["lines"], "how": "read", "reader": "opus"}]}

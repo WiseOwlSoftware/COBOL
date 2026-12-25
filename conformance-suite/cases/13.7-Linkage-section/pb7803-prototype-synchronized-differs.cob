@@ -1,20 +1,21 @@
       *>--- conformance-case
       *> id: pb7803-prototype-synchronized-differs
-      *> rules: [SR-13.7.3-2, 2002-SR-13.6.2-2, 2014-SR-13.7.2-2]
+      *> rules: [SR-13.7.3-2, 2014-SR-13.7.2-2, 2002-SR-13.6.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb7803_prototype_synchronized_same
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO SR2 of the linkage section (2002 13.6.2, 2014 13.7.2, 2023
-      *> 13.7.3): "The description of the formal parameters and the
-      *> returning item that appear in the linkage section of a
+      *> §2023:13.7.3 SR2: "The description of the formal parameters and
+      *> the returning item that appear in the linkage section of a
       *> function prototype or a program prototype shall match the
-      *> description of the formal parameters and the returning item in
-      *> the corresponding function definition or program definition".
-      *> The prototype's L-A has the SYNCHRONIZED clause and the
-      *> definition's D-A does not, so the descriptions do not match.
-      *> The control is pb7803_prototype_synchronized_same.
+      *> description of the formal parameters and the returning item in the
+      *> corresponding function definition or program definition,
+      *> respectively." (§2002:13.6.2 SR2 and §2014:13.7.2 SR2 say the
+      *> same.)
+      *> This leg: a formal parameter of a program prototype is
+      *> SYNCHRONIZED and that of its definition is not.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB7803P IS PROTOTYPE.
+<<     PROGRAM-ID. PB7803P IS PROTOTYPE.
        DATA DIVISION.
        LINKAGE SECTION.
        01 L-A PIC X(3) SYNC.

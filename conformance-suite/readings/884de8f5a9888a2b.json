@@ -1,0 +1,4 @@
+{"rule-digest": "884de8f5a9888a2b",
+ "parts": [
+  {"id": "term", "text": "A context-sensitive word is a COBOL word that is reserved only in the general formats in which it is specified.", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

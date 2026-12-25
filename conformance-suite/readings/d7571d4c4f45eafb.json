@@ -1,0 +1,6 @@
+{"rule-digest": "d7571d4c4f45eafb",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "alnum-hex-literal-non-hex-digit", "test-digest": "2b61a9aac8d04737", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w73a-hex-national-literal-non-hex-digit", "test-digest": "8b541670168570e8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

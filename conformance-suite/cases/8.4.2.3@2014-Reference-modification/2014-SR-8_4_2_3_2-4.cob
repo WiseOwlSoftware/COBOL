@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_2_3_2-4
-      *> rules: [2014-SR-8.4.2.3.2-4]
+      *> rules: [2014-SR-8.4.2.3.2-4, 2002-SR-8.4.2.3.2-4,
+      *>    SR-8.4.3.3.3-4, 1985-SR-IV.4.3.8.4.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: 2014-SR-8_4_2_3_2-4-control
       *>---
       *> §2014:8.4.2.3.2 SR4 (Reference-modification). A refusal: the
       *> rule forbids line 10 of the program below, and WiseOwl refuses
@@ -18,5 +20,5 @@
        01 R  PIC X(2).
        PROCEDURE DIVISION.
        MAIN.
-           MOVE W(1:XE) TO R
+<<         MOVE W(1:XE) TO R
            STOP RUN.

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c27-same-as-type-of-enclosing-record
-      *> rules: [SR-13.18.49.3-4, 2014-SR-13.18.49.2-4]
+      *> rules: [SR-13.18.49.3-4, 2014-SR-13.18.49.2-4,
+      *>    2002-SR-13.16.47.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: same_as_item_without_the_record_type
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.49.3 SR4 — data-name-1 has a TYPE naming the
       *> enclosing record
@@ -31,7 +33,7 @@
        WORKING-STORAGE SECTION.
        01 T TYPEDEF.
           05 A PIC X.
-          05 B SAME AS X.
+<<        05 B SAME AS X.
        01 X TYPE T.
        PROCEDURE DIVISION.
        MAIN.

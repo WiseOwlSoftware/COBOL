@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: report-varying-no-repetition
-*> rules: [SR-13.18.64.3-1, 2014-SR-13.18.64.2-1]
+*> rules: [SR-13.18.64.3-1, 2014-SR-13.18.64.2-1,
+*>    2002-SR-13.16.62.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: report_varying_in_a_multiple_column_entry
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.64.3 SR1 — an entry containing a VARYING clause shall also
       *> contain an OCCURS clause or, in a report group description entry, a
@@ -21,8 +24,7 @@
        RD R-1.
        01 D-1 TYPE DE.
           03 LINE PLUS 1.
-             05 COLUMN 1 PIC 9 SOURCE IS RV-A
-                VARYING RV-A FROM 1.
+             05 COLUMN 1 PIC 9 SOURCE IS RV-A VARYING RV-A FROM 1. *> <<
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RPT.

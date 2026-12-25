@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected ALL", "cause": "gnucobol-nonconformance", "citation": "§2023:8.8.2 p1", "defects": ["PB8604"]}

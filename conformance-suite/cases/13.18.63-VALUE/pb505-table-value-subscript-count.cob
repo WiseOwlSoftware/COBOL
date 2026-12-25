@@ -1,24 +1,26 @@
 *>--- conformance-case
 *> id: pb505-table-value-subscript-count
-*> rules: [SR-13.18.63.3-20, 2014-SR-13.18.63.2-17]
+*> rules: [2002-SR-13.16.61.2-16, 2014-SR-13.18.63.2-17,
+*>    SR-13.18.63.3-20]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb505-table-value-subscript-count-ok
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO 13.18.63.3 SR20: "In one FROM phrase, there shall be one subscript-1 specified for each
-      *> OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same
-      *> order as a subscripted reference to the subject of the entry would be specified."
-      *> C is two-dimensional - R's OCCURS and its own - so a one-subscript FROM phrase has no
-      *> correspondence to check anything else against.  The rule had NO SITE (kb/Work PB505): a wrong
-      *> count reached the landable-scope stage, COBOL0899, and was reported as a compiler limitation.
-      *> SR20 carries no version proviso; at 85 COBOL0900 is reported alongside.
+      *> §2023:13.18.63.3 SR20: "In one FROM phrase, there shall be one
+      *> subscript-1 specified for each OCCURS clause for the subject of
+      *> the entry or superordinate to that entry ... Each instance of
+      *> subscript-1 shall not exceed the maximum number of occurrences
+      *> specified in the OCCURS clause associated with that instance."
+      *> (§2002:13.16.61.2 SR16 and §2014:13.18.63.2 SR17 say the same.)
+      *> This leg: one subscript-1 for two OCCURS clauses.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB505N2.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G.
            05 R OCCURS 2.
-               10 C PIC X OCCURS 3 VALUE "A" FROM (1).
+               10 C PIC X OCCURS 3 VALUE "A" FROM (1). *> <<
        PROCEDURE DIVISION.
        MAIN.
-           DISPLAY C(1 1)
+           DISPLAY "DONE"
            STOP RUN.

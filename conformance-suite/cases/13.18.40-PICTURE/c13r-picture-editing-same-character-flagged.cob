@@ -1,0 +1,34 @@
+      *>--- conformance-case
+      *> id: c13r-picture-editing-same-character-flagged
+      *> rules: [SR-13.18.40.3-11]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: c13r-picture-editing-legal
+      *> requires: [A.3-23]
+      *> source-format: fixed
+      *>---
+      *> §2023:13.18.40.3 SR11 "If more than one EDITING phrase is
+      *> specified in one PICTURE clause, no two instances of character-1
+      *> shall be the same character."
+      *> Both EDITING phrases name T.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. C13REDSM.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  E1 PIC 99T99 EDITING T IS ":".
+       01  E2 PIC NNTNN EDITING T IS N":".
+       01  E3 PIC XXTXX EDITING T IS ":".
+       01  E4 PIC 99T99 EDITING T IS
+           "::::::::::::::::::::::::::::::::::::::::::::::::::".
+       01  E5 PIC 99T99 EDITING T IS ":".
+<<     01  E6 PIC 99T9T99 EDITING T IS ":" EDITING T IS "/".
+       01  E7 PIC L999F EDITING L FOR NEGATIVE IS "("
+           EDITING F FOR NEGATIVE IS ")".
+       01  E8 PIC F999L EDITING F FOR NEGATIVE IS "("
+           EDITING L FOR NEGATIVE IS ")".
+       01  E9 PIC L$99 EDITING L FOR NEGATIVE IS "(".
+       01  E11 PIC 99T99 EDITING T IS N":" USAGE NATIONAL.
+       01  E10 PIC 9999 USAGE PACKED-DECIMAL WITH NO SIGN.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "OK"
+           STOP RUN.
