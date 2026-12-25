@@ -1,0 +1,4 @@
+{"rule-digest": "68552a08db3b7606",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.4.2.1.2", "quote": "Reference-modifier-1 is defined by 8.4.2.3, Reference-modification."}],
+ "pairs": []}

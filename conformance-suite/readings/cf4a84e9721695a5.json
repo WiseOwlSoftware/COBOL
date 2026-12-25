@@ -1,0 +1,4 @@
+{"rule-digest": "cf4a84e9721695a5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "If positioning is not applicable on the hardware device, the operating system will ignore the positioning"}],
+ "pairs": []}

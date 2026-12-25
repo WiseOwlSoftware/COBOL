@@ -11,4 +11,6 @@
   {"test": "2002-GR-14_8_23_3-7", "test-digest": "a7b3ba04ba2d6a26", "shows": ["initiation"], "how": "read", "reader": "sonnet"},
   {"test": "merge_closes_its_using_files", "test-digest": "a90e4ef5e6d8cc47", "shows": ["transfer", "termination"], "how": "read", "reader": "sonnet"},
   {"test": "merge_keeps_each_record_size", "test-digest": "c49abb355556653c", "shows": ["transfer", "size-kept"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_of_an_open_using_file", "test-digest": "a1a8a66e1b063430", "shows": ["open-mode"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "14aa44ac7c80e8c4", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb5612_merge_using_open_fatal_2002", "test-digest": "0eed8ece138b568c", "shows": ["open-mode"], "how": "read", "reader": "sonnet"}]}

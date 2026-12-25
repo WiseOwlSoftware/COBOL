@@ -1,0 +1,12 @@
+{"rule-digest": "06bee783d97bcfae",
+ "parts": [
+  {"id": "exit", "text": "the RAISING phrase of EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "the RAISING phrase of GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "the RAISING phrase of the procedure division header", "observable": "no", "restricts": "no", "clause": "§2023:14.2.2", "quote": "Exception-name-1 shall be a level-3 exception-name for EC-USER."},
+  {"id": "use", "text": "the USE statement", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "the WHEN phrase of PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "raise", "text": "the RAISE statement", "observable": "yes", "restricts": "no"},
+  {"id": "turn", "text": "the TURN directive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ec_bound_names_every_position", "test-digest": "77c2e3d8f642d668", "shows": ["exit", "goback", "use", "when", "raise", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "ec_flow_search_set_capacity", "test-digest": "eb2f231a7f25610e", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"}]}

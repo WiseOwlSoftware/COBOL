@@ -1,0 +1,4 @@
+{"rule-digest": "12019d7d5f8f91e9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:A.4.1", "quote": "only when support for that language element is claimed by the implementor"}],
+ "pairs": []}

@@ -1,0 +1,4 @@
+{"rule-digest": "f75efb61f506edb3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:8.4.2.1.2", "quote": "Address-identifiers are defined by 8.4.2.11, Data-address-identifier and 8.4.2.13, Program-address-identifier."}],
+ "pairs": []}

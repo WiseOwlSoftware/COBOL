@@ -1,0 +1,6 @@
+{"rule-digest": "66211cf6291fe8e1",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-13_18_18_3-2", "test-digest": "01da2ddf2500a3e4", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,4 @@
+{"rule-digest": "07aafb50c993817a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:A.2", "quote": "The results of processing are undefined when the contents of a control variable are not numeric"}],
+ "pairs": []}

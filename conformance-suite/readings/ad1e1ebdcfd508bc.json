@@ -1,0 +1,5 @@
+{"rule-digest": "ad1e1ebdcfd508bc",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is processor-dependent; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "open_no_rewind_positions_at_beginning", "test-digest": "fc475717eb01d6e5", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

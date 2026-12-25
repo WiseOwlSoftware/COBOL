@@ -1,0 +1,4 @@
+{"rule-digest": "b8b196fec12307b8",
+ "parts": [
+  {"id": "rule", "text": "part of the definition of a conforming run unit", "observable": "no", "restricts": "no", "clause": "§2002:3.3", "quote": "is composed of one or more runtime modules, each resulting from a successful compilation of a conforming compilation unit, and"}],
+ "pairs": []}

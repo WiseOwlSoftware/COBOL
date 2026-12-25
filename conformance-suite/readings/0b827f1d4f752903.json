@@ -1,0 +1,5 @@
+{"rule-digest": "0b827f1d4f752903",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1402_extended_letters_2023", "test-digest": "d9226e717e6af087", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "1ecc4fa231d4da0f",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is processor-dependent; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_60_4-12", "test-digest": "feb969915468afce", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-13_18_60_4-21", "test-digest": "8ac6a04712de1883", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

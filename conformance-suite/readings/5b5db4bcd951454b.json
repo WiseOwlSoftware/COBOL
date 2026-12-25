@@ -1,4 +1,6 @@
 {"rule-digest": "5b5db4bcd951454b",
  "parts": [
   {"id": "permission", "text": "If the INHERITS clause of the containing class definition specifies only one [object-]class-name, [object-]class-name-1 may be specified.", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "oo_super", "test-digest": "6597d0bdea1e699a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["permission"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "83dcadce2e9b3173",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_46_2", "test-digest": "4d5b8e5ab739d1d4", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-13_18_46_4-1", "test-digest": "02c37a4c25096f2e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "5070306a4999b44b",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is processor-dependent; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb110_code_set_identity", "test-digest": "db321f1a45cdda71", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

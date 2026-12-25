@@ -1,0 +1,8 @@
+{"rule-digest": "42ffd2f2ce2f089e",
+ "parts": [
+  {"id": "b32", "text": "syntax accepted: FLOAT-BINARY-32", "observable": "yes", "restricts": "no"},
+  {"id": "b64", "text": "syntax accepted: FLOAT-BINARY-64", "observable": "yes", "restricts": "no"},
+  {"id": "b128", "text": "FLOAT-BINARY-128", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "are dependent on the capabilities of the processor"}],
+ "pairs": [
+  {"test": "GR-13_18_60_4-14", "test-digest": "557a947c53a4f672", "shows": ["b32"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-13_18_60_4-15", "test-digest": "1855900443ed6029", "shows": ["b64"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,4 @@
+{"rule-digest": "974be940449bf04f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "The seed value used by the implementor does not have to be documented in the implementor's user documentation"}],
+ "pairs": []}

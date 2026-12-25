@@ -1,5 +1,6 @@
 {"rule-digest": "626f872c15d87e36",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.8.4.4", "quote": "the rules specified in 12.4.5, File control entry General rule 1 apply"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "external_file_connector_2023", "test-digest": "abd706b179c25125", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "external_file_connector_2023", "test-digest": "abd706b179c25125", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_external_file_status_in_one_entry", "test-digest": "2d326322c90b8281", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
