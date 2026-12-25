@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-9.2.3-L2.3",
  "rule-digest": "a9af0f88daa3",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportCrtStatusClause",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
- "notes": "§2014:9.2.3 (L2.3) assigns a CRT status to a screen ACCEPT, part of optional screen handling (§2014:A.4.1), not claimed (docs/conformance 2014-DOC-A.4.1 rows, 2014-DOC-A.1-38). Both ways to see a CRT status are refused at 2014: the screen ACCEPT with COBOL1707 and the CRT STATUS clause with COBOL1560."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#EndOfInput",
+ "test-ref": "conformance:cases/9.2@2002-Screens/2002-GR-9_2_3-3",
+ "notes": "The status is 8000 when no input item of the record is on the terminal and 8001 when a field holds inconsistent data at the end of the input. The program goes on. The program 2002-GR-9_2_3-3 shows it through what it prints. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportCrtStatusClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

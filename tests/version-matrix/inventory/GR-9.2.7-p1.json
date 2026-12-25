@@ -1,9 +1,9 @@
 {
  "rule-id": "GR-9.2.7-p1",
  "rule-digest": "3f56c26d5443",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color; conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenAppearance.cs#Color; src/WiseOwl.Cobol.Runtime/Screens/VtWriter.cs#Rendition",
+ "test-ref": "conformance:cases/9.2@2002-Screens/2002-GR-9_2_7-p1",
  "editions": "2002,2014,2023",
- "notes": "§2023:A.4.2 lists Screens (9.2) as optional; not claimed (docs/conformance/5/A.4.2.md). The row is color attributes; the case's construct is refused at 2023 (COBOL1560/1707)."
+ "notes": "A color is a number from 0 to 7, which the terminal receives as the color of that name; a monochrome terminal receives no color and the other attributes as they are (docs/CONFORMANCE.md, row DOC-A.1-27). The program 2002-GR-9_2_7-p1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

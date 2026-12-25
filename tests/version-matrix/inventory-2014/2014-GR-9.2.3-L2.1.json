@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-9.2.3-L2.1",
  "rule-digest": "58b6681e7d2a",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportCrtStatusClause",
- "test-ref": "conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
- "notes": "§2014:9.2.3 (L2.1) assigns a CRT status to a screen ACCEPT, part of optional screen handling (§2014:A.4.1), not claimed (docs/conformance 2014-DOC-A.4.1 rows, 2014-DOC-A.1-38). Both ways to see a CRT status are refused at 2014: the screen ACCEPT with COBOL1707 and the CRT STATUS clause with COBOL1560."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Terminate; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Type",
+ "test-ref": "conformance:cases/13.16.3@2002-AUTO-clause/2002-GR-13_16_3_2-5",
+ "notes": "The enter key, and the last character of the last field with AUTO, end the ACCEPT with CRT status 0000. The program 2002-GR-13_16_3_2-5 shows it through what it prints. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.1-ACCEPT/a42-accept-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportAcceptScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportCrtStatusClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

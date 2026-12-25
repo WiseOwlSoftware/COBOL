@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.26.2-7",
  "rule-digest": "7d7511c18152",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full",
- "notes": "§2014:13.18.26.2 GR7 This rule ignores FULL on a non-input field. The FULL clause is part of optional screen handling (§2014:A.4.1 item 15), not claimed (docs/conformance/14/2014-DOC-A.4.1-15.md); a42-screen-full is refused at 2014 with COBOL1560 naming the FULL clause."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindElementary; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#InheritedInput",
+ "test-ref": "conformance:cases/13.16.24@2002-FULL-clause/2002-GR-13_16_24_2-7",
+ "notes": "The binder gives the clause to input items only; on another item it has no effect. The program 2002-GR-13_16_24_2-7 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.26-FULL/a42-screen-full (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

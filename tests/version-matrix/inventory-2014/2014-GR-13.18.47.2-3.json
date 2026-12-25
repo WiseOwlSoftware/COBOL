@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.47.2-3",
  "rule-digest": "d48775dbca2f",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required",
- "notes": "§2014:13.18.47.2 GR3. Screen handling (Annex A.4.2) is not claimed (docs/conformance section 4); the clause is refused at 2014 with COBOL1560."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#RequiredSatisfied; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Leave; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Terminate",
+ "test-ref": "conformance:cases/13.16.45@2002-REQUIRED-clause/2002-GR-13_16_45_2-3",
+ "notes": "The enter key and each key that would leave the field are refused while the field has no content by its category: no non-space character, a zero value, or only zeros of a boolean item. The program 2002-GR-13_16_45_2-3 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

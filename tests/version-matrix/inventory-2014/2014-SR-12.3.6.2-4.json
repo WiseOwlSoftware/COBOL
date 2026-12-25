@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-12.3.6.2-4",
  "rule-digest": "2f81ecc4839d",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
- "notes": "§2014:12.3.6.2 SR4 (GLOBAL data-name-1 / data-name-2) hangs off the optional SPECIAL-NAMES CURSOR and CRT STATUS clauses (§2014:A.4.1 item 24), not claimed per docs/conformance/5/A.4.2.md. Both clauses are refused COBOL1560 at 2014 (run)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSpecialNameClauses.cs#ItemOf",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-4-2; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-4-3",
+ "notes": "In a program that contains programs the binder refuses an item of either clause that has no GLOBAL clause. The programs 2002-SR-12_2_6_2-4-2 and 2002-SR-12_2_6_2-4-3, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

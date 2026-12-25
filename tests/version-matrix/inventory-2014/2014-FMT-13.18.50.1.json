@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-FMT-13.18.50.1",
  "rule-digest": "cb706873d6fc",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure",
- "notes": "Screen handling is not claimed (§2014:A.4.1 item 20; docs/conformance row 2014-DOC-A.4.1-20), the screen description entry, since A.4.1 names no SECURE item. a42-screen-secure is refused by name (COBOL1560) at 2014, rerun. The same holds for every arm of the format, since the clause is refused whole. "
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenSecureClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-secure",
+ "notes": "The grammar rule holds the printed format of the SECURE clause and the binder reads it into the entry, once in an entry. The program scr-show-word-secure shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.50-SECURE/a42-screen-secure (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-9.2.1-p1",
  "rule-digest": "6a334debbb90",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
- "notes": "Screen facility not claimed: §2002:B.3 item 1 makes the screen section, CURSOR/CRT STATUS and screen ACCEPT/DISPLAY processor-dependent and §2002:3.1.5 lets an implementation decline them; the pinned build refuses every screen construct at --std 2002 with COBOL1560. Row is the screen grid description. The citing case 2002-GR-9_2_1-p1 passes but only does arithmetic, never reaching the rule."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Place; src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#VirtualScreen",
+ "test-ref": "conformance:cases/9.2@2002-Screens/2002-GR-9_2_1-p1",
+ "notes": "The virtual screen is a grid of lines and columns, and a column holds one character position of a display or a national item. The program 2002-GR-9_2_1-p1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

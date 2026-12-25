@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.25.2-2",
  "rule-digest": "b8790813e2a6",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.25-FROM/a42-screen-from",
- "notes": "§2014:13.18.25.2 SR2 This rule constrains the category of the source. The FROM clause is part of optional screen handling (§2014:A.4.1 item 14), not claimed (docs/conformance/14/2014-DOC-A.4.1-14.md); a42-screen-from is refused at 2014 with COBOL1560 naming the FROM clause."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#BindTransfers; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#FromLiteral",
+ "test-ref": "conformance:cases/13.16.23@2002-FROM-clause/2002-SR-13_16_23_2-2-2; conformance:cases/13.16.23@2002-FROM-clause/scr-sr-from-a-literal-move-does-not-allow",
+ "notes": "The load of the item is bound as a MOVE to it, and a sending operand that MOVE does not admit is refused. The programs 2002-SR-13_16_23_2-2-2 and scr-sr-from-a-literal-move-does-not-allow, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.25-FROM/a42-screen-from (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.25.2-5",
  "rule-digest": "d1c3e31668fc",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.25-FROM/a42-screen-from",
- "notes": "§2014:13.18.25.2 SR5 This rule bars a zero-length literal. The FROM clause is part of optional screen handling (§2014:A.4.1 item 14), not claimed (docs/conformance/14/2014-DOC-A.4.1-14.md); a42-screen-from is refused at 2014 with COBOL1560 naming the FROM clause."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#FromLiteral",
+ "test-ref": "conformance:cases/13.18.25-FROM/scr-sr-from-a-zero-length-literal",
+ "notes": "A literal of zero length is refused. The program scr-sr-from-a-zero-length-literal, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/13.18.25-FROM/a42-screen-from (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.9.2-1",
  "rule-digest": "4631a0f7b614",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.9-BLINK/a42-screen-blink",
- "notes": "§2014:13.18.9.2 GR1 (group-level BLINK applies to each elementary screen item). BLINK exists only in screen description entries; screen handling is optional and not claimed at 2014 (docs/conformance/4/SCREEN.md, §2014:A.4.1), and a42-screen-blink is refused at 2014 with COBOL1560 naming the BLINK clause."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenAppearance.cs#Attributes",
+ "test-ref": "conformance:wiseowl/cases/13.18.9-BLINK/scr-dump-attributes",
+ "notes": "The attributes of an item are those of its own entry and of the groups above it, so a clause of a group reaches each elementary item under it. The case scr-dump-attributes shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.9-BLINK/a42-screen-blink (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

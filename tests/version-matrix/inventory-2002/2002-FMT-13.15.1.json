@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-FMT-13.15.1",
  "rule-digest": "f1b079a7e270",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
- "notes": "WiseOwl COBOL does not claim the 2002 screen facility, which §2002:B.3 item 1 makes processor-dependent: \"The decision of whether to claim support for a processor-dependent language element is within an implementor's discretion\" (§2002:3.1.5). The absence is specified in the conformance statement (section 11, B.3 item 1; section 4 item 4), and the construct is refused at compile time by name, the warning mechanism §2002:3.1.5 requires for unsupported syntactically-detectable processor-dependent elements: COBOL1560 for the screen section, a screen description entry and its clauses and the CURSOR and CRT STATUS clauses, COBOL1707 for the screen formats of the ACCEPT and DISPLAY statements. kb/Work PB5581."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenDescriptionEntry; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ScreenEntryRules",
+ "test-ref": "conformance:cases/13.15@2002-Screen-description-entry/scr-fmt-screen-description-entry-occurs; conformance:cases/13.15@2002-Screen-description-entry/scr-fmt-screen-description-entry",
+ "notes": "One grammar rule holds the clauses of both formats of the entry, in any order after the entry-name clause; the binder decides from the level-numbers whether the entry is a group or an elementary item and refuses a clause its format does not have. The programs scr-fmt-screen-description-entry-occurs and scr-fmt-screen-description-entry show it through what they print. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

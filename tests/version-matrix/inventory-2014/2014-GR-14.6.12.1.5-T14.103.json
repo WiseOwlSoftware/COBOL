@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-14.6.12.1.5-T14.103",
  "rule-digest": "5532dd378ebe",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
- "test-ref": "conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_103",
- "notes": "§2014:14.6.12.1.5 Table 14 row 103. EC-SCREEN belongs to the screen handling module (§2014:A.4.1 item 10), not claimed (2014-DOC-A.4.1-10); a USE naming it is refused COBOL1707 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#DisplayConditions",
+ "test-ref": "conformance:cases/14.5.12@2002-Condition-handling/scr-show-level-2-name-ec-screen",
+ "notes": "EC-SCREEN is a name of the catalogue of exceptions. The level-2 name covers the five conditions of the module in TURN, USE and the statements that raise. The program scr-show-level-2-name-ec-screen shows it through what it prints. retired-witness: conformance:cases/14.6.12.1@2014-Exception-conditions/2014-GR-14_6_12_1_5-T14_103 (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

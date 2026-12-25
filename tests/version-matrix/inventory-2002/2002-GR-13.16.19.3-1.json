@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-GR-13.16.19.3-1",
  "rule-digest": "df09d7174f86",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase",
- "notes": "§2002:13.16.19.3 GR1: \"When the ERASE clause is specified, a portion of the screen is cleared during the execution ...\" Screen handling is a processor-dependent element (§2002:B.3 item 1; §2002:3.1.5) not claimed at 2002 (docs/conformance/11/2002-DOC-B.3-1.md). Observed: a program with this construct is refused with COBOL1560, which names the section and the clause.",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Clear; src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#ClearToEndOfLine; src/WiseOwl.Cobol.Runtime/Screens/VirtualScreen.cs#ClearToEndOfScreen",
+ "test-ref": "conformance:wiseowl/cases/13.18.21-ERASE/scr-dump-erase-eol-and-eos",
+ "notes": "A DISPLAY clears the part of the screen from the first position of the item before it shows any data. The case scr-dump-erase-eol-and-eos shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.21-ERASE/a42-screen-erase (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
