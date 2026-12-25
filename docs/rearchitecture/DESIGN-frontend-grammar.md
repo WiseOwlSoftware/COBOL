@@ -3125,21 +3125,21 @@ only, never a selector. A phrase NO open statement may take — a second ON SIZE
 INVALID KEY beside its AT END or after its NEXT, a WRITE's INVALID KEY after ADVANCING, a boolean COMPUTE's ON SIZE ERROR
 — is a syntax error that `CobolErrorStrategy` names COBOL2269 from the parser state
 (`ConditionalPhraseAssociation.UnownedPhraseMessage`, which names the selector that ruled the formats out).
-**The presumed reading, last of all too.** Only the screen formats of ACCEPT (§2023:14.9.1.2 Format 3) and
-DISPLAY (§2023:14.9.11.2 Format 2) print [NOT] ON EXCEPTION, and they differ from Format 1 by the CATEGORY of their operand
-— screen-name-1 where Format 1 writes identifier-1 — which the parser cannot see. Selectors still rule the screen format
-out where syntax can (a literal, function-identifier, inline-invocation or second operand, UPON, NO ADVANCING, FROM:
-`Format.Unprinted`); the positioning phrase proves it (`Format.ProvedBy`); and a statement that writes neither holds
-the format only PRESUMED, so a phrase joins it only when no enclosing open statement may take the phrase at the target
-edition by any reading — the superset reading's rule. A legal program never loses a phrase this way (after a device
-ACCEPT / DISPLAY a phrase is an enclosing statement's or the program is in error). An inner screen statement without
-the positioning phrase yields its phrase to an enclosing statement that may take it, where §2023:14.5.3.3 makes it the
-phrase of the inner statement: a departure, until the presumed reading is a parse-time screen-name test. A top-level
-statement whose presumed phrase reaches the binder with an operand that proves to be no screen-name is named COBOL2269 by
-`AcceptDisplayBinder.DeviceFormatPhrase` (Format 1 prints no exception phrase). The phrases
-were once bound to the positioning phrase instead (a rule `screenTail`) to stop that stealing, which left the legal
-unpositioned `ACCEPT screen-name-1 ON EXCEPTION …` a parse error. The presumed reading must become a parse-time
-screen-name test, scoped per program.
+**A format a name's category selects.** Only the screen formats of ACCEPT (§2023:14.9.1.2 Format 3) and
+DISPLAY (§2023:14.9.11.2 Format 2) print [NOT] ON EXCEPTION, and they differ from Format 1 by the CATEGORY of their operand:
+screen-name-1 where Format 1 writes identifier-1. Selectors rule the screen format out where syntax can (a literal,
+function-identifier, inline-invocation or second operand, UPON, NO ADVANCING, FROM: `Format.Unprinted`). A statement is
+written in the screen format when it has one of two things (`Format.ProvedBy`): an operand that is a screen-name, or
+the positioning phrase. The parser knows the screen-names: `ScreenNameScopes` records each screen description entry as
+its rule ends, by source element, and a data division precedes its procedure division. A source element can write the
+screen-names of its own screen section, a contained program also those of the GLOBAL screen records of its containing
+programs (§2023:8.4.6.2.2), a method also those of its factory or instance definition (§2023:13.9.3 SR1): the scope
+`DataNames.DeclaresScreenName` answers for in the binder. So `CALL "P" ON EXCEPTION ACCEPT SG NOT ON EXCEPTION … END-ACCEPT
+END-CALL` gives the NOT phrase to the ACCEPT when SG is a screen-name, and `DELETE FILE F ON EXCEPTION DISPLAY X NOT ON
+EXCEPTION …` gives it to the DELETE when X is a data item. A statement with neither proof that is followed by an
+exception phrase no enclosing statement may take is COBOL2269 from the parser state, which names the two proofs. The
+phrases are the statement's own `conditionalPhrases` and no tail of the positioning phrase, because the printed formats
+put the two in independent brackets: `ACCEPT screen-name-1 ON EXCEPTION …` is the screen format.
 One consequence for error recovery: an owner's `conditionalPhrases` is entered, and so added to the tree, even when no
 phrase is written, so a hint that asks which construct ENDED just before the offending token descends through
 `ParseTreeTail.LastWrittenRuleChild` (ACCEPT … FROM / DISPLAY … UPON's mnemonic suffix, SEARCH ALL's second WHEN),
