@@ -270,7 +270,7 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
+60 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.2.3.2-Initial-state/l1c15_initial_container_resets_nested`
 - `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-1`
@@ -284,6 +284,7 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-exception`
 - `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-not-exception`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/1985-GR-VI_5_7_1-p1`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf24_04`
 - `conformance-suite/cases/X.1@1985-INTRODUCTION-TO-THE-INTER-PROGRAM-COMMUNICATION/1985-GR-X_1_1-p1`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-FMT-X_5_2_2`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-1`
@@ -325,6 +326,7 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb7952_content_slice_of_numeric`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/pb8220_call_overflow_or_exception`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-call-common-program-of-an-outer-program`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-call-one-item-for-two-parameters`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-call-using-a-communication-record`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-call-using-file-and-linkage-records`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/r85-state-of-an-indirectly-contained-program`

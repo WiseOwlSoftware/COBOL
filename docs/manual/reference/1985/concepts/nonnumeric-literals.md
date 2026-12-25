@@ -119,8 +119,9 @@ SAY "HELLO"
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
+16 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.2-ADD/pb8105-add-operand-literal`
 - `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-161-positions`
 - `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-161-positions-control`
 - `conformance-suite/cases/8.3.1.2.1@2002-ALPHANUMERIC-LITERALS/g2002-alnum-literal-zero-length-quote`

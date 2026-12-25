@@ -152,7 +152,7 @@ CLOSE A CLOSED FILE: 42
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record`
 - `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record-control`
@@ -171,8 +171,10 @@ CLOSE A CLOSED FILE: 42
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_f17_01`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_y94`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5627-file-status-edited-85`
+- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5627-file-status-edited-85-control`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5627-file-status-file-section-85`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5627-file-status-occurs-85`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5801_file_status_level66_85`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/pb5870_file_status_group_item_85`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_f20_02-use-85`
 <!-- /generated:proven-by -->

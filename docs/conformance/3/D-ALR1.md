@@ -17,5 +17,5 @@
   `unit:ReturningSeedTests.No_Receiver_Gives_The_Declared_Picture_Length`,
   `unit:ReturningSeedTests.Zero_Length_Receiver_Gives_A_Zero_Length_Item`,
   `conformance:cases/_unassigned/pb1167-inline-invocation-returning-any-length`,
-  `conformance:cases/_unassigned/pb1167-any-length-returning-property-method`,
+  `conformance:cases/13.18.2-ANY-LENGTH/pb1167-any-length-returning-property-method`,
   `conformance:cases/14.8.3.3-Elementary-items/pb1167-returning-fixed-sender-any-length-receiver`.

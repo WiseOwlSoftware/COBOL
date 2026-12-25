@@ -154,7 +154,7 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-86 conformance-suite test(s) name a rule of this entry in their header:
+100 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.10-ASIN-function/asin-alphanumeric-argument`
 - `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`
@@ -166,13 +166,18 @@ OBO
 - `conformance-suite/cases/15.57-LOWER-CASE-function/character_arguments_of_the_character_functions`
 - `conformance-suite/cases/15.57-LOWER-CASE-function/lower-case-numeric-argument`
 - `conformance-suite/cases/15.60-MEAN-function/mean-alphanumeric-argument`
+- `conformance-suite/cases/15.60-MEAN-function/mean-alphanumeric-later-argument`
 - `conformance-suite/cases/15.61-MEDIAN-function/median-alphanumeric-argument`
+- `conformance-suite/cases/15.61-MEDIAN-function/median-alphanumeric-later-argument`
 - `conformance-suite/cases/15.62-MIDRANGE-function/midrange-alphanumeric-argument`
+- `conformance-suite/cases/15.62-MIDRANGE-function/midrange-alphanumeric-later-argument`
 - `conformance-suite/cases/15.70-ORD-function/ord-numeric-argument`
 - `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-1`
 - `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-2`
+- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-later-argument`
 - `conformance-suite/cases/15.75-RANDOM-function/random-alphanumeric-argument`
 - `conformance-suite/cases/15.76-RANGE-function/range-alphanumeric-argument`
+- `conformance-suite/cases/15.76-RANGE-function/range-alphanumeric-later-argument`
 - `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-1`
 - `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-2`
 - `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-argument`
@@ -181,24 +186,31 @@ OBO
 - `conformance-suite/cases/15.82-SIN/sin-alphanumeric-argument`
 - `conformance-suite/cases/15.84-SQRT-function/sqrt-alphanumeric-argument`
 - `conformance-suite/cases/15.86-STANDARD-DEVIATION-function/standard-deviation-alphanumeric-argument`
+- `conformance-suite/cases/15.86-STANDARD-DEVIATION-function/standard-deviation-alphanumeric-later-argument`
 - `conformance-suite/cases/15.89-TAN/tan-alphanumeric-argument`
 - `conformance-suite/cases/15.9-ANNUITY-function/annuity-alphanumeric-argument`
 - `conformance-suite/cases/15.97-UPPER-CASE-function/upper-case-numeric-argument`
 - `conformance-suite/cases/15.98-VARIANCE-function/variance-alphanumeric-argument`
+- `conformance-suite/cases/15.98-VARIANCE-function/variance-alphanumeric-later-argument`
 - `conformance-suite/cases/8.4.3.2-Function-identifier/pb7805-function-receiving`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-annuity-argument-2-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-always-an-integer-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-classes-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-char-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-date-of-integer-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-day-of-integer-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-a-quotient`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-an-item-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-receiving-item`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-as-a-sending-item`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-date-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-day-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-arguments-of-two-classes`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-numeric-argument-first`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-min-arguments-of-two-classes`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-min-numeric-argument-first`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-1-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-a-sending-item`
@@ -206,7 +218,9 @@ OBO
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-c-of-a-numeric-item`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numval-of-a-numeric-item`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-max-arguments-of-two-classes`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-max-numeric-argument-first`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-min-arguments-of-two-classes`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-min-numeric-argument-first`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-random-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-sum-of-an-alphanumeric-item`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-FMT-IV_4_3_8_3_2`

@@ -228,7 +228,7 @@ AMOUNT=02.5
 ## Proven by
 
 <!-- generated:proven-by -->
-29 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/pb5386_arith_receiver_identified_at_store`
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-1`
@@ -237,6 +237,12 @@ AMOUNT=02.5
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2`
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-2-2`
 - `conformance-suite/cases/14.9.11@2014-DIVIDE-statement/2014-SR-14_9_11_2-3`
+- `conformance-suite/cases/14.9.12-DIVIDE/divide-by-a-nonnumeric-literal`
+- `conformance-suite/cases/14.9.12-DIVIDE/divide-by-a-nonnumeric-literal-control`
+- `conformance-suite/cases/14.9.12-DIVIDE/divide-by-alphanumeric-dividend`
+- `conformance-suite/cases/14.9.12-DIVIDE/divide-by-alphanumeric-divisor`
+- `conformance-suite/cases/14.9.12-DIVIDE/divide-second-giving-receiver-alphanumeric`
+- `conformance-suite/cases/14.9.12-DIVIDE/divide-second-receiver-edited`
 - `conformance-suite/cases/14.9.12-DIVIDE/pb155-divide-into-alpha`
 - `conformance-suite/cases/14.9.12-DIVIDE/pb8105-divide-operand-identifier`
 - `conformance-suite/cases/14.9.12-DIVIDE/pb8105-divide-operand-literal`
@@ -251,6 +257,8 @@ AMOUNT=02.5
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-GR-VI_6_11_4-6`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-SR-VI_6_11_3-3`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-SR-VI_6_11_3-3-control`
+- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/divide-1985-composite-of-giving-items`
+- `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/divide-1985-composite-of-giving-items-ok`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_bf14_04`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_04`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_05`

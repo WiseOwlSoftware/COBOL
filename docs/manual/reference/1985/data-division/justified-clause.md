@@ -115,7 +115,7 @@ left, and at the left of `L-NAME` with spaces on the right. A long value loses i
 ## Proven by
 
 <!-- generated:proven-by -->
-21 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb512-justified-on-a-group`
 - `conformance-suite/cases/13.16-Data-description/pb512-justified-on-a-group-ok`
@@ -124,8 +124,10 @@ left, and at the left of `L-NAME` with spaces on the right. A long value loses i
 - `conformance-suite/cases/13.18.32-JUSTIFIED/justified-on-a-numeric-item-ok`
 - `conformance-suite/cases/13.18.32-JUSTIFIED/l1c16_justified_spellings`
 - `conformance-suite/cases/13.18.32-JUSTIFIED/pb339_into_current_record_85`
+- `conformance-suite/cases/13.18.32@2014-JUSTIFIED-clause/2014-SR-13_18_32_2-3`
 - `conformance-suite/cases/13.18.32@2014-JUSTIFIED-clause/2014-SR-13_18_32_2-3-2`
 - `conformance-suite/cases/13.18.32@2014-JUSTIFIED-clause/2014-SR-13_18_32_2-3-2-ok`
+- `conformance-suite/cases/13.18.32@2014-JUSTIFIED-clause/2014-SR-13_18_32_2-3-control`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/justified-on-an-index-item-85-ok`
 - `conformance-suite/cases/VI.5.6@1985-JUSTIFIED-CLAUSE/g85_f07_03`

@@ -256,11 +256,12 @@ SIZE ERROR
 ## Proven by
 
 <!-- generated:proven-by -->
-42 conformance-suite test(s) name a rule of this entry in their header:
+44 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.5-SIZE-ERROR-phrase-and-size-error/suite14_size_error_negative_result`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/corresponding_occurs_and_redefines_in_the_receiver_alone`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_arith_numeric_pairs`
+- `conformance-suite/cases/14.7.6-CORRESPONDING/l1c04_corr_occurs_redefines_subordinate`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/pb229_corresponding_filler_group_rule4`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/pb391_corresponding_rule2_table16_85`
 - `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_elementary_to_group`
@@ -268,6 +269,7 @@ SIZE ERROR
 - `conformance-suite/cases/14.7.6-CORRESPONDING/suite14_corresponding_qualifiers_and_no_name`
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_mixed_descriptions`
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
+- `conformance-suite/cases/14.9.8-COMPUTE/pb157_compute_multi_sizeerr`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/g85_f04_05`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_1-p1`
 - `conformance-suite/cases/VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS/1985-GR-VI_6_4_2-3`
