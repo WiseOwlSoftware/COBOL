@@ -18,7 +18,7 @@
   {"test": "1985-GR-VII_4_4_4-12-use-85", "test-digest": "f370c6969bf6b6f8", "shows": ["s46"], "how": "read", "reader": "opus"},
   {"test": "e85-seq-open-of-open-file", "test-digest": "df086d6261a136bf", "shows": ["s41"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_01-use-85", "test-digest": "a27bdd5ef4f8ec2c", "shows": ["s43"], "how": "read", "reader": "opus"},
-  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["s44-size"], "how": "read", "reader": "opus"},
+  {"test": "g85_f18_03-use-85", "test-digest": "39773a212dc3a241", "shows": ["s44-size"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": ["s44-larger"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["s44-smaller"], "how": "read", "reader": "opus"},
   {"test": "pb5197_record_contains_range_documents_1985", "test-digest": "a4db12466d2fecdc", "shows": [], "how": "read", "reader": "opus"}]}

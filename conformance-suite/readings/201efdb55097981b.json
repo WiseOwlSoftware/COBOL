@@ -11,6 +11,8 @@
   {"test": "constant-indirect-cycle-ok", "test-digest": "a62d1e920ab7abec", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "constant-literal-of-itself", "test-digest": "df9bcf3978cc3be1", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "constant-literal-of-itself-ok", "test-digest": "17065b6813f2c683", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-literals-of-each-other", "test-digest": "c1308ff83f68e887", "shows": ["literal-indirect"], "how": "read", "reader": "opus"},
+  {"test": "constant-literals-of-each-other-ok", "test-digest": "bd8383b40bc14fea", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "constant_byte_length_and_literal_operands", "test-digest": "0247341441da4a25", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "g2con01_cd_constant_entries", "test-digest": "0a62688aea53a59c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1231-constant-direct-cycle", "test-digest": "13286b3cba5b32cd", "shows": ["direct"], "how": "read", "reader": "opus"},

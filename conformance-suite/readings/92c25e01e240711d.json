@@ -4,5 +4,5 @@
   {"id": "sort-merge", "text": "records under a sort-merge file description entry are internal", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "with EXTERNAL the data records and the data items attain the external attribute", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "d06281fb4f713b76", "shows": ["file", "external"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "fb8183e1c0dd8a40", "shows": ["file", "external"], "how": "read", "reader": "opus"},
   {"test": "sort-records-of-one-name-are-internal-85", "test-digest": "bc3bf1495fdd492b", "shows": ["sort-merge"], "how": "read", "reader": "opus"}]}

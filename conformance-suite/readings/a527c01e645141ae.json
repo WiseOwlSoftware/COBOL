@@ -3,4 +3,4 @@
   {"id": "delimit", "text": "the terminators end the scope of a statement", "observable": "yes", "restricts": "no"},
   {"id": "types", "text": "the two types", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.4.4", "quote": "Scope terminators are of two types: explicit and implicit"}],
  "pairs": [
-  {"test": "w85_pb7024_scope_terminators", "test-digest": "f5791c4211c29338", "shows": ["delimit"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7024_scope_terminators", "test-digest": "7ac95b1a0e4a7d18", "shows": ["delimit"], "how": "read", "reader": "opus"}]}

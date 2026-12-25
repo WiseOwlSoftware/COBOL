@@ -9,5 +9,5 @@
   {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["min"], "how": "read", "reader": "opus"},
   {"test": "pb6070_line_sequential_varying_max_above_descriptions", "test-digest": "1f20eb1a645b7dee", "shows": ["variable", "max"], "how": "read", "reader": "opus"},
-  {"test": "record_varying_maximum_above_the_record", "test-digest": "8ec98fd889bf520f", "shows": ["variable", "max"], "how": "read", "reader": "opus"},
+  {"test": "record_varying_maximum_above_the_record", "test-digest": "1b1d769b1c1c1cba", "shows": ["variable", "max"], "how": "read", "reader": "opus"},
   {"test": "suite23_record_size_out_of_range", "test-digest": "1f06aaac28b98f6c", "shows": ["min"], "how": "read", "reader": "claude-sonnet-5-6"}]}

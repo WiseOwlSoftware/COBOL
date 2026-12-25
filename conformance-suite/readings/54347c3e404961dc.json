@@ -4,4 +4,4 @@
   {"id": "page", "text": "END-OF-PAGE and NOT END-OF-PAGE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_6_4_2_1_1-3", "test-digest": "9d218002674d4a64", "shows": ["key"], "how": "read", "reader": "opus"},
-  {"test": "g85_x38", "test-digest": "d01179bd42a50a26", "shows": ["key", "page"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_x38", "test-digest": "5dbbaebe9ebe9b41", "shows": ["key", "page"], "how": "read", "reader": "opus"}]}

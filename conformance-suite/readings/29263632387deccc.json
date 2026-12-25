@@ -7,5 +7,5 @@
   {"id": "absent23", "text": "23 for a record that does not exist or an optional file that is not present", "observable": "yes", "restricts": "no"},
   {"id": "boundary24", "text": "24 for a write beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.1.3.4", "quote": "The implementor specifies the manner in which these boundaries are defined"}],
  "pairs": [
-  {"test": "g85_f16_04", "test-digest": "9a45821198ad7004", "shows": ["seq21", "prime22", "alt-write22", "absent23"], "how": "read", "reader": "opus"},
+  {"test": "g85_f16_04", "test-digest": "6f64536a745e9313", "shows": ["seq21", "prime22", "alt-write22", "absent23"], "how": "read", "reader": "opus"},
   {"test": "g85_f16_07", "test-digest": "279c3cc7393e5fa4", "shows": ["seq21", "alt-rewrite22", "absent23"], "how": "read", "reader": "sonnet"}]}

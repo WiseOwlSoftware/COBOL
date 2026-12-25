@@ -4,4 +4,4 @@
   {"id": "subordinate", "text": "any data item subordinate to it is external", "observable": "yes", "restricts": "no"},
   {"id": "internal", "text": "a record or data item without the external attribute is part of the internal data of its program", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "d06281fb4f713b76", "shows": ["record", "subordinate", "internal"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-X_1_3_2-p1", "test-digest": "fb8183e1c0dd8a40", "shows": ["record", "subordinate", "internal"], "how": "read", "reader": "opus"}]}

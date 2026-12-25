@@ -4,6 +4,6 @@
   {"id": "format", "text": "the FORMAT translation takes place", "observable": "yes", "restricts": "no"},
   {"id": "padding", "text": "padding characters are added or deleted as necessary", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "format_presents_the_sign_ahead", "test-digest": "1de55d9f29e85d4f", "shows": ["format"], "how": "read", "reader": "opus"},
   {"test": "suite23_code_set_translated_both_ways", "test-digest": "4ee3338c03cc656e", "shows": ["code-set"], "how": "read", "reader": "opus"},
   {"test": "suite23_records_translated_and_padded", "test-digest": "dca78b707b9542e6", "shows": ["padding"], "how": "read", "reader": "opus"}]}
