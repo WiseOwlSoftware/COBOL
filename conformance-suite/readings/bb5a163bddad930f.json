@@ -1,4 +1,6 @@
 {"rule-digest": "bb5a163bddad930f",
  "parts": [
   {"id": "form", "text": "VALIDATE is followed by one or more identifiers", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-FMT-14_8_46_1", "test-digest": "48dc352a58d2c55e", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["form"], "how": "read", "reader": "opus"}]}

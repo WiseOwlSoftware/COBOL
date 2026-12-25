@@ -1,10 +1,19 @@
 {"rule-digest": "070dc58cf2100998",
  "parts": [
-  {"id": "results", "text": "the results of floating insertion editing", "observable": "yes", "restricts": "no"},
   {"id": "exclusive", "text": "the floating insertion characters are mutually exclusive in a given PICTURE character-string", "observable": "yes", "restricts": "yes"},
   {"id": "two-ways", "text": "there are only two ways of representing floating insertion editing", "observable": "yes", "restricts": "yes"},
-  {"id": "left-of-point", "text": "at least one of the insertion characters must be to the left of the decimal point", "observable": "yes", "restricts": "yes"}],
+  {"id": "left-of-point", "text": "at least one of the insertion characters must be to the left of the decimal point", "observable": "yes", "restricts": "yes"},
+  {"id": "string", "text": "the string, its simple insertion characters and its limits", "observable": "yes", "restricts": "no"},
+  {"id": "partial", "text": "to the left of the point only: one character before the first nonzero digit or the point", "observable": "yes", "restricts": "no"},
+  {"id": "whole", "text": "every numeric position: as before, and spaces for zero", "observable": "yes", "restricts": "no"},
+  {"id": "signs", "text": "+ and - by the sign of the value", "observable": "yes", "restricts": "no"},
+  {"id": "truncation", "text": "the value after truncation is edited", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-picture-float-right-of-point-flagged", "test-digest": "89594768577eb971", "shows": ["left-of-point"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VI_5_9_5-7", "test-digest": "ee84970a603b1002", "shows": ["string", "partial", "whole", "signs", "truncation"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-float-right-of-point-flagged", "test-digest": "89594768577eb971", "shows": ["left-of-point"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-floating-part-of-fraction-flagged", "test-digest": "47d3357e21378f93", "shows": ["two-ways"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["exclusive"], "how": "read", "reader": "sonnet"}]}
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["exclusive"], "how": "read", "reader": "opus"},
+  {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["string", "whole", "signs", "truncation"], "how": "read", "reader": "opus"},
+  {"test": "pb8165_decimal_point_ends_editing_strings", "test-digest": "4c9eaf4f63f852d7", "shows": ["string"], "how": "read", "reader": "opus"},
+  {"test": "pb8165_decimal_point_ends_editing_strings_comma", "test-digest": "8b6bf22917ed582d", "shows": ["string"], "how": "read", "reader": "opus"}]}

@@ -3,4 +3,6 @@
   {"id": "count", "text": "the number of subscripts shall equal the number of OCCURS clauses in the description of the table element being referenced", "observable": "yes", "restricts": "yes"},
   {"id": "order", "text": "the subscripts are written in the order of successively less inclusive dimensions of the table", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb877-subscript-count-mismatch", "test-digest": "d8cee4aa1ef0b06f", "shows": ["count"], "how": "read", "reader": "opus"}]}
+  {"test": "pb877-subscript-count-mismatch", "test-digest": "d8cee4aa1ef0b06f", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "pb877-subscript-count-mismatch-control", "test-digest": "2d3ed066ca8ef04a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb877_subscripted_subscript", "test-digest": "4964ccd225d7248e", "shows": ["order"], "how": "read", "reader": "opus"}]}

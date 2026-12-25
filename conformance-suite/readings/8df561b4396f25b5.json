@@ -2,4 +2,6 @@
  "parts": [
   {"id": "open", "text": "UNLOCK of a file connector that is not in an open mode is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_43_3-2", "test-digest": "7542c5f4c2a44060", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_43_3-2", "test-digest": "7542c5f4c2a44060", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["open"], "how": "read", "reader": "opus"},
+  {"test": "unlock_not_open_42", "test-digest": "18907fec32f5924e", "shows": ["open"], "how": "read", "reader": "opus"}]}

@@ -10,4 +10,5 @@
  "pairs": [
   {"test": "1985-GR-VI_6_21_4-10", "test-digest": "a01a6f5e65399a69", "shows": ["times", "until", "varying"], "how": "read", "reader": "opus"},
   {"test": "g85_bf17_02", "test-digest": "d3177e2e6656a794", "shows": ["three"], "how": "read", "reader": "opus"},
+  {"test": "perform-after-variable-changed-in-the-range-85", "test-digest": "0ee20441956ec407", "shows": ["after-change"], "how": "read", "reader": "opus"},
   {"test": "r85-perform-varying-operands-changed", "test-digest": "583bb642f2d5ce94", "shows": ["changes", "each-time"], "how": "read", "reader": "opus"}]}

@@ -10,4 +10,5 @@
   {"test": "SR-6_4_2-3-separator", "test-digest": "755869c0af6b4609", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-6_4_2-3-separator-control", "test-digest": "a516ca060f747f7b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2002-free-comment-indicator-split", "test-digest": "40f5daed9068268e", "shows": ["indicator"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002-free-comment-indicator-split-control", "test-digest": "123487987f03e6d1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-replace-pseudo-text-delimiter-split", "test-digest": "89c4d20b47bb2444", "shows": ["separator"], "how": "read", "reader": "opus"}]}

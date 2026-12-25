@@ -7,4 +7,12 @@
   {"test": "compute-alphanumeric-receiver", "test-digest": "e07f8de80b266fdf", "shows": ["refused"], "how": "read", "reader": "opus"},
   {"test": "compute-numeric-receiver", "test-digest": "ad16adb6e70d632e", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "compute_assigns_each_receiver", "test-digest": "0123cc8e84ede6e7", "shows": ["numeric", "edited"], "how": "read", "reader": "sonnet"},
-  {"test": "pb128_resultant_categories", "test-digest": "0221154a3b9dc1d4", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "float_edited", "test-digest": "87bd1e0918667687", "shows": ["edited"], "how": "read", "reader": "opus"},
+  {"test": "g2cmp01_numeric_receivers", "test-digest": "6227b7b50ff9e06f", "shows": ["numeric", "edited"], "how": "read", "reader": "opus"},
+  {"test": "pb128_resultant_categories", "test-digest": "0221154a3b9dc1d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_compute_receivers_85", "test-digest": "10f73a5c96e69491", "shows": ["numeric", "edited"], "how": "read", "reader": "opus"},
+  {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["edited"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-receiver-alphanumeric", "test-digest": "c0ce86dd36917893", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-receiver-alphanumeric-ok", "test-digest": "dc9f07cf2d93f5a6", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-receiver-group", "test-digest": "b33012494996031b", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "s14-compute-receiver-group-ok", "test-digest": "36b8a8d446c1f855", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

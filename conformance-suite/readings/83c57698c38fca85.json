@@ -1,4 +1,6 @@
 {"rule-digest": "83c57698c38fca85",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "generate_inactive_both_operands", "test-digest": "f557c36f445e318a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb326_ec_report_active_inactive", "test-digest": "41fb4221a7bab408", "shows": ["rule"], "how": "read", "reader": "opus"}]}

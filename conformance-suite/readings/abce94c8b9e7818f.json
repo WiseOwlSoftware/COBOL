@@ -4,5 +4,10 @@
   {"id": "receiving", "text": "except as follows: As a receiving operand of any statement.", "observable": "yes", "restricts": "yes"},
   {"id": "characteristics", "text": "Where the rules associated with the general formats require the data item being referenced to have particular characteristics and the evaluation of the function would not have these characteristics.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-IV_4_3_8_3_3-3", "test-digest": "8c01137d80154c0b", "shows": ["anywhere"], "how": "read", "reader": "opus"},
   {"test": "alphanumeric-function-as-an-arithmetic-operand", "test-digest": "8e5be3dcea6733a4", "shows": ["characteristics"], "how": "read", "reader": "opus"},
-  {"test": "function-as-a-receiving-operand", "test-digest": "6d9f80cacb55e2ae", "shows": ["receiving"], "how": "read", "reader": "opus"}]}
+  {"test": "alphanumeric-function-as-an-arithmetic-operand-control", "test-digest": "e57b207256f7c675", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fn85-function-as-a-receiving-item", "test-digest": "dcd15c48a07efa11", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "function-as-a-receiving-operand", "test-digest": "6d9f80cacb55e2ae", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "function-as-a-receiving-operand-control", "test-digest": "bdf2279cb63fb810", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f04_08", "test-digest": "2dd6ffef8b45be81", "shows": ["anywhere"], "how": "read", "reader": "opus"}]}

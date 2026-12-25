@@ -3,4 +3,7 @@
   {"id": "not-written", "text": "an unsuccessful WRITE adds no record", "observable": "yes", "restricts": "no"},
   {"id": "area", "text": "it leaves the record area as it was", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "the I-O status tells the cause", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_8_47_3-13", "test-digest": "6f091475304c1360", "shows": ["not-written", "area", "status"], "how": "read", "reader": "opus"},
+  {"test": "pb5125_relative_write_key_range", "test-digest": "b431e5ed0261ce07", "shows": ["not-written", "area"], "how": "read", "reader": "opus"},
+  {"test": "write_unsuccessful_keeps_record_area", "test-digest": "0564cbd8f27f8b7f", "shows": ["not-written", "area", "status"], "how": "read", "reader": "opus"}]}

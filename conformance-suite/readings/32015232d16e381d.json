@@ -1,4 +1,8 @@
 {"rule-digest": "32015232d16e381d",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "delete_file_absent", "test-digest": "bdc250865afdc5d5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3237_delete_file_handled_warning_by_use_declarative_skips_not_on_exception", "test-digest": "1ff519e98ae2624a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3237_delete_file_handled_warning_by_when_phrase_skips_not_on_exception", "test-digest": "52b3d83bb298592c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3237_delete_file_unhandled_warning_runs_not_on_exception", "test-digest": "dd1497597cabd2f1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

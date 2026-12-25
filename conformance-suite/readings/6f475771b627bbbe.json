@@ -1,8 +1,13 @@
 {"rule-digest": "6f475771b627bbbe",
  "parts": [
   {"id": "same", "text": "the corresponding formal parameter or argument shall be described with the same class-name", "observable": "yes", "restricts": "yes"},
-  {"id": "phrases", "text": "the FACTORY and ONLY phrases shall be the same", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory", "text": "the FACTORY phrases shall be the same", "observable": "yes", "restricts": "yes"},
+  {"id": "only", "text": "the ONLY phrases shall be the same", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_1-3", "test-digest": "4340b93769a359ed", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "argument-of-a-subclass-by-reference", "test-digest": "9c38114c79bb97d2", "shows": ["same"], "how": "read", "reader": "sonnet"},
-  {"test": "argument_of_the_same_class_and_interface", "test-digest": "5c9111ad4ce4b44d", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-SR-14_7_1_2_1-3-2", "test-digest": "3d8615bc0e98f658", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "argument-of-a-subclass-by-reference", "test-digest": "9c38114c79bb97d2", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "argument_of_the_same_class_and_interface", "test-digest": "5c9111ad4ce4b44d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-factory-differs", "test-digest": "d979efddc2270616", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-legal", "test-digest": "7f850305047ff48f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-only-differs", "test-digest": "6fe75446bce4167a", "shows": ["only"], "how": "read", "reader": "opus"}]}

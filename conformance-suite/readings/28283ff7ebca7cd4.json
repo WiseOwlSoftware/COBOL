@@ -1,4 +1,8 @@
 {"rule-digest": "28283ff7ebca7cd4",
  "parts": [
   {"id": "delimiter", "text": "literal-1 or identifier-2 is the delimiter", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_8_44_3-3", "test-digest": "6877ca195f9fcaa9", "shows": ["delimiter"], "how": "read", "reader": "opus"},
+  {"test": "da4_function_sending_operand", "test-digest": "76725ad2313d92f3", "shows": ["delimiter"], "how": "read", "reader": "opus"},
+  {"test": "l1c35_unstring_multichar_delimiter", "test-digest": "9b1790c8d13c587c", "shows": ["delimiter"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["delimiter"], "how": "read", "reader": "opus"}]}

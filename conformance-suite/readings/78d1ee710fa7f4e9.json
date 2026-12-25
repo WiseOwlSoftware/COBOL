@@ -1,4 +1,6 @@
 {"rule-digest": "78d1ee710fa7f4e9",
  "parts": [
   {"id": "keys", "text": "a record that was written can be reached through each of its keys", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g2_write_indexed_keys", "test-digest": "0d1b96d5f321130e", "shows": ["keys"], "how": "read", "reader": "opus"},
+  {"test": "l1_write_indexed_every_key", "test-digest": "c93c320ec2db4c33", "shows": ["keys"], "how": "read", "reader": "opus"}]}

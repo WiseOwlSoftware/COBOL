@@ -1,4 +1,5 @@
 {"rule-digest": "88e7362beca90c5a",
  "parts": [
   {"id": "status-71", "text": "a character outside the set for line sequential files makes the WRITE unsuccessful with status 71", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "line_sequential_one_character_set_2023", "test-digest": "0a5af80a3fa77946", "shows": ["status-71"], "how": "read", "reader": "opus"}]}

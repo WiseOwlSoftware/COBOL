@@ -1,4 +1,6 @@
 {"rule-digest": "bca6335f01540a61",
  "parts": [
   {"id": "form", "text": "UNLOCK file-name with RECORD, RECORDS or neither", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "FMT-14_9_47_2", "test-digest": "7ab373573b14e29f", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "suite14_unlock_forms", "test-digest": "639c414a03418199", "shows": ["form"], "how": "read", "reader": "opus"}]}

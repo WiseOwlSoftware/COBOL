@@ -3,4 +3,8 @@
   {"id": "synonym", "text": "EOP does what END-OF-PAGE does", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-24", "test-digest": "694f39e301cfc7b5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_47_2-19", "test-digest": "0c7df8c1f36bada2", "shows": ["synonym"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_51_3-20", "test-digest": "f8b484ceabff2f58", "shows": ["synonym"], "how": "read", "reader": "opus"},
+  {"test": "l1c37_write_eop_spelling", "test-digest": "a9c15a9a9fe3e4a9", "shows": ["synonym"], "how": "read", "reader": "opus"},
+  {"test": "pb5620_write_eop_before_lock_2002", "test-digest": "72874e9c0bb914d3", "shows": ["synonym"], "how": "read", "reader": "opus"},
   {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": [], "how": "read", "reader": "sonnet"}]}

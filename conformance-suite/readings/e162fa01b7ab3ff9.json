@@ -16,4 +16,4 @@
   {"test": "pb7954_returning_float_every_storage", "test-digest": "056818ab8dd43ef2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8220_call_prototype_exception", "test-digest": "8e13faeb6fd32c8c", "shows": ["prototype", "prototype-exception"], "how": "read", "reader": "sonnet"},
   {"test": "suite14-call-returning-before-using", "test-digest": "ba81eb8274e1cec7", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "suite14_call_three_formats", "test-digest": "cdc07ea1369d0751", "shows": ["overflow", "exception"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_call_three_formats", "test-digest": "600ac3274191961a", "shows": ["overflow", "exception"], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,6 @@
   {"id": "level-88", "text": "unless that VALUE clause is specified in an entry with the level-number 88", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb550-value-in-redefining-entry", "test-digest": "a5fe0cb0edb4e119", "shows": ["entry"], "how": "read", "reader": "opus"},
+  {"test": "pb550-value-in-redefining-entry-ok", "test-digest": "7e74981d6399d2ec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7029-redefines-working-storage-85", "test-digest": "a4ac6f105cf6b6ee", "shows": ["level-88"], "how": "read", "reader": "opus"},
   {"test": "redefines-value-in-subordinate-entry", "test-digest": "95d78f800c5fb10e", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

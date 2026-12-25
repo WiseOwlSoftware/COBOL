@@ -4,6 +4,10 @@
   {"id": "statements", "text": "in the procedure division only between statements", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-7_3_14_3-1", "test-digest": "643454b67a3a9a75", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2014-flag-02-inside-a-clause", "test-digest": "5523f93298c31420", "shows": ["clauses"], "how": "read", "reader": "opus"},
+  {"test": "g2014-flag-02-inside-a-clause-control", "test-digest": "160020dc61838273", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2014-flag-02-inside-a-statement", "test-digest": "abcf7a55c4974ae4", "shows": ["statements"], "how": "read", "reader": "opus"},
+  {"test": "g2014-flag-02-inside-a-statement-control", "test-digest": "c5064e0111b031d7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_flag_02_between_clauses_and_statements", "test-digest": "82ff55375ed99daf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23-flag-02-inside-a-clause", "test-digest": "4a7d5aff6afa86fc", "shows": ["clauses"], "how": "read", "reader": "opus"},
   {"test": "suite23-flag-02-inside-a-statement", "test-digest": "37c740ac7a88d2b0", "shows": ["statements"], "how": "read", "reader": "opus"},

@@ -1,4 +1,6 @@
 {"rule-digest": "7c605df1b38bc8be",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-FMT-14_8_16_1", "test-digest": "2bcdca44c8d0e5e4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb412_go_to_general_formats", "test-digest": "35e9efb4316d7373", "shows": ["rule"], "how": "read", "reader": "opus"}]}

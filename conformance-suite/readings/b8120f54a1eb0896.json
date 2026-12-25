@@ -1,4 +1,8 @@
 {"rule-digest": "b8120f54a1eb0896",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "single-deleted", "text": "with single record locking a lock on the deleted record is released at the completion of the DELETE statement", "observable": "yes", "restricts": "no"},
+  {"id": "single-other", "text": "with single record locking a lock on another record is released at the beginning of the DELETE statement", "observable": "yes", "restricts": "no"},
+  {"id": "multiple", "text": "with multiple record locking the locks on the deleted record are released", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb242_delete_lock_release_indexed", "test-digest": "f292f9290f74a585", "shows": ["single-deleted", "single-other"], "how": "read", "reader": "opus"},
+  {"test": "pb242_delete_record_lock_release", "test-digest": "f50a234120fcace1", "shows": ["single-deleted", "single-other", "multiple"], "how": "read", "reader": "opus"}]}

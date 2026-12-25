@@ -5,4 +5,10 @@
   {"id": "unsigned", "text": "If the literal is unsigned, the literal is nonnegative.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-8_3_1_2_2_1-2", "test-digest": "130124487a931f53", "shows": ["leftmost"], "how": "read", "reader": "opus"},
-  {"test": "pb1445-value-double-sign", "test-digest": "9ce5718a4cd01336", "shows": ["one-sign"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_3_1_2_2_1-2-control", "test-digest": "f8c2f7752b33aae1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1445-value-double-sign", "test-digest": "9ce5718a4cd01336", "shows": ["one-sign"], "how": "read", "reader": "opus"},
+  {"test": "pb1445-value-double-sign-control", "test-digest": "193443ae407ba4e8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1445_signed_literal_forms", "test-digest": "86b7cf86a3ebe42c", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "pb1445_signed_literal_leftmost_sign", "test-digest": "45a04cc361ce7e78", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "pb3962_figurative_zero_before_a_signed_literal", "test-digest": "f5e1c2abbab3f996", "shows": ["unsigned"], "how": "read", "reader": "opus"},
+  {"test": "pb4278-hyphen-inside-a-word", "test-digest": "a4fb3fb55889ad15", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}

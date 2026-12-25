@@ -1,4 +1,6 @@
 {"rule-digest": "403f4422c5393d39",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_8_13_3-9", "test-digest": "084834eaf1f694f4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "exit_perform_multilevel", "test-digest": "f6d9ba7fa38bdc63", "shows": ["rule"], "how": "read", "reader": "opus"}]}

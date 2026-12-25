@@ -1,4 +1,5 @@
 {"rule-digest": "b9c2d0f473563526",
  "parts": [
   {"id": "duplicates", "text": "an alternate key may repeat only with DUPLICATES, and the duplicates are then read in the order in which they were written", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "GR-14_9_51_4-40", "test-digest": "7c6c9e79e6e32f12", "shows": ["duplicates"], "how": "read", "reader": "opus"}]}
