@@ -55,7 +55,7 @@ public sealed class ScreenAbnormalEndTests
                     new ScreenOperand(ScreenPositionKind.Absolute, 1, -1), new ScreenOperand(ScreenPositionKind.Absolute, 1, -1),
                     default, default, 0),
             ];
-            new CobolScreen(layout, new ScreenAttributeSettings(), (_, _, _) => "HELLO", (_, _, _, _) => true, (_, _) => true, _ => 0, _ => "HELLO",
+            new CobolScreen(layout, new ScreenAttributeSettings(), (_, _, _) => "HELLO", (_, _, _, _) => ScreenConditions.None, (_, _) => true, _ => 0, _ => "HELLO",
                 decimalPointIsComma: false, currencySigns: "$").Display(0, 1, 1);
             throw new CobolCallException("the program SCRNONE is not found", "EC-PROGRAM-NOT-FOUND");
         }

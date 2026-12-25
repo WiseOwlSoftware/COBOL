@@ -601,8 +601,12 @@ once in a statement.
    row I1); until the editor answers with a termination. A null key is the end of the input: section 2.14 rows I3 and I7.
 5. For each participating input field in order, `Store(text)`: the field's characters when the operator changed the field (with the
    positions beyond the end of the line as they were, row U8), else the answer of `Unchanged` kept in step 2, so an untouched field
-   returns its value even when the field showed asterisks. A false answer makes the status 8001 with EC-DATA-INCOMPATIBLE (possible only when
-   the input ended, row I3). The fields are transferred after every termination of the editor, the end of the input included.
+   returns its value even when the field showed asterisks. `Store` answers a condition, which the statement has among its own: none
+   when the field is transferred; EC-DATA-INCOMPATIBLE when the argument rule refuses the characters, which makes the status 8001
+   (possible only when the input ended, row I3); EC-SIZE-TRUNCATION when the COMPUTE of §2023:14.9.1.4 GR22 a or b has a size error
+   where checking for it is on (§2023:14.7.5), which leaves the status and the cursor locator what the key made them. In both the
+   receiving item is unchanged and every other field is transferred. The fields are transferred after every termination of the
+   editor, the end of the input included.
 6. Present, then the dump. Return `ScreenOutcome(crtStatus, conditions, first, cursorLine, cursorColumn)`; the cursor numbers are 0 when
    the cursor locator is not to be stored (rows U5 and U6).
 

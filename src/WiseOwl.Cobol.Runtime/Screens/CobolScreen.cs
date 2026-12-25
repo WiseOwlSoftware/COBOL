@@ -26,7 +26,7 @@ public sealed class CobolScreen
     private readonly ScreenFieldSpec[] _layout;
     private readonly ScreenAttributeSettings _attributes;
     private readonly Func<int, int, int, string> _load;
-    private readonly Func<int, int, int, string, bool> _store;
+    private readonly Func<int, int, int, string, ScreenConditions> _store;
     private readonly Func<int, string, bool> _consistent;
     private readonly Func<int, long> _operand;
     private readonly Func<int, string> _unchanged;
@@ -38,15 +38,18 @@ public sealed class CobolScreen
     /// engines of one record (an activation each of a function or of a recursive program) share the one copy
     /// (<see cref="ScreenAttributeSettings"/>). <paramref name="load"/> (item, occurrence 1, occurrence 2) runs the item's MOVE from its source,
     /// or for an item without a source the fill of its category (§2023:14.9.1.4 GR13), and returns the whole device form (row I4);
-    /// <paramref name="store"/> transfers the field's characters to the receiving item and answers false when the argument rule of
-    /// NUMVAL or NUMVAL-C refuses them; <paramref name="consistent"/> is that rule alone, for the editor; <paramref name="operand"/>
+    /// <paramref name="store"/> transfers the field's characters to the receiving item and answers what happened: no condition
+    /// when the field is transferred, <see cref="ScreenConditions.DataIncompatible"/> when the argument rule of NUMVAL or NUMVAL-C
+    /// refuses the characters, <see cref="ScreenConditions.SizeTruncation"/> when the transfer has a size error where checking for
+    /// it is on, and in both of these the receiving item is unchanged; <paramref name="consistent"/> is the argument rule alone,
+    /// for the editor; <paramref name="operand"/>
     /// reads an identifier operand of LINE, COLUMN or a color clause; <paramref name="unchanged"/> (item) is asked in ACCEPT right
     /// after <paramref name="load"/> of the same input field and answers what <paramref name="store"/> receives when the operator
     /// does not change the field: for a numeric-edited item the numeric form of its de-edited value (row I4), for every other
     /// item the device form <paramref name="load"/> returned.</summary>
     [GeneratedCodeCallable]
     public CobolScreen(ScreenFieldSpec[] layout, ScreenAttributeSettings attributes, Func<int, int, int, string> load,
-        Func<int, int, int, string, bool> store, Func<int, string, bool> consistent, Func<int, long> operand,
+        Func<int, int, int, string, ScreenConditions> store, Func<int, string, bool> consistent, Func<int, long> operand,
         Func<int, string> unchanged, bool decimalPointIsComma, string currencySigns)
     {
         ArgumentNullException.ThrowIfNull(layout);
@@ -182,16 +185,24 @@ public sealed class CobolScreen
         // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order (row I1). A field the
         // operator changed gives its characters; any other gives the whole device form of its value, for a numeric-edited item
         // the numeric form of that value, so it returns the value even when its positions could not show it
-        // (EditorField.Transfer). GR21: "the fields with inconsistent data are not transferred".
+        // (EditorField.Transfer). GR21: "the fields with inconsistent data are not transferred", and the completion is unsuccessful:
+        // CRT status 8001. A numeric field is transferred as a COMPUTE of its NUMVAL (GR22 a; b with NUMVAL-C), and "if the result
+        // of the arithmetic statement is a value further from zero than permitted for the associated resultant data item, the
+        // EC-SIZE-TRUNCATION exception condition is set to exist" (§2023:14.7.5). That field is not transferred either, every
+        // other one is, and the completion stays what the key made it: no rule of §2023:9.2.3 gives a size error a CRT status.
         string crtStatus = editor.CrtStatus!;
         bool terminatorPressed = crtStatus[0] is '0' or '1' or '2';
         for (int i = 0; i < fields.Length; i++)
         {
             PlacedField field = inputs[i].Field;
-            if (_store(field.Item, field.Occurrence1, field.Occurrence2, fields[i].Transfer)) continue;
-            crtStatus = InconsistentData;
+            ScreenConditions answer = _store(field.Item, field.Occurrence1, field.Occurrence2, fields[i].Transfer);
+            if (answer is not (ScreenConditions.None or ScreenConditions.DataIncompatible or ScreenConditions.SizeTruncation))
+            {
+                throw new InvalidOperationException($"The store of a screen record answered {answer} for item {field.Item}.");
+            }
+            statement.Log.Add(answer);
+            if (answer == ScreenConditions.DataIncompatible) crtStatus = InconsistentData;
         }
-        if (crtStatus == InconsistentData) statement.Log.Add(ScreenConditions.DataIncompatible);
 
         // Rows U5 and U6: the cursor locator is stored as the cursor stood, except after 8000 and 9xxx.
         return statement.End(crtStatus, cursor: terminatorPressed || crtStatus == InconsistentData);
