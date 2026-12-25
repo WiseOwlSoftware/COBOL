@@ -38,6 +38,9 @@ internal sealed class DataBindResult
     /// <summary>The report description entries the element declares and the GLOBAL ones it inherits (<see cref="ReportScope"/>).</summary>
     public required ReportScope Reports { get; init; }
 
+    /// <summary>The screen records the element declares and the GLOBAL ones it inherits (<see cref="ScreenSection.ScreenScope"/>).</summary>
+    public ScreenSection.ScreenScope Screens { get; init; } = new();
+
     /// <summary>The element's checking flags (<see cref="Model.UnitChecking"/>).</summary>
     public required UnitChecking UnitChecking { get; init; }
 

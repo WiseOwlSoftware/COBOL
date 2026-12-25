@@ -66,6 +66,10 @@ public sealed class DataBindState
     /// the sum counters, the report entries) are the symbol table's (<see cref="SymbolTable"/>).</summary>
     public ReportScope Reports { get; } = new();
 
+    /// <summary>The screen records this unit declares and the GLOBAL ones it inherits (<see cref="ScreenSection.ScreenScope"/>): written by the
+    /// binder of the SCREEN SECTION alone, read by the lowering.</summary>
+    public ScreenSection.ScreenScope Screens { get; } = new();
+
     /// <summary>The highest <see cref="PassPhase"/> whose producing pass has COMPLETED on this unit's forest (the P6 Step-6
     /// completion gate). Advanced by <c>DataBinder.BindResolve</c> (the per-unit prefix) and by <c>BinderDriver.Bind</c> (the
     /// group tail, which marks every binder of the group after each group pass); never regresses.</summary>
