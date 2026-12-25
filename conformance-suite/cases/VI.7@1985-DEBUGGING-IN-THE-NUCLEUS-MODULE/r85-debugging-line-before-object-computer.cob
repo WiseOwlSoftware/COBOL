@@ -19,4 +19,5 @@
        PROCEDURE DIVISION.
        P1.
            DISPLAY "RUN".
+      D    DISPLAY "DEBUGGING LINE".
            STOP RUN.

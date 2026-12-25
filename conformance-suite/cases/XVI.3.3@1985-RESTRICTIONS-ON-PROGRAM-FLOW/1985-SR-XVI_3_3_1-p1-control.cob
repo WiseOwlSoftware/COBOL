@@ -5,14 +5,22 @@
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
       *>---
-      *> The control of 1985-SR-XVI_3_3_1-p1: the same program without
-      *> the ALTER statement.
+      *> The control of 1985-SR-XVI_3_3_1-p1: the ALTER statement
+      *> refers to a GO TO statement of its own section.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S19P09BC.
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        M-1.
+<<         ALTER GSW TO PROCEED TO G-ALT.
            PERFORM IND-SEC.
+       GSW.
+           GO TO G-NORM.
+       G-NORM.
+           DISPLAY "GSW NOT ALTERED".
+           STOP RUN.
+       G-ALT.
+           DISPLAY "GSW ALTERED".
            STOP RUN.
        IND-SEC SECTION 60.
        I-0.

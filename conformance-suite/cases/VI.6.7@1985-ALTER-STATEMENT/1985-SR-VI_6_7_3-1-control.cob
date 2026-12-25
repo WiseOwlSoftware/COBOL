@@ -10,9 +10,9 @@
        PROGRAM-ID. ALTR85C.
        PROCEDURE DIVISION.
        P0.
-           ALTER P1 TO PROCEED TO P3.
+<<         ALTER P1 TO PROCEED TO P3.
        P1.
-           GO TO P2.
+<<         GO TO P2.
        P2.
            DISPLAY "P2".
            STOP RUN.

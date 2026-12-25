@@ -11,7 +11,7 @@
        PROCEDURE DIVISION.
        S0 SECTION.
        P0.
-           ALTER P7 TO PROCEED TO P3.
+<<         ALTER P7 TO PROCEED TO P3.
            GO TO S7.
        S7 SECTION.
        P7.

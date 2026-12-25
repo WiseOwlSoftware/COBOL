@@ -21,6 +21,13 @@
        M-1.
 <<         ALTER SW TO PROCEED TO I-ALT.
            PERFORM IND-SEC.
+       GSW.
+           GO TO G-NORM.
+       G-NORM.
+           DISPLAY "GSW NOT ALTERED".
+           STOP RUN.
+       G-ALT.
+           DISPLAY "GSW ALTERED".
            STOP RUN.
        IND-SEC SECTION 60.
        I-0.
