@@ -133,10 +133,11 @@ INITIATE AGAIN:  0000000001 0000000000
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.20@2002-INITIATE-STATEMENT/g2-initiate-not-a-report`
 - `conformance-suite/cases/14.8.20@2002-INITIATE-STATEMENT/g2-initiate-not-a-report-control`
+- `conformance-suite/cases/14.9.21-INITIATE/initiate-second-operand-not-a-report`
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/1985-GR-XIII_4_4_4-2`
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/1985-GR-XIII_4_4_4-3`
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_bf36_05`
