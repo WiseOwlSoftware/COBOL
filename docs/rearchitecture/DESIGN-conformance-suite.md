@@ -694,6 +694,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-LOCALE-NATIONAL` | a national literal the LOCALE clause accepts, of the locale `SUITE-LOCALE` gives |
   | `SUITE-ORDER-TABLE-NATIONAL` | a national literal the ORDER TABLE clause accepts, of the table `SUITE-ORDER-TABLE` names |
   | `SUITE-CODE-NAME` | a code-name the ALPHABET clause accepts for an alphanumeric alphabet, whose collating sequence puts the letter A and the digit 0 in the other order than NATIVE does, and whose coded character set represents each of A, B, 1 to 4, + and - by another character code than the native set (§2023:12.3.7.3 SR15); the sets the standard names may all be the native one (§2023:12.3.7.4 GR7), so only such a name shows that a CODE-SET clause converts |
+  | `SUITE-LABEL-ITEM` | an implementor-name the VALUE OF clause of a sequential file accepts with an alphanumeric literal |
 
   Each adapter's `implementor-names` (§5) holds the names its compiler has. Every one is optional: a test whose program writes
   a placeholder the adapter gives no name is NOT APPLICABLE for that compiler, the reason naming the placeholder (the
@@ -721,7 +722,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   other system-names a test can write: a computer-name, a SPECIAL-NAMES implementor-name entry, `implementor-name IS mnemonic-name` or its
   ON STATUS and OFF STATUS phrases ("Implementor-name is a system-name; thus the formation of an implementor-name is
   defined by the implementor", §1985:C.2 item 12: a switch, a device or a feature reaches the program only through one);
-  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14) other than by `SUITE-CODE-NAME`; an ENTRY-CONVENTION clause of a name written
+  an ALPHABET clause naming an implementor's code set (§1985:C.2 item 14) other than by `SUITE-CODE-NAME`; a VALUE OF clause of an implementor-name (§1985:C.2 item 59) other than `SUITE-LABEL-ITEM`; an ENTRY-CONVENTION clause of a name written
   out (§2002:B.1 item 44; from 2014 COBOL is a word of the format); and `RECORD DELIMITER IS` an implementor-name
   (§1985:C.2 item 53) or STANDARD-1, which names a magnetic tape file's method (§1985:VII.2.8.3 SR2; §2023:12.4.5.11.4
   GR2), an element of a hardware component an implementation need not support (§1985:I.1.5.2.5.1). From 2002 that element
