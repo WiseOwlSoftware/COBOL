@@ -14,7 +14,7 @@
        PROGRAM-ID. PICEXCN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01  A PIC 99N99 EDITING N IS ":".
+<<     01  A PIC 99N EDITING N IS ":".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

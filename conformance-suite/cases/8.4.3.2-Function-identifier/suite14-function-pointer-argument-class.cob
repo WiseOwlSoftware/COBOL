@@ -1,7 +1,6 @@
       *>--- conformance-case
       *> id: suite14-function-pointer-argument-class
-      *> rules: [2014-SR-8.4.2.2.2-9, 2014-SR-8.4.2.2.2-13,
-      *>    SR-8.4.3.2.3-9, SR-8.4.3.2.3-13]
+      *> rules: [2014-SR-8.4.2.2.2-13, SR-8.4.3.2.3-13]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: suite14_function_pointer_argument_control
       *> source-format: fixed

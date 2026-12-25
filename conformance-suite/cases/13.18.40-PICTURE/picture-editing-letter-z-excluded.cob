@@ -14,7 +14,7 @@
        PROGRAM-ID. PICEXCZ.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01  A PIC 99Z99 EDITING Z IS ":".
+<<     01  A PIC Z99 EDITING Z IS ":".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

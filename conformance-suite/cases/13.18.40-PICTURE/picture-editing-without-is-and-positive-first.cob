@@ -16,12 +16,12 @@
        PROGRAM-ID. PICEDNOI.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  E1 PIC 99T99 EDITING T ":".
+       01  E1 PIC 99T EDITING T ":".
        01  E2 PIC L99 EDITING L FOR POSITIVE "+" NEGATIVE "-".
        01  E3 PIC ZZ9L EDITING L FOR NEGATIVE "-".
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE 1234 TO E1
+           MOVE 12 TO E1
            DISPLAY "[" E1 "]"
            MOVE 12 TO E2
            MOVE 5 TO E3

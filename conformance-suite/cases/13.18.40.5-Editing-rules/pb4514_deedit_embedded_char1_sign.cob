@@ -2,8 +2,12 @@
 *> id: pb4514_deedit_embedded_char1_sign
 *> rules: [GR-13.18.40.5-6, GR-14.9.25.4-6]
 *> accept: {from: 2023}
+*> portable: unverified
 *> source-format: free
 *>---
+*> NOT PORTABLE: the closing sentence of 13.18.40.6 gives 'es' the precedence of a non-floating 'cs',
+*> which stands only as the first or second and as the last or penultimate symbol, so whether character-1
+*> may stand between the digit positions of a numeric-edited item is doubtful.
 *> kb/Work PB4514 (review round 1, R1-1) - de-editing recovers the sign a floating '+' or '-' string
 *> landed on a PICTURE EDITING character-1 embedded in the string.
 *> ISO/IEC 1989:2023 13.18.40.5 rule 6: "Any of the simple insertion editing symbols embedded in this
