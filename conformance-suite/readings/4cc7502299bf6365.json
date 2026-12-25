@@ -4,4 +4,5 @@
   {"id": "order", "text": "ascending and descending by the comparison of operands", "observable": "yes", "restricts": "no"},
   {"id": "significance", "text": "the keys in descending significance", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_5_8_4-4", "test-digest": "2c9e94245d3696fa", "shows": ["arranged", "order", "significance"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_5_8_4-4", "test-digest": "2c9e94245d3696fa", "shows": ["arranged", "order", "significance"], "how": "read", "reader": "opus"},
+  {"test": "r85-occurs-keys-in-another-order-than-the-items", "test-digest": "395052710ec4fa90", "shows": ["significance"], "how": "read", "reader": "opus"}]}

@@ -10,7 +10,9 @@
   {"id": "last-object", "text": "c) 1 LAST while an exception object is raised: the object becomes the current exception object of the activating element", "observable": "yes", "restricts": "no"},
   {"id": "object-method-function", "text": "b) under FORMATS 3 and 4 too: EXIT METHOD and EXIT FUNCTION RAISING identifier-1 make the object the current exception object of the activating element", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "exit_method_and_function_raising_a_name_not_in_the_header", "test-digest": "d98bd2f430f9e113", "shows": ["not-specified"], "how": "read", "reader": "opus"},
   {"test": "exit_program_raising_last_passes_an_object", "test-digest": "acb2bee39465d788", "shows": ["last-object"], "how": "read", "reader": "opus"},
   {"test": "g2_exit_raising_last_in_declarative", "test-digest": "b0f684ba83762090", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "g2exi04_exit_raising_each_format", "test-digest": "cb7beae0df77e52c", "shows": ["name", "name-disabled", "object", "last", "not-specified", "none-raised", "result"], "how": "read", "reader": "opus"},
+  {"test": "g2exo01_exception_object_after_exit_method_and_function_raising", "test-digest": "336e5e4e3cbb0a65", "shows": ["object", "result", "object-method-function"], "how": "read", "reader": "opus"},
   {"test": "pb408_raising_enablement_locus", "test-digest": "0e91f4f4abce8a50", "shows": ["name", "name-disabled"], "how": "read", "reader": "opus"}]}

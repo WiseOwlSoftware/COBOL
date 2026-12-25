@@ -10,7 +10,8 @@
   {"id": "self-instance", "text": "SELF in an instance method without IMPLEMENTS int-1 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "same-interface", "text": "a reference described with int-1 itself is admitted", "observable": "yes", "restricts": "no"},
   {"id": "inheriting", "text": "a reference described with an interface that inherits from int-1 is admitted", "observable": "yes", "restricts": "no"},
-  {"id": "null", "text": "NULL is admitted", "observable": "yes", "restricts": "no"}],
+  {"id": "null", "text": "NULL is admitted", "observable": "yes", "restricts": "no"},
+  {"id": "inherited-interface", "text": "a reference described with an interface that int-1 inherits from (the other direction) is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-10", "test-digest": "1072e1791e5647f8", "shows": ["same-interface", "null"], "how": "read", "reader": "opus"},
   {"test": "oo-set-self-interface-not-implemented", "test-digest": "3a8f1a3b9d2bbc33", "shows": ["self-instance"], "how": "read", "reader": "opus"},
@@ -29,5 +30,6 @@
   {"test": "pb929_set_sr10_interface_receiver_senders", "test-digest": "5102298d6968e759", "shows": ["same-interface", "inheriting", "null"], "how": "read", "reader": "opus"},
   {"test": "set-interface-from-active-class-factory", "test-digest": "5e4afe6e511e83cb", "shows": ["active-class-factory"], "how": "read", "reader": "opus"},
   {"test": "set-interface-from-active-class-factory-control", "test-digest": "49dcc6ddd6db4a5d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-interface-from-the-interface-it-inherits", "test-digest": "05a8878613cfb40e", "shows": ["inherited-interface"], "how": "read", "reader": "opus"},
   {"test": "set-interface-from-universal-object-reference", "test-digest": "5139194ddba47f87", "shows": ["one-of"], "how": "read", "reader": "opus"},
   {"test": "set-interface-from-universal-object-reference-control", "test-digest": "66d9909fb4ce2507", "shows": [], "how": "read", "reader": "opus"}]}

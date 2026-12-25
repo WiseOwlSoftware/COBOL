@@ -4,7 +4,9 @@
   {"id": "receivers", "text": "format 1 with several identifier-2 and ROUNDED", "observable": "yes", "restricts": "no"},
   {"id": "giving", "text": "format 2 with several identifier-3 and ROUNDED", "observable": "yes", "restricts": "no"},
   {"id": "corresponding", "text": "format 3 with CORRESPONDING, CORR and ROUNDED", "observable": "yes", "restricts": "no"},
-  {"id": "phrases", "text": "SIZE ERROR, NOT SIZE ERROR, END-SUBTRACT", "observable": "yes", "restricts": "no"}],
+  {"id": "phrases", "text": "SIZE ERROR, NOT SIZE ERROR, END-SUBTRACT", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding-rounded", "text": "format 3: the ROUNDED phrase rounds the result of each pair", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["from", "giving", "corresponding", "phrases"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_26_4-5", "test-digest": "217c3a7947e5720e", "shows": ["from", "receivers", "giving", "phrases", "corresponding-rounded"], "how": "read", "reader": "opus"},
   {"test": "pb7030_subtract_size_error_forms_85", "test-digest": "aa1f523551c27e59", "shows": ["from", "phrases"], "how": "read", "reader": "opus"}]}

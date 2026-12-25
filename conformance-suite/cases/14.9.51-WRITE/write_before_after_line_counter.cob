@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: write_before_after_line_counter
       *> rules: [GR-14.9.51.4-25, 2014-GR-14.9.47.3-22,
-      *>    2014-DOC-A.3-31, 2014-FMT-14.9.47.1, FMT-14.9.51.2, 2002-GR-14.8.47.3-21]
+      *>    2014-DOC-A.3-31, 2014-FMT-14.9.47.1, FMT-14.9.51.2, 2002-GR-14.8.47.3-21,
+      *>    SR-14.9.51.3-17]
       *> accept: {from: 2002}
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed

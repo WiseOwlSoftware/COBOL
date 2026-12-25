@@ -3,7 +3,7 @@
   {"id": "order", "text": "several report names are terminated one after another in the order written", "observable": "yes", "restricts": "no"},
   {"id": "resume", "text": "a RESUME NEXT STATEMENT in a declarative run by one implicit TERMINATE continues with the next implicit TERMINATE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_46_4-4", "test-digest": "c44a24c799932bf8", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_46_4-4", "test-digest": "53a4e0c5de9c9ca6", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "l1c33_terminate_multi_order_no_close", "test-digest": "3442df5419c1ab35", "shows": ["order"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1c33_terminate_resume_next_implicit", "test-digest": "7363c1171ccaf13d", "shows": ["resume"], "how": "read", "reader": "sonnet"},
   {"test": "pb7601_terminate_series_resume", "test-digest": "abc539ee454eb7aa", "shows": ["resume"], "how": "read", "reader": "opus"}]}

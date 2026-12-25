@@ -5,5 +5,6 @@
  "pairs": [
   {"test": "SR-14_9_4_3-9", "test-digest": "0d68f566c25ea796", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2002-call-on-overflow-operands", "test-digest": "5c57149cf780bd63", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1-call-returning-constant-record", "test-digest": "27d6c2b364b82f0f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7953_returning_unsigned_binary_every_storage", "test-digest": "47e43e10ea454492", "shows": ["rule", "prototype"], "how": "read", "reader": "opus"},
   {"test": "pb8040_call_overflow", "test-digest": "94854ceba6607520", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

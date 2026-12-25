@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7811_redefinition_by_signature
       *> rules: [2014-SR-11.7.2-4, SR-11.7.3-4, 2014-SR-9.3.9-p3,
-      *>    2014-GR-9.3.5.1-p1, 2014-GR-9.3.6-L2.1, GR-9.3.6-L2.1]
+      *>    2014-GR-9.3.5.1-p1, 2014-GR-9.3.6-L2.1, GR-9.3.6-L2.1,
+      *>    GR-9.3.5.2-p1]
       *> accept: {from: 2014}
       *> requires: [A.4.12]
       *> source-format: fixed

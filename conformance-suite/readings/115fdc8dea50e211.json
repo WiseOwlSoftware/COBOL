@@ -6,4 +6,5 @@
   {"id": "no-not-invalid", "text": "successful without the NOT INVALID KEY phrase: control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_9_3-11", "test-digest": "d0d42ddc6b8e9ac8", "shows": ["invalid", "not-invalid"], "how": "read", "reader": "opus"},
-  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["invalid", "not-invalid", "no-not-invalid"], "how": "read", "reader": "opus"}]}
+  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["invalid", "not-invalid", "no-not-invalid"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "7b05db32e7a44fce", "shows": ["invalid", "not-invalid", "no-invalid"], "how": "read", "reader": "opus"}]}

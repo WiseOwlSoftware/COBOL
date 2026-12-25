@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c01_move_implied_point
-      *> rules: [GR-14.6.8.2-3, 2014-GR-14.6.8.1-3, 2014-GR-14.6.8.1-4]
+      *> rules: [GR-14.6.8.2-3, 2014-GR-14.6.8.1-3, 2014-GR-14.6.8.1-4,
+      *>    GR-14.6.8.2-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

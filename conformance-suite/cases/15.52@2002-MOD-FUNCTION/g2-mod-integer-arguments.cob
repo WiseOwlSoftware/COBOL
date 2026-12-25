@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-mod-integer-arguments
       *> rules: [2002-AR-15.52.2-1, 2014-RV-15.6-T22.54,
-      *>    2014-AR-15.60.2-1, RV-15.64.4-1, 2002-RV-15.52.3-1, RV-15.6-T21.58]
+      *>    2014-AR-15.60.2-1, RV-15.64.4-1, 2002-RV-15.52.3-1, RV-15.6-T21.58,
+      *>    2014-RV-15.60.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -5,10 +5,12 @@
   {"id": "immediately", "text": "no body group yet on the page: the line after LINE-COUNTER", "observable": "yes", "restricts": "no"},
   {"id": "add", "text": "after a body group: LINE-COUNTER plus the integer", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "no LINE clause: not presented", "observable": "yes", "restricts": "no"},
-  {"id": "unpaged", "text": "without PAGE: LINE-COUNTER plus the integer", "observable": "yes", "restricts": "no"}],
+  {"id": "unpaged", "text": "without PAGE: LINE-COUNTER plus the integer", "observable": "yes", "restricts": "no"},
+  {"id": "immediately-equal", "text": "LINE-COUNTER equal to FIRST DETAIL and no body group yet on the page: the line after LINE-COUNTER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_10_2-p8", "test-digest": "c4f137a7412c610a", "shows": ["immediately"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-XIII_3_10_2-p8", "test-digest": "c4f137a7412c610a", "shows": ["immediately"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_10_8-4", "test-digest": "16eb45abcd0d16af", "shows": ["first-detail"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["absolute", "first-detail", "add", "none", "unpaged"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f29_02", "test-digest": "b7d0a40b2ed3e203", "shows": ["add"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["unpaged"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["absolute", "first-detail", "add", "none", "unpaged"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_02", "test-digest": "b7d0a40b2ed3e203", "shows": ["add"], "how": "read", "reader": "opus"},
+  {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["unpaged"], "how": "read", "reader": "opus"},
+  {"test": "rw85-saved-next-group-at-the-limits", "test-digest": "6fe4ba91f8510f91", "shows": ["immediately", "immediately-equal"], "how": "read", "reader": "opus"}]}

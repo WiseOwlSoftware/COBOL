@@ -1,6 +1,8 @@
 {"rule-digest": "4a64d42e142309a2",
  "parts": [
-  {"id": "rule", "text": "argument-2 outside standard numeric time form is an incorrect argument", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "argument-2 outside standard numeric time form is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "a value in standard numeric time form is numeric: an alphanumeric value is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "formatted_time_seconds_channel", "test-digest": "25cc446353fd6ecf", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "l1_formatted_time_seconds_range_ec", "test-digest": "77727f897e34a07f", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "formatted-time-of-an-alphanumeric-item", "test-digest": "1cbca730c551e2a2", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "formatted_time_seconds_channel", "test-digest": "25cc446353fd6ecf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_formatted_time_seconds_range_ec", "test-digest": "77727f897e34a07f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

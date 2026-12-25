@@ -1,4 +1,6 @@
 {"rule-digest": "2d33fe9bfdf5991f",
  "parts": [
-  {"id": "rule", "text": "NESTED: the running, most recently nested program", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "NESTED: the running, most recently nested program", "observable": "yes", "restricts": "no"},
+  {"id": "as-specified", "text": "the name is given as the PROGRAM-ID paragraph writes it, its small letters among them", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "module_name_nested_two_levels", "test-digest": "d97f5f72dc945b3c", "shows": ["rule", "as-specified"], "how": "read", "reader": "opus"}]}

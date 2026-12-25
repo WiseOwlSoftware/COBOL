@@ -38,6 +38,10 @@
       *> P6969D (22 d 1 a). NEW of that factory object makes a P6969D
       *> object, which the object view AS P6969D needs: one more
       *> "C-SHOW".
+      *> CO2 has the ONLY phrase as CO has, and the same class, so
+      *> SET CO2 TO CO is a valid SET and CO2 runs SHOW too: another
+      *> "C-SHOW", directly after "SAME-I". Fails if a reference with
+      *> the ONLY phrase takes no other reference.
        IDENTIFICATION DIVISION.
        INTERFACE-ID. P6969I.
        PROCEDURE DIVISION.
@@ -104,6 +108,7 @@
        01 I USAGE OBJECT REFERENCE P6969I.
        01 U USAGE OBJECT REFERENCE.
        01 CO USAGE OBJECT REFERENCE P6969C ONLY.
+       01 CO2 USAGE OBJECT REFERENCE P6969C ONLY.
        01 F USAGE OBJECT REFERENCE FACTORY OF P6969C.
        PROCEDURE DIVISION.
            INVOKE P6969D "NEW" RETURNING D
@@ -118,6 +123,8 @@
            IF U = C DISPLAY "SAME-U" END-IF
            IF I = C DISPLAY "SAME-I" END-IF
            INVOKE P6969C "NEW" RETURNING CO
+           SET CO2 TO CO
+           INVOKE CO2 "SHOW"
            SET C TO CO
            INVOKE C "SHOW"
            SET F TO P6969C

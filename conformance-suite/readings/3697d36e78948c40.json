@@ -4,10 +4,12 @@
   {"id": "own", "text": "a. the declarative in the program with the statement", "observable": "yes", "restricts": "no"},
   {"id": "global", "text": "b. the GLOBAL declarative of the directly containing program", "observable": "yes", "restricts": "no"},
   {"id": "outer", "text": "c. and so on to the outermost program", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "if none qualifies, none is executed", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "if none qualifies, none is executed", "observable": "yes", "restricts": "no"},
+  {"id": "passed-over", "text": "a declarative of the program itself that does not qualify (another file or report group) is passed over: the GLOBAL one of the containing program is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf10_13", "test-digest": "3777b1d64a1fe455", "shows": ["one", "own", "global", "outer"], "how": "read", "reader": "opus"},
   {"test": "pb7033_global_use_declaratives_85", "test-digest": "60bb7eedcda5534f", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "r85-declarative-for-another-file-does-not-qualify", "test-digest": "58b1679c73e23272", "shows": ["own", "global", "passed-over"], "how": "read", "reader": "opus"},
   {"test": "r85-no-qualifying-declarative-none-executed", "test-digest": "3f51811ec0a25e3c", "shows": ["own", "none"], "how": "read", "reader": "opus"},
   {"test": "r85-no-qualifying-exception-declarative-none-executed", "test-digest": "23063dce800052b1", "shows": ["none"], "how": "read", "reader": "opus"},
-  {"test": "use-before-reporting-first-qualifying-declarative-85", "test-digest": "7f5d471d68a11635", "shows": ["one", "own", "outer"], "how": "read", "reader": "opus"}]}
+  {"test": "use-before-reporting-first-qualifying-declarative-85", "test-digest": "849b12f49a54dcf5", "shows": ["one", "own", "global", "outer", "passed-over"], "how": "read", "reader": "opus"}]}

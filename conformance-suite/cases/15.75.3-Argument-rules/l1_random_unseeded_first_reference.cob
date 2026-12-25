@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: l1_random_unseeded_first_reference
       *> rules: [AR-15.75.3-4, RV-15.6-T21.69, RV-15.75.1-p1,
-      *>    2014-AR-15.70.2-4, 2014-AR-15.70.2-5, 2014-RV-15.6-T22.64, 1989-AR-A.2.35.3-4, 2002-AR-15.62.2-5, AR-15.75.3-5]
+      *>    2014-AR-15.70.2-4, 2014-AR-15.70.2-5, 2014-RV-15.6-T22.64, 1989-AR-A.2.35.3-4, 2002-AR-15.62.2-5, AR-15.75.3-5,
+      *>    1989-AR-A.2.35.3-3, 2002-AR-15.62.2-4, 2002-RV-15.62-p1,
+      *>    2014-RV-15.70-p1]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

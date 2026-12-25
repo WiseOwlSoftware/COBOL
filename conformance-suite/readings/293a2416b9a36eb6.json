@@ -2,6 +2,8 @@
  "parts": [
   {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"},
+  {"id": "fraction", "text": "an argument-1 that is not an integer, its fraction not zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "table21_atan_argument_control", "test-digest": "e1e48d6c6feb22be", "shows": ["num"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_11_3-1", "test-digest": "8e428602f07fbcff", "shows": ["num", "type", "value", "fraction"], "how": "read", "reader": "opus"},
+  {"test": "table21_atan_argument_control", "test-digest": "e1e48d6c6feb22be", "shows": ["num"], "how": "read", "reader": "opus"}]}

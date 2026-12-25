@@ -5,6 +5,13 @@
   {"id": "no-p", "text": "description does not contain the picture symbol 'P'", "observable": "yes", "restricts": "yes"},
   {"id": "numeric", "text": "an item that is not numeric is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-12_3_4_13_2-2", "test-digest": "da4034d2774b9984", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85-relative-key-not-integer", "test-digest": "535f55a03d003e46", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "g85-relative-key-not-integer-control", "test-digest": "fe6f8aa871b92448", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5801_relative_key_level66", "test-digest": "22abbf88957ccf0e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb699-relative-key-not-unsigned-integer", "test-digest": "cb2c84c09394689d", "shows": ["unsigned"], "how": "read", "reader": "opus"},
-  {"test": "pb699-relative-key-with-p", "test-digest": "0ddca06ed985f403", "shows": ["no-p"], "how": "read", "reader": "opus"}]}
+  {"test": "pb699-relative-key-not-unsigned-integer-control", "test-digest": "cc18ff5de111c9fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb699-relative-key-with-p", "test-digest": "0ddca06ed985f403", "shows": ["no-p"], "how": "read", "reader": "opus"},
+  {"test": "pb699-relative-key-with-p-control", "test-digest": "b3678749d04d760f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "relative-key-alphanumeric", "test-digest": "3d4b39c2c4d16081", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "relative-key-alphanumeric-control", "test-digest": "f57ad9fa31c3d8d1", "shows": [], "how": "read", "reader": "opus"}]}

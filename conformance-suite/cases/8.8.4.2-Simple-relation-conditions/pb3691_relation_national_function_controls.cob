@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb3691_relation_national_function_controls
 *> rules: [GR-8.8.4.2.1-6, SR-8.8.4.2.5-p1, GR-8.8.4.2.5-p2,
-*>    2014-SR-8.8.4.1.1-6, 2014-SR-8.8.4.1.1.4-p1, 2002-SR-8.8.4.1.1-6]
+*>    2014-SR-8.8.4.1.1-6, 2014-SR-8.8.4.1.1.4-p1, 2002-SR-8.8.4.1.1-6,
+*>    2002-SR-8.8.4.1.1.4-p1, 2014-GR-8.8.4.1.1.4-p2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -6,5 +6,7 @@
   {"id": "dynamic", "text": "a dynamic-length identifier-1: its current length", "observable": "yes", "restricts": "no"},
   {"id": "several-characters", "text": "the delimiter is matched as a whole when it has several characters: one of them alone does not end the move", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf02_03", "test-digest": "4cadc387658cc9ce", "shows": ["literal-delimiter", "identifier-delimiter", "size", "several-characters"], "how": "read", "reader": "opus"},
+  {"test": "pb1179_string_into_national_receiver", "test-digest": "6ecd84cdc4b39a53", "shows": ["literal-delimiter", "size"], "how": "read", "reader": "opus"},
   {"test": "pb664_string_operand_screen", "test-digest": "32c324513192bdd7", "shows": ["identifier-delimiter", "size"], "how": "read", "reader": "opus"},
   {"test": "string_dynamic_length_sender", "test-digest": "af8fd3c67ad06164", "shows": ["size", "dynamic"], "how": "read", "reader": "opus"}]}

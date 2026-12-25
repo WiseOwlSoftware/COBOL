@@ -4,7 +4,8 @@
   {"id": "level-66", "text": "Has a level-number of 66", "observable": "yes", "restricts": "yes"},
   {"id": "level-77", "text": "Has a level-number of 77", "observable": "yes", "restricts": "yes"},
   {"id": "level-88", "text": "Has a level-number of 88", "observable": "yes", "restricts": "yes"},
-  {"id": "over-depending", "text": "Has a variable occurrence data item subordinate to it.", "observable": "yes", "restricts": "yes"}],
+  {"id": "over-depending", "text": "Has a variable occurrence data item subordinate to it.", "observable": "yes", "restricts": "yes"},
+  {"id": "over-depending-deep", "text": "b. the variable occurrence data item is subordinate through an intermediate group: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-occurs-level-01", "test-digest": "2a43ba915871a09e", "shows": ["level-01"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-level-01-control", "test-digest": "05ebd1c38891698a", "shows": [], "how": "read", "reader": "opus"},
@@ -16,4 +17,5 @@
   {"test": "c13d-occurs-level-88-control", "test-digest": "f792cb21b1e5bd50", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-over-depending-table", "test-digest": "713396a66a9f16cf", "shows": ["over-depending"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-over-a-depending-table-two-levels-down", "test-digest": "e529b5cbb5c253c4", "shows": ["over-depending", "over-depending-deep"], "how": "read", "reader": "opus"},
   {"test": "w85_1985-SR-VI_5_8_3-legal", "test-digest": "5459c1f2df9ce5ec", "shows": [], "how": "read", "reader": "opus"}]}

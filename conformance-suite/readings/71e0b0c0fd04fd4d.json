@@ -4,4 +4,6 @@
  "pairs": [
   {"test": "g2-stop-last-before-conditional", "test-digest": "d39bb5639e228721", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb397-stop-not-last", "test-digest": "075b0558d96206cb", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb397-stop-not-last-control", "test-digest": "f54ac89812928283", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb397-stop-not-last-control", "test-digest": "f54ac89812928283", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "stop-not-last-in-its-sentence", "test-digest": "0c3820b57e1d31bd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "stop-not-last-in-its-sentence-control", "test-digest": "85ce36e83fdfc3ab", "shows": [], "how": "read", "reader": "opus"}]}

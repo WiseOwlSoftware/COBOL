@@ -2,10 +2,14 @@
  "parts": [
   {"id": "other", "text": "an item that is neither numeric nor numeric-edited is refused", "observable": "yes", "restricts": "yes"},
   {"id": "numeric", "text": "identifier-3 is a numeric data item", "observable": "yes", "restricts": "no"},
-  {"id": "numeric-edited", "text": "identifier-3 is a numeric-edited data item", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric-edited", "text": "identifier-3 is a numeric-edited data item", "observable": "yes", "restricts": "no"},
+  {"id": "later-giving", "text": "a later identifier-3 is neither numeric nor numeric-edited and the first complies (ADD and SUBTRACT)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_2_2-4", "test-digest": "1867e3f57d2bb8bc", "shows": ["numeric", "numeric-edited"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_40_2-4", "test-digest": "1184f86890d2a86f", "shows": ["numeric", "numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-2-second-giving-alphanumeric", "test-digest": "d3ba03a78e87863d", "shows": ["other", "later-giving"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-2-sending-edited-ok", "test-digest": "e7401bdaf8aa2621", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-operand-lists-ok", "test-digest": "c5a68b26917ce54a", "shows": ["numeric", "numeric-edited"], "how": "read", "reader": "opus"},
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "l1-subtract-sr4-giving-alphanumeric", "test-digest": "e7a56db4a0b9bd13", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "l1_subtract_giving_resultant_categories", "test-digest": "8c0b9f591d355f4f", "shows": ["numeric", "numeric-edited"], "how": "read", "reader": "opus"},
@@ -14,4 +18,6 @@
   {"test": "pb236-add-giving-alphanumeric-ok", "test-digest": "58324fbfa3cdcd2b", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb236-add-giving-reference-modified", "test-digest": "ccad555f19e7632d", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb236-add-giving-reference-modified-ok", "test-digest": "f031736b2d72db8a", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["numeric-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
+  {"test": "subtract-1985-second-giving-alphanumeric", "test-digest": "37b2b4abb6bc28fc", "shows": ["other", "later-giving"], "how": "read", "reader": "opus"},
+  {"test": "subtract-operand-lists-85-control", "test-digest": "68b13f5a452512b7", "shows": ["numeric", "numeric-edited"], "how": "read", "reader": "opus"}]}

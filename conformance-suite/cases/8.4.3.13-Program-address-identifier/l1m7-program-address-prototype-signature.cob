@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1m7-program-address-prototype-signature
 *> rules: [GR-8.4.3.13.4-3, 2014-GR-8.4.2.13.3-3,
-*>    2014-SR-14.9.35.2-22, 2002-GR-8.4.2.12.3-3]
+*>    2014-SR-14.9.35.2-22, 2002-GR-8.4.2.12.3-3, 2002-SR-14.8.35.2-21,
+*>    SR-14.9.39.3-22]
 *> flag: {kind: syntax, at: {from: 2002}, why: "The rule gives the
 *>    prototype of the address, which SET requires of the source
 *>    text"}

@@ -1,5 +1,8 @@
 {"rule-digest": "1a55ba5651142cea",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "data-name-1 has no OCCURS clause of its own and is subordinate to an item that has one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb354-start-occurs-operand-indexed", "test-digest": "a26f0fb442f1338f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb354-start-occurs-operand-indexed", "test-digest": "a26f0fb442f1338f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb354-start-occurs-operand-indexed-control", "test-digest": "4bacf0e0e09adcf4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "start-key-subordinate-to-occurs", "test-digest": "b312ecb082e6c086", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

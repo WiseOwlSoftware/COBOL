@@ -6,7 +6,8 @@
   {"id": "size", "text": "it is large enough for the size of identifier-3", "observable": "yes", "restricts": "yes"},
   {"id": "size-plus-one", "text": "it can contain 1 plus the size of identifier-3, not only the size", "observable": "yes", "restricts": "yes"},
   {"id": "symbol-p", "text": "The symbol 'P' shall not be used in the picture character-string of identifier-4", "observable": "yes", "restricts": "yes"},
-  {"id": "size-just-enough", "text": "a capacity of exactly 1 plus the size of identifier-3 is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "size-just-enough", "text": "a capacity of exactly 1 plus the size of identifier-3 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "size-national", "text": "the size of a national identifier-3 is counted in character positions: an identifier-4 that contains 1 plus that number is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_39_2-6", "test-digest": "ed91e0251c2be0e8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5607-string-pointer-too-small", "test-digest": "b364304aab24989d", "shows": ["size", "size-plus-one"], "how": "read", "reader": "opus"},
@@ -17,4 +18,5 @@
   {"test": "string-pointer-a-group", "test-digest": "98dfb0baeb90a862", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "string-pointer-alphanumeric", "test-digest": "6ae420cb3b98aced", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "string-pointer-with-p-symbol", "test-digest": "96e0e649b30e5d44", "shows": ["symbol-p"], "how": "read", "reader": "opus"},
-  {"test": "string-pointer-with-p-symbol-control", "test-digest": "8dceb44020032ef7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "string-pointer-with-p-symbol-control", "test-digest": "8dceb44020032ef7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "string_pointer_fits_a_national_receiver", "test-digest": "58d051d8600cc0e6", "shows": ["size-national"], "how": "read", "reader": "opus"}]}

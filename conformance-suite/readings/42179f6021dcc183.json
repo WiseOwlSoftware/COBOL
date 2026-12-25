@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_29-p1", "test-digest": "ba320c4104d4c907", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_29-p1", "test-digest": "ba320c4104d4c907", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_exp_signed_float_literal", "test-digest": "d4a48b501f6f5fc0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

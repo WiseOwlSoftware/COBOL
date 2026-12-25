@@ -12,5 +12,6 @@
  "pairs": [
   {"test": "l1_fdt_argument1_literal_kinds", "test-digest": "1ffe05f268e5b473", "shows": ["value", "anum1", "nat1", "int2", "type-anum"], "how": "read", "reader": "opus"},
   {"test": "l1_fdt_returned_value_combination", "test-digest": "1481fe12a94ace90", "shows": ["value", "anum1", "int2", "num3", "type-anum"], "how": "read", "reader": "opus"},
+  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "bf1ae71e3d48301d", "shows": ["value", "offset", "anum1", "int2", "num3", "int4", "type-anum"], "how": "read", "reader": "opus"},
   {"test": "national_formats_and_integer_of_a_formatted_date", "test-digest": "ac400f0aabb2ebb2", "shows": ["value", "nat1", "int2", "type-nat"], "how": "read", "reader": "opus"},
   {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["value", "nat1", "int2", "type-nat"], "how": "read", "reader": "opus"}]}

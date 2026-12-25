@@ -4,4 +4,5 @@
   {"id": "literal-1", "text": "a figurative constant as literal-1 is one character", "observable": "yes", "restricts": "no"},
   {"id": "literal-2", "text": "a figurative constant as literal-2 is one character", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_25_4-3", "test-digest": "525c98bb771cd5f6", "shows": ["literal-1"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_25_4-3", "test-digest": "525c98bb771cd5f6", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_03", "test-digest": "4cadc387658cc9ce", "shows": ["rule", "literal-1", "literal-2"], "how": "read", "reader": "opus"}]}

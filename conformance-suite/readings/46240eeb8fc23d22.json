@@ -20,10 +20,15 @@
   {"id": "key-size", "text": "a relative record number too large for the relative key gives status 14 and at end", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "when no record is found, status 10 and the at end condition", "observable": "yes", "restricts": "no"},
   {"id": "previous-open-sequential", "text": "after OPEN, PREVIOUS gives the first record of a sequential file", "observable": "yes", "restricts": "no"},
-  {"id": "previous-open-relative", "text": "after OPEN, PREVIOUS gives the first record of a relative file", "observable": "yes", "restricts": "no"}],
+  {"id": "previous-open-relative", "text": "after OPEN, PREVIOUS gives the first record of a relative file", "observable": "yes", "restricts": "no"},
+  {"id": "previous-start-sequential", "text": "after START LAST or START FIRST of a sequential file, PREVIOUS gives the record that START selected", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_7_4-1", "test-digest": "39ab079aaef912fe", "shows": ["collating", "none"], "how": "read", "reader": "opus"},
   {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["invalid", "optional", "next-open", "next-start", "next-sequential", "duplicate-next", "duplicate-previous", "duplicate-previous-out", "key-size", "none"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "2a2d1dab5270e157", "shows": ["next-start", "next-indexed", "duplicate-next", "duplicate-next-out", "duplicate-previous", "duplicate-previous-out"], "how": "read", "reader": "opus"},
+  {"test": "pb6527_read_previous_after_start_seq", "test-digest": "8dd16ab9cc7fa2df", "shows": ["invalid", "next-start", "next-sequential", "previous-sequential", "none", "previous-start-sequential"], "how": "read", "reader": "opus"},
   {"test": "read-previous-after-open-indexed", "test-digest": "ff03c6910644836b", "shows": ["next-open", "previous-open"], "how": "read", "reader": "opus"},
+  {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["invalid", "next-relative", "none"], "how": "read", "reader": "opus"},
   {"test": "read_previous_after_start", "test-digest": "78c2af4240a11712", "shows": ["next-open", "previous-open", "previous-start", "previous-relative", "none", "previous-open-sequential", "previous-open-relative"], "how": "read", "reader": "opus"},
+  {"test": "read_previous_after_start_sequential", "test-digest": "4eb81a04d003879c", "shows": ["previous-sequential", "none", "previous-start-sequential"], "how": "read", "reader": "opus"},
   {"test": "read_previous_at_the_beginning_10", "test-digest": "6d4410991210196a", "shows": ["next-sequential", "previous-sequential", "next-relative", "previous-relative", "next-indexed", "previous-indexed", "none"], "how": "read", "reader": "opus"}]}

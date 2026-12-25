@@ -2,7 +2,9 @@
  "parts": [
   {"id": "incl", "text": "a strongly-typed group item is accepted where Anum is listed", "observable": "yes", "restricts": "no"},
   {"id": "alnum", "text": "where the argument type determines the function type, the function is alphanumeric when an argument is strongly typed", "observable": "yes", "restricts": "no"},
-  {"id": "strong-group-not-of-alphanumeric-members", "text": "the function is alphanumeric also where the members of the strongly-typed group are of another class", "observable": "yes", "restricts": "no"}],
+  {"id": "strong-group-not-of-alphanumeric-members", "text": "the function is alphanumeric also where the members of the strongly-typed group are of another class", "observable": "yes", "restricts": "no"},
+  {"id": "later-argument", "text": "the function is alphanumeric where only a later argument is the strongly-typed group", "observable": "yes", "restricts": "no", "open-at": ["2002", "2014"], "clause": "§2014:15.55.2 AR1", "quote": "Argument-1 shall not be of class boolean, object, or pointer, nor shall it be a strongly-typed group item.", "reason": "MAX and MIN alone take their type from more than one argument of class alphanumeric, and both refuse a strongly-typed group; CONCAT and SUBSTITUTE are new in 2023"}],
  "pairs": [
   {"test": "2002-RV-15_5-p5", "test-digest": "9e1ea7d8a874623f", "shows": ["incl", "alnum"], "how": "read", "reader": "opus"},
+  {"test": "concat_of_a_strong_group_is_alphanumeric", "test-digest": "3ebadc1da1bdb31a", "shows": ["incl", "alnum", "strong-group-not-of-alphanumeric-members", "later-argument"], "how": "read", "reader": "opus"},
   {"test": "strong_group_of_national_is_alphanumeric", "test-digest": "af22aaa76ff38fcc", "shows": ["incl", "alnum", "strong-group-not-of-alphanumeric-members"], "how": "read", "reader": "opus"}]}

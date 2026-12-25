@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5186_negative_base_integer_exponent_2002
       *> rules: [GR-8.8.1.2-6, 2014-GR-8.8.1.1-6, 2014-GR-14.7.4-1,
-      *>    2002-GR-8.8.1.1-6]
+      *>    2002-GR-8.8.1.1-6, 2002-GR-14.6.4-1, GR-14.7.5-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

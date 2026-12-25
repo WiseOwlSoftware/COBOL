@@ -1,9 +1,12 @@
 {"rule-digest": "41162e7a0a29fc27",
  "parts": [
   {"id": "int", "text": "the returned value is an integer", "observable": "yes", "restricts": "no"},
-  {"id": "bytes", "text": "it is the length of argument-1 in bytes", "observable": "yes", "restricts": "no"}],
+  {"id": "bytes", "text": "it is the length of argument-1 in bytes", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the bytes of an argument of class national are counted, not its characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_12_3-1", "test-digest": "d283cfac07887db0", "shows": ["bytes"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-byte-length-argument-kinds", "test-digest": "05b3e22be73135ab", "shows": ["bytes"], "how": "read", "reader": "sonnet"},
-  {"test": "pb4308_length_physical_2014", "test-digest": "1009d96a2e920de1", "shows": ["bytes"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8360_length_of_a_float_function_in_an_expression", "test-digest": "561f51bd7c325c69", "shows": ["int"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_12_3-1", "test-digest": "d283cfac07887db0", "shows": ["bytes"], "how": "read", "reader": "opus"},
+  {"test": "g2-byte-length-argument-kinds", "test-digest": "05b3e22be73135ab", "shows": ["bytes"], "how": "read", "reader": "opus"},
+  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "c93c852a4c5da011", "shows": ["int", "bytes", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb4308_length_physical_2014", "test-digest": "1009d96a2e920de1", "shows": ["bytes"], "how": "read", "reader": "opus"},
+  {"test": "pb8360_length_of_a_float_function_in_an_expression", "test-digest": "561f51bd7c325c69", "shows": ["int"], "how": "read", "reader": "opus"},
+  {"test": "table_length_functions_by_class", "test-digest": "5d1715084adc6524", "shows": ["int", "bytes", "national"], "how": "read", "reader": "opus"}]}

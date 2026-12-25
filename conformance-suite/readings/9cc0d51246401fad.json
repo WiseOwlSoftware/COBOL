@@ -5,5 +5,6 @@
   {"id": "high", "text": "argument-1 is below 100,000", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_20_2-1", "test-digest": "0c410c4bf3c334eb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_20_2-1-2", "test-digest": "a0b58fa4e70ac563", "shows": ["low", "high"], "how": "read", "reader": "opus"},
   {"test": "AR-15_25_3-1", "test-digest": "e60eff84bbe07d61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "day-to-yyyyddd-argument-1-with-decimals", "test-digest": "09d1ce08032c97f5", "shows": ["int"], "how": "read", "reader": "opus"}]}

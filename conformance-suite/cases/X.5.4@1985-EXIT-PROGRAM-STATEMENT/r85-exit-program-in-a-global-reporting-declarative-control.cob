@@ -8,9 +8,9 @@
       *> The control of
       *> r85-exit-program-in-a-global-reporting-declarative: the USE
       *> BEFORE REPORTING statement has no GLOBAL phrase, so the rules
-      *> allow EXIT PROGRAM in its procedure. The program presents no
-      *> detail, so the declarative is not executed: only BACK is
-      *> printed.
+      *> allow EXIT PROGRAM in its procedure. The GENERATE statement
+      *> executes the declarative, whose EXIT PROGRAM returns control
+      *> to the calling program: DECLARATIVE is printed, then BACK.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R10XCM.
        PROCEDURE DIVISION.
@@ -45,6 +45,7 @@
        S-P.
            OPEN OUTPUT P.
            INITIATE RP.
+           GENERATE DET.
            TERMINATE RP.
            CLOSE P.
            EXIT PROGRAM.

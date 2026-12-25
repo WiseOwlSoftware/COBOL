@@ -13,7 +13,8 @@
   {"id": "np-not-set", "text": "3c: NEXT PAGE on a page without a body group and no saved integer: that page", "observable": "yes", "restricts": "no"},
   {"id": "np-saved-less", "text": "3c: the saved integer is less than the line: that page", "observable": "yes", "restricts": "no"},
   {"id": "np-saved-otherwise", "text": "3c: the saved integer is not less than the line: a second page advance", "observable": "yes", "restricts": "no"},
-  {"id": "abs-equal", "text": "3a: LINE-COUNTER equal to the absolute line: a page advance", "observable": "yes", "restricts": "no"}],
+  {"id": "abs-equal", "text": "3a: LINE-COUNTER equal to the absolute line: a page advance", "observable": "yes", "restricts": "no"},
+  {"id": "rel-saved-one", "text": "3b: after a saved integer the trial sum takes the integer one in place of the integer of the first LINE NUMBER clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_4-p1", "test-digest": "a1dbd86f6521ac28", "shows": ["abs-current", "abs-advance", "np-advance", "abs-equal"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_3_10_8-3", "test-digest": "7e958cdeb68603ee", "shows": ["rel-fits", "rel-exceeds", "rel-not-set"], "how": "read", "reader": "opus"},
@@ -23,4 +24,5 @@
   {"test": "pb6778_next_page_detail_after_suppressed_85", "test-digest": "828ccb081603a440", "shows": ["np-not-set"], "how": "read", "reader": "opus"},
   {"test": "pb9112_saved_next_group_line_counter_85", "test-digest": "74ed04c65c958712", "shows": ["abs-saved-less", "abs-saved-otherwise", "rel-saved-fits", "rel-saved-exceeds"], "how": "read", "reader": "opus"},
   {"test": "pb9540_saved_next_group_not_set_by_final_group_85", "test-digest": "a8d5647e1974e59a", "shows": ["abs-advance", "rel-fits", "rel-exceeds", "rel-not-set", "rel-saved-fits", "np-not-set"], "how": "read", "reader": "opus"},
-  {"test": "rw85-next-page-with-a-saved-next-group", "test-digest": "1eec992e7f1dc5e1", "shows": ["np-advance", "np-saved-less", "np-saved-otherwise"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-next-page-with-a-saved-next-group", "test-digest": "1eec992e7f1dc5e1", "shows": ["np-advance", "np-saved-less", "np-saved-otherwise"], "how": "read", "reader": "opus"},
+  {"test": "rw85-saved-next-group-at-the-limits", "test-digest": "6fe4ba91f8510f91", "shows": ["rel-exceeds", "rel-saved-fits", "rel-saved-one"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb2985_active_class_formal_universal_invocation
-*> rules: [GR-14.8.2.3.2-4, GR-14.9.23.4-7, GR-14.6.13.1.6-T13.79, 2014-GR-14.9.22.3-7]
+*> rules: [GR-14.8.2.3.2-4, GR-14.9.23.4-7, GR-14.6.13.1.6-T13.79, 2014-GR-14.9.22.3-7,
+*>    2014-GR-14.6.12.1.5-T14.54]
 *> accept: {from: 2014}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

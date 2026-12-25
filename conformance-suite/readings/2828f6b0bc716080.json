@@ -4,9 +4,12 @@
   {"id": "outside-down", "text": "DOWN BY to a value outside the range of the index: EC-RANGE-INDEX, unchanged", "observable": "yes", "restricts": "no"},
   {"id": "moved", "text": "the index is moved by the amount", "observable": "yes", "restricts": "no"},
   {"id": "moved-not-valid", "text": "also when the new occurrence is not valid in the table", "observable": "yes", "restricts": "no"},
-  {"id": "several", "text": "for each occurrence of index-name-3", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "for each occurrence of index-name-3", "observable": "yes", "restricts": "no"},
+  {"id": "own-value", "text": "each index-name-3 moves from its own content: several with different values", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-4", "test-digest": "4a67ea7311854623", "shows": ["moved", "several"], "how": "read", "reader": "opus"},
+  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "630c134147a01d9a", "shows": ["moved"], "how": "read", "reader": "opus"},
   {"test": "set_index_amount_once", "test-digest": "38420b3f89812446", "shows": ["moved", "several"], "how": "read", "reader": "opus"},
   {"test": "set_index_beyond_every_range", "test-digest": "9be8469cfff37037", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "set_index_beyond_the_index_range", "test-digest": "07da9ccfe5bb7f5b", "shows": ["outside-up", "outside-down"], "how": "read", "reader": "opus"}]}
+  {"test": "set_index_beyond_the_index_range", "test-digest": "07da9ccfe5bb7f5b", "shows": ["outside-up", "outside-down"], "how": "read", "reader": "opus"},
+  {"test": "set_index_outside_the_table", "test-digest": "e3d753863592c5b4", "shows": ["moved", "moved-not-valid", "several", "own-value"], "how": "read", "reader": "opus"}]}

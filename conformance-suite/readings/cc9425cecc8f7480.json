@@ -6,6 +6,8 @@
   {"test": "2002-AR-15_2-6-2", "test-digest": "16930c20e6e30b86", "shows": ["accept"], "how": "read", "reader": "sonnet"},
   {"test": "find_string_phrase_order", "test-digest": "898244bffbd1e42b", "shows": ["accept"], "how": "read", "reader": "sonnet"},
   {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "keyword-of-the-function-before-its-place", "test-digest": "6754fadf59a1c289", "shows": ["restrict"], "how": "read", "reader": "opus"},
   {"test": "pb124_keyword_positions", "test-digest": "687ab6cb34336342", "shows": ["accept"], "how": "read", "reader": "sonnet"},
   {"test": "pb4308_length_physical_2014", "test-digest": "1009d96a2e920de1", "shows": ["accept"], "how": "read", "reader": "sonnet"},
-  {"test": "type-keyword-of-no-format-of-the-function", "test-digest": "678bdc6074d05ecd", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}
+  {"test": "type-keyword-of-no-format-of-the-function", "test-digest": "678bdc6074d05ecd", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
+  {"test": "type_keyword_of_no_format_of_the_function_control", "test-digest": "a6e7fd144314fb34", "shows": ["accept"], "how": "read", "reader": "opus"}]}

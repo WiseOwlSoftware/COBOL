@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_log10_format
       *> rules: [FMT-15.56.2, RV-15.6-T21.50, 2014-RV-15.52.3-1,
-      *>    2014-FMT-15.52.1, RV-15.56.4-1]
+      *>    2014-FMT-15.52.1, RV-15.56.4-1, 2014-RV-15.6-T22.46]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -2,10 +2,12 @@
  "parts": [
   {"id": "subscripted", "text": "the condition-name takes the subscripts of its variable", "observable": "yes", "restricts": "no"},
   {"id": "required", "text": "a reference without them is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "same-combination", "text": "a condition-name with fewer subscripts than its variable requires is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-combination", "text": "a condition-name with fewer subscripts than its variable requires is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "too-many", "text": "a condition-name with more subscripts than its variable requires is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_4_3_8_6-p3", "test-digest": "a53c58b9655c9a3a", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_6-p3-control", "test-digest": "c3412aedc34e6cd3", "shows": ["subscripted"], "how": "read", "reader": "opus"},
   {"test": "condition-name-with-fewer-subscripts-than-its-variable-85", "test-digest": "6190eee77f26b19f", "shows": ["same-combination"], "how": "read", "reader": "opus"},
   {"test": "condition-name-with-fewer-subscripts-than-its-variable-85-control", "test-digest": "0091acf7b7ea2f3d", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "condition-name-with-too-many-subscripts-85", "test-digest": "85ae18c95624db4a", "shows": ["too-many"], "how": "read", "reader": "opus"},
   {"test": "pb7028_uniqueness_of_reference_85", "test-digest": "d79c3db8d29a00ac", "shows": ["subscripted"], "how": "read", "reader": "opus"}]}

@@ -1,13 +1,18 @@
 {"rule-digest": "792af9a33c5fcea9",
  "parts": [
-  {"id": "numeric", "text": "with a non-integer numeric argument the function is numeric: the fraction is returned", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric", "text": "with a non-integer numeric argument the function is numeric: the fraction is returned", "observable": "yes", "restricts": "no"},
+  {"id": "not-integer", "text": "the function is of type numeric, not integer: it is refused where an integer operand is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-RV-15_30-p2", "test-digest": "2df7a7f1dfda1784", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_33_3-1", "test-digest": "d807a86c4a0e8f60", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_7-p2", "test-digest": "005a3f5f273990d6", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
-  {"test": "AR-15_7_3-1", "test-digest": "f03b34da88b76c89", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
-  {"test": "intrinsics_smallest_algebraic", "test-digest": "0005adcc19e8146f", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
-  {"test": "numeric_functions_return_fractions", "test-digest": "2c715aaf6fdb4ad8", "shows": ["numeric"], "how": "read", "reader": "sonnet", "places": 2},
-  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["numeric"], "how": "read", "reader": "sonnet", "places": 2},
-  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["numeric"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_30-p2", "test-digest": "2df7a7f1dfda1784", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_33_3-1", "test-digest": "d807a86c4a0e8f60", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_46-T1_4-refuse", "test-digest": "76c24dac6b33579b", "shows": ["not-integer"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_7-p2", "test-digest": "005a3f5f273990d6", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "2014-RV-15_39-T1_4", "test-digest": "2b33e545cdb0547b", "shows": ["not-integer"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_7_3-1", "test-digest": "f03b34da88b76c89", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "intrinsics_smallest_algebraic", "test-digest": "0005adcc19e8146f", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "numeric-function-as-an-integer-argument", "test-digest": "a062fa056d9840d1", "shows": ["not-integer"], "how": "read", "reader": "opus"},
+  {"test": "numeric_functions_return_fractions", "test-digest": "2c715aaf6fdb4ad8", "shows": ["numeric"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["numeric"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "rv_smallest_algebraic_is_no_integer_operand", "test-digest": "1632d239812385c8", "shows": ["not-integer"], "how": "read", "reader": "opus"},
+  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

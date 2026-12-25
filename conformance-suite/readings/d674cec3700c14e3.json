@@ -11,9 +11,14 @@
   {"id": "currency-default", "text": "argument-2 not specified: the default currency sign", "observable": "yes", "restricts": "no"},
   {"id": "currency-argument-2", "text": "the currency string of argument-2", "observable": "yes", "restricts": "no"},
   {"id": "currency-string", "text": "a currency string of more than one character", "observable": "yes", "restricts": "no"},
-  {"id": "currency-differs", "text": "a string that does not match the currency string character for character is an incorrect argument", "observable": "yes", "restricts": "no"}],
+  {"id": "currency-differs", "text": "a string that does not match the currency string character for character is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "neither-format", "text": "an argument-1 of neither format, with a sign before and after the digits, is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "currency-place", "text": "a currency string after the digits or before a leading sign, where neither format has it, is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "default-only-without", "text": "argument-2 specified: the default currency sign is no currency string, and the argument is incorrect", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_55_2-2", "test-digest": "2ebccfce358bbae8", "shows": ["currency-argument-2", "currency-string"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_55_2-3-2", "test-digest": "472bc72adb9e16d1", "shows": ["no-sign", "currency-argument-2", "currency-string", "currency-differs"], "how": "read", "reader": "opus"},
   {"test": "2002-AR-15_55_2-5", "test-digest": "47f0236f4b03e10e", "shows": ["no-sign", "crdb-case", "crdb-national", "separators", "currency-default"], "how": "read", "reader": "opus"},
-  {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["no-sign", "currency-argument-2"], "how": "read", "reader": "opus"}]}
+  {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["no-sign", "currency-argument-2"], "how": "read", "reader": "opus"},
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "numval_c_separators_of_the_two_formats", "test-digest": "3adba76272f310e0", "shows": ["lead", "trail", "no-sign", "fraction", "separators", "comma", "currency-default", "currency-argument-2", "currency-string", "neither-format", "currency-place", "default-only-without"], "how": "read", "reader": "opus"}]}

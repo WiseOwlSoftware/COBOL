@@ -2,6 +2,9 @@
  "parts": [
   {"id": "at-31", "text": "a significand of 31 digits is accepted", "observable": "yes", "restricts": "no"},
   {"id": "over", "text": "a significand of 32 digits is an incorrect argument", "observable": "yes", "restricts": "no"},
-  {"id": "total", "text": "the digits of the significand before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"}],
+  {"id": "total", "text": "the digits of the significand before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"},
+  {"id": "leading-zero", "text": "a leading zero counts as a digit: 32 digits of which the first is 0 are an incorrect argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "5c5adfdcb101712c", "shows": ["at-31", "over", "total"], "how": "read", "reader": "opus"},
+  {"test": "numval_family_32_digits_native", "test-digest": "79fb648ccf41d9fb", "shows": ["at-31", "over", "total", "leading-zero"], "how": "read", "reader": "opus"},
   {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["at-31", "over", "total"], "how": "read", "reader": "opus"}]}

@@ -3,10 +3,13 @@
   {"id": "same-page", "text": "a) the last line is FIRST DETAIL minus one", "observable": "yes", "restricts": "no"},
   {"id": "same-page-below", "text": "a) a line at FIRST DETAIL is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "own-page", "text": "b) with NEXT GROUP NEXT PAGE the last line is the page limit", "observable": "yes", "restricts": "no"},
-  {"id": "own-page-below", "text": "b) a line after the page limit is not allowed", "observable": "yes", "restricts": "yes"}],
+  {"id": "own-page-below", "text": "b) a line after the page limit is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "later-line", "text": "only a line after the first of the report heading is past the limit: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb1003-report-heading-next-page-past-page-limit-85", "test-digest": "83bfdba2982bf115", "shows": ["own-page-below", "later-line"], "how": "read", "reader": "opus"},
   {"test": "pb5981_report_heading_lower_limit_first_detail_85", "test-digest": "5e27163f58548d99", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rw85-report-heading-before-first-detail-ok", "test-digest": "9a24544b02984a43", "shows": ["same-page"], "how": "read", "reader": "opus"},
   {"test": "rw85-report-heading-on-first-detail", "test-digest": "0913e808b6328d60", "shows": ["same-page-below"], "how": "read", "reader": "opus"},
   {"test": "rw85-report-heading-on-its-own-page-ok", "test-digest": "88142df8ebe44277", "shows": ["own-page"], "how": "read", "reader": "opus"},
-  {"test": "rw85-report-heading-past-the-page", "test-digest": "7eefddd2afcf0a7d", "shows": ["own-page-below"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-report-heading-past-the-page", "test-digest": "7eefddd2afcf0a7d", "shows": ["own-page-below"], "how": "read", "reader": "opus"},
+  {"test": "rw85-report-heading-second-line-on-first-detail", "test-digest": "3d997b15b90ba88b", "shows": ["same-page-below", "later-line"], "how": "read", "reader": "opus"}]}

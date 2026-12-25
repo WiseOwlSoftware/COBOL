@@ -2,7 +2,7 @@
       *> id: national_columns_fixed_correspondence
       *> rules: [GR-13.18.14.4-2, SR-13.18.60.3-7,
       *>    2002-GR-13.16.14.3-2, 2014-GR-13.18.14.3-2,
-      *>    2014-SR-13.18.60.2-7]
+      *>    2014-SR-13.18.60.2-7, 2002-SR-13.16.58.2-6]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11]
       *> source-format: fixed

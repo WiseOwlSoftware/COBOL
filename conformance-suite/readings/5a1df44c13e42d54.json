@@ -4,7 +4,13 @@
   {"id": "position", "text": "otherwise the position of the first character in error", "observable": "yes", "restricts": "no"},
   {"id": "incomplete", "text": "otherwise LENGTH + 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "RV-15_94_4-1", "test-digest": "73539265bd1404d2", "shows": ["zero", "position", "incomplete"], "how": "read", "reader": "opus"},
   {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
   {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["position"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_family_35_digits_standard_decimal", "test-digest": "adaf889448a828bf", "shows": ["zero", "position"], "how": "read", "reader": "opus"},
+  {"test": "pb33_numval_family_digit_cap", "test-digest": "e68677c6a55974f2", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["zero", "position"], "how": "read", "reader": "opus"},
   {"test": "pb9181_test_numval_c_partly_matching_currency", "test-digest": "f902a9ea84a14ab6", "shows": ["position", "incomplete"], "how": "read", "reader": "sonnet"},
-  {"test": "test_numval_c_has_the_argument_rules_of_numval_c", "test-digest": "d4b4d0d4a1ce72f9", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"}]}
+  {"test": "test_numval_c_has_the_argument_rules_of_numval_c", "test-digest": "d4b4d0d4a1ce72f9", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_of_national_arguments", "test-digest": "2a6a395518f3d055", "shows": ["zero", "position"], "how": "read", "reader": "opus"},
+  {"test": "test_numval_family_36_digits_standard_binary", "test-digest": "75a5e0e0e3340dad", "shows": ["zero", "position"], "how": "read", "reader": "opus"}]}

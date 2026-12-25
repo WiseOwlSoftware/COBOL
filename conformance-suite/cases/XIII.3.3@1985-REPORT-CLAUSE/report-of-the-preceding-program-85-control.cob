@@ -1,13 +1,13 @@
       *>--- conformance-case
-      *> id: report-of-the-containing-program-85-control
+      *> id: report-of-the-preceding-program-85-control
       *> rules: [1985-SR-XIII.3.3.3-1]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
-      *> The control of report-of-the-containing-program-85: the
-      *> contained program has a report description entry of its own
-      *> for the report-name.
+      *> The control of report-of-the-preceding-program-85: the second
+      *> program has a report description entry of its own for the
+      *> report-name.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. M607GRC.
        ENVIRONMENT DIVISION.
@@ -18,13 +18,14 @@
        FILE SECTION.
        FD  RPO REPORT IS RPT.
        REPORT SECTION.
-       RD  RPT GLOBAL.
+       RD  RPT.
        01  DE-O TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC X VALUE "O".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "RAN".
            STOP RUN.
+       END PROGRAM M607GRC.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. M607GRD.
        ENVIRONMENT DIVISION.
@@ -42,4 +43,3 @@
        B-P.
            EXIT PROGRAM.
        END PROGRAM M607GRD.
-       END PROGRAM M607GRC.

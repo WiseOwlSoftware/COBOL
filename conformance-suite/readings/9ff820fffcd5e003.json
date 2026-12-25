@@ -7,8 +7,14 @@
   {"id": "manner", "text": "Its setting is varied during the search operation in a manner specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.37.4", "quote": "Its setting is varied during the search operation in a manner specified by the implementor"},
   {"id": "beyond-ends", "text": "a value above every key and one below every key: the index never leaves the table", "observable": "yes", "restricts": "no"},
   {"id": "two-true", "text": "all of several conditions satisfied: successful", "observable": "yes", "restricts": "no"},
-  {"id": "second-false", "text": "the first of several conditions satisfied and another one not: unsuccessful", "observable": "yes", "restricts": "no"}],
+  {"id": "second-false", "text": "the first of several conditions satisfied and another one not: unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "first-element", "text": "the first element of the table satisfies the condition: successful", "observable": "yes", "restricts": "no"},
+  {"id": "last-element", "text": "the last element of the table satisfies the condition: successful", "observable": "yes", "restricts": "no"},
+  {"id": "beyond-count", "text": "OCCURS DEPENDING ON: an element beyond the current count is outside the permitted range and is not found", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "FMT-14_9_37_2", "test-digest": "727beb9a28fcbe36", "shows": ["success", "last-element"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_38_3-31", "test-digest": "c889506105b9c114", "shows": ["success", "beyond-count"], "how": "read", "reader": "opus"},
   {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["no-match"], "how": "read", "reader": "opus"},
   {"test": "l1_search_all_gr5_preconditions", "test-digest": "69979d30a337d65c", "shows": ["success", "two-true", "second-false"], "how": "read", "reader": "opus"},
-  {"test": "l1_search_all_index_and_others", "test-digest": "0f6643aa107da6f6", "shows": ["ignored", "success"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_search_all_index_and_others", "test-digest": "0f6643aa107da6f6", "shows": ["ignored", "success"], "how": "read", "reader": "opus"},
+  {"test": "pb447_search_all_index_stays_in_table", "test-digest": "6404e1520e3ee0b1", "shows": ["range", "success", "beyond-ends", "first-element"], "how": "read", "reader": "opus"}]}

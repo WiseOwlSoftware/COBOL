@@ -1,5 +1,7 @@
 {"rule-digest": "f6d8126a6dcedf5e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "last-exception", "text": "a RAISING phrase with LAST EXCEPTION, which specifies no exception-name, gives the I-O status and the file-name, not two spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "exception_file_after_raising_last_exception", "test-digest": "2504489f55096441", "shows": ["rule", "last-exception"], "how": "read", "reader": "opus"},
   {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "2b98622979856359", "shows": ["rule"], "how": "read", "reader": "opus"}]}

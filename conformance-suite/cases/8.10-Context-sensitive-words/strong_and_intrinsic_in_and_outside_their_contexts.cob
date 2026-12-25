@@ -2,7 +2,7 @@
       *> id: strong_and_intrinsic_in_and_outside_their_contexts
       *> rules: [2002-GR-8.10-p1, 2014-GR-8.10-p1, 2002-SR-8.10-T1.50,
       *>    2002-SR-8.10-T1.24, 2014-SR-8.10-T1.68, 2014-SR-8.10-T1.33,
-      *>    SR-8.10-T3.21, SR-8.10-T2.14]
+      *>    SR-8.10-T3.21, SR-8.10-T2.14, GR-8.10-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

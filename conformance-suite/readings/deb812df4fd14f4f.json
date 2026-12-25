@@ -1,4 +1,6 @@
 {"rule-digest": "deb812df4fd14f4f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "deep", "text": "it applies to an elementary item two levels below the group, with no USAGE clause between", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f10_01", "test-digest": "c978c8a868d173b6", "shows": ["rule", "deep"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "13adf9c13eb6350e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "other-level", "text": "a record description whose first entry has another level-number is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-VI_5_2_2-p1-no-record-85", "test-digest": "a8e58db51654de04", "shows": ["other-level"], "how": "read", "reader": "opus"},
   {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb485_level_number_legal_forms", "test-digest": "1f1745b9ad69b58c", "shows": [], "how": "read", "reader": "opus"}]}

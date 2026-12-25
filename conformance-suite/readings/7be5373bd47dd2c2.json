@@ -1,5 +1,8 @@
 {"rule-digest": "7be5373bd47dd2c2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-item", "text": "a later identifier-9 is no data-pointer, the first one is: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb449-set-up-by-non-index-receiver", "test-digest": "6dcb1e5eb8027b64", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb449-set-up-by-non-index-receiver", "test-digest": "6dcb1e5eb8027b64", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "set-up-by-second-receiver-a-program-pointer", "test-digest": "b28a1bc54410849c", "shows": ["rule", "later-item"], "how": "read", "reader": "opus"},
+  {"test": "set-up-by-second-receiver-a-program-pointer-control", "test-digest": "3c22829f49dcfcc7", "shows": [], "how": "read", "reader": "opus"}]}

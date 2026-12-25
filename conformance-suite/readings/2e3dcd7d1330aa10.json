@@ -1,6 +1,8 @@
 {"rule-digest": "2e3dcd7d1330aa10",
  "parts": [
-  {"id": "z", "text": "common time followed by uppercase Z", "observable": "yes", "restricts": "no"}],
+  {"id": "z", "text": "common time followed by uppercase Z", "observable": "yes", "restricts": "no"},
+  {"id": "lowercase", "text": "data that have a lowercase z in the place of the Z are rejected", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["z"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["z"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-15_3_1_2_1_3-p1", "test-digest": "c972ce5182344d6f", "shows": ["z", "lowercase"], "how": "read", "reader": "opus"},
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["z"], "how": "read", "reader": "opus"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["z"], "how": "read", "reader": "opus"}]}

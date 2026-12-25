@@ -13,5 +13,4 @@
   {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["own", "container"], "how": "read", "reader": "opus"},
   {"test": "pb5310_nested_sum_counter_hides_global", "test-digest": "c72a1cd1e9d08faf", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb5973-global-sum-counter-qualified-85", "test-digest": "4b916c3754117fb0", "shows": ["own"], "how": "read", "reader": "opus"},
-  {"test": "pb5973-hidden-global-names-qualify-counters-85", "test-digest": "7c91b446dbdf3870", "shows": ["own"], "how": "read", "reader": "opus"},
-  {"test": "use-before-reporting-first-qualifying-declarative-85", "test-digest": "7f5d471d68a11635", "shows": ["container", "outer", "further"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5973-hidden-global-names-qualify-counters-85", "test-digest": "7c91b446dbdf3870", "shows": ["own"], "how": "read", "reader": "opus"}]}

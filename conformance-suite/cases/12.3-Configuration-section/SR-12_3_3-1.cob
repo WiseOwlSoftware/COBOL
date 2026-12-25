@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: SR-12_3_3-1
-      *> rules: [SR-12.3.3-1, 2014-GR-12.3.3-1]
+      *> rules: [SR-12.3.3-1, 2014-GR-12.3.3-1, GR-12.3.4-1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

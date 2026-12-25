@@ -1,5 +1,9 @@
 {"rule-digest": "f67cd574ab1584f0",
  "parts": [
-  {"id": "rule", "text": "exactly one of ACTIVATING CURRENT NESTED STACK TOP-LEVEL", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "exactly one of ACTIVATING CURRENT NESTED STACK TOP-LEVEL", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "two keywords are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "none", "text": "the keyword left out is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "FMT-15_65_2", "test-digest": "e1118d98c21b17d2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "FMT-15_65_2", "test-digest": "e1118d98c21b17d2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "module-name-with-two-keywords", "test-digest": "f0dffbae08cdf51f", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "module-name-without-a-keyword", "test-digest": "70aa2b5cd399957a", "shows": ["none"], "how": "read", "reader": "opus"}]}

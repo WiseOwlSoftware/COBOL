@@ -1,4 +1,6 @@
 {"rule-digest": "cdd7262c248f957c",
  "parts": [
-  {"id": "rule", "text": "the implementor allows words of 1 to 322 characters in pseudo-text", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "rule", "text": "the implementor allows words of 1 to 322 characters in pseudo-text", "observable": "yes", "restricts": "no"},
+  {"id": "pseudo-text-2", "text": "a text word of 322 characters in pseudo-text-2 is allowed and copied whole", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XII_3_3-6", "test-digest": "f6dfc098f50c350b", "shows": ["rule", "pseudo-text-2"], "how": "read", "reader": "opus"}]}

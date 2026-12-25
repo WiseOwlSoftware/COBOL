@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_perform_f3_turn_after_end_perform
-      *> rules: [GR-14.9.28.4-22]
+      *> rules: [GR-14.9.28.4-22, GR-14.9.28.4-14]
       *> accept: {from: 2023}
       *> requires: [A.3-46]
       *> source-format: fixed

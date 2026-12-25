@@ -12,6 +12,7 @@
   {"test": "copy-within-a-copy-statement", "test-digest": "5e34e05c0a9297d4", "shows": ["not-within"], "how": "read", "reader": "opus"},
   {"test": "copy-within-a-copy-statement-control", "test-digest": "aaca8c95e26ec416", "shows": [], "how": "read", "reader": "opus"},
   {"test": "copy_nested_five_levels", "test-digest": "a6cb28d03d943def", "shows": ["library"], "how": "read", "reader": "opus"},
+  {"test": "copy_replacing_matching_items", "test-digest": "42552c91e4b42164", "shows": ["not-in-a-literal"], "how": "read", "reader": "opus"},
   {"test": "copy_two_statements_partial_word", "test-digest": "edd38f9e6ca13ded", "shows": ["source"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-line-no-mode", "test-digest": "000017572f332c33", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-copy-placement-debugging-mode", "test-digest": "192e779bc1fc7464", "shows": ["source", "library"], "how": "read", "reader": "opus"}]}

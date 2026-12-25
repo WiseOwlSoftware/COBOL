@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_factorial_eae_branches
 *> rules: [RV-15.36.4-1, RV-15.6-T21.30, GR-15.4.1-p1,
-*>    2014-RV-15.33.3-1]
+*>    2014-RV-15.33.3-1, 2014-RV-15.6-T22.27]
 *> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free

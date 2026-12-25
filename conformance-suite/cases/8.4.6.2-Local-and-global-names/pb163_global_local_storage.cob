@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb163_global_local_storage
 *> rules: [GR-8.4.6.2.1-2, SR-13.18.27.3-1, GR-13.18.27.4-2, FMT-13.18.27.2, GR-13.16.1-p1,
-*>    2014-SR-13.18.27.2-1, FMT-13.16.2]
+*>    2014-SR-13.18.27.2-1, FMT-13.16.2, 2014-GR-8.4.5.1-2]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

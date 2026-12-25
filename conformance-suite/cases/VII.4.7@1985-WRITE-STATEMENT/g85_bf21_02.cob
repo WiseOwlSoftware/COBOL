@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g85_bf21_02
       *> rules: [1985-GR-VII.4.7.4-12, 1985-GR-VII.4.7.4-13,
-      *>    2014-GR-14.9.47.3-18, GR-14.9.51.4-18]
+      *>    2014-GR-14.9.47.3-18, GR-14.9.51.4-18, GR-14.9.51.4-17]
       *> accept: {from: 85}
       *> requires: [A.3-32, A.3-34, A.3-35]
       *> source-format: fixed

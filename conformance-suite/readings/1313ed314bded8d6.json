@@ -1,7 +1,9 @@
 {"rule-digest": "1313ed314bded8d6",
  "parts": [
   {"id": "entry", "text": "format 3 is the entry for a report file", "observable": "yes", "restricts": "no"},
-  {"id": "avail", "text": "availability depends on the Report Writer module", "observable": "implementor", "restricts": "no", "clause": "§1985:X.4.2.3", "quote": "The availability of the file description entry for a report file is dependent on whether the Report Writer module is supported by the implementation."}],
+  {"id": "avail", "text": "availability depends on the Report Writer module", "observable": "implementor", "restricts": "no", "clause": "§1985:X.4.2.3", "quote": "The availability of the file description entry for a report file is dependent on whether the Report Writer module is supported by the implementation."},
+  {"id": "other-clause", "text": "a clause that format 3 does not have is refused in the entry of a report file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-X_4_2_3-3", "test-digest": "1b7e030123e85145", "shows": ["entry"], "how": "read", "reader": "opus"},
-  {"test": "pb7033_rd_forms_85", "test-digest": "d918a04d6f40f777", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7033_rd_forms_85", "test-digest": "d918a04d6f40f777", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report-file-entry-with-linage-85", "test-digest": "e6785d0f9d311496", "shows": ["other-clause"], "how": "read", "reader": "opus"}]}

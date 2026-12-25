@@ -5,7 +5,8 @@
   {"id": "bit-group", "text": "the same for a bit group", "observable": "yes", "restricts": "no"},
   {"id": "national-group", "text": "the same for a national group", "observable": "yes", "restricts": "no"},
   {"id": "zero-length", "text": "a dynamic-length conditional variable of length zero is left unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "zero-group", "text": "a group whose table has no occurrence, so a conditional variable of length zero, is left unchanged", "observable": "yes", "restricts": "no"}],
+  {"id": "zero-group", "text": "a group whose table has no occurrence, so a conditional variable of length zero, is left unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "value-rules", "text": "by the rules for the VALUE clause: a JUSTIFIED clause has no effect and no editing takes place", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_35_3-6", "test-digest": "94618bdf53af8fe9", "shows": ["first-literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_35_3-6-2", "test-digest": "8465bd7edfbcb151", "shows": ["first-literal", "zero-length"], "how": "read", "reader": "opus"},
@@ -13,4 +14,5 @@
   {"test": "pb455_set_false_group_length", "test-digest": "db03538d810e1697", "shows": ["first-literal"], "how": "read", "reader": "opus"},
   {"test": "set-condition-name-of-a-group-of-no-occurrence", "test-digest": "89e3c4a61023d1a3", "shows": ["first-literal", "alphanumeric-group", "zero-group"], "how": "read", "reader": "opus"},
   {"test": "set-condition-name-of-an-emptied-dynamic-item", "test-digest": "bdd67f67ce0806c5", "shows": ["first-literal", "zero-length"], "how": "read", "reader": "opus"},
-  {"test": "set_condition_group_holds_its_count", "test-digest": "4f1cd7de97263456", "shows": ["first-literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"}]}
+  {"test": "set_condition_group_holds_its_count", "test-digest": "4f1cd7de97263456", "shows": ["first-literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"},
+  {"test": "set_condition_name_justified_and_edited", "test-digest": "af1e4596dfe3bb59", "shows": ["first-literal", "value-rules"], "how": "read", "reader": "opus"}]}

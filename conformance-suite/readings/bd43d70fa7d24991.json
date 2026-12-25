@@ -4,10 +4,16 @@
   {"id": "config", "text": "CONFIGURATION SECTION.", "observable": "yes", "restricts": "no"},
   {"id": "io", "text": "INPUT-OUTPUT SECTION.", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "no other section header is permissible in the Environment Division", "observable": "yes", "restricts": "yes"},
-  {"id": "separator-period", "text": "followed by a separator period", "observable": "yes", "restricts": "yes"}],
+  {"id": "separator-period", "text": "followed by a separator period", "observable": "yes", "restricts": "yes"},
+  {"id": "separator-period-data", "text": "a section header of the Data Division without the separator period is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "separator-period-environment", "text": "a section header of the Environment Division without the separator period is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-III_2-p274", "test-digest": "7ee239998592041a", "shows": ["begin", "config", "io"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-III_2-p275-no-period-85", "test-digest": "3b04446f812d6be5", "shows": ["separator-period"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-III_2-p275-no-period-85-control", "test-digest": "f0875d55dc3b74c2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-III_2-p275-other-header-85", "test-digest": "02c0d2761fde9fce", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "data-division-section-header-without-period-85", "test-digest": "78b0c553820cf470", "shows": ["separator-period", "separator-period-data"], "how": "read", "reader": "opus"},
+  {"test": "data-division-section-header-without-period-85-control", "test-digest": "239dc5d6d6049691", "shows": ["io"], "how": "read", "reader": "opus"},
+  {"test": "environment-section-header-without-period-85", "test-digest": "6d646014582afced", "shows": ["separator-period", "separator-period-environment"], "how": "read", "reader": "opus"},
+  {"test": "environment-section-header-without-period-85-control", "test-digest": "fb9159d84ae0e88a", "shows": ["io"], "how": "read", "reader": "opus"},
   {"test": "pb7028_section_header_forms_85", "test-digest": "36b70a674b204235", "shows": ["begin", "config"], "how": "read", "reader": "opus"}]}

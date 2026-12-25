@@ -11,6 +11,7 @@
   {"test": "class_condition_operand_classes_control", "test-digest": "067961bfc9269b39", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3568-validate-index-operand", "test-digest": "c0c4a6f84d687717", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "pb3568-validate-object-operand", "test-digest": "3bc391ba2964c371", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "pb3568-validate-pointer-operand", "test-digest": "c0eee314392886f7", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "pb8103-class-condition-class-list", "test-digest": "40fe06b63f621b46", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "pb8103-class-condition-class-list-control", "test-digest": "65fdb7e55ac4bcbe", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-class-refusal-control", "test-digest": "9ccc1387cdb1cd8d", "shows": [], "how": "read", "reader": "opus"}]}

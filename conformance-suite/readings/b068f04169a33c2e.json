@@ -12,4 +12,5 @@
   {"test": "pb137-commit-in-sort-proc", "test-digest": "58be7761e895b3b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb137-commit-recursive", "test-digest": "a8a016e26a239cd7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3540_commit_rollback_under_method", "test-digest": "ea695510c818e2d0", "shows": ["recursive"], "how": "read", "reader": "opus"},
-  {"test": "pb3540_commit_under_factory_method_unchecked", "test-digest": "f99a56f8d71ce0ca", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb3540_commit_under_factory_method_unchecked", "test-digest": "f99a56f8d71ce0ca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_commit_and_rollback_under_a_recursive_program", "test-digest": "44ba728e6c28a3fa", "shows": ["recursive", "recursive-program", "function"], "how": "read", "reader": "opus"}]}

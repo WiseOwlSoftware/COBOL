@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5423_reset_on_qualified_control
       *> rules: [SR-13.18.54.3-8, SR-13.18.57.3-10, SR-8.4.2.2.3-2,
-      *>    2014-FMT-13.18.54.1]
+      *>    2014-FMT-13.18.54.1, 2014-SR-8.4.1.1.2-2]
       *> accept: [85, 2014, 2023]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

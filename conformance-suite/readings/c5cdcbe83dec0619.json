@@ -4,4 +4,5 @@
   {"id": "length", "text": "the length of argument-1", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the type is alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_44_1-p1", "test-digest": "23ded841d4436cf9", "shows": ["letters", "type"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-RV-A_2_44_1-p1", "test-digest": "23ded841d4436cf9", "shows": ["letters", "type"], "how": "read", "reader": "opus"},
+  {"test": "1989-RV-A_2_44_4-2", "test-digest": "c29bc89a6a2410b3", "shows": ["letters", "length"], "how": "read", "reader": "opus"}]}

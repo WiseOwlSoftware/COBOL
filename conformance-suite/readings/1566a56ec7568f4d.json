@@ -3,6 +3,8 @@
   {"id": "num1", "text": "a numeric argument-1", "observable": "yes", "restricts": "no"},
   {"id": "num2", "text": "a numeric argument-2, repeated", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the function is of type numeric: its value has a fraction", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the present value of the series of amounts at the discount rate", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the present value of the series of amounts at the discount rate", "observable": "yes", "restricts": "no"},
+  {"id": "fraction", "text": "a rate and amounts that are not integers, their fractions not zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "AR-15_74_3-1", "test-digest": "e8c6183742409d20", "shows": ["num1", "num2", "value", "fraction"], "how": "read", "reader": "opus"},
   {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["num1", "num2", "type", "value"], "how": "read", "reader": "opus"}]}

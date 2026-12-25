@@ -1,7 +1,10 @@
 {"rule-digest": "84239c0666ff1398",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "a value in integer date form is an integer: a number with a fraction is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "l1_fdt_argument2_integer_date_form", "test-digest": "4ad00a4583cf9c8f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_formatted_date_integer_date_form", "test-digest": "6ff37615256f7026", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_fdt_argument2_integer_date_form", "test-digest": "4ad00a4583cf9c8f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_formatted_date_integer_date_form", "test-digest": "6ff37615256f7026", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14-formatted-date-noninteger-date", "test-digest": "eef3f31f4e8bd64f", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "suite14-formatted-datetime-noninteger-date", "test-digest": "67ebf68d4bdd36eb", "shows": ["integer"], "how": "read", "reader": "opus"}]}

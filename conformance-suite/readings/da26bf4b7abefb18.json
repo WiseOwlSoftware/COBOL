@@ -3,4 +3,5 @@
   {"id": "alphanumeric", "text": "the record is filled with alphanumeric spaces up to the size in the DEPENDING ON item", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national record is filled with national spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb8135_line_sequential_operand_size_depending", "test-digest": "45976546b4cf5871", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "write_line_sequential_national_record_filled", "test-digest": "8ca5237579c7226b", "shows": ["national"], "how": "read", "reader": "sonnet"}]}

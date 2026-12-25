@@ -1,7 +1,11 @@
 {"rule-digest": "0652b88e99f620b1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-operand", "text": "INITIATE and TERMINATE { report-name-1 } ...: a later report-name-1 that is no report is refused, the first one complying", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-initiate-not-a-report", "test-digest": "d1cf53069f6441cb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-terminate-operand-not-a-report", "test-digest": "3ff0ef373914aa8e", "shows": ["rule", "later-operand"], "how": "read", "reader": "opus"},
   {"test": "initiate-85-names-no-report", "test-digest": "5aaf0c8750269f98", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "terminate-85-names-no-report", "test-digest": "e02fca07d8068728", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "initiate-85-second-name-no-report", "test-digest": "8859224b277efe4f", "shows": ["rule", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "terminate-85-names-no-report", "test-digest": "e02fca07d8068728", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "terminate-85-second-name-no-report", "test-digest": "0675e48315b490a6", "shows": ["rule", "later-operand"], "how": "read", "reader": "opus"}]}

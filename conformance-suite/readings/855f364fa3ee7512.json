@@ -5,7 +5,8 @@
   {"id": "file", "text": "identifier-1 is described in the file section", "observable": "yes", "restricts": "no"},
   {"id": "working-storage", "text": "in the working-storage section", "observable": "yes", "restricts": "no"},
   {"id": "local-storage", "text": "in the local-storage section", "observable": "yes", "restricts": "no"},
-  {"id": "linkage", "text": "in the linkage section", "observable": "yes", "restricts": "no"}],
+  {"id": "linkage", "text": "in the linkage section", "observable": "yes", "restricts": "no"},
+  {"id": "later-operand", "text": "VALIDATE { identifier-1 } ...: a later identifier-1 that breaks the rule is refused, the first complying", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_8_46_3-8", "test-digest": "fb265828e2ac42ab", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_46_2-1", "test-digest": "600c7bf50640acf2", "shows": ["working-storage"], "how": "read", "reader": "opus"},
@@ -17,4 +18,5 @@
   {"test": "validate-operand-refusal-control-status-entry", "test-digest": "d3e64d1785e9a8a5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-status-inside", "test-digest": "c6c28bf073194a57", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-status-operand", "test-digest": "39d6d123ba7f190e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-ref-modified-item", "test-digest": "1bc2b44fc566774c", "shows": ["no-reference-modification", "later-operand"], "how": "read", "reader": "opus"},
   {"test": "validate-report-section-item", "test-digest": "502e18c9aafdf6fd", "shows": ["other-section"], "how": "read", "reader": "opus"}]}

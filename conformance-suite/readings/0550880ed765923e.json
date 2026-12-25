@@ -1,7 +1,9 @@
 {"rule-digest": "0550880ed765923e",
  "parts": [
   {"id": "corr", "text": "the items of identifier-4 are subtracted from and stored in the corresponding items of identifier-5", "observable": "yes", "restricts": "no"},
-  {"id": "std", "text": "under standard-decimal or standard-binary arithmetic the result is that of the arithmetic expression evaluated in the standard intermediate form", "observable": "yes", "restricts": "no"}],
+  {"id": "std", "text": "under standard-decimal or standard-binary arithmetic the result is that of the arithmetic expression evaluated in the standard intermediate form", "observable": "yes", "restricts": "no"},
+  {"id": "std-binary", "text": "the same with STANDARD-BINARY arithmetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_44_4-3", "test-digest": "014ef8f4fcb45a5a", "shows": ["corr"], "how": "read", "reader": "opus"},
-  {"test": "subtract_corresponding_rounds_the_intermediate", "test-digest": "335b43069e1bbda3", "shows": ["std"], "how": "read", "reader": "sonnet"}]}
+  {"test": "subtract_corresponding_rounds_the_intermediate", "test-digest": "335b43069e1bbda3", "shows": ["std"], "how": "read", "reader": "opus"},
+  {"test": "subtract_standard_binary", "test-digest": "bb6caa284cb90146", "shows": ["std-binary"], "how": "read", "reader": "opus"}]}

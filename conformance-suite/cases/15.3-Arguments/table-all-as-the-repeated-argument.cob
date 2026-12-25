@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: table-all-as-the-repeated-argument
       *> rules: [AR-15.3-p6, AR-15.3-p8, 2014-AR-15.3-p8,
-      *>    2002-AR-15.2-p5, 1989-AR-A.2.2-p5]
+      *>    2002-AR-15.2-p5, 1989-AR-A.2.2-p5, 1989-AR-A.2.2-p4,
+      *>    2002-AR-15.2-p4, 2014-AR-15.3-p6]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

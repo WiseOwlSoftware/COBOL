@@ -10,9 +10,12 @@
   {"id": "no-paragraph", "text": "a paragraph of the CONFIGURATION SECTION left out", "observable": "yes", "restricts": "no"},
   {"id": "no-input-output", "text": "INPUT-OUTPUT SECTION left out", "observable": "yes", "restricts": "no"},
   {"id": "no-configuration", "text": "CONFIGURATION SECTION left out", "observable": "yes", "restricts": "no"},
-  {"id": "no-control", "text": "I-O-CONTROL left out", "observable": "yes", "restricts": "no"}],
+  {"id": "no-control", "text": "I-O-CONTROL left out", "observable": "yes", "restricts": "no"},
+  {"id": "file-control-required", "text": "INPUT-OUTPUT SECTION without the FILE-CONTROL paragraph is refused: it is not in brackets", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-FMT-IV_6_2_3_1", "test-digest": "33a545d29e9cad0d", "shows": ["computers", "no-paragraph", "no-input-output"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_6_2_1-p1", "test-digest": "19361964e02d5840", "shows": ["entries", "names-entry", "files", "control-entry"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_6_3_2_1-p2", "test-digest": "a488114d9f1985c4", "shows": ["files", "no-configuration", "no-control"], "how": "read", "reader": "opus"},
-  {"test": "environment-paragraphs-without-entries-85", "test-digest": "ee57e0ae9d4457c2", "shows": ["names-empty", "files", "control-empty", "no-paragraph"], "how": "read", "reader": "opus"}]}
+  {"test": "environment-paragraphs-without-entries-85", "test-digest": "ee57e0ae9d4457c2", "shows": ["names-empty", "files", "control-empty", "no-paragraph"], "how": "read", "reader": "opus"},
+  {"test": "pb5167-input-output-without-file-control", "test-digest": "9a12a697d5a71ecf", "shows": ["file-control-required"], "how": "read", "reader": "opus"},
+  {"test": "pb5167-input-output-without-file-control-control", "test-digest": "c993d7f94757fbf4", "shows": ["files", "control-empty", "no-configuration"], "how": "read", "reader": "opus"}]}

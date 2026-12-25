@@ -19,7 +19,8 @@
   {"id": "null", "text": "d) NULL is allowed", "observable": "yes", "restricts": "no"},
   {"id": "factory-accepted", "text": "a) 3: receiver and sender both have the FACTORY phrase: allowed", "observable": "yes", "restricts": "no"},
   {"id": "active-class-subclass", "text": "b) 2: a sender ACTIVE-CLASS in a subclass of the class of the receiver is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "active-class-factory-accepted", "text": "b) 3: the receiver and the ACTIVE-CLASS sender both have the FACTORY phrase: allowed", "observable": "yes", "restricts": "no"}],
+  {"id": "active-class-factory-accepted", "text": "b) 3: the receiver and the ACTIVE-CLASS sender both have the FACTORY phrase: allowed", "observable": "yes", "restricts": "no"},
+  {"id": "only-sender", "text": "a) 1 and 2: the receiver has no ONLY phrase and the sender has one: allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_39_3-12", "test-digest": "f1cbea6885e8ce40", "shows": ["subclass-sender", "null"], "how": "read", "reader": "opus"},
   {"test": "l1-set-sr12a2-superclass-sender", "test-digest": "20aa70c7eb8475df", "shows": ["subclass"], "how": "read", "reader": "opus"},
@@ -52,4 +53,5 @@
   {"test": "set-instance-reference-from-factory-reference", "test-digest": "68666f67f9bb5329", "shows": ["factory-reverse"], "how": "read", "reader": "opus"},
   {"test": "set-reference-to-object-of-an-unrelated-class", "test-digest": "0c302dab6d19fd24", "shows": ["subclass"], "how": "read", "reader": "opus"},
   {"test": "set-reference-to-object-of-an-unrelated-class-control", "test-digest": "dda1c14fd8556dee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_object_reference_from_an_only_reference", "test-digest": "37e296312b004cb3", "shows": ["subclass-sender", "only-sender"], "how": "read", "reader": "opus"},
   {"test": "set_object_reference_to_an_object_of_a_subclass", "test-digest": "574eebfc3a21c500", "shows": ["subclass-sender", "factory-accepted", "active-class-subclass", "active-class-factory-accepted"], "how": "read", "reader": "opus"}]}

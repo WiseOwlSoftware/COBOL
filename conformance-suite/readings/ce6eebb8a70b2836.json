@@ -2,11 +2,13 @@
  "parts": [
   {"id": "detail", "text": "Data-name-1 must be the name of a detail report group", "observable": "yes", "restricts": "yes"},
   {"id": "same-report", "text": "described in the same report as the control footing report group in which the SUM clause appears", "observable": "yes", "restricts": "yes"},
-  {"id": "qualified", "text": "Data-name-1 may be qualified by a report-name", "observable": "yes", "restricts": "no"}],
+  {"id": "qualified", "text": "Data-name-1 may be qualified by a report-name", "observable": "yes", "restricts": "no"},
+  {"id": "later-name", "text": "a later data-name of UPON is a detail of another report, the first complies: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13n2-sum-upon-detail-of-another-report", "test-digest": "9ea129d02bea6702", "shows": ["same-report"], "how": "read", "reader": "opus"},
-  {"test": "c13n2-sum-upon-detail-of-another-report-ok", "test-digest": "6731dc7e2d1ca795", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "c13n2-sum-upon-detail-of-another-report-ok", "test-digest": "6731dc7e2d1ca795", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb482-sum-upon-not-detail", "test-digest": "05748db97c3afd1d", "shows": ["detail"], "how": "read", "reader": "opus"},
-  {"test": "pb482-sum-upon-not-detail-ok", "test-digest": "0c39f1cf25909885", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb5474_upon_own_report_detail", "test-digest": "a4e1359ab5c6a106", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb5910_reset_plain_qualified_control_85", "test-digest": "51ddcbff581fec4c", "shows": ["qualified"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb482-sum-upon-not-detail-ok", "test-digest": "0c39f1cf25909885", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5474_upon_own_report_detail", "test-digest": "a4e1359ab5c6a106", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5910_reset_plain_qualified_control_85", "test-digest": "51ddcbff581fec4c", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "sum-upon-second-name-of-another-report-85", "test-digest": "192cfa0b8e72ec3f", "shows": ["later-name"], "how": "read", "reader": "opus"}]}

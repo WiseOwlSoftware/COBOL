@@ -3,7 +3,7 @@
 *> rules: [SR-14.9.35.3-9, SR-14.9.35.3-10, 2014-SR-14.9.33.2-8,
 *>    2014-SR-14.9.33.2-9, 2002-SR-14.8.33.2-10, 2002-GR-14.8.33.3-8,
 *>    2002-SR-13.16.41.2-1, 2014-SR-13.18.43.2-1, SR-13.18.43.3-1,
-*>    2002-SR-14.8.33.2-8]
+*>    2002-SR-14.8.33.2-8, SR-14.9.35.3-8, 2014-SR-14.9.33.2-7]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35, A.4.13]
 *> source-format: free
@@ -11,6 +11,7 @@
 *> §2023:14.9.35.3 SR9 (§2014:14.9.33.2 SR8): "If identifier-1 references a
 *> function and the FILE phrase is not specified, identifier-1 shall reference
 *> an alphanumeric, boolean, or national function".
+*> A boolean function is refused with the FILE phrase only (SR8).
 *> SR10 (§2014:14.9.33.2 SR9, §2002:14.8.33.2 SR10): with the FILE phrase
 *> "literal-1 shall be an alphanumeric, boolean, or national literal".
 *> B-REC is first 11110000 and then the value 5 in eight boolean characters.

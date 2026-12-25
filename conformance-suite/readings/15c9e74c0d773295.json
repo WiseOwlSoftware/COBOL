@@ -2,7 +2,12 @@
  "parts": [
   {"id": "picture", "text": "a comma or period inside a PICTURE character-string is a symbol of it", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "a decimal point inside a numeric literal is a symbol of it", "observable": "yes", "restricts": "no"},
-  {"id": "delimited", "text": "a PICTURE character-string ends at a separator space, comma, semicolon or period", "observable": "yes", "restricts": "no"}],
+  {"id": "delimited", "text": "a PICTURE character-string ends at a separator space, comma, semicolon or period", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-comma", "text": "a comma inside a numeric literal (DECIMAL-POINT IS COMMA) is a symbol of it", "observable": "yes", "restricts": "no"},
+  {"id": "no-separator", "text": "only those separators end the character-string: a word that follows it without one belongs to it, refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IV_2_1_4-p1", "test-digest": "601601a8acb5a005", "shows": ["picture", "numeric"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-IV_4_2_2-p1", "test-digest": "debbe56d2784f77b", "shows": ["delimited"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-IV_4_2_2-p1", "test-digest": "debbe56d2784f77b", "shows": ["delimited"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf08_01", "test-digest": "f324379d99148464", "shows": ["picture", "numeric-comma"], "how": "read", "reader": "opus"},
+  {"test": "pb1446_comma_point_literal_value_and_size", "test-digest": "0bbbc0469d7c8d27", "shows": ["numeric-comma"], "how": "read", "reader": "opus"},
+  {"test": "picture-string-without-a-separator-after-it-85", "test-digest": "55d6a53c081afbac", "shows": ["no-separator"], "how": "read", "reader": "opus"}]}

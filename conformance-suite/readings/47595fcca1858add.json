@@ -4,10 +4,14 @@
   {"id": "length", "text": "and must describe a record of exactly 33 standard data format characters", "observable": "yes", "restricts": "yes"},
   {"id": "multiple", "text": "Multiple redefinitions of this record are permitted", "observable": "yes", "restricts": "no"},
   {"id": "first-value", "text": "only the first redefinition may contain VALUE clauses", "observable": "yes", "restricts": "yes"},
-  {"id": "mcs", "text": "The MCS always references the record according to the data description defined in general rule 24", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.3.5.4 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"}],
+  {"id": "mcs", "text": "The MCS always references the record according to the data description defined in general rule 24", "observable": "implementor", "restricts": "no", "clause": "§1985:XIV.3.5.4 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"},
+  {"id": "length-later", "text": "a later record description of another size is refused where the first has 33 characters", "observable": "yes", "restricts": "yes"},
+  {"id": "second-value-alone", "text": "a VALUE clause in the second record is refused also where the first has none", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-A_1_2_2-14", "test-digest": "f1aa6f331a7aa16f", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-14-2", "test-digest": "1b5209939dba7b38", "shows": ["first-value"], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["multiple"], "how": "read", "reader": "opus"},
   {"test": "cd-io-record-long", "test-digest": "9eb2c4e5916def02", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "cd-io-second-record-alone-has-value", "test-digest": "dc4f9b9bf98a90db", "shows": ["second-value-alone"], "how": "read", "reader": "opus"},
+  {"test": "cd-io-second-record-long", "test-digest": "6f8e0fb68b0c397d", "shows": ["length-later"], "how": "read", "reader": "opus"},
   {"test": "cd-record-area-redefinition", "test-digest": "5910ef8db264219b", "shows": ["redefinition"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7862_capacity_register_linage
       *> rules: [GR-13.18.38.4-15, 2014-GR-13.18.38.3-15,
-      *>    SR-13.18.34.3-1, 2014-SR-13.18.34.2-1, GR-13.18.34.4-2]
+      *>    SR-13.18.34.3-1, 2014-SR-13.18.34.2-1, GR-13.18.34.4-2,
+      *>    2014-GR-13.18.34.3-2]
       *> accept: {from: 2014}
       *> requires: [A.3-37, A.4.4, A.4.11]
       *> source-format: fixed

@@ -13,10 +13,12 @@
   {"id": "each-tested-until", "text": "subscripts of the condition of format 3 are evaluated each time the condition is tested", "observable": "yes", "restricts": "no"},
   {"id": "each-refmod", "text": "reference modification in a condition is evaluated each time the condition is tested", "observable": "yes", "restricts": "no"},
   {"id": "each-used", "text": "subscripts of the FROM and BY items are evaluated each time they are used in a setting or augmenting operation", "observable": "yes", "restricts": "no"},
-  {"id": "index-name", "text": "an index-name is varied as an identifier is", "observable": "yes", "restricts": "no"}],
+  {"id": "index-name", "text": "an index-name is varied as an identifier is", "observable": "yes", "restricts": "no"},
+  {"id": "changes-varying-index-name", "text": "a change of the index-name of the VARYING phrase (index-name-1) during the execution is taken into account", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_21_4-10", "test-digest": "a01a6f5e65399a69", "shows": ["times", "until", "varying", "changes-varying"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_22_4-10", "test-digest": "42495e18fed9911d", "shows": ["index-name"], "how": "read", "reader": "opus"},
   {"test": "g85_bf17_02", "test-digest": "d3177e2e6656a794", "shows": ["three"], "how": "read", "reader": "opus"},
   {"test": "perform-after-variable-changed-in-the-range-85", "test-digest": "0ee20441956ec407", "shows": ["after-change"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-after-with-index-names", "test-digest": "095c5eda133a0501", "shows": ["index-name", "changes-varying-index-name"], "how": "read", "reader": "opus"},
   {"test": "r85-perform-varying-operands-changed", "test-digest": "308820a45bcefaa3", "shows": ["changes-by", "changes-from", "each-set", "each-tested", "each-tested-until", "each-refmod", "each-used"], "how": "read", "reader": "opus"}]}

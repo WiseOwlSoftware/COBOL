@@ -1,7 +1,10 @@
 {"rule-digest": "cf9b561969d1dad4",
  "parts": [
-  {"id": "rule", "text": "a length that is not a whole number of bytes is rounded up", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a length that is not a whole number of bytes is rounded up", "observable": "yes", "restricts": "no"},
+  {"id": "integral", "text": "the length of an argument that occupies an integral number of bytes is that number, not the next larger one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_12_3-4", "test-digest": "2ce083e59b1b8dc2", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-byte-length-argument-kinds", "test-digest": "05b3e22be73135ab", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "lengths_of_boolean_items_and_implicit_filler", "test-digest": "4afb157355d0798a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_12_3-4", "test-digest": "2ce083e59b1b8dc2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "bits_of_a_byte", "test-digest": "56eafcdbccd160e4", "shows": ["rule", "integral"], "how": "read", "reader": "opus"},
+  {"test": "g2-byte-length-argument-kinds", "test-digest": "05b3e22be73135ab", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "c93c852a4c5da011", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "lengths_of_boolean_items_and_implicit_filler", "test-digest": "4afb157355d0798a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

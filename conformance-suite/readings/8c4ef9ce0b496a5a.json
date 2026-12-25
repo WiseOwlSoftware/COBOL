@@ -2,8 +2,10 @@
  "parts": [
   {"id": "implicit", "text": "an item implicitly of usage DISPLAY, numeric", "observable": "yes", "restricts": "no"},
   {"id": "explicit", "text": "an item explicitly of usage DISPLAY, numeric or numeric edited", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "an item of another usage is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "an item of another usage is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-group", "text": "an item implicitly of another usage, by the USAGE clause of its group, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "blank-when-zero-in-a-computational-group", "test-digest": "130a88ad3e4d753b", "shows": ["other-group"], "how": "read", "reader": "opus"},
   {"test": "c13r-blank-when-zero-binary-usage-flagged", "test-digest": "7ca6761d4de84971", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "c13r-blank-when-zero-clause-legal", "test-digest": "5fc22addc962dda6", "shows": ["implicit", "explicit"], "how": "read", "reader": "opus"},
   {"test": "c13r-blank-when-zero-packed-usage-flagged", "test-digest": "0b9ede1801e96d40", "shows": ["other"], "how": "read", "reader": "opus"},

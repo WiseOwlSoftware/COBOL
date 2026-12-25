@@ -5,9 +5,14 @@
   {"id": "no-match", "text": "no setting satisfies the WHEN phrase: unsuccessful, EC-RANGE-SEARCH-NO-MATCH", "observable": "yes", "restricts": "no"},
   {"id": "success", "text": "all conditions satisfied: successful", "observable": "yes", "restricts": "no"},
   {"id": "manner", "text": "Its setting is varied during the search operation in a manner specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.34.3", "quote": "Its setting is varied during the search operation in a manner specified by the implementor"},
-  {"id": "each-condition", "text": "If any of the conditions specified in the WHEN phrase is not satisfied: with several conditions each one counts", "observable": "yes", "restricts": "no"}],
+  {"id": "each-condition", "text": "If any of the conditions specified in the WHEN phrase is not satisfied: with several conditions each one counts", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "an element beyond the current count of a table with DEPENDING ON is outside the permitted range: not found", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "the first element of the table is within the permitted range: found", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "the last element of the table is within the permitted range: found", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["no-match"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf10_04", "test-digest": "6e5e063b68aa21fe", "shows": ["success", "length", "last"], "how": "read", "reader": "opus"},
   {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["ignored", "success", "each-condition"], "how": "read", "reader": "opus"},
   {"test": "l1_search_all_index_and_others", "test-digest": "0f6643aa107da6f6", "shows": ["ignored", "success"], "how": "read", "reader": "opus"},
-  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": ["success", "each-condition"], "how": "read", "reader": "opus"}]}
+  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": ["success", "each-condition", "last"], "how": "read", "reader": "opus"},
+  {"test": "pb447_search_all_index_stays_in_table", "test-digest": "6404e1520e3ee0b1", "shows": ["range", "success", "first"], "how": "read", "reader": "opus"}]}

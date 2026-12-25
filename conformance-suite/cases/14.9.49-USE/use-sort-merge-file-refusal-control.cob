@@ -6,8 +6,8 @@
       *> source-format: fixed
       *>---
       *> The legal twin of a USE statement naming a sort file or a
-      *> merge file (ISO 14.9.49.3 SR2): both USE statements name
-      *> sequential files.
+      *> merge file (ISO 14.9.49.3 SR2): the USE statements name
+      *> sequential files, one alone and two of EC-I-O.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C4USMOK.
        ENVIRONMENT DIVISION.
@@ -35,7 +35,7 @@
        E1 SECTION. USE AFTER STANDARD ERROR PROCEDURE ON F2.
        E1P.
            CONTINUE.
-       E2 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O FILE F3.
+       E2 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O FILE F3 FILE F1.
        E2P.
            CONTINUE.
        END DECLARATIVES.

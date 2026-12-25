@@ -3,6 +3,8 @@
   {"id": "identifier", "text": "an identifier that is no numeric elementary item is refused", "observable": "yes", "restricts": "yes"},
   {"id": "literal", "text": "a nonnumeric literal is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "arithmetic-figurative-constant-space-85", "test-digest": "829d03f8fe04cebb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "arithmetic-figurative-constant-space-85-control", "test-digest": "d15d102a3f956778", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-alnum-operand-85", "test-digest": "0c3628fee5e47b44", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-alnum-operand-85-control", "test-digest": "84f9974b574818d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-edited-operand-85", "test-digest": "a042ab1dea964c6e", "shows": ["identifier"], "how": "read", "reader": "opus"},
@@ -10,4 +12,5 @@
   {"test": "pb5924-arith-group-operand-85", "test-digest": "c9d2827e0a97619e", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-group-operand-85-control", "test-digest": "ce27a8214f3ee46f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-numeric-operands-85", "test-digest": "f1e1e7e2466b97a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-nonnumeric-literal", "test-digest": "3af10faee0f9e842", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "r85-arithmetic-nonnumeric-literal-control", "test-digest": "b45440e5e8869fe3", "shows": [], "how": "read", "reader": "opus"}]}

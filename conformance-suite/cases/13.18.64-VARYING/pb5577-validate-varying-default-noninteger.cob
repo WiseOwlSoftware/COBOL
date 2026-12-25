@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb5577-validate-varying-default-noninteger
       *> rules: [GR-13.18.64.4-4, GR-13.18.64.4-6, GR-13.18.18.4-3,
-      *>    2002-GR-13.16.62.3-6]
+      *>    2002-GR-13.16.62.3-6, 2002-GR-13.16.17.3-3,
+      *>    2002-GR-13.16.62.3-4]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12, A.4.14]
       *> source-format: fixed

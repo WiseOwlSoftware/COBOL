@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: random_is_at_least_zero_and_less_than_one
-*> rules: [RV-15.75.4-1, AR-15.75.3-2, 2014-RV-15.70.3-1]
+*> rules: [RV-15.75.4-1, AR-15.75.3-2, 2014-RV-15.70.3-1,
+*>    2014-AR-15.70.2-2]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

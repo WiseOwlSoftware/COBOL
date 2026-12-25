@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1245-group-indicate-no-column-ok
       *> rules: [SR-13.18.28.3-1, 2014-SR-13.18.28.2-1,
-      *>    2002-SR-13.16.26.2-1, 1985-SR-XIII.3.13.3-1]
+      *>    2002-SR-13.16.26.2-1, 1985-SR-XIII.3.13.3-1, SR-13.15.3-11]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

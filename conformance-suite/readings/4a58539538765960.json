@@ -16,6 +16,8 @@
   {"test": "pb3682_set_restricted_pointer_to_typedef_group_clauses", "test-digest": "b09d7e786f646347", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer-control", "test-digest": "22695b753c80a884", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb450-set-format7-restricted-sender-second-receiver", "test-digest": "3f5cff9c4be54826", "shows": ["restricted-sender-identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "pb450-set-format7-restricted-sender-second-receiver-control", "test-digest": "30f543c063a61512", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb548-set-restricted-into-unrestricted", "test-digest": "303960bb77891267", "shows": ["restricted-sender-identifier-5"], "how": "read", "reader": "opus"},
   {"test": "pb548-set-restricted-into-unrestricted-control", "test-digest": "5ada9e425ff29721", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb548-set-unrestricted-into-restricted", "test-digest": "cb528d9ae32b4d92", "shows": ["restricted-receiver"], "how": "read", "reader": "opus"},

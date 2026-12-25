@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: stop_run_in_called_program_ends_run_unit
       *> rules: [GR-14.9.42.4-1, 2002-GR-14.8.38.3-1,
-      *>    2014-GR-14.9.38.3-1, GR-14.9.42.4-6]
+      *>    2014-GR-14.9.38.3-1, GR-14.9.42.4-6, 2002-GR-14.8.38.3-6,
+      *>    2014-GR-14.9.38.3-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: rc09_decimal_comma_literals_and_deediting
       *> rules: [1985-GR-VI.4.5.4-12, 2002-GR-12.2.6.3-14,
-      *>    2014-GR-12.3.6.3-14, GR-12.3.7.4-14]
+      *>    2014-GR-12.3.6.3-14, GR-12.3.7.4-14, 2014-SR-13.18.40.2-10,
+      *>    SR-13.18.40.3-13]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

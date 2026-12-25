@@ -1,5 +1,7 @@
 {"rule-digest": "9ad75dbc5ec3a206",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "name-required", "text": "the program-name is required: the paragraph without it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-FMT-VI_3_3_2", "test-digest": "44938367cf6e6fc3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VI_3_3_2", "test-digest": "44938367cf6e6fc3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "program-id-without-a-program-name-85", "test-digest": "fe58cd10209990a3", "shows": ["name-required"], "how": "read", "reader": "opus"}]}

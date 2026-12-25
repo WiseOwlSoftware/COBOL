@@ -3,5 +3,6 @@
   {"id": "raise", "text": "TERMINATE of a report that is not active sets EC-REPORT-INACTIVE to exist", "observable": "yes", "restricts": "no"},
   {"id": "no-effect", "text": "the statement has no other effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2-terminate-inactive-and-no-generate", "test-digest": "7223314e052841ed", "shows": ["raise", "no-effect"], "how": "read", "reader": "opus"},
   {"test": "pb326_ec_report_active_inactive", "test-digest": "41fb4221a7bab408", "shows": ["raise", "no-effect"], "how": "read", "reader": "opus"},
   {"test": "pb326_ec_report_file_mode", "test-digest": "a3f4b8edd56cc5a2", "shows": ["raise"], "how": "read", "reader": "opus"}]}

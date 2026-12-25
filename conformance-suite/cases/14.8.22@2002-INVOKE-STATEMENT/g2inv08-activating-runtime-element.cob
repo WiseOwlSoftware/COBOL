@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2inv08-activating-runtime-element
       *> rules: [2002-GR-14.8.22.3-1, 2014-GR-14.9.22.3-1,
-      *>    2014-GR-14.9.22.3-2, GR-14.9.23.4-1]
+      *>    2014-GR-14.9.22.3-2, GR-14.9.23.4-1, 2002-GR-14.8.22.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

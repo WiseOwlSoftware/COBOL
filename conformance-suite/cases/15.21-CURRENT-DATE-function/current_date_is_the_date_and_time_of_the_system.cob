@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: current_date_is_the_date_and_time_of_the_system
 *> rules: [RV-15.21.1-p1, FMT-15.21.2, 2014-RV-15.18-p1,
-*>    2002-RV-15.16-p1, 2002-SR-8.4.2.2.2-4, SR-8.4.3.2.3-6]
+*>    2002-RV-15.16-p1, 2002-SR-8.4.2.2.2-4, SR-8.4.3.2.3-6,
+*>    2014-SR-8.4.2.2.2-6]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

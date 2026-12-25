@@ -4,10 +4,12 @@
   {"id": "same", "text": "the same class and category as that defined for the data item referenced by data-name-1", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "the category numeric is considered class and category alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "edited", "text": "the categories numeric edited and alphanumeric edited are considered class and category alphanumeric", "observable": "yes", "restricts": "no"},
-  {"id": "function", "text": "the slice of a function has the class and category alphanumeric, whatever the class of its argument", "observable": "yes", "restricts": "no"}],
+  {"id": "function", "text": "the slice of a function has the class and category alphanumeric, whatever the class of its argument", "observable": "yes", "restricts": "no"},
+  {"id": "of-group", "text": "the unique data item of a group item is elementary too: its MOVE to an edited item edits", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "alphabetic_reference_modified_alphabetic_test_85", "test-digest": "e6cdd528f00c7d8d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5780_refmod_numeric_compares_as_characters_85", "test-digest": "e4f58f56f7f04226", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb5881-refmod-alphabetic-numeric-test-85", "test-digest": "910a5e45d8ada26e", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "reference_modified_function_of_an_alphabetic_item_85", "test-digest": "83e79e721e5cbd55", "shows": ["function"], "how": "read", "reader": "opus"}]}
+  {"test": "reference_modified_function_of_an_alphabetic_item_85", "test-digest": "83e79e721e5cbd55", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "reference_modified_item_is_elementary_alphanumeric_85", "test-digest": "b18cb8afe11e012d", "shows": ["elementary", "edited", "of-group"], "how": "read", "reader": "opus"}]}

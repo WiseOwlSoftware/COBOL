@@ -182,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-107 conformance-suite test(s) name a rule of this entry in their header:
+109 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.33-Level-number/pb1246-level-number-three-digits`
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_number_two_digits`
@@ -217,6 +217,8 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/first-entry-that-starts-in-area-a-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-header-in-area-b-85`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-header-in-area-b-85-control`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-on-the-first-line-of-a-division-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-on-the-first-line-of-a-division-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-on-the-first-line-of-a-section-85`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-on-the-first-line-of-a-section-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-data-section-header-area-b-85`

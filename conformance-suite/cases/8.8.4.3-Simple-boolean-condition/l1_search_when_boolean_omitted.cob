@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1_search_when_boolean_omitted
       *> rules: [GR-8.8.4.3.4-2, SR-14.9.37.3-6, 2014-SR-14.9.34.2-4,
-      *>    2014-GR-8.8.4.1.2.3-2, 2002-SR-14.8.34.2-4]
+      *>    2014-GR-8.8.4.1.2.3-2, 2002-SR-14.8.34.2-4,
+      *>    2002-GR-8.8.4.1.2.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

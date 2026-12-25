@@ -24,6 +24,7 @@
   {"id": "table-collating-forms", "text": "format 2: IS alphabet-name-1 alphabet-name-2, FOR NATIONAL before FOR ALPHANUMERIC", "observable": "yes", "restricts": "no"},
   {"id": "table-keys-in-one", "text": "format 2: several data-names in one KEY phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-FMT-14_9_36_1-legal", "test-digest": "e30c97ffdf2897ef", "shows": ["using-giving", "on-omitted", "key-omitted", "duplicates-bare", "procedure-bare", "giving-several", "table-collating", "file-words-omitted"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_32_3-1", "test-digest": "eb9df698c23d74fb", "shows": ["procedures", "procedure-bare"], "how": "read", "reader": "opus"},
   {"test": "FMT-14_9_40_2", "test-digest": "6fac21a9a2619969", "shows": ["keys", "duplicates"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_40_4-1", "test-digest": "5e4f998e1746cdf5", "shows": ["keys", "file-keys-repeated"], "how": "read", "reader": "opus"},

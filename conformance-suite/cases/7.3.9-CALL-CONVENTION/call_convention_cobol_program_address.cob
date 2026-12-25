@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: call_convention_cobol_program_address
-      *> rules: [GR-7.3.9.3-2, 2014-GR-7.3.8.2-2, GR-8.3.2.2-L5.2]
+      *> rules: [GR-7.3.9.3-2, 2014-GR-7.3.8.2-2, GR-8.3.2.2-L5.2,
+      *>    2014-GR-8.3.1.1.1-L5.2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

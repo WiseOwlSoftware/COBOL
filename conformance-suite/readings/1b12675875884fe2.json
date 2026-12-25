@@ -3,4 +3,6 @@
   {"id": "outermost", "text": "CURRENT in the outermost program: its own name", "observable": "yes", "restricts": "no"},
   {"id": "nested", "text": "CURRENT in a nested program: the name of the outermost program, compared and not printed, since the form of the name is the implementor's (RV4)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "module_name_current_in_a_method", "test-digest": "8f7012f5876b0a86", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "module_name_nested_two_levels", "test-digest": "d97f5f72dc945b3c", "shows": ["outermost", "nested"], "how": "read", "reader": "opus"},
   {"test": "pb36_module_name_invoke_activation", "test-digest": "a389db12d7d535f7", "shows": [], "how": "read", "reader": "opus"}]}

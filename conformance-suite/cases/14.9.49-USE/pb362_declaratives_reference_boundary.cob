@@ -2,7 +2,7 @@
       *> id: pb362_declaratives_reference_boundary
       *> rules: [SR-14.9.49.3-4, 2014-GR-14.9.45.3-1,
       *>    2014-SR-14.9.45.2-4,
-      *>    2002-SR-14.8.45.2-4]
+      *>    2002-SR-14.8.45.2-4, 2002-GR-14.8.45.3-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

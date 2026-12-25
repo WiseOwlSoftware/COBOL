@@ -4,8 +4,11 @@
   {"id": "up", "text": "UP BY: the occurrence number is incremented by the amount", "observable": "yes", "restricts": "no"},
   {"id": "down", "text": "DOWN BY: it is decremented by the amount", "observable": "yes", "restricts": "no"},
   {"id": "range-up", "text": "UP BY beyond the range of the index: EC-RANGE-INDEX, unsuccessful, unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "range-down", "text": "DOWN BY beyond the range of the index: the same", "observable": "yes", "restricts": "no"}],
+  {"id": "range-down", "text": "DOWN BY beyond the range of the index: the same", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "for each occurrence of index-name-3: a later index of the statement is moved from its own occurrence number", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5421-set-up-by-index-amount-2002", "test-digest": "8a659e5a880fe73f", "shows": ["up"], "how": "read", "reader": "opus"},
+  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "630c134147a01d9a", "shows": ["up"], "how": "read", "reader": "opus"},
   {"test": "set_index_beyond_every_range", "test-digest": "9be8469cfff37037", "shows": ["range-up", "range-down"], "how": "read", "reader": "opus"},
-  {"test": "set_index_beyond_the_index_range", "test-digest": "07da9ccfe5bb7f5b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "set_index_beyond_the_index_range", "test-digest": "07da9ccfe5bb7f5b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_index_outside_the_table", "test-digest": "e3d753863592c5b4", "shows": ["outside", "up", "down", "each"], "how": "read", "reader": "opus"}]}

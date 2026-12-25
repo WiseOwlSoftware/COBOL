@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "a nonnumeric literal is alphanumeric: a numeric item is compared with it as characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf01_01", "test-digest": "54cbc120ec31ac63", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf01_01", "test-digest": "54cbc120ec31ac63", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8105-add-operand-literal", "test-digest": "ff1218b46ca2f6f0", "shows": [], "how": "read", "reader": "opus"}]}

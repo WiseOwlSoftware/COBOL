@@ -4,4 +4,5 @@
  "pairs": [
   {"test": "AR-15_19_3-3", "test-digest": "c0fe915629e99917", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "convert-from-a-format-to-itself", "test-digest": "bf27f3aedab15fa5", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "convert-from-a-format-to-itself", "test-digest": "bf27f3aedab15fa5", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "convert-from-nat-to-national", "test-digest": "13cc1ff81cf013d5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

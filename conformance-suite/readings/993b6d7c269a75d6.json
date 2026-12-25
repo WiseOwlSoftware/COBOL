@@ -1,5 +1,8 @@
 {"rule-digest": "993b6d7c269a75d6",
  "parts": [
-  {"id": "comma", "text": "comma separator with DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"}],
+  {"id": "comma", "text": "comma separator with DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"},
+  {"id": "written", "text": "a formatted value is written with a comma", "observable": "yes", "restricts": "no"},
+  {"id": "period-rejected", "text": "data with a period as separator do not match the format where DECIMAL-POINT IS COMMA is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "time_format_decimal_point_is_comma", "test-digest": "e48e7f1ef3e5989d", "shows": ["comma"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-15_3_1_2_1_2-p4", "test-digest": "3eda2b1712800036", "shows": ["comma", "written", "period-rejected"], "how": "read", "reader": "opus"},
+  {"test": "time_format_decimal_point_is_comma", "test-digest": "e48e7f1ef3e5989d", "shows": ["comma", "period-rejected"], "how": "read", "reader": "opus"}]}

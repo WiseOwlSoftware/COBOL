@@ -1,5 +1,9 @@
 {"rule-digest": "5c2c0f8d03644f36",
  "parts": [
-  {"id": "rule", "text": "TERMINATE without a GENERATE produces no report group", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "TERMINATE without a GENERATE produces no report group", "observable": "yes", "restricts": "no"},
+  {"id": "heading-footing", "text": "any report groups: neither a report heading nor a report footing is produced", "observable": "yes", "restricts": "no"},
+  {"id": "interval", "text": "the interval between INITIATE and TERMINATE decides: a GENERATE for the report in an earlier interval does not count", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["rule", "heading-footing", "interval"], "how": "read", "reader": "opus"},
+  {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["rule", "heading-footing"], "how": "read", "reader": "opus"},
   {"test": "g85_f01_03", "test-digest": "9d79913dfd47d3f3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

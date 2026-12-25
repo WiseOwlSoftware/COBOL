@@ -2,10 +2,13 @@
  "parts": [
   {"id": "alphanumeric", "text": "identifier-1 may be an alphanumeric data item", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "identifier-1 may be a national data item", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "identifier-1 shall not be a data item of another class", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "identifier-1 shall not be a data item of another class", "observable": "yes", "restricts": "yes"},
+  {"id": "later-operand", "text": "CANCEL { identifier-1 } ...: a later operand of another class is refused, the first complying", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_5_2-1", "test-digest": "8b9829efcd374db9", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_5_2-1", "test-digest": "77ac128b7fce9c58", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "cancel-numeric-second-operand", "test-digest": "6e721203b701242f", "shows": ["other", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "cancel-second-identifier-numeric", "test-digest": "a3c1f6d4b6d0e060", "shows": ["other", "later-operand"], "how": "read", "reader": "opus"},
   {"test": "g2can02_alnum_national_targets", "test-digest": "c134e04639d0665b", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "pb3355_call_cancel_group_targets", "test-digest": "7606974f18841dbe", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5240_call_cancel_function_identifier", "test-digest": "55a44e6b9538a0e5", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb695_dynamic_length_omitted
       *> rules: [FMT-13.18.19.2, 2014-FMT-13.16.1, 2014-FMT-13.18.19.1,
-      *>    2014-GR-13.18.19.3-1, FMT-13.16.2]
+      *>    2014-GR-13.18.19.3-1, FMT-13.16.2, GR-13.18.19.4-1]
       *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed

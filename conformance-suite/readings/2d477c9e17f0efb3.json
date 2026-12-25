@@ -1,9 +1,11 @@
 {"rule-digest": "2d477c9e17f0efb3",
  "parts": [
   {"id": "above-50", "text": "a GO TO in a segment above 50 must not be altered from a section with another segment-number", "observable": "yes", "restricts": "yes"},
-  {"id": "at-50", "text": "nor a GO TO in segment 50, the lowest independent one", "observable": "yes", "restricts": "yes"}],
+  {"id": "at-50", "text": "nor a GO TO in segment 50, the lowest independent one", "observable": "yes", "restricts": "yes"},
+  {"id": "other-independent", "text": "the ALTER statement stands in an independent segment too, one with a different segment-number", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XVI_3_3_1-p1", "test-digest": "221112c63f93a411", "shows": ["above-50"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_1-p1-at-50", "test-digest": "13bc1515dfe18955", "shows": ["at-50"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_1-p1-control", "test-digest": "85ab8da93317bdf2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "alter-from-another-independent-segment", "test-digest": "d98e2a1bd4b0be38", "shows": ["above-50", "other-independent"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7035_alter_within_independent_segment", "test-digest": "8dbea0faca8d6363", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c01_arithmetic_clause_forms
       *> rules: [FMT-11.9.5.1, 2014-SR-8.10-T1.65, 2014-FMT-11.9.4.1,
-      *>    2014-FMT-11.9.1]
+      *>    2014-FMT-11.9.1, SR-8.10-T3.18]
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed

@@ -2,9 +2,11 @@
  "parts": [
   {"id": "period", "text": "the period is the decimal separator", "observable": "yes", "restricts": "no"},
   {"id": "comma", "text": "under DECIMAL-POINT IS COMMA the comma replaces it", "observable": "yes", "restricts": "no"},
-  {"id": "comma-only", "text": "under DECIMAL-POINT IS COMMA the period is in error", "observable": "yes", "restricts": "no"}],
+  {"id": "comma-only", "text": "under DECIMAL-POINT IS COMMA the period is in error", "observable": "yes", "restricts": "no"},
+  {"id": "period-only", "text": "without DECIMAL-POINT IS COMMA the comma as decimal separator is in error", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-AR-15_56_2-3", "test-digest": "0c2b0bedc37643d7", "shows": ["comma"], "how": "read", "reader": "opus"},
   {"test": "2002-FMT-15_56_1", "test-digest": "0082d1f4e8788bf7", "shows": ["period"], "how": "read", "reader": "opus"},
   {"test": "2014-AR-15_64_2-4", "test-digest": "e1cc7cc4069197fb", "shows": ["comma", "comma-only"], "how": "read", "reader": "opus"},
+  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "5c5adfdcb101712c", "shows": ["period", "period-only"], "how": "read", "reader": "opus"},
   {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["period", "comma"], "how": "read", "reader": "opus"}]}

@@ -2,9 +2,13 @@
  "parts": [
   {"id": "data", "text": "a condition-name may be defined in the Data Division", "observable": "yes", "restricts": "no"},
   {"id": "special-names", "text": "or in SPECIAL-NAMES, for the on status and for the off status of a switch", "observable": "yes", "restricts": "no"},
-  {"id": "status", "text": "in SPECIAL-NAMES it must be assigned to a status of a switch", "observable": "yes", "restricts": "yes"}],
+  {"id": "status", "text": "in SPECIAL-NAMES it must be assigned to a status of a switch", "observable": "yes", "restricts": "yes"},
+  {"id": "on-alone", "text": "a switch with a condition-name for the on status alone", "observable": "yes", "restricts": "no"},
+  {"id": "off-alone", "text": "a switch with a condition-name for the off status alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-VI_6_5_3-1-control", "test-digest": "0546440951050b2d", "shows": ["on-alone"], "how": "read", "reader": "opus"},
   {"test": "pb5924-cond-name-not-a-switch-85", "test-digest": "25434ef210784ce8", "shows": ["status"], "how": "read", "reader": "opus"},
   {"test": "pb5924-cond-name-not-a-switch-85-control", "test-digest": "e60612130d5d2ea5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-switch-status-is-a-simple-condition", "test-digest": "b2d3a3118e7e683e", "shows": ["special-names"], "how": "read", "reader": "opus"},
+  {"test": "switch_condition_name_of_the_off_status_alone_85", "test-digest": "2d5b19a09fc1ee41", "shows": ["off-alone"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7151_ddiv_cond_name", "test-digest": "9743357984303f5d", "shows": ["data"], "how": "read", "reader": "opus"}]}

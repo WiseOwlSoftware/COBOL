@@ -2,7 +2,7 @@
       *> id: l1c17_lock_mode_manual_explicit_only
       *> rules: [GR-12.4.5.9.4-5, GR-9.1.16-p1, GR-9.1.16-p3,
       *>    2002-GR-12.3.4.8.3-5, 2014-GR-12.4.4.8.3-5,
-      *>    2014-GR-9.1.15-p3]
+      *>    2014-GR-9.1.15-p3, 2002-GR-9.1.15-p3]
       *> accept: [2002, 2014]
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed

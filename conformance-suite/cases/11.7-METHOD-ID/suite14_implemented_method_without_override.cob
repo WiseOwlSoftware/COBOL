@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_implemented_method_without_override
       *> rules: [SR-11.7.3-3, 2014-SR-11.7.2-3, 2002-SR-11.6.2-3,
-      *>    2002-SR-8.10-T1.22]
+      *>    2002-SR-8.10-T1.22, SR-8.10-T2.11]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,6 +1,8 @@
 {"rule-digest": "2c20a4f2b5f70e1a",
  "parts": [
   {"id": "truncated", "text": "the size is the integer part of the expression", "observable": "yes", "restricts": "no"},
-  {"id": "negative", "text": "a value out of range: the exception condition", "observable": "yes", "restricts": "no"}],
+  {"id": "negative", "text": "a value out of range: the exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "zero is a nonnegative number: the length is 0 and no exception condition exists", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "ec_storage_not_avail", "test-digest": "0616a7ae6ebac8f2", "shows": ["negative", "zero"], "how": "read", "reader": "opus"},
   {"test": "set-size-to-a-fraction-below-one-half", "test-digest": "08a6c305ed6f2bfa", "shows": ["truncated"], "how": "read", "reader": "opus"}]}

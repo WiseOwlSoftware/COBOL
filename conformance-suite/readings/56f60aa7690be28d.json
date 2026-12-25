@@ -1,7 +1,11 @@
 {"rule-digest": "56f60aa7690be28d",
  "parts": [
   {"id": "insensitive", "text": "with ANYCASE the currency string matches without regard to case", "observable": "yes", "restricts": "no"},
-  {"id": "sensitive", "text": "without ANYCASE the match is case sensitive", "observable": "yes", "restricts": "no"}],
+  {"id": "sensitive", "text": "without ANYCASE the match is case sensitive", "observable": "yes", "restricts": "no"},
+  {"id": "capitals-in-argument-1", "text": "with ANYCASE capitals in argument-1 match small letters in the currency string", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_55_2-3", "test-digest": "0082220e2930951a", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-AR-15_55_2-3-2", "test-digest": "472bc72adb9e16d1", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_55_2-3", "test-digest": "0082220e2930951a", "shows": ["insensitive"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_55_2-3-2", "test-digest": "472bc72adb9e16d1", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "opus"},
+  {"test": "2002-AR-15_76_2-4", "test-digest": "3009812005722fbf", "shows": ["insensitive", "sensitive", "capitals-in-argument-1"], "how": "read", "reader": "opus"},
+  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "c6a8785e26a0b2c6", "shows": ["insensitive", "sensitive"], "how": "read", "reader": "opus"},
+  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "beae4b74ab6e0f13", "shows": ["insensitive", "capitals-in-argument-1"], "how": "read", "reader": "opus"}]}

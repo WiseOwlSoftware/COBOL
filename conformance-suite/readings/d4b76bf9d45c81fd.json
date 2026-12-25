@@ -5,4 +5,5 @@
   {"id": "letters", "text": "the upper-case letters A to F for the digits 10 to 15", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "intrinsics_string_2023", "test-digest": "2a5f6542f7532aa9", "shows": ["digits"], "how": "read", "reader": "opus"},
-  {"test": "pb59_numeric_literal_argument", "test-digest": "07bfd4042a2e5639", "shows": ["value", "letters"], "how": "read", "reader": "opus"}]}
+  {"test": "pb59_numeric_literal_argument", "test-digest": "07bfd4042a2e5639", "shows": ["value", "letters"], "how": "read", "reader": "opus"},
+  {"test": "pb7275_baseconvert_unsigned_integer_below_base_11", "test-digest": "de6e29ffe3e9ce8e", "shows": ["value", "digits", "letters"], "how": "read", "reader": "opus"}]}

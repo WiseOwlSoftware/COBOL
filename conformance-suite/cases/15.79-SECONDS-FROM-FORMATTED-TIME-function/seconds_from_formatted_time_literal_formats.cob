@@ -2,7 +2,7 @@
       *> id: seconds_from_formatted_time_literal_formats
       *> rules: [AR-15.79.3-1, RV-15.79.1-p2, 2014-AR-15.74.2-1,
       *>    2014-RV-15.74-p2,
-      *>    2014-RV-15.6-T22.68, 2014-AR-15.74.2-3]
+      *>    2014-RV-15.6-T22.68, 2014-AR-15.74.2-3, AR-15.79.3-3]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

@@ -5,5 +5,6 @@
   {"id": "function", "text": "a function references the external file connector that it describes and another runtime element opened", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_5-1", "test-digest": "7783161a4bedb021", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_1_5-1", "test-digest": "cfcc7f0241ce844f", "shows": ["rule", "function"], "how": "read", "reader": "opus"},
   {"test": "GR-9_1_5-1", "test-digest": "2d6f5a7991b253cb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["rule", "method"], "how": "read", "reader": "opus"}]}
