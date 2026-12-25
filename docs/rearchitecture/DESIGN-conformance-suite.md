@@ -379,6 +379,11 @@ marks another number of lines than its test, or a place that holds other element
 flagged test holds such an element and its control marks no line, `generate.py --check` names the test in a NOTE: until its control marks the
 place, or the flag leaves out the edition, a report of the element alone passes it.
 
+**An argument rule may be one too, with its `why`.** The number, class, category and type of an intrinsic function's argument are conditions
+of a syntax rule: "Specific rules governing the number, class, category, and type of argument-1 are given for intrinsic functions in the
+definition of that intrinsic function" (§2023:8.4.3.2.3 SR8, §2014:8.4.2.2.2 SR8, §2002:8.4.2.2.2 SR6; §1985:IV.4.3.8.3.3 SR1 names "number,
+class, and category"). An argument rule on the value, content, length or usage of an argument is no such condition and takes no flag.
+
 **Which rows may be `syntax` flags.** FMT rows, and SR rows `identified-as` syntax rules by the heading they sit under:
 1,310 SR rows sit under "Syntax rules" and 65 under other headings (`review-fidelity/sr_headings.py`). For those 65, as
 for general rules, "it is left to the implementor's discretion to determine what is syntactically distinguishable"
@@ -1761,8 +1766,9 @@ text one test shows. `harness/readings.py` stores and refuses the readings, `har
 
 **A row is strong** at an edition when a current pair of a test in that edition's suite shows each observable part. What can show a
 part depends on it: a part that restricts needs a test the edition refuses, any other part of an SR or FMT row a test it accepts,
-and a part of another kind either. Otherwise the row is `not-shown` (`no-refusal`, `all-read` or `no-observable-part`, which takes a ruling
-as in §6.1) or `unread` (`no-reading`, `stale`).
+and a part of another kind either. Otherwise the row is `not-shown` (`no-refusal`, `all-read`), `unread` (`no-reading`, `stale`) or, when its reading
+finds no observable part, `not-observable`: `implementor`, what a program shows of a part is the implementor's choice, or `no-program`. Such a row
+stands in the count, owes no test and takes a ruling as in §6.1.
 
 **A restriction owes a refused program** at every edition. §2002:3.1.1, §2014:3.2.1 and §2023:4.2.2 require a warning mechanism "to indicate
 violations of the general formats and the explicit syntax rules of standard COBOL", and at 85 a violation is flagged as an extension (§3.2), so
@@ -1770,10 +1776,11 @@ the test of a violation is portable. A violation that §3.2 leaves outside the 1
 `distinguishable: no`, with the `clause` and `quote` that show it, and at 85 alone the accepted test of the legal form shows it, as far as a
 program can. A rule restricts when it is of the kind SR, stands under a Syntax rules heading and carries restricting words: the
 decided fields of a 2023 row say so, and they decide the same text of an older edition; the words of `row_fields.py` decide the
-rest. A reader who finds that such a rule only permits or defines records its parts with `restricts: no`, and the row owes no refusal.
+rest. A rule of another kind restricts where its reading marks a part `restricts: yes` (an argument rule on the class of its argument), and owes
+the refusal of that part. A reader who finds that such a rule only permits or defines records its parts with `restricts: no`, and the row owes no refusal.
 
-`strength.py` prints strong, not-shown and unread per edition and kind, and `--list <state>` the rows as JSON lines, the work list of a
-reader. It counts the rows `obligations.py` calls `suite` and changes none of its counts: an obligation of strength is not an open row,
+`strength.py` prints the four states per edition and kind, and `--list <state>` the rows as JSON lines, the work list of a
+reader; the line of a `not-observable` row gives the clauses of its reading. It counts the rows `obligations.py` calls `suite` and changes none of its counts: an obligation of strength is not an open row,
 `suite_status.py` prints the strength beside its terms and not among them, and no gate reads it.
 
 **`generate.py --check` refuses** a malformed file; a name that is not the file's digest; a part defined twice; a part no program shows
@@ -1782,7 +1789,8 @@ that is not observable; a screen that says a part is shown; and a restricting pa
 the part is `distinguishable: no` and the test is accepted at 85. A stale pair is counted and never refused, so an edit never waits for a reader.
 
 **Recording.** `readings.py record FILE...` takes JSON lines, one reading of one row at one edition (`edition`, `row`, `test`, `shows` as part
-ids or `"all"`, `how`, `reader`, `parts` where the reader divides the rule, and `note`, a remark for a person that is dropped), and writes all of them or none. It refuses a test that is not
+ids or `"all"`, `how`, `reader`, `parts` where the reader divides the rule, and `note`, a remark for a person that is dropped), and writes all of them or none.
+It names every line it refuses, by file and line. It refuses a test that is not
 cleared for the row at the edition and, where the line states the `test-digest` the reader saw, a test changed since. Readings of one text and
 test at several rows make one pair, which shows what all of them say.
 
