@@ -11,7 +11,8 @@
       *> described in the file, linkage, local-storage, or
       *> working-storage section. Identifier-1 shall not be
       *> reference-modified." The marked line breaks it: identifier-1
-      *> is reference-modified.
+      *> is reference-modified. It is the second operand: fails if only
+      *> the first is checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C4VALRM.
        ENVIRONMENT DIVISION.
@@ -50,7 +51,7 @@
            VALIDATE A1.
            VALIDATE REC2.
            VALIDATE REC3.
-<<         VALIDATE WA (1:2).
+<<         VALIDATE A1 WA (1:2).
            CALL "C4VALRMI" USING WA.
            DISPLAY "OK".
            STOP RUN.

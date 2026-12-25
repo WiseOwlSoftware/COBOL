@@ -12,7 +12,8 @@
       *> alphanumeric, or numeric; or as usage national and category
       *> national or numeric. Numeric items shall not be specified with
       *> the symbol 'P' in their picture character-string." The marked
-      *> line breaks it: identifier-4 is numeric with the symbol P.
+      *> line breaks it: the second identifier-4 is numeric with the
+      *> symbol P. Fails if only the first receiving item is checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R02UIS.
        DATA DIVISION.
@@ -66,6 +67,6 @@
            UNSTRING NS DELIMITED BY N","
                INTO NA DELIMITER IN NDI.
            UNSTRING NS DELIMITED BY ND1 OR ND2 INTO NA NB.
-<<         UNSTRING S DELIMITED BY "," INTO RPS B.
+<<         UNSTRING S DELIMITED BY "," INTO B RPS.
            DISPLAY A "|" B.
            STOP RUN.

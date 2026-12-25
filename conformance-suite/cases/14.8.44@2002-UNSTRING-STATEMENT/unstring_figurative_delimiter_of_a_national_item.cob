@@ -14,12 +14,16 @@
 *> national zero. A compiler that takes an alphanumeric space or zero finds no
 *> delimiter in the national characters and moves the whole item to R1; one
 *> that takes the constant to fill the item shows neither EMPTY line.
+*> NM holds the two characters AB twice between 1 and 2. With ALL, "two or more contiguous occurrences of literal-1"
+*> count as one, and one is moved to D1: 1 and 2 are the only fields. A compiler
+*> whose ALL skips the repeats of a single character only finds an empty field between them.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. UNSFIGN.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 NS PIC N(6) VALUE N"AB  CD".
 01 NZ PIC N(6) VALUE N"E00FGH".
+01 NM PIC N(6) VALUE N"1ABAB2".
 01 R1 PIC N(3).
 01 R2 PIC N(3).
 01 R3 PIC N(3).
@@ -38,4 +42,11 @@ MAIN-P.
     IF R2 = N"   " DISPLAY "ZERO: EMPTY" END-IF
     IF R3 = N"FGH" DISPLAY "ZERO: FGH" END-IF
     IF D1 = N"0 " DISPLAY "ZERO: DELIMITER" END-IF
+    MOVE N"***" TO R1 R2 R3
+    MOVE N"**" TO D1
+    UNSTRING NM DELIMITED BY ALL N"AB" INTO R1 DELIMITER IN D1 R2 R3
+    IF R1 = N"1  " DISPLAY "ALL: 1" END-IF
+    IF R2 = N"2  " DISPLAY "ALL: 2" END-IF
+    IF R3 = N"***" DISPLAY "ALL: UNCHANGED" END-IF
+    IF D1 = N"AB" DISPLAY "ALL: ONE DELIMITER" END-IF
     STOP RUN.

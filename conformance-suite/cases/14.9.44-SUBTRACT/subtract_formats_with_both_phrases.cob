@@ -9,7 +9,10 @@
 *> receiving operands; format 3 with CORR and ROUNDED. Each has both SIZE ERROR phrases, in one or the other
 *> order, and END-SUBTRACT.
 *> 10 less 1.5 and 1 is 7.5: 7 without ROUNDED, 8 with it. 9 less 1.5 and 1 is 6.5, 6 and 7. 5 less 1.5 is 3.5, 4
-*> with ROUNDED. The last statement stores -91, which needs two digits, in a receiving item of one digit.
+*> with ROUNDED. The fourth statement, format 2, stores -91, which needs two digits, in a receiving item of one digit;
+*> it and the fifth, format 3, leave out the optional word ON: 4 less 1.5 is 2.5, stored as 2.
+*> In the last statement identifier-2 is also the first item after GIVING: both items get the one result 6 - 1 = 5. A
+*> compiler that subtracts again for the second item takes the 5 just stored and gives it 4.
 *> A compiler that lacks a form does not translate the program.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SUBFWB.
@@ -44,9 +47,19 @@ M-P.
     MOVE N OF G2 TO A B
     PERFORM SHOW
     SUBTRACT 99 FROM 8 GIVING S
-        ON SIZE ERROR DISPLAY "SIZE ERROR"
-        NOT ON SIZE ERROR DISPLAY "STORED"
+        SIZE ERROR DISPLAY "SIZE ERROR"
+        NOT SIZE ERROR DISPLAY "STORED"
     END-SUBTRACT
+    SUBTRACT CORR G1 FROM G2
+        SIZE ERROR DISPLAY "SIZE ERROR"
+        NOT SIZE ERROR DISPLAY "CORR"
+    END-SUBTRACT
+    MOVE N OF G2 TO A B
+    PERFORM SHOW
+    MOVE 6 TO A
+    MOVE 0 TO B
+    SUBTRACT 1 FROM A GIVING A B
+    PERFORM SHOW
     STOP RUN.
 SHOW.
     MOVE A TO E1

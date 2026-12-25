@@ -31,6 +31,8 @@
       *> DLM  "AB;CD" DELIMITED BY ";" INTO A2 DELIMITER IN R(8:1) A3 DELIMITER IN R(1:1) - the first
       *>      delimiter ";" lands in R(8:1); the second area ends at the end of the sender, so GR11 d)
       *>      space-fills R(1:1) -> A2 "AB ", A3 "CD ", R = " HEL*DE;" (from RM3's "DHEL*DE*").
+      *> CNT  "HELLO,X" DELIMITED BY "," INTO A2 COUNT IN N1 - GR11 e): N1 gets "the number of characters
+      *>      examined", 5, though A2 holds only the first 3. Fails if the characters stored are counted.
       *> GRP  INTO G (G1 X(2), G2 X(3)): a group's size is its 5 character positions -> "ABCDE".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB979UNSTRSIZE.
@@ -94,4 +96,7 @@
            UNSTRING S INTO G
                ON OVERFLOW DISPLAY "GRP  [" G "] OVF"
            END-UNSTRING
+           UNSTRING S2 DELIMITED BY "," INTO A2 COUNT IN N1
+           MOVE N1 TO N1-E
+           DISPLAY "CNT  [" A2 "] " N1-E
            STOP RUN.
