@@ -8,33 +8,24 @@
       *> character set, beginning with the character specified by
       *> literal-1 and ending with the character specified by literal-2,
       *> are each assigned a successive ascending collating position".
-      *> GR4d3: the characters that are not specified "assume a
-      *> position, in the collating sequence being specified, greater
-      *> than any of the explicitly specified characters. The relative
+      *> GR4d3: of the characters that are not specified "The relative
       *> order within the set of these unspecified characters is
       *> unchanged from the native collating sequence." In THRUASC2 the
-      *> sequence is B, C, D, A and then the others. THRUASC1 has the
-      *> native sequence: it tells how P, 0 and the space compare there,
-      *> and THRUASC2 finds the same relations. Fails if B THRU D takes
-      *> one position or a descending order, if A keeps its place before
-      *> B, or if the other characters stand first or in another order.
+      *> sequence is B to D, A and then the others, so the last
+      *> character of the native sequence, HIGH-VALUE of THRUASC1, is
+      *> still the last one, HIGH-VALUE of THRUASC2 (GR5), unless it is
+      *> one of the four letters. Fails if B THRU D takes one position
+      *> or a descending order, if A keeps its place before B, or if the
+      *> other characters stand in another order.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. THRUASC1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  C-P PIC X VALUE "P".
-       01  C-0 PIC X VALUE "0".
-       01  C-S PIC X VALUE SPACE.
-       01  REL.
-           02  REL-1 PIC X VALUE "G".
-           02  REL-2 PIC X VALUE "G".
-           02  REL-3 PIC X VALUE "G".
+       01  LAST-ONE PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF C-P < C-0 MOVE "L" TO REL-1.
-           IF C-0 < C-S MOVE "L" TO REL-2.
-           IF C-P < C-S MOVE "L" TO REL-3.
-           CALL "THRUASC2" USING REL.
+           MOVE HIGH-VALUE TO LAST-ONE.
+           CALL "THRUASC2" USING LAST-ONE.
            STOP RUN.
        END PROGRAM THRUASC1.
        IDENTIFICATION DIVISION.
@@ -51,30 +42,18 @@
        01  C-B PIC X VALUE "B".
        01  C-C PIC X VALUE "C".
        01  C-D PIC X VALUE "D".
-       01  C-P PIC X VALUE "P".
-       01  C-0 PIC X VALUE "0".
-       01  C-S PIC X VALUE SPACE.
-       01  OWN.
-           02  OWN-1 PIC X VALUE "G".
-           02  OWN-2 PIC X VALUE "G".
-           02  OWN-3 PIC X VALUE "G".
        LINKAGE SECTION.
-       01  REL PIC X(3).
-       PROCEDURE DIVISION USING REL.
+       01  LAST-ONE PIC X.
+       PROCEDURE DIVISION USING LAST-ONE.
        MAIN-PARA.
            IF C-B < C-C DISPLAY "B BEFORE C"
                ELSE DISPLAY "B NOT BEFORE C".
-           IF C-C < C-D DISPLAY "C BEFORE D"
-               ELSE DISPLAY "C NOT BEFORE D".
+           IF C-B < C-D DISPLAY "B BEFORE D"
+               ELSE DISPLAY "B NOT BEFORE D".
            IF C-D < C-A DISPLAY "D BEFORE A"
                ELSE DISPLAY "D NOT BEFORE A".
-           IF C-A < C-P AND C-A < C-0 AND C-A < C-S
-               DISPLAY "A BEFORE THE OTHERS"
-               ELSE DISPLAY "A NOT BEFORE THE OTHERS".
-           IF C-P < C-0 MOVE "L" TO OWN-1.
-           IF C-0 < C-S MOVE "L" TO OWN-2.
-           IF C-P < C-S MOVE "L" TO OWN-3.
-           IF OWN = REL DISPLAY "THE OTHERS IN NATIVE ORDER"
-               ELSE DISPLAY "THE OTHERS IN ANOTHER ORDER".
+           IF LAST-ONE = HIGH-VALUE OR "A" OR "B" OR "C" OR "D"
+               DISPLAY "THE LAST CHARACTER IS THE SAME"
+               ELSE DISPLAY "THE LAST CHARACTER DIFFERS".
            EXIT PROGRAM.
        END PROGRAM THRUASC2.

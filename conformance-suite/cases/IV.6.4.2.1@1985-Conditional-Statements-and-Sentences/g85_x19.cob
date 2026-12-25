@@ -4,6 +4,7 @@
       *> flag: {kind: syntax, at: [85],
       *>    why: "the source text shows the statement and its place"}
       *> control: g85_x39
+      *> requires: [A.3-35]
       *> source-format: fixed
       *>---
       *> §1985:IV.6.4.2.1.1 GR4: "A DELETE, REWRITE, or START statement

@@ -1,13 +1,12 @@
       *>--- conformance-case
-      *> id: occurs-depending-on-the-last-position-of-the-range-control
-      *> rules: [SR-13.18.38.3-20, 2014-SR-13.18.38.2-20,
-      *>    2002-SR-13.16.36.2-18, 1985-SR-VI.5.8.3-7]
-      *> accept: {from: 85}
+      *> id: occurs-depending-on-the-last-position-of-the-range-85-control
+      *> rules: [1985-SR-VI.5.8.3-7]
+      *> accept: [85]
       *> source-format: fixed
       *>---
       *> The control of
-      *> occurs-depending-on-the-last-position-of-the-range: the count
-      *> is M, in position 8, the first after the range.
+      *> occurs-depending-on-the-last-position-of-the-range-85: the
+      *> count is M, in position 8, the first after the range.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ODOLASTC.
        ENVIRONMENT DIVISION.
