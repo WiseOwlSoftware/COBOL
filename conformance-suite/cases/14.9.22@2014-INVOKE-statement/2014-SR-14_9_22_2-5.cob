@@ -2,7 +2,8 @@
       *> id: 2014-SR-14_9_22_2-5
       *> rules: [2014-SR-14.9.22.2-5]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2014]}
+      *> control: 2014-SR-14_9_22_2-5-control
       *>---
       *> §2014:14.9.22.2 SR5 (INVOKE statement). A refusal: the rule
       *> forbids line 59 of the program below, and WiseOwl refuses it at
@@ -67,6 +68,6 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE DK "NEW" RETURNING O
-           INVOKE O "BYVAL" USING BY CONTENT N
+<<         INVOKE O "BYVAL" USING BY CONTENT N
            STOP RUN.
        END PROGRAM DPROG.

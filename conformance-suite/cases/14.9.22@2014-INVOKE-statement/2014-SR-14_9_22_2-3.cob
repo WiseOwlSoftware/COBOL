@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_22_2-3
-      *> rules: [2014-SR-14.9.22.2-3]
+      *> rules: [2014-SR-14.9.22.2-3, 2002-SR-14.8.22.2-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-14_9_22_2-3-control
       *>---
       *> §2014:14.9.22.2 SR3 (INVOKE statement). A refusal: the rule
       *> forbids line 57 of the program below, and WiseOwl refuses it at
@@ -65,6 +66,6 @@
        01 O USAGE OBJECT REFERENCE DK.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           INVOKE DK "IMETH"
+<<         INVOKE DK "IMETH"
            STOP RUN.
        END PROGRAM DPROG.

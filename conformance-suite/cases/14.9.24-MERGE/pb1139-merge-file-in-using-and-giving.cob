@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1139-merge-file-in-using-and-giving
-      *> rules: [SR-14.9.24.3-7, 2014-SR-14.9.23.2-7]
+      *> rules: [SR-14.9.24.3-7, 2014-SR-14.9.23.2-7,
+      *>    2002-SR-14.8.23.2-7, 1985-SR-XI.4.1.3-7]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb1139-merge-file-in-using-and-giving-control
       *>---
       *> kb/Work PB1139 - A MERGE FILE NAMED IN BOTH USING AND GIVING IS REFUSED.
       *>   cite.py --check 14.9.24.3 "File-names shall not be repeated within the MERGE statement." ->
@@ -35,5 +37,5 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           MERGE SW ASCENDING KEY SK USING F1 F2 GIVING F2
+<<         MERGE SW ASCENDING KEY SK USING F1 F2 GIVING F2
            STOP RUN.

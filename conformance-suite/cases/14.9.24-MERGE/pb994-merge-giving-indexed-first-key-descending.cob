@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb994-merge-giving-indexed-first-key-descending
-      *> rules: [SR-14.9.24.3-10, 2014-SR-14.9.23.2-10]
+      *> rules: [SR-14.9.24.3-10, 2014-SR-14.9.23.2-10,
+      *>    2002-SR-14.8.23.2-10, 1985-SR-XI.4.1.3-10]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb994-merge-giving-indexed-first-key-descending-control
       *>---
       *> kb/Work PB994 - MERGE GIVING AN INDEXED FILE WITH A DESCENDING FIRST KEY IS REFUSED BY SR10.
       *>   cite.py --check 14.9.24.3 "If file-name-4 references an indexed file, the first specification of data-name-1
@@ -45,5 +47,5 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           MERGE SW DESCENDING KEY SK USING F2 R1 GIVING F1
+<<         MERGE SW DESCENDING KEY SK USING F2 R1 GIVING F1
            STOP RUN.

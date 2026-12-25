@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2-initiate-not-a-report
-      *> rules: [2002-SR-14.8.20.2-1, 2014-SR-14.9.20.2-1]
+      *> rules: [2002-SR-14.8.20.2-1, 2014-SR-14.9.20.2-1,
+      *>    SR-14.9.21.3-1, 1985-SR-XIII.4.4.3-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: g2-initiate-not-a-report-control
       *>---
       *> §2002:14.8.20.2 SR1 - "Report-name-1 shall be defined by a
       *>   report description entry in the report section." WS-N is a
@@ -16,6 +18,6 @@
        01 WS-N   PIC 9 VALUE 4.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           INITIATE WS-N.
+<<         INITIATE WS-N.
            STOP RUN.
        END PROGRAM G2INI02.

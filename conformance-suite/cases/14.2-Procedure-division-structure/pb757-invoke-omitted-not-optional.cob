@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb757-invoke-omitted-not-optional
 *> rules: [GR-14.2.3-3, SR-14.9.23.3-18, 2014-GR-14.2.3-3,
-*>    2014-SR-14.9.22.2-18]
+*>    2014-SR-14.9.22.2-18, 2002-SR-14.8.22.2-17]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb757-invoke-omitted-not-optional-control
 *>---
       *> kb/Work PB757 -- ISO 14.9.23.3 SR18: "If an OMITTED phrase is specified, an OPTIONAL phrase shall
       *> be specified for the corresponding formal parameter in the procedure division header."  REQ's
@@ -21,7 +22,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            INVOKE PB757NC "NEW" RETURNING O.
-           INVOKE O "REQ" USING OMITTED.
+           INVOKE O "REQ" USING OMITTED.  *> <<
            STOP RUN.
        END PROGRAM PB757N1.
 

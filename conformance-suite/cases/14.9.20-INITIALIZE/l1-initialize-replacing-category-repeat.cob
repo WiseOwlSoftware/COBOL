@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1-initialize-replacing-category-repeat
-      *> rules: [SR-14.9.20.3-6, 2014-SR-14.9.19.2-5]
+      *> rules: [SR-14.9.20.3-6, 2014-SR-14.9.19.2-5,
+      *>    2002-SR-14.8.19.2-5, 1985-SR-VI.6.17.3-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: l1-initialize-replacing-category-repeat-control
       *>---
       *> ISO §2023:14.9.20.3 SR6 INITIALIZE statement — "The same category shall not be repeated in a
       *> REPLACING phrase."
@@ -50,7 +52,7 @@
            05 G-N2 PIC 9(3).
        PROCEDURE DIVISION.
        MAIN.
-           INITIALIZE G
+<<         INITIALIZE G
                REPLACING NUMERIC DATA BY 7
                          ALPHANUMERIC DATA BY "ABC"
                          NUMERIC DATA BY 9.

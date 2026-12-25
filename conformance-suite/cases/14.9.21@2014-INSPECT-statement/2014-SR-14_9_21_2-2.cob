@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_21_2-2
-      *> rules: [2014-SR-14.9.21.2-2]
+      *> rules: [2014-SR-14.9.21.2-2, 2002-SR-14.8.21.2-2,
+      *>    SR-14.9.22.3-2, 1985-SR-VI.6.18.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: 2014-SR-14_9_21_2-2-control
       *>---
       *> §2014:14.9.21.2 SR2 (INSPECT statement). A refusal: the rule
       *> forbids line 11 of the program below, and WiseOwl refuses it at
@@ -19,5 +21,5 @@
        01 CT PIC 9(3) VALUE 0.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           INSPECT S TALLYING CT FOR ALL G
+<<         INSPECT S TALLYING CT FOR ALL G
            STOP RUN.

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c18-merge-collating-national-is-alnum
-      *> rules: [SR-14.9.24.3-6, 2014-SR-14.9.23.2-6]
+      *> rules: [SR-14.9.24.3-6, 2014-SR-14.9.23.2-6,
+      *>    2002-SR-14.8.23.2-6]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c18-merge-collating-national-is-alnum-control
       *>---
       *> ISO §2023:14.9.24.3 SR6 — MERGE COLLATING SEQUENCE IS AA AB where
       *> alphabet-name-2 AB is an ALPHANUMERIC alphabet.
@@ -40,7 +42,7 @@
        01  SM-REC        PIC X(5).
        PROCEDURE DIVISION.
        MAIN-P.
-           MERGE SM ON ASCENDING KEY SM-REC
+<<         MERGE SM ON ASCENDING KEY SM-REC
                COLLATING SEQUENCE IS AA AB
                USING F1 F2 GIVING FO.
            STOP RUN.

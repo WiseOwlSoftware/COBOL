@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1139-merge-same-record-area
-*> rules: [SR-14.9.24.3-11, 2014-SR-14.9.23.2-11]
+*> rules: [SR-14.9.24.3-11, 2014-SR-14.9.23.2-11, 2002-SR-14.8.23.2-11,
+*>    1985-SR-XI.4.1.3-8]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 85}}
+*> control: pb1139-merge-same-record-area-control
 *>---
       *> kb/Work PB1139 - A USING FILE AND A GIVING FILE OF ONE MERGE IN ONE SAME RECORD AREA CLAUSE ARE REFUSED.
       *>   cite.py --check 14.9.24.3 "The only file-names in a MERGE statement that may be specified in the same SAME
@@ -36,5 +38,5 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           MERGE SW ASCENDING KEY SK USING F1 F2 GIVING F3
+           MERGE SW ASCENDING KEY SK USING F1 F2 GIVING F3  *> <<
            STOP RUN.

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1137-invoke-returning-page-counter
-*> rules: [SR-14.9.23.3-11, 2014-SR-14.9.22.2-11]
+*> rules: [SR-14.9.23.3-11, 2014-SR-14.9.22.2-11, 2002-SR-14.8.22.2-11]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1137-invoke-returning-page-counter-control
 *>---
       *> kb/Work PB1137 - ISO 14.9.23.3 SR11: identifier-4 (the INVOKE
       *> RETURNING item) shall reference a data item defined in the file,
@@ -32,7 +33,7 @@
            INVOKE PB1137N2K "NEW" RETURNING O.
            OPEN OUTPUT RPTF.
            INITIATE RPT.
-           INVOKE O "GETPC" RETURNING PAGE-COUNTER.
+           INVOKE O "GETPC" RETURNING PAGE-COUNTER.  *> <<
            TERMINATE RPT.
            CLOSE RPTF.
            STOP RUN.
