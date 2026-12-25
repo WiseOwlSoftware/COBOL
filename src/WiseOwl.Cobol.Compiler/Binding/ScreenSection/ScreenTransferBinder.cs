@@ -169,18 +169,40 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         var textPicture = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: textLength, Digits: 0, Scale: 0, Signed: false);
         if (Temporary(textPicture, "__SCR-TEXT-", "__scrText", tag, justified: false, blankWhenZero: false) is not { } text) return;
         var function = entry.Model.Spec.Category is ScreenFieldCategory.Numeric ? IntrinsicFunction.Numval : IntrinsicFunction.NumvalC;
-        if (host.Intrinsic.NumericValueOf(function, new BoundFieldOperand(text)) is not BoundIntrinsicCall call) return;
+        if (host.Intrinsic.NumericValueOf(function, new BoundFieldOperand(text), CurrencyStringOf(picture)) is not BoundIntrinsicCall call) return;
         // The receiving field of a COMPUTE is numeric or numeric-edited (§2023:14.9.8.3 SR1), and the clause admits every operand
         // the screen item can be moved to (§2023:13.18.56.3 SR1). For an operand COMPUTE does not take, the value NUMVAL returns is
         // stored in the screen item and the screen item is moved to the operand, the MOVE the syntax rule measures.
-        if (ExpressionBinder.IsResultant(receiver, editedOk: true))
-            store.Add(new BoundCompute(call, [host.Expr.ReceiverOf(receiver, rounded: null)], SizeError: null));
-        else
-        {
-            store.Add(new BoundCompute(call, [host.Expr.ReceiverOf(conceptual, rounded: null)], SizeError: null));
-            store.Add(host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [receiver], OutOfScreenItem));
-        }
-        entry.Model.Store = new ScreenStore(text, store);
+        bool resultant = ExpressionBinder.IsResultant(receiver, editedOk: true);
+        BoundStatement? thenMove = resultant ? null : host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [receiver], OutOfScreenItem);
+        BoundCompute Compute(SizeErrorPhrase? sizeError) => new(call, [host.Expr.ReceiverOf(resultant ? receiver : conceptual, rounded: null)], sizeError);
+        var operandSteps = store.ToArray();
+        store.Add(Compute(sizeError: null));
+        if (thenMove is not null) store.Add(thenMove);
+        entry.Model.Store = new ScreenStore(text, store) { Checked = SizeChecked(operandSteps, Compute, thenMove, tag) };
+    }
+
+    /// <summary>The currency string NUMVAL-C looks for in the characters of a numeric-edited screen item (§2023:14.9.1.4 GR22 b): the
+    /// one its own PICTURE's currency symbol stands for (§2023:12.3.7.4 GR13), which is the string the item shows. General rule 22
+    /// writes the function without argument-2, where the function looks for the one currency string of the compilation unit
+    /// (§2023:15.68.3 AR3, AR4 a), so an item whose PICTURE has no currency symbol admits that string, and none in a compilation unit
+    /// that has several (docs/rearchitecture/DESIGN-screen-facility.md row U14).</summary>
+    private string CurrencyStringOf(PicInfo picture) =>
+        picture.CurrencyClass is null ? ctx.Data.State.Configuration.SoleCurrencyString ?? "" : picture.CurrencyString ?? "$";
+
+    /// <summary>The COMPUTE of a numeric transfer as an ACCEPT with EC-SIZE-TRUNCATION checking runs it. General rule 22 writes the
+    /// COMPUTE without a SIZE ERROR phrase, so a value "further from zero than permitted for the associated resultant data item"
+    /// sets EC-SIZE-TRUNCATION to exist under checking (§2023:14.7.5) and the receiving item is unchanged. The transfer runs
+    /// outside the statement, which raises the condition once the CRT status and the cursor locator are stored (row U13 of the
+    /// design), so here the COMPUTE takes the size error itself and records it in a temporary; the MOVE to an operand that
+    /// COMPUTE does not take follows only a COMPUTE without one.</summary>
+    private ScreenSizeChecked? SizeChecked(IReadOnlyList<BoundStatement> operandSteps, Func<SizeErrorPhrase?, BoundCompute> compute, BoundStatement? thenMove, string tag)
+    {
+        if (Temporary(PicInfo.BinaryItem(Usage.BinaryDouble, signed: true), "__SCR-SIZE-", "__scrSize", tag, justified: false, blankWhenZero: false) is not { } sizeError)
+            return null;
+        BoundStatement Set(string value) => host.Move.BindMoveOf(host.Expr.NumericLiteralOperand(value), [sizeError], OutOfScreenItem);
+        return new ScreenSizeChecked(
+            [Set("0"), .. operandSteps, compute(new SizeErrorPhrase([Set("1")], thenMove is null ? null : [thenMove]))], sizeError);
     }
 
     /// <summary>The MOVE into a screen item.</summary>
