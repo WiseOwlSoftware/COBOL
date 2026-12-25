@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9812",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "accept-screen-position-operand",
+      "severity": "error",
+      "title": "The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer. ISO §2023:14.9.1.3 SR5: \"Identifier-3 and identifier-4 shall be unsigned integer data items.\" An integer written in the phrase is unsigned and not zero (ISO §2023:5.5 SR1).",
+      "rule": "ISO §2023:14.9.1.3 SR5; §2023:5.5 SR1",
+      "no1985Rule": "The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}
