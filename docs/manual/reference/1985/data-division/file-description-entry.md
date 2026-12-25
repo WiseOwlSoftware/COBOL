@@ -458,7 +458,7 @@ WRITTEN BY ADDLINE
 ## Proven by
 
 <!-- generated:proven-by -->
-94 conformance-suite test(s) name a rule of this entry in their header:
+98 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb773_legal_file_control_entries_85`
 - `conformance-suite/cases/13.18.46-REPORT/c13d-report-file-read`
@@ -514,11 +514,13 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-1-control`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-3`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/1985-SR-VIII_3_2_3-3-control`
+- `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/e85-fd-optional-words-omitted-rel-idx`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/e85-label-records-omitted-rel-idx`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_bf22_02`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb5299-value-of-table-element-relative`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7032_relative_fd_record_forms_85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_2-p1`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/file-connectors-of-one-name-are-internal-85`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/names-not-global-in-the-middle-program-85`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/1985-FMT-X_4_2_2`
@@ -554,4 +556,6 @@ WRITTEN BY ADDLINE
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-of-relative-organization`
 - `conformance-suite/cases/XIII.3.2@1985-FILE-DESCRIPTION-ENTRY/r85-report-file-of-relative-organization-control`
 - `conformance-suite/cases/XIII.3.3@1985-REPORT-CLAUSE/pb7034_report_clause_and_rd_forms_85`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
 <!-- /generated:proven-by -->
