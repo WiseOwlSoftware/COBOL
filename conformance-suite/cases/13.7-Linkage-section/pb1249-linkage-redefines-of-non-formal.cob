@@ -1,15 +1,15 @@
 *>--- conformance-case
 *> id: pb1249-linkage-redefines-of-non-formal
 *> rules: [SR-13.7.3-4, 2014-SR-13.7.2-4]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: linkage-items-of-the-operands-control
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB1249 -- ISO 13.7.3 SR4 c) (cite.py --check 13.7.3 "It is defined with a REDEFINES
-      *> or RENAMES clause, the object of which satisfies one of the above conditions" -> OK 13.7.3
-      *> 4)). L-ZR REDEFINES L-Z, and the OBJECT L-Z satisfies none of a)-b) (it is not a USING
-      *> operand, nor under one, nor BASED), so the redefinition is not referenceable:
-      *> COBOL2746. The positive twin (L-A2 REDEFINES the USING operand L-A) is
-      *> 85/pb1249_linkage_referenceable_legs.
+      *> §2023:13.7.3 SR4 (§2014:13.7.2 SR4): an item of the linkage section "may be referenced within the procedure
+      *> division of that source element if, and only if, it satisfies one of the following conditions": c) "It
+      *> is defined with a REDEFINES or RENAMES clause, the object of which satisfies one of the above conditions".
+      *> L-ZR redefines L-Z, and L-Z satisfies none: it is no operand of the header and not subordinate to one.
+      *> Fails if every item with a REDEFINES clause is accepted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1249N4.
        DATA DIVISION.
@@ -28,7 +28,7 @@
        01  L-ZR    REDEFINES L-Z PIC 9(4).
        PROCEDURE DIVISION USING L-A.
        SUB-P.
-           DISPLAY L-ZR.
+           DISPLAY L-ZR. *> <<
            EXIT PROGRAM.
        END PROGRAM PB1249N4C.
        END PROGRAM PB1249N4.

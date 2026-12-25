@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-13_5_2-1
-      *> rules: [2014-SR-13.5.2-1]
+      *> rules: [2014-SR-13.5.2-1, SR-13.5.3-1, 2002-SR-13.4.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: storage-section-in-a-method-prototype-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.5.2 SR1 (Working-storage section). A refusal: the rule
-      *> forbids line 14 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1519 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r10 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> Draft witness for 2014-SR-13.5.2-1: WORKING-STORAGE in an interface; refuse (2014).
+      *> §2014:13.5.2 SR1 (§2023:13.5.3 SR1, §2002:13.4.2 SR1): "The
+      *> working-storage section shall not be specified within an
+      *> interface definition."
+      *> The method prototype PING is contained in an interface
+      *> definition.
+      *> Fails if the section is refused only where the format of the
+      *> interface itself has no data division.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DWSI.
        PROCEDURE DIVISION.
@@ -22,7 +24,7 @@
        PROCEDURE DIVISION.
        METHOD-ID. PING.
        DATA DIVISION.
-       WORKING-STORAGE SECTION.
+<<     WORKING-STORAGE SECTION.
        01 W PIC 9.
        LINKAGE SECTION.
        01 L-N PIC 9(4).

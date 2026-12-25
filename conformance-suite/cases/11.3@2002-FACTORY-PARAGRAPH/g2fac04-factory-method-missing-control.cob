@@ -1,0 +1,104 @@
+      *>--- conformance-case
+      *> id: g2fac04-factory-method-missing-control
+      *> rules: [2002-SR-11.3.2-2, 2014-GR-9.3.8.1.2-p1,
+      *>    2014-SR-11.4.2-2, SR-11.4.3-2]
+      *> accept: {from: 2002}
+      *> source-format: fixed
+      *>---
+      *> The control of g2fac04-factory-method-missing: the factory has
+      *> the method GETV too. The three methods are invoked through a
+      *> reference of the interface.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G2F4Y01.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS G2F4YC
+           INTERFACE G2F4YI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 S USAGE OBJECT REFERENCE G2F4YI.
+       01 N PIC 9(4) VALUE 42.
+       01 V PIC 99 VALUE 0.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           SET S TO G2F4YC
+           INVOKE S "SPEAK" USING N
+           INVOKE S "GETV" RETURNING V
+           IF V = 7
+               DISPLAY "SEVEN"
+           ELSE
+               DISPLAY "ANOTHER"
+           END-IF
+           INVOKE S "HELLO"
+           STOP RUN.
+       END PROGRAM G2F4Y01.
+
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. G2F4YI.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SPEAK.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC 9(4).
+       PROCEDURE DIVISION USING P.
+       END METHOD SPEAK.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GETV.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC 99.
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD GETV.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. HELLO.
+       PROCEDURE DIVISION.
+       END METHOD HELLO.
+       END INTERFACE G2F4YI.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. G2F4YB INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. HELLO.
+       PROCEDURE DIVISION.
+           DISPLAY "BASE HELLO".
+       END METHOD HELLO.
+       END FACTORY.
+       END CLASS G2F4YB.
+
+       IDENTIFICATION DIVISION.
+       CLASS-ID. G2F4YC INHERITS FROM G2F4YB.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS G2F4YB
+           INTERFACE G2F4YI.
+       IDENTIFICATION DIVISION.
+       FACTORY. IMPLEMENTS G2F4YI.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SPEAK.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC 9(4).
+       PROCEDURE DIVISION USING P.
+           DISPLAY "SPEAK".
+       END METHOD SPEAK.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. GETV.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R PIC 99.
+       PROCEDURE DIVISION RETURNING R.
+           MOVE 7 TO R.
+       END METHOD GETV.
+       END FACTORY.
+       END CLASS G2F4YC.
