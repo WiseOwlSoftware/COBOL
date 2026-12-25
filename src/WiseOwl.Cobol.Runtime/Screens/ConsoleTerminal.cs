@@ -19,9 +19,9 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// as nothing else moves the cursor, is one run of the screen that takes as many positions as its characters take cells, so the
 /// text of a device DISPLAY is shown whole whatever the width of its characters, and the cursor stands after it.
 /// <see cref="Console.Error"/> is the same writer when standard error is the console too, so a DISPLAY UPON SYSERR and a
-/// report of the runtime are drawn like any other text of the program and the screen stays what the device shows. So a device DISPLAY of any module of the run
-/// unit lands on the screen the device shows, and the virtual screen stays what the device shows. A redirected standard input
-/// is left as it is: a device ACCEPT and a screen ACCEPT read it in order.</para>
+/// report of the runtime are drawn like any other text of the program. So a device DISPLAY of any module of the run unit
+/// lands on the screen the device shows, and the virtual screen stays what the device shows. A redirected standard input is
+/// left as it is: a device ACCEPT and a screen ACCEPT read it in order.</para>
 /// <para><b>Leaving.</b> <see cref="LeaveScreenMode"/> gives the console back its writer and reader, resets the rendition, shows
 /// the cursor below the screen and restores the console's output mode. The run unit's end calls it; so do the process's exit
 /// and an interrupt from the keyboard, because a terminal left in another rendition or without a cursor outlives the process.</para>
@@ -112,6 +112,7 @@ internal sealed class ConsoleTerminal : ITerminal
             {
                 _consoleIn = Console.In;
                 Console.SetIn(new ScreenReader(this));
+                TakeKeysAsTyped();
             }
             AppDomain.CurrentDomain.ProcessExit += OnProcessExit;
             Console.CancelKeyPress += OnCancelKeyPress;
@@ -182,6 +183,22 @@ internal sealed class ConsoleTerminal : ITerminal
         }
     }
 
+    /// <summary>Have the terminal hand over each key as it is typed, from now on. A Unix terminal shows what is typed at its
+    /// cursor and holds it until a line is complete, for as long as the process has not asked <see cref="Console"/> for a
+    /// key; whether a key is available is that first question. So what the operator types while the program computes is not
+    /// shown over the screen, and it is the keys of the next ACCEPT. A console that has no keyboard to ask says so when a key
+    /// is read (<see cref="ReadKey"/>: the end of the input).</summary>
+    private static void TakeKeysAsTyped()
+    {
+        try
+        {
+            _ = Console.KeyAvailable;
+        }
+        catch (Exception e) when (e is InvalidOperationException or IOException)
+        {
+        }
+    }
+
     private void OnProcessExit(object? sender, EventArgs e) => LeaveScreenMode();
 
     private void OnCancelKeyPress(object? sender, ConsoleCancelEventArgs e) => LeaveScreenMode();
@@ -200,9 +217,12 @@ internal sealed class ConsoleTerminal : ITerminal
     }
 
     /// <summary>The key of the design's section 4.4 that a console key is. Shift with F1 to F12 is F13 to F24, as the key stream
-    /// reads xterm's sequences; a cursor or function key with Control or Alt is no key of the editor.</summary>
+    /// reads xterm's sequences; a cursor or function key with Control or Alt is no key of the editor. A line feed is Enter, as
+    /// it is in the key stream: it is what a Unix terminal makes of an Enter typed before the program took the keys as typed
+    /// (<see cref="TakeKeysAsTyped"/>), and what Control with J or with Enter sends.</summary>
     internal static TerminalKey Translate(ConsoleKeyInfo key)
     {
+        if (key.KeyChar == '\n') return new TerminalKey(TerminalKeyKind.Enter);
         bool shift = (key.Modifiers & ConsoleModifiers.Shift) != 0;
         if ((key.Modifiers & (ConsoleModifiers.Control | ConsoleModifiers.Alt)) == 0)
         {
