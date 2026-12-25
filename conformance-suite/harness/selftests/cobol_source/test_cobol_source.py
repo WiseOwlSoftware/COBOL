@@ -904,6 +904,12 @@ def case_a_range_of_characters_follows_the_sequence_of_its_class_and_of_its_in_p
                  [[], []])
     expect.equal("the IN phrase's own alphabet settles its range", lines(
         "", '       88 IN-RANGE VALUE N"C" THRU N"A" IN NREV.', evaluate='N"C" THRU N"A" IN NREV'), [])
+    # IN is an optional word of each format that has the phrase (§2023:13.18.63.2 formats 3 and 5; §2023:14.9.13.2)
+    expect.equal("the phrase's alphabet settles its range without the word IN too, with the FALSE phrase and in a content-validation entry", lines(
+        "", '       88 IN-RANGE VALUE N"C" THRU N"A" NREV WHEN SET TO FALSE N"Q".',
+        '       88 VALUES N"C" THRU N"A" NREV ARE VALID WHEN N = N"B".', evaluate='N"C" THRU N"A" NREV', editions=["2002"]), [])
+    expect.equal("a word that is no alphabet-name settles nothing", lines(
+        "", '       88 VALUES N"A" THRU N"C" VALID WHEN N IN N-REC = N"B".', evaluate='N"A" THRU N"C" MOVE N"A" TO N', editions=["2002"]), [thru] * 2)
     expect.equal("a bound the IN phrase's alphabet lists nowhere has no settled place, whatever the program's sequence",
                  lines(both, '       01 M PIC N.', '       88 IN-RANGE VALUE N"C" THRU N"Q" IN NREV.'), [thru])
     # §2002:14.6.7 GR2: "When there is no IN alphabet-name phrase specified for the range, the collating sequence is defined
