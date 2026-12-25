@@ -83,13 +83,13 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// <summary>The SCREEN SECTION the edition's gate refused, which declares this element's screen-names (null when the section
     /// is bound or absent): the entry a reference
     /// to one of them answers through on the refusal ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(object)"/>).</summary>
-    internal object? DeclinedScreenSection { get; private set; }
+    internal object? RefusedScreenSection { get; private set; }
 
     /// <summary>Record the screen-names of the SCREEN SECTION (<paramref name="section"/> when the edition's gate refused it, else null), as written in source order, and
     /// answer each distinct name once, as first written, for the declaration funnel (§2023:8.3.2.2).</summary>
     internal List<string> DeclareScreenNames(object? section, IEnumerable<string> names)
     {
-        DeclinedScreenSection = section;
+        RefusedScreenSection = section;
         List<string> declared = [];
         foreach (var n in names)
             if (_screenNames.Add(NameKeys.Key(n))) declared.Add(n);

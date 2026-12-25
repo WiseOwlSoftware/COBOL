@@ -41,6 +41,9 @@ internal static class Program
                 Console.Out.Write("NAME? ");
                 string? line = Console.In.ReadLine();
                 Console.Out.WriteLine("HELLO " + line);
+                Console.Error.WriteLine("ON STANDARD ERROR");
+                screen.Put(1, 7, "SHOWN AGAIN", ScreenAttributes.None, -1, -1);
+                terminal.Present(screen);
                 terminal.LeaveScreenMode();
                 Console.Out.WriteLine("LINE " + (line ?? "(none)"));
                 return 0;
@@ -70,6 +73,8 @@ internal static class Program
         screen.CursorColumn = 1;
         terminal.Present(screen);
         Console.Out.WriteLine("IN SCREEN MODE");
+        Console.Out.Write("\u65E5\u672C");   // a device DISPLAY of wide characters, in two writes
+        Console.Out.WriteLine("\u8A9EX");
         terminal.LeaveScreenMode();
         Console.Out.WriteLine("AFTER THE SCREEN");
     }
