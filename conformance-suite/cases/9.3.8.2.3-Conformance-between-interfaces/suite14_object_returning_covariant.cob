@@ -14,8 +14,9 @@
       *> them: any object reference for a universal one; an inheriting
       *> interface, a class whose instances implement the interface, or
       *> the factory of a class whose factory does; a subclass, with
-      *> FACTORY on both sides or neither; and ONLY with the same
-      *> class-name. The control of the cases in which one does not.
+      *> FACTORY on both sides or neither; ONLY with the same
+      *> class-name; the same interface (M8); and the same class without
+      *> ONLY (M9). The control of the cases in which one does not.
        IDENTIFICATION DIVISION.
        INTERFACE-ID. W1L62S6EA.
        PROCEDURE DIVISION.
@@ -126,6 +127,18 @@
        01 L7 USAGE OBJECT REFERENCE W1L62S6EX ONLY.
        PROCEDURE DIVISION RETURNING L7.
        END METHOD M7.
+       METHOD-ID. M8.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L8 USAGE OBJECT REFERENCE W1L62S6EA.
+       PROCEDURE DIVISION RETURNING L8.
+       END METHOD M8.
+       METHOD-ID. M9.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L9 USAGE OBJECT REFERENCE W1L62S6EX.
+       PROCEDURE DIVISION RETURNING L9.
+       END METHOD M9.
        END INTERFACE W1L62S6EI.
        IDENTIFICATION DIVISION.
        CLASS-ID. W1L62S6EK INHERITS FROM BASE.
@@ -134,6 +147,7 @@
        REPOSITORY.
            CLASS BASE
            INTERFACE W1L62S6EI
+           INTERFACE W1L62S6EA
            INTERFACE W1L62S6EB
            CLASS W1L62S6EF
            CLASS W1L62S6EX
@@ -198,6 +212,22 @@
            DISPLAY "M7"
            SET L7 TO NULL.
        END METHOD M7.
+       METHOD-ID. M8.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L8 USAGE OBJECT REFERENCE W1L62S6EA.
+       PROCEDURE DIVISION RETURNING L8.
+           DISPLAY "M8"
+           SET L8 TO NULL.
+       END METHOD M8.
+       METHOD-ID. M9.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L9 USAGE OBJECT REFERENCE W1L62S6EX.
+       PROCEDURE DIVISION RETURNING L9.
+           DISPLAY "M9"
+           SET L9 TO NULL.
+       END METHOD M9.
        END OBJECT.
        END CLASS W1L62S6EK.
        IDENTIFICATION DIVISION.
@@ -221,6 +251,8 @@
        01 V5 USAGE OBJECT REFERENCE W1L62S6EX.
        01 V6 USAGE OBJECT REFERENCE FACTORY OF W1L62S6EX.
        01 V7 USAGE OBJECT REFERENCE W1L62S6EX ONLY.
+       01 V8 USAGE OBJECT REFERENCE W1L62S6EA.
+       01 V9 USAGE OBJECT REFERENCE W1L62S6EX.
        PROCEDURE DIVISION.
        MAIN-P.
            INVOKE W1L62S6EK "NEW" RETURNING O
@@ -233,5 +265,7 @@
            INVOKE S "M5" RETURNING V5
            INVOKE S "M6" RETURNING V6
            INVOKE S "M7" RETURNING V7
+           INVOKE S "M8" RETURNING V8
+           INVOKE S "M9" RETURNING V9
            STOP RUN.
        END PROGRAM W1L62S6E.
