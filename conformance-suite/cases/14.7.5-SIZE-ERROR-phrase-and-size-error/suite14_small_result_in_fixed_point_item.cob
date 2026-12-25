@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite14_small_result_in_fixed_point_item
-      *> rules: [GR-14.7.5-4, 2014-GR-14.7.4-5]
+      *> rules: [GR-14.7.5-4]
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed
