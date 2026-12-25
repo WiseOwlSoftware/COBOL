@@ -6,11 +6,11 @@
       *> control: 1985-SR-IV_2_1_2-p2-control
       *>---
       *> §1985:IV.2.1.2 p2 (DEFINITION OF A GENERAL FORMAT). A refusal:
-      *> the rule forbids line 10 of the program below, and WiseOwl
-      *> refuses it at 85 with COBOL5506 there; a compiler that accepts
-      *> it fails. Placed from written and run by the PB5453 reader of
-      *> lineage-reads-1985/s-99.json by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> the rule forbids the marked line of the program below, and
+      *> WiseOwl refuses it at 85 with COBOL5506 there; a compiler that
+      *> accepts it fails. Placed from written and run by the PB5453
+      *> reader of lineage-reads-1985/s-99.json by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R06OMIT.
       * 1985 IV.2.1.2 p2: a lowercase word is an entry that must be

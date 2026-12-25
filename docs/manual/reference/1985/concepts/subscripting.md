@@ -203,7 +203,7 @@ FLAG 2 OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.2.3-Subscripts/index_name_r7_windows`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-FMT-IV_4_3_8_2_2`
@@ -214,10 +214,13 @@ FLAG 2 OFF
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-6`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-7`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/g85_f04_07`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/move-to-an-index-name-85`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/move-to-an-index-name-85-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564-subscripted-subscript-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564-subscripted-subscript-plus-integer-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5564_qualified_subscript_data_name_85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb5627-linage-occurs-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/pb7028_subscript_forms_85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/w85_1985-SR-IV_4_3_8_2_3`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7028_uniqueness_of_reference_85`
 <!-- /generated:proven-by -->

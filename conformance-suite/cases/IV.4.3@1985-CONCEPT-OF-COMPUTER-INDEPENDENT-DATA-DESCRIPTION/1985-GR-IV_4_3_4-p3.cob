@@ -8,11 +8,11 @@
       *> control: 1985-GR-IV_4_3_4-p3-control
       *>---
       *> §1985:IV.4.3.4 p3 (CONCEPT OF COMPUTER INDEPENDENT DATA
-      *> DESCRIPTION). A refusal: the rule forbids line 12 of the
-      *> program below, and WiseOwl refuses it at 85 with COBOL0900
+      *> DESCRIPTION). A refusal: the rule forbids the marked line of
+      *> the program below, and WiseOwl refuses it at 85 with COBOL0900
       *> there; a compiler that accepts it fails. Placed from written
-      *> and run by the PB5453 reader of lineage-reads-1985/s-04.json by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> and run by the PB5453 reader of lineage-reads-1985/s-04.json
+      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
       * 1985-GR-IV.4.3.4-p3 REFUSAL: an integer function is used
       * only in an arithmetic expression; MOVE's sending operand is
       * not an arithmetic expression.

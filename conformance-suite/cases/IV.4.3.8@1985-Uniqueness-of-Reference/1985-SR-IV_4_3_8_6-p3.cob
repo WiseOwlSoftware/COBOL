@@ -6,13 +6,13 @@
       *> control: 1985-SR-IV_4_3_8_6-p3-control
       *>---
       *> §1985:IV.4.3.8.6 p3 (Uniqueness of Reference). A refusal: the
-      *> rule forbids line 14 of the program below, and WiseOwl refuses
-      *> it at 85 with COBOL2270 there; a compiler that accepts it
-      *> fails. Placed from written and run by the PB5453 reader of
-      *> lineage-reads-1985/s-05.json by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> rule forbids the marked line of the program below, and WiseOwl
+      *> refuses it at 85 with COBOL2270 there; a compiler that accepts
+      *> it fails. Placed from written and run by the PB5453 reader of
+      *> lineage-reads-1985/s-05.json by
+      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       * 1985-SR-IV.4.3.8.6-p3: refused. V requires subscripting, so its
-      * condition-name V-ON requires the same subscripting (line 14).
+      * condition-name V-ON requires the same subscripting.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S05CNOS.
        DATA DIVISION.

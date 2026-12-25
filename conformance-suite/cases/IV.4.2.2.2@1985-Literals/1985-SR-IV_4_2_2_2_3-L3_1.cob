@@ -6,9 +6,9 @@
       *> control: 1985-SR-IV_4_2_2_2_3-L3_1-control
       *>---
       *> §1985:IV.4.2.2.2.3 SRL3.1 (Literals). A refusal: the rule
-      *> forbids line 8 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL0844 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
+      *> forbids the marked line of the program below, and WiseOwl
+      *> refuses it at 85 with COBOL0844 there; a compiler that accepts
+      *> it fails. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LITTEST.
