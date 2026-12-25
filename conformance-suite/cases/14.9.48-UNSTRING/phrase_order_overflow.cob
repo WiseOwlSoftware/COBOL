@@ -14,6 +14,9 @@
       *> (§1985:IV.2.1), ON before NOT, and ISO/IEC 1989:2002 Annex F.2 item 33 frees the order (kb/Work PB5158).
       *> Regression guard for the defect fixed 2026-07-19 (DEVLOG 927): stringOnOverflow / unstringOnOverflow
       *> admitted only ON-then-NOT, so both statements below were rejected with COBOL0001.
+      *> §2023:14.9.43.4 GR9 - data that exactly fill the receiver do not meet GR8 ("Before each move of a character"),
+      *> so the NOT phrase runs, and with ON OVERFLOW alone control goes to the end of the statement: no STR4-ON line.
+      *> Fails if overflow is raised when the pointer passes the receiver, or if a lone ON OVERFLOW always runs.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PHORDOVFL.
        DATA DIVISION.
@@ -45,6 +48,18 @@
                NOT ON OVERFLOW DISPLAY "STR2-NOT"
                ON OVERFLOW DISPLAY "STR2-ON"
            END-STRING.
+
+      *> exactly fills -> NOT ON OVERFLOW branch; then ON OVERFLOW alone, not taken
+           MOVE SPACES TO TIGHT.
+           STRING "WXYZ" DELIMITED BY SIZE INTO TIGHT
+               ON OVERFLOW DISPLAY "STR3-ON"
+               NOT ON OVERFLOW DISPLAY "STR3-NOT"
+           END-STRING.
+           MOVE SPACES TO TIGHT.
+           STRING "WXYZ" DELIMITED BY SIZE INTO TIGHT
+               ON OVERFLOW DISPLAY "STR4-ON"
+           END-STRING.
+           DISPLAY TIGHT.
 
       *> "AB,CD,EFG" yields three fields into TWO receivers, so all receiving areas are acted upon while
       *> "EFG" remains unexamined -> ISO 14.9.48 GR15(b) says the OVERFLOW condition exists -> ON branch.

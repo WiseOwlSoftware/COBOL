@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: search-all-second-operand-not-a-key
       *> rules: [SR-14.9.37.3-8, 2014-SR-14.9.34.2-6,
-      *>    2002-SR-14.8.34.2-6]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-14.8.34.2-6, 1985-SR-VI.6.22.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: search-all-two-conditions-control
       *> source-format: fixed
       *>---

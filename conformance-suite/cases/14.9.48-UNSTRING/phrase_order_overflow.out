@@ -1,6 +1,8 @@
 STR-NOT
 HELLOWORLD          
 STR2-ON
+STR3-NOT
+WXYZ
 UNS-ON
 AB  
 CD  

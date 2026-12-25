@@ -9,12 +9,19 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> GR1a: "An END-SEARCH phrase at the same level of nesting." The
+      *> END-SEARCH of the inner SEARCH ends that one only: "OUTER HIT"
+      *> still belongs to the first WHEN phrase of the outer SEARCH and
+      *> its second WHEN phrase follows. Fails if an END-SEARCH ends
+      *> every SEARCH that is open.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRCHT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  TBL VALUE "ABC".
            05  ENT PIC X OCCURS 3 TIMES INDEXED BY IX.
+       01  TB2 VALUE "XYZ".
+           05  EN2 PIC X OCCURS 3 TIMES INDEXED BY JX.
        01  FLG PIC 9 VALUE 1.
        PROCEDURE DIVISION.
        P1.
@@ -41,4 +48,16 @@
                    WHEN ENT (IX) = "Z" DISPLAY "FOUND Z"
            END-IF
            DISPLAY "AFTER D".
+           SET IX TO 1.
+           SET JX TO 1.
+           SEARCH ENT AT END DISPLAY "OUTER AT END"
+               WHEN ENT (IX) = "B"
+                   SEARCH EN2 AT END DISPLAY "INNER AT END"
+                       WHEN EN2 (JX) = "Q" DISPLAY "INNER HIT"
+                   END-SEARCH
+                   DISPLAY "OUTER HIT"
+               WHEN ENT (IX) = "C"
+                   DISPLAY "OUTER C"
+           END-SEARCH
+           DISPLAY "AFTER E".
            STOP RUN.
