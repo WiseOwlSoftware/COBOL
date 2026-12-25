@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_group_usage_of_the_items
       *> rules: [GR-13.18.60.4-1, 2014-GR-13.18.60.3-1,
-      *>    2002-GR-13.16.58.3-1]
+      *>    2002-GR-13.16.58.3-1, SR-13.18.60.3-13,
+      *>    2014-SR-13.18.60.2-13, 2002-SR-13.16.58.2-12]
       *> accept: {from: 2002}
       *> requires: [A.3-15]
       *> source-format: fixed

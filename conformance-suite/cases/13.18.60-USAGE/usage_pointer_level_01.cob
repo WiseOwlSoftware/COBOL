@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: usage_pointer_level_01
 *> rules: [SR-13.18.60.3-14, 2014-SR-13.18.60.2-14,
-*>    2002-SR-13.16.58.2-13]
+*>    2002-SR-13.16.58.2-13, SR-13.18.60.3-18, 2002-SR-13.16.58.2-17]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
