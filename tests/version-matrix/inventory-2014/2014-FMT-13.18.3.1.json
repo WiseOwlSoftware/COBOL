@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-FMT-13.18.3.1",
  "rule-digest": "44ffd62ae831",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.3-AUTO/a42-screen-auto",
- "notes": "Screen handling is not claimed (docs/CONFORMANCE.md A.4.2 row; docs/conformance/4/SCREEN.md); in 2014 it is the optional module §2014:A.4.1. AUTO is refused by name with COBOL1560 at 2014 (a42-screen-auto)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenAutoClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-auto",
+ "notes": "The grammar rule holds the printed format of the AUTO clause and the binder reads it into the entry, once in an entry. The program scr-show-word-auto shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.3-AUTO/a42-screen-auto (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-DOC-A.4.1-18",
  "rule-digest": "2a9fd90bb042",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-18; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required",
- "notes": "§2014:A.4.1 item 18. Not claimed; the clause is refused by name at 2014. Accepting the REQUIRED clause would remove the 'COBOL1560: the REQUIRED clause' diagnostic of a42-screen-required. docs/conformance/4/SCREEN.md and docs/conformance/5/A.4.2.md (2023 numbering) record screen handling as not claimed."
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2014-DOC-A.4.1-18; src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenRequiredClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/13.16.45@2002-REQUIRED-clause/2002-GR-13_16_45_2-1",
+ "notes": "WiseOwl COBOL claims and provides the REQUIRED clause (docs/CONFORMANCE.md, the item of the optional screen module). The program 2002-GR-13_16_45_2-1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

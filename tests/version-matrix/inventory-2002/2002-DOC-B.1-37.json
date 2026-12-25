@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-DOC-B.1-37",
  "rule-digest": "d9f177364cbc",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-37; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor",
- "notes": "§2002:B.1 item 37: \"Cursor (the cursor movement if keys are defined that change the cursor position)\". Observed at --std 2002: every screen construct is refused by name (COBOL1560), so the item does not arise: the screen facility is processor-dependent (§2002:B.3 item 1) and not claimed, §2002:3.1.5 (docs/conformance/10/2002-DOC-B.1-37.md). The test-ref cases were run at 2002 and pass. The code location after the register's entry is that of the linked rule (DOC-A.1-45).",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#2002-DOC-B.1-37; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Apply; src/WiseOwl.Cobol.Runtime/Screens/FieldEditor.cs#Leave",
+ "test-ref": "conformance:wiseowl/cases/9.2.4-Cursor/scr-dump-arrow-keys-between-fields; conformance:wiseowl/cases/9.2.4-Cursor/scr-dump-cursor-keys; conformance:wiseowl/cases/9.2.4-Cursor/scr-dump-editing-keys",
+ "notes": "The cursor keys move the cursor within a field and between the input fields. The cases scr-dump-arrow-keys-between-fields, scr-dump-cursor-keys and scr-dump-editing-keys show it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

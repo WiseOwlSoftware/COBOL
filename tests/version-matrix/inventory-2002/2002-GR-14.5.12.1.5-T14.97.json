@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-14.5.12.1.5-T14.97",
  "rule-digest": "dc3c990f4bd4",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#2002-DOC-B.3-1; src/WiseOwl.Cobol.Compiler/Binding/EcNameResolution.cs#Advise",
- "test-ref": "conformance:wiseowl/cases/14.5.12.1@2002-Exception-conditions/pb7652-2002-T14_97-ec-screen-starting-column",
- "notes": "Table 14 row 97 names EC-SCREEN-STARTING-COLUMN, a condition only the screen facility raises. WiseOwl COBOL does not claim the 2002 screen facility, which §2002:B.3 item 1 makes processor-dependent: \"The decision of whether to claim support for a processor-dependent language element is within an implementor's discretion\" (§2002:3.1.5). The absence is specified in the conformance statement (section 11, B.3 item 1; section 5, A.4.2), and the exception-name is refused at compile time by name: COBOL1707 for USE AFTER EXCEPTION CONDITION EC-SCREEN-STARTING-COLUMN at 2002, its text citing §2002:B.3 item 1 and §2002:3.1.5 (kb/Work PB7652 corrected the earlier text, which called the facility required)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Exceptions/ExceptionCatalog.cs; src/WiseOwl.Cobol.Lowering/Verbs/ScreenStatementEmitter.cs#DisplayConditions",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-show-column-zero-takes-part; conformance:cases/14.5.12.1@2002-Exception-conditions/2002-GR-14_5_12_1_5-T14_97; conformance:cases/14.5.12.1@2002-Exception-conditions/scr-show-ec-screen-in-raising-and-raise",
+ "notes": "EC-SCREEN-STARTING-COLUMN is a name of the catalogue of exceptions. The condition is nonfatal; an item whose first column is zero or beyond the last column sets it. The programs scr-show-column-zero-takes-part, 2002-GR-14_5_12_1_5-T14_97 and scr-show-ec-screen-in-raising-and-raise show it through what they print. retired-witness: conformance:wiseowl/cases/14.5.12.1@2002-Exception-conditions/pb7652-2002-T14_97-ec-screen-starting-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

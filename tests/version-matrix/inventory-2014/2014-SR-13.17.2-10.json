@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.17.2-10",
  "rule-digest": "9e8df8d50956",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section; conformance:wiseowl/cases/13.18.63-VALUE/a42-screen-value",
- "notes": "Screen rule (§2014:13.17); screen handling is optional with all its rules (§2014:A.4 p2, §2014:A.4.1) and not claimed (docs/conformance/4/SCREEN.md, the 2014-DOC-A.4.1 entries). Refused at --std 2014 with COBOL1560 by the listed case(s), run here; a compiler that accepted the construct would fail their pinned diagnostic."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindElementary",
+ "test-ref": "conformance:cases/13.15@2002-Screen-description-entry/scr-show-value-implies-picture-x; conformance:cases/13.17-Screen-description-entry/scr-sr-value-zero-length-without-a-picture",
+ "notes": "An entry with no PICTURE clause and a VALUE literal that is not of zero length has the picture of the literal: X, N or 1 and its length. The program scr-show-value-implies-picture-x shows it through what it prints. The program scr-sr-value-zero-length-without-a-picture, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/13.18.63-VALUE/a42-screen-value (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

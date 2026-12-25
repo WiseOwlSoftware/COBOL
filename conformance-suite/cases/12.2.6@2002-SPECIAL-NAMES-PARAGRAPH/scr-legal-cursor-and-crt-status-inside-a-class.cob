@@ -1,0 +1,171 @@
+*>--- conformance-case
+*> id: scr-legal-cursor-and-crt-status-inside-a-class
+*> rules: [2002-SR-12.2.6.2-1, 2014-SR-12.3.6.2-1, SR-12.3.7.3-1]
+*> accept: {from: 2002}
+*> requires: [A.4.2, A.4.10]
+*> stdin: scr-legal-cursor-and-crt-status-inside-a-class.in
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:12.2.6.2 SR1: "At the outer level of a source unit that defines a class, the CURSOR and CRT STATUS clauses
+*> shall not be specified." The legal side: the clauses stand in a class below its outer level, where §2002:12.2.6.2
+*> SR2 allows them: "In a factory definition or instance definition, the only clauses that may be specified are the
+*> CURSOR and CRT STATUS clauses." The class SLGCA has the CRT STATUS clause in its factory definition and the CURSOR
+*> clause in its instance definition; the class SLGCB has them the other way round. The outer level of each class has
+*> no SPECIAL-NAMES paragraph.
+*> Each clause acts in a method of its definition. After an ACCEPT that the enter key ends, the item of the CRT
+*> STATUS clause holds 0000 (§2002:9.2.3: "CRT status = 0000. The input statement was successfully executed."). The
+*> item of the CURSOR clause holds 002001, line 2 and column 1 (§2002:9.2.5), the start of the second of two input
+*> items that hold spaces, so the cursor starts there (§2002:14.8.1.3 GR18) and the one key goes to the second item.
+*> A compiler that allows the clauses in a program alone does not translate the classes; one that does not join the
+*> clause to the ACCEPT of the methods leaves the question marks or puts the key in the first item.
+*> The later texts have the same rule: §2014:12.3.6.2 SR1, §2023:12.3.7.3 SR1. Each paragraph holds one of the two
+*> clauses, because the format of 2002 prints them in one sequence and the later formats in the other.
+*> The standard input holds the keys of the operator; a line end is the enter key.
+IDENTIFICATION DIVISION.
+CLASS-ID. SLGCA INHERITS BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+FACTORY.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CRT STATUS IS WS-CRT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-CRT PIC X(4) VALUE "????".
+01  WS-A PIC X(2) VALUE SPACES.
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 PIC X(2) USING WS-A.
+PROCEDURE DIVISION.
+METHOD-ID. ASKF.
+PROCEDURE DIVISION.
+ASK-PARA.
+    ACCEPT S1 END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "FACTORY OF SLGCA, CRT STATUS=" WS-CRT "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE.
+END METHOD ASKF.
+END FACTORY.
+IDENTIFICATION DIVISION.
+OBJECT.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CURSOR IS WS-CUR.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-CUR PIC 9(6) VALUE 002001.
+01  WS-A PIC X(2) VALUE SPACES.
+01  WS-B PIC X(2) VALUE SPACES.
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 PIC X(2) USING WS-A.
+    05  LINE 2 COLUMN 1 PIC X(2) USING WS-B.
+PROCEDURE DIVISION.
+METHOD-ID. ASKO.
+PROCEDURE DIVISION.
+ASK-PARA.
+    ACCEPT S1 END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "OBJECT OF SLGCA, CURSOR=" WS-A "/" WS-B "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE.
+END METHOD ASKO.
+END OBJECT.
+END CLASS SLGCA.
+IDENTIFICATION DIVISION.
+CLASS-ID. SLGCB INHERITS BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+FACTORY.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CURSOR IS WS-CUR.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-CUR PIC 9(6) VALUE 002001.
+01  WS-A PIC X(2) VALUE SPACES.
+01  WS-B PIC X(2) VALUE SPACES.
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 PIC X(2) USING WS-A.
+    05  LINE 2 COLUMN 1 PIC X(2) USING WS-B.
+PROCEDURE DIVISION.
+METHOD-ID. ASKF.
+PROCEDURE DIVISION.
+ASK-PARA.
+    ACCEPT S1 END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "FACTORY OF SLGCB, CURSOR=" WS-A "/" WS-B "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE.
+END METHOD ASKF.
+END FACTORY.
+IDENTIFICATION DIVISION.
+OBJECT.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CRT STATUS IS WS-CRT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-CRT PIC X(4) VALUE "????".
+01  WS-A PIC X(2) VALUE SPACES.
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S1.
+    05  LINE 1 COLUMN 1 PIC X(2) USING WS-A.
+PROCEDURE DIVISION.
+METHOD-ID. ASKO.
+PROCEDURE DIVISION.
+ASK-PARA.
+    ACCEPT S1 END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "OBJECT OF SLGCB, CRT STATUS=" WS-CRT "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE.
+END METHOD ASKO.
+END OBJECT.
+END CLASS SLGCB.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SLGCM.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS SLGCA
+    CLASS SLGCB.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  OA USAGE OBJECT REFERENCE SLGCA.
+01  OB USAGE OBJECT REFERENCE SLGCB.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    INVOKE SLGCA "ASKF"
+    INVOKE SLGCA "NEW" RETURNING OA
+    INVOKE OA "ASKO"
+    INVOKE SLGCB "ASKF"
+    INVOKE SLGCB "NEW" RETURNING OB
+    INVOKE OB "ASKO"
+    STOP RUN.
+END PROGRAM SLGCM.

@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-SR-13.16.59.2-3",
  "rule-digest": "289e1ee4dc41",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.61-USING/a42-screen-using",
- "notes": "WiseOwl COBOL does not claim the 2002 screen facility, which §2002:B.3 item 1 makes processor-dependent: \"The decision of whether to claim support for a processor-dependent language element is within an implementor's discretion\" (§2002:3.1.5). The absence is specified in the conformance statement (section 11, B.3 item 1; section 4 item 4), and the construct is refused at compile time by name, the warning mechanism §2002:3.1.5 requires for unsupported syntactically-detectable processor-dependent elements: COBOL1560 for the screen section, a screen description entry and its clauses and the CURSOR and CRT STATUS clauses, COBOL1707 for the screen formats of the ACCEPT and DISPLAY statements. kb/Work PB5581."
+ "verdict": "DIVERGES",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#Identifier",
+ "test-ref": "conformance:cases/13.16.59@2002-USING-clause/scr-sr-using-a-screen-item",
+ "notes": "The USING clause of a screen description entry accepts LINE-COUNTER and PAGE-COUNTER, which belong to a report of the report section, with no diagnostic (kb/Work PB9834). The program scr-sr-using-a-screen-item, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/13.18.61-USING/a42-screen-using (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

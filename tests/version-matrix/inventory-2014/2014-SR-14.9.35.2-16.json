@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-14.9.35.2-16",
  "rule-digest": "d64ec04ab965",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSetAttribute",
- "test-ref": "conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute",
- "notes": "§2014:14.9.35.2 SR16 governs SET format 6, which §2014:A.4.1 item 23 lists under the optional ACCEPT and DISPLAY screen handling. docs/conformance (entry 5/A.4.2.md) records it as not claimed, and the statement is refused COBOL1707 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ScreenStatementBinder.cs#BindSetAttribute",
+ "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-16-2-control; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-16-2",
+ "notes": "A SET statement that names HIGHLIGHT and LOWLIGHT is refused with COBOL9819 (2002-SR-14_8_35_2-16-2); its control, which names one of them, compiles. retired-witness: conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSetAttribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

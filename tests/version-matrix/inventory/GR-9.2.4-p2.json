@@ -1,9 +1,8 @@
 {
  "rule-id": "GR-9.2.4-p2",
  "rule-digest": "0f19d1a98bb5",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Display",
  "editions": "2002,2014,2023",
- "notes": "§2023:A.4.2 lists Screens (9.2) as optional; not claimed (docs/conformance/5/A.4.2.md). The row is the cursor during DISPLAY screen; the case's construct is refused at 2023 (COBOL1560/1707)."
+ "notes": "The rule leaves the cursor undefined during a DISPLAY, so no program can show it; WiseOwl COBOL puts the cursor after the last character drawn (docs/CONFORMANCE.md, D-SCREEN-DISPLAY-CURSOR). No test shows the rule, which leaves the behavior undefined. retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportDisplayScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

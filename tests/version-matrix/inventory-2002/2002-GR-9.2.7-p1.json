@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-9.2.7-p1",
  "rule-digest": "3f56c26d5443",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color; conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color",
- "notes": "§2002:9.2.7 p1 governs the screen facility, which §2002:B.3 item 1 lists with the CURSOR and CRT STATUS clauses, the screen section and the screen ACCEPT/DISPLAY formats as 'dependent on the functionality of the processor'. §2002:3.1.5: 'The decision of whether to claim support for a processor-dependent language element is within an implementor's discretion'. WiseOwl does not claim it (docs/conformance/11/2002-DOC-B.3-1.md); the refusal case(s) are refused at --std 2002 (sidecar refuse-at includes 2002), observed on the pinned build: COBOL1560 on the FOREGROUND-COLOR clause; COBOL1560 on the BACKGROUND-COLOR clause. The suite case 2002-GR-9_2_7-p1 (accept 2002) fails with the refusal and is not applicable while the facility is unclaimed."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/ScreenAppearance.cs#Color; src/WiseOwl.Cobol.Runtime/Screens/VtWriter.cs#Rendition",
+ "test-ref": "conformance:cases/9.2@2002-Screens/2002-GR-9_2_7-p1",
+ "notes": "A color is a number from 0 to 7, which the terminal receives as the color of that name; a monochrome terminal receives no color and the other attributes as they are (docs/CONFORMANCE.md, row DOC-A.1-27). The program 2002-GR-9_2_7-p1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/13.18.4-BACKGROUND-COLOR/a42-screen-background-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

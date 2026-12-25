@@ -1,10 +1,10 @@
 {
  "rule-id": "2002-SR-12.2.6.2-26",
  "rule-digest": "fa0514aa9a5c",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause",
- "test-ref": "conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor; conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status",
- "notes": "§2002:12.2.6.2 SR26: \"Data-name-2 shall be described in the working-storage or local-storage section as an alphanumeric data item 4 characters in length\". Observed at --std 2002: every screen construct is refused by name (COBOL1560), so the item does not arise: the screen facility is processor-dependent (§2002:B.3 item 1) and not claimed, §2002:3.1.5 (docs/conformance/10/2002-DOC-B.1-25.md). The test-ref cases were run at 2002 and pass. The code location is that of the linked rule (SR-12.3.7.3-30).",
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSpecialNameClauses.cs#CrtStatusFault",
+ "test-ref": "conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-26-2; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-26-3; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/2002-SR-12_2_6_2-26; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/scr-sr-crt-status-in-the-file-section; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/scr-sr-crt-status-in-the-linkage-section; conformance:cases/12.2.6@2002-SPECIAL-NAMES-PARAGRAPH/scr-sr-crt-status-of-5-characters",
+ "notes": "The binder accepts an alphanumeric data item of four characters of the working-storage or local-storage section and refuses any other. The program 2002-SR-12_2_6_2-26 shows it through what it prints. The programs 2002-SR-12_2_6_2-26-2, 2002-SR-12_2_6_2-26-3, scr-sr-crt-status-in-the-file-section, scr-sr-crt-status-in-the-linkage-section and scr-sr-crt-status-of-5-characters, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-crt-status (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/12.3.7-SPECIAL-NAMES/a42-special-names-cursor (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportCursorClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

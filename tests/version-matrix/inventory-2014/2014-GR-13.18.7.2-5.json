@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-GR-13.18.7.2-5",
  "rule-digest": "acd18a701c38",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.7-BLANK/a42-screen-blank",
- "notes": "Screen rule (§2014:13.18.7); screen handling is optional with all its rules (§2014:A.4 p2, §2014:A.4.1) and not claimed (docs/conformance/4/SCREEN.md, the 2014-DOC-A.4.1 entries). Refused at --std 2014 with COBOL1560 by the listed case(s), run here; a compiler that accepted the construct would fail their pinned diagnostic."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Accept; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Clear",
+ "test-ref": "conformance:cases/13.16.7@2002-BLANK-clause/2002-GR-13_16_7_2-5; conformance:wiseowl/cases/13.18.7-BLANK/scr-dump-blank-screen-and-line",
+ "notes": "The clearing clauses run in DISPLAY alone; ACCEPT does not call them. The program 2002-GR-13_16_7_2-5 shows it through what it prints. The case scr-dump-blank-screen-and-line shows it on the screen or in the data after the statement. retired-witness: conformance:wiseowl/cases/13.18.7-BLANK/a42-screen-blank (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

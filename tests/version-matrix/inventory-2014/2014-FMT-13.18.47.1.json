@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-FMT-13.18.47.1",
  "rule-digest": "f5b2dfeb37aa",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required",
- "notes": "Screen handling is not claimed (§2014:A.4.1 item 18; docs/conformance row 2014-DOC-A.4.1-18). a42-screen-required is refused by name (COBOL1560) at 2014, rerun. The same holds for every arm of the format, since the clause is refused whole. "
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Frontend/Grammar/Core/CobolScreen.g4#screenRequiredClause; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#ReadClauses",
+ "test-ref": "conformance:cases/8@2002-Language-fundamentals/scr-show-word-required",
+ "notes": "The grammar rule holds the printed format of the REQUIRED clause and the binder reads it into the entry, once in an entry. The program scr-show-word-required shows it through what it prints. retired-witness: conformance:wiseowl/cases/13.18.47-REQUIRED/a42-screen-required (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

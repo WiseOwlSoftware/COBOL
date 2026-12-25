@@ -1,0 +1,27 @@
+=== screen 1: 6 lines, 30 columns, cursor 2,6 shown ===
+AA
+BB CC
+
+
+
+
+2,4-5: UNDERLINE
+=== screen 2: 6 lines, 30 columns, cursor 2,6 shown ===
+AA
+BB CC
+
+
+
+
+1,1-2: UNDERLINE
+2,1-2: BLINK
+2,4-5: BLINK UNDERLINE
+=== screen 3: 6 lines, 30 columns, cursor 2,6 shown ===
+AA
+BB CC
+
+
+
+
+2,1-2: BLINK
+2,4-5: BLINK

@@ -394,7 +394,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// <item>a REPOSITORY entry (<see cref="Antlr4.Runtime.ParserRuleContext"/>) — a class, interface, program or function specifier
     /// refused by its AS literal (§2023:12.3.8.3 SR2) or answered by no provider (REPO-1);</item>
     /// <item>a <see cref="BoundUnit"/> — a function definition or prototype written without RETURNING (§2023:14.2.2 SR3);</item>
-    /// <item>a declined SCREEN SECTION; a property method symbol.</item>
+    /// <item>a SCREEN SECTION the gate of its edition refused; a property method symbol.</item>
     /// </list>
     /// A data item whose DESCRIPTION is refused needs no entry: the marker its profile carries (<see cref="Model.PicInfo.IsRecovery"/>) is
     /// the record, through every copy of the description (<see cref="IsEntryRefusalReported"/>).</summary>
@@ -717,7 +717,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// compile would change the ANSWER, so Annex A.4.1's "shall accept the syntax … only when support … is
     /// claimed" applies to an optional element, and §2023:4.2.6 ¶3's "The implementor is not required to produce
     /// executable code when unsupported processor-dependent language elements are used" to a
-    /// processor-dependent one: COBOL1560/1705/1706/1707).</para>
+    /// processor-dependent one: COBOL1705/1706).</para>
     /// <para>⛔ THE BAND SPLITS ON WHETHER AN INERT READING EXISTS, NOT ON WHICH ANNEX LISTS THE ELEMENT, and
     /// that is why there is ONE method and not two: a facility whose absence leaves every program-visible value
     /// unchanged is accepted-and-named, and one whose absence would change the ANSWER is refused-and-named.
@@ -734,8 +734,7 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// and never a second Report/Declined twin (feedback_one_mechanism_per_job).</para>
     /// <para>⛔ NOT routed through <see cref="Removed"/>: that is the strict/permissive migration seam for
     /// constructs an edition REMOVED. A declined optional element has no pre-removal semantics to preserve, and every
-    /// refused decline would REBIND the source to a different construct if it were accepted: an inert A.4.2 screen
-    /// ACCEPT is re-read as the device ACCEPT and moves the wrong data (COBOL1560/1707), an inert FORMAT clause changes
+    /// refused decline would REBIND the source to a different construct if it were accepted: an inert FORMAT clause changes
     /// which bytes reach the medium (1705), an inert WRITE FILE writes the wrong record (1706). So <c>--permissive</c>
     /// moves none of them in either direction.</para>
     /// <para><paramref name="seen"/> is the site's naming of WHICH element of the module was written (the

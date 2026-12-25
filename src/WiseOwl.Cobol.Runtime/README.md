@@ -18,7 +18,8 @@ this one shows how they fit and what a program pays.
 Data: `data/unicode/` (pinned UCD 17.0.0 + CLDR release-48-2 files, Unicode License; provenance in
 `data/unicode/SOURCES.md`); generators `scripts/collation/generate-collation-table.py`,
 `scripts/collation/pack-cldr-collation.py`, `scripts/unicode/generate-grapheme-table.py`; three embedded artifacts
-with manifests and drift tests. ⚖ No ISO/IEC text or table anywhere; the conformance statement (owner decision Q4,
+with manifests and drift tests. `scripts/unicode/generate-screen-width-table.py` writes the generated source
+`Screens/ScreenCellWidth.Table.cs` (the cells a character takes on a terminal), which holds the hashes of its inputs. ⚖ No ISO/IEC text or table anywhere; the conformance statement (owner decision Q4,
 verbatim): *"Implements collation behavior consistent with ISO/IEC 14651 through derived tables and CLDR/UCA data."*
 
 ## 1. The collation pipeline

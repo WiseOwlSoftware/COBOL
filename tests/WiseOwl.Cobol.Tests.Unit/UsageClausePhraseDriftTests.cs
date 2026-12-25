@@ -215,8 +215,8 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
 
     /// <summary>How each grammar rule that hosts <c>usageClause</c> is probed: a program that writes one entry per
     /// <see cref="UsagePhrase"/> (named <c>R-1</c>, <c>R-2</c>, …, each <c>USAGE DISPLAY</c> plus that phrase) in
-    /// that host, or <see langword="null"/> for a host whose whole module is declined (the screen description
-    /// entry, Annex A.4.2, refused by <c>ScreenFacility</c> as COBOL1560).</summary>
+    /// that host, or <see langword="null"/> for the screen description entry, whose USAGE clause has a rule of its own
+    /// (§2023:13.18.60.3 SR17: DISPLAY or NATIONAL only, COBOL9779) in place of the phrase rules.</summary>
     private static readonly Dictionary<string, Func<string, string, string>?> UsageClauseHosts = new(StringComparer.Ordinal)
     {
         // §2023:13.16.2 format 1: a data description entry.
@@ -279,9 +279,8 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
         {
             if (build is null)
             {
-                var declined = CompileText($"host-{host}", 2023, id => ScreenProgram(id));
-                Assert.Contains(declined, e => e.Contains("COBOL1560", StringComparison.Ordinal)
-                    && e.Contains("the USAGE clause of a screen description entry", StringComparison.Ordinal));
+                var screen = CompileText($"host-{host}", 2023, id => ScreenProgram(id));
+                Assert.Contains(screen, e => e.Contains("COBOL9779", StringComparison.Ordinal));
                 continue;
             }
             var errors = CompileText($"host-{host}", 2023, id => build(id, written));
@@ -480,7 +479,7 @@ public sealed class UsageClausePhraseDriftTests : WiseOwlCobolTestBase
                    DATA DIVISION.
                    SCREEN SECTION.
                    01 SCR.
-                      05 S-1 LINE 1 COLUMN 1 PIC 9(3) USAGE DISPLAY UNSIGNED.
+                      05 S-1 LINE 1 COLUMN 1 PIC 9(3) USAGE BINARY-LONG VALUE 1.
                    PROCEDURE DIVISION.
                    MAIN.
                        STOP RUN.
