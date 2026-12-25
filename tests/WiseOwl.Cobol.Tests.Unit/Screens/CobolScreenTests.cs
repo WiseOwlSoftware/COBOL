@@ -38,7 +38,8 @@ public sealed class CobolScreenTests
         {
             _layout = layout;
             Engine = new CobolScreen(layout, Load, Store, Consistent, index => { OperandReads++; return Operands[index]; },
-                decimalPointIsComma: false, currencySigns: "$");
+                item => NumericForms.TryGetValue(item, out string? form) ? form : _loaded, decimalPointIsComma: false,
+                currencySigns: "$");
         }
 
         public CobolScreen Engine { get; }
@@ -48,6 +49,9 @@ public sealed class CobolScreenTests
 
         /// <summary>Every transfer, in order.</summary>
         public List<(int Item, int Occurrence1, int Occurrence2, string Text)> Stores { get; } = [];
+
+        /// <summary>The numeric form of a numeric-edited item's value, by item.</summary>
+        public Dictionary<int, string> NumericForms { get; } = [];
 
         public Dictionary<int, long> Operands { get; } = [];
 
@@ -59,7 +63,13 @@ public sealed class CobolScreenTests
         private string Load(int item, int occurrence1, int occurrence2)
         {
             Loads++;
-            if (Data.TryGetValue((item, occurrence1, occurrence2), out string? form)) return form;
+            return _loaded = Data.TryGetValue((item, occurrence1, occurrence2), out string? form) ? form : Fill(item);
+        }
+
+        private string _loaded = "";
+
+        private string Fill(int item)
+        {
             return new string(_layout[item].Category is Numeric or NumericEdited or ScreenFieldCategory.Boolean ? '0' : ' ', _layout[item].Size);
         }
 
@@ -70,7 +80,12 @@ public sealed class CobolScreenTests
             return true;
         }
 
-        private bool Consistent(int item, string text) => _layout[item].Category != Numeric || CobolIntrinsics.TestNumval(text) == 0;
+        private bool Consistent(int item, string text) => _layout[item].Category switch
+        {
+            Numeric => CobolIntrinsics.TestNumval(text) == 0,
+            NumericEdited => CobolIntrinsics.TestNumvalC(text, "$") == 0,
+            _ => true,
+        };
     }
 
     /// <summary>Run a statement in a run unit of its own whose terminal is <paramref name="terminal"/>.</summary>
@@ -350,6 +365,22 @@ public sealed class CobolScreenTests
         Assert.Equal([(1, 0, 0, "123.45"), (2, 0, 0, "-3   ")], program.Stores);
     }
 
+    // Row I4: a numeric-edited field the operator did not change stands for the numeric form of its de-edited value, because
+    // its edited characters need not be an argument of NUMVAL-C (§2023:14.9.1.4 GR22): a check-protected `**12.50` is not. A
+    // changed field transfers its characters.
+    [Fact]
+    public void AnUnchangedNumericEditedFieldTransfersTheNumericFormOfItsValue()
+    {
+        var program = new Program(Group(), Item(1, 1, 7, Input | Output, NumericEdited), Item(2, 1, 7, Input | Output, NumericEdited));
+        program.Data[(1, 0, 0)] = program.Data[(2, 0, 0)] = "**12.50";
+        program.NumericForms[1] = program.NumericForms[2] = "12.50";
+        var terminal = new ScriptedTerminal(4, 20, "{Tab}  {Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal("0000", outcome.CrtStatus);
+        Assert.Equal("**12.50", terminal.Presented[0].Line(1));
+        Assert.Equal([(1, 0, 0, "12.50"), (2, 0, 0, "  12.50")], program.Stores);
+    }
+
     // §2023:9.2.3 item 3 a: CRT status 8000 when "no input screen item was located at a valid screen position". Row U5: the
     // cursor locator is not stored. No key is read.
     [Fact]
@@ -456,6 +487,21 @@ public sealed class CobolScreenTests
         Assert.Equal(ScreenConditions.FieldOverlap, outcome.Conditions);
         Assert.Equal([(1, 0, 0, "ABCD"), (2, 0, 0, "....")], program.Stores);
         Assert.Equal("AB....", terminal.Last.Line(1));
+    }
+
+    // The later item shows over the earlier whatever their kinds: an output item declared after an input item that it overlaps
+    // stays in front while the operator keys (design section 2.4 rule 5). Items of different kinds set no condition
+    // (§2023:14.9.1.4 GR22 names the input items).
+    [Fact]
+    public void AnOutputItemDeclaredLaterStaysOverAnInputItemWhileTheOperatorKeys()
+    {
+        var program = new Program(Group(), Item(1, 1, 4, Input), Item(1, 3, 2, Output));
+        program.Data[(2, 0, 0)] = "##";
+        var terminal = new ScriptedTerminal(2, 10, "ABCD{Enter}");
+        ScreenOutcome outcome = Run(terminal, () => program.Engine.Accept(0, 1, 1, 0));
+        Assert.Equal(ScreenConditions.None, outcome.Conditions);
+        Assert.All(terminal.Presented, screen => Assert.Equal("##", screen.Text(1, 3, 2)));
+        Assert.Equal([(1, 0, 0, "ABCD")], program.Stores);
     }
 
     // §2023:13.18.50.3 GR3: with SECURE "any data keyed by the terminal operator will not be displayed", and for an item that

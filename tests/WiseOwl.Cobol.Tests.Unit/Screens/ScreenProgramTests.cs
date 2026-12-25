@@ -330,7 +330,7 @@ public sealed class ScreenProgramTests
         Assert.Equal("002002", terminal.Last.Text(6, 1, 6));
     }
 
-    /// <summary>A screen item on a line the terminal does not have. Under checking EC-SCREEN-LINE-NUMBER exists, the DISPLAY "is considered unsuccessful"
+    /// <summary>A screen item on a line the terminal does not have. Under checking EC-SCREEN-LINE-NUMBER exists, "the execution of the DISPLAY statement is considered unsuccessful"
     /// (§2023:14.9.11.4 GR19) and ON EXCEPTION is taken (GR18 a), after the other item was shown. With no TURN directive the condition is not raised
     /// (§2023:14.6.13.1.1: "it is raised only if checking for that exception condition is enabled"), so the statement is successful and takes NOT ON EXCEPTION
     /// (GR17); the item does not participate either way (§2023:13.18.35.4 GR14).</summary>

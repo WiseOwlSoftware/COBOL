@@ -123,7 +123,8 @@ public sealed class RunUnit
 MODULE-NAME stack, files, switches, locale, RANDOM sequence, sort-merge file stores, report flow, exception status, the per-class FACTORY
 OBJECTS (`RunUnit.FactoryObject<F>()`, ISO §2023:9.3.14.2: created before the first reference "by a run unit") and the
 termination status — is fresh by construction. Only the declared HOST CONFIGURATION (`RunUnit.HostConfiguration`:
-the clock seam and the object-time debug switch) is carried from the ambient run unit being replaced. The earlier
+the clock seam, the object-time debug switch, the messaging settings and the terminal) is carried from the ambient run unit being replaced. The run unit's
+screen (`RunUnit.Screen`, DESIGN-screen-facility.md section 4.3) is fresh like the rest; `Terminate` first takes the terminal out of screen mode. The earlier
 shape reset a HAND LIST of members on the one ambient object, and the switch, locale and report-flow state (and the
 process-static factory singletons) survived into the next run unit.
 
