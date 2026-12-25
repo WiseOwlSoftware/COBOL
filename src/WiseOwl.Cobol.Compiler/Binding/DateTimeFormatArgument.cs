@@ -10,10 +10,11 @@ namespace WiseOwl.Cobol.Compiler.Binding;
 /// <para>The kinds are a SET, because four of the seven rules name more than one: §2023:15.92.3 AR2 admits "either a date format, a time
 /// format, or a combined date and time format".</para></summary>
 /// <param name="Kinds">The kinds argument rule 2 admits.</param>
+/// <param name="LiteralRule">Argument rule 1 of the function: "Argument-1 shall be a national or alphanumeric literal."</param>
 /// <param name="KindRule">Argument rule 2 of the function.</param>
 /// <param name="Offset">The offset argument and the rule that bars it: "shall not be specified if the time portion of the format in
 /// argument-1 is neither a UTC format nor an offset format". Null for a function without one (§2023:15.38.2 gives FORMATTED-CURRENT-DATE one operand).</param>
-internal sealed record DateTimeFormatArgument(IReadOnlyList<DateTimeFormatKind> Kinds, string KindRule, (int Position, string Rule)? Offset = null)
+internal sealed record DateTimeFormatArgument(IReadOnlyList<DateTimeFormatKind> Kinds, string LiteralRule, string KindRule, (int Position, string Rule)? Offset = null)
 {
     private static readonly FunctionTable<DateTimeFormatArgument?> Rows = new(RowOf);
 
@@ -24,19 +25,19 @@ internal sealed record DateTimeFormatArgument(IReadOnlyList<DateTimeFormatKind> 
     private static DateTimeFormatArgument? RowOf(IntrinsicFunction function) => function switch
     {
         // "shall be a combined date and time format"
-        IntrinsicFunction.FormattedCurrentDate => new([DateTimeFormatKind.Combined], "§2023:15.38.3 AR2"),
+        IntrinsicFunction.FormattedCurrentDate => new([DateTimeFormatKind.Combined], "§2023:15.38.3 AR1", "§2023:15.38.3 AR2"),
         // "shall be a date format"
-        IntrinsicFunction.FormattedDate => new([DateTimeFormatKind.Date], "§2023:15.39.3 AR2"),
+        IntrinsicFunction.FormattedDate => new([DateTimeFormatKind.Date], "§2023:15.39.3 AR1", "§2023:15.39.3 AR2"),
         // "shall be a combined date and time format"; the offset is argument-4
-        IntrinsicFunction.FormattedDatetime => new([DateTimeFormatKind.Combined], "§2023:15.40.3 AR2", (3, "§2023:15.40.3 AR6")),
+        IntrinsicFunction.FormattedDatetime => new([DateTimeFormatKind.Combined], "§2023:15.40.3 AR1", "§2023:15.40.3 AR2", (3, "§2023:15.40.3 AR6")),
         // "shall be a time format"; the offset is argument-3
-        IntrinsicFunction.FormattedTime => new([DateTimeFormatKind.Time], "§2023:15.41.3 AR2", (2, "§2023:15.41.3 AR5")),
+        IntrinsicFunction.FormattedTime => new([DateTimeFormatKind.Time], "§2023:15.41.3 AR1", "§2023:15.41.3 AR2", (2, "§2023:15.41.3 AR5")),
         // "either a date format or a combined date and time format"
-        IntrinsicFunction.IntegerOfFormattedDate => new([DateTimeFormatKind.Date, DateTimeFormatKind.Combined], "§2023:15.48.3 AR2"),
+        IntrinsicFunction.IntegerOfFormattedDate => new([DateTimeFormatKind.Date, DateTimeFormatKind.Combined], "§2023:15.48.3 AR1", "§2023:15.48.3 AR2"),
         // "either a time format or a combined date and time format"
-        IntrinsicFunction.SecondsFromFormattedTime => new([DateTimeFormatKind.Time, DateTimeFormatKind.Combined], "§2023:15.79.3 AR2"),
+        IntrinsicFunction.SecondsFromFormattedTime => new([DateTimeFormatKind.Time, DateTimeFormatKind.Combined], "§2023:15.79.3 AR1", "§2023:15.79.3 AR2"),
         IntrinsicFunction.TestFormattedDatetime =>
-            new([DateTimeFormatKind.Date, DateTimeFormatKind.Time, DateTimeFormatKind.Combined], "§2023:15.92.3 AR2"),
+            new([DateTimeFormatKind.Date, DateTimeFormatKind.Time, DateTimeFormatKind.Combined], "§2023:15.92.3 AR1", "§2023:15.92.3 AR2"),
         IntrinsicFunction.Abs or IntrinsicFunction.Acos or IntrinsicFunction.Annuity or IntrinsicFunction.Asin or IntrinsicFunction.Atan
             or IntrinsicFunction.Baseconvert or IntrinsicFunction.BooleanOfInteger or IntrinsicFunction.ByteLength or IntrinsicFunction.Char
             or IntrinsicFunction.CharNational or IntrinsicFunction.CombinedDatetime or IntrinsicFunction.Concat or IntrinsicFunction.Convert

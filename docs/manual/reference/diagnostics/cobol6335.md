@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `debug-target-repeated`
-- **Rule:** X3.23-1985 USE FOR DEBUGGING syntax rule 6 ([§1985:XV.3.2.3](../../../standard/1985/section-xv/#xv-3-2-3))
+- **Rule:** [§1985:XV.3.2.3 SR6](../../../standard/1985/section-xv/#xv-3-2-3-sr6)
 
 A data item, communication description, file or procedure appears in only one X3.23-1985 USE FOR DEBUGGING statement and only once in it (syntax rule 6: "Any given identifier, cd-name, file-name, or procedure-name may appear in only one USE FOR DEBUGGING statement and may appear only once in that statement"), so each debugging section has its own targets and a statement never runs two sections for one operand.
 <!-- /generated:summary -->

@@ -258,8 +258,8 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         if (subjects.Any(s => s.SubjectPc == pc && s.IsSection == named.IsSection))
         {
             ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{debugging.Name}': USE FOR DEBUGGING "
-                + $"ON '{written}' names a procedure that another USE FOR DEBUGGING operand names; X3.23-1985 USE FOR DEBUGGING "
-                + "syntax rule 6 allows a procedure-name in one USE FOR DEBUGGING statement, once");
+                + $"ON '{written}' names a procedure that another USE FOR DEBUGGING operand names; §1985:XV.3.2.3 SR6 "
+                + "allows a procedure-name in one USE FOR DEBUGGING statement, once");
             return;
         }
         // GR13: DEBUG-NAME holds the name that caused the section to run, "All qualifiers of the name ... separated
@@ -308,14 +308,14 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
                 || s.qualification() is { } q && (q.subscriptPart().Length > 0 || q.refModPart().Length > 0)))
         {
             ctx.Edition.Error(DiagnosticCatalog.DebugTargetSubscripted, $"declarative section '{section.Name}': USE FOR DEBUGGING {phrase} is "
-                + "subscripted, indexed or reference modified; X3.23-1985 USE FOR DEBUGGING syntax rules 10 and 12 write identifier-1 without "
+                + "subscripted, indexed or reference modified; §1985:XV.3.2.3 SR10 and §1985:XV.3.2.3 SR12 write identifier-1 without "
                 + "subscripts or indexes and without a reference modifier");
             return;
         }
         if (targets.Any(t => item is not null && ReferenceEquals(t.Item, item) || register is not null && t.NamesRegister(register)))
         {
             ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{section.Name}': USE FOR DEBUGGING {phrase} names a "
-                + "data item that another USE FOR DEBUGGING operand names; X3.23-1985 USE FOR DEBUGGING syntax rule 6 allows an identifier in "
+                + "data item that another USE FOR DEBUGGING operand names; §1985:XV.3.2.3 SR6 allows an identifier in "
                 + "one USE FOR DEBUGGING statement, once");
             return;
         }
@@ -349,7 +349,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         if (targets.Any(t => t.CdKey == cd.Key))
         {
             ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{section.Name}': USE FOR DEBUGGING ON '{written}' names a "
-                + "cd-name that another USE FOR DEBUGGING operand names; X3.23-1985 USE FOR DEBUGGING syntax rule 6 allows a cd-name in one "
+                + "cd-name that another USE FOR DEBUGGING operand names; §1985:XV.3.2.3 SR6 allows a cd-name in one "
                 + "USE FOR DEBUGGING statement, once");
             return;
         }
@@ -366,7 +366,7 @@ internal sealed class DebugDeclarativeResolver(BinderContext ctx, ProcedureTable
         if (targets.Any(t => ReferenceEquals(t.File, file)))
         {
             ctx.Edition.Error(DiagnosticCatalog.DebugTargetRepeated, $"declarative section '{section.Name}': USE FOR DEBUGGING ON '{written}' names a "
-                + "file-name that another USE FOR DEBUGGING operand names; X3.23-1985 USE FOR DEBUGGING syntax rule 6 allows a file-name in "
+                + "file-name that another USE FOR DEBUGGING operand names; §1985:XV.3.2.3 SR6 allows a file-name in "
                 + "one USE FOR DEBUGGING statement, once");
             return;
         }

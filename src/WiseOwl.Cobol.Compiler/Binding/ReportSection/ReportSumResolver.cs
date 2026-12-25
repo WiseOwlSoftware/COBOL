@@ -231,6 +231,11 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         return common;
     }
 
+    /// <summary>The combinations of report types that §2023:13.18.54.3 SR4 f) permits, as COBOL-2002 and later state them, before the citation.</summary>
+    private const string PermittedGroups = "that combination of report types is not permitted "
+        + "(a control footing: a detail or a control footing of a lower level of control; a detail: a different detail; "
+        + "a report footing: any other group but the report heading; a page footing: any body group — ";
+
     /// <summary>The rules over a WRITTEN rolled addend (see <see cref="ResolveRolledAddend"/>) — null after reporting
     /// the first that fails, else the entry data-name-1 names. First-failure, like every other screen of this
     /// clause: one wrong word is one diagnostic.</summary>
@@ -340,10 +345,12 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         {
             Edition.Error(DiagnosticCatalog.ReportSumDataNameGroups, $"{where} names the entry '{data.Name}' of a "
                 + $"{ReportGroupTypeWords(data.Group.Kind)} report group, and the SUM entry is in a "
-                + $"{ReportGroupTypeWords(target.Group.Kind)} report group: that combination of report types is not one SR4 f) permits "
-                + "(a control footing: a detail or a control footing of a lower level of control; a detail: a different detail; "
-                + "a report footing: any other group but the report heading; a page footing: any body group — "
-                + Edition.Edition.CiteRule("§1985:XIII.3.19.3 SR1", "§2023:13.18.54.3 SR4f", y2002: "§2002:13.16.52.2 SR3f", y2014: "§2014:13.18.54.2 SR4f") + ").");
+                + $"{ReportGroupTypeWords(target.Group.Kind)} report group: "
+                + Edition.Edition.Choose(
+                    "a sum counter must be defined either in the same report group that contains this SUM clause or in a report group which is at a "
+                    + "lower level in the control hierarchy of this report (§1985:XIII.3.19.3 SR1).",
+                    PermittedGroups + "ISO §2023:13.18.54.3 SR4f).",
+                    y2002: PermittedGroups + "ISO §2002:13.16.52.2 SR3f).", y2014: PermittedGroups + "ISO §2014:13.18.54.2 SR4f)."));
             return null;
         }
         return data;

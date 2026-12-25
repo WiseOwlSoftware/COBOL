@@ -303,6 +303,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL2199](../../../../reference/diagnostics/cobol2199/) (error): A LINE clause in a report group description violates one of its syntax rules.
 - [COBOL2421](../../../../reference/diagnostics/cobol2421/) (error): FINAL is written more than once in a CONTROL clause, or after a data-name-1.
 - [COBOL2730](../../../../reference/diagnostics/cobol2730/) (error): §2023:13.18.54.3 SR4: "Data-name-1 shall be the name of a numeric data item in the report section.
 - [COBOL2731](../../../../reference/diagnostics/cobol2731/) (error): §2023:13.18.54.3 SR4 f): "If data-name-1 specifies an entry in a report group description other than the current report…

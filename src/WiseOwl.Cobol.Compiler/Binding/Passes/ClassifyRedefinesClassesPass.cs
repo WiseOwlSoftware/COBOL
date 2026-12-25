@@ -258,7 +258,7 @@ internal sealed class ClassifyRedefinesClassesPass : IBindPass
                           + "(ISO §2023:12.4.6.4.4 GR2)"
                         : cls.Members.Any(m => m.RedefinesKind is RedefinitionKind.ImplicitCommunicationRecord)
                         ? "the record description entries following a CD entry implicitly redefine its record area "
-                          + "(ISO/IEC 1989:2002 A.1.2.2)"
+                          + "(ISO §2002:A.1.2.2)"
                         : "multiple level 1 entries of one FD or SD are implicit redefinitions of the same area "
                           + $"({binder.Edition.Edition.CiteRule("§1985:VI.5.7.4 GR3", "§2023:13.18.33.4 GR3", y2002: "§2002:13.16.31.3 GR3", y2014: "§2014:13.18.33.3 GR3")})";
                     var sharedAt = cls.Members.FirstOrDefault(m => m.RedefinesImplicitly) ?? cls.Canonical;

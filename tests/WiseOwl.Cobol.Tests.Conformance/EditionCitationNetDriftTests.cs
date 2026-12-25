@@ -94,7 +94,10 @@ public sealed class EditionCitationNetDriftTests
     /// and the general format of a migration-flagging directive (kb/Work PB7766); and "National literals may be continued only with a
     /// floating literal continuation indicator" (§2002:6.2.4 p6, §2014:6.3.4 p6, §2023:6.3.5 p5; kb/Work PB7780); and READ PREVIOUS
     /// of a line-delimited file, a rule of COBOL-2023 and before it this implementation's limit (kb/Work PB7783); and the literal-1 of
-    /// WRITE FILE and of REWRITE FILE, "shall not be a figurative constant", each statement's own rule (kb/Work PB8400).</summary>
+    /// WRITE FILE and of REWRITE FILE, "shall not be a figurative constant", each statement's own rule (kb/Work PB8400); and, of the messages that cited no rule of their edition
+    /// (kb/Work PB9336), the first entry of a report that is not at level 1, a WRITE FILE or REWRITE FILE without its FROM phrase, a date and
+    /// time format that is no literal, a COPY statement whose library text or library is not there or that copies itself, and a SUM clause that
+    /// adds the counter of a higher control level.</summary>
     [Theory]
     [InlineData("2002-SR-8_4_2_2_2-8", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
     [InlineData("udf-by-value-arg-class", "2002", "COBOL1554", "(ISO §2002:8.4.2.2.2 SR8)")]
@@ -133,6 +136,24 @@ public sealed class EditionCitationNetDriftTests
     [InlineData("pb8400-rewrite-file-literal-cites-rewrite", "2002", "COBOL7352", "(ISO §2002:14.8.33.2 SR10b)")]
     [InlineData("pb8400-rewrite-file-literal-cites-rewrite", "2014", "COBOL7352", "(ISO §2014:14.9.33.2 SR9b)")]
     [InlineData("pb8400-rewrite-file-literal-cites-rewrite", "2023", "COBOL7352", "(ISO §2023:14.9.35.3 SR10b)")]
+    [InlineData("l1m8-report-first-entry-not-level-1", "85", "COBOL2772", "(§1985:XIII.3.9.3 SR4a: \"The first entry that describes a report group must be a format 1 entry\")")]
+    [InlineData("l1m8-report-first-entry-not-level-1", "2002", "COBOL2772", "(ISO §2002:13.13.2 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\")")]
+    [InlineData("l1m8-report-first-entry-not-level-1", "2014", "COBOL2772", "(ISO §2014:13.15.2 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\")")]
+    [InlineData("l1m8-report-first-entry-not-level-1", "2023", "COBOL2772", "(ISO §2023:13.15.3 SR4: \"The first entry that follows a report description entry shall be a level 1 entry.\")")]
+    [InlineData("fd-write-file-without-from", "2002", "COBOL7351", "(ISO §2002:14.8.47.2 SR7)")]
+    [InlineData("fd-write-file-without-from", "2014", "COBOL7351", "(ISO §2014:14.9.47.2 SR7)")]
+    [InlineData("fd-write-file-without-from", "2023", "COBOL7351", "(ISO §2023:14.9.51.3 SR7)")]
+    [InlineData("fd-rewrite-file-without-from", "2002", "COBOL7351", "(ISO §2002:14.8.33.2 SR10)")]
+    [InlineData("fd-rewrite-file-without-from", "2014", "COBOL7351", "(ISO §2014:14.9.33.2 SR9)")]
+    [InlineData("fd-rewrite-file-without-from", "2023", "COBOL7351", "(ISO §2023:14.9.35.3 SR10)")]
+    [InlineData("l1-formatted-date-format-not-literal", "2014", "COBOL1517", "(ISO §2014:15.35.2 AR1)")]
+    [InlineData("l1-formatted-date-format-not-literal", "2023", "COBOL1517", "(ISO §2023:15.39.3 AR1)")]
+    [InlineData("pb1355-library-text-not-found", "85", "COBOL3620", "(§1985:XII.2.4 GR2)")]
+    [InlineData("pb1355-library-text-not-found", "2002", "COBOL3620", "(ISO §2002:7.1.2.3 GR1)")]
+    [InlineData("pb1355-library-not-available", "2014", "COBOL3620", "(ISO §2014:7.2.2.3 GR2)")]
+    [InlineData("pb1355-library-not-available", "2023", "COBOL3620", "(ISO §2023:7.2.3.4 GR2)")]
+    [InlineData("2014-GR-7_2_2_3-13", "2014", "COBOL3621", "(ISO §2014:7.2.2.3 GR13)")]
+    [InlineData("c13n2-sum-counter-of-higher-footing-85", "85", "COBOL2731", "(§1985:XIII.3.19.3 SR1)")]
     [InlineData("pb2490-debugging-line-between-literal-parts-source", "2002", "COBOL3473", "(ISO §2002:6.2.4 p8)")]
     [InlineData("pb2490-debugging-line-between-literal-parts-source", "2014", "COBOL3473", "(ISO §2014:6.3.4 p8)")]
     [InlineData("pb2490-debugging-line-between-literal-parts-source", "2023", "COBOL3473", "(ISO §2023:6.3.5 p7)")]
@@ -161,6 +182,42 @@ public sealed class EditionCitationNetDriftTests
     public void ALaterEditionCitationAt2002Or2014_IsAnOffence(string edition, string line, bool offends) =>
         Assert.Equal(offends, EditionCitationNet.OffencesAt([line], edition).Count == 1);
 
+    /// <summary>⛔ AT EVERY EDITION A MESSAGE CITES A RULE OF THAT EDITION: none at all is an offence, and so is another edition's alone. An
+    /// edition gate, a code with a recorded reason at the edition and a code that no rule stands behind are not.</summary>
+    [Theory]
+    [InlineData("85", "error COBOL2772: report group entry before any 01-level entry", true)]
+    [InlineData("2002", "error COBOL2772: report group entry before any 01-level entry", true)]
+    [InlineData("2014", "error COBOL2772: report group entry before any 01-level entry", true)]
+    [InlineData("2023", "error COBOL2772: report group entry before any 01-level entry", true)]
+    [InlineData("2023", "error COBOL2772: x (ISO §2023:13.15.3 SR4)", false)]
+    [InlineData("2023", "error COBOL2772: x (ISO §2014:13.15.2 SR4)", true)]
+    [InlineData("2014", "error COBOL2772: x (ISO §2002:13.13.2 SR4)", true)]
+    [InlineData("2002", "error COBOL9999: x (ISO/IEC 1989:2002 13.13.2 SR4)", true)]
+    [InlineData("85", "error COBOL9999: x (X3.23-1985 syntax rule 4)", true)]
+    [InlineData("85", "error COBOL9999: x (§1989:A-88 SR1)", false)]
+    [InlineData("85", "error COBOL7351: x (ISO §2002:14.8.47.2 SR7)", false)]
+    [InlineData("2023", "error COBOL0900: x requires COBOL-2027 (targeting COBOL-2023)", false)]
+    [InlineData("2023", "error COBOL0001: cannot parse construct near '+'", false)]
+    [InlineData("2023", "error COBOL6169: x (ISO §2002:A.1.2.2)", false)]
+    [InlineData("2002", "error COBOL6169: x", true)]
+    public void AMessageThatCitesNoRuleOfItsEdition_IsAnOffence(string edition, string line, bool offends) =>
+        Assert.Equal(offends, EditionCitationNet.UncitedAt([line], edition).Count == 1);
+
+    public static TheoryData<string> CodesWithNoRule() => [.. EditionCitationNet.NoRule.Keys];
+
+    /// <summary>A code no rule stands behind is one a message still needs: its witness refusal draws a line of that code that cites no
+    /// rule of the edition.</summary>
+    [Theory]
+    [MemberData(nameof(CodesWithNoRule))]
+    public void ACodeWithNoRule_IsStillNeeded(string code)
+    {
+        var recorded = EditionCitationNet.NoRule[code];
+        Assert.NotEmpty(recorded.Reason);
+        var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[recorded.Witness], recorded.Edition);
+        Assert.Contains(result.Errors.Concat(result.Warnings),
+            l => EditionCitationNet.CodeOf(l) == code && !EditionCitationNet.CitesARuleOf(l, recorded.Edition));
+    }
+
     public static TheoryData<string, string> RecordedReasons()
     {
         var data = new TheoryData<string, string>();
@@ -170,17 +227,18 @@ public sealed class EditionCitationNetDriftTests
     }
 
     /// <summary>A recorded reason is one a message still needs: its witness refusal draws a line of that code that cites a later
-    /// edition. A code is either recorded or in the open sweep, never both.</summary>
+    /// edition, or that cites no rule of the edition in force. A code is either recorded or in the open sweep, never both.</summary>
     [Theory]
     [MemberData(nameof(RecordedReasons))]
     public void ARecordedReason_IsStillNeeded(string edition, string code)
     {
         var recorded = EditionCitationNet.Recorded[edition][code];
         Assert.NotEmpty(recorded.Reason);
-        Assert.DoesNotContain(code, EditionCitationNet.OpenSweep[edition]);
+        Assert.False(EditionCitationNet.OpenSweep.TryGetValue(edition, out var open) && open.Contains(code));
         var result = ConformanceSuiteRunner.CompileRefusal(SuiteManifest.Manifest.Refusals[recorded.Witness], edition);
         Assert.Contains(result.Errors.Concat(result.Warnings),
-            l => EditionCitationNet.CodeOf(l) == code && EditionCitationNet.CitesALaterEditionAt(l, edition));
+            l => EditionCitationNet.CodeOf(l) == code
+                && (!EditionCitationNet.CitesARuleOf(l, edition) || EditionCitationNet.CitesALaterEditionAt(l, edition)));
     }
 
     /// <summary>The net's vocabulary arm: a message at 85 that offers a national literal is an offence, the same message at 2002 is not; what the
