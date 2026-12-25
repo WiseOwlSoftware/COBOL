@@ -6,4 +6,5 @@
   {"test": "g2002-call-as-nested-identifier", "test-digest": "86bd05a6625a2ea8", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "s14-call-nested-grandchild", "test-digest": "124060c9b6bd880e", "shows": ["program-name"], "how": "read", "reader": "opus"},
   {"test": "s14-call-nested-outermost", "test-digest": "7d51db0d9199ca34", "shows": ["program-name"], "how": "read", "reader": "opus"},
-  {"test": "s14-call-nested-sibling", "test-digest": "82899d4c2a141d8b", "shows": ["program-name"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-call-nested-sibling", "test-digest": "82899d4c2a141d8b", "shows": ["program-name"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-nested-sibling-ok", "test-digest": "4e7ae41560746272", "shows": [], "how": "read", "reader": "opus"}]}

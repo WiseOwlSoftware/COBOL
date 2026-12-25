@@ -9,6 +9,10 @@
   {"id": "move", "text": "Otherwise, the implicit statement is MOVE sending-operand TO receiving-operand", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["elementary", "move"], "how": "read", "reader": "opus"},
-  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["elementary", "set-message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3817-initialize-replacing-restricted-function-pointer", "test-digest": "f7461b4217ecae1d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3817-initialize-replacing-restricted-function-pointer-control", "test-digest": "4284148d52303cf6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["set-function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["set-data-pointer", "set-object-reference", "set-program-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb8104_initialize_replacing_by_address", "test-digest": "eb188a456544cbf6", "shows": ["set-data-pointer", "set-program-pointer"], "how": "read", "reader": "opus"}]}

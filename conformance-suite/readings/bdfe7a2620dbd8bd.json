@@ -4,6 +4,7 @@
   {"id": "standard-decimal", "text": "standard-decimal arithmetic: the same as an arithmetic expression", "observable": "yes", "restricts": "no"},
   {"id": "standard-binary", "text": "standard-binary arithmetic: the same as an arithmetic expression", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
  "pairs": [
+  {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "082c72cf922dc61e", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["native"], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited_standard_decimal", "test-digest": "990169fdc9123114", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb84_sdidi_intermediate_consumers", "test-digest": "617f32954a664232", "shows": ["native"], "how": "read", "reader": "opus"},

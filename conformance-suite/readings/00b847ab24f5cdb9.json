@@ -5,6 +5,8 @@
   {"id": "leave-nearest", "text": "of two nested inline PERFORM statements EXIT PERFORM leaves only the inner one, the most closely preceding unterminated one", "observable": "yes", "restricts": "no"},
   {"id": "cycle-nearest", "text": "of two nested inline PERFORM statements EXIT PERFORM CYCLE goes on only in the inner one", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_13_3-10", "test-digest": "be73be9cf75f5866", "shows": ["cycle", "cycle-nearest"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_13_3-9", "test-digest": "084834eaf1f694f4", "shows": ["leave", "leave-nearest"], "how": "read", "reader": "opus"},
   {"test": "exit_leaves_when_from_any_nesting", "test-digest": "a17ebca7b7233f2d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "exit_perform_cycle", "test-digest": "4b785ac117e64a04", "shows": ["cycle"], "how": "read", "reader": "opus"},
   {"test": "exit_perform_multilevel", "test-digest": "f6d9ba7fa38bdc63", "shows": ["leave"], "how": "read", "reader": "opus"},

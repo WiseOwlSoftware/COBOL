@@ -17,7 +17,9 @@
   {"id": "neither", "text": "c4: every item when neither REPLACING nor VALUE is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_19_3-5", "test-digest": "98d3d26bb907794e", "shows": ["filler", "redefines", "neither"], "how": "read", "reader": "opus"},
-  {"test": "initialize_index_item_and_redefining_item", "test-digest": "e25366835f755a31", "shows": ["invalid", "redefining-identifier", "neither"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["redefines-subordinate", "redefining-identifier", "neither"], "how": "read", "reader": "opus"},
+  {"test": "initialize_index_item_and_redefining_item", "test-digest": "81a141699a37ab0c", "shows": ["invalid", "redefines-subordinate", "renames", "redefining-identifier", "redefining-subordinate", "neither"], "how": "read", "reader": "opus"},
+  {"test": "initialize_items_that_receive", "test-digest": "f06b288cb38e6e4d", "shows": ["invalid", "filler", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
   {"test": "initialize_phrases", "test-digest": "909037372488c0f8", "shows": ["filler", "value-item", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
   {"test": "pb418_initialize_table_value_arms", "test-digest": "66f6a73e4390812c", "shows": ["occurrences", "value-item", "value-table", "replacing", "default", "neither"], "how": "read", "reader": "opus"},
   {"test": "pb418_initialize_value_categorical", "test-digest": "b1e78d33dc7110d4", "shows": ["value-pointer", "value-item", "neither"], "how": "read", "reader": "opus"}]}

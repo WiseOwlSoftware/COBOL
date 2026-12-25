@@ -6,6 +6,7 @@
   {"id": "decimal-literal", "text": "a) standard-decimal arithmetic: a single fixed-point literal gives its exact value", "observable": "yes", "restricts": "no"},
   {"id": "expression", "text": "b) another expression is evaluated by the rules of arithmetic expressions, then stored", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "compute_single_operand_standard_arithmetic", "test-digest": "2f0c02b7061086ee", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "pb157_compute_sdidi_sole", "test-digest": "be06081b64497b89", "shows": ["decimal-item", "decimal-literal"], "how": "read", "reader": "opus"},
   {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["native"], "how": "read", "reader": "opus"},
   {"test": "w59_rounded_final_transfer_only", "test-digest": "1e931b85791b7b60", "shows": ["expression"], "how": "read", "reader": "opus"}]}

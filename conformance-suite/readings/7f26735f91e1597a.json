@@ -7,5 +7,6 @@
   {"id": "no-on", "text": "the optional word ON is left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1421_goto_depending_function_identifier", "test-digest": "6f8451b1fe47ad68", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "pb412_go_to_general_formats", "test-digest": "35e9efb4316d7373", "shows": ["format-1", "format-2", "one-name", "no-to", "no-on"], "how": "read", "reader": "opus"},
   {"test": "suite02-alter-removed-control", "test-digest": "9b266248c07466fa", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "suite02-go-to-optional-control", "test-digest": "231ef253e9ccf741", "shows": ["format-1"], "how": "read", "reader": "opus"}]}

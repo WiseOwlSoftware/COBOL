@@ -10,5 +10,5 @@
   {"id": "no-rewind", "text": "WITH NO REWIND", "observable": "yes", "restricts": "no"},
   {"id": "with-left-out", "text": "a phrase without the optional word WITH", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-14_9_6_2", "test-digest": "cc8457ba300444e9", "shows": ["several", "bare"], "how": "read", "reader": "opus"},
+  {"test": "FMT-14_9_6_2", "test-digest": "426bad01fa889c9b", "shows": ["several", "bare", "reel", "removal", "for-left-out", "no-rewind", "with-left-out"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["bare", "reel", "unit", "removal", "no-removal", "no-rewind"], "how": "read", "reader": "opus"}]}

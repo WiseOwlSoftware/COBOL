@@ -19,6 +19,7 @@
  "pairs": [
   {"test": "2002-FMT-14_8_12_1", "test-digest": "49372045b3a432be", "shows": ["also", "other", "end"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_12_3-3", "test-digest": "3b78b403085eda30", "shows": ["subjects", "objects", "also", "end"], "how": "read", "reader": "opus"},
+  {"test": "evaluate_not_objects_and_optional_words", "test-digest": "f93f539d2e24c70c", "shows": ["object-arithmetic", "object-not", "through", "alphabet-no-in", "end", "end-omitted"], "how": "read", "reader": "opus"},
   {"test": "evaluate_range_ends_identifiers_and_expressions", "test-digest": "e27ba027587e49f8", "shows": ["range"], "how": "read", "reader": "opus"},
   {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["subject-boolean", "objects-boolean", "partial", "also"], "how": "read", "reader": "opus"},
   {"test": "pb396_required_imperative_85", "test-digest": "f993d3ca7aa3946e", "shows": ["stacked", "other"], "how": "read", "reader": "opus"},

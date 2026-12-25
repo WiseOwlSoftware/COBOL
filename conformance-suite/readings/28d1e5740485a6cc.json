@@ -22,6 +22,7 @@
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_66", "test-digest": "6bf68bf21e073709", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_4_3-3", "test-digest": "1b08c00547e43b02", "shows": ["zero-length", "on-exception"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-1", "test-digest": "d309b627c02e83ae", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "GR-14_8_4_2-p1", "test-digest": "671e92bb8082e3e2", "shows": ["external-data"], "how": "read", "reader": "opus"},
   {"test": "call_by_reference_formal_passed_on", "test-digest": "9028b9b1fed196d1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "call_with_an_external_file_mismatch", "test-digest": "5b20ebf22221a57c", "shows": ["external-file"], "how": "read", "reader": "opus"},

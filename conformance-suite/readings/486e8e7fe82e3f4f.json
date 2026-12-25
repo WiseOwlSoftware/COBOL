@@ -14,7 +14,9 @@
   {"id": "relation-boolean", "text": "subject [NOT] = boolean-expression-2", "observable": "yes", "restricts": "no"},
   {"id": "sequence", "text": "the first satisfied WHEN is taken, later pairs and phrases are not evaluated", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_12_3-3", "test-digest": "3b78b403085eda30", "shows": ["truth-true", "truth-false", "object-false", "range", "relation"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_12_3-4", "test-digest": "3b831d06176e58c7", "shows": ["any", "partial", "truth-true", "range", "relation", "sequence"], "how": "read", "reader": "opus"},
+  {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["any", "partial", "truth-true", "object-true", "object-false", "relation-boolean"], "how": "read", "reader": "opus"},
   {"test": "pb3974_evaluate_expression_subject_width", "test-digest": "5ee7bc5071301163", "shows": ["range-arithmetic", "relation-arithmetic", "sequence"], "how": "read", "reader": "opus"},
   {"test": "pb3974_expression_subject_past_carrier_fraction", "test-digest": "ef36e21e16a64657", "shows": ["range-arithmetic", "relation-arithmetic"], "how": "read", "reader": "opus"},
   {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["partial"], "how": "read", "reader": "opus"},

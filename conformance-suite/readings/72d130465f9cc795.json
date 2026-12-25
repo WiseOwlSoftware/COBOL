@@ -14,6 +14,8 @@
  "pairs": [
   {"test": "2002-GR-14_8_12_3-3", "test-digest": "3b78b403085eda30", "shows": ["truth-condition", "truth-word", "range", "relation"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_12_3-4", "test-digest": "3b831d06176e58c7", "shows": ["any", "partial", "truth-condition", "range", "relation", "sequence"], "how": "read", "reader": "opus"},
+  {"test": "evaluate_not_objects_and_optional_words", "test-digest": "f93f539d2e24c70c", "shows": ["range-identifier", "relation", "relation-arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "evaluate_range_ends_identifiers_and_expressions", "test-digest": "e27ba027587e49f8", "shows": ["range-identifier", "range-arithmetic"], "how": "read", "reader": "opus"},
   {"test": "g2eva01_communication_section_operands", "test-digest": "a2f412b29bbc79a1", "shows": ["any", "partial", "truth-word", "range", "range-identifier", "relation"], "how": "read", "reader": "opus"},
   {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["any", "partial", "truth-word", "relation-boolean"], "how": "read", "reader": "opus"},
   {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["partial"], "how": "read", "reader": "opus"},

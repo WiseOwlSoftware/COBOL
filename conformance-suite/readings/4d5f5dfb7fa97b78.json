@@ -15,5 +15,6 @@
   {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["both", "on-left-out", "end-compute"], "how": "read", "reader": "opus"},
   {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": ["boolean", "boolean-several", "boolean-end"], "how": "read", "reader": "opus"},
+  {"test": "pb3830_compute_zero_size_error", "test-digest": "de7178470053db8a", "shows": ["not-size-error", "both", "end-compute"], "how": "read", "reader": "opus"},
   {"test": "pb51_compute_figurative_zero", "test-digest": "bf83ab3960185a21", "shows": ["several", "rounded", "neither", "size-error", "end-compute"], "how": "read", "reader": "opus"},
   {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["both", "end-compute"], "how": "read", "reader": "opus"}]}

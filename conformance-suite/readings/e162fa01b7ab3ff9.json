@@ -18,6 +18,7 @@
   {"id": "on-exception-word", "text": "the optional word ON left out before EXCEPTION", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "RETURNING is written after USING", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "call_exception_phrases_without_on", "test-digest": "7b50bcc6a294c008", "shows": ["exception", "identifier-as", "prototype-exception", "by-word", "on-exception-word"], "how": "read", "reader": "opus"},
   {"test": "g2call05_three_formats", "test-digest": "afe4bc275d00e17f", "shows": ["program", "using", "returning", "overflow", "exception", "end-call", "prototype", "literal-as", "identifier-as", "omitted", "content", "value", "prototype-exception"], "how": "read", "reader": "opus"},
   {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["prototype", "content", "value"], "how": "read", "reader": "opus"},
   {"test": "pb3760_literal_and_expression_arguments", "test-digest": "dcf1d41de507ec91", "shows": ["prototype", "content", "value"], "how": "read", "reader": "opus"},
@@ -27,4 +28,5 @@
   {"test": "pb7954_returning_float_every_storage", "test-digest": "056818ab8dd43ef2", "shows": ["program", "returning", "prototype"], "how": "read", "reader": "opus"},
   {"test": "pb8220_call_prototype_exception", "test-digest": "8e13faeb6fd32c8c", "shows": ["end-call", "prototype", "literal-as", "prototype-exception"], "how": "read", "reader": "opus"},
   {"test": "suite14-call-returning-before-using", "test-digest": "ba81eb8274e1cec7", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "suite14_call_overflow_phrase_taken", "test-digest": "6c172795923ebb9e", "shows": ["on-overflow-word"], "how": "read", "reader": "opus"},
   {"test": "suite14_call_three_formats", "test-digest": "600ac3274191961a", "shows": ["using", "returning", "overflow", "exception", "end-call", "prototype", "omitted", "content", "value", "by-word"], "how": "read", "reader": "opus"}]}

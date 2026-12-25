@@ -12,6 +12,7 @@
   {"test": "2014-SR-14_9_4_2-3", "test-digest": "64d3b185656b4118", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-3-2", "test-digest": "a3fb607e632625c6", "shows": ["instance"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-3-2-ok", "test-digest": "16fb37d2676b66cb", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-3-legal", "test-digest": "0302297ccfcda277", "shows": ["file", "working-storage", "local-storage", "linkage"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_4_2-3-ok", "test-digest": "2b88210bdaeb7884", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "pb258_call_address_identifier_sending", "test-digest": "8e44e100b467875b", "shows": ["address", "working-storage"], "how": "read", "reader": "opus"},
   {"test": "pb4305_call_using_level_05_group_2002", "test-digest": "03e445ad50fcdf91", "shows": ["working-storage"], "how": "read", "reader": "opus"},

@@ -11,6 +11,7 @@
   {"test": "g2call15_by_value_numeric_cd", "test-digest": "ddffedd7dcd82247", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb239_call_address_identifier", "test-digest": "12876991db9ff0ec", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb7940_object_reference_content_and_value", "test-digest": "3fd5f4e8f81ce439", "shows": ["object", "pointer"], "how": "read", "reader": "opus"},
   {"test": "s14-call-by-value-alphanumeric", "test-digest": "485b8e0432daafe8", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "s14-call-by-value-alphanumeric-ok", "test-digest": "9722204f18147363", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "s14-call-value-formal-alphanumeric", "test-digest": "ff13f946e4e8867f", "shows": ["formal"], "how": "read", "reader": "opus"},

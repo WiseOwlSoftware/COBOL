@@ -11,4 +11,5 @@
   {"id": "with-left-out", "text": "a phrase without the optional word WITH", "observable": "yes", "restricts": "no"},
   {"id": "lock", "text": "WITH LOCK", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["bare", "reel", "unit", "removal", "no-removal", "no-rewind"], "how": "read", "reader": "opus"},
   {"test": "g2clo08_lock_status_open_mode", "test-digest": "5d0d64dbfb05b91b", "shows": ["several", "bare", "reel", "unit", "removal", "for-left-out", "no-rewind", "with-left-out", "lock"], "how": "read", "reader": "opus"}]}

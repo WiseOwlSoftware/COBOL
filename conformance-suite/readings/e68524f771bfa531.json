@@ -18,6 +18,7 @@
  "pairs": [
   {"test": "GR-14_9_4_4-4", "test-digest": "5990a2086610f664", "shows": ["using", "returning"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_4_3-4", "test-digest": "f43dd67bd97c2b0c", "shows": ["using"], "how": "read", "reader": "opus"},
+  {"test": "call_exception_phrases_without_on", "test-digest": "7b50bcc6a294c008", "shows": ["identifier-as", "reference", "prototype-exception", "by-word", "on-exception-word"], "how": "read", "reader": "opus"},
   {"test": "pb130_call_format2_bare", "test-digest": "25f26a18e99ff4d3", "shows": ["prototype", "content", "value", "by-word"], "how": "read", "reader": "opus"},
   {"test": "pb133_omitted_args", "test-digest": "7893b34b4df5002b", "shows": ["prototype", "omitted"], "how": "read", "reader": "opus"},
   {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["using", "exception", "end-call"], "how": "read", "reader": "opus"},
@@ -31,4 +32,5 @@
   {"test": "pb7954_returning_float_every_storage", "test-digest": "056818ab8dd43ef2", "shows": ["program", "returning", "prototype"], "how": "read", "reader": "opus"},
   {"test": "pb7954_returning_standard_float_every_storage", "test-digest": "a05bfc935718d346", "shows": ["program", "returning", "prototype"], "how": "read", "reader": "opus"},
   {"test": "pb8220_call_prototype_exception", "test-digest": "8e13faeb6fd32c8c", "shows": ["end-call", "prototype", "literal-as", "prototype-exception"], "how": "read", "reader": "opus"},
-  {"test": "pb8442_argument_unary_operator_literal", "test-digest": "3323f8f26610192e", "shows": ["prototype", "content"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8442_argument_unary_operator_literal", "test-digest": "3323f8f26610192e", "shows": ["prototype", "content"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-reference-to-value-formal-ok", "test-digest": "5692a193236d2349", "shows": ["prototype", "reference"], "how": "read", "reader": "opus"}]}

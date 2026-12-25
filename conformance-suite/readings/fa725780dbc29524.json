@@ -11,7 +11,11 @@
   {"test": "SR-14_9_20_3-4", "test-digest": "1b3777bd48b604ca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "initialize-replacing-noninteger-alnum", "test-digest": "a12a5cf2d763b88e", "shows": ["move-literal"], "how": "read", "reader": "opus"},
   {"test": "initialize-replacing-noninteger-alnum-control", "test-digest": "7eb241e67b2f79ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "message-tag-refused-initialize-replacing-numeric", "test-digest": "7d9df380104b04d2", "shows": ["set-message-tag"], "how": "read", "reader": "opus"},
+  {"test": "message-tag-refused-initialize-replacing-numeric-control", "test-digest": "0d9d127abf39259d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": ["set-data-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer-control", "test-digest": "22695b753c80a884", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3817-initialize-replacing-restricted-function-pointer", "test-digest": "f7461b4217ecae1d", "shows": ["set-function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb3817-initialize-replacing-restricted-function-pointer-control", "test-digest": "4284148d52303cf6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7920-initialize-replacing-address-view-self", "test-digest": "f825034593ddbec5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8104_initialize_replacing_by_address", "test-digest": "eb188a456544cbf6", "shows": [], "how": "read", "reader": "opus"}]}

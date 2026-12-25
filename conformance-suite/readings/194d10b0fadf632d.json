@@ -7,4 +7,5 @@
   {"id": "not-removed", "text": "the record is not removed and may be accessed", "observable": "yes", "restricts": "no"},
   {"id": "unsuccessful", "text": "the DELETE statement is unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "delete_retry_makes_more_attempts", "test-digest": "f41944d09f97139c", "shows": ["conflict", "status", "retry-attempts"], "how": "read", "reader": "opus"},
   {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["conflict", "status", "retry-fails", "not-removed", "unsuccessful"], "how": "read", "reader": "opus"}]}

@@ -10,7 +10,8 @@
   {"id": "both", "text": "both phrases, in either order", "observable": "yes", "restricts": "no"},
   {"id": "no-with", "text": "the optional word WITH is left out before ERROR or NORMAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-14_9_18_3-5", "test-digest": "a5570c174fb1e5f5", "shows": ["last-exception"], "how": "read", "reader": "opus"},
   {"test": "goback_raising_subclass_object", "test-digest": "84361553a3ea5044", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "goback_status", "test-digest": "be60339fe0014acf", "shows": ["normal", "status-identifier"], "how": "read", "reader": "opus"},
   {"test": "goback_with_error", "test-digest": "158eb4bccd6be50a", "shows": ["error"], "how": "read", "reader": "opus"},
-  {"test": "pb407_goback_general_format", "test-digest": "dc2fc94f9fccaebf", "shows": ["exception", "last", "normal", "both"], "how": "read", "reader": "opus"}]}
+  {"test": "pb407_goback_general_format", "test-digest": "8396869bd0377ab0", "shows": ["exception", "last", "normal", "both", "no-with"], "how": "read", "reader": "opus"}]}

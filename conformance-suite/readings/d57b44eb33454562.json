@@ -12,4 +12,6 @@
   {"test": "initialize-replacing-noninteger-alnum-control", "test-digest": "7eb241e67b2f79ad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": ["set-data-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb3817-initialize-replacing-restricted-data-pointer-control", "test-digest": "22695b753c80a884", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3817-initialize-replacing-restricted-function-pointer", "test-digest": "f7461b4217ecae1d", "shows": ["set-function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb3817-initialize-replacing-restricted-function-pointer-control", "test-digest": "4284148d52303cf6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8104_initialize_replacing_by_address", "test-digest": "eb188a456544cbf6", "shows": [], "how": "read", "reader": "opus"}]}
