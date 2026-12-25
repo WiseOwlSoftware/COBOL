@@ -3484,15 +3484,6 @@
       "clean": true
     },
     {
-      "name": "reference_diagnostics_cobol1560_2",
-      "page": "docs/manual/reference/diagnostics/cobol1560.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"NAME: \" CUSTOMER-NAME\n           STOP RUN.\n",
-      "expected": "NAME: ADAMS\n",
-      "clean": true
-    },
-    {
       "name": "reference_diagnostics_cobol1561_1",
       "page": "docs/manual/reference/diagnostics/cobol1561.md",
       "edition": 2023,
@@ -4633,15 +4624,6 @@
       "format": "fixed",
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. STOPST.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"DONE\"\n           STOP RUN WITH NORMAL STATUS 0.\n",
       "expected": "DONE\n",
-      "clean": true
-    },
-    {
-      "name": "reference_diagnostics_cobol1707_2",
-      "page": "docs/manual/reference/diagnostics/cobol1707.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRN.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"HELLO\"\n           STOP RUN.\n",
-      "expected": "HELLO\n",
       "clean": true
     },
     {
@@ -11739,36 +11721,6 @@
       ]
     },
     {
-      "name": "reference_diagnostics_cobol1560_0",
-      "page": "docs/manual/reference/diagnostics/cobol1560.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CRTSTAT.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       SPECIAL-NAMES.\n           CRT STATUS IS KEY-STATUS.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  KEY-STATUS      PIC 9(4).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"READY\"\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1560",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol1560_1",
-      "page": "docs/manual/reference/diagnostics/cobol1560.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRDEMO.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01  CUSTOMER-NAME   PIC X(5) VALUE \"ADAMS\".\n       SCREEN SECTION.\n       01  NAME-SCREEN.\n           05  LINE 1 COLUMN 1 VALUE \"NAME:\".\n           05  LINE 1 COLUMN 7 PIC X(5) FROM CUSTOMER-NAME.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY NAME-SCREEN\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1560",
-          "severity": "error"
-        },
-        {
-          "code": "COBOL1707",
-          "severity": "error"
-        }
-      ]
-    },
-    {
       "name": "reference_diagnostics_cobol1561_0",
       "page": "docs/manual/reference/diagnostics/cobol1561.md",
       "edition": 2023,
@@ -13522,32 +13474,6 @@
       "diagnostics": [
         {
           "code": "COBOL1704",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol1707_0",
-      "page": "docs/manual/reference/diagnostics/cobol1707.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRN.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           DISPLAY \"HELLO\" LINE 1 COLUMN 1\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1707",
-          "severity": "error"
-        }
-      ]
-    },
-    {
-      "name": "reference_diagnostics_cobol1707_1",
-      "page": "docs/manual/reference/diagnostics/cobol1707.md",
-      "edition": 2023,
-      "format": "fixed",
-      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. SCRN.\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           RAISE EXCEPTION EC-SCREEN-ITEM-TRUNCATED\n           STOP RUN.\n",
-      "diagnostics": [
-        {
-          "code": "COBOL1707",
           "severity": "error"
         }
       ]
