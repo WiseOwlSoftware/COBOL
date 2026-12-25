@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: apply-commit-unlock
 *> rules: [SR-14.9.47.3-2, SR-9.1.16-p6]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: apply-commit-unlock-control
+*> requires: [A.3-6, A.4.3, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> THE WITNESS FOR SR-14.9.47.3-2.
 *> THE RULE (ISO 14.9.47.3 SR2): "File-name-1 shall not be a file specified in an APPLY COMMIT clause."
@@ -29,6 +31,6 @@
        01 F-REC PIC X(10).
        PROCEDURE DIVISION.
            OPEN INPUT F.
-           UNLOCK F RECORDS.
+           UNLOCK F RECORDS. *> <<
            CLOSE F.
            STOP RUN.

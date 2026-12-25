@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb152-options-initialize-fill-literal-not-hex
 *> rules: [SR-11.9.10.3-1]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb152-options-initialize-fill-literal-not-hex-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 11.9.10.3 SR1 (kb/Work PB152): "Literal-1 shall specify a one-byte hexadecimal-alphanumeric
 *> literal."
@@ -19,11 +20,11 @@
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NEGPB152A.
 OPTIONS.
-    INITIALIZE ALL TO "Z".
+    INITIALIZE ALL TO "Z". *> <<
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 A PIC X(4).
 PROCEDURE DIVISION.
 MAIN.
-    DISPLAY A.
+    DISPLAY "DONE".
     STOP RUN.

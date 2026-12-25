@@ -152,8 +152,10 @@ CLOSE A CLOSED FILE: 42
 ## Proven by
 
 <!-- generated:proven-by -->
-10 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record`
+- `conformance-suite/cases/12.3.4.7@2002-FILE-STATUS-CLAUSE/g2fst02-status-item-in-cd-record-control`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/1985-SR-VII_2_5_3-1`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_bf10_06`
 - `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/g85_bf20_01`

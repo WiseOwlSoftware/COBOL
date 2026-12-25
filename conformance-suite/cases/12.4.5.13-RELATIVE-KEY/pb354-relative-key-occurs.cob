@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb354-relative-key-occurs
-*> rules: [SR-12.4.5.13.3-1]
+*> rules: [SR-12.4.5.13.3-1, SR-12.4.5.8.3-1]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb354-relative-key-occurs-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.13.3 SR1 - "Data-name-1 shall not be subject to any OCCURS clauses." The
 *> RELATIVE KEY clause has exactly three syntax rules; SR2 (unsigned integer without 'P') and SR3
@@ -16,7 +17,7 @@ FILE-CONTROL.
     SELECT RLF ASSIGN TO "p354rkoc.dat"
         ORGANIZATION IS RELATIVE
         ACCESS MODE IS DYNAMIC
-        RELATIVE KEY IS WS-RK.
+        RELATIVE KEY IS WS-RK. *> <<
 DATA DIVISION.
 FILE SECTION.
 FD RLF.

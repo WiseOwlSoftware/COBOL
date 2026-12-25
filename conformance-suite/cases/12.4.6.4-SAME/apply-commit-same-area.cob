@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: apply-commit-same-area
 *> rules: [SR-12.4.6.4.3-11]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: apply-commit-same-area-control
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> THE WITNESS FOR SR-12.4.6.4.3-11.
 *> THE RULE (ISO 12.4.6.4.3 SR11): "A file or record area that is subject to an APPLY COMMIT clause shall not
@@ -26,7 +28,7 @@
            SELECT G ASSIGN TO "apcsame2.dat"
                ORGANIZATION IS RELATIVE.
        I-O-CONTROL.
-           SAME RECORD AREA FOR F G.
+           SAME RECORD AREA FOR F G. *> <<
            APPLY COMMIT ON F.
        DATA DIVISION.
        FILE SECTION.

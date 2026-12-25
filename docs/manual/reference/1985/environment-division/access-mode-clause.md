@@ -220,10 +220,18 @@ AT END: 10
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.5-File-control/pb4236_assign_clause_forms`
 - `conformance-suite/cases/12.4.5-File-control/pb829_assign_device_class`
+- `conformance-suite/cases/12.4.5-File-control/pb994-sort-using-random-access`
+- `conformance-suite/cases/12.4.5-File-control/pb994-sort-using-random-access-control`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-in-record-entry-only`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-in-record-entry-only-control`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-not-unsigned-integer`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-not-unsigned-integer-control`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-with-p`
+- `conformance-suite/cases/12.4.5.13-RELATIVE-KEY/pb699-relative-key-with-p-control`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/g85_bf19_07`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_external_file_85`
