@@ -514,7 +514,7 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
         var background = Operand(backgroundClause, backgroundClause?.dataReference(), backgroundClause?.integerLiteral(),
             backgroundClause is null ? ScreenPositionKind.Absent : ScreenPositionKind.Absolute, where, color: true);
 
-        int occurs = w.Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } oc ? OccursInteger(oc) ?? 1 : 1;
+        int occurs = w.Clause<Core.OccursClauseContext>(Core.RULE_occursClause) is { } oc ? OccursInteger(oc) ?? 1 : 0;
         var spec = new ScreenFieldSpec(w.Parent, w.IsGroup, size, category, attributes, behavior, line, column, foreground, background, occurs);
         var model = new ScreenItemModel { Record = record, Index = index, Name = w.Name, Spec = spec };
         var finished = new ScreenEntry
