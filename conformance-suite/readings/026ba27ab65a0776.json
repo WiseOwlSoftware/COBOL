@@ -7,7 +7,7 @@
   {"id": "refused", "text": "one of the two modes is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": ["automatic", "record"], "how": "read", "reader": "opus"},
-  {"test": "every_clause_of_the_four_formats", "test-digest": "39aea76f5cc0a19c", "shows": ["manual", "automatic", "multiple", "record"], "how": "read", "reader": "opus"},
+  {"test": "every_clause_of_the_four_formats", "test-digest": "5e8a726ab3d7a5f8", "shows": ["manual", "automatic", "multiple", "record"], "how": "read", "reader": "opus"},
   {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},
   {"test": "pb755_lock_on_multiple_records", "test-digest": "2986867fc7a1eb09", "shows": ["manual", "multiple"], "how": "read", "reader": "opus"},
   {"test": "suite14-lock-mode-third-word", "test-digest": "a6e92dfaee1ec68e", "shows": ["refused"], "how": "read", "reader": "opus"},

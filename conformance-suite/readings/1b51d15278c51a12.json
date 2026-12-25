@@ -1,7 +1,9 @@
 {"rule-digest": "1b51d15278c51a12",
  "parts": [
-  {"id": "names", "text": "without the clause names map as 8.3.1.1.1 says", "observable": "yes", "restricts": "no"},
+  {"id": "program-names", "text": "without the clause program-names map as 8.3.1.1.1 says", "observable": "yes", "restricts": "no"},
+  {"id": "method-names", "text": "without the clause method-names map as 8.3.1.1.1 says", "observable": "yes", "restricts": "no"},
   {"id": "meaning", "text": "what a convention means", "observable": "implementor", "restricts": "no", "clause": "§2002:11.8.5.3", "quote": "The meaning of the entry convention specified by entry-convention-name-1 is implementor-defined"}],
  "pairs": [
-  {"test": "2002-GR-11_8_5_3-2", "test-digest": "242abc5e9e659c46", "shows": ["names"], "how": "read", "reader": "opus"},
-  {"test": "g2002_entry_convention_default_names", "test-digest": "99e00414dfd70a71", "shows": ["names"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-11_8_5_3-2", "test-digest": "242abc5e9e659c46", "shows": ["program-names"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_3_1_1_1-L4_1-2", "test-digest": "f80e823f1a701191", "shows": ["method-names"], "how": "read", "reader": "opus"},
+  {"test": "g2002_entry_convention_default_names", "test-digest": "99e00414dfd70a71", "shows": ["program-names"], "how": "read", "reader": "opus"}]}

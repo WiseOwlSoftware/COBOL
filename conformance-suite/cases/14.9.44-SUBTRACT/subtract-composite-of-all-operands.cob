@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: subtract-composite-of-all-operands
-*> rules: [2002-SR-14.8.40.2-1, 2014-SR-14.9.40.2-1, SR-14.9.44.3-1]
+*> rules: [2002-SR-14.8.40.2-1, 2014-SR-14.9.40.2-1, SR-14.9.44.3-1, 2002-SR-14.6.6-2]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: subtract_composite_of_31_digits
 *> source-format: free

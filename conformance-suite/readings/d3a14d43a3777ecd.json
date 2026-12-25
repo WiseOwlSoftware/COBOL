@@ -19,7 +19,9 @@
   {"id": "also-equal", "text": "k 6) ALSO: the characters are equal in comparison", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-RV-A_2_9_4-1", "test-digest": "c5c283a874da1e8f", "shows": ["also"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_4_1_1_8_1-1", "test-digest": "ea75d9e5cfdf2f61", "shows": ["ucs-order"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_6_2-15", "test-digest": "5ea663da9386aa8c", "shows": ["literals", "rest"], "how": "read", "reader": "opus"},
+  {"test": "alphabet_literal_of_several_characters_and_the_rest", "test-digest": "55fdf622df32e574", "shows": ["literals", "rest", "literal-many", "rest-order", "through-up", "also-equal"], "how": "read", "reader": "opus"},
   {"test": "alphabet_of_two_locales_orders_a_table", "test-digest": "78ec8c3c61ecf820", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "each_phrase_of_the_alphabet_clause", "test-digest": "eeb398c8001ee3c7", "shows": ["class", "standard", "native", "ucs", "literals", "through", "also"], "how": "read", "reader": "opus"},
   {"test": "l1c30_thru_through_equivalent", "test-digest": "a3200cb9f8b6cfbb", "shows": ["through"], "how": "read", "reader": "opus"},

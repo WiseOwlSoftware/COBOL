@@ -1,8 +1,11 @@
 {"rule-digest": "6bf7bbc063edf52d",
  "parts": [
-  {"id": "used", "text": "a SORT/MERGE with a locale alphabet uses that locale's LC_COLLATE", "observable": "yes", "restricts": "no"},
-  {"id": "switch", "text": "a locale switch during the statement has no effect", "observable": "yes", "restricts": "no"}],
+  {"id": "sort-used", "text": "a SORT with a locale alphabet uses that locale's LC_COLLATE", "observable": "yes", "restricts": "no"},
+  {"id": "sort-switch", "text": "a locale switch during the SORT has no effect on it", "observable": "yes", "restricts": "no"},
+  {"id": "merge-used", "text": "a MERGE with a locale alphabet uses that locale's LC_COLLATE", "observable": "yes", "restricts": "no"},
+  {"id": "merge-switch", "text": "a locale switch during the MERGE has no effect on it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_6-5", "test-digest": "44f6da14dbac7351", "shows": ["used"], "how": "mutation", "reader": "sonnet"},
-  {"test": "strong14_locale_switch_during_a_sort", "test-digest": "76a2b2458c61a6ae", "shows": ["switch"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_sort_by_a_locale_switched_during_it", "test-digest": "a189be5fc5c545ee", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_6-5", "test-digest": "44f6da14dbac7351", "shows": ["sort-used"], "how": "read", "reader": "opus"},
+  {"test": "order_selected_by_a_locale", "test-digest": "2a5f3317a3f1e06d", "shows": ["sort-used", "merge-used"], "how": "read", "reader": "opus"},
+  {"test": "strong14_locale_switch_during_a_sort", "test-digest": "9ea61d52324ecdcc", "shows": ["sort-switch", "merge-switch"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sort_by_a_locale_switched_during_it", "test-digest": "a189be5fc5c545ee", "shows": [], "how": "read", "reader": "opus"}]}

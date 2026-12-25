@@ -1,9 +1,14 @@
 {"rule-digest": "c84269197e665a0d",
  "parts": [
   {"id": "active-inactive", "text": "an element is active or inactive", "observable": "yes", "restricts": "no"},
-  {"id": "initial-last", "text": "when activated its state is initial or last-used", "observable": "yes", "restricts": "no"}],
+  {"id": "initial-last", "text": "when activated its state is initial or last-used", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "a program has these states", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "so has a function", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "so has a method", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_1-p1", "test-digest": "77ccfd64a155878b", "shows": ["initial-last"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_4-p1", "test-digest": "4ba1b9a18497a43b", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["initial-last"], "how": "read", "reader": "sonnet"},
-  {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": ["active-inactive"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_2_1-p1", "test-digest": "77ccfd64a155878b", "shows": ["initial-last", "program"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_4-p1", "test-digest": "4ba1b9a18497a43b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["initial-last", "program"], "how": "read", "reader": "opus"},
+  {"test": "function_active_until_goback_or_stop", "test-digest": "fe6b79913a6efd66", "shows": ["active-inactive", "function"], "how": "read", "reader": "opus"},
+  {"test": "method_active_until_goback_or_stop", "test-digest": "325f4d2480fba5c1", "shows": ["active-inactive", "method"], "how": "read", "reader": "opus"},
+  {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": ["active-inactive", "program"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: method_active_until_goback_or_stop
       *> rules: [GR-14.6.2.2-p3, 2014-GR-14.6.2.1.1-p3,
-      *>    2002-GR-14.5.2.1.1-p3]
+      *>    2002-GR-14.5.2.1.1-p3, 2002-GR-14.5.2.1-p1,
+      *>    2014-GR-14.6.2.1-p1, GR-14.6.2.1-p1, 2002-GR-14.5.2.1.1-p1,
+      *>    2014-GR-14.6.2.1.1-p1, GR-14.6.2.2-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

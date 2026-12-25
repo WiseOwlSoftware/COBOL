@@ -1,7 +1,14 @@
 {"rule-digest": "7be7cc1201494927",
  "parts": [
+  {"id": "allowed", "text": "the clause is accepted in each of the six kinds of definition", "observable": "yes", "restricts": "no"},
   {"id": "method", "text": "may be specified only in a class definition, a function definition, a function-prototype definition, an interface definition, a program prototype definition, or a program definition", "observable": "yes", "restricts": "yes"},
   {"id": "contained-program", "text": "that is not contained within another program", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-11_8_5_2-1", "test-digest": "c2f769a952cc674f", "shows": ["allowed"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-11_9_6_2-1-2", "test-digest": "1844b7427d83268c", "shows": ["method"], "how": "read", "reader": "opus"},
-  {"test": "g2002-entry-convention-in-contained-program", "test-digest": "e5500a6d5deff184", "shows": ["contained-program"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-11_9_6_2-1-2-control", "test-digest": "4a92430ade1c633e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-11_9_7_3-1", "test-digest": "9222178804a98c49", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-entry-convention-in-contained-program", "test-digest": "e5500a6d5deff184", "shows": ["contained-program"], "how": "read", "reader": "opus"},
+  {"test": "g2002-entry-convention-in-contained-program-control", "test-digest": "dd0d06ae1a42dfa0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c06_entry_convention_oo", "test-digest": "b2fcf3cf5ac926e0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb232_entry_convention_cobol", "test-digest": "04b1728a8b5283e9", "shows": [], "how": "read", "reader": "opus"}]}

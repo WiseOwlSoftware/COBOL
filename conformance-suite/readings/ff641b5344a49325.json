@@ -1,5 +1,11 @@
 {"rule-digest": "ff641b5344a49325",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "direct", "text": "an INITIAL program directly in a recursive one", "observable": "yes", "restricts": "yes"},
+  {"id": "indirect", "text": "an INITIAL program indirectly in a recursive one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1507-initial-in-recursive-program", "test-digest": "2b4f7305a8452989", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-11_10_3-5", "test-digest": "5d8da65d5257b52e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1507-initial-in-recursive-program", "test-digest": "2b4f7305a8452989", "shows": ["direct"], "how": "read", "reader": "opus"},
+  {"test": "pb1507-initial-in-recursive-program-control", "test-digest": "19f0c5d6e10b7a2c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1507-initial-indirectly-in-recursive-program", "test-digest": "1dbf13e5765f13da", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "pb1507-initial-indirectly-in-recursive-program-control", "test-digest": "5b6bdbf9eda64ebe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1507_source_unit_shapes_legal", "test-digest": "76a40a7ca58b64e6", "shows": [], "how": "read", "reader": "opus"}]}
