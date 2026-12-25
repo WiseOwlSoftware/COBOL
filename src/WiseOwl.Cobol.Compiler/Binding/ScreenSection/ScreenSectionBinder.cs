@@ -332,6 +332,10 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
                 bool figurative = classified.Kind is not null || classified.AllLiteral is not null;
                 var implied = DataBinder.Sr9ImpliedFor(valueRaw, usage);
                 valueIsNumeric = !figurative && valueOperand.nonNumericLiteral() is null;
+                // A literal the rule refuses is no source of a transfer: the rule of the MOVE is not asked of it as well.
+                if (figurative || implied is { Class: LiteralClass.National } && usage != Usage.National
+                    || implied is { Class: LiteralClass.Alphanumeric } && usage == Usage.National)
+                    valueOperand = null;
                 if (figurative)
                     Edition.Error(DiagnosticCatalog.ScreenValueLiteral, $"{where}: the VALUE clause writes the figurative constant "
                         + $"{valueRaw}; literal-1 shall not be a figurative constant ({valueRule})");
