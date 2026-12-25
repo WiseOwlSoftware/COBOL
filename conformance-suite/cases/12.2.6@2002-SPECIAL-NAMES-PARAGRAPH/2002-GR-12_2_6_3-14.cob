@@ -9,6 +9,10 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> GR14 a: "The character written in numeric literals to represent
+      *> the decimal separator shall be the comma." The third literal is
+      *> a floating-point one: 1,5E+1 is 15. Fails if the comma is the
+      *> decimal separator of fixed-point literals only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DPCOMMA.
        ENVIRONMENT DIVISION.
@@ -24,6 +28,9 @@
            MOVE N TO E
            DISPLAY "[" E "]"
            MOVE 7,5 TO N
+           MOVE N TO E
+           DISPLAY "[" E "]"
+           MOVE 1,5E+1 TO N
            MOVE N TO E
            DISPLAY "[" E "]"
            STOP RUN.

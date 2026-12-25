@@ -18,10 +18,12 @@
       *> program, is the highest one of AL too, HIGH-VALUE in ALPHRESC.
       *> Which character it is is not shown.
       *> ALSO gives P and Q one position: in a comparison by the sequence
-      *> they are equal, and neither is equal to C.
+      *> they are equal, and neither is equal to C. A second ALSO gives
+      *> S the same position, so S is equal to P.
       *> Fails if a longer literal gives one position, if the range is
       *> not ascending, or if the characters not specified have another
-      *> order, the reverse one for example.
+      *> order, the reverse one for example, or if only the first ALSO
+      *> of an operand shares the position.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALPHREST.
        DATA DIVISION.
@@ -40,7 +42,8 @@
        OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS AL.
        SPECIAL-NAMES.
-           ALPHABET AL IS "CBA" "X" THRU "Z" "P" ALSO "Q".
+           ALPHABET AL IS "CBA" "X" THRU "Z" "P" ALSO "Q"
+               ALSO "S".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  T.
@@ -48,6 +51,7 @@
        01  P-ITEM PIC X VALUE "P".
        01  Q-ITEM PIC X VALUE "Q".
        01  C-ITEM PIC X VALUE "C".
+       01  S-ITEM PIC X VALUE "S".
        LINKAGE SECTION.
        01  NATIVE-HIGH PIC X.
        PROCEDURE DIVISION USING NATIVE-HIGH.
@@ -68,6 +72,11 @@
                DISPLAY "P AND Q ARE EQUAL"
            ELSE
                DISPLAY "P AND Q DIFFER"
+           END-IF
+           IF P-ITEM = S-ITEM
+               DISPLAY "P AND S ARE EQUAL"
+           ELSE
+               DISPLAY "P AND S DIFFER"
            END-IF
            GOBACK.
        END PROGRAM ALPHRESC.

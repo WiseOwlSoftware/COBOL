@@ -10,9 +10,11 @@
       *> 4, so INDEXED, RELATIVE and, in the entry of a sort-merge file,
       *> SEQUENTIAL may be written alone. In RESERVE integer-1 neither
       *> AREA nor AREAS is required, and LOCK ON RECORDS may be written
-      *> without MULTIPLE. Each file gives back what was written to it,
-      *> and the sort returns 1, 2, 3. Fails if ORGANIZATION, AREA,
-      *> AREAS or MULTIPLE is asked for.
+      *> without MULTIPLE. In the SHARING clause WITH and OTHER are not
+      *> underlined: SHARING NO and SHARING ALL are written. Each file
+      *> gives back what was written to it, and the sort returns 1, 2,
+      *> 3. Fails if ORGANIZATION, AREA, AREAS, MULTIPLE, WITH or OTHER
+      *> is asked for.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ORGALON.
        ENVIRONMENT DIVISION.
@@ -21,10 +23,12 @@
            SELECT IXF ASSIGN "ORGALI.DAT"
                INDEXED
                RECORD KEY IS IX-K
-               RESERVE 2.
+               RESERVE 2
+               SHARING NO.
            SELECT RLF ASSIGN "ORGALR.DAT"
                RELATIVE
-               LOCK MODE IS AUTOMATIC WITH LOCK ON RECORDS.
+               LOCK MODE IS AUTOMATIC WITH LOCK ON RECORDS
+               SHARING ALL.
            SELECT SRT ASSIGN TO "ORGALS.TMP"
                SEQUENTIAL.
        DATA DIVISION.

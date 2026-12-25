@@ -6,9 +6,9 @@
 *> source-format: free
 *>---
 *> §2002:12.2.6.2 SR2: "In a factory definition or instance definition, the only clauses that may be specified are the
-*> CURSOR and CRT STATUS clauses." The legal side: the SPECIAL-NAMES paragraph of an instance definition has both
-*> clauses, and a method shows that the two items keep their initial values, since no ACCEPT is executed. A compiler
-*> that refuses either clause there fails. The test 2002-SR-12_2_6_2-2-2 holds the refusal of another clause.
+*> CURSOR and CRT STATUS clauses." The legal side: the SPECIAL-NAMES paragraph of the factory definition and that of the
+*> instance definition have both clauses, each with items of its own, and a method of each shows that the two items keep
+*> their initial values, since no ACCEPT is executed. A compiler that refuses either clause in one of the two fails. The test 2002-SR-12_2_6_2-2-2 holds the refusal of another clause.
 *> The later formats have the two clauses in the other order (§2014:12.3.6.1), so the program is for 2002 alone.
 IDENTIFICATION DIVISION.
 CLASS-ID. CRTCLS INHERITS BASE.
@@ -16,6 +16,27 @@ ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 REPOSITORY.
     CLASS BASE.
+IDENTIFICATION DIVISION.
+FACTORY.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    CURSOR IS F-POS
+    CRT STATUS IS F-ST.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  F-POS PIC 9(6) VALUE 001001.
+01  F-ST  PIC X(4) VALUE "WXYZ".
+01  F-TXT PIC X(6).
+PROCEDURE DIVISION.
+IDENTIFICATION DIVISION.
+METHOD-ID. SHOWFACTORY.
+PROCEDURE DIVISION.
+    MOVE F-POS TO F-TXT
+    DISPLAY "[" F-TXT "][" F-ST "]"
+    EXIT METHOD.
+END METHOD SHOWFACTORY.
+END FACTORY.
 IDENTIFICATION DIVISION.
 OBJECT.
 ENVIRONMENT DIVISION.
@@ -48,6 +69,7 @@ DATA DIVISION.
 WORKING-STORAGE SECTION.
 01  OBJ USAGE OBJECT REFERENCE CRTCLS.
 PROCEDURE DIVISION.
+    INVOKE CRTCLS "SHOWFACTORY"
     INVOKE CRTCLS "NEW" RETURNING OBJ
     INVOKE OBJ "SHOWIT"
     STOP RUN.
