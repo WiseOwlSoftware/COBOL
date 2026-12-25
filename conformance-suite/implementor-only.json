@@ -897,15 +897,6 @@
       "argument": "A mnemonic-name is declared only by the SPECIAL-NAMES phrase 'implementor-name-1 IS mnemonic-name-1' (§1985:VI.4.5.1: the paragraph provides for 'relating implementor-names to user-specified mnemonic-names'), and 'Implementor-name is a system-name; thus the formation of an implementor-name is defined by the implementor' (§1985:C.2 item 12). The 1985 text fixes no implementor-name, so a program that declares a mnemonic-name in its Configuration Section (to reference it from a contained program) spells a word some conforming implementation refuses or binds to another device or switch (CONSOLE, UPSI-7, SWITCH-1, C01 are each some implementor's). And every reference to a mnemonic-name (DISPLAY UPON, ACCEPT FROM, WRITE ADVANCING, a switch's ON/OFF STATUS condition) acts on the device, channel or switch the implementor associates with the name, whose effect is the implementor's too (§1985:VI.6.10.4 GR2 for a device: the existing test's DISPLAY UPON CON-DEV is withdrawn for it, kb/Work PB6904). No source text can both declare a mnemonic-name and be a program of every conforming implementation.",
       "refuted": "conformance-suite/implementor-only-refutations/pb7024.jsonl"
     },
-    "1985-SR-XIV.3.6.3-4": {
-      "citation": "§1985:XIV.3.6.3 SR4",
-      "quote": "the name is identified with a particular feature specified by the implementor",
-      "argument": "(a) The row owes an accepted test of the legal form, a SEND statement with a defined mnemonic-name. The only way to define one is the SPECIAL-NAMES entry 'implementor-name IS mnemonic-name', and an implementor-name is a system-name: \"Rules for the formation of a system-name are defined by the implementor\" (§1985:IV.4.2.2.1.2). Which implementor-names exist and what feature each names is the implementor's, so no program with a defined mnemonic-name is a legal form on every implementation. (b) A SEND statement whose ADVANCING phrase holds a word the program defines nowhere is illegal whatever the implementor's names are, since \"The mnemonic-name is defined in the SPECIAL-NAMES paragraph\"; the named test shows that.",
-      "refusal": [
-        "1985-SR-XIV_3_6_3-4"
-      ],
-      "refuted": "conformance-suite/implementor-only-refutations/1985-beside-refusal.jsonl"
-    },
     "1985-GR-VI.5.13.4-10": {
       "citation": "§1985:VI.5.13.4 GR10",
       "quote": "Any rules for synchronization of the records of a data file, as this affects the synchronization of elementary items, will be specified by the implementor",

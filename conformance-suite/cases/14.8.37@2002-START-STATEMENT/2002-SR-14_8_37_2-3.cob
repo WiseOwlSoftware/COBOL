@@ -1,33 +1,39 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_37_2-3
-      *> rules: [2002-SR-14.8.37.2-3, 2014-SR-14.9.37.2-3]
+      *> rules: [SR-14.9.41.3-3, 2014-SR-14.9.37.2-3,
+      *>    2002-SR-14.8.37.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-14_8_37_2-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.37.2 SR3 (START statement). A refusal: the rule
-      *> forbids line 20 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL0862 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.41.3 SR3. The KEY phrase of the marked START
+      *> statement has the relational operator IS NOT EQUAL TO, the
+      *> first of the two the rule excepts.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. STARTNE.
+       PROGRAM-ID. STNEQ.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT OPTIONAL RFILE ASSIGN TO "RFILE.DAT"
+           SELECT RFILE ASSIGN TO "STNEQ.DAT"
                ORGANIZATION IS RELATIVE
                ACCESS MODE IS DYNAMIC
-               RELATIVE KEY IS WS-KEY.
+               RELATIVE KEY IS RKEY.
        DATA DIVISION.
        FILE SECTION.
-       FD RFILE.
-       01 RREC PIC X(10).
+       FD  RFILE.
+       01  RREC PIC X(4).
        WORKING-STORAGE SECTION.
-       01 WS-KEY PIC 9(4).
+       01  RKEY PIC 9(4) VALUE 1.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN INPUT RFILE.
-           MOVE 1 TO WS-KEY.
-           START RFILE KEY IS NOT EQUAL TO WS-KEY.
-           CLOSE RFILE.
+       MAIN-P.
+           OPEN OUTPUT RFILE
+           MOVE "AAAA" TO RREC
+           WRITE RREC INVALID KEY CONTINUE END-WRITE
+           CLOSE RFILE
+           OPEN INPUT RFILE
+<<         START RFILE KEY IS NOT EQUAL TO RKEY
+               INVALID KEY CONTINUE
+           END-START
+           CLOSE RFILE
+           DISPLAY "DONE"
            STOP RUN.

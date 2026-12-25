@@ -24,7 +24,7 @@
            MOVE "0505aaa0606bbb0707ccc0808ddd0909eee" TO T
 <<         SEARCH ALL E
                AT END DISPLAY "NONE"
-               WHEN K2 (IX) = 05
+               WHEN K2 OF E (IX) = 05
                    DISPLAY "HIT"
            END-SEARCH.
            STOP RUN.

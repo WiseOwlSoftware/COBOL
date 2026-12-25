@@ -1,12 +1,14 @@
       *>--- conformance-case
       *> id: pb445-search-all-skips-preceding-key-control
       *> rules: [SR-14.9.37.3-11, 2014-SR-14.9.34.2-9,
-      *>    2002-SR-14.8.34.2-9, 1985-SR-VI.6.22.3-4]
+      *>    2002-SR-14.8.34.2-6, 2002-SR-14.8.34.2-9,
+      *>    1985-SR-VI.6.22.3-4]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> Control of pb445-search-all-skips-preceding-key: the WHEN
-      *> phrase refers to both keys.
+      *> phrase refers to both keys, data-name-1 and data-name-2, and
+      *> each is qualified.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB445SEARCHALLSKIPSPRECEDINGK.
        DATA DIVISION.
@@ -23,7 +25,7 @@
            MOVE "0505aaa0606bbb0707ccc0808ddd0909eee" TO T
            SEARCH ALL E
                AT END DISPLAY "NONE"
-               WHEN K (IX) = 05 AND K2 (IX) = 05
+               WHEN K OF E (IX) = 05 AND K2 OF E (IX) = 05
                    DISPLAY "HIT"
            END-SEARCH.
            STOP RUN.
