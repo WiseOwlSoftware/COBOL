@@ -4,7 +4,7 @@
 *>    2014-GR-7.1-p7, 2014-GR-7.2-p7, 2014-GR-7.3.4-p1,
 *>    2014-GR-8.1.2-T2.3, 2014-GR-7.3.9.3-1, 2014-SR-8.3.1.1.1-1,
 *>    2014-GR-13.10.3-1, 2014-GR-13.10.3-2]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1368 / PB1228 - CONSTANT ... FROM compilation-variable-name-1 (ISO 13.10, 2002).

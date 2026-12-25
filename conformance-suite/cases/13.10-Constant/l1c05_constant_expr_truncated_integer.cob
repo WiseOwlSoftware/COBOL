@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c05_constant_expr_truncated_integer
       *> rules: [GR-13.10.4-3, GR-13.10.4-4, 2014-GR-13.10.3-4]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.10.4 GR4 — a constant AS arithmetic-expression is

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: validate_present_when_selects_the_items
-      *> rules: [DOC-A.4.14-5]
+      *> rules: [DOC-A.4.14-5, FMT-13.16.2]
       *> accept: {from: 2023}
       *> requires: [A.4.14]
       *> source-format: fixed

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-any-length-zero-length-by-content
-      *> rules: [2002-GR-13.16.2.3-1, 2014-GR-14.9.10.3-1]
+      *> rules: [2002-GR-13.16.2.3-1, 2014-GR-14.9.10.3-1,
+      *>    2002-FMT-13.14.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

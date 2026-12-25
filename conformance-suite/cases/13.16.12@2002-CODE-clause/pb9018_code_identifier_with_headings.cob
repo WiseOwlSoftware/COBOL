@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb9018_code_identifier_with_headings
-*> rules: [2002-GR-13.16.12.3-3, 2014-GR-13.18.12.3-3, GR-13.18.12.4-3]
+*> rules: [2002-GR-13.16.12.3-3, 2014-GR-13.18.12.3-3, GR-13.18.12.4-3,
+*>    FMT-13.18.16.2, 2014-FMT-13.18.16.1, 2002-FMT-13.16.15.1]
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free

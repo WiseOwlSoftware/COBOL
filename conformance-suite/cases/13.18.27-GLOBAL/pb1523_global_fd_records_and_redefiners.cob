@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb1523_global_fd_records_and_redefiners
-      *> rules: [GR-13.18.27.4-1, GR-13.18.27.4-3, 1985-GR-X.4.4.4-2,
-      *>    1985-GR-X.4.6.4-1]
-      *> accept: [85, 2002]
+      *> rules: [GR-13.18.27.4-1, GR-13.18.27.4-3,
+      *>    1985-GR-X.4.4.4-2, 1985-GR-X.4.6.4-1, GR-13.16.1-p1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO 13.18.27.4 GR1-GR3: a GLOBAL FD with several record descriptions and

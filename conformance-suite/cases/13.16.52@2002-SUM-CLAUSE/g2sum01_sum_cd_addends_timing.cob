@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2sum01_sum_cd_addends_timing
       *> rules: [2002-GR-13.16.52.3-6, 2002-GR-13.16.52.3-7,
-      *>    2002-GR-13.16.52.3-9]
+      *>    2002-GR-13.16.52.3-9, 2002-GR-13.16.52.3-3]
       *> accept: [2002]
       *> requires: [A.1-159, communication-facility-removed-2014]
       *> source-format: fixed

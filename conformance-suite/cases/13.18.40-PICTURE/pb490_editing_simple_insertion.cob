@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb490_editing_simple_insertion
 *> rules: [GR-13.18.40.4-7, GR-13.18.40.5-1, GR-13.18.40.5-2,
-*>    GR-13.18.40.5-3, GR-13.18.40.5-6, GR-8.5.2.4-p2]
+*>    GR-13.18.40.5-3, GR-13.18.40.5-6, GR-8.5.2.4-p2, FMT-13.18.40.2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

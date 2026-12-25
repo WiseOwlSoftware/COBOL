@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: GR-8_5_1_3_2-2
       *> rules: [GR-8.5.1.3.2-2, 2014-FMT-13.6.1, 2014-FMT-13.7.1,
-      *>    2014-GR-13.18.33.3-2, 2014-SR-13.18.33.2-5]
-      *> accept: {from: 2014}
+      *>    2014-GR-13.18.33.3-2, 2014-SR-13.18.33.2-5,
+      *>    GR-13.18.33.4-2, 2002-GR-13.16.31.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.5.1.3.2 GR2 (Levels). An output test: the program must

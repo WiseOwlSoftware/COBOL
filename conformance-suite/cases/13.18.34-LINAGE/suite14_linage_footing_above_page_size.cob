@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_linage_footing_above_page_size
       *> rules: [GR-13.18.34.4-6, 2014-GR-13.18.34.3-6,
-      *>    2002-GR-13.16.32.3-6]
+      *>    2002-GR-13.16.32.3-6, GR-13.18.34.4-3,
+      *>    2014-GR-13.18.34.3-3, 2002-GR-13.16.32.3-3]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11, A.4.12]
       *> source-format: fixed

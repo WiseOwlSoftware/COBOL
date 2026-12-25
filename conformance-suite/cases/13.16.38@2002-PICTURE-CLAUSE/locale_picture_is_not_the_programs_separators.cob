@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: locale_picture_is_not_the_programs_separators
       *> rules: [2002-GR-13.16.38.4-11, 2002-GR-13.16.38.3-15,
-      *>    2014-GR-13.18.40.3-15]
-      *> accept: [2002, 2014]
+      *>    2014-GR-13.18.40.3-15, GR-13.18.40.4-16]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
