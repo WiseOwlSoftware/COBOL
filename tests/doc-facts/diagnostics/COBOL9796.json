@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9796",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "screen-numeric-field-narrow",
+      "severity": "warning",
+      "title": "A numeric screen item has values its field cannot show. The field has the character positions of the PICTURE, and the item appears as an argument of NUMVAL (ISO §2023:14.9.1.4 GR22): with the decimal separator when it has decimal places, and with a minus sign when it is negative. An assumed decimal point, a P, or a sign that is not SIGN SEPARATE has no character position, so such a value appears as asterisks. No value is lost. A numeric-edited PICTURE, the SIGN SEPARATE clause or more integer positions give every value a place.",
+      "rule": "ISO §2023:14.9.1.4 GR14 / §2023:14.9.1.4 GR22",
+      "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
+    }
+  ]
+}
