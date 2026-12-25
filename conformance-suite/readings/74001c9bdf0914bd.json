@@ -1,0 +1,7 @@
+{"rule-digest": "74001c9bdf0914bd",
+ "parts": [
+  {"id": "string", "text": "STRING", "observable": "yes", "restricts": "no"},
+  {"id": "unstring", "text": "UNSTRING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1-7", "test-digest": "e2a58cdc1934fb25", "shows": ["string"], "how": "read", "reader": "opus"},
+  {"test": "g85_x41", "test-digest": "344f85a7849a2376", "shows": ["string", "unstring"], "how": "read", "reader": "opus"}]}

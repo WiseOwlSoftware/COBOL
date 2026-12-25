@@ -1,0 +1,7 @@
+{"rule-digest": "b87c940900bd0437",
+ "parts": [
+  {"id": "global", "text": "USE GLOBAL BEFORE REPORTING", "observable": "yes", "restricts": "no"},
+  {"id": "plain", "text": "USE BEFORE REPORTING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-X_5_6_3-1", "test-digest": "1dca42d1699f8ef8", "shows": ["plain"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_global_use_declaratives_85", "test-digest": "60bb7eedcda5534f", "shows": ["global"], "how": "read", "reader": "opus"}]}

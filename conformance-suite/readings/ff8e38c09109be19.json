@@ -1,0 +1,6 @@
+{"rule-digest": "ff8e38c09109be19",
+ "parts": [
+  {"id": "undefined", "text": "the result of a reference to incompatible content", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.4.7", "quote": "then the result of such a reference is undefined"},
+  {"id": "class-condition", "text": "a class condition may refer to incompatible content", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_4_7-p1", "test-digest": "f48748c827c34233", "shows": ["class-condition"], "how": "read", "reader": "opus"}]}

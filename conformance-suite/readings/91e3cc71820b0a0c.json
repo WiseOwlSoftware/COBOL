@@ -1,0 +1,7 @@
+{"rule-digest": "91e3cc71820b0a0c",
+ "parts": [
+  {"id": "class", "text": "a class inherits the convention of its first class; seen only with a convention other than COBOL", "observable": "implementor", "restricts": "no", "clause": "§2014:11.9.6.3", "quote": "the meaning of the entry convention is implementor-defined"},
+  {"id": "interface", "text": "an interface inherits that of its first interface; seen only with a convention other than COBOL", "observable": "implementor", "restricts": "no", "clause": "§2014:11.9.6.3", "quote": "the meaning of the entry convention is implementor-defined"},
+  {"id": "cobol", "text": "in all other cases it is COBOL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002_entry_convention_default_names", "test-digest": "99e00414dfd70a71", "shows": ["cobol"], "how": "read", "reader": "opus"}]}

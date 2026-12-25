@@ -1,0 +1,5 @@
+{"rule-digest": "fff00c489f786a4c",
+ "parts": [
+  {"id": "standard", "text": "without FROM the standard device is used", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.5.4", "quote": "the device that the implementor specifies as standard is used"}],
+ "pairs": [
+  {"test": "w85_pb7151_accept_formats", "test-digest": "adb2aa46fa1aeed3", "shows": [], "how": "read", "reader": "opus"}]}

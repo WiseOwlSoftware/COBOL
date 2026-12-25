@@ -1,0 +1,7 @@
+{"rule-digest": "74afb652d58a5a2a",
+ "parts": [
+  {"id": "category", "text": "LC_NUMERIC is a locale category, named so", "observable": "yes", "restricts": "no"},
+  {"id": "behavior", "text": "LC_NUMERIC affects numeric formatting: outside COBOL", "observable": "no", "restricts": "no", "clause": "§2023:8.2.1", "quote": "The locale categories LC_MESSAGES and LC_NUMERIC are not used directly by COBOL"}],
+ "pairs": [
+  {"test": "2002-GR-8_2-T1_5", "test-digest": "7b5661a0ebbb51c8", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_2_1-p13", "test-digest": "3916b45d520c9a23", "shows": ["category"], "how": "read", "reader": "opus"}]}

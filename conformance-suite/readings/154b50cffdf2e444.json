@@ -1,0 +1,11 @@
+{"rule-digest": "154b50cffdf2e444",
+ "parts": [
+  {"id": "alphanumeric-group", "text": "an alphanumeric group item as an elementary alphanumeric data item", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "a class alphabetic operand as class alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "national-group", "text": "a national group item as an elementary national data item", "observable": "yes", "restricts": "no"},
+  {"id": "bit-group", "text": "a bit group item as an elementary bit data item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_1-p4", "test-digest": "fd8c20e9b938eb90", "shows": ["bit-group"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_1-13", "test-digest": "eecf7518ad50404e", "shows": ["alphanumeric-group"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_1-7", "test-digest": "1153e34ae0770800", "shows": ["alphabetic"], "how": "read", "reader": "opus"},
+  {"test": "national_group_compared_in_the_national_sequence", "test-digest": "e05c31ab62f8d88c", "shows": ["national-group"], "how": "read", "reader": "opus"}]}

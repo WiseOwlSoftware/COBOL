@@ -1,0 +1,8 @@
+{"rule-digest": "2cf82e46bc5713e4",
+ "parts": [
+  {"id": "legal", "text": "a division header may start at any position of area A", "observable": "yes", "restricts": "no"},
+  {"id": "area", "text": "in area B it is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-division-header-area-b-85", "test-digest": "a9dab718613952a4", "shows": ["area"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-division-header-column-11-85", "test-digest": "bdb55ec8d5ac539c", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-identification-header-area-b-85", "test-digest": "8c9584be3958d15e", "shows": ["area"], "how": "read", "reader": "opus"}]}

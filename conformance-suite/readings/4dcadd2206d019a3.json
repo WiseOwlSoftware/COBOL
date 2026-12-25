@@ -1,0 +1,9 @@
+{"rule-digest": "4dcadd2206d019a3",
+ "parts": [
+  {"id": "input", "text": "05 for OPEN INPUT of an optional file that is absent", "observable": "yes", "restricts": "no"},
+  {"id": "create", "text": "05 for OPEN I-O or EXTEND, and the file is created", "observable": "yes", "restricts": "no"},
+  {"id": "delete-file", "text": "05 for DELETE FILE of a file that is not available", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "delete_file_absent", "test-digest": "bdc250865afdc5d5", "shows": ["delete-file"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["create"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["input"], "how": "read", "reader": "opus"}]}

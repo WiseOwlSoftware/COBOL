@@ -1,0 +1,13 @@
+{"rule-digest": "21feb0e63ef88b59",
+ "parts": [
+  {"id": "others-input", "text": "other file connectors may open the file for input", "observable": "yes", "restricts": "no"},
+  {"id": "refused-self", "text": "the OPEN is refused when the file is open elsewhere in another mode than input", "observable": "yes", "restricts": "no"},
+  {"id": "refused-later", "text": "a later OPEN in another mode than input is refused", "observable": "yes", "restricts": "no"},
+  {"id": "locks", "text": "record locks are in effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_14-2", "test-digest": "88356d1983d18443", "shows": ["others-input", "refused-self", "refused-later", "locks"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_14-2-2", "test-digest": "6a5f0c2b4f2ca755", "shows": ["others-input", "refused-later", "locks"], "how": "read", "reader": "opus"},
+  {"test": "pb1587_write_released_line_sequential", "test-digest": "fd2b11f72d238956", "shows": ["others-input", "refused-self"], "how": "read", "reader": "opus"},
+  {"test": "pb683_open_sharing_read_only", "test-digest": "2439781324ff8bdf", "shows": ["locks"], "how": "read", "reader": "opus"},
+  {"test": "pb771_keyed_file_lock_2023", "test-digest": "a9fe4c26b2fee240", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record_locks_under_each_sharing_mode", "test-digest": "7dea60ffe987b556", "shows": ["locks"], "how": "read", "reader": "opus"}]}

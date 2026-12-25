@@ -1,0 +1,7 @@
+{"rule-digest": "9cb03d2dfdb064f5",
+ "parts": [
+  {"id": "clause", "text": "an output file whose description contains a REPORT clause", "observable": "yes", "restricts": "no"},
+  {"id": "contents", "text": "its records are written under control of the RWCS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p159", "test-digest": "b008b9774f415ad3", "shows": ["clause", "contents"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p258", "test-digest": "238b06fee0953954", "shows": [], "how": "read", "reader": "opus"}]}

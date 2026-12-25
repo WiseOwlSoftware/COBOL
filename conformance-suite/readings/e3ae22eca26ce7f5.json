@@ -3,4 +3,6 @@
   {"id": "range", "text": "the range of the procedure takes in what CALL, GO TO, PERFORM and declaratives reach", "observable": "yes", "restricts": "no"},
   {"id": "active", "text": "a sort statement in the range: EC-SORT-MERGE-ACTIVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_36_3-12", "test-digest": "1facfaaca74d8737", "shows": ["range", "active"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-14_9_36_3-13", "test-digest": "29e3fa2c5a7c0b34", "shows": ["active"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["range"], "how": "read", "reader": "claude-opus-5-6"}]}

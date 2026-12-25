@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "2002-GR-16_1_1_1-1", "test-digest": "d1f99d20514cd506", "shows": ["storage", "initial", "reference"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "oo_instance_data", "test-digest": "206f7e7d4df00cfe", "shows": ["storage", "initial", "reference"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "oo_object_file_two_instances", "test-digest": "427da8f41553e13c", "shows": ["storage", "reference"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1548_standard_class_base", "test-digest": "c4b91f3430a1500c", "shows": ["initial", "reference"], "how": "read", "reader": "claude-opus-5-6"}]}

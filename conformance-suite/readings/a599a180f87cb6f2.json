@@ -1,0 +1,6 @@
+{"rule-digest": "a599a180f87cb6f2",
+ "parts": [
+  {"id": "created", "text": "the factory object exists, with its initial values, when it is first referenced", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_14_1-p1", "test-digest": "75896ef7c22daca1", "shows": ["created"], "how": "read", "reader": "opus"},
+  {"test": "GR-9_3_6-2", "test-digest": "16f83cd93e865036", "shows": ["created"], "how": "read", "reader": "opus"}]}

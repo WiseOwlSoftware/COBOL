@@ -1,0 +1,15 @@
+{"rule-digest": "ee442b448a813f27",
+ "parts": [
+  {"id": "one-of", "text": "the data item referenced by identifier-4 shall be one of the following", "observable": "yes", "restricts": "yes"},
+  {"id": "only-to-only", "text": "the data item referenced by identifier-4 shall be described with the ONLY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "only-same-class", "text": "shall be the same as the object-class-name specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
+  {"id": "subclass", "text": "the object-class-name specified in the description of the data item referenced by identifier-4 shall reference the same class or a subclass of the class specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "the presence or absence of the FACTORY phrase shall be the same as in the description of the data item referenced by identifier-3; b)", "observable": "yes", "restricts": "yes"},
+  {"id": "active-class-only", "text": "an object reference described with an ACTIVE-CLASS phrase, subject to the following rules: 1. the data item referenced by identifier-3 shall not be described with the ONLY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "active-class-class", "text": "the class containing the data item referenced by identifier-4 shall be the same class or a subclass of the class specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
+  {"id": "active-class-factory", "text": "the presence or absence of the FACTORY phrase shall be the same as in the description of the data item referenced by identifier-3; c)", "observable": "yes", "restricts": "yes"},
+  {"id": "self-only", "text": "the predefined object reference SELF, subject to the following rules: 1. the data item referenced by identifier-3 shall not be described with the ONLY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "self-class", "text": "the class containing the SET statement shall be the same class or a subclass of the class specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
+  {"id": "self-instance", "text": "the method containing the SET statement shall be defined in the instance definition of its containing class", "observable": "yes", "restricts": "yes"},
+  {"id": "self-factory", "text": "the method containing the SET statement shall be defined in the factory definition of its containing class", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

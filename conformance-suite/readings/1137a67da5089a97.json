@@ -1,0 +1,6 @@
+{"rule-digest": "1137a67da5089a97",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:12.3.6.4 GR4", "quote": "the object computer is defined by the implementor"}],
+ "pairs": [
+  {"test": "g85_f04_02", "test-digest": "503fb05e52ae7807", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb77_move_past_the_carrier", "test-digest": "63fd965af7dfaec9", "shows": [], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,6 @@
   {"id": "change", "text": "a change of identifier-1 during the PERFORM does not alter the number", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb440_perform_empty_range_2023", "test-digest": "89d2804e195a3e87", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb86_perform_times_function_count", "test-digest": "17b6afd9b7dfd088", "shows": ["count"], "how": "read", "reader": "opus"},
+  {"test": "perform_times_count_is_taken_at_start", "test-digest": "cd2a1f0bfc99a5e4", "shows": ["count", "none", "change"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "9c398ab84e90c9ec",
+ "parts": [
+  {"id": "omitted", "text": "If the word OMITTED is specified, the omitted-argument condition for that parameter evaluates to TRUE", "observable": "yes", "restricts": "no"},
+  {"id": "trailing", "text": "If a trailing argument is omitted, the omitted-argument condition for that parameter evaluates to TRUE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_2_4-7", "test-digest": "1c717ff4c932da2f", "shows": ["omitted", "trailing"], "how": "read", "reader": "opus"},
+  {"test": "omitted_in_function_method_and_program", "test-digest": "6775cd1a719a3ba9", "shows": ["omitted", "trailing"], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["omitted", "trailing"], "how": "read", "reader": "opus"}]}

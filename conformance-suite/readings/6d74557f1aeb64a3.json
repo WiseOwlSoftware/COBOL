@@ -1,0 +1,6 @@
+{"rule-digest": "6d74557f1aeb64a3",
+ "parts": [
+  {"id": "names", "text": "a paragraph-name names a paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "equivalent", "text": "it is the same name only with the same sequence and number of characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_1_1_3-p1", "test-digest": "5c7c73374a89894d", "shows": ["names", "equivalent"], "how": "read", "reader": "opus"}]}

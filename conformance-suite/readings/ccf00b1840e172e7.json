@@ -1,0 +1,4 @@
+{"rule-digest": "ccf00b1840e172e7",
+ "parts": [
+  {"id": "rule", "text": "Qualification requirements for PAGE-COUNTER and LINE-COUNTER are defined by 8.4.2.2, Qualification.", "observable": "no", "restricts": "no", "clause": "§2023:8.4.3.15.3", "quote": "Qualification requirements for PAGE-COUNTER and LINE-COUNTER are defined by 8.4.2.2, Qualification."}],
+ "pairs": []}

@@ -1,0 +1,5 @@
+{"rule-digest": "97ccaf46d2c95df8",
+ "parts": [
+  {"id": "rule", "text": "unrelated Linkage items need not be grouped and are defined in separate entries of level-number 77", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_4_1-p1", "test-digest": "bab266d24209b1f5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

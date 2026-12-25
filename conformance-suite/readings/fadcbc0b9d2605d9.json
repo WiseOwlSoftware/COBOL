@@ -1,0 +1,17 @@
+{"rule-digest": "fadcbc0b9d2605d9",
+ "parts": [
+  {"id": "subscript-literal", "text": "subscripting consists of only fixed-point numeric literals or arithmetic expressions of them, no data item", "observable": "yes", "restricts": "yes"},
+  {"id": "refmod-literal", "text": "reference modification consists of only fixed-point numeric literals or arithmetic expressions of them, no data item", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-point", "text": "the literals are fixed-point", "observable": "yes", "restricts": "yes"},
+  {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_2_2_2-12", "test-digest": "004df9ca3f785a94", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "function-bit-slice-leftmost-position-is-an-item", "test-digest": "a7f34ee2b5be43aa", "shows": ["refmod-literal"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-slice-not-byte-aligned", "test-digest": "5a7e60faff6c5dbd", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "function_bit_argument_reference_modified_control", "test-digest": "d50bd38f35bdb17a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-bit-exponentiation", "test-digest": "58f88d049bd8ca9b", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-bit-floating-literal", "test-digest": "2e29e0c97e7c1220", "shows": ["fixed-point"], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-bit-subscript-item", "test-digest": "ec5831128d726280", "shows": ["subscript-literal"], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-pointer-bit-subscript", "test-digest": "a97d47076054c3da", "shows": ["subscript-literal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_function_bit_argument_control", "test-digest": "6b7d3e4f525118a9", "shows": [], "how": "read", "reader": "opus"}]}

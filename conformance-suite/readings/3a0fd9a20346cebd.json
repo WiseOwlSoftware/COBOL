@@ -1,0 +1,5 @@
+{"rule-digest": "3a0fd9a20346cebd",
+ "parts": [
+  {"id": "rule", "text": "the program-name of a program without the common attribute is referenced only by statements of the directly containing program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-X_1_3_8_1-1", "test-digest": "23d6797a843f9c6f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

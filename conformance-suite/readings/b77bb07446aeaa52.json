@@ -1,0 +1,5 @@
+{"rule-digest": "b77bb07446aeaa52",
+ "parts": [
+  {"id": "ref", "text": "names the page of the clause", "observable": "no", "restricts": "no", "clause": "§1985:XVI.2.2.4", "quote": "The SEGMENT-LIMIT clause is presented on page XVI-5."}],
+ "pairs": [
+  {"test": "1985-GR-XVI_2_2_4-3", "test-digest": "e14521c8fd6016c6", "shows": [], "how": "read", "reader": "opus"}]}

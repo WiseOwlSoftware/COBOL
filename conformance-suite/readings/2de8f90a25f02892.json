@@ -1,0 +1,8 @@
+{"rule-digest": "2de8f90a25f02892",
+ "parts": [
+  {"id": "identifies", "text": "a locale-name identifies a locale", "observable": "yes", "restricts": "no"},
+  {"id": "defined", "text": "it is defined in the SPECIAL-NAMES paragraph", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb64t1-alphabet-locale-name-undeclared", "test-digest": "f7edb188226361da", "shows": ["defined"], "how": "read", "reader": "opus"},
+  {"test": "suite14_locale_clause_external_locale_name", "test-digest": "1ba48d540b92e53f", "shows": ["identifies"], "how": "read", "reader": "opus"},
+  {"test": "suite14_locale_date_by_locale_name", "test-digest": "eaac14fa9a0a403e", "shows": ["identifies"], "how": "read", "reader": "opus"}]}

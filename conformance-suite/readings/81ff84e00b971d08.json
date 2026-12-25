@@ -1,0 +1,4 @@
+{"rule-digest": "81ff84e00b971d08",
+ "parts": [
+  {"id": "rule", "text": "Object properties are defined by 8.4.2.9, Object property.", "observable": "no", "restricts": "no", "clause": "§2014:8.4.2.1.2", "quote": "Object properties are defined by 8.4.2.9, Object property."}],
+ "pairs": []}

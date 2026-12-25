@@ -1,0 +1,13 @@
+{"rule-digest": "056e44dd16ee1c9d",
+ "parts": [
+  {"id": "exists", "text": "OVERRIDE of a method that no superclass has is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "signature", "text": "so is OVERRIDE when the superclass has a method of the name with another signature only", "observable": "yes", "restricts": "yes"},
+  {"id": "final", "text": "OVERRIDE of a FINAL method is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-11_7_4-2", "test-digest": "8c93687da9ea0897", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7811_redefined_and_overridden_methods", "test-digest": "7e83655c3cecdfd3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7813_final_method_of_other_signature", "test-digest": "1d98fdb0afa80320", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-override-of-interface-method", "test-digest": "8ef63f476182752d", "shows": ["exists"], "how": "read", "reader": "opus"},
+  {"test": "suite14_implemented_method_without_override", "test-digest": "9cb57b9ba614a53b", "shows": [], "how": "read", "reader": "opus"}]}

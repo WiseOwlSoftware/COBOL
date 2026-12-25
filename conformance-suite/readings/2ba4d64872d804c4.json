@@ -1,0 +1,8 @@
+{"rule-digest": "2ba4d64872d804c4",
+ "parts": [
+  {"id": "source", "text": "COLUMN, PICTURE and SOURCE give extent and contents", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "COLUMN, PICTURE and VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "sum", "text": "COLUMN, PICTURE and SUM", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5022_report_sum_crossfoot_same_group", "test-digest": "7e410f7b6527e420", "shows": ["source", "sum"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_printable_item_85", "test-digest": "ae1796b3ae43c547", "shows": ["source", "value"], "how": "read", "reader": "opus"}]}

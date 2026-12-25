@@ -5,4 +5,22 @@
   {"id": "b1", "text": "otherwise the item in source element A, if A declares the name", "observable": "yes", "restricts": "no"},
   {"id": "b2", "text": "otherwise the item in the containing source element, applied to further containing elements until one is found", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["a"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_4_5_1-3", "test-digest": "e94f5b9b2325d984", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_4_5_1-3", "test-digest": "15096e903af5531a", "shows": ["b2"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_4_5_1-3-2", "test-digest": "dc13c2fd64e1b70f", "shows": ["one-local"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_4_5_1-3-2-control", "test-digest": "aeabc56571ac0880", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "global-record-under-a-redeclared-file-name", "test-digest": "ca11d31fd494f83e", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb1047_global_constant_nearer_data_name", "test-digest": "532bef9541c3bc51", "shows": ["b1"], "how": "read", "reader": "opus"},
+  {"test": "pb1047_nearest_declaring_element", "test-digest": "fa841e845bcd63d7", "shows": ["a", "b1"], "how": "read", "reader": "opus"},
+  {"test": "pb4196-contained-data-item-nearer-than-global-report-entry", "test-digest": "219982b8b31f9224", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb4196-contained-qualified-reference-reaches-global-data-item-beside-report-entry", "test-digest": "dad7db718b39b4a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4432_container_global_condition_name_beside_other_index_name", "test-digest": "28aa032b9c899889", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4432_own_condition_name_beside_container_global_index_name", "test-digest": "9f3e722848ad8e27", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-default-contained-subscripted", "test-digest": "ffb0b6ca9b9a3663", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-destination-contained-hidden", "test-digest": "5d12f1d2d1e45cca", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb5786_own_data_item_beside_container_global_file_record", "test-digest": "f378875e905359a2", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb5786_own_file_name_beside_container_global_data_item", "test-digest": "3e01bb613e5ba8f4", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb6277-own-report-name-beside-container-global-report-sum-counter", "test-digest": "af95d2745d3ebbf2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7907_own_data_item_hides_container_global_record_key_name", "test-digest": "a0ffe58427913571", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb7907_record_key_name_beside_other_own_item", "test-digest": "d4c0c20fb7d574cc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7907_record_key_name_nearest_declaring_element", "test-digest": "f26f57cec4d88650", "shows": ["a", "b1"], "how": "read", "reader": "opus"}]}

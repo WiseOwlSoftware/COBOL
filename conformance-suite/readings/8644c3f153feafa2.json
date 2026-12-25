@@ -1,0 +1,8 @@
+{"rule-digest": "8644c3f153feafa2",
+ "parts": [
+  {"id": "spaces", "text": "A blank line is one that contains nothing but space characters", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "or is a line with zero character positions", "observable": "yes", "restricts": "no"},
+  {"id": "anywhere", "text": "A blank line may appear anywhere in a compilation group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-6_3_2-p1", "test-digest": "ecd49e2a4a15da60", "shows": ["spaces", "zero", "anywhere"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["zero", "anywhere"], "how": "read", "reader": "claude-opus-5-6"}]}

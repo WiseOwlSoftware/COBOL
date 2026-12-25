@@ -1,0 +1,16 @@
+{"rule-digest": "d262788ddc3fb929",
+ "parts": [
+  {"id": "valid", "text": "the combinations the table shows as valid", "observable": "yes", "restricts": "no"},
+  {"id": "no", "text": "the combinations the table shows as No", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_23_4-5", "test-digest": "160916f870f80d2b", "shows": ["valid"], "how": "read", "reader": "opus"},
+  {"test": "pb5978-set-index-data-item-cites-gr3b-85", "test-digest": "5363ce26bc69df94", "shows": ["no"], "how": "read", "reader": "opus"},
+  {"test": "pb5978-set-index-data-item-cites-gr3b-85-control", "test-digest": "b246d7c4d80b033b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5978-set-integer-item-cites-gr3c-85", "test-digest": "54c20bddd5a560b3", "shows": ["no"], "how": "read", "reader": "opus"},
+  {"test": "pb5978-set-integer-item-cites-gr3c-85-control", "test-digest": "d995ef21bd1e7d53", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-set-index-data-item-to-integer-item", "test-digest": "6b5aca5646bdcdba", "shows": ["no"], "how": "read", "reader": "opus"},
+  {"test": "r85-set-index-data-item-to-integer-item-control", "test-digest": "33509a7f4071aece", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-set-integer-item-to-index-data-item", "test-digest": "f26a3438df98d7d4", "shows": ["no"], "how": "read", "reader": "opus"},
+  {"test": "r85-set-integer-item-to-index-data-item-control", "test-digest": "5ef5ba458ed19f0b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-set-integer-item-to-integer-item", "test-digest": "f861751db1e4a530", "shows": ["no"], "how": "read", "reader": "opus"},
+  {"test": "r85-set-integer-item-to-integer-item-control", "test-digest": "184c18eccc45bd94", "shows": [], "how": "read", "reader": "opus"}]}

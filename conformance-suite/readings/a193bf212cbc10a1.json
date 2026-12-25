@@ -1,0 +1,13 @@
+{"rule-digest": "a193bf212cbc10a1",
+ "parts": [
+  {"id": "file", "text": "SAME AREA", "observable": "yes", "restricts": "no"},
+  {"id": "record", "text": "SAME RECORD AREA", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "SAME SORT AREA", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge", "text": "SAME SORT-MERGE AREA", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "more than one file-name-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_4_6_4_4-4", "test-digest": "8af23a2936d1ba2d", "shows": ["sort", "several"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_6_4_3-1", "test-digest": "f47e832c1bc0c993", "shows": ["sort", "sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_6_4_3-2", "test-digest": "73a242ecce73e517", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "suite02-multiple-file-tape-control", "test-digest": "a3e62a54dbc58787", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "suite02-rerun-control", "test-digest": "6c01ea78bbfe8643", "shows": ["file"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "116c2cee0f7490d0",
+ "parts": [
+  {"id": "numeric", "text": "an item numeric by its PICTURE is of category numeric", "observable": "yes", "restricts": "no"},
+  {"id": "not-bwz", "text": "not when BLANK WHEN ZERO is specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2_9-1", "test-digest": "a914da9f7e00d9c0", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_12-1", "test-digest": "95efd8416985c4d8", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "g85_y92", "test-digest": "f4988da8c4d7ef0e", "shows": ["not-bwz"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_numeric_category_bwz", "test-digest": "2936d359b3a724e5", "shows": ["numeric", "not-bwz"], "how": "read", "reader": "opus"},
+  {"test": "pb509_blank_when_zero_relation", "test-digest": "ce8c2ad9cd9c062d", "shows": ["not-bwz"], "how": "read", "reader": "opus"}]}

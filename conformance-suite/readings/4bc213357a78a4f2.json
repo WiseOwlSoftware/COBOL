@@ -3,4 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_5_1_5_4-1", "test-digest": "880739426e8554f5", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"},
+  {"test": "g85_bf04_01", "test-digest": "1304404cba2fff4b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "synchronized_items_keep_their_values", "test-digest": "b3a3864b958c524e", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

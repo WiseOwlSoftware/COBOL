@@ -1,0 +1,6 @@
+{"rule-digest": "7a06485c2ed293d0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w70c_pb1268_dynamic_table_bound_subscript", "test-digest": "75716d77d589ff3d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

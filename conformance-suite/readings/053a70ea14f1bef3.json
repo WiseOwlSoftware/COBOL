@@ -1,0 +1,7 @@
+{"rule-digest": "053a70ea14f1bef3",
+ "parts": [
+  {"id": "same", "text": "an interface conforms to itself", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "different interfaces conform if and only if the listed conditions hold", "observable": "no", "restricts": "no", "clause": "§2002:9.3.7.1.2", "quote": "interface-1 conforms to interface-2 if and only if the following conditions are satisfied"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_7_1_2-p1", "test-digest": "e04a8f0c5309901f", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "suite14_object_parameters_same_description", "test-digest": "c330f1d3eb40965d", "shows": ["same"], "how": "read", "reader": "opus"}]}

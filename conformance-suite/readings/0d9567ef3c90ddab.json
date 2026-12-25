@@ -1,0 +1,8 @@
+{"rule-digest": "0d9567ef3c90ddab",
+ "parts": [
+  {"id": "characters", "text": "CHARACTERS: each character matched is replaced", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "ALL: each occurrence matched", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "LEADING: the first and successive contiguous occurrences where comparison began", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "FIRST: the leftmost occurrence, for each specification", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_18_4-15", "test-digest": "e557d521d75786e8", "shows": ["characters", "all", "leading", "first"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "98962cea7ed8ecdb",
+ "parts": [
+  {"id": "identifier", "text": "identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "series", "text": "a series of operands", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-X_5_3_2", "test-digest": "03fee52f97082c49", "shows": ["identifier", "literal", "series"], "how": "read", "reader": "opus"}]}

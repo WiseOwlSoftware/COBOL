@@ -1,0 +1,5 @@
+{"rule-digest": "0e51f1e09be14358",
+ "parts": [
+  {"id": "rule", "text": "an ALTER statement must be executed before a GO TO without procedure-name-1", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.15.4", "quote": "must be executed prior to the execution of this GO TO statement"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_15_4-2", "test-digest": "385c4608703f5944", "shows": ["rule"], "how": "read", "reader": "opus"}]}

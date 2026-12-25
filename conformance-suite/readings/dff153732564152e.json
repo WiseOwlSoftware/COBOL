@@ -1,0 +1,8 @@
+{"rule-digest": "dff153732564152e",
+ "parts": [
+  {"id": "used", "text": "the name stands where a class-name is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "it may stand nowhere else", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-GR-11_6_3-4", "test-digest": "046ebe04f4b48baf", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-11_6_3-4-control", "test-digest": "6663e0d161bd6778", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["used"], "how": "read", "reader": "opus"}]}

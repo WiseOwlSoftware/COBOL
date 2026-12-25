@@ -3,6 +3,7 @@
   {"id": "mode", "text": "If the open mode is some value other than I-O: '49', unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "closed", "text": "If the file is not open: '49', unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_33_3-2", "test-digest": "6c37c9f7e8716ef0", "shows": ["mode", "closed"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["mode"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "rewrite_open_mode_49", "test-digest": "1369991f5b546a57", "shows": ["mode", "closed"], "how": "read", "reader": "claude-opus-5-6"}]}

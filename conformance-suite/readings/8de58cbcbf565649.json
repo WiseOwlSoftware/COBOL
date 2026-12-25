@@ -1,0 +1,5 @@
+{"rule-digest": "8de58cbcbf565649",
+ "parts": [
+  {"id": "rule", "text": "a contained program is a separate program that may additionally reference certain resources of the containing program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f06_05", "test-digest": "6320fa8942511aed", "shows": ["rule"], "how": "read", "reader": "opus"}]}

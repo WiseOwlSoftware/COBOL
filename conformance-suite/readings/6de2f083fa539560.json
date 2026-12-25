@@ -1,0 +1,11 @@
+{"rule-digest": "6de2f083fa539560",
+ "parts": [
+  {"id": "one-set", "text": "a word belongs to only one set", "observable": "yes", "restricts": "yes"},
+  {"id": "unique", "text": "words of one set must be unique", "observable": "yes", "restricts": "yes"},
+  {"id": "numbers", "text": "segment-numbers and level-numbers are excepted", "observable": "yes", "restricts": "no"},
+  {"id": "qualified", "text": "a word made unique by qualification may be repeated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_1_1-L2_13", "test-digest": "ae09aab635cb7d4f", "shows": ["one-set"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_1_1-p4", "test-digest": "7503d6bf229a423f", "shows": ["numbers"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-udw-duplicate-section-name-85", "test-digest": "d40373cf67186400", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-udw-unique-qualified-85", "test-digest": "4844c127632c29a2", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

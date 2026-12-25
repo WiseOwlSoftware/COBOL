@@ -2,4 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "numeric-function-as-an-integer-argument", "test-digest": "f046e4f2797d8880", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_2_2-9", "test-digest": "ce24d34565479fd5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "numeric-function-as-an-integer-argument", "test-digest": "f046e4f2797d8880", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7653-folded-numeric-function-integer-arg-control", "test-digest": "9629f73a58b52541", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7653-folded-numeric-function-integer-arg-flagged", "test-digest": "fb3f8503a6bc3233", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "4f29c235290746a7",
+ "parts": [
+  {"id": "global", "text": "with and without GLOBAL", "observable": "yes", "restricts": "no"},
+  {"id": "words", "text": "EXCEPTION and ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "a series of file-names", "observable": "yes", "restricts": "no"},
+  {"id": "modes", "text": "INPUT, OUTPUT, I-O and EXTEND", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-X_5_5_2", "test-digest": "dbad7ebefa9d5b6a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_5_5_3-1-use-85", "test-digest": "da7ea5ce6cef8ac1", "shows": ["files"], "how": "read", "reader": "opus"},
+  {"test": "use-statement-modes-with-and-without-global-85", "test-digest": "6c7dd1c2d45a868b", "shows": ["global", "words", "modes"], "how": "read", "reader": "opus"}]}

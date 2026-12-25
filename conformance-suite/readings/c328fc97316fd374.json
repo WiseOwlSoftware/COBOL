@@ -5,4 +5,5 @@
   {"id": "assumed", "text": "The decimal point is treated as an assumed decimal point", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_2_2_1-3", "test-digest": "b7d9055004511372", "shows": ["one-point"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf01_02", "test-digest": "03c4185d5e064bcd", "shows": ["assumed"], "how": "read", "reader": "opus"},
   {"test": "literal-that-ends-with-its-decimal-point", "test-digest": "3897cd4fc8b8e4a4", "shows": ["not-rightmost"], "how": "read", "reader": "opus"}]}

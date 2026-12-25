@@ -1,0 +1,9 @@
+{"rule-digest": "0450cf3fddd27423",
+ "parts": [
+  {"id": "edited", "text": "the currency string is placed in the item", "observable": "yes", "restricts": "no"},
+  {"id": "de-edited", "text": "it is de-edited", "observable": "yes", "restricts": "no"},
+  {"id": "symbol", "text": "literal-8 is the symbol", "observable": "yes", "restricts": "no"},
+  {"id": "no-symbol", "text": "literal-7 is the symbol without the phrase", "observable": "yes", "restricts": "no"},
+  {"id": "lowercase", "text": "a lowercase symbol is its uppercase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002_currency_string_and_symbol", "test-digest": "6928c7c96ff154d7", "shows": ["edited", "de-edited", "symbol", "no-symbol", "lowercase"], "how": "read", "reader": "opus"}]}

@@ -5,6 +5,7 @@
   {"id": "group", "text": "any other move is an alphanumeric move without conversion from one internal representation to another", "observable": "yes", "restricts": "no"},
   {"id": "fill", "text": "the receiving area is filled without consideration for the items contained in it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "move_to_national_group_and_bit_group", "test-digest": "d5aacc1770f2a33e", "shows": ["national-bit-group"], "how": "read", "reader": "opus"},
   {"test": "pb3562_content_group_formal_usage_values", "test-digest": "7852cd194dfe0071", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4089_character_channel_into_redefines_alias", "test-digest": "59757bd100f75f8b", "shows": ["group", "fill"], "how": "read", "reader": "opus"},
   {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": ["elementary", "group", "fill"], "how": "read", "reader": "opus"}]}

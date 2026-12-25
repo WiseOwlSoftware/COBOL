@@ -1,0 +1,14 @@
+{"rule-digest": "bbbf60d4f6cb7fdf",
+ "parts": [
+  {"id": "anywhere", "text": "may be specified anywhere ... that a character-string or a separator ... may appear", "observable": "yes", "restricts": "no"},
+  {"id": "not-within", "text": "a COPY statement shall not appear within a COPY statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_1_2_2-1", "test-digest": "9e69c8950474d921", "shows": ["anywhere"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_2_3_4-12", "test-digest": "72f4cafb1fe15c46", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_3_3-1", "test-digest": "c110e3e30f343931", "shows": ["anywhere"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-replacing-introduces-a-copy-statement", "test-digest": "badba60af55b3640", "shows": ["not-within"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-within-a-copy-statement", "test-digest": "2a4a480787e49b06", "shows": ["not-within"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_nested_five_levels", "test-digest": "ef4b8a7dee27bb22", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_two_statements_partial_word", "test-digest": "edd38f9e6ca13ded", "shows": ["anywhere"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-debugging-line-no-mode", "test-digest": "000017572f332c33", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-copy-placement-debugging-mode", "test-digest": "192e779bc1fc7464", "shows": ["anywhere"], "how": "read", "reader": "claude-opus-5-6"}]}

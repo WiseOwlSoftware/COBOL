@@ -1,0 +1,13 @@
+{"rule-digest": "dd5746a4dbcdc1cf",
+ "parts": [
+  {"id": "named", "text": "commit and rollback apply to the files and data items the APPLY COMMIT clause names", "observable": "yes", "restricts": "no"},
+  {"id": "types", "text": "sequential, line sequential, relative and indexed files may be named", "observable": "yes", "restricts": "no"},
+  {"id": "excluded-report", "text": "a report file may not be named", "observable": "yes", "restricts": "yes"},
+  {"id": "excluded-sort", "text": "a sort-merge file may not be named", "observable": "yes", "restricts": "yes"},
+  {"id": "elements", "text": "the clauses of several runtime elements are in effect together, each once its element is invoked", "observable": "yes", "restricts": "no"},
+  {"id": "active-canceled", "text": "the clause of a canceled element stays active until a COMMIT or ROLLBACK", "observable": "yes", "restricts": "no"},
+  {"id": "active-initial", "text": "the clause of an exited initial program stays active until a COMMIT or ROLLBACK", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb2306_linage_page_rollback", "test-digest": "376cab72ecbff01b", "shows": ["named"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["named"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["named"], "how": "read", "reader": "claude-opus-5-6"}]}

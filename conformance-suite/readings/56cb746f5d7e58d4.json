@@ -1,0 +1,14 @@
+{"rule-digest": "56cb746f5d7e58d4",
+ "parts": [
+  {"id": "copy", "text": "shall not introduce a COPY statement", "observable": "yes", "restricts": "yes"},
+  {"id": "source-format", "text": "a SOURCE FORMAT directive", "observable": "yes", "restricts": "yes"},
+  {"id": "comment", "text": "a comment", "observable": "yes", "restricts": "no"},
+  {"id": "blank-line", "text": "or a blank line", "observable": "no", "restricts": "no", "clause": "§2023:7.2.3.4", "quote": "The resultant text after replacement shall be in logical free-form reference format"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_2_3-15", "test-digest": "bcabba2d97714154", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-7_1_2_3-15-copy-control", "test-digest": "ba6d9958525e04a0", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_2_3_4-13", "test-digest": "7188822ea07db98a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-replacing-introduces-a-copy-statement", "test-digest": "badba60af55b3640", "shows": ["copy"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-replacing-introduces-a-source-format-directive", "test-digest": "b2e086c908bf4bac", "shows": ["source-format"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_replacing_introduces_a_statement", "test-digest": "973ee56213791c13", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_replacing_introduces_no_comment", "test-digest": "6ac01d6b8b180cd7", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"}]}

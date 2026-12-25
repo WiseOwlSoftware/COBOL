@@ -1,0 +1,6 @@
+{"rule-digest": "cfa00aacf172cc71",
+ "parts": [
+  {"id": "f1", "text": "REPLACE pseudo-text series", "observable": "yes", "restricts": "no"},
+  {"id": "f2", "text": "REPLACE OFF", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-XII_3_2", "test-digest": "02a069ee85d3eae4", "shows": ["f1", "f2"], "how": "read", "reader": "opus"}]}

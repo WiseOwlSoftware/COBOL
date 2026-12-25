@@ -1,0 +1,9 @@
+{"rule-digest": "deb671f838862c24",
+ "parts": [
+  {"id": "state", "text": "after OPEN I-O the file is in the I-O mode", "observable": "yes", "restricts": "no"},
+  {"id": "until", "text": "the CLOSE without REEL or UNIT ends it", "observable": "yes", "restricts": "no"},
+  {"id": "reel", "text": "a CLOSE with REEL or UNIT does not", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p122-reel-85", "test-digest": "e91bfdc41382941f", "shows": ["reel"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p122-use-47-85", "test-digest": "bbebda20bb59ee43", "shows": ["state", "until"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p122-use-48-85", "test-digest": "5b48593ccf655520", "shows": ["state", "until"], "how": "read", "reader": "opus"}]}

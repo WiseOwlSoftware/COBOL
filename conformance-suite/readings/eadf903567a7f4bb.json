@@ -1,0 +1,5 @@
+{"rule-digest": "eadf903567a7f4bb",
+ "parts": [
+  {"id": "rule", "text": "END-RECEIVE delimits the scope of the RECEIVE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_receive_forms_accepted", "test-digest": "c15369f2edacf142", "shows": ["rule"], "how": "read", "reader": "opus"}]}

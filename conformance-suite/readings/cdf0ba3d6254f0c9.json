@@ -1,0 +1,7 @@
+{"rule-digest": "cdf0ba3d6254f0c9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-7_3_20_3-2", "test-digest": "b333fad03745f57a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23-pop-propagate-inside-the-program", "test-digest": "3fb1384b2f4607c5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23_push_and_pop_of_named_directives", "test-digest": "b6edd81da89baa9b", "shows": [], "how": "read", "reader": "opus"}]}

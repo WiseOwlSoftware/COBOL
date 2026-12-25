@@ -1,0 +1,7 @@
+{"rule-digest": "8d0accff9b67e143",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_8_4-2", "test-digest": "9c454a312e775eeb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "omitted_in_function_method_and_program", "test-digest": "6775cd1a719a3ba9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

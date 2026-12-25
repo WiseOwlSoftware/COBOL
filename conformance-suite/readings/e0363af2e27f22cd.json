@@ -1,0 +1,7 @@
+{"rule-digest": "e0363af2e27f22cd",
+ "parts": [
+  {"id": "fd", "text": "a file-name identifies a file connector described in a file description entry", "observable": "yes", "restricts": "no"},
+  {"id": "sd", "text": "a file-name identifies a file connector described in a sort-merge file description entry", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_1_9-p1", "test-digest": "34192929040b09b5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "file_name_is_a_file_connector", "test-digest": "784c6d21945bbcc3", "shows": ["fd", "sd"], "how": "read", "reader": "opus"}]}

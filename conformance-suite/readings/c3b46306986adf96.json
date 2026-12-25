@@ -1,0 +1,7 @@
+{"rule-digest": "c3b46306986adf96",
+ "parts": [
+  {"id": "context", "text": "APPLY is reserved in the context: I-O-CONTROL paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_external_two_elements", "test-digest": "72e59c5cf6cbb03e", "shows": ["context"], "how": "read", "reader": "opus"}]}

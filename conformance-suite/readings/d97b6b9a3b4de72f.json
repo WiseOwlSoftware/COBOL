@@ -1,0 +1,6 @@
+{"rule-digest": "d97b6b9a3b4de72f",
+ "parts": [
+  {"id": "kept", "text": "a switch of a default locale is in effect on return to the COBOL element", "observable": "yes", "restricts": "no"},
+  {"id": "foreign", "text": "a switch made by a non-COBOL element", "observable": "implementor", "restricts": "no", "clause": "§2002:8.2", "quote": "It is implementor-defined whether"}],
+ "pairs": [
+  {"test": "2002-GR-8_2-p9", "test-digest": "0b7963ff688665e3", "shows": ["kept"], "how": "read", "reader": "opus"}]}

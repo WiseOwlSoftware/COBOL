@@ -1,0 +1,6 @@
+{"rule-digest": "56929bd04947dcac",
+ "parts": [
+  {"id": "avail", "text": "availability of clauses depends on the level of the Nucleus", "observable": "implementor", "restricts": "no", "clause": "§1985:X.4.3.3", "quote": "The availability of specific clauses in the data description entry is dependent on the level of the Nucleus module supported by the implementation."}],
+ "pairs": [
+  {"test": "1985-SR-X_4_3_3-1", "test-digest": "f94f4d2479ea446b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_dd_forms_85", "test-digest": "1f50f7ff6086ba94", "shows": [], "how": "read", "reader": "opus"}]}

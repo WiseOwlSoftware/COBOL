@@ -1,0 +1,7 @@
+{"rule-digest": "59b65806b21f9033",
+ "parts": [
+  {"id": "legal", "text": "a data-name with qualifiers and subscripts refers to the item", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "a reference that needs them and has none is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-identifier-qual-subscript-85", "test-digest": "d4816cc45bd42149", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-identifier-subscript-unqualified-85", "test-digest": "83ad4a45d1fb946e", "shows": ["required"], "how": "read", "reader": "opus"}]}

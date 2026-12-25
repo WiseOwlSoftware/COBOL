@@ -1,0 +1,8 @@
+{"rule-digest": "2a36629eaea4da68",
+ "parts": [
+  {"id": "digits", "text": "an unsigned integer of eight digits", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "within 00000000 and 23595999", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "hours, minutes, seconds and hundredths elapsed after midnight on a 24-hour clock", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_5_4-9", "test-digest": "69de4cb07cb427fd", "shows": ["digits", "range"], "how": "read", "reader": "opus"},
+  {"test": "r85-accept-from-time-of-day", "test-digest": "c6da316f0b89c512", "shows": ["value"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "ce84725023b8cbcf",
+ "parts": [
+  {"id": "levels", "text": "Parentheses, explicit and implicit, denote a level of inclusiveness", "observable": "yes", "restricts": "no"},
+  {"id": "left", "text": "the evaluation begins at the left of the entire complex condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_3-1", "test-digest": "b15af59a050706a4", "shows": ["left"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_4_3-p1", "test-digest": "985ad5c44097229d", "shows": ["levels"], "how": "read", "reader": "opus"},
+  {"test": "g2_combined_and_or", "test-digest": "ae9a8a5a10477e07", "shows": ["levels"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf15_02", "test-digest": "88ddee8ad5c51586", "shows": ["left"], "how": "read", "reader": "opus"},
+  {"test": "pb1432_operand_eval_resume", "test-digest": "b5357370663d5096", "shows": ["left"], "how": "read", "reader": "opus"},
+  {"test": "udf_per_eval", "test-digest": "f6d5af351dcfcff2", "shows": ["left"], "how": "read", "reader": "opus"}]}

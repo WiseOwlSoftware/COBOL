@@ -7,4 +7,7 @@
   {"id": "size-error", "text": "ON SIZE ERROR and NOT ON SIZE ERROR, in either order, and END-MULTIPLY", "observable": "yes", "restricts": "no"},
   {"id": "giving", "text": "format 2 with identifiers and literals, several receivers and the rounded-phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_25_3-2", "test-digest": "d8ae63a58c891471", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "g2mul03_rounded_each_format", "test-digest": "6083a5fd7b598cd0", "shows": ["literal-by", "receivers", "rounded", "size-error", "giving"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["identifier-by", "receivers"], "how": "read", "reader": "opus"},
   {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["literal-by", "size-error"], "how": "read", "reader": "opus"}]}

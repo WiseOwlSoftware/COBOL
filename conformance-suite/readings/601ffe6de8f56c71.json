@@ -3,4 +3,5 @@
   {"id": "pairs", "text": "the results are those of separate MOVE statements for each corresponding pair", "observable": "yes", "restricts": "no"},
   {"id": "subscript", "text": "a subscript of identifier-3 or identifier-4 keeps the value it had at the start of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5185_move_corresponding_subscript_frozen", "test-digest": "d23a90cfb216e28a", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5185_move_corresponding_subscript_frozen", "test-digest": "d23a90cfb216e28a", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"},
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"}]}

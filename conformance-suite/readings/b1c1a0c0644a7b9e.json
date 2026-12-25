@@ -1,0 +1,7 @@
+{"rule-digest": "b1c1a0c0644a7b9e",
+ "parts": [
+  {"id": "ways", "text": "SET, PERFORM VARYING, SEARCH and SEARCH ALL give the index a value", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "no other statement may", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f04_07", "test-digest": "55edab01d340a8dc", "shows": ["ways"], "how": "read", "reader": "opus"},
+  {"test": "move-to-an-index-name-85", "test-digest": "56448cb8df89703c", "shows": ["only"], "how": "read", "reader": "opus"}]}

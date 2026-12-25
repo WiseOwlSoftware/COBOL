@@ -4,4 +4,7 @@
   {"id": "range", "text": "within the arithmetic range (IN-ARITHMETIC-RANGE)", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "positive, or as the SIGN phrase says", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-32", "test-digest": "5f38d189b158e596", "shows": ["farthest"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_39_4-32", "test-digest": "5f38d189b158e596", "shows": ["farthest"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7723_set_content_sign_control", "test-digest": "d3a2c4d7905c4df5", "shows": ["farthest", "sign"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_content_in_arithmetic_range", "test-digest": "1b6626516e29d81d", "shows": ["farthest", "sign"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_content_limited_by_the_arithmetic", "test-digest": "3faa340a690e84c0", "shows": ["range"], "how": "read", "reader": "claude-opus-5-6"}]}

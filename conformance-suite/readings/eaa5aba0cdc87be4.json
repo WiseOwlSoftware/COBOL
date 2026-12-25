@@ -1,0 +1,8 @@
+{"rule-digest": "eaa5aba0cdc87be4",
+ "parts": [
+  {"id": "alphanumeric", "text": "a dynamic-length item of class alphanumeric; its length varies at run time", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a dynamic-length item of class national", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-13_18_19_3-1", "test-digest": "63942ca58e695ec8", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_length_one_symbol", "test-digest": "9f04ec20b45fe838", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"}]}

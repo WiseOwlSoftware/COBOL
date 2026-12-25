@@ -1,0 +1,9 @@
+{"rule-digest": "301be85ab90c7102",
+ "parts": [
+  {"id": "working", "text": "a noncontiguous working-storage item", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "a noncontiguous local-storage item", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "a noncontiguous linkage item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_5_1_3_2-2", "test-digest": "c3de55438443ceec", "shows": ["working", "local", "linkage"], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-file-section", "test-digest": "26fa3267ce7ed87a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb485-level-77-file-section-ok", "test-digest": "ff8ce22a46b29b80", "shows": [], "how": "read", "reader": "opus"}]}

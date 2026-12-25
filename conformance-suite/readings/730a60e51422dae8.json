@@ -1,0 +1,8 @@
+{"rule-digest": "730a60e51422dae8",
+ "parts": [
+  {"id": "name", "text": "the paragraph with an interface-name only", "observable": "yes", "restricts": "no"},
+  {"id": "as", "text": "the AS phrase", "observable": "yes", "restricts": "no"},
+  {"id": "inherits", "text": "INHERITS with one and with several interface-names", "observable": "yes", "restricts": "no"},
+  {"id": "using", "text": "USING with one and with several parameter-names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-11_6_2", "test-digest": "fa825e86f5c784cc", "shows": ["name"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "c0d4b701bd562b4c",
+ "parts": [
+  {"id": "final", "text": "a class that INHERITS a FINAL class is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-11_3_4-3", "test-digest": "565148766532a251", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-gr-11-2-3-3-final-class-not-superclass", "test-digest": "ef23cb5eac81569c", "shows": [], "how": "read", "reader": "opus"}]}

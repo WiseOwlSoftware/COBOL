@@ -1,0 +1,19 @@
+{"rule-digest": "9b612e69590119b2",
+ "parts": [
+  {"id": "restore", "text": "a ROLLBACK restores the files and data items to their state at the previous COMMIT", "observable": "yes", "restricts": "no"},
+  {"id": "start", "text": "without a COMMIT it restores the state at the beginning of the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "it restores the file status", "observable": "yes", "restricts": "no"},
+  {"id": "fd-items", "text": "it restores the data items of the LINAGE and RECORD clauses", "observable": "yes", "restricts": "no"},
+  {"id": "canceled", "text": "the items of a canceled element are not restored", "observable": "yes", "restricts": "no"},
+  {"id": "canceled-external", "text": "an external item of a canceled element that another active APPLY COMMIT clause names is restored", "observable": "yes", "restricts": "no"},
+  {"id": "locks", "text": "it releases the record locks of the files", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_36_4-3", "test-digest": "ff7f4116c51e9d27", "shows": ["restore"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["restore", "status"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": ["restore"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": ["restore"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_open_state_indexed", "test-digest": "b7eb611bf6b2dcfd", "shows": ["restore", "start"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_open_state_line_sequential", "test-digest": "183c9454d7883a0a", "shows": ["restore", "start"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_open_state_relative", "test-digest": "91bb53e32cbeab38", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_open_state_sequential", "test-digest": "4c5c37a8086608ac", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7903_rollback_restores_key_of_reference", "test-digest": "282ff179b228d911", "shows": ["restore"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "dfde73c82ba89c27",
+ "parts": [
+  {"id": "equate", "text": "EQUATE literal-1 WITH literal-2", "observable": "yes", "restricts": "no"},
+  {"id": "undefine", "text": "UNDEFINE literal-3", "observable": "yes", "restricts": "no"},
+  {"id": "substitute", "text": "SUBSTITUTE literal-4 BY literal-5", "observable": "yes", "restricts": "no"},
+  {"id": "reserve", "text": "RESERVE literal-6", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "cobol_words_equate_and_substitute_well_formed", "test-digest": "90e66c8d6d35573b", "shows": ["equate", "substitute"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cobol_words_substitute", "test-digest": "cdd5c3494516ff2b", "shows": ["substitute"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1373_cobol_words_separators_header_populations", "test-digest": "08f60918f73115b6", "shows": ["equate", "reserve"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_cobol_words_undefine_and_reserve", "test-digest": "bd68552eddb3010c", "shows": ["undefine", "reserve"], "how": "read", "reader": "claude-opus-5-6"}]}

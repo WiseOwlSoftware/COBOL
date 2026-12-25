@@ -1,0 +1,4 @@
+{"rule-digest": "2d07fe5a99216e3e",
+ "parts": [
+  {"id": "conversion", "text": "how float items are converted to SDIDI form", "observable": "implementor", "restricts": "no", "clause": "§2023:8.8.1.5.1", "quote": "The mechanisms for conversion of data items described with a usage of float-short, float-long, or float-extended into standard-decimal intermediate data items are defined by the implementor."}],
+ "pairs": []}

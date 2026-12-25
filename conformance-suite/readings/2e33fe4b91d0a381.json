@@ -1,0 +1,6 @@
+{"rule-digest": "2e33fe4b91d0a381",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-10_2-2", "test-digest": "b747910205ad9e00", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2cfg01_configuration_paragraphs", "test-digest": "3ce38b492ca12fec", "shows": ["rule"], "how": "read", "reader": "opus"}]}

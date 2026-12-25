@@ -1,0 +1,15 @@
+{"rule-digest": "dd9d4a2bce565e64",
+ "parts": [
+  {"id": "runtime", "text": "the class of the object at run time, not that of the object reference, decides which method runs", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "an inline method invocation executes the method", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "a reference to an object property executes the method", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_5-p1", "test-digest": "d93a4a50a66bd071", "shows": ["runtime"], "how": "read", "reader": "opus"},
+  {"test": "SR-11_7_3-9", "test-digest": "3b3372306d132309", "shows": ["runtime"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_42_3-4", "test-digest": "3f18f3016881201a", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "invocation_forms_bind_runtime_class", "test-digest": "fe8fbc3ea941ea5c", "shows": ["runtime", "inline", "property"], "how": "read", "reader": "opus"},
+  {"test": "oo_inherit", "test-digest": "30f037e7840735fa", "shows": ["runtime"], "how": "read", "reader": "opus"},
+  {"test": "pb1449_interface_property", "test-digest": "9c7f5056204d0854", "shows": ["property"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_through_interface", "test-digest": "4bf5e1b1662125b3", "shows": ["runtime"], "how": "read", "reader": "opus"},
+  {"test": "pb7812_interface_method_of_other_kind", "test-digest": "4e79e496c8fdd7d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7814_implements_by_second_superclass", "test-digest": "775ee2fada8b5409", "shows": [], "how": "read", "reader": "opus"}]}

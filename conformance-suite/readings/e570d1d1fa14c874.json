@@ -1,0 +1,11 @@
+{"rule-digest": "e570d1d1fa14c874",
+ "parts": [
+  {"id": "user", "text": "a reserved word is no user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "system-name", "text": "a reserved word is no system-name", "observable": "yes", "restricts": "yes"},
+  {"id": "intersect", "text": "one word may be a function-name and a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "context", "text": "the context decides which it is", "observable": "yes", "restricts": "no"},
+  {"id": "system", "text": "and a system-name", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.2.2.1.2", "quote": "Rules for the formation of a system-name are defined by the implementor"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_1-1", "test-digest": "3e7f76e754122dde", "shows": ["intersect", "context"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-SR-IV_4_2_2_1_3-p1", "test-digest": "95293a9b8c65f850", "shows": ["system-name"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb382-class-as-data-name-at-85", "test-digest": "12a2aec956ad7254", "shows": ["user"], "how": "read", "reader": "claude-opus-5-6"}]}

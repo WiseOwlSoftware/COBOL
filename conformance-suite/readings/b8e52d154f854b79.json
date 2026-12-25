@@ -1,0 +1,7 @@
+{"rule-digest": "b8e52d154f854b79",
+ "parts": [
+  {"id": "initial", "text": "in the initial state the internal files are not open", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "on other entries their state and positioning are as at the last exit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_5_2_4-7", "test-digest": "e1a8a3db7396e117", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_05", "test-digest": "5d4b34f353bca376", "shows": ["initial", "other"], "how": "read", "reader": "opus"}]}

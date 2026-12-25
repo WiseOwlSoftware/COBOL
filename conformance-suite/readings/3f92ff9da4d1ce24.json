@@ -1,0 +1,9 @@
+{"rule-digest": "3f92ff9da4d1ce24",
+ "parts": [
+  {"id": "same", "text": "the presence of RETURNING is the same", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_7_1_2-4", "test-digest": "f36255249d37bc8c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-returning-absent-in-impl", "test-digest": "4583e19e1fdb9014", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-returning-absent-in-impl-control", "test-digest": "9795f718fb1e4b04", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-returning-extra-in-impl", "test-digest": "24c958c087a679c9", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "l1c05-oo-returning-extra-in-impl-control", "test-digest": "3ad1b123117948e2", "shows": [], "how": "read", "reader": "opus"}]}

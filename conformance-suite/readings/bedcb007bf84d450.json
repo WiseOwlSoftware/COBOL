@@ -1,0 +1,6 @@
+{"rule-digest": "bedcb007bf84d450",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_1_3_1_3-p2", "test-digest": "c8734ad265a97c4f", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb5575_standard_rounded_truncation_is_a_phrase", "test-digest": "89361d31f6314174", "shows": ["rule"], "how": "read", "reader": "opus"}]}

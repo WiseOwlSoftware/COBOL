@@ -1,0 +1,11 @@
+{"rule-digest": "b7f7e1f17446c458",
+ "parts": [
+  {"id": "literal", "text": "CODE IS literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "CODE IS identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_12_1-2", "test-digest": "e6fff061a0588fec", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_12_3-3", "test-digest": "0024edefb6a495b7", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb1129_rd_code_literal", "test-digest": "80016dd0ebab28de", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb5078-code-identifier-legal", "test-digest": "bc068cc9e1d5b8be", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7726-code-names-no-item", "test-digest": "bc9987c8d910959d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

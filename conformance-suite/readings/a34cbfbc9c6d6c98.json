@@ -1,0 +1,12 @@
+{"rule-digest": "a34cbfbc9c6d6c98",
+ "parts": [
+  {"id": "elementary", "text": "an elementary data item without the JUSTIFIED clause", "observable": "yes", "restricts": "no"},
+  {"id": "same", "text": "the same class, category, and usage as that defined for identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-edited", "text": "the category alphanumeric-edited is considered class and category alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "national-edited", "text": "the category national-edited is considered class and category national", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "numeric and numeric-edited are considered national if the usage is national; otherwise alphanumeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-8_4_2_3_3-6", "test-digest": "f10addc72eed5b20", "shows": ["elementary", "alphanumeric-edited", "national-edited", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "function_bit_argument_reference_modified_control", "test-digest": "d50bd38f35bdb17a", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "pb7952_content_slice_of_numeric", "test-digest": "191346fbdab4ebb6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7952_slice_of_a_native_item_every_activation", "test-digest": "d575dc26c7db0cf2", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,20 @@
 {"rule-digest": "22b81e4d51fc52fe",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "verb", "text": "a verb of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "clause-word", "text": "a word of a clause of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "a figurative constant of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "register", "text": "a special register of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "new", "text": "a word that this edition adds to the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "words_not_in_the_list_as_names_2023", "test-digest": "d1a41557f0af99e3", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "reserved-word-address-as-data-name", "test-digest": "eb2440ff41345708", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-b-shift-l-as-data-name", "test-digest": "aa9e583da9bb5082", "shows": ["new"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-commit-as-data-name", "test-digest": "17e55fe56ec7aa08", "shows": ["new"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-divide-as-data-name", "test-digest": "c1787ad11906dda4", "shows": ["verb"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-evaluate-as-data-name", "test-digest": "b6ec0612c4e61d57", "shows": ["verb"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-exclusive-or-as-data-name", "test-digest": "a045805542256216", "shows": ["new"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-farthest-from-zero-as-data-name", "test-digest": "5e54fb7f17f0431b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-high-value-as-data-name", "test-digest": "6356e173cf466c2f", "shows": ["figurative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-linage-counter-as-data-name", "test-digest": "189a9913b9a982f1", "shows": ["register"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-select-as-data-name", "test-digest": "b05e366c413ae6a5", "shows": ["clause-word"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "words_not_in_the_list_as_names_2023", "test-digest": "d1a41557f0af99e3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "words_that_begin_like_reserved_words_control", "test-digest": "91cceb6930002dc3", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "5dc12cc6720bcc36",
+ "parts": [
+  {"id": "fd-internal", "text": "the records of a file description entry without EXTERNAL, and their data items, are internal", "observable": "yes", "restricts": "no"},
+  {"id": "sd-internal", "text": "the records of a sort-merge file description entry, and their data items, are internal", "observable": "yes", "restricts": "no"},
+  {"id": "fd-external", "text": "with EXTERNAL in the file description entry its records and their data items are external", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_6_2-p4", "test-digest": "46397f87fbd5952d", "shows": ["fd-internal", "fd-external"], "how": "read", "reader": "opus"},
+  {"test": "record_of_a_sort_file_is_internal", "test-digest": "06b5267b871899a8", "shows": ["sd-internal"], "how": "read", "reader": "opus"},
+  {"test": "scope_8_6_2-p4", "test-digest": "9635966c99178701", "shows": ["fd-internal", "fd-external"], "how": "read", "reader": "opus"}]}

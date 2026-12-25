@@ -1,0 +1,12 @@
+{"rule-digest": "936622d84ec8c4a1",
+ "parts": [
+  {"id": "picture", "text": "the PICTURE clause of a parameter takes part in the match", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "the USAGE clause does", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "the SIGN clause does", "observable": "yes", "restricts": "no"},
+  {"id": "zero-just", "text": "the BLANK WHEN ZERO and JUSTIFIED clauses do", "observable": "yes", "restricts": "no"},
+  {"id": "any-length", "text": "the ANY LENGTH clause does", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic-length", "text": "the DYNAMIC LENGTH clause does", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "the description of the returning item does", "observable": "yes", "restricts": "no"},
+  {"id": "aligned", "text": "the ALIGNED clause does", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-9_3_5_3-6", "test-digest": "6cb8941f280f86a6", "shows": ["picture"], "how": "read", "reader": "claude-opus-5-6"}]}

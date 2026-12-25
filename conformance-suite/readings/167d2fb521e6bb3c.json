@@ -1,0 +1,15 @@
+{"rule-digest": "167d2fb521e6bb3c",
+ "parts": [
+  {"id": "element", "text": "a character-string ... in source text or in library text that constitutes an element processed by text manipulation", "observable": "yes", "restricts": "no"},
+  {"id": "not-comment", "text": "other than a comment", "observable": "yes", "restricts": "no"},
+  {"id": "not-copy", "text": "or the COBOL word 'COPY'", "observable": "yes", "restricts": "yes"},
+  {"id": "list", "text": "A text-word may be one of the following", "observable": "no", "restricts": "no", "clause": "§2023:7.2.2.5", "quote": "A text-word may be one of the following"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_1-p1", "test-digest": "defc51a0ef146287", "shows": ["element"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-7_1_1_4-3", "test-digest": "3fd39d74bca6d3dc", "shows": ["element"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-7_1_1_4-p1", "test-digest": "9a6098d8c681d89b", "shows": ["element"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_2_2_5-1", "test-digest": "1eef62eef50499ea", "shows": ["element"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_2_2_5-2", "test-digest": "9be626abca5bb810", "shows": ["element"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_a_word_by_display", "test-digest": "8eac68107b98da6a", "shows": ["element"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-replace-the-word-copy", "test-digest": "23b3993bfccdd66c", "shows": ["not-copy"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_copy_matching_literals_and_comments", "test-digest": "78b544472e215ef5", "shows": ["element", "not-comment"], "how": "read", "reader": "claude-opus-5-6"}]}

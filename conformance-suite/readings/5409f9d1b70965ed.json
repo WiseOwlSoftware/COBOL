@@ -1,0 +1,6 @@
+{"rule-digest": "5409f9d1b70965ed",
+ "parts": [
+  {"id": "contents", "text": "the contents of literals are described in the character set known at compile time and converted to the runtime one when a different one is in effect", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.1", "quote": "The coded character set used during compilation may be the same as or different from the coded character set used during execution of the resultant runtime elements."},
+  {"id": "hex", "text": "The hexadecimal literal formats specify the bit patterns to be used at runtime", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1-p2", "test-digest": "3c4324b5b617e1ac", "shows": ["hex"], "how": "read", "reader": "opus"}]}

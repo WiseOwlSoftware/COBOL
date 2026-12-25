@@ -1,0 +1,7 @@
+{"rule-digest": "35300a26d4be9acd",
+ "parts": [
+  {"id": "end", "text": "AT END and NOT AT END", "observable": "yes", "restricts": "no"},
+  {"id": "key", "text": "INVALID KEY and NOT INVALID KEY", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1-2", "test-digest": "23ec1ce8d86793dd", "shows": ["end"], "how": "read", "reader": "opus"},
+  {"test": "g85_x37", "test-digest": "45993b9f247c8a83", "shows": ["end", "key"], "how": "read", "reader": "opus"}]}

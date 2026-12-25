@@ -1,0 +1,7 @@
+{"rule-digest": "23b1f4ef3a166feb",
+ "parts": [
+  {"id": "term", "text": "Such an item is referred to as a numeric-edited data item.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.2.13", "quote": "Such an item is referred to as a numeric-edited data item."}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2_10-p2", "test-digest": "81a1adb216dd864f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_2_13-1", "test-digest": "0026e0c11d5068c6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb509_blank_when_zero_relation", "test-digest": "ce8c2ad9cd9c062d", "shows": [], "how": "read", "reader": "opus"}]}

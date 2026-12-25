@@ -1,0 +1,7 @@
+{"rule-digest": "777e600998243fee",
+ "parts": [
+  {"id": "distinct", "text": "two distinct objects have different object reference values", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "every object has at least one object reference", "observable": "no", "restricts": "no", "clause": "§2023:9.3.2", "quote": "every object has at least one object reference"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_2-p2", "test-digest": "5dc6f9cf17833759", "shows": ["distinct"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_13_1_5-1", "test-digest": "9c0bb4b50d6be4ee", "shows": ["distinct"], "how": "read", "reader": "opus"}]}

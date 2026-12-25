@@ -1,0 +1,7 @@
+{"rule-digest": "40bcd50b6a48eb09",
+ "parts": [
+  {"id": "format-1", "text": "format 1, both quotation symbols", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "format 2, both quotation symbols", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-8_3_1_2_1_1", "test-digest": "e1700f4de1496f3d", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "g2002_alnum_literal_forms", "test-digest": "df1b5b1b059e9de0", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"}]}

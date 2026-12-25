@@ -1,0 +1,6 @@
+{"rule-digest": "4e6e740535a2d3ff",
+ "parts": [
+  {"id": "several", "text": "more than one space may be used for one", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "the spaces after a comma, semicolon or period belong to it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c17_separator_spaces", "test-digest": "0f4dddadc450eec2", "shows": ["several", "after"], "how": "read", "reader": "opus"}]}

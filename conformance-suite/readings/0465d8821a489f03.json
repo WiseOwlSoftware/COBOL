@@ -4,6 +4,7 @@
   {"id": "return", "text": "When control passes to that return mechanism, the mechanism provides for termination of the merge, and then passes control to the next executable statement after the MERGE statement", "observable": "yes", "restricts": "no"},
   {"id": "next-record", "text": "The RETURN statements in the output procedure are the requests for the next record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["control", "return", "next-record"], "how": "read", "reader": "opus"},
-  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["control", "return", "next-record"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "2e21272e947d0088", "shows": ["control", "return", "next-record"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["control", "return", "next-record"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1141_merge_using_close_after_output_procedure", "test-digest": "fbb5f7a6aa59f64f", "shows": ["control", "return"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["control", "return", "next-record"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "2e21272e947d0088", "shows": ["control", "return", "next-record"], "how": "read", "reader": "claude-opus-5-6"}]}

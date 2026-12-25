@@ -1,0 +1,7 @@
+{"rule-digest": "c9219dfd74f197ed",
+ "parts": [
+  {"id": "following", "text": "a REPOSITORY paragraph of an element that follows the function definition may name it", "observable": "yes", "restricts": "no"},
+  {"id": "later", "text": "a subsequently compiled source unit may name it when the external repository is updated", "observable": "implementor", "restricts": "no", "clause": "§2023:8.13", "quote": "The implementor shall provide a mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled."}],
+ "pairs": [
+  {"test": "2002-SR-8_4_5_6-p1", "test-digest": "5806249d44c01e80", "shows": ["following"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_8_3-11", "test-digest": "bf817ba8138b9bc3", "shows": ["following"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "5ce5d8744ffa6afa",
+ "parts": [
+  {"id": "level", "text": "data-name-1 is a level 01 or 77 entry of the Linkage Section", "observable": "yes", "restricts": "yes"},
+  {"id": "once", "text": "a word may not appear more than once as data-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "no-redef", "text": "its entry must not contain a REDEFINES clause", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "it may be the object of a REDEFINES clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5924-proc-div-using-duplicate-85", "test-digest": "76c1712c5023dd84", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-proc-div-using-level-05-85", "test-digest": "d71a8af5b4fb8411", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-proc-div-using-ok-85", "test-digest": "6e0d96d448767aaa", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-proc-div-using-redefines-85", "test-digest": "e927f7f6e3a82dd0", "shows": ["no-redef"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-proc-div-using-working-storage-85", "test-digest": "d5e4d8679be2d386", "shows": ["level"], "how": "read", "reader": "opus"}]}

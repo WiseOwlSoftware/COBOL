@@ -1,0 +1,7 @@
+{"rule-digest": "3041160d9bfec644",
+ "parts": [
+  {"id": "rule", "text": "the range may lie in the same independent segment as the PERFORM", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_3_3_2-L2_2", "test-digest": "b20d4227f00df82e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-L2_2-control", "test-digest": "405a34aebf32caea", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5442-unreached-section-s3", "test-digest": "7b44b688ac8c5436", "shows": ["rule"], "how": "read", "reader": "opus"}]}

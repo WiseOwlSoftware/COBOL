@@ -1,0 +1,10 @@
+{"rule-digest": "c9f202b30a73006b",
+ "parts": [
+  {"id": "first-positions", "text": "the source or library text may be written anywhere on a line: from position 1", "observable": "yes", "restricts": "no"},
+  {"id": "last-positions", "text": "the source or library text may be written anywhere on a line: beyond position 72", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-6-3-2", "test-digest": "80b25949ce3ffc8d", "shows": ["last-positions"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-6_3_1-p1", "test-digest": "9c0e14b85a0f64d1", "shows": ["first-positions"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-6_3_1-p2", "test-digest": "4566ffc8610f24f9", "shows": ["first-positions"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["first-positions"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1361_directive_in_format_in_effect_2023", "test-digest": "5795706ced64dea7", "shows": ["first-positions", "last-positions"], "how": "read", "reader": "claude-opus-5-6"}]}

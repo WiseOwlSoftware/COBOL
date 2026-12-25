@@ -1,0 +1,11 @@
+{"rule-digest": "23d3b0294474e159",
+ "parts": [
+  {"id": "lines", "text": "Any entry, sentence, statement, clause, or phrase consisting of more than one character-string may be continued by writing some of the character-strings on successive lines", "observable": "yes", "restricts": "no"},
+  {"id": "pseudo-text", "text": "or pseudo-text", "observable": "yes", "restricts": "no"},
+  {"id": "space", "text": "The last nonblank character of each line is treated as if it were followed by a space", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-6_3_1-p1", "test-digest": "9c0e14b85a0f64d1", "shows": ["lines", "space"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-6_3_2-p1", "test-digest": "ecd49e2a4a15da60", "shows": ["lines", "space"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["lines", "space"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_free", "test-digest": "883872c9cf6892ae", "shows": ["lines", "space"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pseudo_text_on_successive_free_form_lines", "test-digest": "100d447be030129a", "shows": ["pseudo-text"], "how": "read", "reader": "claude-opus-5-6"}]}

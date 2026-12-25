@@ -1,0 +1,6 @@
+{"rule-digest": "9e5309a827ae24be",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_2_1-1", "test-digest": "91ee16169260a17b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8050_boolean_argument_in_numeric_operand", "test-digest": "476c59af416dca09", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
   {"id": "sort", "text": "executed under the control of a file sort or merge: EC-FLOW-ROLLBACK", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb3338_commit_rollback_under_recursive_element", "test-digest": "9f702bfb391b869b", "shows": ["recursive"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb3540_commit_rollback_under_method", "test-digest": "ea695510c818e2d0", "shows": ["recursive"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb3540_commit_rollback_under_method", "test-digest": "ea695510c818e2d0", "shows": ["recursive"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rollback_under_sort", "test-digest": "0f57deaa996cbef8", "shows": ["sort"], "how": "read", "reader": "claude-opus-5-6"}]}

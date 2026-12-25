@@ -1,0 +1,8 @@
+{"rule-digest": "27f7cfc3000ff7cf",
+ "parts": [
+  {"id": "null", "text": "NULL is the null address", "observable": "yes", "restricts": "no"},
+  {"id": "no-address", "text": "it is the address of nothing else", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_10_4-1", "test-digest": "14d4a09707b7856f", "shows": ["null", "no-address"], "how": "read", "reader": "opus"},
+  {"test": "pb1427_null_operand_model", "test-digest": "6ea938f5194da4db", "shows": ["null", "no-address"], "how": "read", "reader": "opus"},
+  {"test": "pb1630_null_argument_crossing", "test-digest": "956e0c803212a8ec", "shows": ["null", "no-address"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,13 @@
 {"rule-digest": "767299d5ad9a6c92",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "operator", "text": "the concatenation operator is &", "observable": "yes", "restricts": "no"},
+  {"id": "preceded", "text": "it is immediately preceded by a separator space", "observable": "yes", "restricts": "yes"},
+  {"id": "followed", "text": "it is immediately followed by a separator space", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "FMT-8_8_3_1", "test-digest": "682569bb256cda96", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "2002-SR-8_7_3-p1-legal", "test-digest": "8a16d1787a26013b", "shows": ["operator"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_8_3_1", "test-digest": "682569bb256cda96", "shows": ["operator"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_7_3-p1-preceding", "test-digest": "867f38ec884ccf5f", "shows": ["preceded"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_3_2-1", "test-digest": "bb0d6b698ca65564", "shows": ["operator"], "how": "read", "reader": "opus"},
+  {"test": "concatenation-operator-no-space-after", "test-digest": "a0d220533f7854f4", "shows": ["followed"], "how": "read", "reader": "opus"},
+  {"test": "concatenation_operators_with_spaces_control", "test-digest": "9fd9fb67b9e97661", "shows": ["operator"], "how": "read", "reader": "opus"},
+  {"test": "pb1430-concatenation-operator-spacing", "test-digest": "52b4b25c00726dd3", "shows": [], "how": "read", "reader": "opus"}]}

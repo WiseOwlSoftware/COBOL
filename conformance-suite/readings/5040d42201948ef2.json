@@ -1,0 +1,12 @@
+{"rule-digest": "5040d42201948ef2",
+ "parts": [
+  {"id": "hyphen", "text": "the hyphen-minus is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "underscore", "text": "the underscore is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "middle-dot", "text": "the middle dot, 00B7, is permitted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4234-leading-underscore-in-a-word", "test-digest": "cc52876ad8d34470", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4234-trailing-underscore-in-a-word", "test-digest": "148041fffa935743", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4234-underscore-inside-a-word", "test-digest": "a3f90aff8774d184", "shows": ["hyphen", "underscore"], "how": "read", "reader": "opus"},
+  {"test": "pb4278-leading-hyphen-in-a-word", "test-digest": "fd5913b7b412769b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4278-trailing-hyphen-in-a-word", "test-digest": "602d2b6afb86bd3f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_middle_dot_in_a_word", "test-digest": "455336203ad0127e", "shows": ["middle-dot"], "how": "read", "reader": "opus"}]}

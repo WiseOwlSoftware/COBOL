@@ -1,0 +1,5 @@
+{"rule-digest": "1616958bf2f9e3a4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7029-data-name-and-filler-entries-85", "test-digest": "8e82dbc1ccf595f5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

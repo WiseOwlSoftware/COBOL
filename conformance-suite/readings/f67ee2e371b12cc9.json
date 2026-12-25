@@ -1,0 +1,6 @@
+{"rule-digest": "f67ee2e371b12cc9",
+ "parts": [
+  {"id": "definitions", "text": "a class contains a factory and an instance definition, each with its own methods", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10_3-p2-legal", "test-digest": "94eec005b5c8f7f5", "shows": ["definitions"], "how": "read", "reader": "opus"},
+  {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": ["definitions"], "how": "read", "reader": "opus"}]}

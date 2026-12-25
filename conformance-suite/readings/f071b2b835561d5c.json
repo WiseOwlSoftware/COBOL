@@ -1,0 +1,7 @@
+{"rule-digest": "f071b2b835561d5c",
+ "parts": [
+  {"id": "file", "text": "a USE declarative of the file-exception format", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "a USE declarative of the exception-name format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["file"], "how": "read", "reader": "opus"}]}

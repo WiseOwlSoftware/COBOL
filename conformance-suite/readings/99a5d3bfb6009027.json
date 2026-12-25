@@ -1,0 +1,5 @@
+{"rule-digest": "99a5d3bfb6009027",
+ "parts": [
+  {"id": "rule", "text": "alphabet-name is a type of user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_2_2_1_1-1", "test-digest": "e8ba818ed7be5760", "shows": ["rule"], "how": "read", "reader": "opus"}]}

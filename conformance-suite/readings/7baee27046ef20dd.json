@@ -1,0 +1,13 @@
+{"rule-digest": "7baee27046ef20dd",
+ "parts": [
+  {"id": "contained", "text": "a contained source unit has an end marker", "observable": "yes", "restricts": "yes"},
+  {"id": "contains", "text": "so has a source unit that contains another one", "observable": "yes", "restricts": "yes"},
+  {"id": "precedes", "text": "and one that precedes another one", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-10_7_3-1", "test-digest": "c48e5b96bf536b46", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f05_01", "test-digest": "b735f485c37ad939", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f05_02", "test-digest": "780eec7a0392f3d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7806_contained_program_with_end_marker", "test-digest": "e878c833c1a9ada9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-contained-program-without-end-marker", "test-digest": "5f5b151bb792fdb0", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "suite14_contained_program_with_end_marker", "test-digest": "1ed143860ce9d3ee", "shows": [], "how": "read", "reader": "opus"}]}

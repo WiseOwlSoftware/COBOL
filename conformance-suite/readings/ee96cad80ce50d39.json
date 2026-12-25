@@ -1,0 +1,15 @@
+{"rule-digest": "ee96cad80ce50d39",
+ "parts": [
+  {"id": "program", "text": "program definitions with COMMON, INITIAL and a contained program", "observable": "yes", "restricts": "no"},
+  {"id": "recursive", "text": "the RECURSIVE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "program-prototype", "text": "a program prototype, with the AS phrase", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function prototype and a function definition", "observable": "yes", "restricts": "no"},
+  {"id": "classes", "text": "class, factory, instance, method and interface definitions with their phrases", "observable": "yes", "restricts": "no"},
+  {"id": "options-definitions", "text": "the OPTIONS paragraph, and the IDENTIFICATION DIVISION header omitted, in the program, function, class, factory, instance and method definitions", "observable": "yes", "restricts": "no"},
+  {"id": "options-prototypes", "text": "the OPTIONS paragraph, and the IDENTIFICATION DIVISION header omitted, in the program, function and method prototypes and the interface definition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10_5_3-1", "test-digest": "c3ea9cb91e5a64bc", "shows": ["function"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["program"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1133_recursive_container_static_ws", "test-digest": "172c186ed1e0540a", "shows": ["recursive"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["program-prototype"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb988_end_markers", "test-digest": "36c3497c0b421e4b", "shows": ["function"], "how": "read", "reader": "claude-opus-5-6"}]}

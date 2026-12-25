@@ -2,6 +2,6 @@
  "parts": [
   {"id": "finally", "text": "imperative-statement-5 is executed as the end of the PERFORM statement", "observable": "yes", "restricts": "no"},
   {"id": "exit", "text": "EXIT PERFORM in it transfers control behind END-PERFORM", "observable": "yes", "restricts": "no"},
-  {"id": "no-transfer", "text": "no statement in it may transfer control out of the PERFORM statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-transfer", "text": "no statement in it may transfer control out of the PERFORM statement", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules"}],
  "pairs": [
   {"test": "pb434_finally_exit_perform_admitted", "test-digest": "9f698604dda494ab", "shows": ["finally", "exit"], "how": "read", "reader": "opus"}]}

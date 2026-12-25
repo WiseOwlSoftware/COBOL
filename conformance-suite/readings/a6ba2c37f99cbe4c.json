@@ -11,4 +11,5 @@
   {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["once", "identified"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5386_set_receiver_identified_at_store", "test-digest": "44c3e9195a6700de", "shows": ["identified"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["item"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["outside"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_set_index_expression_unsuccessful", "test-digest": "a062cbf77ece600d", "shows": ["expression"], "how": "read", "reader": "claude-opus-5-6"}]}

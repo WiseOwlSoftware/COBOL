@@ -1,5 +1,14 @@
 {"rule-digest": "54be1c06d492436b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "permitted", "text": "may be first, may be preceded by an operator, NOT or (, and followed by a simple-condition, NOT or (", "observable": "yes", "restricts": "no"},
+  {"id": "not-last", "text": "May element be last? No", "observable": "yes", "restricts": "yes"},
+  {"id": "preceded", "text": "may be immediately preceded by only: an operator, NOT, AND, (", "observable": "yes", "restricts": "yes"},
+  {"id": "followed", "text": "may be immediately followed by only: simple-condition, NOT, (", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-8_8_4_11_3-T5-accept", "test-digest": "13576c0566b1b9d2", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "SR-8_8_4_11_3-T5-accept", "test-digest": "13576c0566b1b9d2", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-lp-last", "test-digest": "f1644260137f6654", "shows": ["not-last"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-lp-rp", "test-digest": "e9579be3cced0067", "shows": ["followed"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-lp-xor", "test-digest": "ebb53bd601e31ca8", "shows": ["followed"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5-simple-lp", "test-digest": "370a57fd9f6de324", "shows": ["preceded"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_11_3-T5_4", "test-digest": "f6cde2692feb9c64", "shows": ["followed"], "how": "read", "reader": "opus"},
+  {"test": "condition_element_pairs_control", "test-digest": "e7d08c8d9f020e81", "shows": [], "how": "read", "reader": "opus"}]}

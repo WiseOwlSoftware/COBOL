@@ -1,0 +1,14 @@
+{"rule-digest": "b9f3fa313c0493b2",
+ "parts": [
+  {"id": "own-line", "text": "DECLARATIVES and END DECLARATIVES must each appear on a line by itself", "observable": "yes", "restricts": "yes"},
+  {"id": "area-a", "text": "Each must begin in area A", "observable": "yes", "restricts": "yes"},
+  {"id": "period", "text": "and be followed by the separator period", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-declaratives-after-header-85", "test-digest": "2d5b82ef0e47525f", "shows": ["own-line", "area-a"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-declaratives-area-b-85", "test-digest": "02cec9790a7b8f4e", "shows": ["area-a"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-declaratives-no-period-85", "test-digest": "23c4abb4c13d268c", "shows": ["period"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-declaratives-own-lines-85", "test-digest": "9a6dd623178cd311", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-end-declaratives-after-sentence-85", "test-digest": "6e83c1c926098c24", "shows": ["own-line", "area-a"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-end-declaratives-area-b-85", "test-digest": "6c98306fea6e057f", "shows": ["area-a"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-end-declaratives-no-period-85", "test-digest": "ac0fa7487cb76916", "shows": ["period"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-end-declaratives-section-follows-85", "test-digest": "a60bd2897d435019", "shows": ["own-line"], "how": "read", "reader": "opus"}]}

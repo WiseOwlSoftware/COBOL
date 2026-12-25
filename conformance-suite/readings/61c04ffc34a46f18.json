@@ -1,0 +1,8 @@
+{"rule-digest": "61c04ffc34a46f18",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "null_object_reference", "test-digest": "36ab355f3d9c434e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1137_invoke_argument_forms", "test-digest": "071f356600bbeee9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1427_null_operand_model", "test-digest": "6ea938f5194da4db", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb451_set_format5_self_sender", "test-digest": "5d745ecc417c0878", "shows": ["rule"], "how": "read", "reader": "opus"}]}

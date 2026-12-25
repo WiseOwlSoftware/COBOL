@@ -1,0 +1,11 @@
+{"rule-digest": "977351d89cb34be8",
+ "parts": [
+  {"id": "clause", "text": "the SHARING clause sets the sharing mode", "observable": "yes", "restricts": "no"},
+  {"id": "override", "text": "the SHARING phrase of OPEN overrides it", "observable": "yes", "restricts": "no"},
+  {"id": "locks", "text": "the clause decides whether record locks have an effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-12_4_5_15_3-1", "test-digest": "3343ba1517c5933f", "shows": ["clause"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_27_4-23", "test-digest": "2c32c6cc3f11cb2a", "shows": ["override"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["clause", "locks"], "how": "read", "reader": "opus"},
+  {"test": "record_locks_under_each_sharing_mode", "test-digest": "7dea60ffe987b556", "shows": ["locks"], "how": "read", "reader": "opus"},
+  {"test": "sharing_clause_sets_the_mode", "test-digest": "95197d08bcf91ba6", "shows": ["clause", "override"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "284f0b2e673f370e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-7_3_11_3-1-ec-program", "test-digest": "7920cfc84c81e6ce", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_3_11_3-1-io-status-07", "test-digest": "49b77a7ad881d6d2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_3_11_3-1-move-same-name", "test-digest": "c10f3285155c98ed", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_3_11_3-1-range-index", "test-digest": "e5e4ffbf54063779", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-7_3_11_3-1-terminate-varying", "test-digest": "51d3fcd1586d8644", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "FMT-7_3_14_2", "test-digest": "168494f4aba8dcc5", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "c21117fbc5637663",
+ "parts": [
+  {"id": "comment", "text": "A comment consists of a comment indicator followed by comment-text", "observable": "yes", "restricts": "no"},
+  {"id": "any-character", "text": "Any combination of characters from the compile-time computer's coded character set may be included in comment-text", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-6_2_6-p1", "test-digest": "1b3b255820ae9232", "shows": ["comment", "any-character"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_3_4-1", "test-digest": "e53ee8785441ca4e", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"}]}

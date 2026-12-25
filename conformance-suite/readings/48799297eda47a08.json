@@ -1,0 +1,8 @@
+{"rule-digest": "48799297eda47a08",
+ "parts": [
+  {"id": "empty", "text": "without character-1 the literal is a zero-length literal", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "a) b) the value is the string of the occurrences of character-1", "observable": "yes", "restricts": "no"},
+  {"id": "mixed", "text": "c) UTF-8 or mixed content", "observable": "implementor", "restricts": "no", "clause": "§2014:8.3.1.2.1.3", "quote": "the implementor shall specify the applicable general rules"}],
+ "pairs": [
+  {"test": "GR-8_3_3_2_4-3", "test-digest": "a33a547aa71081c3", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "zero_length_literals", "test-digest": "2965d47966657503", "shows": ["empty"], "how": "read", "reader": "opus"}]}

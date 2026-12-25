@@ -10,6 +10,7 @@
   {"id": "class-index", "text": "d. An index data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_3_4-2", "test-digest": "6a56db1c1983a4ee", "shows": ["any-entry"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_3_4-2-no-variable-85", "test-digest": "e7252714bc36e9cc", "shows": ["follow"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-alphanumeric-group-usage", "test-digest": "202f599d77823a93", "shows": ["group-usage"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-class-index", "test-digest": "231e7d6f3044637f", "shows": ["class-index"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-group-justified", "test-digest": "5233acfa845fdd9d", "shows": ["group-justified"], "how": "read", "reader": "opus"},

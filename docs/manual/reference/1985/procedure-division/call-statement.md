@@ -269,7 +269,7 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
+52 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-1`
 - `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-1-ok`
@@ -294,11 +294,20 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-8`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-9`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-1`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-1-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-2`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-2-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-refmod`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4-ok`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-by-reference-function-ok`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-report-section-item`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-85-using-report-section-item-ok`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-exception-without-its-phrase-ignores-not-on-exception-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-imperative-statement-that-branches-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-of-a-common-program-from-within-it-85`

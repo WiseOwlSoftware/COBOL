@@ -1,0 +1,7 @@
+{"rule-digest": "7ee4fe3943d3fe4d",
+ "parts": [
+  {"id": "with", "text": "with LOCATION the information is available to the three functions", "observable": "yes", "restricts": "no"},
+  {"id": "without", "text": "without LOCATION", "observable": "implementor", "restricts": "no", "clause": "§2023:7.3.25.4", "quote": "If the LOCATION phrase is not specified, the implementor shall specify whether this information is made available or not"}],
+ "pairs": [
+  {"test": "g2tn05_with_location", "test-digest": "e1900417adfccb70", "shows": ["with"], "how": "read", "reader": "opus"},
+  {"test": "turn-location-unspecified", "test-digest": "3e660fb43b5acfed", "shows": [], "how": "read", "reader": "opus"}]}

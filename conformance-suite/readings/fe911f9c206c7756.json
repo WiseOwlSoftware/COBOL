@@ -1,0 +1,7 @@
+{"rule-digest": "fe911f9c206c7756",
+ "parts": [
+  {"id": "rule", "text": "Two strongly-typed operands of the same type", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_2_1-12", "test-digest": "7b175219ee01bce4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7914_strong_group_dynamic_table", "test-digest": "123616198796e87b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "strong_group_element_order", "test-digest": "f7d2da9f8398faf9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

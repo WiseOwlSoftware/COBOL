@@ -1,0 +1,6 @@
+{"rule-digest": "c28cc14109153e3b",
+ "parts": [
+  {"id": "rule", "text": "a program is in the initial state the first time it is called in a run unit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_4_2-1", "test-digest": "ccbf1543be06b3e9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_02", "test-digest": "b879cdd9125573e9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "ab3bf8ea242ea572",
+ "parts": [
+  {"id": "list-head", "text": "heads the list of reserved words", "observable": "no", "restricts": "no", "clause": "§1985:IV.8", "quote": "The following is a list of COBOL reserved words for the seven required modules and the five optional modules."}],
+ "pairs": [
+  {"test": "pb7028_reserved_words_in_formats_85", "test-digest": "9824fc57e8865c15", "shows": [], "how": "read", "reader": "opus"}]}

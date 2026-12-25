@@ -1,0 +1,14 @@
+{"rule-digest": "36b48476fa4080c1",
+ "parts": [
+  {"id": "literal-3", "text": "The content of literal-3 shall be a reserved word, a context-sensitive word, or an intrinsic function name", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-1", "text": "the same for literal-1", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-4", "text": "the same for literal-4", "observable": "yes", "restricts": "yes"},
+  {"id": "special", "text": "shall not be a special-character word", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "cobol-words-equate-a-user-word", "test-digest": "c6706ea17c0becfd", "shows": ["literal-1"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cobol-words-substitute-a-user-word", "test-digest": "bbbf3472f40029f1", "shows": ["literal-4"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cobol_words_equate_and_substitute_well_formed", "test-digest": "90e66c8d6d35573b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4239_cobol_words_substitute_json_is_a_data_name", "test-digest": "e1aaa09b2142f00c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23-cobol-words-undefine-a-special-character-word", "test-digest": "5627914a0202b3c0", "shows": ["special"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23-cobol-words-undefine-a-user-word", "test-digest": "1be1781cdf5155fe", "shows": ["literal-3"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_cobol_words_undefine_and_reserve", "test-digest": "bd68552eddb3010c", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

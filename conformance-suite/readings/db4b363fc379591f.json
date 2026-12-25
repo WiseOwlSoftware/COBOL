@@ -1,5 +1,18 @@
 {"rule-digest": "db4b363fc379591f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "copy", "text": "no COPY statement", "observable": "yes", "restricts": "yes"},
+  {"id": "replace", "text": "no REPLACE statement", "observable": "yes", "restricts": "yes"},
+  {"id": "source-format", "text": "no SOURCE FORMAT directive", "observable": "yes", "restricts": "yes"},
+  {"id": "comment", "text": "no comment", "observable": "yes", "restricts": "yes"},
+  {"id": "blank", "text": "no blank line", "observable": "no", "restricts": "no", "clause": "§2002:6.3.2", "quote": "A blank line may appear anywhere in a compilation group."}],
  "pairs": [
-  {"test": "GR-7_2_4_4-9", "test-digest": "5dc6e24b53ef1ff7", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "GR-7_2_4_4-9", "test-digest": "5dc6e24b53ef1ff7", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "g2-replace-result-literal-and-debugging-line", "test-digest": "e0f23e27c84de254", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1356-replace-produces-comment", "test-digest": "db4113f9859ed3c1", "shows": ["comment"], "how": "read", "reader": "opus"},
+  {"test": "pb1356-replace-produces-comment-control", "test-digest": "b9cf7153e48f8121", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1356-replace-produces-replace", "test-digest": "63ab303366c4de6a", "shows": ["replace"], "how": "read", "reader": "opus"},
+  {"test": "pb1356-replace-produces-replace-control", "test-digest": "28d8e5fbc2221290", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "replace-produces-a-copy-statement", "test-digest": "3fe942a9ed623d9c", "shows": ["copy"], "how": "read", "reader": "opus"},
+  {"test": "replace-produces-a-copy-statement-control", "test-digest": "56352f73455bc54e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "replace-produces-a-source-format-directive", "test-digest": "d1b14bcee6de7c72", "shows": ["source-format"], "how": "read", "reader": "opus"},
+  {"test": "replace-produces-a-source-format-directive-control", "test-digest": "f1d23e6a285ff989", "shows": [], "how": "read", "reader": "opus"}]}

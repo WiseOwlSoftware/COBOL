@@ -1,0 +1,7 @@
+{"rule-digest": "5b7c8ee035e2e711",
+ "parts": [
+  {"id": "direct", "text": "a program may directly contain another one", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "and indirectly, through one or more levels", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10_3-p3", "test-digest": "b407c1b6ded22e20", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
+  {"test": "SR-11_10_3-3", "test-digest": "401182c0cc2134dc", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"}]}

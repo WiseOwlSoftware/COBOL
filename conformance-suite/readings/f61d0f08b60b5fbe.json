@@ -1,5 +1,6 @@
 {"rule-digest": "f61d0f08b60b5fbe",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "maximum", "text": "54 when the connector holds the maximum number of locks", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.12.7", "quote": "this file connector holds the maximum number of locks allowed by this implementation"}],
  "pairs": [
-  {"test": "suite23_record_lock_refusals", "test-digest": "0ba2c4fff8e098d4", "shows": ["rule"], "how": "read", "reader": "reread-B-verdicts"}]}
+  {"test": "2002-GR-9_1_12_7-4", "test-digest": "b33f71929ac8d4a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_lock_refusals", "test-digest": "0ba2c4fff8e098d4", "shows": [], "how": "read", "reader": "reread-B-verdicts"}]}

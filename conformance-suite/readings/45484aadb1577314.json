@@ -1,0 +1,12 @@
+{"rule-digest": "45484aadb1577314",
+ "parts": [
+  {"id": "rule", "text": "the procedures may lie totally within non-independent segments", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_3_3_3-1", "test-digest": "40f28080ec810a61", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-1-control", "test-digest": "b1526c88681f3489", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-L2_1", "test-digest": "57e78ba0531a52ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-L2_1-control", "test-digest": "1457784139215dd8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6007-merge-output-reach-out-and-back-85", "test-digest": "e1792c48d5489c65", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6007-merge-output-reach-out-and-back-85-control", "test-digest": "44c7bf19db984f65", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_merge_output_procedure_segments", "test-digest": "bb77c15e2cc5b216", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "w85_pb7035_sort_procedure_segments", "test-digest": "99403f2f50f867ab", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2}]}

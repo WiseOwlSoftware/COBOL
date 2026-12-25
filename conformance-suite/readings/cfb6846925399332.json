@@ -1,0 +1,5 @@
+{"rule-digest": "cfb6846925399332",
+ "parts": [
+  {"id": "rule", "text": "the library text replaces the entire COPY statement, through its period", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf34_01", "test-digest": "45cdf8752f3d9e27", "shows": ["rule"], "how": "read", "reader": "opus"}]}

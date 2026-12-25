@@ -2,5 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-15_13_1-legal", "test-digest": "dd9607ef8dd52601", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7655_char_standard1_positions", "test-digest": "6d523bb3aa3e7231", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-15_13_1-legal", "test-digest": "dd9607ef8dd52601", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7655_char_standard1_positions", "test-digest": "6d523bb3aa3e7231", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_char_ord", "test-digest": "36fd650854257093", "shows": ["rule"], "how": "read", "reader": "opus"}]}

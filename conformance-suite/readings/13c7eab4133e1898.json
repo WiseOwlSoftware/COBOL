@@ -1,0 +1,11 @@
+{"rule-digest": "13c7eab4133e1898",
+ "parts": [
+  {"id": "figuratives", "text": "one value each for SPACE, QUOTE and ZERO with a alphanumeric item", "observable": "yes", "restricts": "no"},
+  {"id": "space-fill", "text": "one value for the space filling of alphanumeric items", "observable": "yes", "restricts": "no"},
+  {"id": "editing", "text": "one value each for the editing characters B, C, D, R, 0, -, +, *, /, comma, period", "observable": "yes", "restricts": "no"},
+  {"id": "editing-e", "text": "one value for the editing character E", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "one value each for the digits in alphanumeric items and literals", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "one value for the default currency string character of '$'", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "editing_character_e_one_value", "test-digest": "af43c478d6ba6483", "shows": ["editing-e"], "how": "read", "reader": "opus"},
+  {"test": "suite14_one_alphanumeric_value_of_each_element", "test-digest": "31b735a5c569986d", "shows": ["figuratives", "space-fill", "editing", "digits", "currency"], "how": "read", "reader": "opus"}]}

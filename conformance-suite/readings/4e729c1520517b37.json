@@ -1,0 +1,17 @@
+{"rule-digest": "4e729c1520517b37",
+ "parts": [
+  {"id": "verb", "text": "a verb of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "a figurative constant of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "register", "text": "a special register of the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "new", "text": "a word that this edition adds to the list is refused as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "withdrawn", "text": "a word of the list that a later edition withdrew is refused as a user-defined word", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "debug-word-item-85", "test-digest": "e584c97ee351082b", "shows": ["register"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_reserved_words_in_formats_85", "test-digest": "9824fc57e8865c15", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-divide-as-data-name", "test-digest": "c1787ad11906dda4", "shows": ["verb"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-evaluate-as-data-name", "test-digest": "b6ec0612c4e61d57", "shows": ["verb", "new"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-high-value-as-data-name", "test-digest": "6356e173cf466c2f", "shows": ["figurative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-linage-counter-as-data-name", "test-digest": "189a9913b9a982f1", "shows": ["register"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "reserved-word-message-as-data-name", "test-digest": "d37b6d6d9da27a7a", "shows": ["withdrawn"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "words-near-reserved-words-1-85", "test-digest": "373783b20009ac1e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "words_that_begin_like_reserved_words_control", "test-digest": "91cceb6930002dc3", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

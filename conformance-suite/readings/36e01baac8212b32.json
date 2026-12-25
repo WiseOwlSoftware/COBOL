@@ -1,0 +1,11 @@
+{"rule-digest": "36e01baac8212b32",
+ "parts": [
+  {"id": "search", "text": "the inherited classes are searched upward in the order of the INHERITS clause, and the first exact match is bound", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7810_search_levels_and_factory", "test-digest": "3ae9f4d77675ce27", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_returning_item", "test-digest": "4f61fcd58bf6abb5", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_through_interface", "test-digest": "4bf5e1b1662125b3", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7810_search_two_superclasses", "test-digest": "5a9e8148a627d226", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7816_base_beside_own_factoryobject", "test-digest": "a39f0798ec788073", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "pb7817_returning_kind_two_superclasses", "test-digest": "7c3a5dd27a195f90", "shows": ["search"], "how": "read", "reader": "opus"}]}

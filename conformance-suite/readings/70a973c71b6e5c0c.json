@@ -1,0 +1,6 @@
+{"rule-digest": "70a973c71b6e5c0c",
+ "parts": [
+  {"id": "forms", "text": "a character-string is a COBOL word, a literal, a PICTURE character-string or a comment-entry", "observable": "yes", "restricts": "no"},
+  {"id": "delimited", "text": "it is delimited by separators", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2-p1", "test-digest": "debbe56d2784f77b", "shows": ["forms", "delimited"], "how": "read", "reader": "opus"}]}

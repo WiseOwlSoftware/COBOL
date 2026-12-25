@@ -1,0 +1,12 @@
+{"rule-digest": "a3fa91afd4e657f0",
+ "parts": [
+  {"id": "explicit", "text": "LOCK ON RECORD without MULTIPLE", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "LOCK ON omitted", "observable": "yes", "restricts": "no"},
+  {"id": "release", "text": "the next statement releases the lock", "observable": "yes", "restricts": "no"},
+  {"id": "start", "text": "START releases nothing", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_8_3-6", "test-digest": "7646ffab00a4c997", "shows": ["implicit", "release", "start"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_10_4-7", "test-digest": "5e3aef40bcbbbcd3", "shows": ["explicit", "release"], "how": "read", "reader": "opus"},
+  {"test": "l1_start_no_record_locks", "test-digest": "ef3b1e30288650ed", "shows": ["implicit", "start"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["implicit", "release"], "how": "read", "reader": "opus"},
+  {"test": "pb242_delete_record_lock_release", "test-digest": "f50a234120fcace1", "shows": ["implicit", "release"], "how": "read", "reader": "opus"}]}

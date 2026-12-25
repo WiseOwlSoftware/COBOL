@@ -1,0 +1,11 @@
+{"rule-digest": "45d61ce9b3e0cdb3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:7.3.3", "quote": "as specified in the syntax of each directive"}],
+ "pairs": [
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5599_define_name_push", "test-digest": "7f39a5dfb76bab7f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5599_turn_file_name_flag_85", "test-digest": "dbcdde1eca018a21", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5703_define_name_2014_exception_name", "test-digest": "ce406c30c77a2e47", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb806-else-trailing-word", "test-digest": "f6150c1201a7ee3c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "word-after-the-turn-directive", "test-digest": "28ad4878579e9d40", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

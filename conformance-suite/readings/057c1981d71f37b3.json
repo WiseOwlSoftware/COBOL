@@ -1,0 +1,19 @@
+{"rule-digest": "057c1981d71f37b3",
+ "parts": [
+  {"id": "reserved", "text": "shall not be a reserved word", "observable": "yes", "restricts": "yes"},
+  {"id": "context", "text": "shall not be a context-sensitive word", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "shall not be an intrinsic function-name", "observable": "yes", "restricts": "yes"},
+  {"id": "form", "text": "shall be a COBOL word that meets the requirements for a user-defined data-name", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2", "text": "the rule for literal-2", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-5", "text": "the rule for literal-5", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "cobol-words-equate-with-a-reserved-word", "test-digest": "e9c1d5580e0e1c1e", "shows": ["reserved", "literal-2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cobol-words-reserve-a-context-sensitive-word", "test-digest": "fe73e6b64dd21aee", "shows": ["context"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cobol-words-reserve-a-function-name", "test-digest": "c27cb40a96825987", "shows": ["function"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cobol-words-substitute-by-a-reserved-word", "test-digest": "dbf8736773758300", "shows": ["reserved", "literal-5"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cobol_words_equate_and_substitute_well_formed", "test-digest": "90e66c8d6d35573b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1373_cobol_words_separators_header_populations", "test-digest": "08f60918f73115b6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4239_cobol_words_substitute_json_is_a_data_name", "test-digest": "e1aaa09b2142f00c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23-cobol-words-reserve-a-reserved-word", "test-digest": "70786b38a6fe501b", "shows": ["reserved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23-cobol-words-reserve-no-word", "test-digest": "d5f8a82ceadaa767", "shows": ["form"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_cobol_words_undefine_and_reserve", "test-digest": "bd68552eddb3010c", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

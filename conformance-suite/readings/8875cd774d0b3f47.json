@@ -1,0 +1,8 @@
+{"rule-digest": "8875cd774d0b3f47",
+ "parts": [
+  {"id": "indicators", "text": "floating indicators identify the elements", "observable": "yes", "restricts": "no"},
+  {"id": "begin", "text": "the first position of the line belongs to the program-text area", "observable": "yes", "restricts": "no"},
+  {"id": "entire", "text": "so do the positions past those of a fixed-form line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-6_3-p1", "test-digest": "1d07a364ca393ed7", "shows": ["entire"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-6_3-p2", "test-digest": "11bdcd80a4f186be", "shows": ["indicators", "begin"], "how": "read", "reader": "opus"}]}

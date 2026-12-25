@@ -1,0 +1,5 @@
+{"rule-digest": "3f2a77f34f0139e7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.2", "quote": "are defined in ISO/IEC 9945-2:1993"}],
+ "pairs": [
+  {"test": "2002-GR-8_2-p2", "test-digest": "00813dae69059a27", "shows": [], "how": "read", "reader": "opus"}]}

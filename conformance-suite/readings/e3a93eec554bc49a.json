@@ -1,0 +1,16 @@
+{"rule-digest": "e3a93eec554bc49a",
+ "parts": [
+  {"id": "open-read-write-close", "text": "the status of OPEN, READ, WRITE and CLOSE", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "the status of DELETE, REWRITE, START and UNLOCK", "observable": "yes", "restricts": "no"},
+  {"id": "before-imperative", "text": "set before the imperative statement of the phrase", "observable": "yes", "restricts": "no"},
+  {"id": "before-use", "text": "set before the USE procedure", "observable": "yes", "restricts": "no"},
+  {"id": "file-status", "text": "available through FILE STATUS", "observable": "yes", "restricts": "no"},
+  {"id": "exception-file", "text": "available through EXCEPTION-FILE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12-p1", "test-digest": "b10388ba1b5c4306", "shows": ["open-read-write-close", "before-imperative", "file-status"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12_6-2-2", "test-digest": "fea20f9ba2023d8d", "shows": ["others"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-9_1_13-p1-2", "test-digest": "094cab005dfbfff2", "shows": ["others"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-RV-15_23_2-1-2", "test-digest": "ce9f9936510ddafb", "shows": ["exception-file"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf18_06", "test-digest": "e9108187a3801b6b", "shows": ["before-use"], "how": "read", "reader": "opus"},
+  {"test": "start_leaves_the_record_area", "test-digest": "806bc88806b3dee0", "shows": ["others"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_delete_after_rewrite_and_start", "test-digest": "6e32c0e2922d8f3d", "shows": ["others"], "how": "read", "reader": "claude-opus-5-6"}]}

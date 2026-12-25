@@ -1,0 +1,9 @@
+{"rule-digest": "951cebd551ceca20",
+ "parts": [
+  {"id": "identifier", "text": "the address of a program identified by the content of the data item referenced by identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "the address of a program identified by the value of literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "the address of a program identified by program-prototype-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_13_4-1", "test-digest": "24b9a33705a473b5", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_3_13_4-3", "test-digest": "2d8c8c5c3abd0254", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb8104_call_address_of_program", "test-digest": "e5065c42b4720550", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"}]}

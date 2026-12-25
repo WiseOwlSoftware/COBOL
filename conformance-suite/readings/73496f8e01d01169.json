@@ -1,0 +1,7 @@
+{"rule-digest": "73496f8e01d01169",
+ "parts": [
+  {"id": "number", "text": "a record is stored and retrieved by its relative record number", "observable": "yes", "restricts": "no"},
+  {"id": "medium", "text": "the file is on randomly accessible mass storage", "observable": "no", "restricts": "no", "clause": "§2023:9.1.7.3", "quote": "A relative file shall be associated with a relative physical file that is on randomly accessible mass storage."}],
+ "pairs": [
+  {"test": "files_relative_p1", "test-digest": "a6e2b6ce32861a6e", "shows": ["number"], "how": "read", "reader": "opus"},
+  {"test": "files_relative_p3", "test-digest": "04cafee9ba857c50", "shows": ["number"], "how": "read", "reader": "opus"}]}

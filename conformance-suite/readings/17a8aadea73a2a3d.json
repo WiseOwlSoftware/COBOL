@@ -1,0 +1,6 @@
+{"rule-digest": "17a8aadea73a2a3d",
+ "parts": [
+  {"id": "rule", "text": "AT END and NOT AT END", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_2_1_1_1-1", "test-digest": "8a8305b9ccd73418", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_x37", "test-digest": "45993b9f247c8a83", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,14 @@
+{"rule-digest": "b752440033c26c1a",
+ "parts": [
+  {"id": "tallying", "text": "format 1: CHARACTERS, ALL, LEADING, BEFORE and AFTER, several counters", "observable": "yes", "restricts": "no"},
+  {"id": "list", "text": "format 1: several identifier-3 or literal-1 after one ALL or LEADING", "observable": "yes", "restricts": "no"},
+  {"id": "replacing", "text": "format 2: CHARACTERS, ALL, LEADING, FIRST, several BY phrases", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "format 3", "observable": "yes", "restricts": "no"},
+  {"id": "converting", "text": "format 4 with BEFORE and AFTER", "observable": "yes", "restricts": "no"},
+  {"id": "converting-identifier", "text": "format 4 with identifier-4 in the BEFORE or AFTER phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_18_2", "test-digest": "7f09adca5b1e3345", "shows": ["tallying", "replacing", "both", "converting"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["tallying", "list", "replacing"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_inspect_tallying_replacing_85", "test-digest": "ac161e0a6d365df8", "shows": ["tallying", "both", "converting"], "how": "read", "reader": "opus"},
+  {"test": "pb7198_inspect_replacing_before_and_after_85", "test-digest": "fab348f805cdce9f", "shows": ["both"], "how": "read", "reader": "opus"},
+  {"test": "r85-inspect-converting-before-an-identifier", "test-digest": "bff0753418abc5c0", "shows": ["converting", "converting-identifier"], "how": "read", "reader": "opus"}]}

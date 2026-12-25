@@ -1,0 +1,6 @@
+{"rule-digest": "6c785ec37db9587c",
+ "parts": [
+  {"id": "fixed", "text": "The rightmost character position of the program-text area is a fixed position; margin R is immediately to its right", "observable": "yes", "restricts": "no"},
+  {"id": "where", "text": "defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:6.3.1", "quote": "is a fixed position defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-SR-6_2-p5", "test-digest": "56a38a055ac7aa10", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"}]}

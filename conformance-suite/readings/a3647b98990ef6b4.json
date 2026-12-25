@@ -1,0 +1,20 @@
+{"rule-digest": "a3647b98990ef6b4",
+ "parts": [
+  {"id": "set", "text": "the extended letters are the characters of Annex B that exist in the compile-time set", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "a character outside Annex B and the basic characters is no extended letter", "observable": "yes", "restricts": "yes"},
+  {"id": "fold", "text": "an upper-case extended letter is treated as its lower-case extended letter", "observable": "yes", "restricts": "no"},
+  {"id": "no-lowercase", "text": "one without a corresponding lower-case extended letter is not folded", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "base and combining characters are counted separately in the length of a word", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1402-not-an-annex-b-character", "test-digest": "2349ac2417761995", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "pb1402_extended_letters_2023", "test-digest": "d9226e717e6af087", "shows": ["set", "fold"], "how": "read", "reader": "opus"},
+  {"test": "pb4234-leading-underscore-in-a-word", "test-digest": "cc52876ad8d34470", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4234-trailing-underscore-in-a-word", "test-digest": "148041fffa935743", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4234-underscore-inside-a-word", "test-digest": "a3f90aff8774d184", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4278-leading-hyphen-in-a-word", "test-digest": "fd5913b7b412769b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4278-trailing-hyphen-in-a-word", "test-digest": "602d2b6afb86bd3f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4420-dotted-capital-i-name-is-a-word-of-its-own", "test-digest": "e51632a3dd012224", "shows": ["set", "no-lowercase"], "how": "read", "reader": "opus"},
+  {"test": "pb4420-line-counter-spelled-with-dotted-capital-i-is-a-user-word", "test-digest": "07281d79c3b95166", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_cyrillic_letters_in_user_words", "test-digest": "94726221bbd44be8", "shows": ["set", "fold"], "how": "read", "reader": "opus"},
+  {"test": "word-of-64-with-combining-characters", "test-digest": "2c5ab84533b704c4", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "word_of_63_with_combining_characters", "test-digest": "32af2e8b6b0cfb05", "shows": ["set"], "how": "read", "reader": "opus"}]}

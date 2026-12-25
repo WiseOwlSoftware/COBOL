@@ -1,0 +1,7 @@
+{"rule-digest": "24027112abc03e97",
+ "parts": [
+  {"id": "subscripted", "text": "the condition-name takes the subscripts of its variable", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "a reference without them is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_3_8_6-p3", "test-digest": "a53c58b9655c9a3a", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_uniqueness_of_reference_85", "test-digest": "d79c3db8d29a00ac", "shows": ["subscripted"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "4607ff5b140bd391",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:7.2.2.3", "quote": "A character-string is either a text-word or the word 'COPY'"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_1_2-p2", "test-digest": "c44661ffa52d0145", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_2_2_5-1", "test-digest": "1eef62eef50499ea", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_2_2_5-2", "test-digest": "9be626abca5bb810", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

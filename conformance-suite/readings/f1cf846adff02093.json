@@ -1,0 +1,5 @@
+{"rule-digest": "f1cf846adff02093",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1034_is_not_equal_symbol", "test-digest": "116573b7808c4b32", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -2,6 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_40_4-8", "test-digest": "50d5af94e45ceaf4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_f27_04", "test-digest": "c2d2081a53f4e175", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "sort-using-giving-record-with-managed-slots", "test-digest": "d55bb7a4d9fcf593", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

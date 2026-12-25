@@ -1,0 +1,7 @@
+{"rule-digest": "eaf661eadc3edf7f",
+ "parts": [
+  {"id": "operators", "text": "AND, OR; NOT, a simple and an extended relational operator, no operator", "observable": "yes", "restricts": "no"},
+  {"id": "repetition", "text": "the abbreviated part more than once", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-8_8_4_2_4_1", "test-digest": "9bf4a838a3ee2bb9", "shows": ["operators"], "how": "read", "reader": "opus"},
+  {"test": "pb5123_not_is_simple_operator_2002", "test-digest": "c171ba459c8fe37a", "shows": ["repetition"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "3da691ae515fdd6d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3538_chained_division_standard_decimal", "test-digest": "2b1d8702ee0516fc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3538_unbounded_operand_products", "test-digest": "5b31257264ed32c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

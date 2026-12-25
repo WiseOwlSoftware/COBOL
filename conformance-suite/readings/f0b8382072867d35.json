@@ -1,0 +1,6 @@
+{"rule-digest": "f0b8382072867d35",
+ "parts": [
+  {"id": "optional", "text": "corresponding parameters are both OPTIONAL or neither is", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_7_1_2-8", "test-digest": "4b898f397a7c39df", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-9_3_8_2_3-8", "test-digest": "3ef25e7899b7446a", "shows": [], "how": "read", "reader": "opus"}]}

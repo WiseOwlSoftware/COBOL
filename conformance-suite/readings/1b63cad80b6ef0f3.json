@@ -1,0 +1,9 @@
+{"rule-digest": "1b63cad80b6ef0f3",
+ "parts": [
+  {"id": "plain", "text": "INITIALIZE identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "repeat", "text": "identifier-1 repeated", "observable": "yes", "restricts": "no"},
+  {"id": "categories", "text": "REPLACING with each of the five categories, repeated, BY identifier-2 or literal-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["plain", "repeat"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["plain", "categories"], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-FMT-VI_6_17_2", "test-digest": "da7b791917886a3d", "shows": ["plain"], "how": "read", "reader": "opus"}]}

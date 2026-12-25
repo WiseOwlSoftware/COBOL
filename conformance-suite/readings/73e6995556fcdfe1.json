@@ -1,0 +1,10 @@
+{"rule-digest": "73e6995556fcdfe1",
+ "parts": [
+  {"id": "prime", "text": "the clause names the prime key", "observable": "yes", "restricts": "no"},
+  {"id": "unique", "text": "a repeated value is refused", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "equality is that of the collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4_12_3-1", "test-digest": "c617fe90e919cb4f", "shows": ["prime", "unique"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_12_4-1", "test-digest": "625d094e95bcb61c", "shows": ["prime", "unique"], "how": "read", "reader": "opus"},
+  {"test": "pb1074_file_collating_key_class", "test-digest": "fcf6d6435080ebb1", "shows": ["prime"], "how": "read", "reader": "opus"},
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": ["prime", "unique", "collating"], "how": "read", "reader": "opus"}]}

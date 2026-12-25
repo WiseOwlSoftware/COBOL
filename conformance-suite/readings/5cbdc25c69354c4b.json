@@ -1,0 +1,10 @@
+{"rule-digest": "5cbdc25c69354c4b",
+ "parts": [
+  {"id": "cancelled", "text": "until it is cancelled", "observable": "yes", "restricts": "no"},
+  {"id": "inactive", "text": "until it is placed in the inactive state", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "until the end of the compilation group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_3_3-5", "test-digest": "ef45a107b6da09e3", "shows": ["cancelled"], "how": "read", "reader": "opus"},
+  {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["inactive"], "how": "read", "reader": "opus"},
+  {"test": "suite02-replace-to-end-of-compilation-group-control", "test-digest": "fcd25b1b2a771a57", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-replace-to-end-of-compilation-group-flagged", "test-digest": "114d9c236644b0e4", "shows": ["end"], "how": "read", "reader": "opus"}]}

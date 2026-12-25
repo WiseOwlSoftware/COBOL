@@ -1,0 +1,10 @@
+{"rule-digest": "6e26a6a78a0deb7a",
+ "parts": [
+  {"id": "definition", "text": "a) the details of a definition earlier in the group", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "b) the details of a prototype definition in the group; the program called has its externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "scope", "text": "usable throughout the scope, in contained programs too", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "c) the details come from the external repository", "observable": "implementor", "restricts": "no", "clause": "§2023:8.13", "quote": "The implementor shall provide a mechanism that allows the user to specify whether to update the external repository when a compilation unit is compiled."}],
+ "pairs": [
+  {"test": "GR-12_3_8_4-10", "test-digest": "f3d3b2e7f1ff779d", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["definition", "scope"], "how": "read", "reader": "opus"},
+  {"test": "signature_from_a_prototype_and_from_a_definition", "test-digest": "ab2c1a8bc38137e1", "shows": ["definition", "prototype"], "how": "read", "reader": "opus"}]}

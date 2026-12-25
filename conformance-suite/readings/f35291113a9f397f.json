@@ -1,5 +1,8 @@
 {"rule-digest": "f35291113a9f397f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "alphanumeric", "text": "alphanumeric record keys, both primary and alternate", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "national record keys, both primary and alternate", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-12_4_5_3-6", "test-digest": "0aac883ff061b2e0", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "2002-GR-12_3_4_3-6", "test-digest": "c4eaa831753a498c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_3-6", "test-digest": "0aac883ff061b2e0", "shows": ["alphanumeric", "national"], "how": "read", "reader": "refute-tests-a1-c9-12"},
+  {"test": "national_keys_without_a_clause_are_native", "test-digest": "9097612ba8e8c351", "shows": ["national"], "how": "read", "reader": "opus"}]}

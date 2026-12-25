@@ -1,0 +1,7 @@
+{"rule-digest": "e850a1959ca6f463",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "constant-record-store", "test-digest": "3dab46147818fa9f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "constant_record", "test-digest": "4af4340ea203af05", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_record_store_control", "test-digest": "e4d4f60043dc373e", "shows": [], "how": "read", "reader": "opus"}]}

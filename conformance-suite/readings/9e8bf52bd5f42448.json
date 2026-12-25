@@ -1,0 +1,8 @@
+{"rule-digest": "9e8bf52bd5f42448",
+ "parts": [
+  {"id": "retry", "text": "SECONDS is reserved in the context: RETRY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_10-T1_45", "test-digest": "52bce25237a36d82", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_10-T1_45-2", "test-digest": "46204b2ec4ebac5c", "shows": ["retry", "elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "suite14_context_sensitive_words_as_names", "test-digest": "22cd8d4d842f8aae", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

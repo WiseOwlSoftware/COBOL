@@ -1,0 +1,7 @@
+{"rule-digest": "05fe3afb64056d38",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "cobol-words-reserve-rejects", "test-digest": "aaa32de07264931a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cobol_words_reserve_leaves_other_words", "test-digest": "4f80fae63b3a4261", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

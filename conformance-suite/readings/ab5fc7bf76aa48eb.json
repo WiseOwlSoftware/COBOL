@@ -1,0 +1,4 @@
+{"rule-digest": "ab5fc7bf76aa48eb",
+ "parts": [
+  {"id": "term", "text": "format 1 is named simple relational operators", "observable": "no", "restricts": "no", "clause": "§2023:8.7.5.2", "quote": "Format 1 specifies simple relational operators."}],
+ "pairs": []}

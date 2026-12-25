@@ -3,6 +3,6 @@
   {"id": "condition", "text": "If it is in the active state, the EC-REPORT-ACTIVE exception condition is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "no-other-effect", "text": "the execution of the INITIATE statement has no other effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_initiate_active_state", "test-digest": "e6fed0df4ce184d9", "shows": ["condition", "no-other-effect"], "how": "read", "reader": "opus"},
-  {"test": "pb326_ec_report_active_inactive", "test-digest": "41fb4221a7bab408", "shows": ["condition", "no-other-effect"], "how": "read", "reader": "opus"},
-  {"test": "pb7601_initiate_series_resume", "test-digest": "2437941262a3308a", "shows": ["condition"], "how": "read", "reader": "opus"}]}
+  {"test": "g2_initiate_active_state", "test-digest": "e6fed0df4ce184d9", "shows": ["condition", "no-other-effect"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb326_ec_report_active_inactive", "test-digest": "41fb4221a7bab408", "shows": ["condition", "no-other-effect"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7601_initiate_series_resume", "test-digest": "2437941262a3308a", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"}]}

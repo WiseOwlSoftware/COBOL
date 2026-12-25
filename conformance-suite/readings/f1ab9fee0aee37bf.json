@@ -1,0 +1,11 @@
+{"rule-digest": "f1ab9fee0aee37bf",
+ "parts": [
+  {"id": "program", "text": "program definitions with COMMON, INITIAL and a contained program", "observable": "yes", "restricts": "no"},
+  {"id": "recursive", "text": "the RECURSIVE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "program-prototype", "text": "a program prototype, with the AS phrase", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function prototype and a function definition", "observable": "yes", "restricts": "no"},
+  {"id": "classes", "text": "class, factory, instance, method and interface definitions with their phrases", "observable": "yes", "restricts": "no"},
+  {"id": "options-definitions", "text": "the OPTIONS paragraph, and the IDENTIFICATION DIVISION header omitted, in the program, function, class, factory, instance and method definitions", "observable": "yes", "restricts": "no"},
+  {"id": "options-prototypes", "text": "the OPTIONS paragraph, and the IDENTIFICATION DIVISION header omitted, in the program, function and method prototypes and the interface definition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["program"], "how": "read", "reader": "claude-opus-5-6"}]}

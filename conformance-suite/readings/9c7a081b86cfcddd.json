@@ -4,4 +4,5 @@
   {"id": "move-rules", "text": "according to the rules specified for the MOVE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb348_from_into_move_rules_2023", "test-digest": "5bc55f8c6ea086d3", "shows": ["equivalent"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": ["equivalent"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": ["equivalent"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rewrite_from_edits_the_value", "test-digest": "d346a7d5ee9b78bd", "shows": ["move-rules"], "how": "read", "reader": "claude-opus-5-6"}]}

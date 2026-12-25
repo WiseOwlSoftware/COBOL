@@ -1,0 +1,7 @@
+{"rule-digest": "4c04eeddcb7bcd73",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:12.4.5", "quote": "The file control entry declares the relevant physical attributes of a file."}],
+ "pairs": [
+  {"test": "2002-GR-12_3_4-p1", "test-digest": "1d8175faf0a055d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-12_3_4_9_2-1", "test-digest": "2c4b47d88b423bd5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_5_3-1", "test-digest": "b2e5d236c5183018", "shows": [], "how": "read", "reader": "opus"}]}

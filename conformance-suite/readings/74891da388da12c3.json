@@ -1,0 +1,4 @@
+{"rule-digest": "74891da388da12c3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "an implementor may recognize a combination of characters"}],
+ "pairs": []}

@@ -1,0 +1,7 @@
+{"rule-digest": "f38ffd825d545034",
+ "parts": [
+  {"id": "specified", "text": "INTERMEDIATE ROUNDING IS TRUNCATION specified", "observable": "yes", "restricts": "no"},
+  {"id": "implied", "text": "the phrase implied", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5575_standard_rounded_truncation_is_a_phrase", "test-digest": "89361d31f6314174", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "pb7714_truncation_rounds_as_rounded_does", "test-digest": "590ce41fd944c2d8", "shows": ["specified"], "how": "read", "reader": "opus"}]}

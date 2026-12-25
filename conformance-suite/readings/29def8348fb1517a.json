@@ -10,4 +10,5 @@
  "pairs": [
   {"test": "GR-14_9_18_4-1", "test-digest": "1b5e7df51d445a7d", "shows": ["enabled"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2-goback-raise-resume-formats", "test-digest": "53f5f985cb90803f", "shows": ["name", "object", "last"], "how": "read", "reader": "sonnet"},
-  {"test": "goback_raising_last_none_and_not_specified", "test-digest": "cc4a7dcfb750fccd", "shows": ["last", "not-specified", "last-none"], "how": "read", "reader": "sonnet"}]}
+  {"test": "goback_raising_last_none_and_not_specified", "test-digest": "cc4a7dcfb750fccd", "shows": ["last", "not-specified", "last-none"], "how": "read", "reader": "sonnet"},
+  {"test": "pb892_operand_activation_resume", "test-digest": "83b6dc72cff1577e", "shows": ["name"], "how": "read", "reader": "claude-opus-5-6"}]}

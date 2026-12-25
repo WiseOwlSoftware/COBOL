@@ -1,0 +1,8 @@
+{"rule-digest": "ae09835093a93c2c",
+ "parts": [
+  {"id": "made", "text": "qualification, subscripts or a modifier identify the resource", "observable": "yes", "restricts": "no"},
+  {"id": "must", "text": "a reference that identifies more than one is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_8_5_1-p1", "test-digest": "6113dafe07977dda", "shows": ["made"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-uniq-ref-ambiguous-85", "test-digest": "974ecaf6afb4596b", "shows": ["must"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-uniq-ref-qualified-85", "test-digest": "8b06b3d0e5647543", "shows": ["made"], "how": "read", "reader": "opus"}]}

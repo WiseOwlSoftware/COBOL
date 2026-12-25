@@ -1,0 +1,6 @@
+{"rule-digest": "15a967baa3de3bc6",
+ "parts": [
+  {"id": "group", "text": "a group item is treated as alphanumeric whatever its subordinate items are", "observable": "yes", "restricts": "no"},
+  {"id": "classes", "text": "the names of the categories and classes", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.3.3", "quote": "There are five categories of data items"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_3_3-p1", "test-digest": "e35ba887d97c1220", "shows": ["group"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "8536f732f00e5ded",
+ "parts": [
+  {"id": "linkage", "text": "data described in the Linkage Section is internal to the program describing it", "observable": "yes", "restricts": "no"},
+  {"id": "communication", "text": "data described in the Communication Section is internal", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "data described in the Report Section is internal", "observable": "yes", "restricts": "no"},
+  {"id": "association", "text": "an association is made between Linkage data records and data items of other programs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_1_3_4-p8", "test-digest": "6afb2e36da9fadd9", "shows": ["association"], "how": "read", "reader": "opus"},
+  {"test": "communication-records-of-one-name-are-internal-85", "test-digest": "90968c1b44ff38e5", "shows": ["communication"], "how": "read", "reader": "opus"},
+  {"test": "linkage-records-of-one-name-are-internal-85", "test-digest": "f8465f019a1797d6", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "report-records-of-one-name-are-internal-85", "test-digest": "53d46d99382f4243", "shows": ["report"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,9 @@
+{"rule-digest": "2a11176d5d959ba6",
+ "parts": [
+  {"id": "floating", "text": "National literals may be continued with a floating literal continuation indicator", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "only with a floating literal continuation indicator", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-6_2_4-p6-legal", "test-digest": "3574ff93bbf05f07", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating_continuation_in_fixed_form", "test-digest": "f4f3f9c12981b4e7", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["floating"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1492-national-literal-fixed-continuation", "test-digest": "0fb153c0f8e358f6", "shows": ["only"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "8622c6ef5c5617a8",
+ "parts": [
+  {"id": "next", "text": "execution continues after the CALL", "observable": "yes", "restricts": "no"},
+  {"id": "caller", "text": "the state of the caller is unaltered except for shared data", "observable": "yes", "restricts": "no"},
+  {"id": "called", "text": "the state of the called program is unaltered", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "the ends of its PERFORM ranges are considered reached", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["next", "caller", "called", "perform"], "how": "read", "reader": "opus"}]}

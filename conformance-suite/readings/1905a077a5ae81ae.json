@@ -1,0 +1,8 @@
+{"rule-digest": "1905a077a5ae81ae",
+ "parts": [
+  {"id": "all", "text": "EC-ALL stands for all exception-names", "observable": "yes", "restricts": "no"},
+  {"id": "warning", "text": "EC-I-O-WARNING is excepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_21_4-1", "test-digest": "bf4178b15b6db3c9", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "GR-7_3_25_4-2", "test-digest": "db44ef9a189e7519", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c33_turn_io_warning_explicit_only", "test-digest": "c9dfbaaff285ba39", "shows": ["warning"], "how": "read", "reader": "opus"}]}

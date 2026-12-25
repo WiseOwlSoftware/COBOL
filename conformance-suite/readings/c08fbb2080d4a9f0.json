@@ -6,4 +6,7 @@
   {"id": "response", "text": "SEND TO data-name-2 FROM identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "raising", "text": "RAISING EXCEPTION exception-name-1 | LAST EXCEPTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-14_9_38_2", "test-digest": "fb354cf6feccc4b2", "shows": ["literal", "exception"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "FMT-14_9_38_2", "test-digest": "fb354cf6feccc4b2", "shows": ["literal", "exception"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "send-response-no-requester", "test-digest": "fe9d70e2fa623889", "shows": ["response"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "send_response_raising", "test-digest": "bc42b6ebbe1c46dd", "shows": ["response", "raising"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "send_to_server_name_2023", "test-digest": "cbb719c0df997fcd", "shows": ["name"], "how": "read", "reader": "claude-opus-5-6"}]}

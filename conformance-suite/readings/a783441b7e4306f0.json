@@ -1,0 +1,7 @@
+{"rule-digest": "a783441b7e4306f0",
+ "parts": [
+  {"id": "use", "text": "the USAGE clause does not affect the use of the data item", "observable": "yes", "restricts": "no"},
+  {"id": "may", "text": "some statements may restrict the usage of their operands, and the clause may affect the radix or character representation", "observable": "no", "restricts": "no", "clause": "§1985:VI.5.14.4", "quote": "The USAGE clause may affect the radix or type of character representation of the item."}],
+ "pairs": [
+  {"test": "g85_bf12_03", "test-digest": "f0375cdce1a0865e", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf12_04", "test-digest": "5a207a75fe4e4f88", "shows": ["use"], "how": "read", "reader": "opus"}]}

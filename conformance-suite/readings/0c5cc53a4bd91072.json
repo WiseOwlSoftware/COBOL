@@ -1,0 +1,8 @@
+{"rule-digest": "0c5cc53a4bd91072",
+ "parts": [
+  {"id": "strong-group", "text": "the address of a strongly-typed group is restricted to its type", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "the address of a restricted data-pointer is restricted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_11_4-2", "test-digest": "1ba39eef004ac582", "shows": ["strong-group"], "how": "read", "reader": "opus"},
+  {"test": "address-of-a-restricted-pointer", "test-digest": "10d173f423110c6b", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "address-of-a-restricted-pointer-control", "test-digest": "3b7fd50d8240490c", "shows": [], "how": "read", "reader": "opus"}]}

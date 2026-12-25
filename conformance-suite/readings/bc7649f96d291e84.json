@@ -1,0 +1,7 @@
+{"rule-digest": "bc7649f96d291e84",
+ "parts": [
+  {"id": "shared", "text": "the files use the same memory area", "observable": "no", "restricts": "no", "clause": "§2014:12.4.6.3", "quote": "are to use the same memory area during processing"},
+  {"id": "one-open", "text": "the program opens one of them at a time", "observable": "no", "restricts": "no", "clause": "§2014:12.4.6.3", "quote": "No more than one of these files may be in the open mode at a given time"}],
+ "pairs": [
+  {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": [], "how": "read", "reader": "opus"}]}

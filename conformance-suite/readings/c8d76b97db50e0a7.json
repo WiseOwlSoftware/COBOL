@@ -1,0 +1,6 @@
+{"rule-digest": "c8d76b97db50e0a7",
+ "parts": [
+  {"id": "invoked", "text": "a method is invoked for an object of its class by its name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_7_4-4", "test-digest": "22ab29ddd3340385", "shows": ["invoked"], "how": "read", "reader": "opus"},
+  {"test": "oo_hello", "test-digest": "248f62439741ed0e", "shows": ["invoked"], "how": "read", "reader": "opus"}]}

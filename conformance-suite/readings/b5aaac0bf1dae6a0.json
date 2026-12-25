@@ -1,0 +1,8 @@
+{"rule-digest": "b5aaac0bf1dae6a0",
+ "parts": [
+  {"id": "separator", "text": "the space is a separator", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "more than one space may stand for one", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "all spaces after the separators comma, semicolon and period belong to that separator", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c17_separator_spaces", "test-digest": "0f4dddadc450eec2", "shows": ["separator", "several", "after"], "how": "read", "reader": "opus"},
+  {"test": "pb4278-hyphen-inside-a-word", "test-digest": "a4fb3fb55889ad15", "shows": ["separator", "several"], "how": "read", "reader": "opus"}]}

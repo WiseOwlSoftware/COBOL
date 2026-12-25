@@ -1,0 +1,11 @@
+{"rule-digest": "81fecd28423cf29b",
+ "parts": [
+  {"id": "external-global", "text": "an external object may have a global name", "observable": "yes", "restricts": "no"},
+  {"id": "external-local", "text": "an external object may have a local name", "observable": "yes", "restricts": "no"},
+  {"id": "internal-global", "text": "an internal object may have a global name", "observable": "yes", "restricts": "no"},
+  {"id": "internal-local", "text": "an internal object may have a local name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_1_3_4-p4", "test-digest": "dbf859b1bd31430a", "shows": ["external-global"], "how": "read", "reader": "opus"},
+  {"test": "external-names-are-not-global-85", "test-digest": "3caabe05c48b7ea9", "shows": ["external-local"], "how": "read", "reader": "opus"},
+  {"test": "names-not-global-in-the-middle-program-85", "test-digest": "4a436fa7030176bb", "shows": ["internal-global", "internal-local"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["internal-global", "internal-local"], "how": "read", "reader": "opus"}]}

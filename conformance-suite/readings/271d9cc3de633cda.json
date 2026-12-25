@@ -1,0 +1,13 @@
+{"rule-digest": "271d9cc3de633cda",
+ "parts": [
+  {"id": "inline", "text": "A floating comment indicator preceded by one or more character-strings identifies an inline comment; the characters following it are comment-text; it may be written on any line", "observable": "yes", "restricts": "no"},
+  {"id": "except", "text": "except on a line that contains a floating literal continuation indicator", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-6_2_6-p3", "test-digest": "1ffeaac8847dd039", "shows": ["inline"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-6_2_6_2-p1", "test-digest": "47847519e2661f54", "shows": ["inline"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_2_3_2-1", "test-digest": "a1ff87a21b925a47", "shows": ["inline"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_3_7_3-1", "test-digest": "503940b54ba46386", "shows": ["except"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_3_7_3-1-control", "test-digest": "4464aefbcd559c0a", "shows": ["inline"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating_continuation_in_fixed_form", "test-digest": "f4f3f9c12981b4e7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "inline-comment-after-a-continuation-indicator", "test-digest": "c60a78e7509d75d5", "shows": ["except"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["inline"], "how": "read", "reader": "claude-opus-5-6"}]}

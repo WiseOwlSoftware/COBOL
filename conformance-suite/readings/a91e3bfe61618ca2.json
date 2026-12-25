@@ -1,0 +1,10 @@
+{"rule-digest": "a91e3bfe61618ca2",
+ "parts": [
+  {"id": "converted", "text": "input lines are accepted sequentially; logically converted to free-form reference format ... and placed in the expanded compilation group", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "Library text identified in COPY statements is incorporated", "observable": "yes", "restricts": "no"},
+  {"id": "deferred", "text": "replacing actions associated with the REPLACING phrase of the COPY statement are deferred to processes associated with step 2", "observable": "yes", "restricts": "no"},
+  {"id": "identifiable", "text": "COPY statements and their incorporated text shall be identifiable in the expanded compilation group", "observable": "no", "restricts": "no", "clause": "§2023:7.2.1", "quote": "for purposes of any logically subsequent processing associated with a REPLACING phrase"}],
+ "pairs": [
+  {"test": "l1c24_replace_after_conditional_2023", "test-digest": "d9e62332fdf6e429", "shows": ["library"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["converted", "library"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7902_copy_replacing_across_false_path", "test-digest": "6312c97758c43515", "shows": ["deferred"], "how": "read", "reader": "claude-opus-5-6"}]}

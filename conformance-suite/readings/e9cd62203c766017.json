@@ -1,0 +1,5 @@
+{"rule-digest": "e9cd62203c766017",
+ "parts": [
+  {"id": "rule", "text": "only a subsequent CALL establishes a relationship to a cancelled program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf06_03", "test-digest": "77883ab474e97957", "shows": ["rule"], "how": "read", "reader": "opus"}]}

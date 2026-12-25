@@ -7,6 +7,8 @@
  "pairs": [
   {"test": "SR-14_9_39_3-20", "test-digest": "dd14fca787a1730d", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set-function-pointer-of-another-signature", "test-digest": "a701fa6da9db6424", "shows": ["signature"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_function_pointer_of_the_same_signature", "test-digest": "b766ff8ab0ba074b", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-set-function-pointer-from-alphanumeric", "test-digest": "3b8d63af0e477ca1", "shows": ["sender"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-set-function-pointer-from-data-pointer", "test-digest": "e1e7bc53c11d1516", "shows": ["sender"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-set-function-pointer-into-alphanumeric", "test-digest": "991d373332ed5009", "shows": ["receiver"], "how": "read", "reader": "claude-opus-5-6"},

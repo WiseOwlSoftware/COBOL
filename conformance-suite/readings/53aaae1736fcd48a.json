@@ -1,0 +1,7 @@
+{"rule-digest": "53aaae1736fcd48a",
+ "parts": [
+  {"id": "all", "text": "ALL: one for each occurrence, added to the count", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "LEADING: the leading contiguous occurrences", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "CHARACTERS: one for each character matched", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_18_4-12", "test-digest": "3ed30531a78e93da", "shows": ["all", "leading", "characters"], "how": "read", "reader": "opus"}]}

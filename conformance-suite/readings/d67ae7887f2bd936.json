@@ -1,0 +1,5 @@
+{"rule-digest": "d67ae7887f2bd936",
+ "parts": [
+  {"id": "rule", "text": "the value of identifier-4 and identifier-7 must not be zero", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.21.4", "quote": "must not have a zero value"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_21_4-1", "test-digest": "f28a347a742b17b7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

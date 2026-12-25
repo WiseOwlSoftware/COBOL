@@ -1,0 +1,7 @@
+{"rule-digest": "c2f2994996614a79",
+ "parts": [
+  {"id": "name", "text": "it is the name of an interface", "observable": "yes", "restricts": "no"},
+  {"id": "scope", "text": "it may be used throughout the scope of the environment division", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_2_7_3-7", "test-digest": "45f53eb2e3407ceb", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "interface_name_in_a_contained_program", "test-digest": "7d3edef38838c5e4", "shows": ["scope"], "how": "read", "reader": "opus"}]}

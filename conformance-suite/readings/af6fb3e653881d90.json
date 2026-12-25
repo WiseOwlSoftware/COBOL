@@ -1,0 +1,11 @@
+{"rule-digest": "af6fb3e653881d90",
+ "parts": [
+  {"id": "new-line", "text": ">>END-IF shall begin on a new line", "observable": "yes", "restricts": "yes"},
+  {"id": "entire", "text": ">>END-IF shall be specified entirely on that line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_13_2-5", "test-digest": "4840ec687d45116e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_16_3-5", "test-digest": "90789fd70a605288", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "end-if-directive-behind-a-statement", "test-digest": "e9e0de2c3a9edbbe", "shows": ["new-line"], "how": "read", "reader": "opus"},
+  {"test": "end-if-directive-split-over-two-lines", "test-digest": "0b7857f6519f7cf3", "shows": ["entire"], "how": "read", "reader": "opus"},
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb806-end-if-trailing-word", "test-digest": "8e2919aba1f28397", "shows": [], "how": "read", "reader": "opus"}]}

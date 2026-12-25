@@ -7,5 +7,7 @@
   {"id": "available", "text": "the record is in the record area and the implicit move is executed", "observable": "yes", "restricts": "no"},
   {"id": "not-phrase", "text": "the NOT AT END or NOT INVALID KEY phrase is executed, then the end of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_29_3-12", "test-digest": "e07318ff21ba4ea5", "shows": ["ignored", "use"], "how": "read", "reader": "opus"},
   {"test": "file-record-pointer-keyed-round-trip", "test-digest": "779cdf923ee61cde", "shows": ["status", "available"], "how": "read", "reader": "opus"},
+  {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["not-phrase"], "how": "read", "reader": "opus"},
   {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use", "available"], "how": "read", "reader": "opus"}]}

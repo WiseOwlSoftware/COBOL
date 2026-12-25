@@ -1,0 +1,10 @@
+{"rule-digest": "6b09d47c948b1df4",
+ "parts": [
+  {"id": "f1", "text": "format 1: INITIAL, the clauses, the series, neither", "observable": "yes", "restricts": "no"},
+  {"id": "f2", "text": "format 2: the clauses, DESTINATION TABLE, INDEXED BY", "observable": "yes", "restricts": "no"},
+  {"id": "f3", "text": "format 3: INITIAL, the clauses, the series", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": ["f1"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": ["f1"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "8c2bf466a7d2ca3b", "shows": ["f3"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_output_optional_phrases", "test-digest": "36d10015abbcdf0f", "shows": ["f2"], "how": "read", "reader": "opus"}]}

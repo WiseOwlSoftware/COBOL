@@ -1,0 +1,11 @@
+{"rule-digest": "49f4339abaca17bd",
+ "parts": [
+  {"id": "sequence", "text": "the consecutive sequence from procedure-name-1 to the end of procedure-name-2, whatever their order in the source", "observable": "yes", "restricts": "no"},
+  {"id": "go-to", "text": "GO TO may occur between them", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "PERFORM may occur between them", "observable": "yes", "restricts": "no"},
+  {"id": "exit", "text": "several paths may lead to a paragraph of the EXIT statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_21_4-14", "test-digest": "1463acbb16f6b7c7", "shows": ["perform"], "how": "read", "reader": "opus"},
+  {"test": "pb3491_go_to_depending_out_of_perform_range", "test-digest": "bc9f7a5011edfbe9", "shows": ["go-to"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-paths-to-an-exit-paragraph", "test-digest": "a50ab4009a55e6ae", "shows": ["go-to", "perform", "exit"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb440_perform_range_composition", "test-digest": "48ceaf204ef8f702", "shows": ["sequence", "go-to"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "c11b75fa2ec9eef5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7029-renames-multiple-qualified-85", "test-digest": "244ee597ec5c502d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -8,4 +8,6 @@
   {"id": "both", "text": "the record is then in the record area and in identifier-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_14_4-8", "test-digest": "22e3b3083e11ec32", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5386_return_into_subscript_after_return", "test-digest": "8ee56364ddf5cb0d", "shows": ["identify"], "how": "read", "reader": "opus"},
+  {"test": "pb722_return_into_unsuccessful", "test-digest": "b636eb4c61aa18cd", "shows": ["unsuccessful", "both"], "how": "read", "reader": "opus"},
   {"test": "suite14_return_into_varying_group_move", "test-digest": "64d2c8792f472df7", "shows": ["move", "size", "group"], "how": "read", "reader": "opus"}]}

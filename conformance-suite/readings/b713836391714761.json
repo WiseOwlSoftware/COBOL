@@ -1,0 +1,6 @@
+{"rule-digest": "b713836391714761",
+ "parts": [
+  {"id": "no-duplicate", "text": "a condition that another value names never gives 9x", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value of x", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.11", "quote": "The value of x is defined by the implementor."}],
+ "pairs": [
+  {"test": "status_of_a_condition_the_text_names", "test-digest": "43933b01cc53be27", "shows": ["no-duplicate"], "how": "read", "reader": "opus"}]}

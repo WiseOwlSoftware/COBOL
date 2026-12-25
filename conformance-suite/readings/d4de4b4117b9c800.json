@@ -1,0 +1,6 @@
+{"rule-digest": "d4de4b4117b9c800",
+ "parts": [
+  {"id": "name", "text": "the user-defined name names the class in the source", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "the literal of the AS phrase is its externalized name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb303_as_class_id_zero_length_accepted", "test-digest": "38c9b5b3e8b783d0", "shows": ["name"], "how": "read", "reader": "opus"}]}

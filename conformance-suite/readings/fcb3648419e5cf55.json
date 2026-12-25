@@ -1,0 +1,5 @@
+{"rule-digest": "fcb3648419e5cf55",
+ "parts": [
+  {"id": "rule", "text": "the last statement of a declarative section performed from another section returns to that PERFORM", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_4_2-L2_2", "test-digest": "9e8c517b0b031b75", "shows": ["rule"], "how": "read", "reader": "opus"}]}

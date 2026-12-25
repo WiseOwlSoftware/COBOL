@@ -1,0 +1,7 @@
+{"rule-digest": "1e8f768d2f319d2c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-12_3_7_3-13", "test-digest": "c80d9f2a8c774edf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "alphabet_alphanumeric_implied", "test-digest": "845a16bb8ef0b560", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "initial_sequences_of_literal_alphabets", "test-digest": "79061517e934f7d2", "shows": [], "how": "read", "reader": "opus"}]}

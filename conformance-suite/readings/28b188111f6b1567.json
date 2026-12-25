@@ -1,0 +1,6 @@
+{"rule-digest": "28b188111f6b1567",
+ "parts": [
+  {"id": "element", "text": "what a source element is", "observable": "no", "restricts": "no", "clause": "§2023:10.5", "quote": "A source element is a source unit excluding any contained source units"}],
+ "pairs": [
+  {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "scope_containing_definition", "test-digest": "9ac4d0740df65dc0", "shows": [], "how": "read", "reader": "opus"}]}

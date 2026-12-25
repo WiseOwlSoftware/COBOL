@@ -1,0 +1,8 @@
+{"rule-digest": "95cabc4ad2083b84",
+ "parts": [
+  {"id": "names", "text": "which names there are", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.11.3 SR2", "quote": "The implementor shall specify the names available for use as feature-name-1."},
+  {"id": "others", "text": "a name that is no feature-name is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "feature", "text": "a specified one is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["feature"], "how": "read", "reader": "opus"},
+  {"test": "record_delimiter_of_a_switch_name", "test-digest": "670704fef4aa4283", "shows": ["others"], "how": "read", "reader": "opus"}]}

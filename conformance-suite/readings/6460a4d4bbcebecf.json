@@ -4,4 +4,6 @@
   {"id": "group-length", "text": "a group with occurs-depending items: the maximum length", "observable": "yes", "restricts": "no"},
   {"id": "zero-length", "text": "a zero-length literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-6", "test-digest": "6ff2a056d7a436b7", "shows": ["first-literal"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_39_4-6", "test-digest": "6ff2a056d7a436b7", "shows": ["first-literal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb455_set_false_group_length", "test-digest": "953493c1ed62f56c", "shows": ["zero-length"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_condition_group_holds_its_count", "test-digest": "a3db1b62395db5bd", "shows": ["group-length"], "how": "read", "reader": "claude-opus-5-6"}]}

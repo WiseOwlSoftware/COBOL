@@ -1,0 +1,6 @@
+{"rule-digest": "42b84f8bc49ace26",
+ "parts": [
+  {"id": "condition", "text": "EC-FUNCTION-NOT-FOUND exists", "observable": "yes", "restricts": "no"},
+  {"id": "null", "text": "the address is null", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["condition", "null"], "how": "read", "reader": "opus"}]}

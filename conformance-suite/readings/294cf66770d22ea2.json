@@ -1,0 +1,6 @@
+{"rule-digest": "294cf66770d22ea2",
+ "parts": [
+  {"id": "modifies", "text": "the statement modifies a predetermined sequence of operations", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "the ALTER statement is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_7_4-1", "test-digest": "0f51dcf35978fce6", "shows": ["modifies"], "how": "read", "reader": "opus"}]}

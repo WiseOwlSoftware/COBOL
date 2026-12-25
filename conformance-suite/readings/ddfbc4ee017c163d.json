@@ -1,0 +1,6 @@
+{"rule-digest": "ddfbc4ee017c163d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5813_initialize_refmod_alphabetic", "test-digest": "907f7be9d4b60c9c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

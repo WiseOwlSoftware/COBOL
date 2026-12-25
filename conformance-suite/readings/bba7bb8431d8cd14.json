@@ -1,0 +1,10 @@
+{"rule-digest": "bba7bb8431d8cd14",
+ "parts": [
+  {"id": "literals", "text": "a) the comma is the decimal separator of numeric literals", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "b) in character-strings and edited items the comma is the decimal separator and the period the grouping separator", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "no effect on an item described with the locale format of the PICTURE clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-12_2_6_3-14", "test-digest": "ee691e8f80b80e57", "shows": ["literals", "picture"], "how": "read", "reader": "opus"},
+  {"test": "locale_picture_under_decimal_point_is_comma", "test-digest": "1b7a55cfd3a2408d", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "rc09_decimal_comma_function_arguments", "test-digest": "a9d32b9af4158832", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "rc09_decimal_comma_literals_and_deediting", "test-digest": "743e6f57ad67a8ff", "shows": ["literals", "picture"], "how": "read", "reader": "opus"}]}

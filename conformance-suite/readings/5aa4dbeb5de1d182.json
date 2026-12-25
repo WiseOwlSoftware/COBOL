@@ -3,4 +3,7 @@
   {"id": "imp2", "text": "after the record is made available and after any implicit INTO move, control is transferred to imperative-statement-2", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "otherwise, control is transferred to the end of the RETURN statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf33_03", "test-digest": "60724c1caecba62c", "shows": ["imp2", "end"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb337_into_receiver_admissible_2014", "test-digest": "134bf97bfcc68f59", "shows": ["end"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5386_return_into_subscript_after_return", "test-digest": "8ee56364ddf5cb0d", "shows": ["end"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb722_return_into_unsuccessful", "test-digest": "b636eb4c61aa18cd", "shows": ["imp2"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "6b80697496efa640",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "undefined", "text": "without a value from the environment the variable is not defined", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "how the value is obtained", "observable": "implementor", "restricts": "no", "clause": "§2002:7.2.9.3", "quote": "by an implementor-defined method"}],
  "pairs": [
-  {"test": "suite23_define_parameter_without_a_value", "test-digest": "e0746d1afface9e3", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "g2df04_parameter_environment", "test-digest": "97a4d7e8d34ad8e7", "shows": ["undefined"], "how": "read", "reader": "opus"},
+  {"test": "suite23_define_parameter_without_a_value", "test-digest": "e0746d1afface9e3", "shows": ["undefined"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

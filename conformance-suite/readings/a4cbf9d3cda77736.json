@@ -1,0 +1,5 @@
+{"rule-digest": "a4cbf9d3cda77736",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.2.3.10", "quote": "A physical-structure-name identifies an implementor-defined physical layout of a dynamic-length elementary item."}],
+ "pairs": [
+  {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": [], "how": "read", "reader": "opus"}]}

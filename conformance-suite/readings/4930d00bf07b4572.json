@@ -1,0 +1,7 @@
+{"rule-digest": "4930d00bf07b4572",
+ "parts": [
+  {"id": "joined", "text": "separators may adjoin separators and character-strings", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "a character-string adjoins only a separator", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-concatenation-refused-85", "test-digest": "7204f474201fb66f", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_quotation_mark_separator_85", "test-digest": "0f29f4246bb651f6", "shows": ["joined"], "how": "read", "reader": "opus"}]}

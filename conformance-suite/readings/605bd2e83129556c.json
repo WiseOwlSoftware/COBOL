@@ -1,0 +1,6 @@
+{"rule-digest": "605bd2e83129556c",
+ "parts": [
+  {"id": "rule", "text": "the current volume pointer", "observable": "no", "restricts": "no", "clause": "§2023:9.1.10", "quote": "The current volume pointer is a conceptual entity used in this document to facilitate exact specification of the current physical volume of a sequential file."}],
+ "pairs": [
+  {"test": "2002-GR-9_1_10-p1", "test-digest": "b63e7e540da2b7ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "current_volume_pointer_2023", "test-digest": "a029df1ba2c84e20", "shows": [], "how": "read", "reader": "opus"}]}

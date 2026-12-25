@@ -1,0 +1,9 @@
+{"rule-digest": "12affa7c208ee7d7",
+ "parts": [
+  {"id": "statements", "text": "statement-1 with and without THEN, ELSE statement-2", "observable": "yes", "restricts": "no"},
+  {"id": "next-sentence", "text": "NEXT SENTENCE in place of statement-1, ELSE NEXT SENTENCE", "observable": "yes", "restricts": "no"},
+  {"id": "end-if", "text": "END-IF after statement-1 and after ELSE statement-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_6_16_2", "test-digest": "f5803d635e93a32a", "shows": ["statements", "next-sentence", "end-if"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_if_next_sentence_forms_85", "test-digest": "9572b8c9de45fc6e", "shows": ["statements", "next-sentence"], "how": "read", "reader": "opus"},
+  {"test": "pb7773-if-is-operand-due-85", "test-digest": "a77e7f31808e1460", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "9c343ed041f20c3b",
+ "parts": [
+  {"id": "size", "text": "the size of an operand is its total number of standard data format characters", "observable": "yes", "restricts": "no"},
+  {"id": "same-usage", "text": "numeric and nonnumeric operands may be compared only when their usage is the same", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3_1_1_2-p2", "test-digest": "2e2fdf2d0b5b73e2", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-rel-usage-comp-alnum-85", "test-digest": "b901456b347306ff", "shows": ["same-usage"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-rel-usage-comp-alnum-85-control", "test-digest": "73c646fe6a26a658", "shows": [], "how": "read", "reader": "opus"}]}

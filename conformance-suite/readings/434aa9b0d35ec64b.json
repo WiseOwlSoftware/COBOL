@@ -1,0 +1,16 @@
+{"rule-digest": "434aa9b0d35ec64b",
+ "parts": [
+  {"id": "reserved", "text": "a synonym for a reserved word", "observable": "yes", "restricts": "no"},
+  {"id": "context", "text": "for a context-sensitive word", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "for an intrinsic function name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "cobol_words_equate", "test-digest": "4fff802de47a0f97", "shows": ["reserved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "cobol_words_equate_function_name", "test-digest": "200c513f2b8df4b4", "shows": ["function"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1372_cobol_words_lexer_keywords", "test-digest": "7d0764a621149e67", "shows": ["reserved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1372_cobol_words_substitute_keyword_omitted", "test-digest": "6a07ed1a57090f07", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4281_respelled_division_is_not_a_comment_entry", "test-digest": "f07921141e5ccc84", "shows": ["reserved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4281_respelled_division_paragraph_is_read_by_copy_and_replace", "test-digest": "fffd2687adc8f86f", "shows": ["reserved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": ["reserved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4572_cobol_words_synonym_of_comma_is_the_decimal_point_word", "test-digest": "31a1684f6ce6b704", "shows": ["reserved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4572_cobol_words_synonym_of_exception_object_is_the_register", "test-digest": "a84ed9661549c594", "shows": ["reserved"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4572_cobol_words_synonym_of_symbol_is_the_currency_picture_word", "test-digest": "13909b6ebe505aa5", "shows": ["context"], "how": "read", "reader": "claude-opus-5-6"}]}

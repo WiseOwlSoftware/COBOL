@@ -1,0 +1,12 @@
+{"rule-digest": "10d5def491893b6e",
+ "parts": [
+  {"id": "compared", "text": "a standard intermediate data item that is compared is rounded to 31 digits", "observable": "yes", "restricts": "no"},
+  {"id": "arguments", "text": "except when the comparison is among the arguments of an intrinsic function, in which case it shall not be rounded and all 32 digits shall be used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_1_3_1_3-1", "test-digest": "21c7060fe6b3895a", "shows": ["arguments"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_3_2-1", "test-digest": "095ea126a2016148", "shows": ["arguments"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_1_3_2-p1", "test-digest": "da9ccf9387ab1d4a", "shows": ["compared"], "how": "read", "reader": "opus"},
+  {"test": "function_arguments_compared_with_32_digits", "test-digest": "cff0c196b9a70b62", "shows": ["arguments"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": ["compared"], "how": "read", "reader": "opus"},
+  {"test": "pb7714_truncation_rounds_as_rounded_does", "test-digest": "590ce41fd944c2d8", "shows": ["compared"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_36_digit_literal_standard", "test-digest": "673766bf69c1152d", "shows": ["compared"], "how": "read", "reader": "opus"}]}

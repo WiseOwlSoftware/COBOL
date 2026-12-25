@@ -1,0 +1,6 @@
+{"rule-digest": "b13cbad7045ec680",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf09_03", "test-digest": "44e85419c71723a2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-redefines-named-filler-and-unnamed-85", "test-digest": "392f1c2f7ee7b8ef", "shows": ["rule"], "how": "read", "reader": "opus"}]}

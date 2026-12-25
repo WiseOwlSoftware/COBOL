@@ -5,6 +5,7 @@
   {"test": "2002-SR-14_8_24_2-9", "test-digest": "8c7b3e8756d5b3d8", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_2_3-5", "test-digest": "aaac73dbc0bee6c3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2add02_corr_spelling_equivalent", "test-digest": "7be001dd2d0c7f75", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf04_06", "test-digest": "f6116f3bdc7c9684", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_move_corr_equivalence", "test-digest": "209dda5d4fdf6766", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1_subtract_corr_word_equivalence", "test-digest": "81dc61fdb49e3fa4", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
   {"test": "w85_l1_subtract_corr_word_equivalence", "test-digest": "895d7418d114fceb", "shows": ["rule"], "how": "read", "reader": "opus"}]}

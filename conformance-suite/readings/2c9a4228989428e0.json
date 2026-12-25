@@ -10,5 +10,8 @@
   {"id": "alternatives", "text": "OUTPUT PROCEDURE and GIVING together are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "FMT-14_9_40_2", "test-digest": "6fac21a9a2619969", "shows": ["keys", "duplicates"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["keys", "procedures"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["keys", "table"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "sort_merge_collating_precedence", "test-digest": "e60d204c2d5f3d5d", "shows": ["collating-one", "collating-for"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14-sort-output-procedure-and-giving", "test-digest": "2267218e027df213", "shows": ["alternatives"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_sort_key_and_format_control", "test-digest": "30d92bfa8262d749", "shows": ["using-giving"], "how": "read", "reader": "claude-opus-5-6"}]}

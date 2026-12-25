@@ -1,0 +1,7 @@
+{"rule-digest": "9fb318b4f21c7744",
+ "parts": [
+  {"id": "transfer", "text": "the ability to transfer control from one program to another within a run unit", "observable": "yes", "restricts": "no"},
+  {"id": "parameters", "text": "the ability to pass parameters between programs", "observable": "yes", "restricts": "no"},
+  {"id": "sharing", "text": "communication between two programs by the sharing of data and the sharing of files", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_1_1-p1", "test-digest": "8a27a882e4164b14", "shows": ["transfer", "parameters", "sharing"], "how": "read", "reader": "opus"}]}

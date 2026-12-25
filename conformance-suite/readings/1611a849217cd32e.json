@@ -1,0 +1,15 @@
+{"rule-digest": "1611a849217cd32e",
+ "parts": [
+  {"id": "define", "text": "in the DEFINE directive", "observable": "yes", "restricts": "no"},
+  {"id": "evaluate", "text": "in the EVALUATE directive", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "in a constant conditional expression", "observable": "yes", "restricts": "no"},
+  {"id": "constant", "text": "in a constant entry", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-7_2_10_1", "test-digest": "44618f9296938d3d", "shows": ["evaluate"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_2_5-p1", "test-digest": "333c7326e5a3aa54", "shows": ["define"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-7_3_6_3-1", "test-digest": "0ca3fdbf7922e68d", "shows": ["define"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_3_13_3-14", "test-digest": "2fb7385b78fafaf9", "shows": ["evaluate"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_3_6_2-1", "test-digest": "6863b61a304a694f", "shows": ["constant"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_3_8_2-2", "test-digest": "3f579c0d0ca38663", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2cce10_arith_standard_range", "test-digest": "14947ab828d216d7", "shows": ["evaluate", "condition"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2cta01_formation_in_range", "test-digest": "b903ce6d9c4f795e", "shows": ["constant"], "how": "read", "reader": "claude-opus-5-6"}]}

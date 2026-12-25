@@ -1,0 +1,9 @@
+{"rule-digest": "35d71e2c203655c7",
+ "parts": [
+  {"id": "sections", "text": "the format with sections and declaratives", "observable": "yes", "restricts": "no"},
+  {"id": "paragraphs", "text": "the format with paragraphs alone", "observable": "yes", "restricts": "no"},
+  {"id": "conform", "text": "another body is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_6_4_1_4_2-p1", "test-digest": "2630443c7f1e7b29", "shows": ["sections"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-pd-body-leading-sentence-85", "test-digest": "c43ad87f73fa0e9b", "shows": ["conform"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_next_executable_statement_85", "test-digest": "1842ddeb1dfc8c30", "shows": ["paragraphs"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,16 @@
+{"rule-digest": "5deb4418fbfb9ceb",
+ "parts": [
+  {"id": "kept", "text": "a word not replaced starts in the area it has in the library", "observable": "yes", "restricts": "no"},
+  {"id": "pushed", "text": "a word pushed out of area A begins in area B", "observable": "yes", "restricts": "no"},
+  {"id": "pseudo", "text": "words of pseudo-text-2 begin in the area they have there", "observable": "yes", "restricts": "no"},
+  {"id": "operand", "text": "identifier-2, literal-2 and word-2 begin in the area of the word replaced", "observable": "yes", "restricts": "no"},
+  {"id": "debug", "text": "which introduced words appear on debugging lines", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "library text not in reference format, or a literal to be continued on a debugging line, is in error", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-XII_2_4-9", "test-digest": "a932bb42c6f339b8", "shows": ["kept"], "how": "read", "reader": "opus"},
+  {"test": "copy-replacing-areas-of-the-words-placed-85", "test-digest": "a2cc5ca9fd5798dd", "shows": ["pushed", "operand"], "how": "read", "reader": "opus"},
+  {"test": "pb5214-debugging-line-copy-mode", "test-digest": "e09a3337ab0f35cb", "shows": ["debug"], "how": "read", "reader": "opus"},
+  {"test": "pb5214-debugging-line-copy-no-mode", "test-digest": "334a73681517acac", "shows": ["debug"], "how": "read", "reader": "opus"},
+  {"test": "pb5313-copy-pseudo-text-area-a", "test-digest": "c7239a03fe23346d", "shows": ["pseudo"], "how": "read", "reader": "opus"},
+  {"test": "pb5382-copy-debugging-introduced-lines", "test-digest": "84174f57d0a5d2cc", "shows": ["debug"], "how": "read", "reader": "opus"},
+  {"test": "pb5471-identifier-2-over-debugging-line", "test-digest": "c2d0ed8af9620b2c", "shows": ["debug"], "how": "read", "reader": "opus"}]}

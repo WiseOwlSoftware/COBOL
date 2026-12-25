@@ -1,0 +1,5 @@
+{"rule-digest": "214e8076be5ba22a",
+ "parts": [
+  {"id": "rule", "text": "without a calling program, execution continues with the next statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f26_02", "test-digest": "99477aad89a3a0e8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

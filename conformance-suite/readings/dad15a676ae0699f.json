@@ -1,0 +1,8 @@
+{"rule-digest": "dad15a676ae0699f",
+ "parts": [
+  {"id": "display", "text": "a usage display item starts at a byte boundary", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "an alphanumeric group starts at a byte boundary", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_5_1-p1", "test-digest": "1c05ad09178378ba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_6_1-p1", "test-digest": "1decf1b8d1f7cc3e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implicit_filler_of_bit_items", "test-digest": "a463f008d5458062", "shows": ["display", "group"], "how": "read", "reader": "opus"}]}

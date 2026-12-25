@@ -1,0 +1,6 @@
+{"rule-digest": "f084730501dd53d4",
+ "parts": [
+  {"id": "key-size", "text": "24 when the relative record number has more digits than the relative key", "observable": "yes", "restricts": "no"},
+  {"id": "boundary", "text": "24 outside the boundaries of the file", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.13.5", "quote": "The implementor specifies the manner in which these boundaries are defined."}],
+ "pairs": [
+  {"test": "GR-9_1_13_5-4", "test-digest": "e6c2f99415a3caf9", "shows": ["key-size"], "how": "read", "reader": "opus"}]}

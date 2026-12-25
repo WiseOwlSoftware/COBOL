@@ -1,0 +1,7 @@
+{"rule-digest": "9a1a765d034c2df6",
+ "parts": [
+  {"id": "row", "text": "one row, its positions beneath those of the line above", "observable": "yes", "restricts": "no"},
+  {"id": "number", "text": "lines are numbered from 1, by 1, from the top of the page", "observable": "yes", "restricts": "no"},
+  {"id": "synonym", "text": "synonymous with report line", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "The term is synonymous with report line."}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p159", "test-digest": "b008b9774f415ad3", "shows": ["row", "number"], "how": "read", "reader": "opus"}]}

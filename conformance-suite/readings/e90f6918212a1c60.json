@@ -1,0 +1,7 @@
+{"rule-digest": "e90f6918212a1c60",
+ "parts": [
+  {"id": "same", "text": "two classes with one externalized name, expanded with the same actual parameters, are one instance", "observable": "yes", "restricts": "no"},
+  {"id": "different", "text": "expanded with different actual parameters they are not the same instance", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "two of different actual parameters shall not have the same externalized name", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7958_expansion_is_its_externalized_name", "test-digest": "722b779d5067421c", "shows": ["same", "different"], "how": "read", "reader": "opus"}]}

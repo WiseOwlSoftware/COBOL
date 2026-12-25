@@ -1,0 +1,11 @@
+{"rule-digest": "0af0fed9d58b922a",
+ "parts": [
+  {"id": "zero", "text": "no text word", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "one text word", "observable": "yes", "restricts": "no"},
+  {"id": "more", "text": "more than one text word", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XII_2_4-10", "test-digest": "e6631facc3374f9f", "shows": ["more"], "how": "read", "reader": "opus"},
+  {"test": "g85_f28_02", "test-digest": "51245f81b48a0440", "shows": ["more"], "how": "read", "reader": "opus"},
+  {"test": "pb1353_replacing_operands_legal", "test-digest": "6bcc2ecd73d08bb2", "shows": ["zero", "one"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb5803-replace-pseudo-text-2-line-initial-gt-at-85", "test-digest": "10a41481fff2e8f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb6963-pseudo-text-2-separator-space", "test-digest": "1531a4dded0c47d9", "shows": ["zero", "one"], "how": "read", "reader": "opus"}]}

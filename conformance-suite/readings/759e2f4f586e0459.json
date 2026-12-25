@@ -1,0 +1,9 @@
+{"rule-digest": "759e2f4f586e0459",
+ "parts": [
+  {"id": "end", "text": "control goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "the NOT INVALID KEY phrase runs first when it is written", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "go_to_in_the_not_invalid_key_phrase", "test-digest": "c2b59f2490d56cb2", "shows": ["end", "phrase"], "how": "read", "reader": "opus"},
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["end", "phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb1120_handled_warning_by_use_declarative_skips_not_invalid_key", "test-digest": "4180a266e1097a75", "shows": ["phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb1120_unhandled_warning_still_runs_not_invalid_key", "test-digest": "797950ed21c5fa7c", "shows": ["end", "phrase"], "how": "read", "reader": "opus"}]}

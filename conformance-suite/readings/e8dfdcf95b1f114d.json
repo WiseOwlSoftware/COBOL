@@ -1,0 +1,10 @@
+{"rule-digest": "e8dfdcf95b1f114d",
+ "parts": [
+  {"id": "only", "text": "in no other statement", "observable": "yes", "restricts": "yes"},
+  {"id": "set", "text": "permitted in SET", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "suite14-switch-mnemonic-in-accept", "test-digest": "4f075f395d0499ee", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14-switch-mnemonic-in-display", "test-digest": "07301717391f5fb1", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14-switch-mnemonic-in-move", "test-digest": "04fcec7755382974", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14_switch_mnemonic_in_set", "test-digest": "28fdd9c6fcff0165", "shows": ["set"], "how": "read", "reader": "opus"}]}

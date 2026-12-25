@@ -1,0 +1,5 @@
+{"rule-digest": "ecd4988a77cd5c8c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c24_repository_self_class_specifier", "test-digest": "fd3669d74f524afa", "shows": ["rule"], "how": "read", "reader": "opus"}]}

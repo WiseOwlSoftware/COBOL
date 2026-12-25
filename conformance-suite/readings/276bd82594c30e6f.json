@@ -1,0 +1,5 @@
+{"rule-digest": "276bd82594c30e6f",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1276_record_contains_sizes_file", "test-digest": "3a0512701b7f06bf", "shows": ["rule"], "how": "read", "reader": "opus"}]}

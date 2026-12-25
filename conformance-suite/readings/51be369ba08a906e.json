@@ -1,0 +1,9 @@
+{"rule-digest": "51be369ba08a906e",
+ "parts": [
+  {"id": "separator", "text": "All characters composing any multiple-character separator", "observable": "yes", "restricts": "yes"},
+  {"id": "indicator", "text": "multiple-character indicator shall be specified on the same line", "observable": "yes", "restricts": "yes"},
+  {"id": "quotation-pair", "text": "A pair of quotation symbols indicating a single quotation symbol within a literal shall be specified on the same line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-6_4_2-3-quotation-pair-control", "test-digest": "e1edf91229812495", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_4_2-3-separator", "test-digest": "eaa014f12313902d", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_4_2-3-separator-control", "test-digest": "1946e241e954f92b", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

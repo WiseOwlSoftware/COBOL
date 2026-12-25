@@ -1,0 +1,5 @@
+{"rule-digest": "63c94fcb805dfb98",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "locale_comparison_of_alphanumeric_operands", "test-digest": "7db80a4b87469403", "shows": ["rule"], "how": "read", "reader": "opus"}]}

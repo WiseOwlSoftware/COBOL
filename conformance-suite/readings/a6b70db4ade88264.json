@@ -1,0 +1,13 @@
+{"rule-digest": "a6b70db4ade88264",
+ "parts": [
+  {"id": "ordinal", "text": "a) a numeric literal is an ordinal of the native set", "observable": "yes", "restricts": "no"},
+  {"id": "ordinal-in", "text": "a) with IN an ordinal of the set of alphabet-name-4", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "b) a literal gives its characters, each one of several, and no others", "observable": "yes", "restricts": "no"},
+  {"id": "ascending", "text": "THROUGH ascending: the contiguous characters", "observable": "yes", "restricts": "no"},
+  {"id": "descending", "text": "THROUGH descending", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c30_thru_through_equivalent", "test-digest": "a3200cb9f8b6cfbb", "shows": ["descending"], "how": "read", "reader": "opus"},
+  {"test": "pb5172_class_in_alphabet_2002", "test-digest": "b8ecd2fd0c1eacc9", "shows": ["ordinal-in"], "how": "read", "reader": "opus"},
+  {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": ["ordinal-in", "characters", "ascending"], "how": "read", "reader": "opus"},
+  {"test": "suite14_high_value_of_shared_position", "test-digest": "7dfb7c48791b9474", "shows": ["ordinal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_ordinal_positions_of_the_native_set", "test-digest": "25d0bae55971669c", "shows": ["ordinal"], "how": "read", "reader": "opus"}]}

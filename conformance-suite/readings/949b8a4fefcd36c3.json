@@ -1,0 +1,6 @@
+{"rule-digest": "949b8a4fefcd36c3",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3_2-T1_1", "test-digest": "08e154be3bed961c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-paren-nested-conditions-85", "test-digest": "837dbb7e1b50409a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

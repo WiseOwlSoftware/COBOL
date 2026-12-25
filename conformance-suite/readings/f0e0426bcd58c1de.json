@@ -1,0 +1,9 @@
+{"rule-digest": "f0e0426bcd58c1de",
+ "parts": [
+  {"id": "classes", "text": "literal-1, -2, -3 name a class, an interface, a function", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "literal-4 names a program", "observable": "yes", "restricts": "no"},
+  {"id": "property", "text": "literal-5 names the method of a property", "observable": "yes", "restricts": "no"},
+  {"id": "required", "text": "when AS is required", "observable": "implementor", "restricts": "no", "clause": "§2014:12.3.7.3", "quote": "The implementor shall specify when the AS phrase is required"}],
+ "pairs": [
+  {"test": "pb237_program_prototype", "test-digest": "c0eed1360630ce32", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": ["classes", "property"], "how": "read", "reader": "opus"}]}

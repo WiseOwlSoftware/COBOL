@@ -1,0 +1,9 @@
+{"rule-digest": "9d80acf4bdb6a510",
+ "parts": [
+  {"id": "changed", "text": "execution may change its value", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "in an arithmetic expression it must be a numeric elementary item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p323-alphanumeric-85", "test-digest": "84d5032a3d158f76", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p323-group-85", "test-digest": "555e2c1fd0280185", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p323-operands-85", "test-digest": "235f8f6f2379a7c0", "shows": ["changed"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_variable_in_arithmetic_85", "test-digest": "7940fdc5646e4c92", "shows": ["changed"], "how": "read", "reader": "opus"}]}

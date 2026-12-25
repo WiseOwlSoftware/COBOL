@@ -1,0 +1,5 @@
+{"rule-digest": "651bad0d3fafd275",
+ "parts": [
+  {"id": "term", "text": "a facility controlled by the operating system", "observable": "no", "restricts": "no", "clause": "§1985:III.2", "quote": "A facility or service, controlled by the operating system, that can be used by an executing program."}],
+ "pairs": [
+  {"test": "1985-GR-III_2-p269", "test-digest": "3cfbc467eac8a943", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "2bb44b47b8f5414a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "a format 1 REPLACE becomes active and ALSO has no effect", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "a format 2 REPLACE has no effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-7_2_4_4-6", "test-digest": "89470cc39143d5ef", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "GR-7_2_4_4-6", "test-digest": "89470cc39143d5ef", "shows": ["format-1", "format-2"], "how": "read", "reader": "refute-tests-a1-c4-7"},
+  {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"}]}

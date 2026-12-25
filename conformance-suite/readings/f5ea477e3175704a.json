@@ -1,0 +1,8 @@
+{"rule-digest": "f5ea477e3175704a",
+ "parts": [
+  {"id": "class", "text": "an object-class-name replaces a formal parameter", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "an interface-name replaces one", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "a class may have several formal parameters, replaced in their order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_3_4-5", "test-digest": "ec5708a710acf8e7", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_8_4-3", "test-digest": "baa6fdb566d4f549", "shows": ["class"], "how": "read", "reader": "opus"}]}

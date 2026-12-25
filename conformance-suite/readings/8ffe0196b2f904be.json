@@ -1,5 +1,13 @@
 {"rule-digest": "8ffe0196b2f904be",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "unit", "text": "with ALL only in a compilation unit", "observable": "yes", "restricts": "yes"},
+  {"id": "clauses", "text": "outside the procedure division only between clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "statements", "text": "in the procedure division only between statements", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "suite23_push_all_pop_all_between_clauses", "test-digest": "500429df5610c064", "shows": [], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23-pop-all-after-the-program", "test-digest": "49fc6d2165683624", "shows": ["unit"], "how": "read", "reader": "opus"},
+  {"test": "suite23-pop-all-inside-a-clause", "test-digest": "bab67c692acc6390", "shows": ["clauses"], "how": "read", "reader": "opus"},
+  {"test": "suite23-pop-all-inside-a-statement", "test-digest": "45e1fc24dde7a6f9", "shows": ["statements"], "how": "read", "reader": "opus"},
+  {"test": "suite23_push_all_and_pop_all_between_statements", "test-digest": "b1867070ca3fc7ae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_push_all_and_pop_all_between_two_clauses", "test-digest": "62b968d782078dd0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_push_all_pop_all_between_clauses", "test-digest": "500429df5610c064", "shows": [], "how": "read", "reader": "opus"}]}

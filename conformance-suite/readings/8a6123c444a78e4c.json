@@ -1,5 +1,6 @@
 {"rule-digest": "8a6123c444a78e4c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.1", "quote": "The implementor shall define the correspondence of each character"}],
  "pairs": [
-  {"test": "literal_characters_at_run_time", "test-digest": "0f13eb4aebdb851d", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-GR-8_1_1-p10", "test-digest": "f4734aacb83aeb60", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "literal_characters_at_run_time", "test-digest": "0f13eb4aebdb851d", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}

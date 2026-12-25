@@ -1,13 +1,15 @@
 {"rule-digest": "f831c4af7e5f8b99",
  "parts": [
-  {"id": "keys", "text": "{ ON { ASCENDING ", "observable": "yes", "restricts": "no"},
+  {"id": "keys", "text": "{ ON { ASCENDING / DESCENDING } KEY { data-name-1 } ... } ...", "observable": "yes", "restricts": "no"},
   {"id": "collating-both", "text": "COLLATING SEQUENCE IS alphabet-name-1 [ alphabet-name-2 ]", "observable": "yes", "restricts": "no"},
-  {"id": "collating-for", "text": "COLLATING SEQUENCE { FOR ALPHANUMERIC IS alphabet-name-1 ", "observable": "yes", "restricts": "no"},
+  {"id": "collating-for", "text": "COLLATING SEQUENCE { FOR ALPHANUMERIC IS alphabet-name-1 / FOR NATIONAL IS alphabet-name-2 }", "observable": "yes", "restricts": "no"},
   {"id": "using", "text": "USING file-name-2 { file-name-3 } …", "observable": "yes", "restricts": "no"},
-  {"id": "output", "text": "OUTPUT PROCEDURE IS procedure-name-1 [ { THROUGH ", "observable": "yes", "restricts": "yes"},
+  {"id": "output", "text": "OUTPUT PROCEDURE IS procedure-name-1 [ { THROUGH / THRU } procedure-name-2 ]", "observable": "yes", "restricts": "no"},
   {"id": "giving", "text": "GIVING { file-name-4 } …", "observable": "yes", "restricts": "no"},
   {"id": "no-other", "text": "no DUPLICATES phrase and no INPUT PROCEDURE phrase stand in the format", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "suite14-merge-duplicates", "test-digest": "deb42b2c8efb373f", "shows": ["no-other"], "how": "read", "reader": "opus"},
-  {"test": "suite14-merge-input-procedure", "test-digest": "e389884c19dce0be", "shows": ["no-other"], "how": "read", "reader": "opus"},
-  {"test": "suite14_merge_key_and_format_control", "test-digest": "2d40a9b28cb547ce", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-FMT-14_8_23_1-2", "test-digest": "d9a026606965446a", "shows": ["collating-both", "using"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2mrg-format-arms", "test-digest": "c0fd13fc01b8711e", "shows": ["keys", "collating-for", "output", "giving"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-merge-duplicates", "test-digest": "deb42b2c8efb373f", "shows": ["no-other"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-merge-input-procedure", "test-digest": "e389884c19dce0be", "shows": ["no-other"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_merge_key_and_format_control", "test-digest": "2d40a9b28cb547ce", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

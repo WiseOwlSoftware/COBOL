@@ -1,0 +1,18 @@
+{"rule-digest": "7a8a0c7a53412152",
+ "parts": [
+  {"id": "length", "text": "a COBOL word is a character-string of not more than 30 characters", "observable": "yes", "restricts": "yes"},
+  {"id": "admitted", "text": "a word of 30 characters, and one of the letters, digits and hyphen, is a COBOL word", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "each character is selected from the letters, digits and hyphen", "observable": "yes", "restricts": "yes"},
+  {"id": "ends", "text": "the hyphen may not be the first or last character", "observable": "yes", "restricts": "yes"},
+  {"id": "case", "text": "each lowercase letter is equivalent to its corresponding uppercase letter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4278-leading-hyphen-in-a-word", "test-digest": "fd5913b7b412769b", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb4278-trailing-hyphen-in-a-word", "test-digest": "602d2b6afb86bd3f", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-word-hyphen-legal-85", "test-digest": "dd46c4ba5bb9c25d", "shows": ["admitted"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-word-trailing-hyphen-refused-85", "test-digest": "0638268eafbff245", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-word-underscore-refused-85", "test-digest": "954ad5f98e20cdcd", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "pb7949_paragraph_name_of_31_digits", "test-digest": "f869bb7896d272a8", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "pb7949_procedure_name_of_30_digits", "test-digest": "77df6bfcfd648986", "shows": ["admitted"], "how": "read", "reader": "opus"},
+  {"test": "pb7949_section_name_of_31_digits", "test-digest": "3b25dd03754fc876", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "word-with-a-number-sign", "test-digest": "27feec65a76984d1", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "word_with_an_inner_hyphen", "test-digest": "1f0e1943ec879080", "shows": ["case"], "how": "read", "reader": "opus"}]}

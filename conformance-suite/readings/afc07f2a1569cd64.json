@@ -1,0 +1,7 @@
+{"rule-digest": "afc07f2a1569cd64",
+ "parts": [
+  {"id": "normal", "text": "normal termination of the run unit commits the file changes", "observable": "yes", "restricts": "no"},
+  {"id": "abnormal", "text": "abnormal termination rolls back the changes since the last commit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": [], "how": "read", "reader": "opus"}]}

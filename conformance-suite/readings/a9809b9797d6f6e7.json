@@ -1,0 +1,7 @@
+{"rule-digest": "a9809b9797d6f6e7",
+ "parts": [
+  {"id": "asked", "text": "with the update asked for, the compiled unit is in the repository", "observable": "yes", "restricts": "no"},
+  {"id": "declined", "text": "with the update declined, it is not", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "repository_update_asked_for", "test-digest": "163d5a6686084fa4", "shows": ["asked"], "how": "read", "reader": "opus"},
+  {"test": "repository_update_declined", "test-digest": "b34633f564bcf33e", "shows": ["asked", "declined"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "e4b427c25b2f8265",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-6_1_2_1-5-legal", "test-digest": "f6cecb56b4389c66", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-6_2_3_2-5", "test-digest": "29c621ff744af77e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating_continuation_in_fixed_form", "test-digest": "f4f3f9c12981b4e7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359-floating-on-fixed-continuation", "test-digest": "7b6f328e3aab24de", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359-floating-on-fixed-continuation-control", "test-digest": "558756f00364ae9e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7780_floating_on_separator_continuation", "test-digest": "3b0b3882f65c7848", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

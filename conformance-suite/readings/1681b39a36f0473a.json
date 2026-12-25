@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_8_1_3_6-p1", "test-digest": "ad4d7ded24688547", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "exponentiation_operand_1_is_the_base", "test-digest": "634a7f0e38cc67b0", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}

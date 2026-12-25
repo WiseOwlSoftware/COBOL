@@ -1,0 +1,7 @@
+{"rule-digest": "915abe6974f07216",
+ "parts": [
+  {"id": "literal", "text": "the separators have no such meaning in a nonnumeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "entry", "text": "nor in a comment-entry", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "nor in a comment line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_2_1_4-p1", "test-digest": "601601a8acb5a005", "shows": ["literal", "entry", "line"], "how": "read", "reader": "opus"}]}

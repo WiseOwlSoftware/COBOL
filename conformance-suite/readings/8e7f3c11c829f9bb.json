@@ -1,0 +1,8 @@
+{"rule-digest": "8e7f3c11c829f9bb",
+ "parts": [
+  {"id": "subject", "text": "the last preceding stated subject inserted in place of the omitted subject", "observable": "yes", "restricts": "no"},
+  {"id": "operator", "text": "the last stated relational operator inserted in place of the omitted one", "observable": "yes", "restricts": "no"},
+  {"id": "terminates", "text": "the insertion terminates once a complete simple condition is encountered", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1390_abbreviated_tail_xor", "test-digest": "33ae47b862c004dc", "shows": ["subject", "operator"], "how": "read", "reader": "opus"},
+  {"test": "pb7906_inserted_subject_evaluated_anew", "test-digest": "2bd08d109b1ee2ba", "shows": ["subject", "operator", "terminates"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,12 @@
+{"rule-digest": "243f58d43f7c2044",
+ "parts": [
+  {"id": "locale", "text": "literal-4 is alphanumeric or national", "observable": "yes", "restricts": "yes"},
+  {"id": "order", "text": "literal-9 is alphanumeric or national", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "locale_and_order_table_of_a_national_literal", "test-digest": "e5809cf869e827e7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "locale_clause_boolean_literal", "test-digest": "976315afc5222669", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "locale_clause_numeric_literal", "test-digest": "6a802082d76e7cdc", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "order_table_clause_boolean_literal", "test-digest": "5b2c819ffd3aded1", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "order_table_clause_numeric_literal", "test-digest": "0bb316b6e387931c", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "suite14_locale_date_by_locale_name", "test-digest": "eaac14fa9a0a403e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": [], "how": "read", "reader": "opus"}]}

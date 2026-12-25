@@ -1,0 +1,6 @@
+{"rule-digest": "447ea3db1e7711ea",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "boolean_expression_formation", "test-digest": "aa04fc647e2a457a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb807_display_directive_operands", "test-digest": "3a4afa8d33d324df", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

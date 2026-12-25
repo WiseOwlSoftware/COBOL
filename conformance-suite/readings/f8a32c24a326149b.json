@@ -1,0 +1,7 @@
+{"rule-digest": "f8a32c24a326149b",
+ "parts": [
+  {"id": "a", "text": "after OPEN and CLOSE", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "after a READ that takes no AT END or INVALID KEY phrase, after the USE procedure", "observable": "yes", "restricts": "no"},
+  {"id": "c", "text": "after DELETE and START", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XV_3_2_4-2-use-85", "test-digest": "df8ce5381f70fd6b", "shows": ["a", "b", "c"], "how": "read", "reader": "opus"}]}

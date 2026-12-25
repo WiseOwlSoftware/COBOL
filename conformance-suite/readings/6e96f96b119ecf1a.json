@@ -6,5 +6,6 @@
   {"id": "perform", "text": "with an applicable WHEN phrase of an exception-checking PERFORM no USE declarative is executed", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "otherwise the applicable USE procedure is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "open_unsuccessful_when_or_use_2023", "test-digest": "2a44fa33c3fc49c0", "shows": ["exception", "perform"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["unaffected", "status", "use"], "how": "read", "reader": "opus"},
   {"test": "pb4546_resume_next_statement", "test-digest": "b88bc8a8b664dff7", "shows": ["status", "use"], "how": "read", "reader": "opus"}]}

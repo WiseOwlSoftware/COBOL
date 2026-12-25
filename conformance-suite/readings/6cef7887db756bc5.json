@@ -1,0 +1,7 @@
+{"rule-digest": "6cef7887db756bc5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_read_relative_key_moved", "test-digest": "e0073fddd57dfeea", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb4454_global_file_operand_under_unnamed_root", "test-digest": "c388ddeac9b427fc", "shows": ["rule"], "how": "read", "reader": "opus"}]}

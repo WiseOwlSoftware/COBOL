@@ -3,5 +3,6 @@
   {"id": "external", "text": "shall not be used as the name of an external record and as the name of any other external data item", "observable": "yes", "restricts": "yes"},
   {"id": "global", "text": "shall not be used as the name of an item possessing the global attribute and as the name of any other data item described in the source element that describes that global data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-8_4_1_1-p3-legal", "test-digest": "a50cf623029f5fdc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "same-data-name-for-a-global-and-a-local-item", "test-digest": "231560657b51472c", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "same-data-name-for-two-external-items", "test-digest": "e451c7a22edee4c0", "shows": ["external"], "how": "read", "reader": "opus"}]}

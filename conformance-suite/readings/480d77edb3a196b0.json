@@ -8,7 +8,8 @@
   {"id": "overflow", "text": "ON OVERFLOW and NOT ON OVERFLOW, in either order, END-STRING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_25_4-11", "test-digest": "f7597088da8a8371", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["operands", "identifier-delimiter", "literal-delimiter", "pointer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_bf02_04", "test-digest": "50e1c754832490af", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1_string_delimited_omitted_size", "test-digest": "0ee3e2711514040c", "shows": ["operands", "omitted", "pointer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_string_delimited_omitted_size", "test-digest": "0ee3e2711514040c", "shows": ["operands", "literal-delimiter", "omitted", "pointer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": ["identifier-delimiter", "literal-delimiter", "pointer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["overflow"], "how": "read", "reader": "claude-opus-5-6"}]}

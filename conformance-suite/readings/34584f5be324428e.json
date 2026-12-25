@@ -1,0 +1,8 @@
+{"rule-digest": "34584f5be324428e",
+ "parts": [
+  {"id": "active", "text": "active: in use", "observable": "yes", "restricts": "no"},
+  {"id": "inactive", "text": "inactive: held, and made active again", "observable": "yes", "restricts": "no"},
+  {"id": "cancelled", "text": "cancelled: removed from use and from the queue", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_3_3-4", "test-digest": "af88625eeea5887b", "shows": ["active", "inactive"], "how": "read", "reader": "opus"},
+  {"test": "pb1357_replace_also_last", "test-digest": "c033f69ef2a66874", "shows": ["cancelled"], "how": "read", "reader": "opus"}]}

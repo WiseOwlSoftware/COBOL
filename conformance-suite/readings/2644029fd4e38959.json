@@ -1,0 +1,6 @@
+{"rule-digest": "2644029fd4e38959",
+ "parts": [
+  {"id": "hyphen", "text": "a hyphen marks a continuation line", "observable": "yes", "restricts": "no"},
+  {"id": "space", "text": "a space marks a source line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_1_1-p2", "test-digest": "74987bdd605b32c9", "shows": ["hyphen", "space"], "how": "read", "reader": "opus"}]}

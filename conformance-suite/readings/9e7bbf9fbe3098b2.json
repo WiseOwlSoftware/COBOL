@@ -1,6 +1,15 @@
 {"rule-digest": "9e7bbf9fbe3098b2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "ALL is refused elsewhere", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "ALL is accepted in an intrinsic function argument", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "ALL is accepted as the rightmost subscript of the table of a SORT", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "all_subscript_of_a_sorted_table_left_out", "test-digest": "74d0e2446b634e14", "shows": [], "how": "read", "reader": "reread-A-verdicts"},
-  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "2002-GR-8_4_1_2_3-1", "test-digest": "433d3215a179f0e6", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_1_2_2-6-2", "test-digest": "1e98d9eabfe4fed6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_1_2_2-6-2-control", "test-digest": "2e11d31a51458649", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "all-subscript-in-its-place", "test-digest": "6da924db4ce1e117", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "all-subscript-left-of-the-rightmost-in-sort", "test-digest": "68533590efc49f1f", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "all_subscript_of_a_sorted_table_left_out", "test-digest": "74d0e2446b634e14", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "all_subscript_rightmost_in_sort", "test-digest": "35ee5804f6e8ac35", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-all-function-and-sort", "test-digest": "7598cfc7af8bc749", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1030-all-subscript-outside-function", "test-digest": "6513c139014e8f09", "shows": ["only"], "how": "read", "reader": "opus"}]}

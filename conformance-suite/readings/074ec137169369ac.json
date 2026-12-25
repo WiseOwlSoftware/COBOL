@@ -1,0 +1,7 @@
+{"rule-digest": "074ec137169369ac",
+ "parts": [
+  {"id": "move", "text": "a MOVE that references the group does not convert the index data item", "observable": "yes", "restricts": "no"},
+  {"id": "input-output", "text": "an input-output statement that references the group does not convert it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_14_4-8", "test-digest": "22e3b3083e11ec32", "shows": ["move"], "how": "read", "reader": "opus"},
+  {"test": "r85-index-data-item-through-a-file", "test-digest": "06b23ee89e805a58", "shows": ["input-output"], "how": "read", "reader": "opus"}]}

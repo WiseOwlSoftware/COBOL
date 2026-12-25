@@ -1,0 +1,9 @@
+{"rule-digest": "96821c4d99cc2a42",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_17_2-1", "test-digest": "68abef124dd1a02b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_21_3-1", "test-digest": "6c52d90ef11cb37a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "leap_second_and_propagate_before_the_program", "test-digest": "d81a0d736f1fb018", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "propagate-inside-the-program", "test-digest": "d1249c0e74c4837a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w73d2_pb1119_propagate_on", "test-digest": "c7d2f83f9e40100c", "shows": [], "how": "read", "reader": "opus"}]}

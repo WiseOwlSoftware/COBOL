@@ -1,0 +1,7 @@
+{"rule-digest": "dec25d95b2b9b0d2",
+ "parts": [
+  {"id": "follow", "text": "a space may follow a separator", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "a space after the opening quotation mark is part of the literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_1-9", "test-digest": "dd98b890af247065", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "g85_f03_01", "test-digest": "8e8f78f523ea69fe", "shows": ["follow", "literal"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "e2943091a1cb516e",
+ "parts": [
+  {"id": "kinds", "text": "what a character-string forms", "observable": "no", "restricts": "no", "clause": "§2023:8.3.1", "quote": "A character-string is a character or a sequence of contiguous characters that forms a COBOL word, a literal, or a picture character-string."},
+  {"id": "delimited", "text": "a character-string is delimited by separators", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1-p1", "test-digest": "15d8fd3f7bfd5980", "shows": ["delimited"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_1-p2", "test-digest": "6ec37e9e4e35fbfe", "shows": ["delimited"], "how": "read", "reader": "opus"}]}

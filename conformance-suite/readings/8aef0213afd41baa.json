@@ -1,0 +1,8 @@
+{"rule-digest": "8aef0213afd41baa",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_4_3_4-5", "test-digest": "998c560fa3b00520", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5214-debugging-line-copy-mode", "test-digest": "e09a3337ab0f35cb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5214-debugging-line-copy-no-mode", "test-digest": "334a73681517acac", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5588_floating_text_in_debugging_comment_85", "test-digest": "1887d18c7dce0321", "shows": ["rule"], "how": "read", "reader": "opus"}]}

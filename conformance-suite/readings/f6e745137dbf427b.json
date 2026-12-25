@@ -5,4 +5,17 @@
   {"id": "characters", "text": "each character is selected from the basic letters, basic digits, extended letters, hyphen and underscore", "observable": "yes", "restricts": "yes"},
   {"id": "ends", "text": "the hyphen or underscore may not be the first or last character", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "user-word-character-outside-repertoire", "test-digest": "05e061b0e90e1f8f", "shows": ["characters"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4234-leading-underscore-in-a-word", "test-digest": "cc52876ad8d34470", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb4234-trailing-underscore-in-a-word", "test-digest": "148041fffa935743", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb4278-leading-hyphen-in-a-word", "test-digest": "fd5913b7b412769b", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb4278-trailing-hyphen-in-a-word", "test-digest": "602d2b6afb86bd3f", "shows": ["ends"], "how": "read", "reader": "opus"},
+  {"test": "pb7949_paragraph_name_of_64_digits", "test-digest": "4a18cf5c654853c1", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "pb7949_procedure_name_of_30_digits", "test-digest": "77df6bfcfd648986", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7949_procedure_name_of_31_digits", "test-digest": "4d15f8d7ac984bb1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7949_procedure_name_of_63_digits", "test-digest": "3e4b0ff014442401", "shows": ["admitted"], "how": "read", "reader": "opus"},
+  {"test": "pb7949_section_name_of_64_digits", "test-digest": "f1187991c8124eea", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "pb8147_defined_condition_name_of_31_characters", "test-digest": "7e1989d6148d4f27", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "user-word-character-outside-repertoire", "test-digest": "05e061b0e90e1f8f", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "word-with-a-number-sign", "test-digest": "27feec65a76984d1", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "word_with_an_inner_hyphen", "test-digest": "1f0e1943ec879080", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "word_with_an_inner_hyphen_and_underscore", "test-digest": "b2b19a0f5937dacf", "shows": [], "how": "read", "reader": "opus"}]}

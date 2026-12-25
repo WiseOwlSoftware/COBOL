@@ -1,0 +1,10 @@
+{"rule-digest": "9e9c2619c46fb6ac",
+ "parts": [
+  {"id": "concatenation", "text": "A concatenation expression shall not be specified for literal-1, or literal-2", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "A figurative constant shall not be specified for literal-1, or literal-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "copy-concatenation-for-the-text-name", "test-digest": "0b4e3f6f5c895e39", "shows": ["concatenation"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy-figurative-constant-for-the-library", "test-digest": "e9a412ea10972201", "shows": ["figurative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_library_named_by_a_literal", "test-digest": "ec906cc8028e171f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "copy_replacing_without_a_directive", "test-digest": "b789d8d0d07ddfe3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6963-pseudo-text-2-separator-space-2002", "test-digest": "f2a54ee94956c3a7", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

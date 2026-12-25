@@ -1,0 +1,9 @@
+{"rule-digest": "7c0f379d73e4ccfd",
+ "parts": [
+  {"id": "clauses", "text": "the corresponding parameter has the same ANY LENGTH, BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN and USAGE clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "currency", "text": "currency symbols match if and only if the currency strings are the same", "observable": "yes", "restricts": "yes"},
+  {"id": "decimal", "text": "period and comma symbols match only when DECIMAL-POINT IS COMMA is in effect for both or neither", "observable": "yes", "restricts": "yes"},
+  {"id": "locale", "text": "locale specifications match only with the same SIZE and the same external identification", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_7_1_2-3", "test-digest": "5e2229f0b1087c31", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "2c62925ec1d19ed0",
+ "parts": [
+  {"id": "modifies", "text": "later executions of the modified GO TO go to procedure-name-2", "observable": "yes", "restricts": "no"},
+  {"id": "initial", "text": "modified GO TO statements in independent segments may return to their initial states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_7_4-1", "test-digest": "0f51dcf35978fce6", "shows": ["modifies"], "how": "read", "reader": "opus"},
+  {"test": "pb5084_independent_segment_initial_state_85", "test-digest": "64a8b6a33c386d2b", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "r85-alter-to-a-section", "test-digest": "1d47ff41094b716e", "shows": ["modifies"], "how": "read", "reader": "opus"}]}

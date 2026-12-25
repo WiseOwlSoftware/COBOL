@@ -1,0 +1,6 @@
+{"rule-digest": "c7fe01088b633492",
+ "parts": [
+  {"id": "rule", "text": "END-CALL delimits the scope of the CALL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_5_2_4-16", "test-digest": "c08d9b9d9d18eb7f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f21_07", "test-digest": "af510fb091e05580", "shows": [], "how": "read", "reader": "opus"}]}

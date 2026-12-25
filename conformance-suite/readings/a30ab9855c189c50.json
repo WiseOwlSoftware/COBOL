@@ -1,0 +1,5 @@
+{"rule-digest": "a30ab9855c189c50",
+ "parts": [
+  {"id": "rule", "text": "Two operands of class alphabetic", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_8_4_2_1-2", "test-digest": "8117dde0479b3e00", "shows": ["rule"], "how": "read", "reader": "opus"}]}

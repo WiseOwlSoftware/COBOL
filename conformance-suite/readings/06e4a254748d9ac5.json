@@ -1,0 +1,13 @@
+{"rule-digest": "06e4a254748d9ac5",
+ "parts": [
+  {"id": "name", "text": "computer-name-1 written, and omitted", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "PROGRAM COLLATING SEQUENCE IS alphabet-names", "observable": "yes", "restricts": "no"},
+  {"id": "sequence-for", "text": "PROGRAM COLLATING SEQUENCE FOR ALPHANUMERIC and FOR NATIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "classification", "text": "CHARACTER CLASSIFICATION with one or two locale phrases, by position and with FOR", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "both clauses, in either order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "object_computer_for_phrases_in_either_order", "test-digest": "38b7c92e76140142", "shows": ["name", "sequence-for", "classification", "both"], "how": "read", "reader": "opus"},
+  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["name", "sequence"], "how": "read", "reader": "opus"},
+  {"test": "suite02-memory-size-removed-control", "test-digest": "41f601a40c907b6c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-segment-limit-removed-control", "test-digest": "578458e21acce8c2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_classification_of_a_named_locale", "test-digest": "681aba18be62ca56", "shows": ["classification"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "e5ee2b2888425190",
+ "parts": [
+  {"id": "get", "text": "a reference to the property as a sending item runs the GET method", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_7_4-6", "test-digest": "0627d74cd0728cef", "shows": ["get"], "how": "read", "reader": "opus"},
+  {"test": "oo_property_explicit_ref", "test-digest": "7a6f15a515cf2873", "shows": ["get"], "how": "read", "reader": "opus"},
+  {"test": "pb1449_interface_property", "test-digest": "9c7f5056204d0854", "shows": ["get"], "how": "read", "reader": "opus"},
+  {"test": "pb5598-active-class-property-2002", "test-digest": "0ac83bfd8ddf6156", "shows": ["get"], "how": "read", "reader": "opus"}]}

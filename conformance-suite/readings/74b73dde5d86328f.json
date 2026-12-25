@@ -1,0 +1,5 @@
+{"rule-digest": "74b73dde5d86328f",
+ "parts": [
+  {"id": "ref", "text": "names the page where the clause is presented", "observable": "no", "restricts": "no", "clause": "§1985:X.4.4.4", "quote": "The GLOBAL clause is presented on page X-24."}],
+ "pairs": [
+  {"test": "pb1523_global_fd_records_and_redefiners", "test-digest": "c387f5f9d2d97a18", "shows": [], "how": "read", "reader": "opus"}]}

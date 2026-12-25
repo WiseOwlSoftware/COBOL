@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "2014-SR-14_3-p1", "test-digest": "3bb863a34704aa02", "shows": ["end"], "how": "read", "reader": "opus"},
   {"test": "declaratives-header-missing", "test-digest": "007666d0c49db420", "shows": ["header"], "how": "read", "reader": "opus"},
+  {"test": "declaratives-without-end-declaratives-85", "test-digest": "72986e0569fef10f", "shows": ["end"], "how": "read", "reader": "opus"},
   {"test": "pb5987-declaratives-after-section", "test-digest": "541ea3311794aa38", "shows": ["beginning"], "how": "read", "reader": "opus"}]}

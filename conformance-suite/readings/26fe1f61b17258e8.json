@@ -1,0 +1,5 @@
+{"rule-digest": "26fe1f61b17258e8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_suppress_when_literals", "test-digest": "2636428c08d254a7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

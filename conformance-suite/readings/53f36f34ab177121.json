@@ -1,0 +1,11 @@
+{"rule-digest": "53f36f34ab177121",
+ "parts": [
+  {"id": "replace", "text": "it may commence with REPLACE", "observable": "yes", "restricts": "no"},
+  {"id": "copy", "text": "it may commence with COPY", "observable": "yes", "restricts": "no"},
+  {"id": "id", "text": "it may commence with the Identification Division", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "the end program header terminates it", "observable": "yes", "restricts": "no"},
+  {"id": "absence", "text": "the absence of further lines terminates it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-III_2-p295", "test-digest": "ed16fdd7b8696d6b", "shows": ["replace", "absence"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p295-copy-85", "test-digest": "1557fd851260f391", "shows": ["copy", "id", "end"], "how": "read", "reader": "opus"},
+  {"test": "g85_f05_01", "test-digest": "b735f485c37ad939", "shows": ["id", "end", "absence"], "how": "read", "reader": "opus"}]}

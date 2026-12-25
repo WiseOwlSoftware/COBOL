@@ -1,0 +1,13 @@
+{"rule-digest": "9c91a0bb83ef1e01",
+ "parts": [
+  {"id": "equivalent", "text": "declarations of the same type-name whose elementary items correspond in position and length are equivalent", "observable": "yes", "restricts": "no"},
+  {"id": "pairs", "text": "Each pair of corresponding elementary items shall have the same BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN, SYNCHRONIZED, and USAGE clauses", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_3-p6", "test-digest": "291e684aef7ed8af", "shows": ["equivalent"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_5_3-p6", "test-digest": "0c5341ce443b4b73", "shows": ["pairs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-8_5_3-p6-2", "test-digest": "a47eac0c8e6d469d", "shows": ["pairs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-8_5_3-p6-4", "test-digest": "c4cdd4735a202599", "shows": ["pairs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-8_5_3-p6-5", "test-digest": "97dd6292374717db", "shows": ["pairs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-8_5_3-p6-6", "test-digest": "55c275ff7cf09d1e", "shows": ["pairs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "one_type_in_a_program_and_its_contained_program", "test-digest": "92f3f86e1a77b927", "shows": ["equivalent"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7660_strong_weak_one_type", "test-digest": "50317a2c21412d4e", "shows": ["equivalent"], "how": "read", "reader": "opus"}]}

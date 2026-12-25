@@ -1,0 +1,6 @@
+{"rule-digest": "856a9def6e61a433",
+ "parts": [
+  {"id": "notation", "text": "how options are printed in a format", "observable": "no", "restricts": "no", "clause": "§1985:IV.2.1.4", "quote": "Options are indicated in a general format"},
+  {"id": "select", "text": "one possibility of a stack, or a combination from a series, is specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_2_1_4-p3", "test-digest": "31cf2d0d439831c7", "shows": ["select"], "how": "read", "reader": "opus"}]}

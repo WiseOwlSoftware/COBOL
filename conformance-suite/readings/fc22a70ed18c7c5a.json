@@ -1,0 +1,8 @@
+{"rule-digest": "fc22a70ed18c7c5a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-8_8_4_1_6_1", "test-digest": "ab930654f15429a9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2_sign_condition", "test-digest": "63bee2b4269cd92f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7726-sign-condition-on-an-address", "test-digest": "ad1d7ac45d76cd80", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": [], "how": "read", "reader": "opus"}]}

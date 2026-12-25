@@ -1,0 +1,19 @@
+{"rule-digest": "3e4c17113c042acd",
+ "parts": [
+  {"id": "order", "text": "a, b, d, e, g: the operands are compared in turn with the text-words from the leftmost on, character for character, until one matches; f: the compare goes on after the matched text-words", "observable": "yes", "restricts": "no"},
+  {"id": "partial", "text": "LEADING matches the leftmost, TRAILING the rightmost characters of a text-word, and only they are replaced", "observable": "yes", "restricts": "no"},
+  {"id": "deleted", "text": "or deleted when partial-word-2 consists of zero text-words", "observable": "yes", "restricts": "no"},
+  {"id": "separators", "text": "c 1: each separator comma, semicolon, or space, and each sequence of spaces, is a single space", "observable": "yes", "restricts": "no"},
+  {"id": "concatenation", "text": "c 2: each operand and operator of a concatenation expression is a separate text-word", "observable": "yes", "restricts": "no"},
+  {"id": "case", "text": "c 3: lowercase and uppercase letters are equivalent except in the non-hexadecimal formats of literals", "observable": "yes", "restricts": "no"},
+  {"id": "quotation", "text": "c 4 a: the two representations of the quotation symbol match", "observable": "yes", "restricts": "no"},
+  {"id": "doubled", "text": "c 4 b: two contiguous quotation symbols in the content are treated as a single occurrence", "observable": "yes", "restricts": "no"},
+  {"id": "directive", "text": "each occurrence of a compiler directive line is treated as a single space", "observable": "yes", "restricts": "no"},
+  {"id": "comments", "text": "comments are treated as a single space", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["order", "case"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["concatenation"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6963-partial-word-2-spaced", "test-digest": "232f1bf23223e2f7", "shows": ["order", "partial", "deleted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7902_define_within_replaced_text", "test-digest": "9fe60e169ea7c915", "shows": ["order", "directive"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "replace_matching_items", "test-digest": "779a034534b93e2f", "shows": ["partial", "deleted", "doubled"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_replace_matching", "test-digest": "592fd111c4085fec", "shows": ["order", "separators", "case", "quotation", "comments"], "how": "read", "reader": "claude-opus-5-6"}]}

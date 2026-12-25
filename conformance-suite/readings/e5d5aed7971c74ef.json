@@ -1,0 +1,8 @@
+{"rule-digest": "e5d5aed7971c74ef",
+ "parts": [
+  {"id": "denied", "text": "a record locked by one file connector is not accessible to another one", "observable": "yes", "restricts": "no"},
+  {"id": "ignoring", "text": "a READ with IGNORING LOCK reads it", "observable": "yes", "restricts": "no"},
+  {"id": "holder", "text": "the file connector that holds the lock may access it again", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_15-p4", "test-digest": "42255a7fc04e2923", "shows": ["denied", "ignoring", "holder"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["denied"], "how": "read", "reader": "opus"}]}

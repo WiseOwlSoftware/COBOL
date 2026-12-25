@@ -1,0 +1,12 @@
+{"rule-digest": "7c6b1c2efc351eee",
+ "parts": [
+  {"id": "minimal", "text": "the Identification Division", "observable": "yes", "restricts": "no"},
+  {"id": "environment", "text": "environment-division", "observable": "yes", "restricts": "no"},
+  {"id": "data", "text": "data-division", "observable": "yes", "restricts": "no"},
+  {"id": "procedure", "text": "procedure-division", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "end-program-header", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "procedure-division omitted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-IV_5_3_1", "test-digest": "a68ba15e46de9cb9", "shows": ["minimal", "procedure"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_4_4_2-p1", "test-digest": "813e8bb6f58f5e33", "shows": ["data", "end", "omitted"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_5_2-p1", "test-digest": "d9b0c62d71bfa978", "shows": ["environment", "data", "end"], "how": "read", "reader": "opus"}]}

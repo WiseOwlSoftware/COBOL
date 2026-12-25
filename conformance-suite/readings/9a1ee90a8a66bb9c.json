@@ -8,4 +8,5 @@
   {"id": "no-duplicate", "text": "Key entries that are suppressed shall not cause a duplicate key condition to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_rewrite_alt_key_order", "test-digest": "16993ec30c6a0c9c", "shows": ["unchanged"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1_rewrite_alt_key_suppress", "test-digest": "53c1968c2a57a9d6", "shows": ["last", "unsuppressed", "suppressed", "no-duplicate"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "l1_rewrite_alt_key_suppress", "test-digest": "53c1968c2a57a9d6", "shows": ["last", "unsuppressed", "suppressed", "no-duplicate"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rewrite_alternate_key_equal_by_collating", "test-digest": "7ec1554cffed7887", "shows": ["collating"], "how": "read", "reader": "claude-opus-5-6"}]}

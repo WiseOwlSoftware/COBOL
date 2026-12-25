@@ -4,5 +4,5 @@
   {"id": "condition", "text": "If the file connector is not open in the output or extend mode, the EC-REPORT-FILE-MODE exception condition is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "no-action", "text": "no action is taken on the report", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-initiate-file-mode", "test-digest": "779bbe74fef6af67", "shows": ["modes", "condition", "no-action"], "how": "read", "reader": "opus"},
-  {"test": "pb326_ec_report_file_mode", "test-digest": "a3f4b8edd56cc5a2", "shows": ["modes", "condition", "no-action"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-initiate-file-mode", "test-digest": "779bbe74fef6af67", "shows": ["modes", "condition", "no-action"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb326_ec_report_file_mode", "test-digest": "a3f4b8edd56cc5a2", "shows": ["modes", "condition", "no-action"], "how": "read", "reader": "claude-opus-5-6"}]}

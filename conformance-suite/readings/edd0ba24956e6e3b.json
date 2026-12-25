@@ -1,5 +1,6 @@
 {"rule-digest": "edd0ba24956e6e3b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:8.5.1.5.4", "quote": "The way in which data is stored is determined by the runtime module, and need not respect these natural boundaries."}],
  "pairs": [
-  {"test": "items_without_synchronized_and_their_group", "test-digest": "ac5b0f78ae2363b0", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"}]}
+  {"test": "2002-GR-8_5_1_5_4-p1", "test-digest": "6879a00b0e998145", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "items_without_synchronized_and_their_group", "test-digest": "ac5b0f78ae2363b0", "shows": [], "how": "read", "reader": "refute-tests-a1-c8b"}]}

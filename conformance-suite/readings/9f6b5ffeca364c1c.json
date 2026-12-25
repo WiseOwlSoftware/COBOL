@@ -1,0 +1,6 @@
+{"rule-digest": "9f6b5ffeca364c1c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.11.1", "quote": "Any data item that is not variable-length is referred to as a fixed-length data item."}],
+ "pairs": [
+  {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": [], "how": "read", "reader": "opus"}]}

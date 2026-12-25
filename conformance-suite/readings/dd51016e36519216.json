@@ -1,0 +1,5 @@
+{"rule-digest": "dd51016e36519216",
+ "parts": [
+  {"id": "rule", "text": "other data description clauses are optional and complete the description", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-X_4_1_1-p3", "test-digest": "8c192d17cefa8141", "shows": ["rule"], "how": "read", "reader": "opus"}]}

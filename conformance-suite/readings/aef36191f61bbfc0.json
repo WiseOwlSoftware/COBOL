@@ -1,0 +1,7 @@
+{"rule-digest": "aef36191f61bbfc0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-7_3_13_3-16", "test-digest": "75018e3567fe9a8f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "evaluate_true_directive_conditions", "test-digest": "b48761b4cbba9040", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "when-directive-condition-of-two-categories", "test-digest": "1a2346744084ea4b", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "76022f3f6147f872",
+ "parts": [
+  {"id": "relation", "text": "the cancelled program has no logical relationship to the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "initial", "text": "if called again it is in its initial state", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf06_03", "test-digest": "77883ab474e97957", "shows": ["relation", "initial"], "how": "read", "reader": "opus"}]}

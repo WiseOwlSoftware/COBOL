@@ -1,0 +1,6 @@
+{"rule-digest": "72d2b9dffe19e0de",
+ "parts": [
+  {"id": "rule", "text": "LOCK MODE clause (12.4.4.8)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "924397f302280312",
+ "parts": [
+  {"id": "fifty", "text": "50 qualifiers", "observable": "yes", "restricts": "no"},
+  {"id": "unique", "text": "names need not be unique", "observable": "yes", "restricts": "no"},
+  {"id": "level1", "text": "no qualification in level 1", "observable": "no", "restricts": "no", "clause": "§1985:VI.1.3.2", "quote": "Qualification is not included in level 1."}],
+ "pairs": [
+  {"test": "pb5924-fifty-qualifiers-85", "test-digest": "5f8969d74ae00e2f", "shows": ["fifty", "unique"], "how": "read", "reader": "opus"}]}

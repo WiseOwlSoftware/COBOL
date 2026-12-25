@@ -1,0 +1,8 @@
+{"rule-digest": "5f0bf34b3336c0e9",
+ "parts": [
+  {"id": "own-name", "text": "the table qualifies its index-name", "observable": "yes", "restricts": "no"},
+  {"id": "its-qualifiers", "text": "the qualifiers of the table do too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4305_qualified_index_name_2002", "test-digest": "1de788026ad06faa", "shows": ["own-name"], "how": "read", "reader": "opus"},
+  {"test": "pb5073_index_name_twice_qualified", "test-digest": "ea4ee9a2ae773969", "shows": ["own-name"], "how": "read", "reader": "opus"},
+  {"test": "pb919_index_name_qualified", "test-digest": "b01268fed76bc77f", "shows": ["own-name", "its-qualifiers"], "how": "read", "reader": "opus"}]}

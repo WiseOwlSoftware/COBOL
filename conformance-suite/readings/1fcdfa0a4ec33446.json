@@ -1,0 +1,9 @@
+{"rule-digest": "1fcdfa0a4ec33446",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5725_turn_name_with_two_files", "test-digest": "447dca7db66bf76a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "turn-one-exception-name-twice", "test-digest": "e6028e41e8942f13", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "turn-one-file-name-twice", "test-digest": "2674caa5b883ee20", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "turn_directive_with_a_file_name", "test-digest": "ba3627b40eff2cf1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"}]}

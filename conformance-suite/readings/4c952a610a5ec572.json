@@ -1,0 +1,12 @@
+{"rule-digest": "4c952a610a5ec572",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_8_4_1_2_2-1", "test-digest": "4a85af7f72819800", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_3_3-1", "test-digest": "aa0fd78b210d357d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "boolean_ops", "test-digest": "9245c640e261d16b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1412_shift_only_boolean_conditions", "test-digest": "510e3cf151f2e9d8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1464_parenthesized_boolean_operands", "test-digest": "d4d59154dcdd5774", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1465_boolean_paren_after_operator", "test-digest": "0697288e0b5e86d1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8050_bnot_before_a_function_identifier", "test-digest": "17a8bd156400b8bb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8050_operand_a_word_or_an_invocation_begins", "test-digest": "30ff62f4b4689d6e", "shows": [], "how": "read", "reader": "opus"}]}

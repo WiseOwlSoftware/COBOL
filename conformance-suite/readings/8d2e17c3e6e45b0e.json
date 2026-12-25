@@ -1,0 +1,11 @@
+{"rule-digest": "8d2e17c3e6e45b0e",
+ "parts": [
+  {"id": "nearest-even", "text": "NEAREST-EVEN", "observable": "yes", "restricts": "no"},
+  {"id": "nearest-away", "text": "NEAREST-AWAY-FROM-ZERO", "observable": "yes", "restricts": "no"},
+  {"id": "nearest-toward", "text": "NEAREST-TOWARD-ZERO", "observable": "yes", "restricts": "no"},
+  {"id": "away", "text": "AWAY-FROM-ZERO", "observable": "yes", "restricts": "no"},
+  {"id": "directed", "text": "TOWARD-GREATER and TOWARD-LESSER", "observable": "yes", "restricts": "no"},
+  {"id": "cut", "text": "PROHIBITED and TRUNCATION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-11_9_6_2", "test-digest": "af6003bb00e66b19", "shows": ["nearest-even"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_9_6_3-1", "test-digest": "7dde3ac510e2a343", "shows": ["nearest-even"], "how": "read", "reader": "opus"}]}

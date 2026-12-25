@@ -1,0 +1,8 @@
+{"rule-digest": "e78dc02287988520",
+ "parts": [
+  {"id": "one-copy", "text": "a class inherited along two ways gives one copy of its data", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["one-copy"], "how": "read", "reader": "opus"},
+  {"test": "pb5580_base_through_an_ancestor", "test-digest": "03c08c9c104cf84c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5580_base_through_second_superclass", "test-digest": "daa51221a8767576", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5580_multiple_inheritance", "test-digest": "e78106fad21395ac", "shows": ["one-copy"], "how": "read", "reader": "opus"}]}

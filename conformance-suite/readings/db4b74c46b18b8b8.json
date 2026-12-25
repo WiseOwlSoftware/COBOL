@@ -1,0 +1,13 @@
+{"rule-digest": "db4b74c46b18b8b8",
+ "parts": [
+  {"id": "program-prototype", "text": "a program-prototype definition is a compilation unit", "observable": "yes", "restricts": "no"},
+  {"id": "function-prototype", "text": "a function-prototype definition is one", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "an outermost program with its nested programs is one", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "a class definition is one", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "an interface definition is one", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function definition is one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_6_4-2", "test-digest": "e08d95dfa7768cc1", "shows": ["class", "interface"], "how": "read", "reader": "opus"},
+  {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": ["function-prototype", "function"], "how": "read", "reader": "opus"},
+  {"test": "pb7690_prototype_signature_same", "test-digest": "c3eb8282c09bf102", "shows": ["program-prototype"], "how": "read", "reader": "opus"}]}

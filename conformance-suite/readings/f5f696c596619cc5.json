@@ -1,0 +1,8 @@
+{"rule-digest": "f5f696c596619cc5",
+ "parts": [
+  {"id": "clauses", "text": "every clause in the order of the format", "observable": "yes", "restricts": "no"},
+  {"id": "optional", "text": "each clause is optional", "observable": "yes", "restricts": "no"},
+  {"id": "period", "text": "the last period may be omitted when no clause stands", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_every_options_clause", "test-digest": "e7c27f1b06f28117", "shows": ["optional", "period"], "how": "read", "reader": "opus"},
+  {"test": "suite23_float_decimal_among_the_options", "test-digest": "5a115286651ea91a", "shows": ["clauses", "optional", "period"], "how": "read", "reader": "opus"}]}

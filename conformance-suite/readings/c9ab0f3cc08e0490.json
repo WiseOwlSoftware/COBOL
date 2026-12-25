@@ -1,0 +1,10 @@
+{"rule-digest": "c9ab0f3cc08e0490",
+ "parts": [
+  {"id": "clauses", "text": "the corresponding returning item has the same ALIGNED, ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH, JUSTIFIED, PICTURE, SIGN and USAGE clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "currency", "text": "currency symbols match if and only if the currency strings are the same", "observable": "yes", "restricts": "yes"},
+  {"id": "decimal", "text": "period and comma symbols match only when DECIMAL-POINT IS COMMA is in effect for both or neither", "observable": "yes", "restricts": "yes"},
+  {"id": "locale", "text": "locale specifications match only with the same SIZE and the same external identification", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-GR-9_3_5_2-6-9", "test-digest": "7e82f2fa1e382bfd", "shows": ["clauses"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-GR-9_3_5_2-6-9-control", "test-digest": "3b94d8fd8029cbef", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7269_group_formal_conforms", "test-digest": "776be4077c1cce0a", "shows": [], "how": "read", "reader": "opus"}]}

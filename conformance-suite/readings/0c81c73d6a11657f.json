@@ -1,0 +1,7 @@
+{"rule-digest": "0c81c73d6a11657f",
+ "parts": [
+  {"id": "terms", "text": "lowercase words are generic terms; an appended number or letter only identifies a term for discussion", "observable": "no", "restricts": "no", "clause": "§1985:IV.2.1.2", "quote": "are generic terms used to represent COBOL words"},
+  {"id": "supplied", "text": "the entry a lowercase word stands for must be supplied by the user", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_2_1_2-p2", "test-digest": "836c6a13d6154e3e", "shows": ["supplied"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_general_format_words_85", "test-digest": "747f81a7e7cb48b1", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "f7f2b548ed918af2",
+ "parts": [
+  {"id": "template", "text": "A type is a template that contains all the characteristics of a data item and its subordinates, declared by the TYPEDEF clause and referenced by the TYPE clause", "observable": "yes", "restricts": "no"},
+  {"id": "essential", "text": "The essential characteristics of a type", "observable": "no", "restricts": "no", "clause": "§2002:8.5.3", "quote": "The essential characteristics of a type, which is identified by its type-name, are the relative positions and lengths of the elementary items defined in the type declaration"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_3-p1", "test-digest": "d8b97b16c3cd0709", "shows": ["template"], "how": "read", "reader": "opus"},
+  {"test": "pb574_typedef_dynamic_length_composes", "test-digest": "39edd4fa437bfae8", "shows": ["template"], "how": "read", "reader": "opus"}]}

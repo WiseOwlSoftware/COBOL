@@ -1,0 +1,6 @@
+{"rule-digest": "f42438295725a7bc",
+ "parts": [
+  {"id": "rule", "text": "a figurative constant stands where a format shows a literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1415_all_zero_numeric_85", "test-digest": "e82dc6d1408000fa", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3846_all_zero_in_expression_85", "test-digest": "93747b01bb866c75", "shows": ["rule"], "how": "read", "reader": "opus"}]}

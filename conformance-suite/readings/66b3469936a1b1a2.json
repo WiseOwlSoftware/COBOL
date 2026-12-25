@@ -1,0 +1,7 @@
+{"rule-digest": "66b3469936a1b1a2",
+ "parts": [
+  {"id": "prototype", "text": "a method of an interface definition is a prototype: the invocation runs the method of the object that implements it", "observable": "yes", "restricts": "no"},
+  {"id": "nocode", "text": "a prototype has no procedural code", "observable": "no", "restricts": "no", "clause": "§2023:9.3.7", "quote": "Method prototypes do not specify procedural code"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_6-p1", "test-digest": "47b32016d3531c0d", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_8_4-2", "test-digest": "8be9f09d55c2918c", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

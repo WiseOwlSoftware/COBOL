@@ -1,0 +1,8 @@
+{"rule-digest": "f9950e17f4fd031d",
+ "parts": [
+  {"id": "definition", "text": "a function definition", "observable": "yes", "restricts": "no"},
+  {"id": "definition-as", "text": "with the AS phrase", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "a function prototype", "observable": "yes", "restricts": "no"},
+  {"id": "prototype-as", "text": "with the AS phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-11_5_2", "test-digest": "8de43b581fd66475", "shows": ["definition"], "how": "read", "reader": "opus"}]}

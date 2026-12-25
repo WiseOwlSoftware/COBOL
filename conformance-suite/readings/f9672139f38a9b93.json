@@ -1,0 +1,6 @@
+{"rule-digest": "f9672139f38a9b93",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-12_3_3-2", "test-digest": "9d9eb736bd6ec2bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23-configuration-section-in-method", "test-digest": "81bf092a8da9b84f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

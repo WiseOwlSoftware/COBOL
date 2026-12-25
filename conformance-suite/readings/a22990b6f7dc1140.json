@@ -1,0 +1,5 @@
+{"rule-digest": "a22990b6f7dc1140",
+ "parts": [
+  {"id": "rule", "text": "each terminator ends the most recent unterminated statement of its verb", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7028_nested_scope_terminators_85", "test-digest": "e077d7be430979b9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

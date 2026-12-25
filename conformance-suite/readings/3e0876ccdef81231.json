@@ -1,0 +1,13 @@
+{"rule-digest": "3e0876ccdef81231",
+ "parts": [
+  {"id": "inherited", "text": "the inheriting interface has the methods of the inherited one", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "it may inherit from more than one interface, and through more than one level", "observable": "yes", "restricts": "no"},
+  {"id": "added", "text": "it may define new methods", "observable": "yes", "restricts": "no"},
+  {"id": "conform", "text": "it conforms to each inherited interface", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-GR-9_3_10-p1", "test-digest": "f8149711ad2abf77", "shows": ["inherited"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_6_4-2", "test-digest": "e08d95dfa7768cc1", "shows": ["inherited"], "how": "read", "reader": "opus"},
+  {"test": "SR-11_6_3-3", "test-digest": "c579a7d6c2358243", "shows": ["inherited", "added"], "how": "read", "reader": "opus"},
+  {"test": "interface_inherits_several_through_levels", "test-digest": "182559db7c01cd67", "shows": ["inherited", "several", "added"], "how": "read", "reader": "opus"},
+  {"test": "l1p5_interface_inherits_multiple", "test-digest": "84105036efb5bad0", "shows": ["inherited", "several", "added"], "how": "read", "reader": "opus"},
+  {"test": "pb7686_interfaces_beside_base", "test-digest": "d8da1a14608e8c7a", "shows": ["inherited", "added"], "how": "read", "reader": "opus"}]}

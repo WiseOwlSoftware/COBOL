@@ -1,0 +1,9 @@
+{"rule-digest": "35d4210fac0222b6",
+ "parts": [
+  {"id": "separator", "text": "a separator is a text word", "observable": "yes", "restricts": "no"},
+  {"id": "except", "text": "space and the pseudo-text and literal delimiters are none", "observable": "yes", "restricts": "no"},
+  {"id": "parens", "text": "a parenthesis is a text word in any context", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-III_2-L4_1", "test-digest": "2f7fe713518ed6ea", "shows": ["parens"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-III_2-p229", "test-digest": "a19fb8da7ac226c4", "shows": ["except"], "how": "read", "reader": "opus"},
+  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["separator", "except"], "how": "read", "reader": "opus"}]}

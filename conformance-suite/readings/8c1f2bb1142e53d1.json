@@ -1,0 +1,9 @@
+{"rule-digest": "8c1f2bb1142e53d1",
+ "parts": [
+  {"id": "several", "text": "one, or more than one, of the options may be specified", "observable": "yes", "restricts": "no"},
+  {"id": "at-least-one", "text": "at least one must be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "once", "text": "a single option may be specified only once", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-IV_2_1_4-p3", "test-digest": "31cf2d0d439831c7", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "common-written-twice-85", "test-digest": "ae24293fb11f9c0c", "shows": ["once"], "how": "read", "reader": "opus"},
+  {"test": "program-attributes-without-an-option-85", "test-digest": "d0c1746bf6fc3598", "shows": ["at-least-one"], "how": "read", "reader": "opus"}]}

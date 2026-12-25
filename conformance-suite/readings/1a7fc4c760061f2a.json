@@ -1,0 +1,5 @@
+{"rule-digest": "1a7fc4c760061f2a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dyn_implicit_grow", "test-digest": "e7aa0b29c415d7d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

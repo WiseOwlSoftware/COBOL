@@ -1,0 +1,10 @@
+{"rule-digest": "8ac42b9cd6fd81c9",
+ "parts": [
+  {"id": "name", "text": "a method-name with and without AS", "observable": "yes", "restricts": "no"},
+  {"id": "get", "text": "GET PROPERTY", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "SET PROPERTY", "observable": "yes", "restricts": "no"},
+  {"id": "override", "text": "the OVERRIDE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "final-alone", "text": "the FINAL phrase without OVERRIDE", "observable": "yes", "restricts": "no"},
+  {"id": "final-override", "text": "the FINAL phrase with OVERRIDE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb303_as_module_name_and_invoke", "test-digest": "9efc226a24cbd8e6", "shows": ["name"], "how": "read", "reader": "claude-opus-5-6"}]}

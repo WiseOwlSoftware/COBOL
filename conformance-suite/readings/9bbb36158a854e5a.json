@@ -1,0 +1,9 @@
+{"rule-digest": "9bbb36158a854e5a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dyn_nested_group_move", "test-digest": "03f0e0b520d6cdf3", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite14_dynamic_length_receivers", "test-digest": "0e274c5f1c9aa90e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "e0d56873227c631b",
+ "parts": [
+  {"id": "accepted", "text": "a program in reference format is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "positions", "text": "lines and character positions", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.7.1", "quote": "The meaning of lines and character positions is defined by the implementor"},
+  {"id": "listing", "text": "the output listing", "observable": "no", "restricts": "no", "clause": "§1985:IV.7.1", "quote": "produces an output listing of the source program in reference format"}],
+ "pairs": [
+  {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

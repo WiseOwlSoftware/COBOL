@@ -1,0 +1,8 @@
+{"rule-digest": "4c109b5457cdc0b5",
+ "parts": [
+  {"id": "affected", "text": "the values of the affected resultant identifiers", "observable": "no", "restricts": "no", "clause": "§1985:VI.6.4.2", "quote": "the values of the affected resultant identifiers are undefined"},
+  {"id": "others", "text": "the resultant identifiers without a size error keep their results", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "control goes to the end of the statement and NOT ON SIZE ERROR is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "06632650e7e375d8", "shows": ["others", "control"], "how": "read", "reader": "opus"},
+  {"test": "pb8201_function_argument_at_1985", "test-digest": "58d398293668cfdf", "shows": [], "how": "read", "reader": "opus"}]}

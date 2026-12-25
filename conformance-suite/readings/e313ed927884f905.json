@@ -1,0 +1,7 @@
+{"rule-digest": "e313ed927884f905",
+ "parts": [
+  {"id": "named", "text": "30 is not given where another value names the condition", "observable": "yes", "restricts": "no"},
+  {"id": "given", "text": "30 for an error without further information", "observable": "no", "restricts": "no", "clause": "§2023:9.1.13.6", "quote": "A permanent error exists and no further information is available concerning the input-output operation."}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12_5-1", "test-digest": "0f3b811bfb5c5ec7", "shows": ["named"], "how": "read", "reader": "opus"},
+  {"test": "status_of_a_condition_the_text_names", "test-digest": "43933b01cc53be27", "shows": ["named"], "how": "read", "reader": "opus"}]}

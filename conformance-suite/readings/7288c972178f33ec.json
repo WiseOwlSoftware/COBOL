@@ -1,0 +1,12 @@
+{"rule-digest": "7288c972178f33ec",
+ "parts": [
+  {"id": "indent", "text": "Each new data description entry may begin any number of positions to the right of margin A", "observable": "yes", "restricts": "no"},
+  {"id": "area-a", "text": "data description entries that begin with level-number 01 or 77 must begin in area A", "observable": "yes", "restricts": "yes"},
+  {"id": "magnitude", "text": "Indentation does not affect the magnitude of a level-number", "observable": "yes", "restricts": "no"},
+  {"id": "listing", "text": "The entries on the output listing need be indented only if the input is indented", "observable": "no", "restricts": "no", "clause": "§1985:IV.7.4", "quote": "The entries on the output listing need be indented only if the input is indented."}],
+ "pairs": [
+  {"test": "pb5924-level-01-area-b-85", "test-digest": "7774ffc230db9145", "shows": ["area-a"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-01-area-b-85-control", "test-digest": "1df17c9b8afc89b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-77-area-b-85", "test-digest": "8214996eed601cd7", "shows": ["area-a"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-77-area-b-85-control", "test-digest": "037c9e2f85ec91d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-number-indentation-85", "test-digest": "39eda2e8d62c08ac", "shows": ["indent", "magnitude"], "how": "read", "reader": "opus"}]}

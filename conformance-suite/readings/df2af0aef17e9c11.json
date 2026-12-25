@@ -1,0 +1,8 @@
+{"rule-digest": "df2af0aef17e9c11",
+ "parts": [
+  {"id": "format-1", "text": "ACCEPT identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "mnemonic", "text": "FROM mnemonic-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "FROM DATE, DAY, DAY-OF-WEEK and TIME", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "r85-accept-from-mnemonic-name", "test-digest": "4708c154f4ba3490", "shows": ["mnemonic"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7151_accept_formats", "test-digest": "adb2aa46fa1aeed3", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"}]}

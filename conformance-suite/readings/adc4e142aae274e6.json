@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2opr01_property_named_in_repository", "test-digest": "53031dfbff63d282", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "g2opr01_property_named_in_repository", "test-digest": "53031dfbff63d282", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2opr02-property-in-repository", "test-digest": "592b911508f525c9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2opr02-property-not-in-repository", "test-digest": "bf5ef7072e4cb515", "shows": ["rule"], "how": "read", "reader": "opus"}]}

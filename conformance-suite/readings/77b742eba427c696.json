@@ -1,0 +1,5 @@
+{"rule-digest": "77b742eba427c696",
+ "parts": [
+  {"id": "rule", "text": "the phrase belongs to the nearest unterminated statement that may have it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_6_4_3-p5", "test-digest": "18010d954db15cd4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

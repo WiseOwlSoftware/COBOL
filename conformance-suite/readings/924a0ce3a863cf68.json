@@ -1,0 +1,7 @@
+{"rule-digest": "924a0ce3a863cf68",
+ "parts": [
+  {"id": "value", "text": "a name for a subset of the values of a conditional variable", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "qualifiers and subscripts as required", "observable": "yes", "restricts": "no"},
+  {"id": "switch", "text": "a status of a switch or device", "observable": "implementor", "restricts": "no", "clause": "§1985:III.2", "quote": "assigned to a status of an implementor-defined switch or device"}],
+ "pairs": [
+  {"test": "1985-SR-III_2-p45", "test-digest": "c20e2163c2093eac", "shows": ["value", "reference"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "0e62b90d50492bb8",
+ "parts": [
+  {"id": "term", "text": "Such an item is referred to as an index data item.", "observable": "no", "restricts": "no", "clause": "§2023:8.5.2.8", "quote": "Such an item is referred to as an index data item."}],
+ "pairs": [
+  {"test": "2002-GR-8_5_2_6-p2", "test-digest": "69252eb84a94d3a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "index_function_is_an_index_data_item", "test-digest": "e657eab8f3136c71", "shows": [], "how": "read", "reader": "opus"}]}

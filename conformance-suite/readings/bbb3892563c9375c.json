@@ -1,0 +1,8 @@
+{"rule-digest": "bbb3892563c9375c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_14_2-1", "test-digest": "6c7ec112e3359331", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "leap-second-inside-the-program", "test-digest": "0504ebd464d356b8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "leap_second_and_propagate_before_the_program", "test-digest": "d81a0d736f1fb018", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1378_leap_second_between_units", "test-digest": "e3aafff69ad4107f", "shows": [], "how": "read", "reader": "opus"}]}

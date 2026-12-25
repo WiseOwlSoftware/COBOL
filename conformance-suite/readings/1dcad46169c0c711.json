@@ -1,0 +1,6 @@
+{"rule-digest": "1dcad46169c0c711",
+ "parts": [
+  {"id": "is", "text": "IS GLOBAL", "observable": "yes", "restricts": "no"},
+  {"id": "short", "text": "GLOBAL without IS", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf32_03", "test-digest": "8cd6ea1c1965d526", "shows": ["is", "short"], "how": "read", "reader": "opus"}]}

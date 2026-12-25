@@ -1,0 +1,6 @@
+{"rule-digest": "91a1a0ea9b28a270",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "concatenation_classes_and_longest_value", "test-digest": "a8c3fcf25c7b3a0d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "concatenation_operand_classes", "test-digest": "94776943d5ffc482", "shows": ["rule"], "how": "read", "reader": "opus"}]}

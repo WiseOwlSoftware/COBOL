@@ -1,0 +1,9 @@
+{"rule-digest": "8e65d646e0db7f44",
+ "parts": [
+  {"id": "not-used", "text": "COBOL does not use LC_MESSAGES and LC_NUMERIC: numeric editing does not follow them", "observable": "yes", "restricts": "no"},
+  {"id": "set", "text": "a program can set the two categories", "observable": "yes", "restricts": "no"},
+  {"id": "query", "text": "a program can query (save) the two categories", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_2-p13", "test-digest": "557583c61d812fc0", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_2_1-p13", "test-digest": "3916b45d520c9a23", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "numeric_category_set_and_not_used", "test-digest": "db0ee2eb28432d85", "shows": ["set", "query"], "how": "read", "reader": "opus"}]}

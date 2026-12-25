@@ -1,0 +1,17 @@
+{"rule-digest": "4dfae8939c0ec431",
+ "parts": [
+  {"id": "universal", "text": "a universal object reference may refer to any object", "observable": "yes", "restricts": "no"},
+  {"id": "interface", "text": "one with an interface-name refers to an object that implements it", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "one with a class-name refers to an object of the class or a subclass, or with FACTORY to their factory objects", "observable": "yes", "restricts": "no"},
+  {"id": "active", "text": "one with ACTIVE-CLASS refers to an object of the class of the invoked method's object, or its factory", "observable": "yes", "restricts": "no"},
+  {"id": "unrelated", "text": "an object of an unrelated class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "factory-mismatch", "text": "a factory object for an instance reference is refused, and an instance for a factory reference", "observable": "yes", "restricts": "yes"},
+  {"id": "only-subclass", "text": "an object of a subclass is refused with ONLY", "observable": "yes", "restricts": "yes"},
+  {"id": "storage", "text": "the storage of an object reference", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.60.3", "quote": "The amount of storage allocated for an object reference data item is implementor-defined"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_58_3-14", "test-digest": "776396bb2ea74b9d", "shows": ["universal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002_cd_record_object_reference_kinds", "test-digest": "4198e487c197d442", "shows": ["universal", "interface", "class"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb451_set_format5_class_name_sender", "test-digest": "97cf4ad3616a60ec", "shows": ["interface"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb451_set_format5_self_sender", "test-digest": "5d745ecc417c0878", "shows": ["interface", "class"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb496_active_class_positions", "test-digest": "d5c8ea6065f7f296", "shows": ["active"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6969_class_reference_holds_subclass_object", "test-digest": "8e42e1707e6fd732", "shows": ["class"], "how": "read", "reader": "claude-opus-5-6"}]}

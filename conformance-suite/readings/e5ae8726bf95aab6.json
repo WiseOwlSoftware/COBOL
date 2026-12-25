@@ -1,0 +1,12 @@
+{"rule-digest": "e5ae8726bf95aab6",
+ "parts": [
+  {"id": "name", "text": "the paragraph introduces an interface and gives it its name", "observable": "yes", "restricts": "no"},
+  {"id": "attributes", "text": "it assigns the interface attributes, such as an inherited interface or a formal parameter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_5-p1", "test-digest": "0c9556a8eefe2582", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-11_5_3-1", "test-digest": "05d363a2b2ad6b4e", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-11_5_2-3", "test-digest": "1df7453380436e95", "shows": ["name", "attributes"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_6_4-2", "test-digest": "e08d95dfa7768cc1", "shows": ["name", "attributes"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_6_4-3", "test-digest": "f945348f2ade5137", "shows": ["name", "attributes"], "how": "read", "reader": "opus"},
+  {"test": "GR-11_8_4-1", "test-digest": "71ce446848ff975a", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["name", "attributes"], "how": "read", "reader": "opus"}]}

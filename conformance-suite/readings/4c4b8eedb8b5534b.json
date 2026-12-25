@@ -1,0 +1,7 @@
+{"rule-digest": "4c4b8eedb8b5534b",
+ "parts": [
+  {"id": "category", "text": "LC_MESSAGES is a locale category, named so", "observable": "yes", "restricts": "no"},
+  {"id": "behavior", "text": "LC_MESSAGES affects the formats of messages and responses: outside COBOL", "observable": "no", "restricts": "no", "clause": "§2023:8.2.1", "quote": "The locale categories LC_MESSAGES and LC_NUMERIC are not used directly by COBOL"}],
+ "pairs": [
+  {"test": "2002-GR-8_2-T1_3", "test-digest": "2af2305b7b7cc348", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_2_1-p13", "test-digest": "3916b45d520c9a23", "shows": ["category"], "how": "read", "reader": "opus"}]}

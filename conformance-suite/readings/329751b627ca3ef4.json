@@ -1,0 +1,8 @@
+{"rule-digest": "329751b627ca3ef4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IV_4_2_2_2_3-1", "test-digest": "25eb6a82299768a8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_4_2_2_2_3-3", "test-digest": "649effdd988a3622", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_4_2_2_2_3-4", "test-digest": "02963c6a69bc510e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "figurative_every_word", "test-digest": "3db65f318670ac85", "shows": ["rule"], "how": "read", "reader": "opus"}]}

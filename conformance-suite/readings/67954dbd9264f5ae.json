@@ -1,0 +1,5 @@
+{"rule-digest": "67954dbd9264f5ae",
+ "parts": [
+  {"id": "rule", "text": "INPUT, INPUT TERMINAL, I-O TERMINAL, OUTPUT, KEY with identifier-1 and literal-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_disable_forms_accepted", "test-digest": "43c4369adb40a531", "shows": ["rule"], "how": "read", "reader": "opus"}]}

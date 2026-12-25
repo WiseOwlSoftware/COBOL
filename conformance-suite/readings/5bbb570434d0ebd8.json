@@ -1,0 +1,6 @@
+{"rule-digest": "5bbb570434d0ebd8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.3.1", "quote": "The lexical elements are character-strings and separators."}],
+ "pairs": [
+  {"test": "2002-GR-8_3-p1", "test-digest": "852485216e716a0e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_1-p2", "test-digest": "6ec37e9e4e35fbfe", "shows": [], "how": "read", "reader": "opus"}]}

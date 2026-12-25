@@ -1,0 +1,8 @@
+{"rule-digest": "9590074cecd732d7",
+ "parts": [
+  {"id": "grouped", "text": "elements with a hierarchical relationship must be grouped into records", "observable": "yes", "restricts": "yes"},
+  {"id": "single", "text": "elements with no hierarchical relationship may be records which are single elementary items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5924-linkage-77-subdivided-85", "test-digest": "5bcd32224474f0c2", "shows": ["grouped"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-linkage-77-subdivided-85-control", "test-digest": "f4dacfe5c2b7e6f0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5924-linkage-record-grouped-85", "test-digest": "9439ed4ec7af060d", "shows": ["single"], "how": "read", "reader": "opus"}]}

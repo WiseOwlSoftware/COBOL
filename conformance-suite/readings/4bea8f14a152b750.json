@@ -1,0 +1,9 @@
+{"rule-digest": "4bea8f14a152b750",
+ "parts": [
+  {"id": "names", "text": "The first operand is called the subject of the condition; the second operand is called the object of the condition", "observable": "no", "restricts": "no", "clause": "§2023:8.8.4.2.1", "quote": "The first operand is called the subject of the condition; the second operand is called the object of the condition"},
+  {"id": "not-two-literals", "text": "A relation condition shall contain at least one reference to an operand that is not a literal", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-8_8_4_2_1-p7", "test-digest": "47db38de3579ce41", "shows": ["not-two-literals"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_2_1-p7-control", "test-digest": "55acf0f8d3cd362c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-relation-of-two-literals-control", "test-digest": "ffdfabdc17f35d62", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-relation-of-two-literals-flagged", "test-digest": "d7dc9c51e893bdda", "shows": ["not-two-literals"], "how": "read", "reader": "opus"}]}

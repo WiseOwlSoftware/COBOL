@@ -1,0 +1,8 @@
+{"rule-digest": "08d9f8b7b85e9217",
+ "parts": [
+  {"id": "source", "text": "comment and blank lines in the source text are ignored for matching", "observable": "yes", "restricts": "no"},
+  {"id": "pseudo", "text": "comment and blank lines in pseudo-text-1 are ignored for matching", "observable": "yes", "restricts": "no"},
+  {"id": "copied", "text": "comment lines of pseudo-text-2 are placed in the resultant program", "observable": "no", "restricts": "no", "clause": "§1985:XII.3.4", "quote": "Comment lines or blank lines in pseudo-text-2 are placed into the resultant program unchanged whenever pseudo-text-2 is placed into the source program as a result of text replacement."}],
+ "pairs": [
+  {"test": "1985-GR-XII_3_4-7", "test-digest": "c8f2ef517d18d1cb", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "replace-comment-lines-in-pseudo-text-1-85", "test-digest": "a23236548ba4e79f", "shows": ["pseudo"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,21 @@
+{"rule-digest": "05b298a3a4e8c768",
+ "parts": [
+  {"id": "optional", "text": "a) the OPTIONAL phrase differs", "observable": "yes", "restricts": "no"},
+  {"id": "assign", "text": "b) the ASSIGN clause", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.3 GR1", "quote": "The implementor shall specify the consistency rules for data-name-1, device-name-1, and literal-1."},
+  {"id": "organization", "text": "d, e, f) RESERVE, organization or access mode differs", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "g) the COLLATING SEQUENCE differs", "observable": "yes", "restricts": "no"},
+  {"id": "items", "text": "h, i) another RELATIVE KEY or FILE STATUS item", "observable": "yes", "restricts": "no"},
+  {"id": "keys", "text": "j, k) the record key, an alternate key, SUPPRESS WHEN or DUPLICATES differs", "observable": "yes", "restricts": "no"},
+  {"id": "sharing", "text": "l, m) sharing mode, lock mode or single and multiple locking differs", "observable": "yes", "restricts": "no"},
+  {"id": "alike", "text": "entries that agree are accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "external_file_control_entries_that_differ", "test-digest": "9bd2b528a899fce1", "shows": ["optional", "organization", "collating", "items", "keys", "sharing", "alike"], "how": "read", "reader": "opus"},
+  {"test": "pb3212-external-fd-item-relative-key", "test-digest": "1d21b1c5b9f95420", "shows": ["alike"], "how": "read", "reader": "opus"},
+  {"test": "pb3212-external-fd-key-invalid-key", "test-digest": "989875037dd61b15", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5069_external_entries_agree", "test-digest": "27e78a67ff6d1f99", "shows": ["alike"], "how": "read", "reader": "opus"},
+  {"test": "pb5733_external_alternate_keys_agree", "test-digest": "13e7fad5b8be13f4", "shows": ["alike"], "how": "read", "reader": "opus"},
+  {"test": "pb5888-external-linage-record-name-punctuation", "test-digest": "6a2a78a3206725d5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5888-external-relative-key-record-as-literal", "test-digest": "2f9ecbcc901c6c7f", "shows": ["alike"], "how": "read", "reader": "opus"},
+  {"test": "pb6771-external-relative-key-other-name", "test-digest": "6a3fd294350fc825", "shows": ["alike"], "how": "read", "reader": "opus"},
+  {"test": "pb6771-external-relative-key-redefines", "test-digest": "68965d577d2ee208", "shows": ["alike"], "how": "read", "reader": "opus"},
+  {"test": "suite14_external_file_same_entries", "test-digest": "dac521215a5d98b0", "shows": ["alike"], "how": "read", "reader": "opus"}]}

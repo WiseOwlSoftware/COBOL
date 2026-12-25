@@ -1,0 +1,6 @@
+{"rule-digest": "4678486f766215fa",
+ "parts": [
+  {"id": "overlay", "text": "which segments can be overlaid", "observable": "no", "restricts": "no", "clause": "§1985:XVI.1.4.2", "quote": "A fixed permanent segment is a segment in the fixed portion which cannot be overlaid by any other part of the program."},
+  {"id": "state", "text": "a fixed segment is always made available in its last used state", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XVI_1_1-p1", "test-digest": "36b1c2c33ae37651", "shows": ["state"], "how": "read", "reader": "opus"}]}

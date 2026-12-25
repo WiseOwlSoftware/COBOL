@@ -1,0 +1,6 @@
+{"rule-digest": "0b1754b26bdbf857",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
+ "pairs": [
+  {"test": "2014-RV-15_75_2-3", "test-digest": "7986a82cc89bfcd1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb65_leap_second_on", "test-digest": "969f8c15ed23adc1", "shows": [], "how": "read", "reader": "opus"}]}

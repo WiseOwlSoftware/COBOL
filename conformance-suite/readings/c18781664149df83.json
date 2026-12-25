@@ -1,0 +1,7 @@
+{"rule-digest": "c18781664149df83",
+ "parts": [
+  {"id": "number", "text": "corresponding methods have the same number of parameters", "observable": "yes", "restricts": "yes"},
+  {"id": "passing", "text": "with consistent BY REFERENCE and BY VALUE", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-9_3_8_2_3-1", "test-digest": "eb1761a48b76ec33", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"}]}

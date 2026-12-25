@@ -1,0 +1,6 @@
+{"rule-digest": "615613ef5b5a89f0",
+ "parts": [
+  {"id": "after-replace", "text": "The results of Step 3 are read, and the actions of the COBOL-WORDS directive are applied", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "are applied in order", "observable": "no", "restricts": "no", "clause": "§2023:7.3.10.3", "quote": "The same COBOL word shall not be contained in a literal in more than one COBOL-WORDS directive within a single compilation group"}],
+ "pairs": [
+  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": ["after-replace"], "how": "read", "reader": "claude-opus-5-6"}]}

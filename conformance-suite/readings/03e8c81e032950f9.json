@@ -1,0 +1,9 @@
+{"rule-digest": "03e8c81e032950f9",
+ "parts": [
+  {"id": "file", "text": "a USE procedure of the file is executed", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "a USE procedure of the exception-name is executed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_13-L2_1", "test-digest": "25c313b7ee336ac9", "shows": ["file"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_13-L2_1-2", "test-digest": "0e90ce78a6cf482b", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "fatal_status_ignores_not_phrases", "test-digest": "1cc4406480273376", "shows": ["file", "name"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_open_mode_49", "test-digest": "1369991f5b546a57", "shows": ["file"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1m8_rewrite_format_phrases", "test-digest": "af95edd0f1ccb6b4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5076_keyed_statements_without_phrases_covered_by_use_io", "test-digest": "cb594d032d6b28fd", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

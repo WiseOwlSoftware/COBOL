@@ -8,4 +8,6 @@
   {"id": "invalid", "text": "no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "altkey_suppress_when", "test-digest": "f96ceb9d9f5fce29", "shows": ["forward", "suppress"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "file_collating_seq", "test-digest": "7f605f2172460555", "shows": ["forward", "collating"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": ["area", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["area", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"}]}

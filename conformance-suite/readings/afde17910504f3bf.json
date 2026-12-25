@@ -1,0 +1,12 @@
+{"rule-digest": "afde17910504f3bf",
+ "parts": [
+  {"id": "spaces-only", "text": "a compiler directive may be followed only by space characters", "observable": "yes", "restricts": "yes"},
+  {"id": "inline-comment", "text": "and an optional inline comment", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-7_2_2-4", "test-digest": "be81dcea31c61e09", "shows": ["inline-comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "if_directive_each_phrase_on_its_line", "test-digest": "cd74423c011c2444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1365_turn_directive_inline_comment_is_legal", "test-digest": "311c543fcf5d675c", "shows": ["inline-comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb794_directive_operands", "test-digest": "6b184187268484de", "shows": ["inline-comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb806-else-trailing-word", "test-digest": "f6150c1201a7ee3c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "turn_directive_free_form", "test-digest": "b89129c2cbfbc8a7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "word-after-a-directive-free-form", "test-digest": "dd9b6e630cf0a471", "shows": ["spaces-only"], "how": "read", "reader": "claude-opus-5-6"}]}

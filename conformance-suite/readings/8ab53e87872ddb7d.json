@@ -1,0 +1,13 @@
+{"rule-digest": "8ab53e87872ddb7d",
+ "parts": [
+  {"id": "terminated", "text": "When such a literal is incomplete at the end of a line, the incomplete portion of the literal shall be terminated by a floating continuation indicator", "observable": "yes", "restricts": "yes"},
+  {"id": "quotation-symbol", "text": "The first nonblank character on the continuation line shall be a quotation symbol", "observable": "yes", "restricts": "yes"},
+  {"id": "matching", "text": "matching the quotation symbol used in the opening delimiter", "observable": "yes", "restricts": "yes"},
+  {"id": "content-continued-line", "text": "At least one alphanumeric character, national character, or hexadecimal digit of the literal content shall be specified on the continued line", "observable": "yes", "restricts": "yes"},
+  {"id": "content-continuation-line", "text": "and on each continuation line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-6_3_1-p2", "test-digest": "4566ffc8610f24f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-6_4_1-p2", "test-digest": "5c525b279851465f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "free-literal-complete-on-its-line-control", "test-digest": "692d3bee29644722", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "free-literal-without-continuation-indicator", "test-digest": "c3337b9ce3c66ad8", "shows": ["terminated"], "how": "read", "reader": "opus"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": [], "how": "read", "reader": "opus"}]}

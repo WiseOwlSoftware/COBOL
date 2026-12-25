@@ -1,0 +1,6 @@
+{"rule-digest": "2e7c835e7fd47672",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "each_half_of_a_surrogate_pair_is_one_position", "test-digest": "27cf54fbd6f74dbd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "every_national_character_is_one_position", "test-digest": "b1e55f15341c605d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "fe9e4b5a83871ce3",
+ "parts": [
+  {"id": "quotation-mark", "text": "the first nonblank character in area B of the continuation line must be a quotation mark", "observable": "yes", "restricts": "yes"},
+  {"id": "area-a", "text": "Area A of a continuation line must be blank", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5924-continuation-quote-85", "test-digest": "c431ec1db1bc1998", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8148_hyphen_line_between_words", "test-digest": "7bdbc77894fd6c73", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

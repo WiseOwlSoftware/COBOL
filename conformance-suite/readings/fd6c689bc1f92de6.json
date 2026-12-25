@@ -1,0 +1,7 @@
+{"rule-digest": "fd6c689bc1f92de6",
+ "parts": [
+  {"id": "none", "text": "OBJECT without IMPLEMENTS", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "IMPLEMENTS with one interface-name", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "IMPLEMENTS with several interface-names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-11_8_2", "test-digest": "6abe5713bb0e9d3a", "shows": ["one"], "how": "read", "reader": "opus"}]}

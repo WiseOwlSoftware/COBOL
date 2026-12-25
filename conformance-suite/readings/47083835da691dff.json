@@ -1,0 +1,10 @@
+{"rule-digest": "47083835da691dff",
+ "parts": [
+  {"id": "unique", "text": "a name that is not unique and is not qualified is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "qualification makes the reference unique", "observable": "yes", "restricts": "no"},
+  {"id": "subscripted", "text": "subscripts make the reference unique", "observable": "yes", "restricts": "no"},
+  {"id": "modified", "text": "a reference modifier completes the identifier", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_1-p1", "test-digest": "69a2c202d262b912", "shows": ["qualified", "subscripted", "modified"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_1-6", "test-digest": "52ae72a0616f7699", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_1-6-control", "test-digest": "0c562beb9fcd888a", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb725_directive_facility", "test-digest": "940153d73aaa8c14", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite23_page_has_no_effect_on_the_program", "test-digest": "61c319622ca3a960", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

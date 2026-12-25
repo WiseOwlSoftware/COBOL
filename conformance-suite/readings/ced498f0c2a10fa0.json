@@ -1,0 +1,6 @@
+{"rule-digest": "ced498f0c2a10fa0",
+ "parts": [
+  {"id": "default", "text": "without a clause the item has the standard data format", "observable": "yes", "restricts": "no"},
+  {"id": "forms", "text": "the other forms", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.3.4", "quote": "Each implementor provides a complete explanation of the possible forms"}],
+ "pairs": [
+  {"test": "pb5924-standard-data-format-default-85", "test-digest": "53b972394b55e3ca", "shows": ["default"], "how": "read", "reader": "opus"}]}

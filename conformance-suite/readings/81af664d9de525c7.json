@@ -1,0 +1,5 @@
+{"rule-digest": "81af664d9de525c7",
+ "parts": [
+  {"id": "rule", "text": "the conventions of these names apply to the report-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_1_3_8-L5_7", "test-digest": "c8cd8d82dbc8225b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

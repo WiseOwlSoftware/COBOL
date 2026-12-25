@@ -250,10 +250,12 @@ SCOPEDEMO SEES HELPER OUTER
 ## Proven by
 
 <!-- generated:proven-by -->
-114 conformance-suite test(s) name a rule of this entry in their header:
+116 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
+- `conformance-suite/cases/8.4.6.2-Local-and-global-names/global-record-qualified-by-a-redeclared-file-name`
+- `conformance-suite/cases/8.4.6.2-Local-and-global-names/global-record-under-a-redeclared-file-name`
 - `conformance-suite/cases/8.4.6.2-Local-and-global-names/pb1047_nearest_declaring_element`
 - `conformance-suite/cases/8.4.6.2-Local-and-global-names/pb6277-own-report-name-beside-container-global-report-sum-counter`
 - `conformance-suite/cases/8.6.7-Sharing-data-items/l1c31_global_indirect_container`

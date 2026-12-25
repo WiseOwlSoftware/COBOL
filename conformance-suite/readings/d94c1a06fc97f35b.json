@@ -1,0 +1,13 @@
+{"rule-digest": "d94c1a06fc97f35b",
+ "parts": [
+  {"id": "numeric", "text": "Arithmetic-expression-1 shall be any single numeric data item or any form of arithmetic expression", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "any single numeric data item, or any form of arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "standard-float", "text": "a single data item described with a standard floating-point usage enclosed in parentheses is an arithmetic expression", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1471_sign_condition_float_partition", "test-digest": "2a40f0d51924c323", "shows": ["standard-float"], "how": "read", "reader": "opus"},
+  {"test": "pb171_sign_condition_operands", "test-digest": "1dd296a4a3c220f8", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb6329_evaluate_sign_numeric_subjects", "test-digest": "c0fa3fb4d50edc19", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb7726-sign-condition-on-an-address", "test-digest": "ad1d7ac45d76cd80", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-sign-condition-alphanumeric", "test-digest": "848aced52b4724d9", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sign_condition_operand_control", "test-digest": "7fb51dc78768e5a6", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

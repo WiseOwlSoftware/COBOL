@@ -1,0 +1,6 @@
+{"rule-digest": "18c94d25dc194fcb",
+ "parts": [
+  {"id": "rule", "text": "a program with the initial attribute is in its initial state every time it is called", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_2_4_2-3", "test-digest": "ee45b973c4a9b93c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_02", "test-digest": "b879cdd9125573e9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

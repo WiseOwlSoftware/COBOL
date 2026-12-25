@@ -1,0 +1,17 @@
+{"rule-digest": "94818aef347c6eee",
+ "parts": [
+  {"id": "preceded", "text": "The floating comment indicator of an inline comment shall be preceded by a separator space", "observable": "yes", "restricts": "yes"},
+  {"id": "anywhere", "text": "may be specified wherever a separator space may be specified", "observable": "yes", "restricts": "no"},
+  {"id": "except-a", "text": "except as the separator space preceding a floating comment indicator", "observable": "no", "restricts": "no", "clause": "§2023:6.3.7.3", "quote": "All characters following the floating comment indicator up to margin R are comment-text"},
+  {"id": "except-b", "text": "except following a floating literal continuation indicator", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-6_2_3_2-2", "test-digest": "0d30c844e8a97e99", "shows": ["anywhere"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating_comment_indicators", "test-digest": "8e5043b4f70a671d", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating_continuation_in_fixed_form", "test-digest": "f4f3f9c12981b4e7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "free_form_floating_continuation", "test-digest": "432e42cc4c3ff70a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002_fi_debug_lines_on", "test-digest": "ba4cce3f207b5841", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "inline-comment-after-a-continuation-indicator", "test-digest": "c60a78e7509d75d5", "shows": ["except-b"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "inline-comment-without-a-space-before-it", "test-digest": "21df84612cc574cc", "shows": ["preceded"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359-floating-continuation-inline-comment", "test-digest": "d96b2e97fc75ece3", "shows": ["except-b"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["anywhere"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_free", "test-digest": "883872c9cf6892ae", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

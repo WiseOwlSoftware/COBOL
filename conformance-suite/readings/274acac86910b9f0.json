@@ -1,0 +1,17 @@
+{"rule-digest": "274acac86910b9f0",
+ "parts": [
+  {"id": "programs", "text": "names of outermost programs", "observable": "yes", "restricts": "no"},
+  {"id": "functions", "text": "user-function-names and function-prototype-names", "observable": "yes", "restricts": "no"},
+  {"id": "methods", "text": "method-names", "observable": "yes", "restricts": "no"},
+  {"id": "classes-interfaces", "text": "object-class-names and interface-names", "observable": "yes", "restricts": "no"},
+  {"id": "program-prototypes", "text": "program-prototype-names", "observable": "yes", "restricts": "no"},
+  {"id": "properties", "text": "property-names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_3_2_2-L2_1", "test-digest": "384d529ab8fada5e", "shows": ["programs"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_3_2_2-L5_1", "test-digest": "a205764518f16ba0", "shows": ["program-prototypes"], "how": "read", "reader": "opus"},
+  {"test": "class_and_interface_by_externalized_name", "test-digest": "019ab47ae6237163", "shows": ["classes-interfaces"], "how": "read", "reader": "opus"},
+  {"test": "one-external-name-for-a-class-and-a-property", "test-digest": "18f341caea6322bc", "shows": ["classes-interfaces", "properties"], "how": "read", "reader": "opus"},
+  {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": ["programs", "functions"], "how": "read", "reader": "opus"},
+  {"test": "pb8150_externalized_names_of_one_kind", "test-digest": "19d074465a444ae8", "shows": ["programs", "methods"], "how": "read", "reader": "opus"},
+  {"test": "prototype_name_in_call_cancel_and_address", "test-digest": "12e8fa4138db9acc", "shows": ["program-prototypes"], "how": "read", "reader": "opus"},
+  {"test": "two_external_names_for_a_class_and_a_property", "test-digest": "34f006e64fa41c3a", "shows": [], "how": "read", "reader": "opus"}]}

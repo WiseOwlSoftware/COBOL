@@ -1,0 +1,12 @@
+{"rule-digest": "3f7d0ebeb156ac76",
+ "parts": [
+  {"id": "prototype", "text": "If function-prototype-name-1 is specified, the rules for conformance of parameters apply", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "If function-pointer-name-1 is specified, the rules for conformance of parameters apply", "observable": "yes", "restricts": "yes"},
+  {"id": "returning", "text": "the rules for conformance of returning items apply", "observable": "no", "restricts": "no", "clause": "§2023:14.8.3.1", "quote": "A returning item is implicitly specified in the activating element when a function or inline method invocation is referenced."}],
+ "pairs": [
+  {"test": "pb1418-function-arg-picture-mismatch", "test-digest": "699c74425709aaee", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb1418_function_arg_picture_match", "test-digest": "3be27a061d5b1593", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1418_function_argument_manner", "test-digest": "f66dccca491d2a41", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-pointer-argument-class", "test-digest": "84298d87d086928f", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "suite14-function-pointer-omitted", "test-digest": "2ce1a1b0e645f270", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "suite14_function_pointer_argument_control", "test-digest": "1711a1f5ad3a6e5b", "shows": [], "how": "read", "reader": "opus"}]}

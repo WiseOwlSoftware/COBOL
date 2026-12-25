@@ -1,0 +1,9 @@
+{"rule-digest": "7f9621fdaa3edf1c",
+ "parts": [
+  {"id": "data-item", "text": "a data item in last-used state holds what was last put in it", "observable": "yes", "restricts": "no"},
+  {"id": "connector", "text": "a file connector in last-used state is as it was last left", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "a screen item attribute in last-used state", "observable": "implementor", "restricts": "no", "clause": "§2023:A.4.1", "quote": "This list identifies features, statements, formats (or parts of formats), clauses, or phrases that are optional."}],
+ "pairs": [
+  {"test": "2002-GR-8_6_3-p3", "test-digest": "81125aebb37ad83b", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "scope_8_6_3-p3", "test-digest": "d779afaab4c9c52b", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "scope_file_connector_persists", "test-digest": "dd4ab56394f75692", "shows": ["connector"], "how": "read", "reader": "opus"}]}

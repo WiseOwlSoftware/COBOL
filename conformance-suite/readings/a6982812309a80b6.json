@@ -1,0 +1,10 @@
+{"rule-digest": "a6982812309a80b6",
+ "parts": [
+  {"id": "comment", "text": "If the line is a comment line ... that line is logically discarded", "observable": "yes", "restricts": "no"},
+  {"id": "blank", "text": "or a blank line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-6_4-2", "test-digest": "6d3b171fd44575c5", "shows": ["comment", "blank"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-6_5-2", "test-digest": "5053b423d5ed4274", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["comment", "blank"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1493_floating_comment_free", "test-digest": "883872c9cf6892ae", "shows": ["comment"], "how": "read", "reader": "claude-opus-5-6"}]}

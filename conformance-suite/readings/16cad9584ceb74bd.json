@@ -1,0 +1,7 @@
+{"rule-digest": "16cad9584ceb74bd",
+ "parts": [
+  {"id": "native", "text": "ARITHMETIC IS NATIVE", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "ARITHMETIC IS STANDARD-BINARY", "observable": "yes", "restricts": "no"},
+  {"id": "decimal", "text": "ARITHMETIC IS STANDARD-DECIMAL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-11_9_5_1", "test-digest": "afe7d82657818e96", "shows": ["decimal"], "how": "read", "reader": "opus"}]}

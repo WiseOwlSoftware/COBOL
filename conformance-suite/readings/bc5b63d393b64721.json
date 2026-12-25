@@ -1,0 +1,8 @@
+{"rule-digest": "bc5b63d393b64721",
+ "parts": [
+  {"id": "standard", "text": "under standard arithmetic a value with only zeros right of the point is an integer", "observable": "yes", "restricts": "no"},
+  {"id": "fraction", "text": "under standard arithmetic a value with a nonzero digit right of the point is not an integer", "observable": "yes", "restricts": "no"},
+  {"id": "native", "text": "under native arithmetic the implementor defines it", "observable": "implementor", "restricts": "no", "clause": "§2002:5.4", "quote": "If native arithmetic is in effect, the implementor shall define when the operand is an integer"}],
+ "pairs": [
+  {"test": "2002-GR-5_4-3", "test-digest": "b39898a818de5858", "shows": ["standard"], "how": "read", "reader": "opus"},
+  {"test": "integer_operand_with_a_fraction", "test-digest": "b2c38a61246fd9ce", "shows": ["fraction"], "how": "read", "reader": "opus"}]}

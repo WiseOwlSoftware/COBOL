@@ -1,0 +1,9 @@
+{"rule-digest": "aa75542f77e6e7ca",
+ "parts": [
+  {"id": "rounds", "text": "a standard intermediate data item shall be rounded to 31 digits, the phrase being implied", "observable": "yes", "restricts": "no"},
+  {"id": "specified", "text": "the same with INTERMEDIATE ROUNDING IS NEAREST-AWAY-FROM-ZERO specified", "observable": "yes", "restricts": "no"},
+  {"id": "away", "text": "as described for NEAREST-AWAY-FROM-ZERO: a value halfway goes away from zero", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_1_3_1_3-1", "test-digest": "21c7060fe6b3895a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_1_3_1_3-p1", "test-digest": "b9ef58ab5b063f70", "shows": ["rounds"], "how": "read", "reader": "opus"},
+  {"test": "suite14_function_argument_nearest_away", "test-digest": "0181ff4f21bc6560", "shows": ["specified", "away"], "how": "read", "reader": "opus"}]}

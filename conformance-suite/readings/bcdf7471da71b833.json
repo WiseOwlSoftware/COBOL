@@ -1,0 +1,5 @@
+{"rule-digest": "bcdf7471da71b833",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["rule"], "how": "read", "reader": "opus"}]}

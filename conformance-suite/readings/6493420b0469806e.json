@@ -1,0 +1,8 @@
+{"rule-digest": "6493420b0469806e",
+ "parts": [
+  {"id": "operand", "text": "cancelled as the operand of CANCEL", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "cancelled by the end of the run unit", "observable": "no", "restricts": "no", "clause": "§1985:X.5.3.4", "quote": "A called program is cancelled either by being referred to as the operand of a CANCEL statement, by the termination of the run unit of which the program is a member"},
+  {"id": "exit", "text": "cancelled by EXIT PROGRAM of an initial program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-X_5_3_4-7", "test-digest": "0ecf2c6ad391d251", "shows": ["operand"], "how": "read", "reader": "opus"},
+  {"test": "g85_f02_09", "test-digest": "3ded7a6d78858c63", "shows": ["exit"], "how": "read", "reader": "opus"}]}

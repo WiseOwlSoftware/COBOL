@@ -1,0 +1,5 @@
+{"rule-digest": "05cb012dc6fc0ca0",
+ "parts": [
+  {"id": "rule", "text": "DEBUG-ITEM is a special register: used without a declaration", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_debugging_forms_switch_free", "test-digest": "07d480a33e644c1d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "29f07f2dbb1cb906",
+ "parts": [
+  {"id": "classic", "text": "alphabet-name-1, ALPHABETIC, ALPHABETIC-LOWER, ALPHABETIC-UPPER, BOOLEAN, class-name-1, NUMERIC, with and without NOT", "observable": "yes", "restricts": "no"},
+  {"id": "float-words", "text": "FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, FLOAT-NOT-A-NUMBER-SIGNALING", "observable": "yes", "restricts": "no"},
+  {"id": "range-words", "text": "FARTHEST-FROM-ZERO, IN-ARITHMETIC-RANGE, NEAREST-TO-ZERO", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_8_4_1_3_3-1", "test-digest": "84154bfd088e6180", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["classic"], "how": "read", "reader": "opus"},
+  {"test": "numeric_extreme_class_conditions", "test-digest": "d9632a1a35be1a72", "shows": ["range-words"], "how": "read", "reader": "opus"},
+  {"test": "standard_float_class_conditions", "test-digest": "06d3635d19b6ef12", "shows": ["float-words"], "how": "read", "reader": "opus"}]}

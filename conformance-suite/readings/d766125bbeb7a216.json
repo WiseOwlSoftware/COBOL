@@ -1,0 +1,5 @@
+{"rule-digest": "d766125bbeb7a216",
+ "parts": [
+  {"id": "rule", "text": "at least five data-names are permitted in both USING phrases", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-X_5_1-p6", "test-digest": "44323d64c5a70962", "shows": ["rule"], "how": "read", "reader": "opus"}]}

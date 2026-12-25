@@ -1,0 +1,5 @@
+{"rule-digest": "ef0bacae59add9cb",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7030_arith_order_and_pairs_85", "test-digest": "fd58dfb4646bcb1c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

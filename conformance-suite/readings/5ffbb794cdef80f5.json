@@ -1,0 +1,6 @@
+{"rule-digest": "5ffbb794cdef80f5",
+ "parts": [
+  {"id": "rule", "text": "a physical record and its size", "observable": "no", "restricts": "no", "clause": "§2023:9.1.1", "quote": "The size of a physical record is hardware dependent and bears no direct relationship to the size of the file of information contained on a device."}],
+ "pairs": [
+  {"test": "2002-GR-9_1_1-p4", "test-digest": "73ee7df01dae3799", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "FMT-13_18_10_2", "test-digest": "4c3d61de4c59881e", "shows": [], "how": "read", "reader": "opus"}]}

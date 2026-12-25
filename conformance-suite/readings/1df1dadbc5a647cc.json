@@ -1,0 +1,20 @@
+{"rule-digest": "1df1dadbc5a647cc",
+ "parts": [
+  {"id": "copy", "text": "COPY statements", "observable": "yes", "restricts": "yes"},
+  {"id": "directives", "text": "compiler directives", "observable": "yes", "restricts": "yes"},
+  {"id": "literals", "text": "alphanumeric, boolean, and national literals", "observable": "yes", "restricts": "yes"},
+  {"id": "indicators", "text": "fixed and floating indicators", "observable": "yes", "restricts": "yes"},
+  {"id": "constants", "text": "constant entries specifying a FROM phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-7_1-p2-falsepath-constant-flagged", "test-digest": "2d500f3e87ac2fe7", "shows": ["constants"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_1-p2-falsepath-control", "test-digest": "c8653550877f9341", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_1-p2-falsepath-copy-flagged", "test-digest": "099798a91ecb0efd", "shows": ["copy"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_1-p2-falsepath-literal-flagged", "test-digest": "7fc785e930968c03", "shows": ["literals"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_1-p2-falsepath-control", "test-digest": "2bf854ede0e1aa11", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_1-p2-falsepath-indicator", "test-digest": "a4c44653ba30d162", "shows": ["indicators"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "false_path_correct_directive", "test-digest": "79b1dc5265cca749", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7908-replace-constant-entry-from-operand-flagged", "test-digest": "0ec99870ff10476e", "shows": ["constants"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7908-replace-constant-entry-name-flagged", "test-digest": "d7438b8d15ffce61", "shows": ["constants"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7908-replace-hexadecimal-literal-flagged", "test-digest": "02f43349daf7f18f", "shows": ["literals"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7908_replace_correct_elements", "test-digest": "992cccf4e5756679", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8235-if-branch-unknown-directive", "test-digest": "ccdf14c7a3359c90", "shows": ["directives"], "how": "read", "reader": "claude-opus-5-6"}]}

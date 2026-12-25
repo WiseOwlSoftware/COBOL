@@ -1,0 +1,8 @@
+{"rule-digest": "22629e221194ed27",
+ "parts": [
+  {"id": "global", "text": "The record-key-name defined by a SOURCE phrase is global if the GLOBAL clause is specified in the file description entry", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "otherwise, the record-key-name is local", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_4_5_1_3-p1", "test-digest": "5f43c7bef0efeb73", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_6_2_4-p1", "test-digest": "e0f1bf449c33b339", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "record_key_name_local_to_the_middle_program", "test-digest": "0dcad6a357203c4a", "shows": ["local"], "how": "read", "reader": "opus"}]}

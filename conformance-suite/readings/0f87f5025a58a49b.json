@@ -1,0 +1,11 @@
+{"rule-digest": "0f87f5025a58a49b",
+ "parts": [
+  {"id": "as-name", "text": "the content of the literal of the AS phrase is the externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "mapping", "text": "the formation and mapping rules of these names", "observable": "implementor", "restricts": "no", "clause": "§2002:8.3.1.1.1", "quote": "The implementor defines the formation and mapping rules of these names."}],
+ "pairs": [
+  {"test": "2002-GR-11_2_3-1", "test-digest": "f5af22e63359422a", "shows": ["as-name"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-11_5_3-1", "test-digest": "05d363a2b2ad6b4e", "shows": ["as-name"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_3_1_1_1-p8", "test-digest": "2fc386a2e88c7359", "shows": ["as-name"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_22_4-5", "test-digest": "b885821c3fccd1ae", "shows": ["as-name"], "how": "read", "reader": "opus"},
+  {"test": "SR-11_7_3-8", "test-digest": "e02084b523834eab", "shows": ["as-name"], "how": "read", "reader": "opus"},
+  {"test": "pb511_external_as_name", "test-digest": "aedd362cae0a688b", "shows": ["as-name"], "how": "read", "reader": "opus"}]}

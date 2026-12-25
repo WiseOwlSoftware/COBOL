@@ -1,0 +1,11 @@
+{"rule-digest": "35a1eef8b8f10dcd",
+ "parts": [
+  {"id": "only", "text": "in no other statement", "observable": "yes", "restricts": "yes"},
+  {"id": "accept", "text": "permitted in ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "display", "text": "permitted in DISPLAY", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14-device-mnemonic-in-move", "test-digest": "853749761ef78a8f", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14-device-mnemonic-in-set", "test-digest": "f9749273ab086618", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14-device-mnemonic-in-write", "test-digest": "8e33bb2d17806d1d", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "suite14_device_mnemonic_in_accept", "test-digest": "bc55e6bbcc1effa1", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "suite14_device_mnemonic_in_display", "test-digest": "f33385a27085f7f6", "shows": ["display"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "6aa02aa8ea1ab362",
+ "parts": [
+  {"id": "alphanumeric", "text": "A line terminates within an alphanumeric literal that ends with a floating literal continuation indicator", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "boolean", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "or national literal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-6_2_4-2", "test-digest": "a443a89f9207acca", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "boolean_literal_with_floating_continuation", "test-digest": "15529ffb75a03b4f", "shows": ["boolean"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating_continuation_in_fixed_form", "test-digest": "f4f3f9c12981b4e7", "shows": ["alphanumeric", "national"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["alphanumeric", "national"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["alphanumeric", "national"], "how": "read", "reader": "claude-opus-5-6"}]}

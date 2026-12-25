@@ -1,0 +1,7 @@
+{"rule-digest": "b001bf1d5579b154",
+ "parts": [
+  {"id": "self", "text": "SELF references the object that was used to invoke the method", "observable": "yes", "restricts": "no"},
+  {"id": "super", "text": "SUPER references the object that was used to invoke the method", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-8_4_3_8_4-1", "test-digest": "d5b0367cdb2b621a", "shows": ["self", "super"], "how": "read", "reader": "opus"},
+  {"test": "l1c28_self_super_invoking_object", "test-digest": "d7ded813fe1dd4cb", "shows": ["self", "super"], "how": "read", "reader": "opus"}]}

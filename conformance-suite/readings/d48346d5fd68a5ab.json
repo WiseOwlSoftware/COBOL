@@ -1,5 +1,13 @@
 {"rule-digest": "d48346d5fd68a5ab",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_5_9_5-3", "test-digest": "0edbf1db89114b14", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_9_5-3-control", "test-digest": "8a2dd40d72a940d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb530_picture_floating_anchor_85", "test-digest": "c304c755312dbe02", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-two-floating-strings", "test-digest": "0240aa41af1e62f0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-two-floating-strings-control", "test-digest": "096e8153f7efc97f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-z-with-asterisk", "test-digest": "7daca532c45ac111", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-z-with-asterisk-control", "test-digest": "c224e6533cd9c5b6", "shows": [], "how": "read", "reader": "opus"}]}

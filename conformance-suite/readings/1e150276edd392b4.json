@@ -1,0 +1,7 @@
+{"rule-digest": "1e150276edd392b4",
+ "parts": [
+  {"id": "each", "text": "one for each identifier-4 accessed", "observable": "yes", "restricts": "no"},
+  {"id": "added", "text": "the counter is incremented, not set", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c35_unstring_tallying_accessed", "test-digest": "e087297df01f01c6", "shows": ["added"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["each"], "how": "read", "reader": "opus"}]}

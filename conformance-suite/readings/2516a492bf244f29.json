@@ -1,0 +1,8 @@
+{"rule-digest": "2516a492bf244f29",
+ "parts": [
+  {"id": "alphabetic-alphanumeric", "text": "an alphabetic and an alphanumeric operand", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric-national", "text": "an alphanumeric and a national operand", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic-national", "text": "an alphabetic and a national operand", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_8_4_1_1-7", "test-digest": "53b58e533564a4f8", "shows": ["alphabetic-alphanumeric", "alphanumeric-national", "alphabetic-national"], "how": "read", "reader": "opus"},
+  {"test": "l1c32_relation_alphabetic_alphanumeric", "test-digest": "83de572658dcaa06", "shows": ["alphabetic-alphanumeric"], "how": "read", "reader": "opus"}]}

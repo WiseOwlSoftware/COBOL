@@ -1,0 +1,13 @@
+{"rule-digest": "d97846289ea04d0d",
+ "parts": [
+  {"id": "times", "text": "formats 1 and 2: once; the initial number of times, none for zero or a negative value", "observable": "yes", "restricts": "no"},
+  {"id": "until", "text": "format 3: the condition is tested before or after each execution", "observable": "yes", "restricts": "no"},
+  {"id": "varying", "text": "format 4 with one and two items: setting, testing, augmenting and the final values, TEST BEFORE and AFTER", "observable": "yes", "restricts": "no"},
+  {"id": "changes", "text": "changes of the VARYING, BY and FROM items during the execution are taken into account", "observable": "yes", "restricts": "no"},
+  {"id": "after-change", "text": "a change of the AFTER item during the execution is taken into account", "observable": "yes", "restricts": "no"},
+  {"id": "each-time", "text": "subscripts of the conditions and of the varied items are evaluated each time", "observable": "yes", "restricts": "no"},
+  {"id": "three", "text": "three or more items: each AFTER goes through a complete cycle", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_21_4-10", "test-digest": "a01a6f5e65399a69", "shows": ["times", "until", "varying"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf17_02", "test-digest": "d3177e2e6656a794", "shows": ["three"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-varying-operands-changed", "test-digest": "583bb642f2d5ce94", "shows": ["changes", "each-time"], "how": "read", "reader": "opus"}]}

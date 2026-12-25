@@ -1,0 +1,9 @@
+{"rule-digest": "1136190634dca67a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "cce_relations_well_formed", "test-digest": "017eed954c72d9cd", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2cce10_arith_standard_range", "test-digest": "14947ab828d216d7", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c05-cce-arith-division-by-zero", "test-digest": "d6d57592b6d62d4f", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c05-cce-arith-exponentiation", "test-digest": "a3054e77fc98b9bc", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c05-cce-arith-nonnumeric-operand", "test-digest": "36d17c639ae3d147", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

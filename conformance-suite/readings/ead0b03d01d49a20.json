@@ -1,0 +1,14 @@
+{"rule-digest": "ead0b03d01d49a20",
+ "parts": [
+  {"id": "separator", "text": "All characters composing any multiple-character separator shall be specified on the same line", "observable": "yes", "restricts": "yes"},
+  {"id": "indicator", "text": "or multiple-character indicator", "observable": "yes", "restricts": "yes"},
+  {"id": "invocation", "text": "All characters forming an invocation operator shall be specified on the same line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-6_2_4-p7-legal", "test-digest": "e3b7c1aefb9ef746", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating-comment-indicator-on-two-lines", "test-digest": "2f64ecf74f33335b", "shows": ["indicator"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "invocation-operator-on-two-lines", "test-digest": "90c6a1fc4cde6916", "shows": ["invocation"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "invocation_operator_on_one_line", "test-digest": "c4f83396e9307e96", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7946_opening_delimiter_on_one_line", "test-digest": "d4707dfc85e57c74", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7946_opening_delimiter_split", "test-digest": "95dc13f2d8a3f01f", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pseudo-text-delimiter-on-two-lines", "test-digest": "833725cdb5f066e5", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pseudo_text_delimiter_on_one_line", "test-digest": "03453a404ce3cafd", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

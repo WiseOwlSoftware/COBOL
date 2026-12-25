@@ -1,0 +1,15 @@
+{"rule-digest": "7f3111ef59e6f7ce",
+ "parts": [
+  {"id": "only", "text": "A floating literal continuation indicator shall be specified only for a literal", "observable": "no", "restricts": "no", "clause": "§2023:6.2.3.1", "quote": "continuation of a literal when specified in an unterminated literal"},
+  {"id": "alphanumeric", "text": "for an alphanumeric literal", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "for a boolean literal", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "for a national literal", "observable": "yes", "restricts": "no"},
+  {"id": "one-form", "text": "A given literal shall not be continued with more than one form of continuation", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "boolean_literal_with_floating_continuation", "test-digest": "15529ffb75a03b4f", "shows": ["boolean"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "floating_continuation_in_fixed_form", "test-digest": "f4f3f9c12981b4e7", "shows": ["alphanumeric", "national"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002_fi_debug_lines_off", "test-digest": "fc4fedd4b0401b95", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002_fi_debug_lines_on", "test-digest": "ba4cce3f207b5841", "shows": ["alphanumeric", "boolean", "national"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359-literal-two-continuation-forms", "test-digest": "195e308615aee380", "shows": ["one-form"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["alphanumeric", "national"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["alphanumeric", "national"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "8d844bdeee906751",
+ "parts": [
+  {"id": "rule", "text": "character-1 may be any character of the character set", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_2_1_2-1", "test-digest": "2a305f453da25190", "shows": ["rule"], "how": "read", "reader": "opus"}]}

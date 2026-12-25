@@ -1,0 +1,6 @@
+{"rule-digest": "19f1008dff99f98f",
+ "parts": [
+  {"id": "name", "text": "the method name is part of the signature a method is resolved by", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-9_3_5_3-1", "test-digest": "36ca10c70f363ea1", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "l1c21_method_name_signature", "test-digest": "d46c7ebc0e62eb3d", "shows": ["name"], "how": "read", "reader": "opus"}]}

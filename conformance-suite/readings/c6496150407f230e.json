@@ -1,0 +1,6 @@
+{"rule-digest": "c6496150407f230e",
+ "parts": [
+  {"id": "words", "text": "the words without quotation marks give the value, in marks they do not", "observable": "yes", "restricts": "no"},
+  {"id": "plural", "text": "singular and plural forms are equivalent", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IV_4_2_2_2_3-p1", "test-digest": "a7994004e3dad77d", "shows": ["words", "plural"], "how": "read", "reader": "opus"}]}

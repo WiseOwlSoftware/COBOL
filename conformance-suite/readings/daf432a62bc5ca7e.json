@@ -1,0 +1,7 @@
+{"rule-digest": "daf432a62bc5ca7e",
+ "parts": [
+  {"id": "working-local", "text": "items described in the working-storage section or the local-storage section grouped into logical records", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "items described in the linkage section grouped into logical records", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-8_5_1_1-p3", "test-digest": "2c8279afbcb3a690", "shows": ["working-local"], "how": "read", "reader": "opus"},
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["linkage"], "how": "read", "reader": "opus"}]}

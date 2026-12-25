@@ -1,0 +1,5 @@
+{"rule-digest": "1516a959c9ea427f",
+ "parts": [
+  {"id": "rule", "text": "the conventions of these names apply to the file-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_global_local_names", "test-digest": "fb069f544aa926b1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

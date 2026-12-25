@@ -1,0 +1,7 @@
+{"rule-digest": "595f89dd4fbbd535",
+ "parts": [
+  {"id": "release", "text": "a COMMIT releases all record locks of files subject to commit and rollback", "observable": "yes", "restricts": "no"},
+  {"id": "deactivate-canceled", "text": "it deactivates the APPLY COMMIT clauses of canceled elements", "observable": "yes", "restricts": "no"},
+  {"id": "deactivate-initial", "text": "it deactivates the APPLY COMMIT clauses of exited initial programs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3340_sequential_file_under_apply_commit", "test-digest": "3862f526ad8f6bda", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

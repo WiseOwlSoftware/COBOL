@@ -1,0 +1,8 @@
+{"rule-digest": "82d8be8817c80ca7",
+ "parts": [
+  {"id": "part", "text": "units of one group form a run unit", "observable": "yes", "restricts": "no"},
+  {"id": "unrelated", "text": "a unit of the group may be unrelated to the run unit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-10_1-p4", "test-digest": "5457980e4eb87441", "shows": ["part", "unrelated"], "how": "read", "reader": "opus"},
+  {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["part"], "how": "read", "reader": "opus"},
+  {"test": "unrelated_units_in_one_group", "test-digest": "fb344b545d5d8dda", "shows": ["part", "unrelated"], "how": "read", "reader": "opus"}]}

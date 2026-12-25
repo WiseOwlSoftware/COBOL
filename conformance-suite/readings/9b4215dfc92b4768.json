@@ -1,0 +1,11 @@
+{"rule-digest": "9b4215dfc92b4768",
+ "parts": [
+  {"id": "within", "text": "operands and composites of up to 18 digits are computed", "observable": "yes", "restricts": "no"},
+  {"id": "operand", "text": "an operand has at most 18 digits", "observable": "yes", "restricts": "yes"},
+  {"id": "composite", "text": "the composite of operands has at most 18 digits", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-VI_6_4_4-2", "test-digest": "75f6fa1818cc3d34", "shows": ["composite"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_4_4-2-control", "test-digest": "2151b1d7e9126466", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_composite_18_digits_85", "test-digest": "8efa0e8118281a4d", "shows": ["within"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-operand-of-19-digits", "test-digest": "8b717f40752a7462", "shows": ["operand"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-operand-of-19-digits-control", "test-digest": "fbc247ccf70fa567", "shows": [], "how": "read", "reader": "opus"}]}

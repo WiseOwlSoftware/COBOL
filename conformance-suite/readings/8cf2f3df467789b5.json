@@ -1,0 +1,7 @@
+{"rule-digest": "8cf2f3df467789b5",
+ "parts": [
+  {"id": "value", "text": "a user-defined function returns the value of its RETURNING item to the function-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "recursive", "text": "it may call itself without a RECURSIVE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "its arguments may not use the word ALL as a subscript", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-12_3_8_3-11", "test-digest": "bf817ba8138b9bc3", "shows": ["value", "recursive"], "how": "read", "reader": "opus"}]}

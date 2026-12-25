@@ -1,0 +1,6 @@
+{"rule-digest": "db6533e49aab37c9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "sharing_clause_each_mode", "test-digest": "12e4b977a6c6ab9c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "sharing_clause_sets_the_mode", "test-digest": "95197d08bcf91ba6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

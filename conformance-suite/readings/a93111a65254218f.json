@@ -1,0 +1,8 @@
+{"rule-digest": "a93111a65254218f",
+ "parts": [
+  {"id": "numeric-item", "text": "the ALPHABETIC test is not used with an item described as numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "result", "text": "true if the content is entirely alphabetic characters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_3_1_2-p6", "test-digest": "299cf921c525e817", "shows": ["numeric-item"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_2-p6-control", "test-digest": "100d9b6e1fd7da10", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_class_tests_alnum_85", "test-digest": "8fc3da566f7f282f", "shows": ["result"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "2092e39373eb2560",
+ "parts": [
+  {"id": "hierarchy", "text": "it gives the position in the hierarchy", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "it identifies linkage items", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "it identifies working-storage items, condition-names and RENAMES", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_2-p1", "test-digest": "ea6ec15a3853a504", "shows": ["hierarchy", "others"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_7_1-p1", "test-digest": "51f2ca2bcaeab25b", "shows": ["linkage"], "how": "read", "reader": "opus"}]}

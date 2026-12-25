@@ -7,4 +7,7 @@
   {"id": "pointer", "text": "WITH POINTER", "observable": "yes", "restricts": "no"},
   {"id": "overflow", "text": "ON OVERFLOW and NOT ON OVERFLOW, in either order, END-STRING", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["operands", "identifier-delimiter", "literal-delimiter", "pointer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_string_delimited_omitted_size", "test-digest": "0ee3e2711514040c", "shows": ["operands", "literal-delimiter", "omitted", "pointer"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb664_string_operand_screen", "test-digest": "32c324513192bdd7", "shows": ["identifier-delimiter", "pointer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["overflow"], "how": "read", "reader": "claude-opus-5-6"}]}

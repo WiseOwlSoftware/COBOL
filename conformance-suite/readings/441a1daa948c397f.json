@@ -1,0 +1,17 @@
+{"rule-digest": "441a1daa948c397f",
+ "parts": [
+  {"id": "verbs", "text": "COMPUTE EVALUATE INSPECT SEARCH SET STRING UNSTRING MOVE DISPLAY IF", "observable": "yes", "restricts": "no"},
+  {"id": "level1", "text": "ADD ALTER DIVIDE MULTIPLY PERFORM SUBTRACT", "observable": "yes", "restricts": "no"},
+  {"id": "accept", "text": "ACCEPT", "observable": "yes", "restricts": "no"},
+  {"id": "initialize", "text": "INITIALIZE", "observable": "yes", "restricts": "no"},
+  {"id": "names", "text": "SPECIAL-NAMES and the data description entry", "observable": "yes", "restricts": "no"},
+  {"id": "qualify", "text": "qualification", "observable": "yes", "restricts": "no"},
+  {"id": "figurative", "text": "figurative constants", "observable": "yes", "restricts": "no"},
+  {"id": "seven", "text": "tables of seven dimensions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["names"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_1_1-p1", "test-digest": "ed0584739bfe3aa4", "shows": ["level1"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_1_2-p2", "test-digest": "fb62d7c2b95aba6a", "shows": ["verbs", "qualify", "seven"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_1_3_3-p1", "test-digest": "6e3957023cce23e2", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf09_02", "test-digest": "c5a71804f600e7d7", "shows": ["initialize"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7151_accept_formats", "test-digest": "adb2aa46fa1aeed3", "shows": ["accept"], "how": "read", "reader": "opus"}]}

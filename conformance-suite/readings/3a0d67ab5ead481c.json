@@ -1,0 +1,7 @@
+{"rule-digest": "3a0d67ab5ead481c",
+ "parts": [
+  {"id": "precedence", "text": "The order of precedence and the rules for evaluation are shown in 8.8.1", "observable": "yes", "restricts": "no"},
+  {"id": "standard-decimal", "text": "The results of all arithmetic operations shall be as if ARITHMETIC IS STANDARD-DECIMAL were in effect at compile time", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-7_3_6_3-1", "test-digest": "0ca3fdbf7922e68d", "shows": ["precedence"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2def01_arith_operand_value", "test-digest": "81695ad2f3352ed9", "shows": ["standard-decimal"], "how": "read", "reader": "claude-opus-5-6"}]}

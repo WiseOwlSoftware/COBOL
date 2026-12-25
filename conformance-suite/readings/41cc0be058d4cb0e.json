@@ -1,0 +1,7 @@
+{"rule-digest": "41cc0be058d4cb0e",
+ "parts": [
+  {"id": "identifies", "text": "an intrinsic-function-name identifies a specific intrinsic function", "observable": "yes", "restricts": "no"},
+  {"id": "list", "text": "where the list stands", "observable": "no", "restricts": "no", "clause": "§2023:8.3.2.6", "quote": "The list of intrinsic function names is given in 8.11, Intrinsic function names."}],
+ "pairs": [
+  {"test": "2002-GR-8_3_1_1_5-p1", "test-digest": "03d2e8d55161cdf6", "shows": ["identifies"], "how": "read", "reader": "opus"},
+  {"test": "pb65_repository_r5_intrinsic_names", "test-digest": "85a48cda49df3a50", "shows": ["identifies"], "how": "read", "reader": "opus"}]}

@@ -12,5 +12,8 @@
   {"test": "c13r-picture-p-with-period-flagged", "test-digest": "5acbc0212ac46eba", "shows": ["p-point"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-plus-and-cr-flagged", "test-digest": "1e7bb05f3ee57c54", "shows": ["sign-exclusive"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-s-not-first-flagged", "test-digest": "31e947cdfbf8b3ed", "shows": ["s-leftmost"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-decimal-points-flagged", "test-digest": "48533b9e4403e2ae", "shows": ["v-once"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["z-leading"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["z-leading"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-v-twice", "test-digest": "b30142384cbee88e", "shows": ["v-once"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-v-twice-control", "test-digest": "d385bbf90ead6fca", "shows": [], "how": "read", "reader": "opus"}]}

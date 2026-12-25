@@ -1,0 +1,16 @@
+{"rule-digest": "903a84c31ffd05d2",
+ "parts": [
+  {"id": "records", "text": "DELETE, READ, REWRITE, START and WRITE set the I-O status", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "OPEN, CLOSE and UNLOCK set it", "observable": "yes", "restricts": "no"},
+  {"id": "before-phrase", "text": "it is set before the imperative statement of the phrase runs", "observable": "yes", "restricts": "no"},
+  {"id": "before-use", "text": "it is set before an exception processing statement runs", "observable": "yes", "restricts": "no"},
+  {"id": "file-status", "text": "it is available in the FILE STATUS item", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "it is available through EXCEPTION-FILE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_47_4-1", "test-digest": "12bcb578599914d8", "shows": ["file-status"], "how": "read", "reader": "opus"},
+  {"test": "close_not_open_42", "test-digest": "bcf0f2af7662de0c", "shows": ["files", "before-use", "file-status"], "how": "read", "reader": "opus"},
+  {"test": "delete_file_absent", "test-digest": "bdc250865afdc5d5", "shows": ["file-status"], "how": "read", "reader": "opus"},
+  {"test": "exception_file_arg", "test-digest": "11d73b2b04914268", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["before-phrase", "before-use", "file-status"], "how": "read", "reader": "opus"},
+  {"test": "l1c11_invalid_key_no_phrase_no_use", "test-digest": "b5e62339ed407bcc", "shows": ["records", "file-status"], "how": "read", "reader": "opus"},
+  {"test": "unlock_not_open_42", "test-digest": "18907fec32f5924e", "shows": ["files", "before-use", "file-status"], "how": "read", "reader": "opus"}]}

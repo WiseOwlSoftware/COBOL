@@ -1,0 +1,13 @@
+{"rule-digest": "acb40907f68ee7fc",
+ "parts": [
+  {"id": "to-255", "text": "The number of character positions on a line may vary from line to line ... to a maximum of 255", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "ranging from a minimum of 0", "observable": "yes", "restricts": "no"},
+  {"id": "over-255", "text": "to a maximum of 255", "observable": "yes", "restricts": "yes"},
+  {"id": "control-characters", "text": "The implementor shall specify any control characters that terminate a free-form line, and whether they may be specified in comments and literals", "observable": "implementor", "restricts": "no", "clause": "§2023:6.1", "quote": "The implementor shall specify any control characters that terminate a free-form line"}],
+ "pairs": [
+  {"test": "2002-SR-6-3", "test-digest": "d1477b8e8efd2a5b", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-6-3-2", "test-digest": "80b25949ce3ffc8d", "shows": ["to-255"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "free-form-line-of-256-positions", "test-digest": "6a4fed3f3be1fc66", "shows": ["over-255"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "free_form_line_of_255_positions", "test-digest": "30e22ce304ddb536", "shows": ["to-255"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1496_free_form_line_255", "test-digest": "c052160176c29e8d", "shows": ["to-255"], "how": "read", "reader": "claude-opus-5-6"}]}
