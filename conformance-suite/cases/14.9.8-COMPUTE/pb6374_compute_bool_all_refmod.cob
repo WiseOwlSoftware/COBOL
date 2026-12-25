@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb6374_compute_bool_all_refmod
-      *> rules: [GR-14.9.8.4-3, GR-8.3.3.6.4-3]
+      *> rules: [GR-14.9.8.4-3, GR-8.3.3.6.4-3,
+      *>    2014-GR-14.9.7.3-3, 2002-GR-14.8.7.3-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
