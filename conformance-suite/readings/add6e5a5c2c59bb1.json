@@ -16,4 +16,5 @@
   {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5853_unpaged_first_line_zero", "test-digest": "c12a6c9ff718638d", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb6778_report_footing_next_page_empty_page", "test-digest": "671528ec19effeff", "shows": ["next-page"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02_line_of_each_report_group", "test-digest": "f9397cf090255918", "shows": ["next-page", "heading", "body", "footing", "unpaged"], "how": "read", "reader": "sonnet"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["body", "present"], "how": "read", "reader": "sonnet"}]}

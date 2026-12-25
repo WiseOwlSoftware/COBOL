@@ -2,7 +2,8 @@
       *> id: pb957_next_group_control_85
       *> rules: [GR-13.18.37.4-1, GR-13.18.37.4-2, GR-13.18.37.4-3,
       *>    GR-13.18.37.4-4, GR-13.18.37.4-6, GR-14.9.16.4-4,
-      *>    FMT-13.18.37.2, 1985-GR-XIII.3.10.2-p10]
+      *>    FMT-13.18.37.2, 1985-GR-XIII.3.10.2-p10,
+      *>    1985-FMT-XIII.3.5.2, 1985-GR-XIII.3.5.6-6]
       *> accept: [85]
       *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed

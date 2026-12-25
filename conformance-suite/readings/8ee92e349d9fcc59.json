@@ -7,4 +7,6 @@
   {"id": "several-sum", "text": "more than one SUM clause", "observable": "yes", "restricts": "no"},
   {"id": "reset-final", "text": "RESET ON FINAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5910_reset_plain_qualified_control_85", "test-digest": "51ddcbff581fec4c", "shows": ["sum", "upon", "reset"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5910_reset_plain_qualified_control_85", "test-digest": "51ddcbff581fec4c", "shows": ["sum", "upon", "reset"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["sum", "upon", "reset", "several", "several-sum", "reset-final"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7034_report_group_line_sum_forms_85", "test-digest": "d754b9c25ab9ef74", "shows": ["sum", "upon", "several", "several-sum"], "how": "read", "reader": "sonnet"}]}

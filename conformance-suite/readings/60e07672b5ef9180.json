@@ -4,6 +4,11 @@
   {"id": "mixed", "text": "alphabetic and alphanumeric arguments together", "observable": "yes", "restricts": "no"},
   {"id": "classes", "text": "arguments of other different classes are not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fn85-argument-classes-ok", "test-digest": "5a89342bcbc32d48", "shows": ["mixed"], "how": "read", "reader": "sonnet", "places": 4},
+  {"test": "fn85-max-arguments-of-two-classes", "test-digest": "ba2a9429cd980a65", "shows": ["classes"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-min-arguments-of-two-classes", "test-digest": "80de5a2bc0f0a7dd", "shows": ["classes"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-ord-max-arguments-of-two-classes", "test-digest": "cd88b28f05920a87", "shows": ["classes"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-ord-min-arguments-of-two-classes", "test-digest": "3fc9d168d6a34139", "shows": ["classes"], "how": "read", "reader": "sonnet"},
   {"test": "g85_f33_02", "test-digest": "f3c1139555945937", "shows": ["same-class", "mixed"], "how": "read", "reader": "opus"},
   {"test": "g85_f33_03", "test-digest": "24ef7b2a215f6eb6", "shows": ["same-class", "mixed"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["same-class"], "how": "read", "reader": "opus", "places": 2}]}

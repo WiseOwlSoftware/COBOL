@@ -4,4 +4,4 @@
   {"id": "large", "text": "large enough to contain the maximum expected value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_62_3-1", "test-digest": "8dbccff04e5096cd", "shows": ["large"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["independent", "large"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["independent"], "how": "read", "reader": "opus"}]}

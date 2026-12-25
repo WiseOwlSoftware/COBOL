@@ -4,4 +4,5 @@
   {"id": "last", "text": "the last symbol", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_5-p5", "test-digest": "f78ca050f4270b4f", "shows": ["first", "last"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "SR-13_18_40_3-34", "test-digest": "e49c4a62a5e84eb8", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "SR-13_18_40_3-34", "test-digest": "e49c4a62a5e84eb8", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5175-trailing-currency", "test-digest": "08a2287a639f1004", "shows": ["first"], "how": "read", "reader": "claude-sonnet-5-6"}]}

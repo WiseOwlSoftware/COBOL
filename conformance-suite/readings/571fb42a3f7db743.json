@@ -8,4 +8,5 @@
   {"id": "unsuccessful", "text": "the unsuccessful execution of a READ or RETURN statement does not alter the content", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_43_4-12", "test-digest": "151259d985125bce", "shows": ["write", "unsuccessful"], "how": "read", "reader": "opus"},
-  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["write", "rewrite"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["write", "rewrite"], "how": "read", "reader": "opus"},
+  {"test": "record_length_item_unaltered_85", "test-digest": "79c8a1748cdc6353", "shows": ["release", "delete", "start"], "how": "read", "reader": "claude-sonnet-5-6"}]}

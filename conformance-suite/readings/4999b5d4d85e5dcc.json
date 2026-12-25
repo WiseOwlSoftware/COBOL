@@ -1,0 +1,6 @@
+{"rule-digest": "4999b5d4d85e5dcc",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7243-validate-first-condition-when", "test-digest": "dcfdedcef1773637", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "value_entry_valid_invalid_range_and_when", "test-digest": "9220628cc0b0918c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "with a zero rate the value is 1 / argument-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_f34_05", "test-digest": "0c910c8523866408", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": [], "how": "read", "reader": "opus"}]}

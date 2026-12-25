@@ -32,7 +32,8 @@ nothing.
 --timeout       seconds before the whole process tree (compiler and program) is killed (exit 124).
 A conformance case (a program whose header states its `source-format`) is compiled as the suite runner compiles it: each
 placeholder of a name only the implementor gives (conformance-suite/harness/implementor_names.py) is replaced by the name the
-WiseOwl adapter supplies.
+WiseOwl adapter supplies, `source-format: default` passes no format option, and the default locales it asks for (`default-locales`)
+are those of the run. A file given by --with is copied as it is.
 The run's environment is this process's with the suite's WiseOwl adapter's `environment` over it
 (conformance-suite/adapters/wiseowl.json: the USER and SYSTEM locales pinned, the message-control directory the run
 directory), so a MATCH here is what the suite runner would compare.
@@ -125,10 +126,19 @@ def suite_adapter() -> suite_config.Adapter:
     return adapter
 
 
-def suite_environment(run: pathlib.Path) -> dict[str, str]:
-    """This process's environment with the suite adapter's `environment` over it, `{work}` being the run directory."""
+def suite_environment(run: pathlib.Path, program: pathlib.Path) -> dict[str, str]:
+    """This process's environment with the suite adapter's `environment` over it, `{work}` being the run directory, and the default
+    locales the header of `program` asks for."""
     adapter = suite_adapter()
-    return {**os.environ, **{k: suite_run.fill(v, {"work": str(run)}) for k, v in adapter.environment.items()}}
+    asked = HEADER_LOCALES.search("\n".join(header_of(program)))
+    return {**os.environ, **{k: suite_run.fill(v, {"work": str(run)}) for k, v in adapter.environment.items()},
+            **(adapter.locale_environment({"user": asked["user"], "system": asked["system"]}) if asked else {})}
+
+
+def header_of(program: pathlib.Path) -> list[str]:
+    """The first 40 lines of a program, where a conformance case has its header."""
+    with open(program, encoding="utf-8", errors="replace") as f:
+        return [line for _, line in zip(range(40), f)]
 
 
 def parse(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
@@ -158,14 +168,17 @@ def parse(argv: list[str]) -> tuple[argparse.Namespace, list[str]]:
 SOURCE_FORMATS = ("fixed", "free")
 #: A conformance case's header line declaring its reference format (generate.py reads the same field).
 HEADER_FORMAT = re.compile(r"\*>\s*source-format:\s*(\S+)")
+#: Its header line asking for the two default locales of its run.
+HEADER_LOCALES = re.compile(r"\*>\s*default-locales:\s*\{user: (?P<user>[A-Z0-9-]+), system: (?P<system>[A-Z0-9-]+)\}")
+#: The value of that field for a text in fixed form that is compiled with no format option (design section 3.1).
+UNSTATED = suite_config.DEFAULT_FORMAT
 
 
 def declared_format(program: pathlib.Path) -> str | None:
     """The reference format the program's conformance-case header declares (its first 40 lines), or None."""
-    with open(program, encoding="utf-8", errors="replace") as f:
-        for _, line in zip(range(40), f):
-            if m := HEADER_FORMAT.search(line):
-                return m.group(1) if m.group(1) in SOURCE_FORMATS else None
+    for line in header_of(program):
+        if m := HEADER_FORMAT.search(line):
+            return m.group(1) if m.group(1) in (*SOURCE_FORMATS, UNSTATED) else None
     return None
 
 
@@ -224,19 +237,19 @@ def main(argv: list[str]) -> int:
         shutil.copy2(program, run / program.name)
     else:
         (run / program.name).write_bytes(
-            implementor_names.staged(program.read_bytes(), stated, suite_adapter().implementor_names))
+            implementor_names.staged(program.read_bytes(), "fixed" if stated == UNSTATED else stated, suite_adapter().implementor_names))
     for at, f in got["beside"]:
         (run / at).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(f, run / at)
     fmt = a.source_format or stated
-    cmd = [str(got["exe"]), program.name, "--std", a.std, *(["--source-format", fmt] if fmt else []),
+    cmd = [str(got["exe"]), program.name, "--std", a.std, *(["--source-format", fmt] if fmt not in (None, UNSTATED) else []),
            *([] if a.compile_only else ["--run"]), *extra]
     out_file, err_file = run / "stdout.txt", run / "stderr.txt"
     # files, never pipes, for the tree's output: a pipe an orphaned grandchild still holds blocks its reader (process_job);
     # stderr.txt also takes this tool's own timeout line after the tree's, so each of its opens is `open_shared_log`
     fed = open(got["stdin"], "rb") if got["stdin"] is not None else None
     with open(out_file, "wb") as out, open_shared_log(err_file) as err, \
-            ProcessJob.start(cmd, cwd=run, env=suite_environment(run), stdin=fed or subprocess.DEVNULL, stdout=out,
+            ProcessJob.start(cmd, cwd=run, env=suite_environment(run, program), stdin=fed or subprocess.DEVNULL, stdout=out,
                              stderr=err) as job:
         try:
             status = job.wait(a.timeout)

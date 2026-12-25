@@ -1,0 +1,4 @@
+{"rule-digest": "a3158dd490894378",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:A.2", "quote": "If a VALUE clause is not associated with a data item described in the working-storage section, screen section, or local-storage section with the exception of data items of category object reference an"}],
+ "pairs": []}

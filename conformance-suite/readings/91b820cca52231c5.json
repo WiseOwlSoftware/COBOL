@@ -4,4 +4,6 @@
   {"id": "redefines", "text": "a REDEFINES entry with OCCURS shows them as a table", "observable": "yes", "restricts": "no"},
   {"id": "no-lower-value", "text": "an entry with OCCURS under the REDEFINES entry must not contain VALUE", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb550_redefines_value_placement", "test-digest": "efb5c4a947156596", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb550_redefines_value_placement", "test-digest": "efb5c4a947156596", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table85-initial-values-ok", "test-digest": "224db478825b8aec", "shows": ["series", "redefines"], "how": "read", "reader": "sonnet"},
+  {"test": "table85-value-under-redefines", "test-digest": "c5deb10eccf1fc16", "shows": ["no-lower-value"], "how": "read", "reader": "sonnet"}]}

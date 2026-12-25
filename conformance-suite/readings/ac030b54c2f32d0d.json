@@ -8,6 +8,7 @@
   {"id": "zero-star", "text": "b) * and zero: asterisks, the decimal separator stays", "observable": "yes", "restricts": "no"},
   {"id": "exclusive", "text": "Z and * are mutually exclusive", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["exclusive"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "g85_f08_04", "test-digest": "441d7c9a7684289e", "shows": ["string", "right", "partial", "nonzero", "zero-z", "zero-star"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb8165_decimal_point_ends_editing_strings", "test-digest": "4c9eaf4f63f852d7", "shows": ["string", "nonzero", "zero-z"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb8165_decimal_point_ends_editing_strings_comma", "test-digest": "8b6bf22917ed582d", "shows": ["string", "nonzero", "zero-z"], "how": "read", "reader": "claude-opus-5-6"}]}

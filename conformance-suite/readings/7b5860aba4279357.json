@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "2002-GR-13_16_55_3-8", "test-digest": "6517ea7bd359dd6f", "shows": ["de"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_57_4-8", "test-digest": "b54525731340d0b4", "shows": ["cf"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-group-lower-limits", "test-digest": "93e7e7779e9a6621", "shows": ["ch", "pf-rf"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": ["rh", "ph", "de"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,9 @@
  "parts": [
   {"id": "characters", "text": "A fixed-point numeric literal is a character-string whose characters are selected from the digits '0' through '9', the plus sign, the minus sign, and the decimal point.", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "The implementor shall allow for fixed-point numeric literals of 1 through 31 digits in length.", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-SR-8_3_1_2_2_1-p1", "test-digest": "c56dc0dbd7b800da", "shows": ["length"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-13_18_40_4-16", "test-digest": "3746721526692361", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "SR-8_3_3_3_2-1", "test-digest": "3079d0988afdefd6", "shows": ["characters"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1446_comma_point_literal_value_and_size", "test-digest": "0bbbc0469d7c8d27", "shows": ["characters"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5529_literal_capacity_value_clause", "test-digest": "8c21e8a3155ba334", "shows": ["length"], "how": "read", "reader": "sonnet"}]}

@@ -10,4 +10,5 @@
   {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["beside"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-divide", "test-digest": "2b6e3588c555feea", "shows": ["divide"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-multiply", "test-digest": "c9739d7e1279cf7b", "shows": ["multiply"], "how": "read", "reader": "opus"},
-  {"test": "s14-composite-subtract", "test-digest": "6cbe353bc2f36248", "shows": ["subtract"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-composite-subtract", "test-digest": "6cbe353bc2f36248", "shows": ["subtract"], "how": "read", "reader": "opus"},
+  {"test": "strong14_composite_leaves_out_floating_point", "test-digest": "3db316c9768122f0", "shows": [], "how": "read", "reader": "sonnet"}]}

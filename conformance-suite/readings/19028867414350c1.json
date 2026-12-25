@@ -1,0 +1,13 @@
+{"rule-digest": "19028867414350c1",
+ "parts": [
+  {"id": "permitted", "text": "the combinations marked in Table 15 are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "a combination not marked is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-14_9_13_3-10", "test-digest": "18d5509fbfa2d5ea", "shows": ["permitted"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["permitted"], "how": "read", "reader": "sonnet"},
+  {"test": "pb398-evaluate-partial-condition-subject", "test-digest": "de992ecbda08564a", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "pb398-evaluate-partial-condition-subject-ok", "test-digest": "0097139341205055", "shows": ["permitted"], "how": "read", "reader": "sonnet"},
+  {"test": "pb398-evaluate-partial-true-subject", "test-digest": "01bca2096dcb7312", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "pb398-evaluate-partial-true-subject-ok", "test-digest": "cdbab34ca5d72af2", "shows": ["permitted"], "how": "read", "reader": "sonnet"},
+  {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["permitted"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8102_evaluate_single_literal_operands", "test-digest": "b70dc328a7552b78", "shows": ["permitted"], "how": "read", "reader": "sonnet"}]}

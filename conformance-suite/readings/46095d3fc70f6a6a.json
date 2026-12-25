@@ -1,5 +1,7 @@
 {"rule-digest": "46095d3fc70f6a6a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "b3_item_1_characters", "test-digest": "2fe866cef74a1ee1", "shows": [], "how": "read", "reader": "refute-dd-clauses-3"}]}
+  {"test": "b3_item_1_characters", "test-digest": "2fe866cef74a1ee1", "shows": [], "how": "read", "reader": "refute-dd-clauses-3"},
+  {"test": "b3_item_1_every_hangul_character", "test-digest": "0535d5ccaefaa8b2", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}

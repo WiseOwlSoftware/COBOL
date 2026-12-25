@@ -1,4 +1,7 @@
 {"rule-digest": "799ecd2463aff2eb",
  "parts": [
   {"id": "format-2", "text": "Data-name-1 shall be the name of a single data item in the data division described with a standard floating-point usage, and that name shall not be enclosed in parentheses.", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "SR-8_8_4_7_3-2", "test-digest": "be3ac39756a2e783", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1c32_sign_condition_format2", "test-digest": "d0a28e522b309fab", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb1471_sign_condition_float_partition", "test-digest": "2a40f0d51924c323", "shows": ["format-2"], "how": "read", "reader": "sonnet"}]}

@@ -3,4 +3,7 @@
   {"id": "accepted", "text": "NEXT GROUP equal to FIRST DETAIL and to FOOTING", "observable": "yes", "restricts": "no"},
   {"id": "outside", "text": "a line before FIRST DETAIL or after FOOTING is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f01_04", "test-digest": "fffedd56d1aca56d", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "rw85-body-and-footing-next-group-ok", "test-digest": "dfeba1e51baa1844", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-body-next-group-after-footing", "test-digest": "efc908ee385497b2", "shows": ["outside"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-body-next-group-before-first-detail", "test-digest": "a5bf496153a87227", "shows": ["outside"], "how": "read", "reader": "sonnet"}]}

@@ -5,4 +5,7 @@
   {"id": "terminate", "text": "at TERMINATE the control and report footings get the prior values", "observable": "yes", "restricts": "no"},
   {"id": "current", "text": "other data items have their current values", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_20_4-13", "test-digest": "9272cd419b23d5d2", "shows": ["use"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_20_4-13", "test-digest": "9272cd419b23d5d2", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf09_08", "test-digest": "1a521cfa0e1c1f01", "shows": ["current"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf35_02", "test-digest": "4eba5bcee78ba562", "shows": ["source"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf35_03", "test-digest": "d3aa1222bf15484e", "shows": ["terminate"], "how": "read", "reader": "sonnet"}]}

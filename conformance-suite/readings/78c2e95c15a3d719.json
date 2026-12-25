@@ -4,5 +4,6 @@
   {"id": "one-occurrence", "text": "variable occurrence items with a total of one occurrence give zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-RV-A_2_41_4-3", "test-digest": "c1092994b233eb38", "shows": ["one-value"], "how": "read", "reader": "opus"},
+  {"test": "fn85-spread-of-one-occurrence", "test-digest": "790bdac614accbb6", "shows": ["one-occurrence"], "how": "read", "reader": "sonnet", "places": 2},
   {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb257_variance_eae_native", "test-digest": "f3c852d606c09cda", "shows": ["one-value"], "how": "read", "reader": "opus"}]}

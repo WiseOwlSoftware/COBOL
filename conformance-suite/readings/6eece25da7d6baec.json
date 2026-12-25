@@ -5,4 +5,5 @@
   {"id": "intermediate", "text": "the next data-name is an intermediate control", "observable": "yes", "restricts": "no"},
   {"id": "minor", "text": "the last data-name is the minor control", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf35_01", "test-digest": "43ddf9bc76c450f3", "shows": ["final", "major", "minor"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf35_01", "test-digest": "43ddf9bc76c450f3", "shows": ["final", "major", "minor"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-levels-of-four-controls", "test-digest": "d028667307646fa7", "shows": ["final", "major", "intermediate", "minor"], "how": "read", "reader": "sonnet"}]}

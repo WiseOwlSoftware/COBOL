@@ -6,4 +6,6 @@
   {"id": "only-arithmetic", "text": "it may be used only in an arithmetic expression", "observable": "yes", "restricts": "yes"},
   {"id": "not-integer", "text": "it may not be referenced where an integer operand is required", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fn85-numeric-function-as-a-sending-item", "test-digest": "4770649c2ceba250", "shows": ["only-arithmetic"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-numeric-function-as-an-integer", "test-digest": "8771d2e372d95de3", "shows": ["not-integer"], "how": "read", "reader": "sonnet"},
   {"test": "g85_x42", "test-digest": "a877297992606857", "shows": ["numeric", "sign"], "how": "read", "reader": "opus"}]}

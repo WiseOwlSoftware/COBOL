@@ -5,4 +5,5 @@
   {"id": "spaces", "text": "and the printable item is filled with spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_52_3-4", "test-digest": "28966b4c1cca892f", "shows": ["moved"], "how": "read", "reader": "opus"},
-  {"test": "pb5643_sum_size_error_raise_time", "test-digest": "fd784c9743d0dbe2", "shows": ["exception"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5643_sum_size_error_raise_time", "test-digest": "fd784c9743d0dbe2", "shows": ["exception"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_sum_counter_digits_and_size_error", "test-digest": "775be183441a1a8c", "shows": ["moved", "spaces"], "how": "read", "reader": "sonnet"}]}

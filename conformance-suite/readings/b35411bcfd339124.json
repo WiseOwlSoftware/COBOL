@@ -4,4 +4,5 @@
   {"id": "one-or-more", "text": "a group with one or more lines", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a group with items on no line", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_1_1-p1", "test-digest": "f7ad31e552c9b07c", "shows": ["reference", "one-or-more"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_1_1-p1", "test-digest": "f7ad31e552c9b07c", "shows": ["reference", "one-or-more"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIII_3_10_7-p4", "test-digest": "fee73a2043cad58b", "shows": ["zero"], "how": "read", "reader": "sonnet"}]}

@@ -4,4 +4,8 @@
   {"id": "line-counter", "text": "LINE-COUNTER is not a subscript there", "observable": "yes", "restricts": "yes"},
   {"id": "page-counter", "text": "PAGE-COUNTER is not a subscript there", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7034_io_control_and_select_forms_85", "test-digest": "ec9be50751edc172", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_io_control_and_select_forms_85", "test-digest": "ec9be50751edc172", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rw85-line-counter-as-a-subscript", "test-digest": "18dbfc580079507c", "shows": ["line-counter"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-page-counter-as-a-subscript", "test-digest": "58f7825294a1862e", "shows": ["page-counter"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-special-registers-ok", "test-digest": "a5e423b9aa688c53", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-sum-counter-as-a-subscript", "test-digest": "4ade00410650bcdc", "shows": ["sum-counter"], "how": "read", "reader": "sonnet"}]}

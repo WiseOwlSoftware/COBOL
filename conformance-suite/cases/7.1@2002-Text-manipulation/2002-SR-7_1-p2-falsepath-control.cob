@@ -23,7 +23,7 @@
        >>IF X = 2
        COPY FPLIB.
        01 C-NUM CONSTANT FROM X.
-       01 W-OPEN PIC X(4) VALUE "OPEN".
+<<     01 W-OPEN PIC X(4) VALUE "OPEN".
        >>END-IF
        PROCEDURE DIVISION.
            DISPLAY "CLOSED"

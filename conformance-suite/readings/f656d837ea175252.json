@@ -5,7 +5,16 @@
   {"id": "width", "text": "a) literal-2 and literal-3 of different lengths are refused", "observable": "yes", "restricts": "yes"},
   {"id": "for-only", "text": "b) another symbol beside a FOR character-1, or a floating-point item, is refused", "observable": "yes", "restricts": "yes"},
   {"id": "point", "text": "a second point is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "once", "text": "a second CR, DB, E, S or V, and a string without a digit symbol, are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "once", "text": "a second CR, DB, E, S or V is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-digit", "text": "a string without a required digit or insertion symbol is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "db14050433847e1b", "shows": ["accepted", "default"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8166-decimal-point-twice-last", "test-digest": "4613c033e01ffe00", "shows": ["point"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2014-SR-13_18_40_2-9", "test-digest": "00672e09a318735e", "shows": ["once"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "2014-SR-13_18_40_2-9-2", "test-digest": "7680259d9fab2b5d", "shows": ["once"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "2014-SR-13_18_40_2-9-3", "test-digest": "f11e334310555562", "shows": ["once"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "2014-SR-13_18_40_2-9-4", "test-digest": "f2675de2c76c5fb5", "shows": ["once"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "c13r-picture-two-decimal-points-flagged", "test-digest": "48533b9e4403e2ae", "shows": ["point"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": [], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "db14050433847e1b", "shows": ["accepted", "default"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb7279-picture-for-editing-fixed-symbol", "test-digest": "17b66415feefb2bc", "shows": ["for-only"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb8166-decimal-point-twice-last", "test-digest": "4613c033e01ffe00", "shows": ["point"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "picture_editing_for_literals_of_two_widths_flagged", "test-digest": "b53f29798ca6e79f", "shows": ["width"], "how": "read", "reader": "claude-sonnet-5-6"}]}

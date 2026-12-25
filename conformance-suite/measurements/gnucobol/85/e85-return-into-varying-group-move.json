@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: XI.4.3@1985-RETURN-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:XI.4.3.4 GR6", "defects": ["PB8797"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: XI.4.3@1985-RETURN-STATEMENT"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: XI.4.3@1985-RETURN-STATEMENT"}}}

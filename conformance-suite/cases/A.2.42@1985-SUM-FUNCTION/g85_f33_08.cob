@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85_f33_08
-      *> rules: [1989-AR-A.2.42.3-1]
+      *> rules: [1989-AR-A.2.42.3-1, 1985-SR-II.4.2-2]
       *> accept: [85, 2002]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

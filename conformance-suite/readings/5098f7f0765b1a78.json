@@ -7,4 +7,6 @@
   {"id": "content", "text": "format 5: VALUE and VALUES, a range, INVALID and VALID, WHEN", "observable": "yes", "restricts": "no"},
   {"id": "content-in", "text": "format 5: IN alphabet-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-13_16_61_1", "test-digest": "cd41783d76a95800", "shows": ["data-item"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-FMT-13_16_61_1", "test-digest": "cd41783d76a95800", "shows": ["data-item"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["content", "content-in"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "suite23_value_every_format", "test-digest": "cb873eb480912b8d", "shows": ["table", "condition", "report", "content"], "how": "read", "reader": "claude-sonnet-5-6"}]}

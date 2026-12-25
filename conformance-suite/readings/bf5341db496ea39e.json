@@ -3,4 +3,5 @@
   {"id": "negative", "text": "what is said of - holds for the NEGATIVE phrase", "observable": "yes", "restricts": "no"},
   {"id": "positive", "text": "what is said of + holds for the POSITIVE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["negative"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["negative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7860_extended_floating_across_implied_point", "test-digest": "c9dbed4693f5db3c", "shows": ["positive"], "how": "read", "reader": "claude-sonnet-5-6"}]}

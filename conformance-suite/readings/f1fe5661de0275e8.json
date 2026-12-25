@@ -7,6 +7,7 @@
   {"id": "zero-z", "text": "b) Z and zero: spaces", "observable": "yes", "restricts": "no"},
   {"id": "zero-star", "text": "b) * and zero: asterisks, the decimal separator stays", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_f08_04", "test-digest": "441d7c9a7684289e", "shows": ["right", "zero-star"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb4799_implied_point_ends_suppression", "test-digest": "0fb22542d2bcf513", "shows": ["nonzero", "zero-z"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb490_simple_insertion_comma_mode", "test-digest": "6a78d3a042504957", "shows": ["string", "partial"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb490_simple_insertion_strings_2023", "test-digest": "8ab3467a891738cb", "shows": ["string", "partial", "zero-z"], "how": "read", "reader": "claude-opus-5-6"},

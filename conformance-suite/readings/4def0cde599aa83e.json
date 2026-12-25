@@ -6,4 +6,5 @@
   {"test": "GR-13_18_60_4-14", "test-digest": "557a947c53a4f672", "shows": ["standard-float"], "how": "read", "reader": "sonnet"},
   {"test": "pb7715_float_binary_value_exact", "test-digest": "110382e3ff386fc2", "shows": ["standard-float"], "how": "read", "reader": "sonnet"},
   {"test": "pb77_move_past_the_carrier", "test-digest": "63fd965af7dfaec9", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_intermediate_value_into_a_fixed_point_item", "test-digest": "29c4874ecb58c376", "shows": ["intermediate"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_binary64_receiver_single_rounding", "test-digest": "1631375da711846b", "shows": ["standard-float"], "how": "read", "reader": "sonnet"}]}

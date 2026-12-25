@@ -6,4 +6,7 @@
  "pairs": [
   {"test": "1989-AR-A_2_12_3-1", "test-digest": "c23cb96551e2bf9a", "shows": ["days"], "how": "read", "reader": "opus"},
   {"test": "1989-AR-A_2_13_3-1", "test-digest": "a79439fecaf08dc5", "shows": ["days"], "how": "read", "reader": "opus"},
+  {"test": "fn85-date-of-integer-argument-with-a-fraction", "test-digest": "7c0af47b05133fb5", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-day-of-integer-argument-with-a-fraction", "test-digest": "2f245dd1f44816d8", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "sonnet", "places": 2},
   {"test": "pb5130_integer_date_year_10000_85", "test-digest": "144a897326d421af", "shows": ["days"], "how": "read", "reader": "opus", "places": 2}]}

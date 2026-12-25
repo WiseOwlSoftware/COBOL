@@ -8,8 +8,9 @@
   {"id": "default-null", "text": "a data-pointer, function-pointer, program-pointer or object-reference has NULL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_19_3-6", "test-digest": "e4aa3f2f49684efb", "shows": ["value-literal"], "how": "read", "reader": "opus"},
-  {"test": "g2ini03_initialize_objref_default", "test-digest": "83f483697be82558", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "initialize_program_pointer", "test-digest": "213392f2556fa392", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["value-literal", "table", "replacing", "default"], "how": "read", "reader": "sonnet"},
+  {"test": "g2ini03_initialize_objref_default", "test-digest": "83f483697be82558", "shows": ["default-null"], "how": "read", "reader": "sonnet"},
+  {"test": "initialize_program_pointer", "test-digest": "213392f2556fa392", "shows": ["default-null"], "how": "read", "reader": "sonnet"},
   {"test": "pb418_initialize_value_categorical", "test-digest": "b1e78d33dc7110d4", "shows": ["value-null", "value-literal"], "how": "read", "reader": "opus"},
   {"test": "pb8032_edited_items_without_value", "test-digest": "0dc4d5997d60c0a2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["replacing"], "how": "read", "reader": "sonnet"}]}

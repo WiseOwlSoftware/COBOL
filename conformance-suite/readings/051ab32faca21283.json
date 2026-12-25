@@ -10,4 +10,6 @@
   {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["transferred"], "how": "read", "reader": "sonnet"},
   {"test": "merge_closes_its_using_files", "test-digest": "a90e4ef5e6d8cc47", "shows": ["transferred", "termination"], "how": "read", "reader": "sonnet"},
   {"test": "merge_keeps_each_record_size", "test-digest": "c49abb355556653c", "shows": ["transferred", "record-size"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_of_an_open_using_file", "test-digest": "a1a8a66e1b063430", "shows": ["open"], "how": "read", "reader": "sonnet"},
+  {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "14aa44ac7c80e8c4", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "sort-using-giving-record-with-managed-slots", "test-digest": "d55bb7a4d9fcf593", "shows": ["transferred"], "how": "read", "reader": "sonnet"}]}

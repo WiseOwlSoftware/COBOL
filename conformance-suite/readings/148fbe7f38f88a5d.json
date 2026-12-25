@@ -1,0 +1,4 @@
+{"rule-digest": "148fbe7f38f88a5d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
+ "pairs": []}

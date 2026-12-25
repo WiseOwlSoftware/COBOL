@@ -6,6 +6,7 @@
   {"id": "select-when", "text": "excluding the SELECT WHEN clause", "observable": "yes", "restricts": "no"},
   {"id": "typedef", "text": "excluding the level-number, the name and the TYPEDEF clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2-type-excluded-clauses", "test-digest": "1487d1bdc97e1fa1", "shows": ["global", "select-when"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb3682_typedef_picture_less_group_usage", "test-digest": "39cfa6a2454f5972", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
   {"test": "pb6715-flag14-type-value-zero", "test-digest": "eef95e57322901b9", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
   {"test": "pb7851_property_through_type_and_same_as", "test-digest": "db8cf586e7191921", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},

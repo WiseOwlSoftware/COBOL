@@ -3,4 +3,6 @@
   {"id": "perform", "text": "a PERFORM statement refers to the procedure-names from outside", "observable": "yes", "restricts": "no"},
   {"id": "only-perform", "text": "another statement can not refer to them", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["perform"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["perform"], "how": "read", "reader": "opus"},
+  {"test": "rw85-go-to-a-reporting-procedure", "test-digest": "e925dda88759cac8", "shows": ["only-perform"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-reporting-procedure-performed-ok", "test-digest": "1f5f280366aa6711", "shows": ["perform"], "how": "read", "reader": "sonnet"}]}

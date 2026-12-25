@@ -5,4 +5,5 @@
  "pairs": [
   {"test": "2002-SR-13_16_61_2-8", "test-digest": "76edb81b475c0521", "shows": ["size", "not-edited"], "how": "read", "reader": "opus"},
   {"test": "pb4610_value_size_national_edited", "test-digest": "9eee0d247d4feda7", "shows": ["size"], "how": "read", "reader": "opus"},
-  {"test": "pb4610_value_size_numeric_edited", "test-digest": "54e694b50a33e5f8", "shows": ["size"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4610_value_size_numeric_edited", "test-digest": "54e694b50a33e5f8", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "value_is_not_edited_nor_justified", "test-digest": "496097ae841832af", "shows": ["not-edited"], "how": "read", "reader": "claude-sonnet-5-6"}]}

@@ -6,5 +6,6 @@
   {"id": "release", "text": "If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_110", "test-digest": "4ae85f6f32e39970", "shows": ["release"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_43_3-14", "test-digest": "e4589d7383cb69c5", "shows": ["write", "rewrite", "logic-error"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb5760-release-resume-ends-sort", "test-digest": "c2b5a0f2393ec25e", "shows": ["release"], "how": "read", "reader": "opus"},
   {"test": "suite23_record_size_out_of_range", "test-digest": "1f06aaac28b98f6c", "shows": ["write", "rewrite", "logic-error", "release"], "how": "read", "reader": "opus"}]}

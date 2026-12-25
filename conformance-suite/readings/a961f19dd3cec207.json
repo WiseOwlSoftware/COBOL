@@ -5,4 +5,6 @@
   {"id": "no-set", "text": "WITH NO SET", "observable": "yes", "restricts": "no"},
   {"id": "final", "text": "IS FINAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-13_18_42_2", "test-digest": "4b63bd615fcc5f7d", "shows": ["no-set"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-FMT-13_16_40_1", "test-digest": "576ec426bb4de159", "shows": ["alone", "no-get", "final"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "FMT-13_18_42_2", "test-digest": "4b63bd615fcc5f7d", "shows": ["no-set"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1275_property_set_formats", "test-digest": "1201a5a989adb91d", "shows": ["alone", "no-get", "final"], "how": "read", "reader": "claude-sonnet-5-6"}]}

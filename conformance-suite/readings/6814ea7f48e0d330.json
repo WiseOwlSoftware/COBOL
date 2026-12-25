@@ -7,4 +7,5 @@
   {"id": "several", "text": "several file-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-XIII_4_2_2", "test-digest": "3ef42cbc19e3d8d7", "shows": ["lock"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_4_2_3-2", "test-digest": "b893d9d2fa6e2614", "shows": ["several"], "how": "read", "reader": "sonnet"},
   {"test": "pb7034_file_and_io_clause_forms_85", "test-digest": "36299b33cfb5d7a0", "shows": ["plain", "reel", "rewind", "lock"], "how": "read", "reader": "sonnet"}]}

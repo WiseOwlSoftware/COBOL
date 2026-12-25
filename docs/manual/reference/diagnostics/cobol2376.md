@@ -16,7 +16,7 @@ sidebar:
 - **Severity:** error
 - **Reported by:** the descriptor `declarative-referenced-from-outside`
 - **Rule:** ISO [§2023:14.9.49.3 SR4](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr4)
-- **At `--std 85`:** [§1985:IX.4.8.4 GR3](../../../standard/1985/section-ix/#ix-4-8-4-gr3) / [§1985:VII.4.6.4 GR3](../../../standard/1985/section-vii/#vii-4-6-4-gr3) / [§1985:VIII.4.8.4 GR3](../../../standard/1985/section-viii/#viii-4-8-4-gr3)
+- **At `--std 85`:** [§1985:IX.4.8.4 GR3](../../../standard/1985/section-ix/#ix-4-8-4-gr3) / [§1985:VII.4.6.4 GR3](../../../standard/1985/section-vii/#vii-4-6-4-gr3) / [§1985:VIII.4.8.4 GR3](../../../standard/1985/section-viii/#viii-4-8-4-gr3) / [§1985:XIII.4.9.4 GR3](../../../standard/1985/section-xiii/#xiii-4-9-4-gr3)
 
 A GO TO, ALTER, or SORT/MERGE INPUT or OUTPUT PROCEDURE phrase names a procedure of a declarative section from outside that section. ISO [§2023:14.9.49.3 SR4](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr4): "Procedure-names within a declarative section may be referenced in a different declarative section or in a nondeclarative procedure only with a PERFORM statement." A USE procedure is entered by its USE dispatch or by a PERFORM, which returns; a transfer into it has no activating USE to return to.
 <!-- /generated:summary -->

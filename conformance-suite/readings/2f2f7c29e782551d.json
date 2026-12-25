@@ -4,4 +4,6 @@
   {"id": "others", "text": "9, Z, the point and another currency symbol may not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_5-T12_2", "test-digest": "f81481516f87f1ac", "shows": ["plus"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "table11_2_accepted_neighbour", "test-digest": "d50683c01b7c90e6", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "table11_2_accepted_neighbour", "test-digest": "d50683c01b7c90e6", "shows": [], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "table11_cs_9_refused", "test-digest": "c0d9e269244b48dc", "shows": ["others"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "table11_cs_z_refused", "test-digest": "0d4488340cbe202a", "shows": ["others"], "how": "read", "reader": "claude-sonnet-5-6"}]}

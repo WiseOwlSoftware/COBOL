@@ -3,4 +3,5 @@
   {"id": "eight", "text": "the eight categories", "observable": "yes", "restricts": "no"},
   {"id": "bwz", "text": "BLANK WHEN ZERO makes a numeric item numeric-edited", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["eight", "bwz"], "how": "read", "reader": "claude-sonnet-5-6"}]}

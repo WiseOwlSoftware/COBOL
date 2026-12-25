@@ -5,4 +5,5 @@
   {"id": "mode", "text": "the corresponding ROUNDED phrase, with its MODE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_51_3-2", "test-digest": "25bf79b60ef1a0dd", "shows": ["compute", "rounded"], "how": "read", "reader": "opus"},
+  {"test": "source_rounded_by_its_mode", "test-digest": "6a8a78a585279d39", "shows": ["mode"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "source_statement_before_each_line", "test-digest": "7d8af9ee9a6f148d", "shows": ["compute", "rounded"], "how": "read", "reader": "opus"}]}

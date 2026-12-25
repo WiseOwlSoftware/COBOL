@@ -8,5 +8,6 @@
  "pairs": [
   {"test": "2002-GR-13_16_39_3-1", "test-digest": "fbf6eb02c8629fd8", "shows": ["true", "level-01"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb6349_ec_argument_function_report_operands", "test-digest": "73a9bdab2cf39c68", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "present_when_items_lines_and_groups", "test-digest": "373436fddf2654dd", "shows": ["true", "false", "subordinate", "level-01"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "present_when_absent_lines_and_items_do_not_count", "test-digest": "67c60c3774d729bd", "shows": ["before"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "present_when_items_lines_and_groups", "test-digest": "373436fddf2654dd", "shows": ["subordinate"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "rw_present_when", "test-digest": "c236be33ece0cdc8", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"}]}

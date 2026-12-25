@@ -1,0 +1,9 @@
+{"rule-digest": "7f97e978b442bada",
+ "parts": [
+  {"id": "rule", "text": "functionality, which the item itself requires when the clause or phrase is supported: at least one of the listed phrases takes effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb145_round_away", "test-digest": "649d3d0b42315737", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb145_round_prohib", "test-digest": "77e59bd69584d96c", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1510_intermediate_rounding_nearest_even_tie", "test-digest": "e9ca156b34bdded8", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1510_intermediate_rounding_truncation_signed_tail", "test-digest": "a4caa88373debaa4", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_intermediate_rounding_prohibited", "test-digest": "423f5a5520a666c4", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
