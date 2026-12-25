@@ -1793,6 +1793,7 @@ def storage_issues(tokens: list[Token]) -> list[PortabilityIssue]:
         proc = unit.procedure
         for j, t in enumerate(proc):
             if (t.kind != WORD or (j > 0 and proc[j - 1].upper in ("OF", "IN")) or id(t) in receiving
+                    or (j > 0 and proc[j - 1].upper == "SET" and _sets_attributes(_statement_words(proc, j - 1)))
                     or (op := _operand(proc, j)) is None):
                 continue
             judges = [flow] if op.name in flow.by_name else [f for f in flows if op.name in f.by_name]
@@ -3254,14 +3255,20 @@ _ARITHMETIC_VERBS = frozenset({"ADD", "SUBTRACT", "MULTIPLY", "DIVIDE", "COMPUTE
 _CLOCK_ITEMS = frozenset({"DATE", "DAY", "DAY-OF-WEEK", "TIME"})
 
 
+def _sets_attributes(words: list[str]) -> bool:
+    """Whether the statement of `words` is a SET of attributes of a screen item (§2002:14.8.35.1 format 6, SET screen-name-1
+    ATTRIBUTE ...), which neither reads nor writes the item's content."""
+    return words[0] == "SET" and "ATTRIBUTE" in words[2:] and "TO" not in words
+
+
 def _writes(proc: list[Token], files: _Files) -> list[_Write]:
     """The writes of a procedure division, the one reading of what its statements store: a MOVE, the implied MOVE of a WRITE,
     REWRITE or RELEASE FROM and of a READ or RETURN INTO ("according to the rules for the MOVE statement without the
     CORRESPONDING phrase", and with a RECORD VARYING clause "an alphanumeric group move": §2002:14.8.29.3 GR4b, §2002:14.8.32.3
     GR5b), the records a SORT or MERGE takes from its USING files and gives its GIVING files, an ACCEPT, the operands a STRING
     joins, the sender an UNSTRING splits, the literals an INSPECT puts in, an INITIALIZE, an arithmetic statement, an ALLOCATE
-    with the INITIALIZED phrase, and the arguments of a CALL or INVOKE. An item a SET, a RECEIVE or a PERFORM VARYING names is
-    written too."""
+    with the INITIALIZED phrase, and the arguments of a CALL or INVOKE. An item a SET (but not one of a
+    screen item's attributes), a RECEIVE or a PERFORM VARYING names is written too."""
     found: list[_Write] = []
     for j, t in enumerate(proc):
         if not (t.kind == WORD and t.upper in _VERBS):
@@ -3333,6 +3340,8 @@ def _writes(proc: list[Token], files: _Files) -> list[_Write]:
                       for r in _operand_list(proc, j + 1)]
         elif verb in _ARITHMETIC_VERBS or verb == "PERFORM" and "VARYING" in words:
             found += [_Write(op, digits=True, copies=False, at=at) for op in _operands_among(proc, j + 1, j + len(words))]
+        elif _sets_attributes(words):
+            continue
         elif verb in ("CALL", "INVOKE", "SET", "RECEIVE"):
             found += [_Write(op, copies=False, at=at) for op in _operands_among(proc, j + 1, j + len(words))]
     return found
