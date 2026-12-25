@@ -18442,6 +18442,56 @@
     "reached": false,
     "why": "The RD has no PAGE clause, the one printable column of each line is 1, and no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
    }
+  },
+  "pb444-search-all-end-search-next-sentence-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
+  },
+  "search-all-identifier-1-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
+  },
+  "search-all-three-keys-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
+  },
+  "search-all-two-condition-names-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
+  },
+  "search-all-two-conditions-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
   }
  }
 }

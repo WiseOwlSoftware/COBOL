@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: search-all-middle-key-left-out
       *> rules: [SR-14.9.37.3-11, 2014-SR-14.9.34.2-9,
-      *>    2002-SR-14.8.34.2-9]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-14.8.34.2-9, 1985-SR-VI.6.22.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: search-all-three-keys-control
       *> source-format: fixed
       *>---

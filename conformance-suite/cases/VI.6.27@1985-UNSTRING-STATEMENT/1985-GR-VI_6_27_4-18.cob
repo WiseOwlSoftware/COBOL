@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 1985-GR-VI_6_27_4-18
       *> rules: [1985-GR-VI.6.27.4-18, 1985-GR-VI.6.27.4-19,
-      *>    1985-GR-VI.6.27.4-20]
-      *> accept: [85]
+      *>    1985-GR-VI.6.27.4-20, 2002-GR-14.8.44.3-17,
+      *>    2014-GR-14.9.44.3-17]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:VI.6.27.4 GR18 (THE UNSTRING STATEMENT). An output test:
