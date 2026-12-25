@@ -125,7 +125,7 @@ public sealed class ConformanceSuiteDeclaredFilesTests
         Assert.True(input.Verdict == ConformanceSuiteRunner.Fail && input.Reason.Contains("'[SUITE-DI]', got '["), $"{input.Verdict}: {input.Reason}");
     }
 
-    /// <summary>A test that asks for its two default locales has two, and SET LOCALE takes each by its own word (§2023:14.9.39.4 GR22, §2023:8.2.1).</summary>
+    /// <summary>A test that asks for its two default locales has two, and SET LOCALE takes each by its own word (§2023:8.2.1).</summary>
     [Fact]
     public void ATestThatAsksForItsDefaultLocales_HasTwo()
     {
