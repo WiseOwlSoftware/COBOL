@@ -128,6 +128,9 @@ internal sealed class OoDriver(BindSession session)
         ConfigurationStep.Produce(new ConfigurationSource.Own(classCtx.optionsParagraph()), classData, session.DebuggingMode.IsOn(classCtx));
         var classSynthetic = OoReparent(classCtx.environmentDivision(), dataDivision: null);
         classData.BindDeclarations(classSynthetic);
+        // §2023:12.3.7.3 SR1: the outer level of a class definition specifies neither CURSOR nor CRT STATUS (OoEnvironmentRules
+        // refuses each), so the class names no item for them and its halves share none.
+        ScreenSpecialNameClauses.Discard(classData);
         using (edition.At(classCtx)) classData.Words.DeclareUserWord(cls.Name, UserWordKind.ObjectClassName);
         classData.BindResolve(classSynthetic);
         var classConfiguration = ConfigurationStep.ForClass(classData);   // what both halves inherit
