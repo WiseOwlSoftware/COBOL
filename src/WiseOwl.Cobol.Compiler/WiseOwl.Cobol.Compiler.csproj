@@ -26,7 +26,7 @@
          they derive from its public CilBackend and see only the writer seam. -->
     <InternalsVisibleTo Include="WiseOwl.Cobol.Backend.Cil" />
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Unit" />
-    <!-- The conformance tests compile the suite with the bind's completeness hook on (CompilerDriver.Options.UnrecordedReferences). -->
+    <!-- Every compile of the conformance tests has the bind's completeness hook on (CompilerDriver.Options.UnrecordedReferences). -->
     <InternalsVisibleTo Include="WiseOwl.Cobol.Tests.Conformance" />
   </ItemGroup>
 
