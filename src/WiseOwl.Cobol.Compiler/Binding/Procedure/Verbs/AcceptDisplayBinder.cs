@@ -103,6 +103,12 @@ internal sealed class AcceptDisplayBinder(BinderContext ctx, StatementBinder hos
                 + $"it) — {ctx.Edition.Edition.CiteRuleFrom2014("§2014:14.9.1.2 SR6", "§2023:14.9.1.3 SR6")}");
         }
 
+        // §2023:14.6.4 GR7 (§1985:IV.4.3.8): the receiver is identified as the first operation of the statement. An exception condition of its subscript or reference
+        // modification ends the statement before any data is requested from the device, so the next ACCEPT finds that data still there.
+        var identification = new OperandIdentification(ctx.Data);
+        target = identification.Identify(target);
+        identification.Queue();
+
         if (ac.acceptSource() is not { } src)
             return new BoundAccept(target, AcceptKind.Device) { HasEndTerminator = endTerm };   // GR5 — FROM omitted: the implementor default (stdin)
 

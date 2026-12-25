@@ -40,13 +40,14 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
         var references = r.dataReference();
         BoundStatement? refusal = null;
         Place? from = null, into = null, length = null;
+        var order = host.OperandOrder.Operands(identificationStep: true);   // the operands as written (§2023:14.6.4 GR7)
         // "GIVING" is an underlined word outside every bracket of the format, so it is required (§2023:5.2.2).
         if (ctx.Validation.ScreenOmittedRequiredPhrase(r.GIVING() is null, "GIVING", "RECEIVE", "its general format prints GIVING without brackets", ReceiveClause))
             refusal = BoundRejected.Reported(ctx.Edition);
-        if (ScreenName(references[0], "RECEIVE data-name-1", ReceiveClause)) from = Receiving(references[0], ref refusal);
+        if (ScreenName(references[0], "RECEIVE data-name-1", ReceiveClause)) from = order.Receiving(() => Receiving(references[0], ref refusal));
         else refusal ??= BoundRejected.Reported(ctx.Edition);
-        into = Receiving(references[1], ref refusal);
-        if (ScreenName(references[2], "RECEIVE data-name-2", ReceiveClause)) length = Receiving(references[2], ref refusal);
+        into = order.Receiving(() => Receiving(references[1], ref refusal));
+        if (ScreenName(references[2], "RECEIVE data-name-2", ReceiveClause)) length = order.Receiving(() => Receiving(references[2], ref refusal));
         else refusal ??= BoundRejected.Reported(ctx.Edition);
 
         // SR1, SR3, then SR2 (the screens' order, §2023:4.3).
@@ -58,12 +59,19 @@ internal sealed class MessagingBinder(BinderContext ctx, StatementBinder host)
                 "ISO §2023:14.9.31.3 SR3", "Data-name-2 shall be an integer data item of the class numeric.");
         if (into is not null && ScreenMessageArea(references[1], into, receiving: true) is { } areaRefusal) refusal ??= areaRefusal;
 
-        BoundExpr? seconds = r.arithmeticExpression() is { } expression ? host.Expr.BindExpr(expression) : null;
+        BoundExpr? seconds = r.arithmeticExpression() is { } expression ? order.Expr(() => host.Expr.BindExpr(expression)) : null;
         var wait = seconds is not null ? ReceiveWait.Seconds : r.messageKeyword() is not null ? ReceiveWait.Poll : ReceiveWait.Forever;
         var (onException, notOnException) = BindExceptionPhrases(r.conditionalPhrases());
 
         if (refusal is not null || from is null || into is null || length is null) return refusal ?? BoundRejected.Reported(ctx.Edition);
-        return new BoundReceiveMessage(from, into, length, wait, seconds, onException, notOnException);
+        // §2023:14.6.4 GR7: "the identifiers within a statement are evaluated in left to right order as the first operation of the execution of that
+        // statement", and no rule of §2023:14.9.31.4 gives RECEIVE another timing: identifier-1 is identified before the statement waits for a message, so a
+        // subscript out of range takes no message from the MCS, and a declarative that runs meanwhile does not move the receiving item.
+        order.Settle();
+        var identification = new OperandIdentification(ctx.Data);
+        var (identifiedFrom, identifiedInto, identifiedLength) = (identification.Identify(from), identification.Identify(into), identification.Identify(length));
+        identification.Queue();
+        return new BoundReceiveMessage(identifiedFrom, identifiedInto, identifiedLength, wait, seconds is null ? null : order.Of(seconds), onException, notOnException);
     }
 
     /// <summary>Bind <c>SEND [TO] { literal-1 | message-server-name-1 | data-name-2 } FROM identifier-1 [RETURNING data-name-1 | RAISING …] [ON EXCEPTION …]
