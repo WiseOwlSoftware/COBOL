@@ -24,9 +24,9 @@
       *> For the heading 10 + 2 = 12 is greater than 8, so its
       *> procedure runs, then the page footing (page 2, line 10) and
       *> the page heading (page 3); the heading is on line 3 and the
-      *> detail on line 4. The groups of TERMINATE are not shown. In
-      *> the procedure of a control footing the control item has its
-      *> new value, so the procedures of the footings show no value.
+      *> detail on line 4. The groups of TERMINATE are not shown. The
+      *> procedures of the footings do not show the control item, whose
+      *> prior value is another rule's subject (GR13 a).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CGPGADV.
        ENVIRONMENT DIVISION.
