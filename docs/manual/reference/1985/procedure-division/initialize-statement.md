@@ -166,7 +166,7 @@ not name, so it keeps its zeros.
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+33 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.19@2002-INITIALIZE-STATEMENT/initialize-replacing-noninteger-alnum`
 - `conformance-suite/cases/14.8.19@2002-INITIALIZE-STATEMENT/initialize-replacing-noninteger-alnum-control`
@@ -174,6 +174,7 @@ not name, so it keeps its zeros.
 - `conformance-suite/cases/14.9.20-INITIALIZE/initialize-index-item-control`
 - `conformance-suite/cases/14.9.20-INITIALIZE/initialize-renames-item`
 - `conformance-suite/cases/14.9.20-INITIALIZE/initialize-renames-item-control`
+- `conformance-suite/cases/14.9.20-INITIALIZE/initialize-second-item-index`
 - `conformance-suite/cases/14.9.20-INITIALIZE/l1-initialize-replacing-category-repeat`
 - `conformance-suite/cases/14.9.20-INITIALIZE/l1-initialize-replacing-category-repeat-control`
 - `conformance-suite/cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85`
