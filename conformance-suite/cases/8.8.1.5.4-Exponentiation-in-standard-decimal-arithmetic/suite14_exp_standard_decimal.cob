@@ -11,11 +11,13 @@
       *> EXP, EXP10, E and PI under standard-decimal arithmetic. The
       *> value of EXP is that of FUNCTION E ** (argument-1), and the
       *> value of EXP10 that of 10 ** (argument-1) (§2014:15.31.3 RV1,
-      *> 15.32.3 RV1): 10 to the power 23 is exact.
+      *> 15.32.3 RV1). How a power with an exponent above 4 is
+      *> developed is the implementor's (§2014:8.8.1.5.3 GR2 e)), so
+      *> 10 to the power 23 is rounded to an integer.
       *> E and PI are 2.718281828459045235360287471352662 and
       *> 3.141592653589793238462643383279503, truncated to 30 decimals.
       *> E less its first 28 decimals is 52662 at the 33rd decimal, so
-      *> 10 ** 33 times the difference is 52662: its last three digits,
+      *> 1.0E+33 times the difference is 52662: its last three digits,
       *> 662, are there (§2014:15.24.2 RV4).
       *> The value of a power whose exponent is not an integer is the
       *> implementor's (§2014:8.8.1.5.3 GR2), so for EXP10 (0.5) only its
@@ -41,14 +43,14 @@
            ELSE
              DISPLAY "EXP-EAE=NE"
            END-IF.
-           COMPUTE R25 = FUNCTION EXP10(23).
+           COMPUTE R25 ROUNDED = FUNCTION EXP10(23).
            MOVE R25 TO R25-E
            DISPLAY "E23=" R25-E.
            COMPUTE E30 = FUNCTION E.
            MOVE E30 TO E30-E
            DISPLAY "E=" E30-E.
            COMPUTE E5 =
-             (FUNCTION E - 2.7182818284590452353602874713) * 10 ** 33.
+             (FUNCTION E - 2.7182818284590452353602874713) * 1.0E+33.
            DISPLAY "E-LAST=" E5.
            COMPUTE PI30 = FUNCTION PI.
            MOVE PI30 TO PI30-E

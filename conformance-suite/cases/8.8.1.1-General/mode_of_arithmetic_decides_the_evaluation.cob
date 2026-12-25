@@ -11,7 +11,7 @@
       *> (§2023:8.8.1.5.1, §2023:8.8.1.5.2). 1 / 3 is 0.333... with 34
       *> digits 3; times 3 it is 0.999... with 34 digits 9, which is
       *> not 1. The difference to 1 is 10 ** -34, exactly; multiplied
-      *> by 10 ** 34 it is 1. 0.1 + 0.2 is exactly 0.3.
+      *> by 1.0E+34 it is 1. 0.1 + 0.2 is exactly 0.3.
       *> Fails if the expression is evaluated by another method than
       *> that of the mode in effect: with binary fractions 0.1 + 0.2 is
       *> not 0.3, with another number of digits the difference is
@@ -33,7 +33,7 @@
        MAIN-P.
            IF ONE / THREE * THREE = ONE DISPLAY "1 EQUAL"
            ELSE DISPLAY "1 UNEQUAL" END-IF
-           COMPUTE R = (ONE - ONE / THREE * THREE) * 10 ** 34
+           COMPUTE R = (ONE - ONE / THREE * THREE) * 1.0E+34
            MOVE R TO E
            DISPLAY "2 " E
            IF T1 + T2 = T3 DISPLAY "3 EQUAL"
