@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb170-refmod-index-name
-      *> rules: [SR-8.4.3.3.3-4, 2014-SR-8.4.2.3.2-4]
+      *> rules: [SR-8.4.3.3.3-4, 2014-SR-8.4.2.3.2-4,
+      *>    2002-SR-8.4.2.3.2-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb170-refmod-index-name-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.38.3 syntax rule 7 lists "as a subscript" among the five
       *> contexts that may reference an index-name and does NOT list a
@@ -16,10 +18,12 @@
        WORKING-STORAGE SECTION.
        01 W  PIC X(5) VALUE "ABCDE".
        01 R  PIC X(2).
+       01 I  PIC 9 VALUE 2.
        01 T.
           05 E PIC X OCCURS 3 TIMES INDEXED BY IX.
        PROCEDURE DIVISION.
        MAIN.
            SET IX TO 2
-           MOVE W(IX:2) TO R
+<<         MOVE W(IX:2) TO R
+           DISPLAY R
            STOP RUN.
