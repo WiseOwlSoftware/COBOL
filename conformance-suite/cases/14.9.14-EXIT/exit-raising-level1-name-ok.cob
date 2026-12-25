@@ -17,7 +17,7 @@
            IF W = "Y"
                EXIT PROGRAM
                    RAISING EXCEPTION
-                   EC-BOUND-SUBSCRIPT
+<<                 EC-BOUND-SUBSCRIPT
            END-IF.
            DISPLAY "OK".
            STOP RUN.

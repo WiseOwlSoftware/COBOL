@@ -18,13 +18,13 @@
        FD F.
        01 F-REC PIC X(4).
        PROCEDURE DIVISION.
-       DECLARATIVES.
+<<     DECLARATIVES.
        ERR-S SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F.
        ERR-P.
            DISPLAY "D".
        END DECLARATIVES.
-       MAIN-S SECTION.
+<<     MAIN-S SECTION.
        MAIN-P.
            DISPLAY "MAIN".
            STOP RUN.

@@ -17,7 +17,7 @@
            IF W = "Y"
                EXIT PROGRAM
                    RAISING EXCEPTION
-                   EC-USER-L1NOPD
+<<                 EC-USER-L1NOPD
            END-IF.
            DISPLAY "OK".
            STOP RUN.

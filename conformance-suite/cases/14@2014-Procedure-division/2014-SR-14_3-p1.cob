@@ -2,7 +2,10 @@
       *> id: 2014-SR-14_3-p1
       *> rules: [1985-SR-IV.6.4.1.1-p1, 2002-SR-14.2-p1,
       *>    2014-SR-14.3-p1, SR-14.3-p1]
-      *> flag: {kind: syntax, at: {from: 85}}
+      *> flag: {kind: syntax, at: {from: 85},
+      *>    conflict: "the DECLARATIVES header, which END DECLARATIVES shall
+      *>    close, and the header of MAIN-S, a section with no USE
+      *>    statement that therefore belongs after it"}
       *> control: 2014-SR-14_3-p1-ok
       *> source-format: fixed
       *>---
@@ -27,7 +30,7 @@
            USE AFTER STANDARD ERROR PROCEDURE ON F.
        ERR-P.
            DISPLAY "D".
-       MAIN-S SECTION.
+<<     MAIN-S SECTION.
        MAIN-P.
            DISPLAY "MAIN".
            STOP RUN.

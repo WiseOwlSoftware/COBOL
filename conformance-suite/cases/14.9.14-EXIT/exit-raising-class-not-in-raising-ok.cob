@@ -24,7 +24,7 @@
            IF W = "Y"
                EXIT PROGRAM
                    RAISING
-                   E
+<<                 E
            END-IF.
            DISPLAY "OK".
            STOP RUN.
