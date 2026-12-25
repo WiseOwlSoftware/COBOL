@@ -1,0 +1,44 @@
+*>--- conformance-case
+*> id: table_value_of_a_group_a_variable_table_and_a_blank_zero
+*> rules: [GR-13.18.63.4-11]
+*> accept: {from: 2023}
+*> source-format: free
+*>---
+*> §2023:13.18.63.4 GR11: "General rules 1, 2, 3, 4, 5, 6, 7, 8, and 10
+*> above apply." So these rules of the data-item format hold for the VALUE
+*> clause of a table:
+*> GR5: "the group area is initialized without consideration for the
+*> individual elementary or group items contained within this group". The
+*> six characters of each literal lie over G1 and G2 as they are written: a
+*> compiler that gives each item a value of its own shows another image.
+*> GR6: the initialization behaves as if the item of the DEPENDING phrase
+*> were set to the maximum number of occurrences. N is 2, and the fifth
+*> element has a value too: a compiler that initializes two elements shows
+*> other characters in T (5). GR8: "Initialization is not affected by any
+*> BLANK WHEN ZERO clause that may be specified." Z (1) is 000: a compiler
+*> that blanks it shows spaces, as the MOVE of zero to Z (2) does.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. TBVGROUP.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  R1.
+    05  G OCCURS 2 VALUES "ABCDEF" "GH12IJ" FROM (1).
+        10  G1 PIC X(3).
+        10  G2.
+            15  G2A PIC X.
+            15  G2B PIC X(2).
+01  N PIC 9 VALUE 2.
+01  R2.
+    05  T PIC X(2) OCCURS 1 TO 5 DEPENDING ON N
+        VALUES "PQ" "RS" FROM (1) TO (5).
+01  R3.
+    05  Z PIC ZZ9 BLANK WHEN ZERO OCCURS 2 VALUES "000" FROM (1).
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "[" G1 (1) "][" G2A (1) "][" G2B (1) "]"
+    DISPLAY "[" G1 (2) "][" G2A (2) "][" G2B (2) "]"
+    MOVE 5 TO N
+    DISPLAY "[" T (1) "][" T (2) "][" T (3) "][" T (4) "][" T (5) "]"
+    MOVE 0 TO Z (2)
+    DISPLAY "[" Z (1) "][" Z (2) "]"
+    STOP RUN.
