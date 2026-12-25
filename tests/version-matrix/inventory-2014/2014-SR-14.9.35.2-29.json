@@ -3,6 +3,6 @@
  "rule-digest": "ea323ebbb6d6",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#CapacityRegisterFor; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#CapacityPlaceOf; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.Odo.cs; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SetCapacityBinder.cs#BindSetCapacity",
- "test-ref": "conformance:cases/14.9.39-SET/pb457_capacity_register_qualified; conformance:cases/_unassigned/pb449-set-up-by-non-index-receiver; conformance:cases/14.9.39-SET/pb457-capacity-register-subscripted; conformance:cases/14.9.39-SET/pb457-capacity-register-bad-qualifier; conformance:cases/13.18.38-OCCURS/pb457-capacity-register-under-table; conformance:cases/14.9.39-SET/dyn_capacity_set",
- "notes": "§2014:14.9.35.2 SR29. Breaking it would accept SET of a plain integer item (pb449 COBOL2112) or refuse the register (dyn_capacity_set TO=[  7]); the other three cases pin the register reference rules."
+ "test-ref": "conformance:cases/14.9.39-SET/pb457_capacity_register_qualified; conformance:cases/14.9.39-SET/pb457-capacity-register-subscripted; conformance:cases/14.9.39-SET/pb457-capacity-register-bad-qualifier; conformance:cases/13.18.38-OCCURS/pb457-capacity-register-under-table; conformance:cases/14.9.39-SET/dyn_capacity_set; conformance:cases/14.9.39-SET/pb449-set-up-by-non-index-receiver",
+ "notes": "§2014:14.9.35.2 SR29. Breaking it would accept SET of a plain integer item (pb449 COBOL2112) or refuse the register (dyn_capacity_set TO=[  7]); the other three cases pin the register reference rules. retired-witness: conformance:cases/_unassigned/pb449-set-up-by-non-index-receiver (the test moved to cases/14.9.39-SET and is cited there)"
 }
