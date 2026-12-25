@@ -22,6 +22,10 @@
       *> (E4), fixed insertion (E6 to E9), floating insertion (EA:
       *> $$9.99 of 5.6 is " $5.60"), suppression with spaces (E4) and
       *> with asterisks (E5).
+      *> EB, EC and ED have B, 0 and / as their only editing symbol and
+      *> are numeric edited too (GR6a.2): the value 5 is 005 in their
+      *> three positions of 9. An alphanumeric edited item has the 5
+      *> on the left.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85EDSY.
        DATA DIVISION.
@@ -37,6 +41,9 @@
        01  E8 PIC $99CR.
        01  E9 PIC $99DB.
        01  EA PIC $$9.99.
+       01  EB PIC 9B99.
+       01  EC PIC 9990.
+       01  ED PIC 9/99.
        PROCEDURE DIVISION.
        P1.
            MOVE "K7*Z" TO A1.
@@ -51,4 +58,6 @@
            DISPLAY "[" E5 "][" E6 "][" E7 "][" E8 "][" E9 "]".
            MOVE -8 TO E6 E7 E8 E9.
            DISPLAY "[" E6 "][" E7 "][" E8 "][" E9 "][" EA "]".
+           MOVE 5 TO EB EC ED.
+           DISPLAY "[" EB "][" EC "][" ED "]".
            STOP RUN.
