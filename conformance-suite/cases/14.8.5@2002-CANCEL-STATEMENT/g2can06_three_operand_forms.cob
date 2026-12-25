@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g2can06_three_operand_forms
       *> rules: [2002-FMT-14.8.5.1, 2014-FMT-14.9.5.1, FMT-14.9.5.2,
-      *>    2002-GR-14.8.5.3-1, 2014-GR-14.9.5.3-1]
+      *>    2002-GR-14.8.5.3-1, 2014-GR-14.9.5.3-1,
+      *>    GR-14.6.2.3.2-3, 2014-GR-14.6.2.1.2.1-3,
+      *>    2002-GR-14.5.2.1.2.1-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -25,6 +27,9 @@
       *> refused at 2002, or a CANCEL through it does not restore the
       *> initial state (A=2, B=2 or C=2 where 1 is derived), or the last
       *> CANCEL reaches C (C=1 on the last line).
+      *> §2023:14.6.2.3.2 GR3: data is initial after a CANCEL statement
+      *> "referencing the program", or a program that contains it; the
+      *> last CANCEL references neither C nor a container of C.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2CN6C IS PROTOTYPE.
        PROCEDURE DIVISION.

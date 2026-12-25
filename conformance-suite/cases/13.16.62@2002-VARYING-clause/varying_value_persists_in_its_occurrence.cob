@@ -6,7 +6,8 @@
       *>    2002-SR-13.16.62.2-3, 2014-SR-13.18.64.2-3,
       *>    2002-FMT-13.16.61.1, 2014-FMT-13.18.63.1, FMT-13.18.63.2,
       *>    2002-SR-13.16.62.2-2, 2014-SR-13.18.64.2-2, SR-13.18.64.3-2,
-      *>    GR-13.18.64.4-4]
+      *>    GR-13.18.64.4-4, GR-13.18.64.4-1, 2014-GR-13.18.64.3-1,
+      *>    2002-GR-13.16.62.3-1]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
@@ -33,6 +34,10 @@
       *> operands go to the items horizontally, then vertically, and
       *> those of suppressed items are used up: P and R, S and U. Fails
       *> if one of these differs.
+      *> §2023:13.18.64.4 GR1: each entry establishes "an independent
+      *> temporary integer data item". ROW keeps its value beside COL-NO
+      *> and V, which vary below it. Fails if the entries of a report
+      *> share one counter.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VARPER.
        ENVIRONMENT DIVISION.

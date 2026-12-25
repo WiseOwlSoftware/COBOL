@@ -1,7 +1,11 @@
       *>--- conformance-case
       *> id: value_literal_implies_picture
       *> rules: [SR-13.16.3-9, 2014-SR-13.16.2-9, 2002-SR-13.16.58.2-12,
-      *>    SR-13.18.60.3-13]
+      *>    SR-13.18.60.3-13, SR-13.18.63.3-4, SR-13.18.63.3-5,
+      *>    SR-13.18.63.3-10, 2014-SR-13.18.63.2-4,
+      *>    2014-SR-13.18.63.2-5, 2014-SR-13.18.63.2-6,
+      *>    2002-SR-13.16.61.2-4, 2002-SR-13.16.61.2-5,
+      *>    2002-SR-13.16.61.2-6]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -17,6 +21,9 @@
       *> implied member is part of its group: HELLO, then XY. The items
       *> are shown through W-SHOW, nine characters with a PICTURE of
       *> its own.
+      *> §2023:13.18.63.3 SR4, SR5 and SR10: the literal shall not
+      *> exceed "the size indicated by an explicit PICTURE clause", so
+      *> no such bound applies to these items.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IMPLPIC.
        DATA DIVISION.
