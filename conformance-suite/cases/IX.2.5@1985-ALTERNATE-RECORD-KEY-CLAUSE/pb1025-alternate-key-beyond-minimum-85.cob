@@ -6,12 +6,13 @@
       *> source-format: fixed
       *>---
       *> kb/Work PB1025 - §1985:IX.2.5.3 SR5: "each alternate record key
-      *> must be contained within the first x character positions of
-      *> the record", x the minimum record size. The minimum here is 11. The first ALTERNATE KEY, FA,
-      *> occupies bytes 7-10 and keeps the rule; the second, FK,
-      *> begins inside it in byte 11 and ends outside it in byte 12, so
-      *> the entry is rejected. The rule was unenforced:
-      *> the key was sliced from past the end of a 10-byte record.
+      *> must be contained within the first x character positions of the
+      *> record", x the minimum record size. The minimum here is 11. The
+      *> first ALTERNATE KEY, FA, occupies bytes 7-10 and keeps the
+      *> rule; the second, FK, begins inside it in byte 11 and ends
+      *> outside it in byte 12, so the entry is rejected. A compiler
+      *> that compares only the first byte of the key with the minimum
+      *> accepts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1025NEG3.
        ENVIRONMENT DIVISION.

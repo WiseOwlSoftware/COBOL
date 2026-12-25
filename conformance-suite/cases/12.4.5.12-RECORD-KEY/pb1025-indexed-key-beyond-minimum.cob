@@ -15,8 +15,8 @@
       *> record, where n equals the minimum record size specified for
       *> the file." The minimum here is 11 and the RECORD KEY occupies
       *> bytes 11-12: it begins inside the minimum and its last byte is
-      *> outside, so the entry is rejected. The rule was unenforced:
-      *> the key was sliced from past the end of a 10-byte record.
+      *> outside, so the entry is rejected. A compiler that compares
+      *> only the first byte of the key with the minimum accepts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1025NEG.
        ENVIRONMENT DIVISION.

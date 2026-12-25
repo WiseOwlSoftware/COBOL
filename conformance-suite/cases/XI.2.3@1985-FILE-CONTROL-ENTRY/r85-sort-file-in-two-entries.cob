@@ -2,8 +2,8 @@
       *> id: r85-sort-file-in-two-entries
       *> rules: [1985-SR-XI.2.3.3-1,
       *>    2014-SR-12.4.4.2-2, 2002-SR-12.3.4.2-2, SR-12.4.5.2-2]
-      *> flag: {kind: syntax, at: {from: 85}, conflict: "two file control
-      *>    entries have the file-name SRT"}
+      *> flag: {kind: syntax, at: {from: 85}, conflict: "two
+      *>    file control entries have the file-name SRT"}
       *> control: r85-sort-file-in-two-entries-control
       *> source-format: fixed
       *>---

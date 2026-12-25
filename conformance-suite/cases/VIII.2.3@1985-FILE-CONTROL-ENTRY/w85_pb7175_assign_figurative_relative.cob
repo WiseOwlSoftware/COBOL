@@ -9,8 +9,8 @@
       *> §1985:VIII.2.3.3 SR3: "Literal-1 must be a nonnumeric literal
       *> and must not be a figurative constant." The literal is the
       *> figurative constant SPACE.
-      *> From 2002 the rule stands under ALL FORMATS: "Literal-1 shall be
-      *> an alphanumeric literal", and no figurative constant
+      *> From 2002 the rule stands under ALL FORMATS: "Literal-1 shall
+      *> be an alphanumeric literal", and no figurative constant
       *> (§2023:12.4.5.2 SR4, §2014:12.4.4.2 SR4, §2002:12.3.4.2 SR4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85BNF.

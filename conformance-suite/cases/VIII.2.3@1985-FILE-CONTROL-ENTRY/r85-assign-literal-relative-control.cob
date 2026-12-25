@@ -9,8 +9,8 @@
       *> and must not be a figurative constant." The program without
       *> the violation; the control of
       *> w85_pb7175_assign_figurative_relative.
-      *> From 2002 the rule stands under ALL FORMATS: "Literal-1 shall be
-      *> an alphanumeric literal", and no figurative constant
+      *> From 2002 the rule stands under ALL FORMATS: "Literal-1 shall
+      *> be an alphanumeric literal", and no figurative constant
       *> (§2023:12.4.5.2 SR4, §2014:12.4.4.2 SR4, §2002:12.3.4.2 SR4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85BNC.
