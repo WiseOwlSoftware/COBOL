@@ -158,7 +158,7 @@ internal sealed class ScreenSectionEmitter(EmitContext ctx, NumericRenderer num,
             var arm = new List<EmitStmt>();
             arm.AddRange(Occurrences(item));
             arm.AddRange(cond.Steps(load.Steps));
-            arm.Add(b.Return(Tree.Places.Read(load.DeviceForm)));
+            arm.Add(b.Return(new OperandCharacters(num).AsString(new BoundFieldOperand(load.DeviceForm))));
             sections.Add(b.Section([item.Index], b.Block([.. arm])));
         }
         var body = b.Block(b.Switch(b.Load(b.ParamAt(0, "item", Int)), sections.ToImmutable()), b.Return(b.Constant(Str, "")));
