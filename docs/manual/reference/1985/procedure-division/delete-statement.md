@@ -188,11 +188,15 @@ REMAINS C03CLARK
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access`
 - `conformance-suite/cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access-ok`
 - `conformance-suite/cases/14.9.10-DELETE/delete_removes_the_record_read`
+- `conformance-suite/cases/14.9.10-DELETE/s14-delete-indexed-invalid-key`
+- `conformance-suite/cases/14.9.10-DELETE/s14-delete-indexed-invalid-key-ok`
+- `conformance-suite/cases/14.9.10-DELETE/s14-delete-relative-not-invalid-key`
+- `conformance-suite/cases/14.9.10-DELETE/s14-delete-relative-not-invalid-key-ok`
 - `conformance-suite/cases/14.9.10-DELETE/suite14_indexed_delete_by_key`
 - `conformance-suite/cases/14.9.9@2014-DELETE-statement/2014-SR-14_9_9_2-2`
 - `conformance-suite/cases/14.9.9@2014-DELETE-statement/2014-SR-14_9_9_2-2-ok`
