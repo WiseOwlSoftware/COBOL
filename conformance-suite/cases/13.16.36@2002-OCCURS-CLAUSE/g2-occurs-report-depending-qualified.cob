@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [A.1-159]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.36.2 SR2 - "Data-name-1 and data-name-2 may be
       *> qualified." The format 3 (report-writer) OCCURS is written

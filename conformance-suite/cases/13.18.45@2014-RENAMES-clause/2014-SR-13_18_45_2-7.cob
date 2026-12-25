@@ -1,23 +1,25 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_45_2-7
-      *> rules: [2014-SR-13.18.45.2-7]
+      *> rules: [2014-SR-13.18.45.2-7, SR-13.18.45.3-7]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-13_18_45_2-7-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.45.2 SR7 (RENAMES clause). A refusal: the rule
-      *> forbids line 8 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL2024 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r13 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.45.2 SR7 (§2023:13.18.45.3 SR7): "Data-name-2
+      *> and data-name-3 shall not be subscripted." Data-name-3 is
+      *> written T (2). A subscript can only name an element of a
+      *> table, so the OCCURS rule of the same clause is broken with
+      *> it.
+      *> Fails if the compiler looks at data-name-2 only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R7D3.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 R.
-          05 A PIC X(2).
-          05 T PIC X(2) OCCURS 3.
-       66 X1 RENAMES A THRU T(2).
+       01  R.
+           05  A PIC X(2).
+           05  T PIC X(2) OCCURS 3.
+<<     66  X1 RENAMES A THRU T (2).
        PROCEDURE DIVISION.
-       MAIN-PARA.
+       MAIN-P.
            DISPLAY "RAN".
            STOP RUN.
