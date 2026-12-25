@@ -4,4 +4,5 @@
  "pairs": [
   {"test": "c13d-vstat-zero-length-literal", "test-digest": "c38feeca2fc80501", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb169-goback-status-zero-length-literal", "test-digest": "9c506eb62a540ecf", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb169-status-zero-length-literal", "test-digest": "58aa7b1e33a0da47", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb169-status-zero-length-literal", "test-digest": "58aa7b1e33a0da47", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "release-from-zero-length-literal-item", "test-digest": "f6124bf8d31870ba", "shows": ["rule"], "how": "read", "reader": "opus"}]}

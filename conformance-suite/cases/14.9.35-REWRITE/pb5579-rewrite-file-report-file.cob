@@ -2,8 +2,10 @@
       *> id: pb5579-rewrite-file-report-file
       *> rules: [SR-14.9.35.3-11, 2002-SR-14.8.33.2-11,
       *>    2014-SR-14.9.33.2-10]
+      *> requires: [A.3-35, A.4.11, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb5579-rewrite-file-report-file-control
       *>---
       *> kb/Work PB5579 - §2002:14.8.33.2 SR11 "File-name-1 shall not reference a report file or a sort-merge file description
       *> entry" (§2023:14.9.35.3 SR11): REWRITE FILE names a report file. Expected: COBOL2577.
@@ -27,5 +29,5 @@
           05 COLUMN 1 PIC X(3) VALUE "ABC".
        PROCEDURE DIVISION.
        MAIN.
-           REWRITE FILE RPF FROM W10.
+<<         REWRITE FILE RPF FROM W10.
            STOP RUN.

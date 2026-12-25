@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_22_2-13
-      *> rules: [2014-SR-14.9.22.2-13]
+      *> rules: [2014-SR-14.9.22.2-13, 2002-SR-14.8.22.2-13,
+      *>    SR-14.9.23.3-13]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_22_2-13-control
       *>---
       *> §2014:14.9.22.2 SR13 (INVOKE statement). A refusal: the rule
       *> forbids line 23 of the program below, and WiseOwl refuses it at
@@ -31,7 +33,7 @@
        01 G TYPE T.
        01 P TYPE V.
        PROCEDURE DIVISION.
-           INVOKE SELF "GIVEG" RETURNING G
+<<         INVOKE SELF "GIVEG" RETURNING G
            DISPLAY "DONE"
            GOBACK.
        END METHOD RUNIT.

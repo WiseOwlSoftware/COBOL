@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2mov04_literal_to_strong_group
-      *> rules: [2002-SR-14.8.24.2-2]
+      *> rules: [2002-SR-14.8.24.2-2, 2014-SR-14.9.24.2-2,
+      *>    SR-14.9.25.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2mov04_literal_to_strong_group-control
       *>---
       *> §2002:14.8.24.2 SR2 - "If identifier-2 references a strongly-
       *>   typed group item, identifier-1 shall be specified and be
@@ -18,7 +20,10 @@
           05 TA PIC X(3).
           05 TB PIC 9(2).
        01 SG TYPE TS.
+       01 SH TYPE TS.
        PROCEDURE DIVISION.
        MAIN.
-           MOVE "ABC12" TO SG.
+           MOVE "XYZ" TO TA OF SH.
+           MOVE 34 TO TB OF SH.
+<<         MOVE "ABC12" TO SG.
            STOP RUN.

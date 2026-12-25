@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1136-invoke-self-method
-*> rules: [SR-14.9.23.3-4, 2014-SR-14.9.22.2-4]
+*> rules: [SR-14.9.23.3-4, 2014-SR-14.9.22.2-4, 2002-SR-14.8.22.2-4]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1136-invoke-self-method-control
 *>---
       *> ISO §2023:14.9.23.3 SR4g: "If identifier-1 references the predefined
       *> object reference SELF and the method containing the INVOKE statement
@@ -30,7 +31,7 @@
        METHOD-ID. WORK.
        PROCEDURE DIVISION.
        MAIN.
-           INVOKE SELF "NOPE".
+           INVOKE SELF "NOPE".  *> <<
        END METHOD WORK.
        END OBJECT.
        END CLASS PB1136C5.

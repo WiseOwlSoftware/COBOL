@@ -460,8 +460,10 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-140 conformance-suite test(s) name a rule of this entry in their header:
+152 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input`
+- `conformance-suite/cases/14.8.26@2002-OPEN-STATEMENT/open-report-file-input-control`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
@@ -490,6 +492,8 @@ THREE
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf24_12`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf25_03`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_f19_04`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/open-extend-indexed-random-control`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-11-use-85`
 - `conformance-suite/cases/VII.3.6@1985-LABEL-RECORDS-CLAUSE/1985-GR-VII_3_6_1-p1`
@@ -528,6 +532,12 @@ THREE
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_bf25_01`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_01`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/g85_f19_02`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-extend-multiple-file-reel`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-extend-multiple-file-reel-control`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-extend-with-linage`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-extend-with-linage-control`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-reversed-relative-file`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/open-reversed-relative-file-control`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5200_use_mode_of_open_refused_closed_with_lock_38`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5200_use_mode_of_open_refused_closed_with_lock_38-use-85`
 - `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5815_print_file_not_read_back_85`
@@ -574,6 +584,8 @@ THREE
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f19_03`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f20_04`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/g85_f20_04-use-85`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/open-extend-relative-random`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/open-extend-relative-random-control`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
 - `conformance-suite/cases/VIII.4.6@1985-REWRITE-STATEMENT/g85_bf26_03-use-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/1985-GR-XI_4_1_4-11`

@@ -1,0 +1,14 @@
+{"rule-digest": "b1869e11083a9eeb",
+ "parts": [
+  {"id": "advancing", "text": "ADVANCING", "observable": "yes", "restricts": "yes"},
+  {"id": "at-end", "text": "AT END", "observable": "yes", "restricts": "yes"},
+  {"id": "next", "text": "NEXT", "observable": "yes", "restricts": "yes"},
+  {"id": "not-at-end", "text": "NOT AT END", "observable": "yes", "restricts": "yes"},
+  {"id": "previous", "text": "PREVIOUS", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "read-phrase-random-access", "test-digest": "bd3a332679a9a80a", "shows": ["next"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-advancing", "test-digest": "5af154481ae39059", "shows": ["advancing"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-at-end", "test-digest": "99d4b8da42ff0e66", "shows": ["at-end"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-next", "test-digest": "8949d221e4c2fb1d", "shows": ["next"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-not-at-end", "test-digest": "523471071aa4373d", "shows": ["not-at-end"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-previous", "test-digest": "7a95ffb9c690c908", "shows": ["previous"], "how": "read", "reader": "opus"}]}

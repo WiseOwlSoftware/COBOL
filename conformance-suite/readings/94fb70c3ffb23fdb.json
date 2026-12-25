@@ -1,0 +1,5 @@
+{"rule-digest": "94fb70c3ffb23fdb",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "open-no-rewind-with-extend", "test-digest": "fae051ce17e35d99", "shows": ["rule"], "how": "read", "reader": "opus"}]}

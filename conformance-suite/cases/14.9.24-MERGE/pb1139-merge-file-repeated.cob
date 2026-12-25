@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1139-merge-file-repeated
-      *> rules: [SR-14.9.24.3-7, 2014-SR-14.9.23.2-7]
+      *> rules: [SR-14.9.24.3-7, 2014-SR-14.9.23.2-7,
+      *>    2002-SR-14.8.23.2-7, 1985-SR-XI.4.1.3-7]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb1139-merge-file-repeated-control
       *>---
       *> kb/Work PB1139 - A FILE-NAME REPEATED WITHIN A MERGE IS REFUSED.
       *>   cite.py --check 14.9.24.3 "File-names shall not be repeated within the MERGE statement." ->
@@ -23,7 +25,7 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 SK PIC X(4).
+          05 SK PIC 9(4).
        SD SW2.
        01 SR2.
           05 SK2 PIC X(4).
@@ -36,5 +38,5 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           MERGE SW ASCENDING KEY SK USING F1 F1 GIVING F3
+<<         MERGE SW ASCENDING KEY SK USING F1 F1 GIVING F3
            STOP RUN.

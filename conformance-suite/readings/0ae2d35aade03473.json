@@ -1,6 +1,9 @@
 {"rule-digest": "0ae2d35aade03473",
  "parts": [
-  {"id": "sender", "text": "identifier-1 or literal-1 must be allowed as the sending operand of a MOVE to the record", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-1", "text": "dentifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-1", "text": "literal-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_51_3-6", "test-digest": "a33c4cd20a9839ef", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c25-rewrite-from-invalid-move-sender", "test-digest": "aa9cd5860e9f8fde", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-numeric-literal-to-alphabetic", "test-digest": "eac739339cdeb965", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "suite14_variable_length_group_moves_control", "test-digest": "198e16786588f03b", "shows": [], "how": "read", "reader": "opus"}]}

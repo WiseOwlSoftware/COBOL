@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1c18-merge-collating-alnum-is-national
-      *> rules: [SR-14.9.24.3-5, 2014-SR-14.9.23.2-5]
+      *> rules: [SR-14.9.24.3-5, 2014-SR-14.9.23.2-5,
+      *>    2002-SR-14.8.23.2-5]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c18-merge-collating-alnum-is-national-control
       *>---
       *> ISO §2023:14.9.24.3 SR5 — MERGE COLLATING SEQUENCE IS NN where
       *> alphabet-name-1 NN is a FOR NATIONAL alphabet.
@@ -36,10 +38,9 @@
        FD  FO.
        01  FO-REC        PIC X(5).
        SD  SM.
-       01  SM-REC        PIC X(5).
+       01  SM-REC        PIC 9(5).
        PROCEDURE DIVISION.
        MAIN-P.
-           MERGE SM ON ASCENDING KEY SM-REC
-               COLLATING SEQUENCE IS NN
+<<         MERGE SM ASCENDING SM-REC COLLATING SEQUENCE NN
                USING F1 F2 GIVING FO.
            STOP RUN.

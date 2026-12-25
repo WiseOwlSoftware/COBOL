@@ -1,0 +1,5 @@
+{"rule-digest": "afb602e3e9436f90",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "release-subordinate-item-of-sort-record", "test-digest": "d695fad96495c9a5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

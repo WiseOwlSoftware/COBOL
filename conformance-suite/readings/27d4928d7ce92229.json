@@ -1,10 +1,12 @@
 {"rule-digest": "27d4928d7ce92229",
  "parts": [
-  {"id": "class", "text": "Literal-1 shall be of class alphanumeric or national", "observable": "yes", "restricts": "yes"},
-  {"id": "zero-length", "text": "and shall not be a zero-length literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "class", "text": "literal-1 shall be of class alphanumeric or national", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-length", "text": "literal-1 shall not be a zero-length literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-14_9_23_3-2", "test-digest": "57e0a8a51be62e61", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-14_9_23_3-2", "test-digest": "57e0a8a51be62e61", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-invoke-literal1-numeric", "test-digest": "8026248afb9f2175", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "invoke-zero-length-method-name", "test-digest": "167fc0c7d922a0e8", "shows": ["zero-length"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "invoke_method_name_through_universal_reference", "test-digest": "7ed7bed046f2647d", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14-invoke-boolean-literal", "test-digest": "94453acc4d5801ad", "shows": ["class"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_invoke_literal_class_control", "test-digest": "19582420b1956c82", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7724-invoke-zero-length-method-name", "test-digest": "cee9c3b1606c94dd", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "suite14-invoke-boolean-literal", "test-digest": "c51d1e37e1c81580", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "suite14_invoke_literal_class_control", "test-digest": "19582420b1956c82", "shows": [], "how": "read", "reader": "opus"}]}

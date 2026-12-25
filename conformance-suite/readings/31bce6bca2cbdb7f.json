@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "receive-from-output-cd", "test-digest": "98089895e3a819e0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "receive-from-output-cd-85", "test-digest": "33ebddc6447ee9bd", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "7703669dd31cce34",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "initialize-replacing-noninteger-alnum", "test-digest": "a12a5cf2d763b88e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

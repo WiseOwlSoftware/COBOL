@@ -1,16 +1,14 @@
-*>--- conformance-case
-*> id: pb1139-merge-in-declarative
-*> rules: [SR-14.9.24.3-1, 2014-SR-14.9.23.2-1]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB1139 - A MERGE IN A DECLARATIVE PROCEDURE IS REFUSED.
-      *>   cite.py --check 14.9.24.3 "A MERGE statement may appear anywhere in the procedure division except in
-      *>     imperative-statement-1 of an exception-checking PERFORM statement, or in an output procedure of another
-      *>     MERGE statement, or an input or output procedure of a file format SORT statement, or in a declarative
-      *>     procedure." -> OK §2023:14.9.24.3 SR1
-      *> The declarative half of the rule holds at every edition (Annex E.2 item 20 changed only the SORT/MERGE
-      *> procedure half, at 2023).
+      *>--- conformance-case
+      *> id: pb1139-merge-in-declarative
+      *> rules: [SR-14.9.24.3-1, 2014-SR-14.9.23.2-1,
+      *>    1985-SR-XI.4.1.3-1, 2002-SR-14.8.23.2-1]
+      *> source-format: fixed
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb1139-merge-in-declarative-control
+      *>---
+      *> The leg of §1985:XI.4.1.3 SR1, §2002:14.8.23.2 SR1,
+      *> §2014:14.9.23.2 SR1, §2023:14.9.24.3 SR1: a MERGE statement in
+      *> a declarative procedure.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1139B.
        ENVIRONMENT DIVISION.
@@ -40,8 +38,9 @@
        D1 SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON F3.
        D1P.
-           MERGE SW ASCENDING KEY SK USING F1 F2 GIVING F3.
+<<         MERGE SW ASCENDING KEY SK USING F1 F2 GIVING F3.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
+           DISPLAY "DONE".
            STOP RUN.

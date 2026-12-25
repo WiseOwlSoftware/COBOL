@@ -1,0 +1,6 @@
+{"rule-digest": "5fc5ffa379747d69",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "open-extend-indexed-random", "test-digest": "833edc6f86d55175", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "open-extend-relative-random", "test-digest": "977599041cbe56c6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

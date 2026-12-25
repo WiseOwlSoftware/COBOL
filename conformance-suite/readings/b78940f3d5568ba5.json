@@ -1,0 +1,7 @@
+{"rule-digest": "b78940f3d5568ba5",
+ "parts": [
+  {"id": "identifier-1", "text": "Identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-2", "text": "identifier-2", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "multiply-alphanumeric-multiplier", "test-digest": "248a11fb8ac1ab9b", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "multiply-by-alphanumeric-item-giving", "test-digest": "e643908564833d2a", "shows": ["identifier-2"], "how": "read", "reader": "opus"}]}

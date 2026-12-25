@@ -1,8 +1,8 @@
 {"rule-digest": "a04b5c257ec52436",
  "parts": [
-  {"id": "sort-using", "text": "USING", "observable": "yes", "restricts": "yes"},
-  {"id": "sort-giving", "text": "GIVING", "observable": "yes", "restricts": "yes"},
-  {"id": "merge", "text": "MERGE", "observable": "yes", "restricts": "yes"}],
+  {"id": "sort-using", "text": "not for a file in the USING phrase of SORT", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-giving", "text": "not for a file in the GIVING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "merge", "text": "not for a file of a MERGE statement", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "e85-idx-merge-giving-random", "test-digest": "4e94f6fe98e1ed48", "shows": ["merge"], "how": "read", "reader": "sonnet"},
   {"test": "e85-idx-merge-giving-random-control", "test-digest": "ba2a7b1cc04e9bcd", "shows": [], "how": "read", "reader": "sonnet"},

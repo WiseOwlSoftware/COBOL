@@ -1,0 +1,9 @@
+{"rule-digest": "e6934b333858bae6",
+ "parts": [
+  {"id": "identifier-3", "text": "If Identifier-3", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-4", "text": "identifier-4", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-5", "text": "identifier-5", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_22_2-13", "test-digest": "4b37c72a264ae136", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "invoke-active-class-group-by-content", "test-digest": "d184203ea58f6d8a", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "invoke-active-class-group-by-reference", "test-digest": "e98987300ced1671", "shows": ["identifier-3"], "how": "read", "reader": "opus"}]}

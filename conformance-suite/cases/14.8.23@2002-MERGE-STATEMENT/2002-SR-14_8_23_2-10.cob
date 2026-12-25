@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_23_2-10
-      *> rules: [2002-SR-14.8.23.2-10, 2014-SR-14.9.23.2-10]
+      *> rules: [2002-SR-14.8.23.2-10, 2014-SR-14.9.23.2-10,
+      *>    SR-14.9.24.3-10, 1985-SR-XI.4.1.3-10]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: 2002-SR-14_8_23_2-10-control
       *>---
       *> §2002:14.8.23.2 SR10 (MERGE statement). A refusal: the rule
       *> forbids line 47 of the program below, and WiseOwl refuses it at
@@ -39,23 +41,23 @@
        SD  SW.
        01  SW-REC.
            05 SW-DATA  PIC X(3).
-           05 SW-KEY   PIC X(3).
+           05 SW-KEY   PIC 9(3).
            05 SW-REST  PIC X(2).
        WORKING-STORAGE SECTION.
        01  EOF-SW PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN1
-           MOVE "AAA30011" TO IN1-REC
+           MOVE "AAA10011" TO IN1-REC
            WRITE IN1-REC
-           MOVE "CCC10033" TO IN1-REC
+           MOVE "CCC30033" TO IN1-REC
            WRITE IN1-REC
            CLOSE IN1
            OPEN OUTPUT IN2
            MOVE "BBB20022" TO IN2-REC
            WRITE IN2-REC
            CLOSE IN2
-           MERGE SW ON ASCENDING KEY SW-KEY
+<<         MERGE SW ON ASCENDING KEY SW-KEY
                USING IN1 IN2
                GIVING OUTF
            OPEN INPUT OUTF

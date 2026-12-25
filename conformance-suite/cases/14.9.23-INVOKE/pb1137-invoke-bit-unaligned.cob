@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1137-invoke-bit-unaligned
-*> rules: [SR-14.9.23.3-12, 2014-SR-14.9.22.2-12]
+*> rules: [SR-14.9.23.3-12, 2014-SR-14.9.22.2-12, 2002-SR-14.8.22.2-12]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1137-invoke-bit-unaligned-control
 *>---
       *> kb/Work PB1137 - ISO 14.9.23.3 SR12: a bit data item passed BY
       *> REFERENCE shall be aligned on a byte boundary. B2 starts at bit 1
@@ -22,7 +23,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB1137N3K "NEW" RETURNING O.
-           INVOKE O "TAKEB" USING B2.
+           INVOKE O "TAKEB" USING B2.  *> <<
            STOP RUN.
        END PROGRAM PB1137N3.
 

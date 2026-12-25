@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: apply-commit-open-sharing
 *> rules: [SR-14.9.27.3-7]
+*> requires: [A.3-6, A.4.3, A.4.7]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: apply-commit-open-sharing-control
 *>---
 *> THE WITNESS FOR SR-14.9.27.3-7.
 *> THE RULE (ISO 14.9.27.3 SR7): "The sharing phrase shall not be specified for a file subject to an APPLY
@@ -31,6 +33,6 @@
        FD F.
        01 F-REC PIC X(10).
        PROCEDURE DIVISION.
-           OPEN INPUT SHARING WITH ALL OTHER F.
+           OPEN INPUT SHARING WITH ALL OTHER F.  *> <<
            CLOSE F.
            STOP RUN.

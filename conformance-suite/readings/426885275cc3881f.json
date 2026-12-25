@@ -1,0 +1,10 @@
+{"rule-digest": "426885275cc3881f",
+ "parts": [
+  {"id": "literal-5", "text": "The size of literal-5", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-7", "text": "the data item referenced by identifier-7", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-4", "text": "the size of literal-4", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-6", "text": "the data item referenced by identifier-6", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "inspect-converting-shorter-item", "test-digest": "a2d0fc42fc39ea9b", "shows": ["literal-5", "identifier-6"], "how": "read", "reader": "opus"},
+  {"test": "inspect-converting-to-shorter-item", "test-digest": "021b2eb6deff7a0a", "shows": ["identifier-7", "literal-4"], "how": "read", "reader": "opus"},
+  {"test": "r02-inspect-converting-literal-sizes", "test-digest": "8b8fc9cca84848d1", "shows": ["literal-5", "literal-4"], "how": "read", "reader": "opus"}]}

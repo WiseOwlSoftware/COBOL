@@ -1,0 +1,7 @@
+{"rule-digest": "cf3c9fa426ec894d",
+ "parts": [
+  {"id": "set", "text": "a SET statement with identifier-2 as the sending operand and an item of the specified category as the receiving operand shall be valid", "observable": "yes", "restricts": "yes"},
+  {"id": "move", "text": "a MOVE statement with identifier-2 or literal-1 as the sending item and an item of the specified category as the receiving operand shall be valid", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "initialize-replacing-noninteger-alnum", "test-digest": "a12a5cf2d763b88e", "shows": ["move"], "how": "read", "reader": "opus"},
+  {"test": "pb3817-initialize-replacing-restricted-data-pointer", "test-digest": "a74deed46d72e2ac", "shows": ["set"], "how": "read", "reader": "opus"}]}
