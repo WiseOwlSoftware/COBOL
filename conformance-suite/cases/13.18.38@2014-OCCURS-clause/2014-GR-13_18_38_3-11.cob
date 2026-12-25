@@ -13,12 +13,16 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> PICTURE, VALUE, BLANK WHEN ZERO, SIGN, JUSTIFIED, PRESENT WHEN, GROUP
       *> INDICATE, USAGE and SUM act alike on each repetition.
-      *> The last line has the VARYING clause: the SOURCE then gives each
+      *> The last three lines have the VARYING clause: the SOURCE then gives each
       *> repetition a value of its own. Without it one value stands in
-      *> both. An item of usage national is not shown: how its characters
+      *> both. In line 8 the condition of PRESENT WHEN is false for the
+      *> second repetition only, and in line 9 each repetition has a sum
+      *> counter with an addend of its own, added once, by GENERATE DET7
+      *> (§2014:13.18.54.3 GR7 c). An item of usage national is not shown: how its characters
       *> stand in the columns is the implementor's (§2014:13.18.14.3 GR2).
       *> Fails if a clause acts on the first repetition only, or VARYING
-      *> does not change the counter.
+      *> does not change the counter, or the condition or the addend is
+      *> evaluated once for all repetitions.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPT1.
        ENVIRONMENT DIVISION.
@@ -41,6 +45,8 @@
        01  WS-A PIC X VALUE "A".
        01  WS-F PIC X VALUE "Y".
        01  WS-L-E PIC Z9.
+       01  WS-T VALUE "479".
+           02  WS-TE PIC 9 OCCURS 3 TIMES.
        REPORT SECTION.
        RD  R PAGE LIMIT 40 LINES.
        01  DET TYPE DE LINE PLUS 1.
@@ -65,6 +71,12 @@
        01  DET5 TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC 9 OCCURS 3 TIMES STEP 2 VARYING WS-U
                SOURCE WS-U.
+       01  DET6 TYPE DE LINE PLUS 1.
+           02  COLUMN 1 PIC 9 OCCURS 3 TIMES STEP 2 VARYING WS-V
+               SOURCE WS-V PRESENT WHEN WS-V NOT = 2.
+       01  DET7 TYPE DE LINE PLUS 1.
+           02  COLUMN 1 PIC 99 OCCURS 3 TIMES STEP 3 VARYING WS-W
+               SUM WS-TE (WS-W) UPON DET7.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT.
@@ -77,6 +89,8 @@
            GENERATE DET2.
            GENERATE DET4.
            GENERATE DET5.
+           GENERATE DET6.
+           GENERATE DET7.
            TERMINATE R.
            CLOSE PRT.
            OPEN INPUT CHK.
