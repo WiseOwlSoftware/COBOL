@@ -165,8 +165,9 @@ SEA PORT
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
+60 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.40-SORT/suite14_sort_giving_opened_after_input`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb5924-udw-chars-legal-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-GR-IV_4_3_8_2_4-1`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
@@ -194,6 +195,7 @@ SEA PORT
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/w85_pb370_read_relative_invalid_key`
 - `conformance-suite/cases/X.1@1985-INTRODUCTION-TO-THE-INTER-PROGRAM-COMMUNICATION/1985-GR-X_1_1-p1`
 - `conformance-suite/cases/XI.1@1985-INTRODUCTION-OF-THE-SORT-MERGE-MODULE/1985-GR-XI_1_1-p1`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/1985-GR-XI_4_4_4-9`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
 - `conformance-suite/cases/XII.1@1985-INTRODUCTION-TO-THE-SOURCE-TEXT-MANIPULATION/1985-GR-XII_1_1-p1`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/1985-FMT-XII_2_2-named-libraries`
