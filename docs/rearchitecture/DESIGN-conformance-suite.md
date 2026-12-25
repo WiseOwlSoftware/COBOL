@@ -522,6 +522,15 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   would refuse a portable test.
 - **The screen format of DISPLAY is not judged by its items' classes**, since its text is not compared (`result-lines`,
   above).
+- **A test that runs nowhere is judged by its text alone** (`program_reading._portability`). A flagged test accepted at no edition has no
+  output and no result, so what a run would show (`display_issues`, `UPON` included) and what a result depends on (`storage_issues`,
+  `collating_issues`, `initialization_issues`, and the reads of an order in `ordering_issues`) are without object in it: the DISPLAY of an
+  item of class pointer can be its violation. The rules about the source text stay: margin R, the names the implementor supplies, the extended
+  letters, an undeclared library text. So does the THRU range of nonnumeric literals, because its order is a syntax rule "when literal-2 is of class
+  alphanumeric or national, and the runtime collating sequence is known" (§2023:13.18.63.3 SR26b): where the program does not fix the
+  sequence, one implementation sees a violation and another a legal range. The rules that read the editions a test is accepted at (its usages, its
+  system-names, a relation of literals only) have none to read. The control is accepted, so it has the whole lint, and a test accepted at one
+  edition and flagged at another runs and has it too.
 - **The lint judges only what a run can execute** (`cobol_source.reachable_procedure`, used by `display_issues`,
   `collating_issues` and `ordering_issues`). A paragraph or section is not judged when no other token of the procedure
   division names it and control cannot fall into it: the procedure before it is itself unjudged, or its last sentence
@@ -570,8 +579,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   numeric-edited, or unsigned or separately signed display numeric, and none is SYNCHRONIZED ("The effect of this clause
   is defined by the implementor", §2023:13.18.55.4 GR 9). An item whose storage another entry describes (REDEFINES, the
   records of one FD, SAME RECORD AREA) is judged by that entry too. The lint reads declarations, not data flow, and
-  refuses `UPON` (but for a name that no SPECIAL-NAMES paragraph holds in a test accepted at no edition: the violation
-  itself, §2023:14.9.11.3 SR2), fixed-form text past column 72 and any name it cannot classify. As first measured, 1,084 of 2,869
+  refuses `UPON` any device but SUITE-DISPLAY-DEVICE's, fixed-form text past column 72 and any name it cannot classify. As first measured, 1,084 of 2,869
   accepted tests pass it.
 - **The lint judges where a value's bytes came from** (`cobol_source.storage_issues`). An
   item whose representation is the implementor's (computational, binary, packed, a sign that is not separate:
@@ -1774,7 +1782,7 @@ that is not observable; a screen that says a part is shown; and a restricting pa
 the part is `distinguishable: no` and the test is accepted at 85. A stale pair is counted and never refused, so an edit never waits for a reader.
 
 **Recording.** `readings.py record FILE...` takes JSON lines, one reading of one row at one edition (`edition`, `row`, `test`, `shows` as part
-ids or `"all"`, `how`, `reader`, and `parts` where the reader divides the rule), and writes all of them or none. It refuses a test that is not
+ids or `"all"`, `how`, `reader`, `parts` where the reader divides the rule, and `note`, a remark for a person that is dropped), and writes all of them or none. It refuses a test that is not
 cleared for the row at the edition and, where the line states the `test-digest` the reader saw, a test changed since. Readings of one text and
 test at several rows make one pair, which shows what all of them say.
 
