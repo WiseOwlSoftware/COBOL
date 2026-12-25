@@ -11,8 +11,9 @@
   {"id": "currency-sign", "text": "the currency sign itself represents the currency string", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-13", "test-digest": "ebd9291f32f724f6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["currency-sign"], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["chars", "inserted", "s-v", "suppress", "currency"], "how": "read", "reader": "opus"},
   {"test": "picture-32-digit-positions-with-p-flagged", "test-digest": "d3455059daa9e7ce", "shows": ["p-maximum"], "how": "read", "reader": "opus"},
   {"test": "picture-edited-sender-with-p-to-an-edited-receiver", "test-digest": "929d5c26f63cf68f", "shows": ["p-edited-sender"], "how": "read", "reader": "opus"},
   {"test": "picture_31_digit_positions_with_p", "test-digest": "fb8a650ef8fd505f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "c41b7a52e632afce", "shows": ["p", "p-edited-sender", "s-v"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "e6e6088bc4bad8c6", "shows": ["p", "p-edited-sender", "s-v"], "how": "read", "reader": "opus"}]}

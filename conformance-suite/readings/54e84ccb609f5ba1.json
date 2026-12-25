@@ -11,4 +11,5 @@
   {"test": "2014-SR-12_3_7_2-16-2", "test-digest": "64ff4fafbe3b0dc5", "shows": ["property-name-1"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-16-2-control", "test-digest": "99f4aa1565fab81d", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_7_2-16-control", "test-digest": "a4be6c0a2b5d99b8", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "as_phrase_of_each_specifier", "test-digest": "643036b17044c01a", "shows": ["class", "literal-over-name"], "how": "read", "reader": "opus"},
   {"test": "property_of_an_interface_without_its_class", "test-digest": "c6b8be633c21e121", "shows": ["interface"], "how": "read", "reader": "opus"}]}

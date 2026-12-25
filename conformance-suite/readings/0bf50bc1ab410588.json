@@ -9,6 +9,6 @@
   {"id": "incomplete", "text": "c) NOTE: valid but incomplete characters give LENGTH + 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["zero", "first-error", "after-spaces", "only-spaces"], "how": "read", "reader": "opus"},
-  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["long"], "how": "read", "reader": "opus"},
+  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["zero", "long"], "how": "read", "reader": "opus"},
   {"test": "pb9181_test_numval_c_partly_matching_currency", "test-digest": "f902a9ea84a14ab6", "shows": ["first-error", "incomplete"], "how": "read", "reader": "opus"},
   {"test": "test_numval_c_of_national_arguments", "test-digest": "2a6a395518f3d055", "shows": ["zero", "first-error", "zero-length", "incomplete"], "how": "read", "reader": "opus"}]}

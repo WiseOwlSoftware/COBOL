@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_35_3-7", "test-digest": "a7a12eef0921870c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "SR-14_9_35_3-7", "test-digest": "8c607da11e75ed43", "shows": ["rule"], "how": "read", "reader": "opus"}]}

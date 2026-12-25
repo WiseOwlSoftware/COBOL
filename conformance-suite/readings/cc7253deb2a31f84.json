@@ -5,4 +5,6 @@
   {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_61_3-8", "test-digest": "b350ef5c1d6f79d6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-value-cd-initial-image", "test-digest": "5baadd58e099fbf8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-value-cd-initial-image", "test-digest": "5baadd58e099fbf8", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-ws-report-no-editing", "test-digest": "fa36d3cad29ae26a", "shows": ["rule", "format-2", "format-4"], "how": "read", "reader": "opus"},
+  {"test": "table_value_of_a_group_a_variable_table_and_a_blank_zero", "test-digest": "4341a64bd25e7c37", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

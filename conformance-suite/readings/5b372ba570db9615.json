@@ -20,10 +20,12 @@
   {"test": "2002-GR-14_8_24_3-4-legs", "test-digest": "87e9c5424b5790e6", "shows": ["alphanumeric-receiver", "numeric-receiver", "alphabetic", "boolean"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_24_3-4-lengths", "test-digest": "19709e2988fa46ee", "shows": ["national-conversion", "integer-sender", "boolean"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_24_3-5", "test-digest": "5b3c68737e411fb0", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
+  {"test": "g2mov18_cd_de_editing", "test-digest": "d5439c0db3acb9cc", "shows": ["numeric-receiver", "sign", "de-edit-negative"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf12_03", "test-digest": "f0375cdce1a0865e", "shows": ["sign-not-moved"], "how": "read", "reader": "opus"},
   {"test": "move_national_literal_integer_and_edited_space_fill", "test-digest": "c965f67843ffecba", "shows": ["alphanumeric-edited", "national-edited", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "pb5351_all_literal_integer_sender_2002", "test-digest": "368af077a6e11a85", "shows": ["integer-sender"], "how": "read", "reader": "opus"},
   {"test": "pb5677_figurative_digit_to_noninteger_2002", "test-digest": "13fdd2f58cc65ce2", "shows": ["sign", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "pb7691_boolean_receiver_checks_content_2002", "test-digest": "ce7bf165b02a5b2b", "shows": ["incompatible"], "how": "read", "reader": "opus"},
   {"test": "pb8560_literal_negative_zero", "test-digest": "f77da8f563258d44", "shows": ["sign"], "how": "read", "reader": "opus"},
   {"test": "pb8560_max_min_content_sign", "test-digest": "a3eb4db7d6c7b691", "shows": ["sign"], "how": "read", "reader": "opus"},
-  {"test": "suite14_move_national_group_no_editing", "test-digest": "91cfb6119512a2b3", "shows": ["national-group", "national-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_move_national_group_no_editing", "test-digest": "2d7fbea61abf3f6a", "shows": ["national-group", "national-edited", "numeric-receiver"], "how": "read", "reader": "opus"}]}

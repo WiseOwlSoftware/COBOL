@@ -7,6 +7,7 @@
   {"id": "refuse", "text": "any other argument (a numeric literal) is not permitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "byte-length-of-a-boolean-literal", "test-digest": "c7dab0c36f9a0a1e", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "byte_length_of_a_boolean_literal_control", "test-digest": "438bfea26eb88bac", "shows": ["lit"], "how": "read", "reader": "opus"},
   {"test": "g2-byte-length-argument-kinds", "test-digest": "05b3e22be73135ab", "shows": ["lit", "based", "type", "item"], "how": "read", "reader": "sonnet"},
   {"test": "lengths_of_bits_and_of_a_type", "test-digest": "b11d59d483a9c000", "shows": ["type", "item"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "f2c27dd9cea8f17d", "shows": ["lit", "based", "type", "item"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "273031ec80d633c5", "shows": ["lit", "based", "type", "item"], "how": "read", "reader": "opus"}]}

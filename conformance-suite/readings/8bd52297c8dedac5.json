@@ -4,4 +4,6 @@
   {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"},
   {"id": "combining", "text": "(combining): the characters are identified as combining, so a word may not begin or end with one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-GR-B_3_1-T1_20", "test-digest": "ba3871b66760b016", "shows": ["ends", "inside"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-B_3_1-T1_20", "test-digest": "ba3871b66760b016", "shows": ["ends", "inside"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-B_3_1-T1_20-2", "test-digest": "2b7e9145f00e224b", "shows": ["combining"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-B_3_1-T1_20-3", "test-digest": "f6dd394385b6b6b0", "shows": ["combining"], "how": "read", "reader": "opus"}]}

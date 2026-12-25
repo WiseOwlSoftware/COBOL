@@ -7,7 +7,9 @@
       *>---
       *> The control of
       *> pb994-merge-giving-indexed-first-key-descending:
-      *> the same program with the violation removed.
+      *> the first key is ASCENDING where the GIVING file is
+      *> indexed, and the second DESCENDING. The second MERGE has a
+      *> DESCENDING first key and a sequential GIVING file.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB994C-C.
        ENVIRONMENT DIVISION.
@@ -23,12 +25,13 @@
            SELECT R1 ASSIGN TO "PB994C3.dat"
                ORGANIZATION IS RELATIVE ACCESS MODE IS SEQUENTIAL
                RELATIVE KEY IS RK.
+           SELECT S1 ASSIGN TO "PB994C4.dat".
        DATA DIVISION.
        FILE SECTION.
        SD SW.
        01 SR.
           05 SK PIC 99.
-          05 SV PIC XX.
+          05 SV PIC 99.
        FD F1.
        01 FR1.
           05 IK PIC XX.
@@ -39,6 +42,8 @@
           05 IV2 PIC XX.
        FD R1.
        01 RR1 PIC X(4).
+       FD S1.
+       01 SR1 PIC X(4).
        WORKING-STORAGE SECTION.
        01 RK PIC 99.
        PROCEDURE DIVISION.
@@ -46,6 +51,9 @@
        M1.
            OPEN OUTPUT F2 R1
            CLOSE F2 R1
-           MERGE SW ASCENDING KEY SK USING F2 R1 GIVING F1
+           MERGE SW ASCENDING KEY SK DESCENDING KEY SV
+               USING F2 R1 GIVING F1
+           MERGE SW DESCENDING KEY SK
+               USING F2 R1 GIVING S1
            DISPLAY "OK"
            STOP RUN.

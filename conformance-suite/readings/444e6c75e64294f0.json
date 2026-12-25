@@ -11,4 +11,5 @@
   {"test": "c13r-source-clause-2002-legal", "test-digest": "ef082ec1b2be1618", "shows": ["equal"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-operand-count-flagged", "test-digest": "92cf3256eacf5b48", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-two-operands-not-repeating-flagged", "test-digest": "cca9f9fa110f0c4c", "shows": ["repeating"], "how": "read", "reader": "opus"},
-  {"test": "g2src04_source_suppressed_before_printed", "test-digest": "e47df29c061b6767", "shows": ["multiplied", "subordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "g2src04_source_suppressed_before_printed", "test-digest": "e47df29c061b6767", "shows": ["multiplied", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "source-fewer-operands-than-repetitions", "test-digest": "8f1383235544eb8e", "shows": ["fewer-operands"], "how": "read", "reader": "opus"}]}

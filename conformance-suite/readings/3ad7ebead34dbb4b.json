@@ -9,4 +9,5 @@
   {"test": "multiply-composite-with-the-giving-item", "test-digest": "6b9e674ab9c494e6", "shows": ["receiver"], "how": "read", "reader": "opus"},
   {"test": "multiply-composite-with-the-giving-item-control", "test-digest": "5995c7bf382371de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "multiply_composite_of_31_digits", "test-digest": "d26a179777b42198", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "multiply_composite_unlimited_under_standard_arithmetic", "test-digest": "940174d19133f424", "shows": ["standard-arithmetic"], "how": "read", "reader": "opus"},
   {"test": "suite02-composite-over-31-digits-flagged", "test-digest": "74c73c3887c68104", "shows": ["operands"], "how": "read", "reader": "opus"}]}

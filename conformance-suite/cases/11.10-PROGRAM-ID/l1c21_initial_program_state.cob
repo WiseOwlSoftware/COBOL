@@ -32,12 +32,15 @@
       *>   recursive attributes)
       *> L1C21D calls, twice: L1C21E (INITIAL; it OPENs OUTPUT its file
       *> and never CLOSEs it, adds 1 to a VALUE 0 counter, then calls
-      *> its contained non-initial L1C21F, which adds 1 to its own VALUE
-      *> 0 counter), then L1C21G (ordinary, the control).
+      *> its contained non-initial L1C21F twice, which adds 1 to its own
+      *> VALUE 0 counter), then L1C21G (ordinary, the control).
       *> Expected output, derived:
       *>   "E 1 00" — first activation: counter 0+1; OPEN OUTPUT of a
       *>              not-open connector succeeds, I-O status '00'.
       *>   "F 1"    — F's first activation: 0+1.
+      *>   "F 2"    — the second call from the same activation of E: only
+      *>              "the first time" after the CALL of E gives the
+      *>              initial state, so 1+1 (1 if every call of F did).
       *>   "G 1"    — G's first activation: 0+1.
       *>   "E 1 00" — E is INITIAL: its counter is back to VALUE 0, so
       *>              0+1 = 1 (a last-used state would print 2); its
@@ -48,7 +51,8 @@
       *>              unsuccessful and the I-O status ... '41'";
       *>              cite.py --check 14.9.27.4 -> OK  §2023:14.9.27.4 GR2).
       *>   "F 1"    — F is contained in the INITIAL program E, so
-      *>              §2023:14.6.2.3.2 2) resets it too: 1, not 2.
+      *>              §2023:14.6.2.3.2 2) resets it too: 1, not 3;
+      *>              and "F 2" follows again.
       *>   "G 2"    — G is not initial and not contained in E: its
       *>              last-used counter 1 becomes 2.
        IDENTIFICATION DIVISION.
@@ -83,6 +87,7 @@
            OPEN OUTPUT EF
            MOVE ECNT TO ECNT-E
            DISPLAY "E " ECNT-E " " EST
+           CALL "L1C21F"
            CALL "L1C21F"
            EXIT PROGRAM.
 

@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_18_4-5", "test-digest": "baf0b274ecdb9d36", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_18_4-5", "test-digest": "333fdc1ff3cb1cab", "shows": ["rule"], "how": "read", "reader": "opus"}]}

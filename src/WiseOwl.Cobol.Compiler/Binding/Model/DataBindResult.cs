@@ -38,6 +38,9 @@ internal sealed class DataBindResult
     /// <summary>The report description entries the element declares and the GLOBAL ones it inherits (<see cref="ReportScope"/>).</summary>
     public required ReportScope Reports { get; init; }
 
+    /// <summary>The screen records the element declares and the GLOBAL ones it inherits (<see cref="ScreenSection.ScreenScope"/>).</summary>
+    public ScreenSection.ScreenScope Screens { get; init; } = new();
+
     /// <summary>The element's checking flags (<see cref="Model.UnitChecking"/>).</summary>
     public required UnitChecking UnitChecking { get; init; }
 
@@ -117,6 +120,14 @@ internal sealed record ConfigurationFacts(
     /// <summary>The PROGRAM COLLATING SEQUENCE for alphanumeric comparisons (ISO §2023:12.3.6.4 GR9) when it needs a carrier, or null
     /// (<c>ConfigurationSlice.Collating</c>).</summary>
     public AlphabetDef? Collating => CollatingSequence?.NonIdentity;
+
+    /// <summary>The CRT status item and the cursor locator the SPECIAL-NAMES paragraph names (ISO §2023:12.3.7.3 SR29, SR30), which
+    /// every ACCEPT screen statement of the element stores through (<c>ConfigurationSlice.Screen</c>).</summary>
+    public Bound.ScreenSpecialNames Screen { get; init; } = Bound.ScreenSpecialNames.None;
+
+    /// <summary>The characters of every currency string the element's CURRENCY SIGN clauses define (ISO §2023:12.3.7.4 GR13), the
+    /// implied one included: what an operator may key as currency in a numeric-edited screen field (§2023:14.9.1.4 GR20).</summary>
+    public string CurrencyStrings { get; init; } = "";
 }
 
 /// <summary>The LINKAGE / EXTERNAL facts of one source element a backend reads, the read-only views

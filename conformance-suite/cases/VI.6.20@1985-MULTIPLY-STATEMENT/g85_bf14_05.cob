@@ -19,6 +19,11 @@
       *> error on W is missed, W is changed, or P (no size error) is not
       *> stored; L8 if NOT ON SIZE ERROR is not taken; L9 if END-MULTIPLY
       *> does not end the conditional MULTIPLY inside the IF.
+      *> L10, GR1 again (§1985:VI.6.20.4 GR1): "in the left-to-right
+      *> order in which identifier-2 is
+      *> specified": I is 2 when T (I) is multiplied, so the second
+      *> digit of TG, 4, becomes 8. In another order the first digit
+      *> becomes 2 (243).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF1405.
        DATA DIVISION.
@@ -33,6 +38,9 @@
        01 V2 PIC 9 VALUE 3.
        01 P PIC 99 VALUE 5.
        01 W PIC 99 VALUE 50.
+       01 I PIC 9 VALUE 1.
+       01 TG VALUE "143".
+          05 T PIC 9 OCCURS 3 TIMES.
        01  A-E PIC Z9.
        01  B-E PIC Z9.
        01  C-E PIC Z9.
@@ -80,4 +88,6 @@
                MOVE X TO X-E
                DISPLAY "L9 " X-E
            END-IF.
+           MULTIPLY 2 BY I T (I).
+           DISPLAY "L10 " TG.
            STOP RUN.

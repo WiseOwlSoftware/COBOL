@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: repository-program-specifier-of-a-function
-      *> rules: [GR-8.13-p1, 2014-GR-8.13-p1, 2002-GR-8.13-p1]
+      *> rules: [GR-8.13-p1, 2014-GR-8.13-p1, 2002-GR-8.13-p2]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the rule of the
       *>    program-specifier is a syntax rule"}
       *> control: repository_program_by_its_externalized_name
@@ -8,7 +8,7 @@
       *> compilations: ["C8BRFN.cbl update", "{self}"]
       *> source-format: fixed
       *>---
-      *> §2023:8.13 p1: the external repository has "the type of the
+      *> §2023:8.13 p1 (§2002:8.13 p2): the external repository has "the type of the
       *> source unit - program, function, class, or interface". C8BRFN,
       *> compiled first with the update asked for, is a function. The
       *> marked program-specifier names it, and its name shall be "the

@@ -4,4 +4,6 @@
   {"id": "date-of-integer", "text": "DATE-OF-INTEGER uses them", "observable": "yes", "restricts": "no"},
   {"id": "day-of-integer", "text": "DAY-OF-INTEGER uses them", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2-day-of-integer-julian-form", "test-digest": "ac2f8ae1eabbaed5", "shows": ["day-of-integer"], "how": "read", "reader": "opus"},
+  {"test": "l1_date_of_integer_standard_form", "test-digest": "100d3d1bf8769ff2", "shows": ["date-of-integer"], "how": "read", "reader": "opus"},
   {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["to-integer"], "how": "read", "reader": "opus"}]}

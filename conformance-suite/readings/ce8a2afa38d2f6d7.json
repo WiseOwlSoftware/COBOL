@@ -11,4 +11,7 @@
   {"test": "2002-GR-14_8_23_3-10", "test-digest": "6af8297e9ca9bbed", "shows": ["procedure"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_23_3-8", "test-digest": "f26669decd66e2a5", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_23_3-8-2", "test-digest": "c06807c16b46760f", "shows": ["release"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-8", "test-digest": "0261e87ae705fb30", "shows": ["release", "table-sort"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-8-3", "test-digest": "25efd6e35f9e0808", "shows": ["release", "in-declarative"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-8-4", "test-digest": "ecaf242caa41e234", "shows": ["merge", "by-transfer"], "how": "read", "reader": "opus"},
   {"test": "pb5612_merge_in_output_procedure_fatal_2002", "test-digest": "779c2bcfbadc0965", "shows": ["merge"], "how": "read", "reader": "opus"}]}

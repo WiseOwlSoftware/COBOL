@@ -45,21 +45,27 @@ public sealed class ScreenItemModel
 
     /// <summary>The transfer into the item, for an output item; null for an item without a source, whose initial value is the fill of
     /// its category (§2023:14.9.1.4 GR13).</summary>
-    public ScreenLoad? Load { get; init; }
+    public ScreenLoad? Load { get; internal set; }
 
     /// <summary>The transfer out of the item, for an input item.</summary>
-    public ScreenStore? Store { get; init; }
+    public ScreenStore? Store { get; internal set; }
 
     /// <summary>The temporaries that hold the occurrence numbers of the item's dimensions, outermost first, which subscript the operands
     /// of <see cref="Load"/> and <see cref="Store"/>; empty for an item in no table.</summary>
-    public IReadOnlyList<Place> Occurrences { get; init; } = [];
+    public IReadOnlyList<Place> Occurrences { get; internal set; } = [];
 }
 
 /// <summary>The transfer into a screen item: the statements of the MOVE rules (§2023:14.9.1.4 GR13, §2023:14.9.11.4 GR13), run in order,
 /// and the item whose characters are then the device form (row I4).</summary>
 /// <param name="Steps">The MOVE into the conceptual item and, for a numeric or numeric-edited item, the MOVE to the device item.</param>
 /// <param name="DeviceForm">The item that holds the device form afterwards.</param>
-public sealed record ScreenLoad(IReadOnlyList<BoundStatement> Steps, Place DeviceForm);
+public sealed record ScreenLoad(IReadOnlyList<BoundStatement> Steps, Place DeviceForm)
+{
+    /// <summary>For a numeric-edited item, the item that holds the numeric form of the value after <see cref="Steps"/>: the
+    /// characters that stand for a field the operator did not change (row I4), since the edited characters of
+    /// <see cref="DeviceForm"/> need not be an argument of NUMVAL-C. Null for every other item.</summary>
+    public Place? NumericForm { get; init; }
+}
 
 /// <summary>The transfer out of a screen item (§2023:14.9.1.4 GR22).</summary>
 /// <param name="Text">The temporary that receives the field's characters.</param>

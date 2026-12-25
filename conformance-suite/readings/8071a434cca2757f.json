@@ -6,7 +6,8 @@
   {"id": "over", "text": "a composite of the receiving data items of more than 18 digits is refused", "observable": "yes", "restricts": "yes"},
   {"id": "sending", "text": "the sending operands are not counted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-VI_6_11_3-3", "test-digest": "70741a1b4f867804", "shows": ["over"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-VI_6_11_3-3-control", "test-digest": "5f68ccf16541e3ad", "shows": ["eighteen"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": ["eighteen"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_11_3-3", "test-digest": "a5148d8eadc089a4", "shows": ["nineteen", "over"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_11_3-3-control", "test-digest": "f2bc22041baebcc4", "shows": ["eighteen", "sending"], "how": "read", "reader": "opus"},
+  {"test": "pb5075_composite_receivers_only_85", "test-digest": "b3bbff616421a701", "shows": ["eighteen", "sending"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "f32e17242bd5ab42", "shows": ["eighteen"], "how": "read", "reader": "opus"},
   {"test": "r85_divide_composite_without_remainder", "test-digest": "9c2e203905aa9fd4", "shows": ["remainder", "eighteen"], "how": "read", "reader": "opus"}]}

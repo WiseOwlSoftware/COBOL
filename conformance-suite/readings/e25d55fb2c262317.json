@@ -3,4 +3,5 @@
   {"id": "prime", "text": "in random access the value of the prime record key selects the record", "observable": "yes", "restricts": "no"},
   {"id": "alternate", "text": "in random access the value of an alternate record key selects the record", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["prime", "alternate"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["prime"], "how": "read", "reader": "opus"}]}

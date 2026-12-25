@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-control-heading-above-the-first-detail-control
-      *> rules: [1985-SR-XIII.3.8.3-8]
+      *> rules: [1985-SR-XIII.3.8.3-8, 1985-GR-XIII.3.10.8-1]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

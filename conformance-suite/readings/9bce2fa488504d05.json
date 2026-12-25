@@ -3,7 +3,8 @@
   {"id": "literal", "text": "an integer constant-name stands where a format specifies such a literal", "observable": "yes", "restricts": "no"},
   {"id": "other-class", "text": "a constant-name of another class or category stands where a format specifies a literal of that class and category", "observable": "yes", "restricts": "no"},
   {"id": "picture", "text": "an integer constant-name repeats a symbol in a picture character-string", "observable": "yes", "restricts": "no"},
-  {"id": "directive", "text": "a constant-name is not used in a compiler directive", "observable": "yes", "restricts": "yes"}],
+  {"id": "directive", "text": "a constant-name is not used in a compiler directive", "observable": "yes", "restricts": "yes"},
+  {"id": "not-an-integer", "text": "If constant-name-1 is an integer: a constant-name that is no integer does not repeat a symbol in a picture character-string", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_10_2-2", "test-digest": "53662d28441c97e6", "shows": ["directive"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_10_2-2-control", "test-digest": "f36bd36e64ba5945", "shows": [], "how": "read", "reader": "opus"},

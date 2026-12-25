@@ -13,9 +13,10 @@
       *> message-tag, object, or pointer." (The 2014 and 2002 texts
       *> state the same without message-tag.) An elementary numeric
       *> item is the operand of an ACCEPT from the device and of one
-      *> from DATE. The program that has the statements is not called.
-      *> The control of the flagged tests. Fails if either statement is
-      *> refused.
+      *> from DATE, and a group of a type that is not STRONG that of an
+      *> ACCEPT from the device: it is no strongly-typed group. The program that has the statements is not called.
+      *> The control of the flagged tests. Fails if one of the statements
+      *> is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14ACM.
        PROCEDURE DIVISION.
@@ -29,6 +30,9 @@
        01 TPT TYPEDEF STRONG.
            05 F1 PIC 9(4).
        01 V TYPE TPT.
+       01 WT TYPEDEF.
+           05 W1 PIC X(4).
+       01 WV TYPE WT.
        01 N PIC 9(8).
        01 IX USAGE INDEX.
        01 OB USAGE OBJECT REFERENCE.
@@ -39,6 +43,7 @@
        PROCEDURE DIVISION.
        P1.
            ACCEPT N.
+           ACCEPT WV.
        P2.
            ACCEPT N FROM DATE YYYYMMDD.
        END PROGRAM S14ACS.

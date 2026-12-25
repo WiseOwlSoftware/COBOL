@@ -6,7 +6,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Format 1 and 2 VALUE clauses in working storage and format 4
       *> VALUE clauses in a report group, on JUSTIFIED, BLANK WHEN ZERO
@@ -41,6 +40,9 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2VQ02.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SYMBOLIC CHARACTERS SYM-LF SYM-FF SYM-CR ARE 11 13 14.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT PRT ASSIGN TO "g2vq02.txt".
@@ -55,6 +57,7 @@
        01  WS-I   PIC 99 VALUE 0.
        01  WS-LINE PIC X(40) VALUE SPACES.
        01  W4 PIC 9(4).
+       01  W4-X PIC X(4).
        01  WJ1 PIC X(4) JUSTIFIED RIGHT VALUE "AB".
        01  WB1 PIC ZZ9 BLANK WHEN ZERO VALUE ZERO.
        01  WE1 PIC XX/XX VALUE "ABCD".
@@ -84,9 +87,11 @@
            DISPLAY "WB=[" WB (1) WB (2) "] WZ=[" WZ (1) WZ (2) "]"
            DISPLAY "WJ=[" WJ (1) WJ (2) "] WE=[" WE (1) WE (2) "]"
            COMPUTE W4 = WN (1) * 100
-           DISPLAY "WN1=" W4
+           MOVE W4 TO W4-X
+           DISPLAY "WN1=" W4-X
            COMPUTE W4 = WN (2) * 100
-           DISPLAY "WN2=" W4
+           MOVE W4 TO W4-X
+           DISPLAY "WN2=" W4-X
            OPEN OUTPUT PRT
            INITIATE R1
            GENERATE DET
@@ -103,10 +108,10 @@
            PERFORM SHOW-LINE
            STOP RUN.
        TAKE-BYTE.
-           IF CHK-REC = X"0A"
+           IF CHK-REC = SYM-LF
                PERFORM SHOW-LINE
            ELSE
-               IF CHK-REC NOT = X"0D" AND CHK-REC NOT = X"0C"
+               IF CHK-REC NOT = SYM-CR AND CHK-REC NOT = SYM-FF
                    ADD 1 TO WS-I
                    MOVE CHK-REC TO WS-LINE (WS-I:1)
                END-IF

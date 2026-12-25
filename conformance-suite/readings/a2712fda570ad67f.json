@@ -7,4 +7,5 @@
   {"test": "exit_leaves_when_from_any_nesting", "test-digest": "a17ebca7b7233f2d", "shows": ["performed"], "how": "read", "reader": "opus"},
   {"test": "exit_section_in_perform_when", "test-digest": "686aa9b55cdf8275", "shows": ["performed"], "how": "read", "reader": "opus"},
   {"test": "f3_when_exit_paragraph_section", "test-digest": "0e4c7150ddc8f061", "shows": ["performed"], "how": "read", "reader": "opus"},
+  {"test": "g2-exit-section-outside-section-ok", "test-digest": "4fe9fe0ee47941f6", "shows": ["falls-through"], "how": "read", "reader": "opus"},
   {"test": "pb405_exit_paragraph_section_in_inline_perform", "test-digest": "1235512b863f7f19", "shows": ["performed", "falls-through"], "how": "read", "reader": "opus"}]}

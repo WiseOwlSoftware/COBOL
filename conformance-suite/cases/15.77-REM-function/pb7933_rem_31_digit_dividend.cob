@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7933_rem_31_digit_dividend
-*> rules: [RV-15.77.4-1, 2002-RV-15.64.3-1]
+*> rules: [RV-15.77.4-1, 2002-RV-15.64.3-1,
+*>    2014-RV-15.6-T22.66, RV-15.6-T21.71]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

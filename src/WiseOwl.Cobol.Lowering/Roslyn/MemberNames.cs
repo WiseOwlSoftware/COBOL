@@ -15,4 +15,12 @@ internal static class MemberNames
     /// <summary>The name of the engine field of the report at <paramref name="reportIndex"/> (<c>ReportModel.CsIndex</c>), a member of its declaring program's class: a GLOBAL
     /// report (§2023:13.18.27.4 GR2) is one engine, owned by the program that declares it and reached from a contained program through <see cref="OuterField"/>.</summary>
     public static string ReportEngineField(int reportIndex) => $"__RPT_{reportIndex}";
+
+    /// <summary>The name of the engine field of the screen record numbered <paramref name="ordinal"/> (<c>ScreenModel.Ordinal</c>), a member of its declaring program's
+    /// class: a GLOBAL screen record (§2023:13.18.27.4 GR2) is one engine, reached from a contained program through <see cref="OuterField"/>. The record's generated
+    /// methods take the same stem (<see cref="ScreenMethod"/>).</summary>
+    public static string ScreenEngineField(int ordinal) => $"__SCR_{ordinal}";
+
+    /// <summary>The name of the method <paramref name="role"/> (Load, Store, Consistent, Operand) of the screen record numbered <paramref name="ordinal"/>.</summary>
+    public static string ScreenMethod(int ordinal, string role) => $"__SCR_{ordinal}_{role}";
 }

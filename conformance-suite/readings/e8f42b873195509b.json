@@ -8,6 +8,6 @@
  "pairs": [
   {"test": "2002-SR-8_7_1-p1-legal", "test-digest": "6fc3ad1b5ab32b45", "shows": ["product-sum", "division-sum"], "how": "read", "reader": "opus"},
   {"test": "g85_bf14_01", "test-digest": "f6826ff6811833c8", "shows": ["unary-first", "power-product", "product-sum"], "how": "read", "reader": "opus"},
-  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["unary-first", "power-product", "product-sum"], "how": "read", "reader": "opus"},
+  {"test": "pb158_arith_precedence_spine", "test-digest": "c52bf6ade98582fe", "shows": ["unary-first", "power-product", "product-sum"], "how": "read", "reader": "opus"},
   {"test": "pb2017_arithmetic_operator_spacing", "test-digest": "9d45c9ae5fdfc511", "shows": ["power-division", "product-sum"], "how": "read", "reader": "opus"},
   {"test": "pb7030_arith_order_and_pairs_85", "test-digest": "fd58dfb4646bcb1c", "shows": ["power-product", "product-sum"], "how": "read", "reader": "opus"}]}

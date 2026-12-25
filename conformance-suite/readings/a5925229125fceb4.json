@@ -7,6 +7,7 @@
   {"id": "retained-national", "text": "all characters of the computer's coded character set shall be retained in ... national literals", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-6-2-2", "test-digest": "87e6ccfb5662c104", "shows": ["converted", "longer"], "how": "read", "reader": "opus"},
+  {"test": "fixed_form_literals_keep_their_characters", "test-digest": "321d9a1b959a18f9", "shows": ["retained-alphanumeric", "retained-national"], "how": "read", "reader": "opus"},
   {"test": "logical_line_longer_than_a_free_form_line", "test-digest": "bda817c8eff199c3", "shows": ["converted", "longer"], "how": "read", "reader": "opus"},
   {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["converted"], "how": "read", "reader": "opus"},
   {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["converted"], "how": "read", "reader": "opus"}]}

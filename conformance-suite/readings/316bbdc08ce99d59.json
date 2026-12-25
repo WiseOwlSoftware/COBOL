@@ -6,6 +6,8 @@
   {"id": "giving-report", "text": "file-name-3 is not for a report file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-8", "test-digest": "8245f601043270b4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_36_2-8", "test-digest": "9eee8958ac06d494", "shows": ["using-report"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_36_2-8-control", "test-digest": "ef1be91b65ced0bd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_40_3-8", "test-digest": "bfd2fbd5dca651b1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1171-sort-merge-report-file", "test-digest": "1e55f5aeb345120b", "shows": ["giving-report"], "how": "read", "reader": "opus"},
   {"test": "pb1171-sort-merge-report-file-control", "test-digest": "1ad437de4ffca348", "shows": [], "how": "read", "reader": "opus"},

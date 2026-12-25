@@ -12,4 +12,6 @@
  "pairs": [
   {"test": "2002-RV-15_5-T22_46", "test-digest": "0f53b0af5c435728", "shows": ["alph", "anum", "int", "nat", "num", "type"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_51-T1_3-2", "test-digest": "aefee79d63e585d7", "shows": ["index", "type"], "how": "read", "reader": "opus"},
-  {"test": "g2-arg-index-pointer", "test-digest": "0a7e9b8282f675d1", "shows": ["index", "type"], "how": "read", "reader": "opus"}]}
+  {"test": "character_functions_by_the_class_of_the_argument", "test-digest": "913a09993de475ad", "shows": ["alph", "nat", "type-nat"], "how": "read", "reader": "opus"},
+  {"test": "g2-arg-index-pointer", "test-digest": "0a7e9b8282f675d1", "shows": ["index", "type"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "type-int"], "how": "read", "reader": "opus"}]}

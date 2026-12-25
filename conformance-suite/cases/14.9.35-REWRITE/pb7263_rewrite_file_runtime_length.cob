@@ -45,6 +45,11 @@
       *> of the implementor's run-time-length carrier, not by the value
       *> it holds, is refused '44' where the length is equal, or
       *> replaces the record where it is not.
+      *> NLITERAL: by GR9 the implicit record has the class, category,
+      *> usage and length of literal-1. N"efgh" is national and has the 4
+      *> national positions of NREC, so the status is 00 and NREC holds
+      *> efgh. A compiler that takes the literal as alphanumeric releases
+      *> 4 alphanumeric characters: 44, or another content.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7263RW.
        ENVIRONMENT DIVISION.
@@ -129,5 +134,18 @@
                MOVE ALL "?" TO NREC-E
            END-IF
            DISPLAY NREC-E
+           CLOSE NFILE
+           OPEN I-O NFILE
+           READ NFILE
+           REWRITE FILE NFILE FROM N"efgh"
+           DISPLAY "NLITERAL " FS
+           CLOSE NFILE
+           OPEN INPUT NFILE
+           READ NFILE
+           IF NREC = N"efgh"
+               DISPLAY "EFGH"
+           ELSE
+               DISPLAY "OTHER CONTENT"
+           END-IF
            CLOSE NFILE
            STOP RUN.

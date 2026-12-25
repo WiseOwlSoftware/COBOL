@@ -7,5 +7,5 @@
   {"id": "varying", "text": "with VARYING the value of SOURCE varies from one repetition to another", "observable": "yes", "restricts": "no"},
   {"id": "varying-present-when-and-sum", "text": "with VARYING the action of PRESENT WHEN and of SUM varies from one repetition to another", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-13_18_38_3-11", "test-digest": "de4402dfb35c4fee", "shows": ["picture-value", "other", "source", "sum-present", "varying"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_38_3-11", "test-digest": "6dcad11063167e0b", "shows": ["picture-value", "other", "source", "sum-present", "varying", "varying-present-when-and-sum"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_38_4-11", "test-digest": "77b1c938ffddcfa2", "shows": [], "how": "read", "reader": "opus"}]}

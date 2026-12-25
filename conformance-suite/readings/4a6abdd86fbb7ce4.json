@@ -9,7 +9,7 @@
   {"id": "changes-augment", "text": "a change of an augment value during the execution affects the operation", "observable": "yes", "restricts": "no"},
   {"id": "changes-initial", "text": "a change of an initialization value during the execution affects the operation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2prf21_varying_sequence", "test-digest": "d80713fd6c5bc3aa", "shows": ["after-single", "after-nested", "before-single", "before-nested", "changes-induction", "changes-augment", "changes-initial"], "how": "read", "reader": "opus"},
+  {"test": "g2prf21_varying_sequence", "test-digest": "48252870e3b4f32c", "shows": ["after-single", "after-nested", "before-single", "before-nested", "changes-induction", "changes-augment", "changes-initial"], "how": "read", "reader": "opus"},
   {"test": "l1_perform_varying_six_after", "test-digest": "c837054749a71327", "shows": ["before-nested"], "how": "read", "reader": "opus"},
   {"test": "pb436_varying_after_from_outer", "test-digest": "688a0feca5cc73f6", "shows": ["initialize", "after-nested", "before-nested"], "how": "read", "reader": "opus"},
   {"test": "pb440_perform_empty_range_2023", "test-digest": "89d2804e195a3e87", "shows": ["before-nested"], "how": "read", "reader": "opus"},

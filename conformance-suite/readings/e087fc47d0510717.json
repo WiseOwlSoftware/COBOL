@@ -13,9 +13,11 @@
   {"test": "g2002-override-adds-returning", "test-digest": "87c67b52b24ea523", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-override-adds-returning-control", "test-digest": "e6ecfd0335815a11", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c09-factory-implements-nonconforming-method", "test-digest": "06db0f6e5d5ad925", "shows": ["parameter", "implemented"], "how": "read", "reader": "opus"},
+  {"test": "override-by-as-literal-adds-exception", "test-digest": "0531fd52f129efd8", "shows": ["exceptions", "inherited", "literal"], "how": "read", "reader": "opus"},
   {"test": "override-by-as-literal-changes-parameter", "test-digest": "88bc83fce2ab25b2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "override-by-as-literal-changes-parameter-control", "test-digest": "3f1807bad071ca03", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6236-skeleton-override-signature-mismatch", "test-digest": "08ed69ddfeed825e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6236-skeleton-override-signature-mismatch-control", "test-digest": "c806b1aaecbe23ef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7483_inherited_prototypes_override_2023", "test-digest": "0391f9627466e91a", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb972_raising_conformance", "test-digest": "2c19432cd769abbb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb972_raising_conformance", "test-digest": "2c19432cd769abbb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same-name-adds-returning", "test-digest": "edd18380a04e12cc", "shows": ["returning", "inherited"], "how": "read", "reader": "opus"}]}

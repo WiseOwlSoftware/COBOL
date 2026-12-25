@@ -15,6 +15,7 @@
   {"id": "index-item-to-index-item", "text": "an index data item takes the content of the index data item identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": ["identified", "item", "other-table", "index-data-item", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_13-3", "test-digest": "28aea0557979e32a", "shows": ["index-data-item", "index-item-to-index-item"], "how": "read", "reader": "opus"},
   {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["once", "identified", "expression", "numeric"], "how": "read", "reader": "opus"},
   {"test": "pb5386_set_receiver_identified_at_store", "test-digest": "44c3e9195a6700de", "shows": ["identified"], "how": "read", "reader": "opus"},
   {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["expression", "same-table", "index-data-item", "numeric"], "how": "read", "reader": "opus"},

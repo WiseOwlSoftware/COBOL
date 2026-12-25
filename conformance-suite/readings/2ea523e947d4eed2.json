@@ -11,4 +11,5 @@
   {"test": "g2-numval-c-alphanumeric-or-national", "test-digest": "ebd828d515c3f525", "shows": ["alnum", "national"], "how": "read", "reader": "opus"},
   {"test": "numval-c-numeric-argument", "test-digest": "16795d01d868c6b6", "shows": ["other-class"], "how": "read", "reader": "opus"},
   {"test": "numval_c_letters_and_decimal_comma", "test-digest": "9b2d880b6390ba36", "shows": ["alnum", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb305-numval-c-edited-category", "test-digest": "f7b326df7a5c6979", "shows": ["other-category"], "how": "read", "reader": "opus"},
   {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["alnum"], "how": "read", "reader": "opus"}]}

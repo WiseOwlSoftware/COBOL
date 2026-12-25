@@ -10,6 +10,8 @@
  "pairs": [
   {"test": "1985-FMT-IV_4_3_8_5_2", "test-digest": "b5f04cc1a01ac253", "shows": ["reports"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_6_3_2_1-p2", "test-digest": "a488114d9f1985c4", "shows": ["records", "report"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VII_3_2_3-3", "test-digest": "6836a7a64ae175a8", "shows": ["no-record"], "how": "read", "reader": "opus"},
+  {"test": "c13d-report-name-without-rd", "test-digest": "3b95d8e249c03e3f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "record-description-before-its-file-description-85", "test-digest": "c0dc2d196e0c2543", "shows": ["following"], "how": "read", "reader": "opus"},
   {"test": "record-description-before-its-file-description-85-control", "test-digest": "ebe8697a837b03e4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "record-description-of-a-report-file-85", "test-digest": "cbb69835d1e1b030", "shows": ["none"], "how": "read", "reader": "opus"},

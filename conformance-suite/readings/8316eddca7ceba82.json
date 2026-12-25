@@ -12,4 +12,6 @@
   {"test": "r85-usage-in-group-with-no-printable-item", "test-digest": "d3f455b4ad124e3c", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "r85-usage-in-group-with-no-printable-item-control", "test-digest": "d3eeb618c4c891a0", "shows": ["at-least-one"], "how": "read", "reader": "opus"},
   {"test": "r85-usage-over-no-printable-item", "test-digest": "23153a414f3d5b41", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "r85-usage-over-no-printable-item-control", "test-digest": "43cee44015e76384", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-usage-over-no-printable-item-control", "test-digest": "43cee44015e76384", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-source-without-column", "test-digest": "4b5ca40128f75a6d", "shows": ["format-3-source"], "how": "read", "reader": "opus"},
+  {"test": "r85-usage-source-without-column-control", "test-digest": "75d44cc041376985", "shows": [], "how": "read", "reader": "opus"}]}

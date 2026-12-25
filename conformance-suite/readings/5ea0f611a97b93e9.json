@@ -4,4 +4,4 @@
   {"id": "over", "text": "a significand of 32 digits is an incorrect argument", "observable": "yes", "restricts": "no"},
   {"id": "total", "text": "the digits of the significand before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["at-31", "over"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["at-31", "over", "total"], "how": "read", "reader": "opus"}]}

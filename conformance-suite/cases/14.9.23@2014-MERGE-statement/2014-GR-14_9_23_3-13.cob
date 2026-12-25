@@ -9,6 +9,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from written and run by inventory-2014 r18 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> GR13 a): a record described as an item of usage national and of
+      *> category boolean or numeric-edited "is filled with national
+      *> space characters". The files are read as national characters.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DFILLG.
        ENVIRONMENT DIVISION.
@@ -40,13 +43,9 @@
        FD GE.
        01 GE-REC PIC ZZZ9 USAGE NATIONAL.
        FD BB.
-       01 BB-REC PIC X(8).
+       01 BB-REC PIC N(4).
        FD BE.
-       01 BE-REC PIC X(8).
-       WORKING-STORAGE SECTION.
-       01 I PIC 9.
-       01 O PIC 999.
-       01 OE PIC ZZ9.
+       01 BE-REC PIC N(4).
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT U1.
@@ -58,20 +57,20 @@
            MERGE SM ON ASCENDING KEY SM-REC USING U1 U2 GIVING GE.
            OPEN INPUT BB.
            READ BB END-READ.
-           DISPLAY "BOOLEAN".
-           PERFORM VARYING I FROM 5 BY 1 UNTIL I > 8
-               COMPUTE O = FUNCTION ORD(BB-REC(I:1))
-               MOVE O TO OE
-               DISPLAY OE
-           END-PERFORM.
+           IF BB-REC (1:2) = N"10"
+              AND BB-REC (3:1) = N" " AND BB-REC (4:1) = N" "
+               DISPLAY "BOOLEAN NATIONAL SPACES"
+           ELSE
+               DISPLAY "BOOLEAN WRONG FILL"
+           END-IF.
            CLOSE BB.
            OPEN INPUT BE.
            READ BE END-READ.
-           DISPLAY "EDITED".
-           PERFORM VARYING I FROM 5 BY 1 UNTIL I > 8
-               COMPUTE O = FUNCTION ORD(BE-REC(I:1))
-               MOVE O TO OE
-               DISPLAY OE
-           END-PERFORM.
+           IF BE-REC (1:2) = N"10"
+              AND BE-REC (3:1) = N" " AND BE-REC (4:1) = N" "
+               DISPLAY "EDITED NATIONAL SPACES"
+           ELSE
+               DISPLAY "EDITED WRONG FILL"
+           END-IF.
            CLOSE BE.
            STOP RUN.

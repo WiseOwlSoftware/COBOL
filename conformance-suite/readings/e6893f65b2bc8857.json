@@ -10,5 +10,6 @@
   {"test": "cd-entry-refusal-control-input-names", "test-digest": "a6b72fa1ebc1553a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control-io-names", "test-digest": "24c55b4090099086", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control-output-names", "test-digest": "ab9afc7f053c2aec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-mcs-uses-the-positions-of-the-general-rules", "test-digest": "7824a8e4148352a4", "shows": ["mcs"], "how": "read", "reader": "opus"},
   {"test": "cd-output-second-value", "test-digest": "b02e83f3f6b96cb5", "shows": ["first-value"], "how": "read", "reader": "opus"},
   {"test": "cd-record-area-redefinition", "test-digest": "5910ef8db264219b", "shows": ["redefinition"], "how": "read", "reader": "opus"}]}

@@ -96,6 +96,8 @@ internal sealed class ProgramClassEmitter
             // The report ENGINES are per-INSTANCE objects with their own per-INSTANCE guard (riding the sometimes static registration
             // guard would let a RECURSIVE unit's second activation skip the block and NRE on a null __RPT_n). One guard per scope.
             if (data.Reports.Declared.Count > 0) members.Add(Field("__reportsConstructed", flag));
+            // The screen engines likewise: one per instance, so a fresh instance has every attribute as its entry describes it (§2023:14.6.2.3.2).
+            if (data.Screens.Declared.Count > 0) members.Add(Field("__screensConstructed", flag));
 
             // The OBJECT-COMPUTER members — __COLLATE / __COLLATE_NAT / the __CLASSIFY field — from the ONE helper the OO
             // emitter shares (a CLASS-ID with either clause needs them on its emitted methods).

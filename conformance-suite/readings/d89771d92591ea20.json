@@ -6,6 +6,7 @@
   {"id": "characters", "text": "each character is selected from the basic letters, basic digits, extended letters, hyphen and underscore", "observable": "yes", "restricts": "yes"},
   {"id": "ends", "text": "the hyphen or underscore may not be the first or last character", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-8_3_1_1-p1", "test-digest": "e9f32bf82a8b8179", "shows": ["length-letters"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1-p1-legal", "test-digest": "93650f960c904b5b", "shows": ["admitted"], "how": "read", "reader": "opus"},
   {"test": "pb4234-leading-underscore-in-a-word", "test-digest": "cc52876ad8d34470", "shows": ["ends"], "how": "read", "reader": "opus"},
   {"test": "pb4234-trailing-underscore-in-a-word", "test-digest": "148041fffa935743", "shows": ["ends"], "how": "read", "reader": "opus"},

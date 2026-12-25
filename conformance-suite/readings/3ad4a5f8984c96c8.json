@@ -8,4 +8,5 @@
   {"test": "c13r-picture-a-usage-national-flagged", "test-digest": "d159d0e330a3d8ad", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-2002-legal", "test-digest": "a3f0157adc880b68", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-x-usage-national-flagged", "test-digest": "41a3f577cc0203e3", "shows": ["x"], "how": "read", "reader": "opus"},
-  {"test": "g2002-pic-cd-record-legal-forms", "test-digest": "7e320baf1ec17cbc", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-pic-cd-record-legal-forms", "test-digest": "7e320baf1ec17cbc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["without"], "how": "read", "reader": "opus"}]}

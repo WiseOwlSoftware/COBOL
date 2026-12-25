@@ -9,4 +9,5 @@
   {"test": "1989-GR-A_2_24_1-p1", "test-digest": "414fa6d84ac44bc7", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "AR-15_60_3-1", "test-digest": "9447cab9966e7b2a", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_bf40_02", "test-digest": "ec28b2be2dc3430c", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},
-  {"test": "g85_f37_02", "test-digest": "af5e1af430a8e40d", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f37_02", "test-digest": "af5e1af430a8e40d", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"}]}

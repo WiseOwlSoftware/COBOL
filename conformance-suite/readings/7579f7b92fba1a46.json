@@ -1,13 +1,14 @@
 {"rule-digest": "7579f7b92fba1a46",
  "parts": [
   {"id": "sending", "text": "the content of identifier-1 is used and the item is not changed", "observable": "yes", "restricts": "no"},
-  {"id": "format-3", "text": "FORMATS 2, 3, AND 4: EXIT METHOD RAISING identifier-1 sends the object", "observable": "yes", "restricts": "no"},
-  {"id": "format-4", "text": "FORMATS 2, 3, AND 4: EXIT FUNCTION RAISING identifier-1 sends the object", "observable": "yes", "restricts": "no"}],
+  {"id": "format-3", "text": "FORMATS 2, 3, AND 4: EXIT METHOD RAISING identifier-1 sends the object", "observable": "yes", "restricts": "no", "open-at": ["2023", "2002-SR-14.8.21.2-8", "2002-SR-14.8.28.2-3", "2014-SR-14.9.17.2-3", "2014-SR-14.9.21.2-8", "2014-SR-14.9.28.2-3"], "clause": "§2023:14.9.14.3 SR4", "quote": "Identifier-1 is a sending operand", "reason": "Only the rule of the EXIT statement at 2002 and 2014 stands under the heading FORMATS 2, 3, AND 4. The GOBACK, INSPECT and RAISE statements have no EXIT METHOD, and the EXIT statement of 2023 has no such format."},
+  {"id": "format-4", "text": "FORMATS 2, 3, AND 4: EXIT FUNCTION RAISING identifier-1 sends the object", "observable": "yes", "restricts": "no", "open-at": ["2023", "2002-SR-14.8.21.2-8", "2002-SR-14.8.28.2-3", "2014-SR-14.9.17.2-3", "2014-SR-14.9.21.2-8", "2014-SR-14.9.28.2-3"], "clause": "§2023:14.9.14.3 SR4", "quote": "Identifier-1 is a sending operand", "reason": "Only the rule of the EXIT statement at 2002 and 2014 stands under the heading FORMATS 2, 3, AND 4. The GOBACK, INSPECT and RAISE statements have no EXIT FUNCTION, and the EXIT statement of 2023 has no such format."}],
  "pairs": [
   {"test": "2002-SR-14_8_13_2-4", "test-digest": "12d9cd9a50688d2f", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_14_3-4", "test-digest": "d77ca8ee83676311", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_18_3-3", "test-digest": "2b87647949f762cf", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_29_3-3", "test-digest": "af54b25ded7ca59a", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "g2exo01_exception_object_after_exit_method_and_function_raising", "test-digest": "336e5e4e3cbb0a65", "shows": ["format-3", "format-4"], "how": "read", "reader": "opus", "places": 3},
   {"test": "g85_f13_03", "test-digest": "f7f99ba00b576b60", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "l1_exit_raising_object_sending", "test-digest": "62a4c01563dac8c3", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "l1c23_raise_identifier_sending", "test-digest": "17f2c0dd81509a37", "shows": ["sending"], "how": "read", "reader": "opus"},

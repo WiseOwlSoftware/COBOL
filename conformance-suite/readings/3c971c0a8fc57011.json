@@ -29,4 +29,4 @@
   {"test": "suite14-alphabet-national-two-characters-also", "test-digest": "708252ac3fed9bc2", "shows": ["national-length"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-national-two-characters-through", "test-digest": "05a2d744bca00456", "shows": ["national-length"], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-national-zero-ordinal", "test-digest": "2ec7217872b2cee5", "shows": ["national-numeric"], "how": "read", "reader": "opus"},
-  {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "3ac4a8e52d1e9306", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_alphabet_national_literal_phrases", "test-digest": "548ac7ec0aacc804", "shows": ["national-ordinal-accepted"], "how": "read", "reader": "opus"}]}

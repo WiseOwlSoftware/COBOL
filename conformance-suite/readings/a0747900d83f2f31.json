@@ -3,7 +3,7 @@
   {"id": "organization", "text": "the files of one OPEN may have different organizations", "observable": "yes", "restricts": "no"},
   {"id": "access", "text": "the files of one OPEN may have different access modes", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf23_02", "test-digest": "1e33f2aee86f5c8b", "shows": ["organization", "access"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf23_03", "test-digest": "b9a71ed1b01cd911", "shows": ["organization", "access"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf23_04", "test-digest": "5ff9352c377bf3e0", "shows": ["organization", "access"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf23_02", "test-digest": "a7b3dec9833b2491", "shows": ["organization", "access"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf23_03", "test-digest": "77ded41186543d15", "shows": ["organization", "access"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf23_04", "test-digest": "e2dc8fffad5f701e", "shows": ["organization", "access"], "how": "read", "reader": "opus"},
   {"test": "l1_open_mixed_org_access", "test-digest": "04b210cda203860a", "shows": ["organization", "access"], "how": "read", "reader": "opus"}]}

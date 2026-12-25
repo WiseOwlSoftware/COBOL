@@ -1,0 +1,103 @@
+*>--- conformance-case
+*> id: scr-fmt-screen-description-entry
+*> rules: [2002-FMT-13.15.1, 2014-FMT-13.17.1, FMT-13.17.2, 2002-FMT-13.16.14.1,
+*>    2014-FMT-13.18.14.1, FMT-13.18.14.2, 2002-FMT-13.16.33.1, 2014-FMT-13.18.35.1, FMT-13.18.35.2]
+*> accept: {from: 2002}
+*> requires: [A.4.2]
+*> stdin: scr-fmt-screen-description-entry.in
+*> source-format: free
+*> portable: unverified
+*>---
+*> §2002:13.15.1, the general formats of the screen description entry. Format 1 (group): the groups of S-GROUPS
+*> write, between them, a screen-name, FILLER and no entry-name; IS GLOBAL; LINE and COLUMN with NUMBER IS and
+*> without, COL, an integer and an identifier, PLUS, +, MINUS and -; BLANK SCREEN; each screen attribute clause
+*> with IS and without, an integer and an identifier; SIGN IS LEADING SEPARATE CHARACTER and SIGN TRAILING; FULL,
+*> AUTO, SECURE, REQUIRED; USAGE IS DISPLAY and NATIONAL alone. Format 2 (elementary): S-ONE and the items of
+*> S-ITEMS write the same clauses, GLOBAL without IS, TRAILING SEPARATE without SIGN IS, and BLANK LINE, BLANK
+*> SCREEN, the four ERASE alternatives, PICTURE and PIC, FROM, VALUE IS and VALUE, BLANK WHEN ZERO, JUST RIGHT
+*> and JUSTIFIED. The three records are displayed. The result lines come from ACCEPT S-INPUT, whose items write
+*> FULL, AUTO, REQUIRED, SECURE and USING and hold spaces: the keys AB fill the first item (its AUTO clause moves
+*> the cursor on, §2002:13.16.3.2 GR4), C goes to the second, and the enter key ends the statement; the third
+*> keeps the content of its USING item. A compiler that lacks a form does not translate the program, and one that
+*> drops an entry leaves a data item as it was. The test scr-fmt-screen-description-entry-occurs holds OCCURS.
+*> The later texts have the same formats: §2014:13.17.1, §2023:13.17.2.
+*> The standard input holds the keys of the operator; a line end is the enter key.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SFMSDE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  WS-ONE PIC 9 VALUE 1.
+01  WS-LINE PIC 9 VALUE 7.
+01  WS-COLOR PIC 9 VALUE 3.
+01  WS-TEXT PIC X(4) VALUE "TEXT".
+01  WS-NAT PIC N(2) VALUE N"NN".
+01  WS-SIGNED PIC S9(2) VALUE -5.
+01  WS-ZERO PIC 9(2) VALUE 0.
+01  WS-A PIC X(2) VALUE SPACES.
+01  WS-B PIC X(2) VALUE SPACES.
+01  WS-U PIC X(3) VALUE "USE".
+01  RESULT-LINE PIC X(60).
+01  RESULT-GAP PIC X(60) VALUE ALL "*".
+SCREEN SECTION.
+01  S-GROUPS IS GLOBAL.
+    05  G-NAMED LINE NUMBER IS 6 COLUMN NUMBER IS 1 BLANK SCREEN
+            BELL BLINK HIGHLIGHT REVERSE-VIDEO UNDERLINE
+            FOREGROUND-COLOR IS 7 BACKGROUND-COLOR IS WS-COLOR.
+        10  PIC X(4) FROM WS-TEXT.
+    05  FILLER LINE WS-LINE COL WS-ONE LOWLIGHT
+            FOREGROUND-COLOR WS-COLOR BACKGROUND-COLOR 0
+            SIGN IS LEADING SEPARATE CHARACTER USAGE IS DISPLAY.
+        10  PIC S9(2) FROM WS-SIGNED.
+    05  LINE PLUS 1 COLUMN PLUS 2 SIGN TRAILING.
+        10  PIC S9(2) FROM WS-SIGNED.
+    05  LINE + 1 COL + 2 NATIONAL.
+        10  PIC N(2) FROM WS-NAT.
+    05  LINE MINUS 1 COLUMN MINUS 1 FULL AUTO SECURE REQUIRED.
+        10  PIC X(2) USING WS-A.
+    05  LINE - 1 COL - 1 UNDERLINE.
+        10  PIC X(4) FROM WS-TEXT.
+01  S-ONE GLOBAL LINE 1 COLUMN 1 VALUE "ONE".
+01  S-ITEMS.
+    05  I-NAMED LINE NUMBER IS 6 COLUMN NUMBER IS 1 BLANK SCREEN
+            BELL BLINK HIGHLIGHT REVERSE-VIDEO UNDERLINE
+            FOREGROUND-COLOR IS 7 BACKGROUND-COLOR IS WS-COLOR
+            PICTURE X(4) FROM WS-TEXT.
+    05  FILLER LINE WS-LINE COL WS-ONE BLANK LINE LOWLIGHT
+            FOREGROUND-COLOR WS-COLOR BACKGROUND-COLOR 0
+            PIC S9(2) FROM WS-SIGNED
+            SIGN IS LEADING SEPARATE CHARACTER USAGE IS DISPLAY.
+    05  LINE PLUS 1 COLUMN PLUS 2 ERASE END OF LINE
+            PIC S9(2) FROM WS-SIGNED TRAILING SEPARATE.
+    05  LINE + 1 COL + 2 ERASE END OF SCREEN
+            PIC N(2) FROM WS-NAT NATIONAL.
+    05  LINE MINUS 1 COLUMN MINUS 1 ERASE EOL VALUE IS "VAL".
+    05  LINE - 1 COL - 1 ERASE EOS VALUE "LIT".
+    05  LINE 10 COLUMN 1 PIC 9(2) FROM WS-ZERO BLANK WHEN ZERO.
+    05  LINE 11 COLUMN 1 PIC X(6) FROM WS-TEXT JUST RIGHT.
+    05  LINE 12 COLUMN 1 PIC X(6) FROM WS-TEXT JUSTIFIED.
+01  S-INPUT.
+    05  LINE 1 COLUMN 1 PIC X(2) USING WS-A FULL AUTO REQUIRED.
+    05  LINE 2 COLUMN 1 PIC X(2) USING WS-B SECURE.
+    05  LINE 3 COLUMN 1 PIC X(3) USING WS-U.
+PROCEDURE DIVISION.
+MAIN-PARA.
+    DISPLAY S-GROUPS END-DISPLAY
+    DISPLAY S-ONE END-DISPLAY
+    DISPLAY S-ITEMS END-DISPLAY
+    ACCEPT S-INPUT END-ACCEPT
+    MOVE SPACES TO RESULT-LINE
+    STRING "FULL AUTO REQUIRED=" WS-A "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "SECURE=" WS-B "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    MOVE SPACES TO RESULT-LINE
+    STRING "USING=" WS-U "." DELIMITED BY SIZE
+        INTO RESULT-LINE
+    DISPLAY RESULT-GAP
+    DISPLAY RESULT-LINE
+    STOP RUN.

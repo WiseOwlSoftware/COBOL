@@ -14,7 +14,7 @@
   {"test": "2002-GR-13_16_16_3-1", "test-digest": "dc809558a8cb15c9", "shows": ["unchanged", "others"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_16_3-2", "test-digest": "18d403fe58559f42", "shows": ["invalid"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_16_3-3-2", "test-digest": "53919a95da00dd2c", "shows": ["unchanged"], "how": "read", "reader": "opus"},
-  {"test": "default-of-a-national-item-and-a-strong-group", "test-digest": "45800361bb0beb7a", "shows": ["spaces-national", "group-strong"], "how": "read", "reader": "opus"},
+  {"test": "default-of-a-national-item-and-a-strong-group", "test-digest": "b621e13df582dd1c", "shows": ["spaces-national", "group-strong", "unchanged", "group-usage"], "how": "read", "reader": "opus"},
   {"test": "pb5577-default-contained-local", "test-digest": "cc5fad96d9d7d4f5", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb5577-default-contained-subscripted", "test-digest": "ffb0b6ca9b9a3663", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-condition-reads-default", "test-digest": "d4c852fd80c83628", "shows": ["invalid", "spaces"], "how": "read", "reader": "opus"},

@@ -2,7 +2,7 @@
  "parts": [
   {"id": "rule", "text": "other than boolean or national: length in alphanumeric positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf05_04", "test-digest": "f568ae03d950e0c6", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf05_04", "test-digest": "1ce3a6e1fa49f553", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_f36_03", "test-digest": "06a98df7041cbbe0", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb4308_length_physical_2014", "test-digest": "1009d96a2e920de1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "pb8360_length_of_a_float_function_in_an_expression", "test-digest": "561f51bd7c325c69", "shows": [], "how": "read", "reader": "sonnet"}]}

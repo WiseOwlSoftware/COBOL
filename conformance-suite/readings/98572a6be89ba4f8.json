@@ -6,4 +6,5 @@
   {"id": "format-1", "text": "FORMATS 1 AND 2: the RETURNING phrase in the header of a program with sections", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_2_2-4", "test-digest": "970ca6a211615517", "shows": ["program"], "how": "read", "reader": "opus"},
-  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["method", "program", "prototype"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["method", "program", "prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_recursive_initial_pointer_lifetime", "test-digest": "1888a5b42397d2bc", "shows": ["program", "format-1"], "how": "read", "reader": "opus"}]}

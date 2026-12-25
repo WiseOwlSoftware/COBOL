@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: pb4297_1985_words_user_defined_from_2002
-      *> rules: [SR-8.3.2.1-1]
+      *> rules: [SR-8.3.2.1-1, 2002-SR-8.3.1.1-1]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB4297 - 8.3.2.1 1): "Reserved words shall not be
       *>   used as user-defined words or system-names." The words below

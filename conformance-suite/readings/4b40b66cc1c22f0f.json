@@ -5,4 +5,5 @@
   {"id": "unless-otherwise-specified", "text": "where another rule says so (record operation conflict) the file position stays valid", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-15", "test-digest": "7195f28c54d9dafd", "shows": ["position"], "how": "read", "reader": "opus"},
-  {"test": "read_next_after_failure_46", "test-digest": "b7bd739afb97261f", "shows": ["position"], "how": "read", "reader": "opus"}]}
+  {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["unless-otherwise-specified"], "how": "read", "reader": "opus"},
+  {"test": "read_next_after_failure_46", "test-digest": "c0500b078eb545f8", "shows": ["position"], "how": "read", "reader": "opus"}]}

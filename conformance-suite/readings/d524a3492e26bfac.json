@@ -10,6 +10,7 @@
  "pairs": [
   {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["each", "source"], "how": "read", "reader": "opus"},
   {"test": "pb5924-page-counter-range-85", "test-digest": "6719983727779ed7", "shows": ["range", "maintained"], "how": "read", "reader": "opus"},
+  {"test": "report-counters-as-subscripts-in-the-procedure-division-85", "test-digest": "2c0513cf324957ac", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "rw85-page-counter-as-a-control", "test-digest": "a79e59638a8cd8c0", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "rw85-page-counter-as-an-addend", "test-digest": "522bffabebedc8ad", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "rw85-special-registers-ok", "test-digest": "218028c048d81f4f", "shows": [], "how": "read", "reader": "opus"}]}

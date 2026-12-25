@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "implements-variable-length-group-does-not-correspond", "test-digest": "9b7f25df7cc57626", "shows": ["corresponds"], "how": "read", "reader": "opus"},
   {"test": "implements-variable-length-group-does-not-correspond-control", "test-digest": "af2dfcd4eca1cf6b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-variable-length-item-for-a-fixed-one", "test-digest": "3cd6bea13e2d92ff", "shows": ["variable-length-item-in-interface-1-only"], "how": "read", "reader": "opus"},
   {"test": "pb7760_variable_length_group_lengths", "test-digest": "27ec87fd01308446", "shows": ["compatible"], "how": "read", "reader": "opus"}]}

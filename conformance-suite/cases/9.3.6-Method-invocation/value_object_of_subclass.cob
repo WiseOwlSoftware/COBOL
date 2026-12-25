@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: value_object_of_subclass
-      *> rules: [GR-9.3.6-L3.5, 2014-GR-9.3.6-L3.5]
+      *> rules: [GR-9.3.6-L3.5, 2014-GR-9.3.6-L3.5,
+      *>    2002-SR-14.8.22.2-5, SR-14.9.23.3-5, 2014-SR-14.9.22.2-5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

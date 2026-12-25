@@ -15,7 +15,10 @@
       *>   4 + 1 = 5, which is not above the upper limit 4 + 1 = 5
       *>   (GR1: "one greater than the final LINE-COUNTER setting
       *>   established by the report heading"). GR4a: its final
-      *>   LINE-COUNTER is its last line, 5: "BEFORE DE 05".
+      *>   LINE-COUNTER is "the line number on which the final print
+      *>   line of the page heading report group was presented". The
+      *>   group has the lines 5 and 6: "BEFORE DE 06". The number of
+      *>   its first line gives 05.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5789PR.
        ENVIRONMENT DIVISION.
@@ -29,12 +32,13 @@
        01 WS-LC PIC 99.
        01  WS-LC-E PIC Z9.
        REPORT SECTION.
-       RD R1 PAGE LIMIT IS 12 LINES HEADING 3 FIRST DETAIL 6
-           LAST DETAIL 8 FOOTING 9.
+       RD R1 PAGE LIMIT IS 12 LINES HEADING 3 FIRST DETAIL 7
+           LAST DETAIL 9 FOOTING 10.
        01 RHG TYPE RH LINE 3 NEXT GROUP 4.
           02 COLUMN 1 PIC X(2) VALUE "RH".
-       01 PHG TYPE PH LINE PLUS 1.
-          02 COLUMN 1 PIC X(2) VALUE "PH".
+       01 PHG TYPE PH.
+          02 LINE PLUS 1 COLUMN 1 PIC X(2) VALUE "PH".
+          02 LINE PLUS 1 COLUMN 1 PIC X(2) VALUE "P2".
        01 D1 TYPE DE LINE PLUS 1.
           02 COLUMN 1 PIC X(2) VALUE "DE".
        PROCEDURE DIVISION.

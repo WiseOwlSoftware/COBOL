@@ -5,7 +5,7 @@
   {"id": "alphanumeric", "text": "class alphanumeric is accepted", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "class national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-13_16_11_2-1", "test-digest": "3de46b64759ce206", "shows": ["alphabetic", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_11_2-1", "test-digest": "4c5fa19f668f7157", "shows": ["alphabetic", "alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5577-class-numeric-subject", "test-digest": "6eed35e3913ae8f4", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5577-class-numeric-subject-ok", "test-digest": "d193a3b4ac680ade", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},

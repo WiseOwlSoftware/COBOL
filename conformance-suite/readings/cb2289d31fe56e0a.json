@@ -9,6 +9,7 @@
   {"id": "next-no-increment", "text": "the index-name subscript of a repetition of data-name-2 shall not be followed by a sign", "observable": "yes", "restricts": "yes"},
   {"id": "nested", "text": "a key of a nested table has the further subscripts that identify the data item uniquely", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1_search_all_gr5_preconditions", "test-digest": "69979d30a337d65c", "shows": ["nested"], "how": "read", "reader": "opus"},
   {"test": "pb1018_occurs_key_qualified", "test-digest": "f1e787ec96d40dc4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-index-plus", "test-digest": "cddf7377e552c536", "shows": ["no-increment"], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-index-plus-control", "test-digest": "749fc8048493c8c0", "shows": [], "how": "read", "reader": "opus"},

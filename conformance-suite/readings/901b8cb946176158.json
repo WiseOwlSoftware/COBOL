@@ -12,6 +12,8 @@
   {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_2_6_1-p1-use-85", "test-digest": "35f165e41f49fafd", "shows": ["same-record"], "how": "read", "reader": "opus"},
   {"test": "e85-same-area-optional-words-omitted", "test-digest": "249634bdc39b34ff", "shows": ["same", "same-record", "same-words"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "g85_bf07_07", "test-digest": "8feb8b189e4a52c3", "shows": ["same", "same-record", "more-files"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["same-record"], "how": "read", "reader": "opus"},
+  {"test": "l1c28_same_area_mixed_org", "test-digest": "aa4f8d34bb830aed", "shows": ["same", "more-files"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_io_control_rerun_only_85", "test-digest": "b04a84b070aacc56", "shows": ["rerun-records", "rerun-words"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_io_control_rerun_only_85", "test-digest": "edcd9a1fe2c8a214", "shows": ["rerun-records", "rerun-words"], "how": "read", "reader": "opus"}]}

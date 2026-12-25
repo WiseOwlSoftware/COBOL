@@ -14,6 +14,7 @@
   {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["letters-digits"], "how": "read", "reader": "opus"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": ["letters-digits"], "how": "read", "reader": "opus"},
   {"test": "picture_validated_zero_minus_and_fraction", "test-digest": "b77cbd8b1894162d", "shows": ["sign-currency", "insertion", "suppression"], "how": "read", "reader": "opus"},
+  {"test": "suite02_validate_edited_symbols", "test-digest": "9f2d70387739fa6d", "shows": ["db", "asterisk-fraction"], "how": "read", "reader": "opus"},
   {"test": "suite14_validate_floating_insertion_formats", "test-digest": "fe3aac3c8ab6239e", "shows": ["letters-digits", "sign-currency", "insertion", "suppression"], "how": "read", "reader": "opus"},
   {"test": "validate-checks-zero-and-minus-of-a-named-item", "test-digest": "a001c9130dca7100", "shows": ["sign-currency", "insertion"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_n_and_e_positions", "test-digest": "dfbe367ebdb4f932", "shows": ["n-e"], "how": "read", "reader": "opus"},

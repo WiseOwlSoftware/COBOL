@@ -8,4 +8,5 @@
   {"id": "binary-long-signed", "text": "BINARY-LONG SIGNED", "observable": "yes", "restricts": "no"},
   {"id": "binary-bare", "text": "BINARY-SHORT and BINARY-DOUBLE with neither SIGNED nor UNSIGNED", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-usage-every-2002-form", "test-digest": "59623c23504281cf", "shows": ["binary", "others", "float", "object", "pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-usage-every-2002-form", "test-digest": "5fe158fcc83069a2", "shows": ["binary", "others", "float", "object", "pointer", "binary-bare"], "how": "read", "reader": "opus"},
+  {"test": "g2002_cd_record_binary_ranges-ws", "test-digest": "6efe076b330efef4", "shows": ["binary-long-signed"], "how": "read", "reader": "opus"}]}

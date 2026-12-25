@@ -9,5 +9,7 @@
  "pairs": [
   {"test": "2014-SR-14_9_4_2-7", "test-digest": "46f32c81bed8c590", "shows": ["file", "local-storage", "linkage"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_4_3-7", "test-digest": "1179450493f53958", "shows": ["local-storage"], "how": "read", "reader": "opus"},
+  {"test": "call-nested-returning-report-item", "test-digest": "01b0aa3e7421f967", "shows": ["other-prototype"], "how": "read", "reader": "opus"},
+  {"test": "call-nested-returning-report-item-ok", "test-digest": "597524a967d7d7b5", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "s14-call-returning-report-item", "test-digest": "e4ad9c7acb818f27", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "s14-call-returning-report-item-ok", "test-digest": "cdbb0e0cd9a09bc6", "shows": ["working-storage"], "how": "read", "reader": "opus"}]}

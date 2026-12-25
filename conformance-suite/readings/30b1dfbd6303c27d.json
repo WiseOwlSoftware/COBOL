@@ -3,4 +3,4 @@
   {"id": "main", "text": "ACTIVATING in the main program is one space", "observable": "yes", "restricts": "no"},
   {"id": "caller", "text": "elsewhere the element that activated, by CALL, INVOKE, function reference or inline invocation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "module_name_activating_by_every_activation", "test-digest": "4e048abd4f59fd5a", "shows": ["main", "caller"], "how": "read", "reader": "sonnet"}]}
+  {"test": "module_name_activating_by_every_activation", "test-digest": "d07894bd15c45b96", "shows": ["main", "caller"], "how": "read", "reader": "opus"}]}

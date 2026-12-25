@@ -5,4 +5,5 @@
   {"id": "called", "text": "the state of the called program is unaltered", "observable": "yes", "restricts": "no"},
   {"id": "perform", "text": "the ends of its PERFORM ranges are considered reached", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["next", "called", "perform"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-X_5_4_4-2", "test-digest": "b1d085e4015b978b", "shows": ["next", "called", "perform"], "how": "read", "reader": "opus"},
+  {"test": "r85_perform_range_reaches_another_program_by_call", "test-digest": "c1cee1359b9079ee", "shows": ["next", "caller"], "how": "read", "reader": "opus"}]}

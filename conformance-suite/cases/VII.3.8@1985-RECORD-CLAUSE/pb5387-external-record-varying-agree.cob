@@ -6,10 +6,9 @@
       *>---
       *> kb/Work PB5387. §1985:VII.3.8.4 GR2: the entries of an external file
       *> connector "must specify the same values for integer-1 or integer-2
-      *> and integer-3". MAIN writes RECORD IS VARYING IN SIZE FROM 2 TO 6 and
-      *> the called program writes the same pair as RECORD CONTAINS 2 TO 6
-      *> (Format 3, integer-4 and integer-5): the same values, so they agree
-      *> and the program runs.
+      *> and integer-3". Both programs write RECORD IS VARYING IN SIZE FROM 2
+      *> TO 6: the same values, so they agree and the program runs. Fails
+      *> if two format 2 entries are taken as different.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MP5387B.
        ENVIRONMENT DIVISION.
@@ -42,7 +41,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD  SF IS EXTERNAL
-           RECORD CONTAINS 2 TO 6 CHARACTERS.
+           RECORD IS VARYING IN SIZE FROM 2 TO 6 CHARACTERS.
        01  SF-REC PIC X(6).
        PROCEDURE DIVISION.
        P.

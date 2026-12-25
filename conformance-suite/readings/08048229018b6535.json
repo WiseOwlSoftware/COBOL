@@ -9,4 +9,4 @@
   {"test": "2002-GR-9_1_15-p3", "test-digest": "c6f7827cb42474fa", "shows": ["single-set", "no-phrase", "unlock"], "how": "read", "reader": "opus"},
   {"test": "GR-9_1_16-p3", "test-digest": "9764e0c001289a52", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c17_lock_mode_manual_explicit_only", "test-digest": "08c3f940f66aa9b7", "shows": ["no-phrase"], "how": "read", "reader": "opus"},
-  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["single-set", "multiple-set", "phrase-release"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "593a57cfa9eccf1a", "shows": ["single-set", "no-phrase", "multiple-set", "phrase-release"], "how": "read", "reader": "opus"}]}

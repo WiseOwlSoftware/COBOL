@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_write_file_same_record_area", "test-digest": "1811bd2643882c4e", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_write_file_same_record_area", "test-digest": "ed9a892b6dc58996", "shows": ["rule"], "how": "read", "reader": "opus"}]}

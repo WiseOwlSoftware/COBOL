@@ -1,12 +1,12 @@
 {"rule-digest": "14d4c764adc98478",
  "parts": [
   {"id": "connector", "text": "A file description entry associates file-name-1 with a file connector", "observable": "yes", "restricts": "no"},
-  {"id": "report", "text": "ALL FORMATS: the entry of a report file (format 3) associates its file-name with a connector of its own", "observable": "yes", "restricts": "no"}],
+  {"id": "report", "text": "ALL FORMATS: the entry of a report file (format 3) associates its file-name with a connector of its own", "observable": "yes", "restricts": "no", "open-at": ["1985-GR-VII.3.2.4-1", "1985-GR-VIII.3.2.4-1", "1985-GR-IX.3.2.4-1"], "clause": "§1985:VII.3.2.1 p1", "quote": "furnishes information concerning the physical structure, identification, and record-names pertaining to a sequential file", "reason": "The entries of the sequential, relative and indexed I-O modules (VIII and IX say relative file, indexed file) describe no report file; the entry of a report file is that of XIII.3.2, whose row keeps the part."}],
  "pairs": [
-  {"test": "fd_two_formats_each_its_own_file", "test-digest": "f9692ba4c50d4b98", "shows": ["connector"], "how": "read", "reader": "opus"},
+  {"test": "fd_two_formats_each_its_own_file", "test-digest": "9abf9440ba949ccf", "shows": ["connector"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_02", "test-digest": "b0462511a7a7455b", "shows": ["connector"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["connector"], "how": "read", "reader": "opus"},
   {"test": "g85_f17_08", "test-digest": "cd8698384b05e286", "shows": ["connector"], "how": "read", "reader": "opus"},
-  {"test": "g85_f17_09", "test-digest": "accf6af949ff542c", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "g85_f17_09", "test-digest": "5edf783cead0b67d", "shows": ["connector", "report"], "how": "read", "reader": "opus"},
   {"test": "l1_fd_clauses_any_order", "test-digest": "9130b84dc42d7966", "shows": ["connector"], "how": "read", "reader": "opus"},
   {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["connector"], "how": "read", "reader": "opus"}]}

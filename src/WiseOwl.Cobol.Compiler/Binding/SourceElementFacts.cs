@@ -10,6 +10,7 @@ internal sealed record SourceElementFacts(
     OoUnitRole? OoRole = null,
     IReadOnlyList<CopyWord>? CopyWordList = null,
     bool IsContained = false,
+    bool ContainsPrograms = false,
     bool IsFunction = false,
     bool IsRecursive = false,
     bool StaticWs = false,

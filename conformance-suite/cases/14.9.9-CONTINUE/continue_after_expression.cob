@@ -2,8 +2,8 @@
 *> id: continue_after_expression
 *> rules: [FMT-14.9.9.2]
 *> accept: {from: 2023}
+*> requires: [A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:14.9.9.2: CONTINUE AFTER arithmetic-expression-1 SECONDS takes a whole arithmetic expression (operators, parentheses,
 *> a unary sign, a function). §2023:14.9.9.4 GR1 b) raises EC-CONTINUE-LESS-THAN-ZERO for a value below zero and nothing for zero, so each value

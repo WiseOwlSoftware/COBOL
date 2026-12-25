@@ -10,6 +10,9 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> AN2: an alphabetic item and a national literal of the same
+      *> characters are equal; a compiler that does not convert the
+      *> alphabetic operand finds them unequal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELCLS.
        DATA DIVISION.
@@ -46,5 +49,10 @@
                DISPLAY "AN EQUAL"
            ELSE
                DISPLAY "AN NOT EQUAL"
+           END-IF
+           IF WS-A = N"ABCD"
+               DISPLAY "AN2 EQUAL"
+           ELSE
+               DISPLAY "AN2 NOT EQUAL"
            END-IF
            STOP RUN.

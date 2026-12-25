@@ -14,7 +14,8 @@
       *> index-name selects an element of the table whose OCCURS clause
       *> names it: A and C of T1, "E." of T2. SET Y1 TO X2 gives Y1 the
       *> occurrence number of X2, 3, in Y1's own table, whose elements
-      *> have another length: "F.".
+      *> have another length: "F.". SET Y1 DOWN BY 2 steps Y1 from 3
+      *> to 1 by the elements of T2, two characters long: "D.".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C14E04.
        DATA DIVISION.
@@ -34,5 +35,7 @@
            SET Y1 TO X2.
            DISPLAY E1 (X1) E1 (X2) E2 (Y1).
            SET X1 UP BY 1.
+           DISPLAY E1 (X1) E1 (X2) E2 (Y1).
+           SET Y1 DOWN BY 2.
            DISPLAY E1 (X1) E1 (X2) E2 (Y1).
            STOP RUN.

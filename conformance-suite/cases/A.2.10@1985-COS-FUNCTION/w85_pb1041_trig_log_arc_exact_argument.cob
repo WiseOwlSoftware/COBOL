@@ -6,7 +6,12 @@
       *> accept: [85, 2002]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: 14 digits at arguments where the function is
+      *> ill-conditioned; the accuracy of an approximation is the
+      *> implementor's under native arithmetic (§2002:15.3.1,
+      *> §2014:15.4.1).
       *> 85-only witness (kb/Work PB4696): the program and its
       *>   expected output are those of
       *>   pb1041_trig_log_arc_exact_argument, whose rows are the

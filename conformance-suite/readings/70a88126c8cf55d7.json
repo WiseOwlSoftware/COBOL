@@ -6,5 +6,5 @@
   {"test": "pb411_goback_status_operand_and_method_arm", "test-digest": "0701b7d3d80e1fab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7920-goback-status-function", "test-digest": "02150c158b77e61e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7995_goback_status_function_identifier", "test-digest": "c42682f85054609c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong14-goback-status-legal", "test-digest": "2dd8ac3c32ae9784", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong14-goback-status-legal", "test-digest": "7c08924374ff391a", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "strong14-goback-status-noninteger-item", "test-digest": "e59c1a899555d9b6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

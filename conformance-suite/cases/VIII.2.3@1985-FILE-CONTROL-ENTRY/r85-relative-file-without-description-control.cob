@@ -1,13 +1,19 @@
       *>--- conformance-case
       *> id: r85-relative-file-without-description-control
-      *> rules: [1985-SR-VIII.2.3.3-2]
-      *> accept: [85]
+      *> rules: [1985-SR-VIII.2.3.3-2,
+      *>    2014-SR-12.4.4.2-3, 2002-SR-12.3.4.2-3, SR-12.4.5.2-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VIII.2.3.3 SR2: "Each file-name specified in the SELECT
       *> clause must have a file description entry in the Data Division
       *> of the same program." The program without the violation; the
       *> control of r85-relative-file-without-description.
+      *> From 2002 the rule stands under ALL FORMATS: "For each
+      *> file-name specified in a SELECT clause, there shall be a file
+      *> description entry or a sort-merge file description entry"
+      *> (§2023:12.4.5.2 SR3, §2014:12.4.4.2 SR3 and §2002:12.3.4.2 SR3
+      *> the same).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85B2C.
        ENVIRONMENT DIVISION.

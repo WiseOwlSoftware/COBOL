@@ -9,6 +9,7 @@
   {"id": "except-extend", "text": "c. except those files referenced by file-name-1 in another USE statement", "observable": "yes", "restricts": "no"},
   {"id": "precedence-at-end", "text": "not executed when an AT END phrase takes precedence", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IX_4_5_4-10", "test-digest": "efe2f90378faeaf5", "shows": ["file", "precedence-at-end"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use-85", "test-digest": "071810293e673a63", "shows": ["extend-opening"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use2-85", "test-digest": "d5c45bb16f9ad975", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_09-use3-85", "test-digest": "9181575f17eef1d6", "shows": ["file", "except-output"], "how": "read", "reader": "opus"},

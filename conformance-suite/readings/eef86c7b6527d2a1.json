@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb145_pow_range", "test-digest": "afb137152730e248", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,5 @@
   {"id": "indexed-alone", "text": "INDEXED without ORGANIZATION IS", "observable": "yes", "restricts": "no"},
   {"id": "no-is", "text": "ORGANIZATION INDEXED, IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["organization", "indexed-alone", "no-is"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["organization", "indexed-alone"], "how": "read", "reader": "opus"}]}

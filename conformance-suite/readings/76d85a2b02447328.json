@@ -9,4 +9,5 @@
   {"test": "cd-entry-refusal-control-input-names", "test-digest": "a6b72fa1ebc1553a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control-io-names", "test-digest": "24c55b4090099086", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control-output-names", "test-digest": "ab9afc7f053c2aec", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "cd-io-duplicate-name", "test-digest": "506e542847d57b3f", "shows": ["unique"], "how": "read", "reader": "opus"}]}
+  {"test": "cd-io-duplicate-name", "test-digest": "506e542847d57b3f", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "cd-same-data-names-in-two-entries", "test-digest": "31763003e9f8a4a7", "shows": ["other-entry"], "how": "read", "reader": "opus"}]}

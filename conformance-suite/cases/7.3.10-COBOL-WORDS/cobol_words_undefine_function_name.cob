@@ -6,14 +6,17 @@
       *>---
       *> §2023:7.3.10.4 GR3: after UNDEFINE the word "shall no longer
       *> be reserved or restricted in any way, and may be used as a
-      *> user-defined intrinsic name". MAX names a function of the
-      *> compilation group, which returns its argument plus 1. The
-      *> intrinsic function would return the argument, 4.
-      *> Fails if the definition is refused, or if the reference still
-      *> means the intrinsic function.
-       >>COBOL-WORDS UNDEFINE "MAX"
+      *> user-defined intrinsic name". RANDOM names a function of the
+      *> compilation group, which returns its argument plus 1. Without
+      *> the directive no user-defined word may be RANDOM: it is one of
+      *> the four intrinsic-function-names of §2023:8.3.2.1 item 5 (the
+      *> others are LENGTH, SIGN and SUM).
+      *> Fails if the definition or the reference is refused, or if the
+      *> reference still means the intrinsic function, whose value is
+      *> less than 1.
+       >>COBOL-WORDS UNDEFINE "RANDOM"
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. MAX.
+       FUNCTION-ID. RANDOM.
        DATA DIVISION.
        LINKAGE SECTION.
        01 A PIC 9.
@@ -22,13 +25,13 @@
        MAIN-P.
            COMPUTE R = A + 1
            GOBACK.
-       END FUNCTION MAX.
+       END FUNCTION RANDOM.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P3BCWM.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           FUNCTION MAX.
+           FUNCTION RANDOM.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 V PIC 9 VALUE 4.
@@ -36,7 +39,7 @@
        01 W-E PIC 9.
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE FUNCTION MAX (V) TO W
+           MOVE FUNCTION RANDOM (V) TO W
            IF W = 5 DISPLAY "USER FUNCTION" ELSE DISPLAY "WRONG" END-IF
            STOP RUN.
        END PROGRAM P3BCWM.

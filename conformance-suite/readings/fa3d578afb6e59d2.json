@@ -9,6 +9,7 @@
   {"id": "value", "text": "the formatted date and time", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_fdt_argument1_literal_kinds", "test-digest": "1ffe05f268e5b473", "shows": ["anum", "nat", "num", "value"], "how": "read", "reader": "opus"},
+  {"test": "l1_fdt_argument3_time_form", "test-digest": "9153938fcc5c30c5", "shows": ["anum", "num", "num-fraction", "value"], "how": "read", "reader": "opus"},
   {"test": "l1_fdt_general_format", "test-digest": "1ff22327a033b339", "shows": ["anum", "num", "off", "value"], "how": "read", "reader": "opus"},
   {"test": "national_formats_and_integer_of_a_formatted_date", "test-digest": "ac400f0aabb2ebb2", "shows": ["nat", "nattype", "num", "value"], "how": "read", "reader": "opus"},
   {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["nat", "nattype", "num", "value"], "how": "read", "reader": "opus"}]}

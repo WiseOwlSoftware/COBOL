@@ -5,5 +5,5 @@
   {"id": "separators", "text": "separators need not be correct until the completion of the text manipulation stage", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_1-p2-falsepath-control", "test-digest": "f07db4742726a301", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-7_1-p4", "test-digest": "563769f0371c9df5", "shows": ["language-elements"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1-p4", "test-digest": "5ed302c2c49a3fe5", "shows": ["language-elements", "separators"], "how": "read", "reader": "opus"},
   {"test": "GR-7_2_4_4-9", "test-digest": "5dc6e24b53ef1ff7", "shows": ["language-elements"], "how": "read", "reader": "opus"}]}

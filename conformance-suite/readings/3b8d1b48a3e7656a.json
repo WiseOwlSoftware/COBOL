@@ -4,4 +4,4 @@
   {"id": "largest-not-last", "text": "nor of the last", "observable": "yes", "restricts": "no"},
   {"id": "smallest", "text": "a record of the size of the smallest record description entry can be written", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "record_size_in_bytes_and_implicit_clause", "test-digest": "369d29f2362090cd", "shows": ["largest"], "how": "read", "reader": "opus"}]}
+  {"test": "record_size_in_bytes_and_implicit_clause", "test-digest": "d8afd851266a6371", "shows": ["largest", "largest-not-last", "smallest"], "how": "read", "reader": "opus"}]}

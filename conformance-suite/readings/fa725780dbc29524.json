@@ -10,6 +10,8 @@
   {"id": "move-other-category", "text": "of a category other than alphanumeric (numeric, alphabetic, ...): the MOVE statement shall be valid", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_20_3-4", "test-digest": "1b3777bd48b604ca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "initialize-numeric-by-an-alphabetic-item", "test-digest": "edea76ef71b11bfd", "shows": ["move-identifier", "move-other-category"], "how": "read", "reader": "opus"},
+  {"test": "initialize-numeric-by-an-alphabetic-item-control", "test-digest": "e18a4258e91e4b3e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "initialize-replacing-noninteger-alnum", "test-digest": "a12a5cf2d763b88e", "shows": ["move-literal"], "how": "read", "reader": "opus"},
   {"test": "initialize-replacing-noninteger-alnum-control", "test-digest": "7eb241e67b2f79ad", "shows": [], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-initialize-replacing-numeric", "test-digest": "7d9df380104b04d2", "shows": ["set-message-tag"], "how": "read", "reader": "opus"},

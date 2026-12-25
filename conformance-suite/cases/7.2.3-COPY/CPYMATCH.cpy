@@ -16,3 +16,4 @@
            IF NAB = N"ab" DISPLAY "13 kept"
            ELSE DISPLAY "13 changed".
            DISPLAY "14 " PA PB.
+           DISPLAY "16 " PB PA.

@@ -15,7 +15,7 @@
   {"id": "minus-before-currency", "text": "the currency symbol preceded by '-' is accepted", "observable": "yes", "restricts": "no"},
   {"id": "uppercase", "text": "CR and DB written in lowercase insert uppercase letters", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_5_9_5-6", "test-digest": "83f9ea7a13d4f58e", "shows": ["plus-minus", "cr"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_9_5-6", "test-digest": "f655b96b51dae770", "shows": ["plus-minus", "cr", "db", "zero", "minus-before-currency"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-cr-not-rightmost-flagged", "test-digest": "e01d9f37b5a766c6", "shows": ["cr-rightmost"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-currency-in-middle-flagged", "test-digest": "6bceb3c5ce230d37", "shows": ["currency-leftmost"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-minus-in-middle-flagged", "test-digest": "9e89d5d79b18b605", "shows": [], "how": "read", "reader": "opus"},
@@ -26,5 +26,6 @@
   {"test": "r85-picture-counts-and-places-control", "test-digest": "17f957907ec70115", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-picture-db-not-rightmost", "test-digest": "bfba622046759f3d", "shows": ["db-rightmost"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["plus-minus", "cr", "db"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-lowercase-symbols", "test-digest": "6f7d21c1d28a4047", "shows": ["uppercase"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-minus-in-the-middle", "test-digest": "03f4a0b25bb5f099", "shows": ["minus-place"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-symbols-counted-in-the-size", "test-digest": "87b3517cb1fd27b7", "shows": ["sign-before-currency"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-picture-symbols-counted-in-the-size", "test-digest": "83b4c7d567777799", "shows": ["sign-before-currency"], "how": "read", "reader": "opus"}]}

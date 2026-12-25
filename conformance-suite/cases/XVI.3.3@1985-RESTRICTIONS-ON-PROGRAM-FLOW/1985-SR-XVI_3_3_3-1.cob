@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: 1985-SR-XVI_3_3_3-1
-      *> rules: [1985-SR-XVI.3.3.3-p1, 1985-SR-XVI.3.3.3-1]
+      *> rules: [1985-SR-XVI.3.3.3-p1, 1985-SR-XVI.3.3.3-1,
+      *>    1985-GR-XI.4.1.4-13]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85], why: "the segment-numbers are in
+      *>    the section headers"}
       *> control: 1985-SR-XVI_3_3_3-1-control
       *>---
       *> §1985:XVI.3.3.3: "If the MERGE statement appears in a section

@@ -3,4 +3,4 @@
   {"id": "rest", "text": "the rule apart from the parts beside it", "observable": "yes", "restricts": "no"},
   {"id": "the-left-to-right-order-of-the-receivers", "text": "the left-to-right order of the receivers", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf14_05", "test-digest": "2d146b7537ca3770", "shows": ["rest"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf14_05", "test-digest": "5417e16d82e52929", "shows": ["rest", "the-left-to-right-order-of-the-receivers"], "how": "read", "reader": "opus"}]}

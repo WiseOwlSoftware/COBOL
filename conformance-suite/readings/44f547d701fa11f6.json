@@ -6,4 +6,5 @@
   {"id": "type", "text": "the function is of type numeric: a value that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the remainder of the division", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_77_3-1", "test-digest": "bddcb6dfc26f214d", "shows": ["num", "num1-fraction", "type", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "AR-15_77_3-1", "test-digest": "bddcb6dfc26f214d", "shows": ["num", "num1-fraction", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["num", "value"], "how": "read", "reader": "opus"}]}

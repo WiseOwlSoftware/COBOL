@@ -64,6 +64,7 @@ internal static class BindPipeline
         new CheckValueLiteralClassesPass(),
         new CheckCommunicationRecordsPass(),
         new ResolveFilesPass(),
+        new ResolveScreenSpecialNamesPass(),
         new ResolveRecordFormatPass(),
         new GateFileRecordByteSurfacePass(),
         new ResolveReportsPass(),

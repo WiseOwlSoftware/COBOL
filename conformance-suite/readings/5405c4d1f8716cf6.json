@@ -13,6 +13,7 @@
   {"test": "2002-GR-14_8_1_3-15", "test-digest": "c6bdeeb76855ae2f", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_1_3-16", "test-digest": "47014291e80b6da3", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "accept_screen_at_integer_and_identifier", "test-digest": "998374bc9d660f11", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "accept_screen_order_and_optional_words", "test-digest": "99dc9791d0084a66", "shows": ["screen-at-omitted", "screen-column-first", "screen-on-omitted", "screen-one-phrase", "screen-end-accept-omitted"], "how": "read", "reader": "opus"},
   {"test": "g2002_accept_formats_1_2", "test-digest": "e7f0502e5339d6d5", "shows": ["device", "temporal"], "how": "read", "reader": "opus"},
   {"test": "pb134_scope_terminators", "test-digest": "acc8053bfe56b4d3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_device_mnemonic_in_accept", "test-digest": "bc55e6bbcc1effa1", "shows": ["mnemonic"], "how": "read", "reader": "opus"}]}

@@ -6,5 +6,5 @@
   {"id": "sum-present", "text": "SUM and PRESENT WHEN have it, without VARYING", "observable": "yes", "restricts": "no"},
   {"id": "varying", "text": "with VARYING the action varies from one repetition to another", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-13_18_38_3-11", "test-digest": "de4402dfb35c4fee", "shows": ["picture-value", "other", "source", "sum-present", "varying"], "how": "read", "reader": "sonnet"},
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["picture-value", "source"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2014-GR-13_18_38_3-11", "test-digest": "6dcad11063167e0b", "shows": ["picture-value", "other", "source", "sum-present", "varying"], "how": "read", "reader": "opus"},
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["picture-value", "source"], "how": "read", "reader": "opus"}]}

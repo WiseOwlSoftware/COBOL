@@ -1,26 +1,52 @@
 *>--- conformance-case
 *> id: l1-formatted-date-format-wrong-class
 *> rules: [AR-15.39.3-1, 2014-AR-15.35.2-1]
+*> flag: {kind: syntax, at: {from: 2014},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
+*> control: literal_formats_of_the_date_and_time_functions
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO §2023:15.39.3 AR1 — "Argument-1 shall be a national or alphanumeric LITERAL." One sentence, TWO
-      *> constraints: a CLASS constraint and a LITERAL-ness constraint. B"1010" satisfies literal-ness
-      *> outright, so this file cannot draw the COBOL1517 literal screen; §2023:8.3.3.4.1 puts it in class
-      *> BOOLEAN ("Boolean literals are of the class and category boolean"), which is neither "national"
-      *> nor "alphanumeric", so the CLASS half is the only thing wrong here.
-      *> ⛔ WHY IT IS A SEPARATE FILE. The class screen is PER FUNCTION —
-      *> IntrinsicArgumentRules declares ["FORMATTED-DATE"] = Schema("§2023:15.39.3 AR1/r3", ['t','i']) — so
-      *> pb124-formatted-alphabetic, which pins the same half for FORMATTED-CURRENT-DATE, is blind to a
-      *> change in FORMATTED-DATE's own row (a 't' → 's' there would admit class alphabetic silently), and
-      *> l1-formatted-date-format-not-literal reaches only the literal-ness half. pb11-format-wrong-kind is
-      *> §2023:15.39.3 AR2's CONTENT screen (COBOL1631), a third question again.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. L1NFDTCLS.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 W-S PIC X(8).
-       PROCEDURE DIVISION.
-           MOVE FUNCTION FORMATTED-DATE(B"1010" 143951) TO W-S
-           STOP RUN.
-       END PROGRAM L1NFDTCLS.
+*> §2023:15.39.3 AR1, §2014:15.35.2 AR1: "Argument-1 shall be a
+*> national or alphanumeric literal." Argument-1 of FORMATTED-DATE
+*> is a boolean literal: a literal, of another class.
+*> Fails in a compiler that asks for a literal of any class.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. L1NFDTCLS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 F-DATE PIC X(8) VALUE "YYYYMMDD".
+01 F-TIME PIC X(6) VALUE "hhmmss".
+01 F-BOTH PIC X(15) VALUE "YYYYMMDDThhmmss".
+01 D8 PIC X(8) VALUE "20240229".
+01 D0 PIC X(8) VALUE "16010102".
+01 ND8 PIC N(8) VALUE N"20240229".
+01 T6 PIC X(6) VALUE "000000".
+01 NT6 PIC N(6) VALUE N"000000".
+01 BD PIC 1(4) VALUE B"0101".
+01 E PIC X(8).
+01 R PIC 9(8).
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE FUNCTION LENGTH (FUNCTION FORMATTED-CURRENT-DATE ("YYYYMMDDThhmmss")) TO R MOVE R TO E
+    DISPLAY "CURRENT   " E
+    MOVE FUNCTION LENGTH (FUNCTION FORMATTED-DATE (B"1010" 1)) TO R MOVE R TO E *> <<
+    DISPLAY "DATE      " E
+    MOVE FUNCTION LENGTH (FUNCTION FORMATTED-DATETIME ("YYYYMMDDThhmmss" 1 1)) TO R MOVE R TO E
+    DISPLAY "DATETIME  " E
+    MOVE FUNCTION LENGTH (FUNCTION FORMATTED-TIME ("hhmmss" 1)) TO R MOVE R TO E
+    DISPLAY "TIME      " E
+    MOVE FUNCTION INTEGER-OF-FORMATTED-DATE ("YYYYMMDD" D0) TO R MOVE R TO E
+    DISPLAY "INTEGER   " E
+    MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME ("hhmmss" T6) TO R MOVE R TO E
+    DISPLAY "SECONDS   " E
+    MOVE FUNCTION TEST-FORMATTED-DATETIME ("YYYYMMDD" D8) TO R MOVE R TO E
+    DISPLAY "TEST      " E
+    MOVE FUNCTION SECONDS-FROM-FORMATTED-TIME ("hhmmss" T6) TO R MOVE R TO E
+    DISPLAY "SECONDS 2 " E
+    MOVE FUNCTION TEST-FORMATTED-DATETIME ("YYYYMMDD" D8) TO R MOVE R TO E
+    DISPLAY "TEST 2    " E
+    MOVE FUNCTION TEST-FORMATTED-DATETIME (N"YYYYMMDD" ND8) TO R MOVE R TO E
+    DISPLAY "TEST N    " E
+    STOP RUN.

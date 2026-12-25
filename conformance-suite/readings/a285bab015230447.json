@@ -5,4 +5,4 @@
  "pairs": [
   {"test": "GR-14_9_24_4-4", "test-digest": "f07a0d860dc43896", "shows": ["file-order"], "how": "read", "reader": "opus"},
   {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["together"], "how": "read", "reader": "opus"},
-  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "9f9d5721bb4a399c", "shows": ["together"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "1f7cfb5395416345", "shows": ["file-order", "together"], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,4 @@
   {"id": "second", "text": "the second way of naming them defines the same record", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIV_2_2_4-24", "test-digest": "faaffa7974906ad2", "shows": ["positions"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "8c2bf466a7d2ca3b", "shows": ["positions", "description", "second"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "e0d4591599aacc81", "shows": ["positions", "description", "second"], "how": "read", "reader": "opus"}]}

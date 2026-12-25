@@ -5,4 +5,5 @@
   {"id": "format-3-operands-longer-than-one-character", "text": "format 3: operands longer than one character", "observable": "yes", "restricts": "no"},
   {"id": "format-4-literal-2-longer-than-one-character", "text": "format 4: literal-2 longer than one character", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-VI_6_18_3-5", "test-digest": "a1bed2f90c3e74f0", "shows": ["level-2"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-VI_6_18_3-5", "test-digest": "2054dc837171564d", "shows": ["level-2", "format-4-literal-2-longer-than-one-character"], "how": "read", "reader": "opus"},
+  {"test": "inspect_formats_with_identifiers", "test-digest": "426882bf84a00c5e", "shows": ["level-2", "format-3-operands-longer-than-one-character"], "how": "read", "reader": "opus"}]}

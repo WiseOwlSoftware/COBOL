@@ -4,4 +4,5 @@
   {"id": "sort", "text": "a fatal condition of a SORT statement, the rules of SORT apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "fatal_condition_in_merge", "test-digest": "3d1f256743d45b86", "shows": ["merge"], "how": "read", "reader": "opus"},
+  {"test": "pb5612_sort_file_open_fatal_by_edition", "test-digest": "521ef0dd02aeda80", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal-i-o-ends-the-sort", "test-digest": "3f2fc563ebfb88bd", "shows": [], "how": "read", "reader": "opus"}]}

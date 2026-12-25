@@ -3,4 +3,5 @@
   {"id": "key", "text": "RECORD KEY IS data-name-1", "observable": "yes", "restricts": "no"},
   {"id": "words", "text": "the optional words KEY and IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-IX_2_7_2", "test-digest": "19094593e23dcc89", "shows": ["key"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-IX_2_7_2", "test-digest": "19094593e23dcc89", "shows": ["key"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["key", "words"], "how": "read", "reader": "opus"}]}

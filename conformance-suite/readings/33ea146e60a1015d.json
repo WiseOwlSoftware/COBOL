@@ -4,5 +4,6 @@
   {"id": "global-and-code-not-first", "text": "The clauses that follow report-name-1 may appear in any order [global and code not first]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_12_2-2", "test-digest": "cde242d128fc28ca", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_14_2-2", "test-digest": "3f36efbd89d87041", "shows": ["order", "global-and-code-not-first"], "how": "read", "reader": "opus"},
   {"test": "SR-13_14_3-2", "test-digest": "454c42534fd9262c", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb483_control_final_first", "test-digest": "179f6e764a3992ae", "shows": ["order"], "how": "read", "reader": "opus"}]}

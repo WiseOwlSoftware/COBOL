@@ -3,8 +3,10 @@
       *> rules: [SR-13.18.53.3-5, SR-13.18.53.3-7,
       *>     2002-SR-13.16.51.2-5, 2002-SR-13.16.51.2-7,
       *>     2014-SR-13.18.53.2-5, 2014-SR-13.18.53.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb7872_source_rounded_operands_parens
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7872. §2023:13.18.53.3 SR5 (§2002:13.16.51.2 SR5,
       *> §2014:13.18.53.2 SR5): "If identifier-1 is specified with the
@@ -31,8 +33,7 @@
        REPORT SECTION.
        RD  R1 PAGE LIMIT 20 LINES.
        01  D1 TYPE DE LINE PLUS 1.
-           03  COLUMNS ARE 1 5 PIC 9(3)
-               SOURCES ARE WA WB ROUNDED.
+<<         03  COLUMNS ARE 1 5 PIC 9(3) SOURCES ARE WA WB ROUNDED.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT RPT

@@ -4,4 +4,5 @@
   {"id": "extended", "text": "each extended letter is mapped", "observable": "yes", "restricts": "no"},
   {"id": "two-sets", "text": "one set or two, and the correspondence between two", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.3.2 GR1", "quote": "The COBOL character repertoire may be represented in any encoding scheme chosen by the implementor"}],
  "pairs": [
-  {"test": "basic_characters_in_the_syntax", "test-digest": "89e0d02c63bd261a", "shows": ["basic"], "how": "read", "reader": "opus"}]}
+  {"test": "basic_characters_in_the_syntax", "test-digest": "89e0d02c63bd261a", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "pb1402_extended_letters_2023", "test-digest": "d9226e717e6af087", "shows": ["extended"], "how": "read", "reader": "opus"}]}

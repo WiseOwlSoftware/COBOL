@@ -22,5 +22,5 @@
   {"test": "pb1670_replacing_partial_word_copy_replace", "test-digest": "48338e2c2e3aa5a6", "shows": ["order", "partial"], "how": "read", "reader": "opus"},
   {"test": "pb5160_apostrophe_quotation_symbol", "test-digest": "046a0a4c472461a1", "shows": ["order", "quotation"], "how": "read", "reader": "opus"},
   {"test": "pb7902_define_within_replaced_text", "test-digest": "9fe60e169ea7c915", "shows": ["order", "directive"], "how": "read", "reader": "opus"},
-  {"test": "replace_matching_items", "test-digest": "43156c477813e449", "shows": ["partial", "deleted", "separator-comma", "concatenation", "quotation", "doubled", "boolean-literals", "national-literals", "directive"], "how": "read", "reader": "opus"},
+  {"test": "replace_matching_items", "test-digest": "8f88cb564e4104d8", "shows": ["partial", "deleted", "separator-comma", "concatenation", "case-equivalent", "case-of-literals", "quotation", "doubled", "boolean-literals", "national-literals", "directive"], "how": "read", "reader": "opus"},
   {"test": "suite14_replace_matching", "test-digest": "592fd111c4085fec", "shows": ["order", "separator-comma", "separator-semicolon", "case-equivalent", "quotation", "comments"], "how": "read", "reader": "opus"}]}

@@ -10,4 +10,4 @@
   {"id": "c-io", "text": "c. the same in the I-O mode", "observable": "yes", "restricts": "no"},
   {"id": "d", "text": "a write beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.1.3.4", "quote": "The implementor specifies the manner in which these boundaries are defined"}],
  "pairs": [
-  {"test": "g85_f16_08", "test-digest": "39166698026b4cc5", "shows": ["a-output", "a-extend", "b-output", "b-io", "c-output", "c-io"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f16_08", "test-digest": "2de26dc9c44c9960", "shows": ["a-output", "a-extend", "a-equal", "b-output", "b-io", "c-output", "c-extend", "c-io"], "how": "read", "reader": "opus"}]}

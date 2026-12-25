@@ -9,4 +9,6 @@
   {"test": "g85_bf11_02", "test-digest": "bae8dd0e2986c9c5", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "g85_bf11_02-control", "test-digest": "0c2a9664d200e183", "shows": ["grants"], "how": "read", "reader": "opus"},
   {"test": "r85-index-name-of-a-record", "test-digest": "d9fd103acc12f389", "shows": ["no-data"], "how": "read", "reader": "opus"},
-  {"test": "r85-index-name-of-a-record-control", "test-digest": "21d57f93499a4257", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-index-name-of-a-record-control", "test-digest": "21d57f93499a4257", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-indexing-without-indexed-by-subordinate-item", "test-digest": "3186463bc1a7b9b2", "shows": ["required-subordinate"], "how": "read", "reader": "opus"},
+  {"test": "r85-indexing-without-indexed-by-subordinate-item-ok", "test-digest": "8f6696bd8312bccb", "shows": [], "how": "read", "reader": "opus"}]}

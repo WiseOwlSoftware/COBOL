@@ -186,6 +186,10 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     /// conformance tests, whose every compile asks it (<c>CompiledProgramCache.CompileCold</c>).</summary>
     internal ICollection<string>? UnrecordedReferences { get; init; }
 
+    /// <summary>The construction switch of the screen module (<c>CompilerDriver.Options.ScreenUnderConstruction</c>), which
+    /// <see cref="ScreenFacility.Constructing"/> alone reads.</summary>
+    internal bool ScreenUnderConstruction { get; init; }
+
     /// <summary>The compilation's §2023:4.2.10 warning mechanism is ON — the CLI's <c>--flag-extensions</c>: "An implementation shall provide a warning mechanism that optionally may be invoked by the user at
     /// compile time to indicate use of a nonstandard extension in a compilation group". Orthogonal to
     /// <see cref="Edition"/> and to <see cref="Permissive"/> (a user can flag extensions at any edition, strict or

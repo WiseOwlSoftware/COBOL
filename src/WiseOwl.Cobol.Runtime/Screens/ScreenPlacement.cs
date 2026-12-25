@@ -64,9 +64,9 @@ public static class ScreenPlacement
     /// <summary>
     /// Every field of the whole record, in declaration order, an entry with OCCURS once for each occurrence.
     /// <paramref name="line"/> and <paramref name="column"/> are the record's start, the values of the statement's AT phrase or 1
-    /// (§2023:14.9.11.4 GR14 to GR16, §2023:14.9.1.4 GR15 to GR17); <paramref name="operand"/> reads an identifier operand of a LINE
-    /// or COLUMN clause, each at most once in a call; <paramref name="size"/> is the terminal's size at the start of the statement
-    /// (row I12). The conditions are added to <paramref name="log"/> in the order detected: by field, and within a field the line,
+    /// (§2023:14.9.11.4 GR14 to GR16, §2023:14.9.1.4 GR15 to GR17); <paramref name="operand"/> answers the value of an identifier
+    /// operand of a LINE or COLUMN clause, the same value each time it is asked in one statement (the engine reads each data item
+    /// once for a statement); <paramref name="size"/> is the terminal's size at the start of the statement (row I12). The conditions are added to <paramref name="log"/> in the order detected: by field, and within a field the line,
     /// then the starting column, then the truncation.
     /// </summary>
     public static PlacedField[] Place(ScreenFieldSpec[] layout, long line, long column, Func<int, long> operand, TerminalSize size,
@@ -74,7 +74,7 @@ public static class ScreenPlacement
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(operand);
-        var walk = new Walk(layout, line, column, operand, size);
+        var walk = new Walk(layout, Bound(line), Bound(column), operand, size);
         for (int index = 0; index < layout.Length;)
             index = walk.PlaceEntry(index, 0, 0);
         foreach (PlacedField field in walk.Fields)
@@ -128,6 +128,12 @@ public static class ScreenPlacement
         return true;
     }
 
+    // A number of a thousand million is beyond every terminal. A larger one is taken as that, so that the sums of a walk stay
+    // within a long whatever the operands hold.
+    private const long Limit = 1_000_000_000;
+
+    private static long Bound(long number) => Math.Clamp(number, -Limit, Limit);
+
     private static bool IsIdentifier(ScreenOperand operand) => operand.Kind != ScreenPositionKind.Absent && operand.Operand >= 0;
 
     private static bool IsWithin(ScreenFieldSpec[] layout, int entry, int ancestor)
@@ -156,8 +162,6 @@ public static class ScreenPlacement
     /// <summary>One walk over a layout: the running position and the fields placed so far.</summary>
     private sealed class Walk(ScreenFieldSpec[] layout, long startLine, long startColumn, Func<int, long> operand, TerminalSize size)
     {
-        private readonly Dictionary<int, long> _operands = [];
-
         // The running position, in numbers of the screen record: the line of the preceding item and its last column.
         private long _line = 1;
         private long _lastColumn;
@@ -257,16 +261,7 @@ public static class ScreenPlacement
                 participates, conditions);
         }
 
-        private long Value(ScreenOperand clause)
-        {
-            if (clause.Operand < 0) return clause.Constant;
-            if (!_operands.TryGetValue(clause.Operand, out long value))
-            {
-                value = operand(clause.Operand);
-                _operands.Add(clause.Operand, value);
-            }
-            return value;
-        }
+        private long Value(ScreenOperand clause) => Bound(clause.Operand < 0 ? clause.Constant : operand(clause.Operand));
 
         private static int Saturate(long value) => (int)Math.Clamp(value, int.MinValue, int.MaxValue);
     }

@@ -4,4 +4,5 @@
   {"id": "one", "text": "one data-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_9_15_2", "test-digest": "bdee69dcd55b03b7", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_15_4-1", "test-digest": "36463ed43e42c032", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "l1c10_free_multi_operand_arms", "test-digest": "7c2d75beeddd3cfa", "shows": ["several"], "how": "read", "reader": "opus"}]}

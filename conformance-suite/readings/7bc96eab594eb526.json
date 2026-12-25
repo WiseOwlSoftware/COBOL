@@ -7,6 +7,7 @@
  "pairs": [
   {"test": "1985-GR-VI_6_4_3-4", "test-digest": "d0dffc67536c05c7", "shows": ["occurs-1", "redefines-1", "redefines-2"], "how": "read", "reader": "opus"},
   {"test": "GR-14_7_6-5", "test-digest": "1b4133ddeb331360", "shows": ["redefines-1"], "how": "read", "reader": "opus"},
+  {"test": "corresponding_occurs_and_redefines_in_the_receiver_alone", "test-digest": "c3b879035aa37002", "shows": ["occurs-2", "redefines-2"], "how": "read", "reader": "opus"},
   {"test": "g85_bf04_05", "test-digest": "7f31b96cb37b5815", "shows": ["occurs-1", "redefines-1"], "how": "read", "reader": "opus"},
   {"test": "l1c04_corr_occurs_redefines_subordinate", "test-digest": "c5474ab9e4e71c57", "shows": ["occurs-1", "redefines-1", "redefines-2"], "how": "read", "reader": "opus"},
   {"test": "suite14_corresponding_ignores_renames", "test-digest": "ffb415f74af894a0", "shows": [], "how": "read", "reader": "opus"}]}

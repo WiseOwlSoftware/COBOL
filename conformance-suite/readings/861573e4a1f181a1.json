@@ -10,4 +10,5 @@
   {"test": "2002-RV-15_80-p1", "test-digest": "7c639f1a4793fb8d", "shows": ["constant"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_80-p2", "test-digest": "44a0c4f8df5fe836", "shows": ["type", "date"], "how": "read", "reader": "opus"},
   {"test": "FMT-15_99_2", "test-digest": "dedbe2cbe6e6615e", "shows": ["type", "date"], "how": "read", "reader": "opus"},
-  {"test": "RV-15_99_3-2", "test-digest": "600356c42ba78352", "shows": ["type"], "how": "read", "reader": "opus"}]}
+  {"test": "RV-15_99_3-2", "test-digest": "600356c42ba78352", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "positions_of_current_date_and_when_compiled", "test-digest": "8d0b5e3e0751f61d", "shows": ["date", "time"], "how": "read", "reader": "opus"}]}

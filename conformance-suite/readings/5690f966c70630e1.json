@@ -5,5 +5,6 @@
   {"id": "other-symbol", "text": "two symbols that do not match the opening delimiter stay two", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-8_3_3_2_3-3", "test-digest": "efa5d74c889d5bd1", "shows": ["quotation-marks", "apostrophes"], "how": "read", "reader": "opus"},
+  {"test": "closing_delimiter_is_the_symbol_of_the_opening_one", "test-digest": "2dbf905d80b5b562", "shows": ["quotation-marks", "apostrophes", "other-symbol"], "how": "read", "reader": "opus"},
   {"test": "g2002_alnum_literal_delimiters", "test-digest": "150016fc029d824c", "shows": ["quotation-marks", "apostrophes", "other-symbol"], "how": "read", "reader": "opus"},
   {"test": "g85_f03_03", "test-digest": "e433ff4a4480bcc6", "shows": ["quotation-marks"], "how": "read", "reader": "opus"}]}
