@@ -4,7 +4,7 @@
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Model/FileModel.cs#SameClauses; src/WiseOwl.Cobol.Compiler/Binding/FileControlBinder.IoControl.cs#BindIoControl; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/SortMergePhraseBinder.cs#ScreenSameClauses",
  "test-ref": "conformance:cases/14.9.24-MERGE/pb1139_same_clauses_legal; conformance:cases/14.9.40-SORT/pb1139-sort-same-sort-area; conformance:cases/14.9.40-SORT/pb1139-sort-giving-same-area; conformance:cases/14.9.24-MERGE/pb6488-s3-sort-same-sort-area-2002",
- "notes": "§2002:14.8.36.2 SR10 \"No pair of file-names in the same SORT statement may be specified in the same SAME ...\" Observed at 2002: pairs in SAME SORT AREA or SORT-MERGE AREA and two GIVING files in SAME AREA are refused COBOL1757. Link right: SR-14.9.40.3-10 has the same words and effect.",
+ "notes": "§2002:14.8.36.2 SR10 \"No pair of file-names in the same SORT statement may be specified in the same SAME ...\" Observed at 2002: pairs in SAME SORT AREA or SORT-MERGE AREA and two GIVING files in SAME AREA are refused COBOL1757. Link right: SR-14.9.40.3-10 has the same words and effect. retired-witness: conformance:cases/14.9.24-MERGE/pb1139-sort-same-sort-area (the test stands in cases/14.9.40-SORT now and still claims the rule)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,
