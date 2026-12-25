@@ -3,7 +3,8 @@
       *> rules: [SR-8.10-T3.2, 2002-SR-8.10-T1.38, 2014-SR-8.10-T1.50,
       *>    2014-GR-8.10-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the word ONLY is written where the object-view reserves it"}
+      *> control: pb8160-object-view-only-qualified-control
       *>---
       *> kb/Work PB8160 - the object-view permits ONLY after
       *> object-class-name-1, so ONLY OF G-1 after it is no second
@@ -30,7 +31,7 @@
            INVOKE PB81602C "NEW" RETURNING O-1
            SET O-X TO O-1
            INVOKE O-1 "SHOW" USING O-X AS PB81602C
-               ONLY OF G-1
+<<             ONLY OF G-1
            STOP RUN.
        END PROGRAM PB81602.
        IDENTIFICATION DIVISION.

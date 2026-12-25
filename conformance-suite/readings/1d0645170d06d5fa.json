@@ -1,0 +1,5 @@
+{"rule-digest": "1d0645170d06d5fa",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2imi04-inline-invocation-returning-any-length", "test-digest": "8001e05e717e3f58", "shows": ["rule"], "how": "read", "reader": "opus"}]}

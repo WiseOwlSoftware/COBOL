@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: l1-abbrev-relation-insertion-not-not
-*> rules: [SR-8.8.4.12.3-2, 2014-SR-8.8.4.2.4.2-2]
+*> rules: [SR-8.8.4.12.3-2, 2002-SR-8.8.4.2.4.2-2,
+*>    2014-SR-8.8.4.2.4.2-2]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: l1-abbrev-relation-insertion-not-not-control
 *>---
       *> ISO §2023:8.8.4.12.3 SR2 — the RESULT OF IMPLIED INSERTION in an
       *> abbreviated combined relation condition shall comply with
@@ -39,7 +41,7 @@
        01 C PIC 9 VALUE 2.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF A = B AND NOT NOT C
+           IF A = B AND NOT NOT C  *> <<
                DISPLAY "T"
            ELSE
                DISPLAY "F"

@@ -1,0 +1,7 @@
+{"rule-digest": "963b9a281a92ce80",
+ "parts": [
+  {"id": "leftmost", "text": "Leftmost-position ... shall be [an] arithmetic expression", "observable": "yes", "restricts": "yes"},
+  {"id": "length", "text": "length shall be [an] arithmetic expression", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_4_2_3_2-4", "test-digest": "8263d9c9adbb7e04", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "reference-modifier-leftmost-position-alphanumeric", "test-digest": "1984210bafaac407", "shows": ["leftmost"], "how": "read", "reader": "opus"}]}

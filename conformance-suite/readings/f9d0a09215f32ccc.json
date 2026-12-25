@@ -1,0 +1,11 @@
+{"rule-digest": "f9d0a09215f32ccc",
+ "parts": [
+  {"id": "elementary", "text": "Identifier-1 shall not reference a dynamic-length elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "element", "text": "an element of a dynamic-capacity table", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate-to-table", "text": "an item subordinate to a dynamic-capacity table", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate-to-group", "text": "or an item subordinate to a group that contains a dynamic-length elementary item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_4_2_11_2-7", "test-digest": "3f9753ae8cef87fd", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_2_11_2-7-2", "test-digest": "9fc2cbebb88cd176", "shows": ["subordinate-to-group"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_2_11_2-7-3", "test-digest": "a2c143ff56a8fb21", "shows": ["element"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_2_11_2-7-4", "test-digest": "5c1d80b6be446095", "shows": ["subordinate-to-table"], "how": "read", "reader": "opus"}]}

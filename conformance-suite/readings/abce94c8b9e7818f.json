@@ -1,0 +1,8 @@
+{"rule-digest": "abce94c8b9e7818f",
+ "parts": [
+  {"id": "anywhere", "text": "A function-identifier which references an alphanumeric function may be specified anywhere in the general formats that an identifier is permitted", "observable": "yes", "restricts": "no"},
+  {"id": "receiving", "text": "except as follows: As a receiving operand of any statement.", "observable": "yes", "restricts": "yes"},
+  {"id": "characteristics", "text": "Where the rules associated with the general formats require the data item being referenced to have particular characteristics and the evaluation of the function would not have these characteristics.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "alphanumeric-function-as-an-arithmetic-operand", "test-digest": "8e5be3dcea6733a4", "shows": ["characteristics"], "how": "read", "reader": "opus"},
+  {"test": "function-as-a-receiving-operand", "test-digest": "6d9f80cacb55e2ae", "shows": ["receiving"], "how": "read", "reader": "opus"}]}

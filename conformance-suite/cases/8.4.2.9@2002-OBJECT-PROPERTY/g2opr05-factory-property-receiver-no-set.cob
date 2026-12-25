@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2opr05-factory-property-receiver-no-set
-      *> rules: [2002-SR-8.4.2.9.2-4, 2014-SR-8.4.2.9.2-4]
+      *> rules: [2002-SR-8.4.2.9.2-4, 2014-SR-8.4.2.9.2-4,
+      *>    SR-8.4.3.9.3-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2opr05-factory-property-receiver-no-set-control
       *>---
       *> §2002:8.4.2.9.2 SR4 - "If the object property is used as a
       *> receiving item, a set property method shall exist for
@@ -30,8 +32,8 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE PV OF G2OPR05C TO W.
-           MOVE 7 TO PV OF G2OPR05C.
-           DISPLAY "W=" W.
+<<         MOVE 7 TO PV OF G2OPR05C.
+           DISPLAY "OK".
            STOP RUN.
        END PROGRAM G2OPR05.
 

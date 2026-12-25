@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: l1m7-null-receiving-operand
-*> rules: [SR-8.4.3.7.3-1, 2014-SR-8.4.2.7.2-1]
+*> rules: [SR-8.4.3.7.3-1, 2002-SR-8.4.2.7.2-1,
+*>    2014-SR-8.4.2.7.2-1]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: l1m7-null-receiving-operand-control
 *>---
       *> ISO §2023:8.4.3.7.3 SR1 — the predefined object reference NULL
       *> written as the RECEIVING operand of SET (object-reference
@@ -32,6 +34,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET OR1 TO NULL
-           SET NULL TO OR1
+           SET NULL TO OR1  *> <<
            STOP RUN.
        END PROGRAM L1M7NUL.
