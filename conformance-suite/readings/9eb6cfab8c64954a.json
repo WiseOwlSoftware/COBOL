@@ -1,0 +1,6 @@
+{"rule-digest": "9eb6cfab8c64954a",
+ "parts": [
+  {"id": "omit", "text": "SOURCE-COMPUTER without computer-name-1 is accepted with one period", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["omit"], "how": "read", "reader": "claude-opus-5-6"}]}

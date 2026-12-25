@@ -5,8 +5,10 @@
   {"id": "prototype", "text": "format 3: AS NESTED, the prototype-name alone, AS prototype-name", "observable": "yes", "restricts": "no"},
   {"id": "arguments", "text": "format 3: OMITTED, arithmetic and boolean expressions, identifiers and literals BY CONTENT and BY VALUE", "observable": "yes", "restricts": "no"},
   {"id": "prototype-exception", "text": "format 3: ON EXCEPTION and NOT ON EXCEPTION", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "RETURNING is written after USING", "observable": "yes", "restricts": "yes"}],
+  {"id": "order", "text": "RETURNING is written after USING", "observable": "yes", "restricts": "yes"},
+  {"id": "archaic", "text": "ON OVERFLOW is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "archaic-2002-call-on-overflow", "test-digest": "e1e4697e13caa3b1", "shows": ["archaic"], "how": "read", "reader": "opus"},
   {"test": "g2call05_three_formats", "test-digest": "afe4bc275d00e17f", "shows": ["overflow", "exception", "prototype", "arguments", "prototype-exception"], "how": "read", "reader": "opus"},
   {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["prototype", "arguments"], "how": "read", "reader": "sonnet"},
   {"test": "pb3760_literal_and_expression_arguments", "test-digest": "dcf1d41de507ec91", "shows": ["arguments"], "how": "read", "reader": "sonnet"},

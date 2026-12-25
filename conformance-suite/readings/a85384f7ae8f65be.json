@@ -5,4 +5,5 @@
   {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_6_12_1_5-T14_13", "test-digest": "0edf095e07a9f26b", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
+  {"test": "table14-fatal-2014", "test-digest": "7df88988cfba35c8", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -23,5 +23,5 @@
   {"test": "suite14-class-national-zero-ordinal", "test-digest": "c78a8f834ce53960", "shows": ["national-numeric"], "how": "read", "reader": "opus"},
   {"test": "suite14-class-two-characters-through", "test-digest": "95cbbf1e76dc07c3", "shows": ["alphanumeric-length"], "how": "read", "reader": "opus"},
   {"test": "suite14-class-zero-ordinal", "test-digest": "04e84e7ec7983ad6", "shows": ["alphanumeric-numeric"], "how": "read", "reader": "opus"},
-  {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_special_names_literals", "test-digest": "3c8480aaaccd2c46", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": ["implied"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_special_names_literals", "test-digest": "3c8480aaaccd2c46", "shows": ["implied"], "how": "read", "reader": "claude-opus-5-6"}]}

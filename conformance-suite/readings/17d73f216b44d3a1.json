@@ -6,4 +6,4 @@
  "pairs": [
   {"test": "1985-FMT-VII_3_3_2", "test-digest": "155fc00afcebb10f", "shows": ["records", "range"], "how": "read", "reader": "opus"},
   {"test": "g85_f18_01", "test-digest": "0a6d4a00b758f906", "shows": ["characters"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "39fad016aa4c9d5e", "shows": ["records", "range"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "0162e7362692aa69", "shows": ["records", "range"], "how": "read", "reader": "opus"}]}

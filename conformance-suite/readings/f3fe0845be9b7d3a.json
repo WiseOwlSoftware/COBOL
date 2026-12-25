@@ -3,10 +3,12 @@
   {"id": "word", "text": "A COBOL word may be broken such that part of it appears on one or more subsequent lines, identified by a fixed continuation indicator", "observable": "yes", "restricts": "no"},
   {"id": "literal", "text": "literal other than an alphanumeric, boolean, or national literal", "observable": "yes", "restricts": "no"},
   {"id": "picture", "text": "picture character-string", "observable": "yes", "restricts": "no"},
-  {"id": "alphanumeric", "text": "an alphanumeric literal may be broken", "observable": "yes", "restricts": "no"}],
+  {"id": "alphanumeric", "text": "an alphanumeric literal may be broken", "observable": "yes", "restricts": "no"},
+  {"id": "archaic", "text": "the continuation of a COBOL word is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-6_2_4-1", "test-digest": "ff0e4002c75f2685", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "2002-SR-6_2_4-p2", "test-digest": "1c1a74f27b496a4f", "shows": ["word", "literal", "picture"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "archaic-2002-word-continuation", "test-digest": "b2b0465233169c4b", "shows": ["word", "archaic"], "how": "read", "reader": "opus"},
   {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7946_hyphen_between_character_strings", "test-digest": "07412545b5d8b39e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7946_numeric_literal_broken", "test-digest": "45147a9385a72b20", "shows": ["literal"], "how": "read", "reader": "claude-opus-5-6"},

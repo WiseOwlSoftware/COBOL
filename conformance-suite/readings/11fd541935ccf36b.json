@@ -1,0 +1,7 @@
+{"rule-digest": "11fd541935ccf36b",
+ "parts": [
+  {"id": "omit", "text": "OBJECT-COMPUTER without computer-name-1 and without a clause is accepted with one period", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-12_2_5_2-4", "test-digest": "75fbd2510402474a", "shows": ["omit"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

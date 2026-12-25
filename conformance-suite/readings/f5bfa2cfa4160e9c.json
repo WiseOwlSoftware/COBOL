@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_ec_function_ptr_invalid_is_fatal", "test-digest": "d472badb60a21429", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
+  {"test": "table14-fatal-2014", "test-digest": "7df88988cfba35c8", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}

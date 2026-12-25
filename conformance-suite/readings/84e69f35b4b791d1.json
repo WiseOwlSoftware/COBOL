@@ -4,5 +4,5 @@
  "pairs": [
   {"test": "2002-GR-14_8_12_3-1", "test-digest": "e8ff27d6721776c8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_13_4-1", "test-digest": "f4d062e7236a4f40", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb400_evaluate_signed_literal_operand", "test-digest": "b2218dce2a55bfd4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb400_evaluate_signed_literal_operand", "test-digest": "b2218dce2a55bfd4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb8102_evaluate_single_literal_operands", "test-digest": "b70dc328a7552b78", "shows": [], "how": "read", "reader": "opus"}]}

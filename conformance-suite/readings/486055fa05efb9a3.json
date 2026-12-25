@@ -1,0 +1,6 @@
+{"rule-digest": "486055fa05efb9a3",
+ "parts": [
+  {"id": "any", "text": "comment-text-1 may contain any other character of the coded character set", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "which control characters it may not contain", "observable": "implementor", "restricts": "yes", "clause": "§2002:6", "quote": "The implementor shall specify any control characters that terminate a free-form line, and whether such control characters may be specified in comments"}],
+ "pairs": [
+  {"test": "l1c21_page_directive_comment_text", "test-digest": "6b1ae5383ca24f6a", "shows": ["any"], "how": "read", "reader": "claude-opus-5-6"}]}

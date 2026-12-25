@@ -3,6 +3,8 @@
   {"id": "argument", "text": "If literal-2 is specified with the BY VALUE phrase, literal-2 shall be a numeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "formal", "text": "If its corresponding formal parameter is specified with the BY VALUE phrase, literal-2 shall be a numeric literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-14_9_22_2-16", "test-digest": "f52975f45433c81c", "shows": ["formal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2014-SR-14_9_22_2-16-control", "test-digest": "0e8fd0107c0a74c3", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "SR-14_9_23_3-16", "test-digest": "6c373a343ade1b49", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-literal-alphanumeric", "test-digest": "26d7833b352c207c", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-literal-alphanumeric-control", "test-digest": "f51631d623247a1c", "shows": [], "how": "read", "reader": "opus"},

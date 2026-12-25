@@ -1,0 +1,16 @@
+{"rule-digest": "fd00dec7b64c47ee",
+ "parts": [
+  {"id": "zero", "text": "pseudo-text-2 may hold no text-word", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "it may hold one text-word", "observable": "yes", "restricts": "no"},
+  {"id": "more", "text": "it may hold more text-words", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-7_1_1_4-2", "test-digest": "eac97a1d251a2c2d", "shows": ["one"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_1_2_2-8", "test-digest": "75ebbc7bf5fc487e", "shows": ["one"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-SR-7_1_3_2-4", "test-digest": "3db68dc5c3080539", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_3_3-7", "test-digest": "0d0fb20d55caa7e3", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "SR-7_2_4_3-3", "test-digest": "fdf3e63873987819", "shows": ["more"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-replace-debugging-line-mode", "test-digest": "edf5a0a3f8651099", "shows": ["more"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1353_replacing_operands_legal", "test-digest": "6bcc2ecd73d08bb2", "shows": ["zero", "one"], "how": "read", "reader": "claude-opus-5-6", "places": 2},
+  {"test": "pb6963-pseudo-text-2-separator-space", "test-digest": "1531a4dded0c47d9", "shows": ["zero", "one"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb6963-pseudo-text-2-separator-space-2002", "test-digest": "f2a54ee94956c3a7", "shows": ["zero", "one"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pseudo_text_2_of_no_one_and_several_words", "test-digest": "e7618f4f8ac06850", "shows": ["zero", "one", "more"], "how": "read", "reader": "claude-opus-5-6", "places": 2}]}

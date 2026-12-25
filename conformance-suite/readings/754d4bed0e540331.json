@@ -1,5 +1,9 @@
 {"rule-digest": "754d4bed0e540331",
  "parts": [
-  {"id": "term", "text": "says what the paragraph specifies", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.10.1 p1", "quote": "The I-O-CONTROL paragraph specifies the points at which rerun is to be established"}],
+  {"id": "term", "text": "says what the paragraph specifies", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.10.1 p1", "quote": "The I-O-CONTROL paragraph specifies the points at which rerun is to be established"},
+  {"id": "rerun", "text": "the RERUN clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "multiple-file", "text": "the MULTIPLE FILE TAPE clause is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_2_10_4-1", "test-digest": "e32c263ef9faf9c0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VII_2_10_4-1", "test-digest": "e32c263ef9faf9c0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-multiple-file-tape", "test-digest": "c50f19445376a215", "shows": ["multiple-file"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-85-rerun", "test-digest": "173ce95d0945e9c0", "shows": ["rerun"], "how": "read", "reader": "opus"}]}

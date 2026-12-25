@@ -5,4 +5,4 @@
  "pairs": [
   {"test": "1985-FMT-VII_3_6_2", "test-digest": "85092a369984d5fb", "shows": ["standard"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_3_6_3-1", "test-digest": "a2689e3c59f7913a", "shows": ["omitted"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "39fad016aa4c9d5e", "shows": ["standard"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "0162e7362692aa69", "shows": ["standard"], "how": "read", "reader": "opus"}]}

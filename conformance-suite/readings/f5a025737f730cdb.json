@@ -18,4 +18,4 @@
   {"test": "suite14-symbolic-national-beyond-native", "test-digest": "3b9cdf3d7ed10097", "shows": ["exists"], "how": "read", "reader": "opus"},
   {"test": "suite14-symbolic-national-in-alphanumeric-alphabet", "test-digest": "27bd807aa2778885", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "suite14-symbolic-repeated", "test-digest": "56495d5c59fd5b87", "shows": ["once"], "how": "read", "reader": "opus"},
-  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "7e72cf553dde1e7c", "shows": ["position"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "7e72cf553dde1e7c", "shows": ["position", "implied"], "how": "read", "reader": "claude-opus-5-6"}]}

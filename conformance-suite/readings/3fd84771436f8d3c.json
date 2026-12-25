@@ -4,5 +4,5 @@
   {"id": "period", "text": "the separator period ends it and every statement in it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_4-p6", "test-digest": "a4474fcfa1216a0e", "shows": ["period"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-SR-14_4-p7", "test-digest": "f7864ae31edbb2d0", "shows": ["several", "period"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-SR-14_4-p7", "test-digest": "f7864ae31edbb2d0", "shows": ["several"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-14_5_3_3-1", "test-digest": "0e1aa6182838550b", "shows": ["several"], "how": "read", "reader": "sonnet"}]}
