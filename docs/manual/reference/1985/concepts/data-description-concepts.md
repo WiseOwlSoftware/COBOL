@@ -231,7 +231,7 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
 - `conformance-suite/cases/8.5.1.2@2002-Levels/2002-SR-8_5_1_2_1-p2`
@@ -245,15 +245,21 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-1-renames`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-2`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-p5`
+- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-GR-IV_4_3_2_1-p5-control`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-SR-IV_4_3_2_1-p1`
+- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/1985-SR-IV_4_3_2_1-p1-control`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/g85_f03_04`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/pb5924-level-numbers-non-successive-85`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/pb5924-level-numbers-not-identical-85`
+- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/pb5924-level-numbers-not-identical-85-control`
 - `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/pb7028_level_numbers_85`
+- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/record-that-starts-at-level-05-85`
+- `conformance-suite/cases/IV.4.3.2@1985-Concept-of-Levels/record-that-starts-at-level-05-85-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb7028_function_identifier_85`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_3-p1`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_3-p2`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_4-p3`
+- `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_4-p3-control`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_4-p4`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_5-p1`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_6-3`
@@ -263,5 +269,6 @@ into PIC X(5) are placed from the left, with space fill and with truncation on t
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb5924-standard-data-format-default-85`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/pb7028_storage_boundaries_85`
 - `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/1985-GR-IV_4_3-p1`
+- `conformance-suite/cases/IV.6.3.2@1985-Physical-and-Logical-Aspects-of-Data/1985-GR-IV_6_3_2_1-p4`
 - `conformance-suite/wiseowl/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/g85_bf04_01_layout`
 <!-- /generated:proven-by -->
