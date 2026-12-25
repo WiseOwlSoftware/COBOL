@@ -66,7 +66,7 @@ internal sealed class ReportNames(ElementEntries entries, ReportScope reports, A
         entries.Enter(NameClass.Report, model.Name, NameKeys.PositionOf(model.At), model, model.WrittenName);
         EnterReportEntries(model.WrittenEntries);
         reports.Declare(model);
-        _ownReports.TryAdd(NameKeys.Key(model.Name), model);
+        if (!_ownReports.TryAdd(NameKeys.Key(model.Name), model)) _ownReports[NameKeys.Key(model.Name)].DescribedTwice = true;
         _visibleReports.TryAdd(NameKeys.Key(model.Name), model);
     }
 

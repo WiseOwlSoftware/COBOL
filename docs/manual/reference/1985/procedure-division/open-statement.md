@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-140 conformance-suite test(s) name a rule of this entry in their header:
+141 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
@@ -600,6 +600,7 @@ THREE
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input-ok`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb5819_record_sizes_kept_after_extend_85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb7034_open_attribute_conflict_85`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/rw85-open-output-of-an-existing-file`
 - `conformance-suite/wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`
 - `conformance-suite/wiseowl/cases/VII.4.3@1985-OPEN-STATEMENT/w85_pb7024_pin_open_attribute_check`
 <!-- /generated:proven-by -->

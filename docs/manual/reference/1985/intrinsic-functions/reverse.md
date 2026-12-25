@@ -98,10 +98,12 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.3.2-Function-identifier/reverse-numeric-argument`
 - `conformance-suite/cases/A.2.38@1985-REVERSE-FUNCTION/1989-AR-A_2_38_3-1`
 - `conformance-suite/cases/A.2.38@1985-REVERSE-FUNCTION/1989-RV-A_2_38_1-p1`
 - `conformance-suite/cases/A.2.38@1985-REVERSE-FUNCTION/g85_f39_03`
 - `conformance-suite/cases/A.2.38@1985-REVERSE-FUNCTION/w85_1989-AR-A_2_38_3-1`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/g85_f33_01`
 <!-- /generated:proven-by -->

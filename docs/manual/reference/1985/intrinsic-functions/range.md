@@ -107,8 +107,9 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-5 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.3.2-Function-identifier/range-alphanumeric-argument`
 - `conformance-suite/cases/A.2.36@1985-RANGE-FUNCTION/1989-RV-A_2_36_1-T1_1`
 - `conformance-suite/cases/A.2.36@1985-RANGE-FUNCTION/1989-RV-A_2_36_1-T1_2`
 - `conformance-suite/cases/A.2.36@1985-RANGE-FUNCTION/g85_bf05_08`

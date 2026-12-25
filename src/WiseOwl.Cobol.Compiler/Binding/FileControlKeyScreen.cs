@@ -33,6 +33,7 @@ internal static class FileControlKeyScreen
         // The kind is computed ONCE per entry; every row's set is tested against it.
         var kind = KindOf(file);
         var rules = RulesFor(edition.Edition);
+        ScreenAccessMode(file, edition);
         // The clauses an entry may not write after ASSIGN at all come first (the 1985 sort-merge entry, §1985:XI.2.3.3 SR2): the
         // program hears which clauses its entry may not have before anything about the one it may.
         ScreenRole(file, edition, rules, kind, FileKeyRole.ClauseBeyondAssign);
@@ -62,6 +63,34 @@ internal static class FileControlKeyScreen
                 + "entry shall specify it)");
         }
         foreach (var role in Roles) ScreenRole(file, edition, rules, kind, role);
+    }
+
+    /// <summary>⛔ ISO §2023:12.4.5.5.2 SR2 — "The DYNAMIC and RANDOM phrases shall not be specified for a sequential file." The rule
+    /// constrains the ENTRY, whether or not the file is ever read, written or started, and the general format says the same: the
+    /// entry of a sequential file prints ACCESS MODE IS SEQUENTIAL alone.
+    /// <para>The organization may be unwritten: "When the ORGANIZATION clause is not specified, sequential organization with the
+    /// RECORD SEQUENTIAL phrase is implied" (§2023:12.4.5.10.3 GR6; §1985:VII.2.6.3 GR3), and LINE SEQUENTIAL is a sequential
+    /// file (§2023:12.4.5.10.3 GR2, GR3; §2023:12.4.5.2 SR11), so <see cref="FileModel.IsSequential"/> covers the three. The predicate names
+    /// the two phrases the rule names and does not negate SEQUENTIAL.</para>
+    /// <para>A SORT-MERGE FILE IS NOT ASKED: its entry has no ACCESS MODE clause at all (§1985:XI.2.3.3 SR2, §2023:12.4.5.2 SR13), and the row
+    /// for that rule is the one report of the clause. That the file is one is known from its file description entry, which is why this
+    /// is asked here and not where the entry's clauses are captured.</para>
+    /// <para>Without the rule a sequential file could have the RANDOM access mode, and a READ of it would be bound as a random read of a
+    /// file that has no keys (§2023:14.9.30.3 SR8, SR9; §2023:14.9.30.4 GR19).</para></summary>
+    private static void ScreenAccessMode(FileModel file, EditionContext edition)
+    {
+        if (file.IsSortMerge || !file.IsSequential || file.AccessMode is not (FileAccessMode.Random or FileAccessMode.Dynamic)) return;
+        file.KindUndecided = true;   // the clause belongs to another organization's entry
+        using var _ = edition.At(file.ClauseOrEntryAt(file.AccessModeAt));
+        edition.Error(DiagnosticCatalog.AccessModeNotSequentialOnSequentialFile,
+            $"file '{file.DisplayName}': ACCESS MODE IS {file.AccessMode.ToString().ToUpperInvariant()} may not be "
+            + $"specified for a sequential file — this entry's organization is "
+            + file.OrganizationFace(edition.Edition)
+            + " (" + edition.Edition.CiteRule(
+                "§1985:VII.2.4.2, whose ACCESS MODE clause for a sequential file prints SEQUENTIAL alone",
+                "§2023:12.4.5.5.2 SR2",
+                y2002: "§2002:12.3.4.4.2 SR2",
+                y2014: "§2014:12.4.4.4.2 SR2") + ")");
     }
 
     /// <summary>Every row of <paramref name="role"/> in <paramref name="rules"/> over every operand the role contributes. Role-outer:

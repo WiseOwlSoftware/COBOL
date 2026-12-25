@@ -7701,7 +7701,7 @@ public static class DiagnosticCatalog
         + "nondeclarative procedures except in a RESUME statement.\" The program compiles and the statement runs "
         + "as written; the warning is the §2023:4.2.2 indication that the source is outside the standard.",
         "ISO §2023:14.9.49.3 SR3",
-        Rule1985: "§1985:IX.4.8.4 GR2 / §1985:VII.4.6.4 GR2 / §1985:VIII.4.8.4 GR2 / §1985:XIII.4.8.4 GR2 / §1985:XV.3.2.3 SR2");
+        Rule1985: "§1985:IX.4.8.4 GR2 / §1985:VII.4.6.4 GR2 / §1985:VIII.4.8.4 GR2 / §1985:XIII.4.8.4 GR2 / §1985:XIII.4.9.4 GR2 / §1985:XV.3.2.3 SR2");
 
     /// <summary>§2023:14.9.49.3 SR4 — a procedure of a declarative section is referenced from outside that section by a
     /// statement other than PERFORM. An ERROR by determination (docs/CONFORMANCE.md §3).</summary>
@@ -7713,7 +7713,7 @@ public static class DiagnosticCatalog
         + "statement.\" A USE procedure is entered by its USE dispatch or by a PERFORM, which returns; a transfer "
         + "into it has no activating USE to return to.",
         "ISO §2023:14.9.49.3 SR4",
-        Rule1985: "§1985:IX.4.8.4 GR3 / §1985:VII.4.6.4 GR3 / §1985:VIII.4.8.4 GR3");
+        Rule1985: "§1985:IX.4.8.4 GR3 / §1985:VII.4.6.4 GR3 / §1985:VIII.4.8.4 GR3 / §1985:XIII.4.9.4 GR3");
 
     /// <summary>§2023:14.9.49.3 SR1 — a USE statement written anywhere other than immediately after a declarative
     /// section header. The grammar admits USE as an ordinary statement so that the misplacement is
