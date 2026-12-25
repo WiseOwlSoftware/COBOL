@@ -150,7 +150,7 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
+45 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.9-Reserved-words/reserved-word-divide-as-data-name`
 - `conformance-suite/cases/8.9-Reserved-words/reserved-word-evaluate-as-data-name`
@@ -165,6 +165,15 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_3-L2_2`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-GR-IV_4_2_2_1_3-L2_3`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1-control`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/linage-counter-as-a-data-name-85`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/memory-as-a-data-name-85`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb382-class-as-data-name-at-85`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb382-class-as-data-name-at-85-control`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/reserved-word-in-no-place-of-the-format-85`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/reserved-word-in-no-place-of-the-format-85-control`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/zero-as-a-data-name-85`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/zero-as-a-data-name-85-control`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/pb7028_reserved_words_in_formats_85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-alphabetic-upper-85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-clock-units-85`
@@ -185,6 +194,7 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-zeroes-85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/words-near-reserved-words-1-85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/words-near-reserved-words-2-85`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-GR-VI_6_3_1_1_1-p1`
 - `conformance-suite/cases/XV.1.3@1985-LANGUAGE-CONCEPTS/debug-word-item-85`
 - `conformance-suite/wiseowl/cases/IV.8@1985-Reserved-words/pb6712-address-unreserved-receiver`
 <!-- /generated:proven-by -->

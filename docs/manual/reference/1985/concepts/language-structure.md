@@ -159,7 +159,7 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-38 conformance-suite test(s) name a rule of this entry in their header:
+47 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.1@2002-Text-manipulation/pb8146-statement-pseudo-text-literal`
 - `conformance-suite/cases/8.3.5-Separators/l1c17_colon_separator`
@@ -188,15 +188,24 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-2`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-4`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-5`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-5-control`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-8`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-9`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_1-p1`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/1985-SR-IV_4_2_2-p1`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/closing-pseudo-text-delimiter-without-a-space`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/closing-pseudo-text-delimiter-without-a-space-control`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/comma-without-the-space-that-follows-it-85`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/comma-without-the-space-that-follows-it-85-control`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/g85_f03_01`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/opening-pseudo-text-delimiter-without-a-space-85`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/opening-pseudo-text-delimiter-without-a-space-85-control`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5793_list_separator_where_space`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb5867_picture_separator_85`
 - `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/pb7028_quotation_mark_separator_85`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/reference-modifier-without-its-colon-85`
+- `conformance-suite/cases/IV.4.2@1985-LANGUAGE-STRUCTURE/reference-modifier-without-its-colon-85-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/pb5163-empty-argument-list-85`
 - `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/pb5924-concatenation-refused-85`
+- `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/pb5924-concatenation-refused-85-control`
 <!-- /generated:proven-by -->
