@@ -5,6 +5,5 @@
  "pairs": [
   {"test": "1985-SR-XIII_3_9_3-3", "test-digest": "92ba15db99a3e944", "shows": ["format-3"], "how": "read", "reader": "sonnet"},
   {"test": "1985-SR-XIII_3_9_3-3-control", "test-digest": "5628819da4a52338", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "c13d-rgd-format2-level-49", "test-digest": "d2427fd1116a313f", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-level-50", "test-digest": "96d8668a830716b9", "shows": ["format-3"], "how": "read", "reader": "sonnet"},
   {"test": "c13d-rgd-level-50-control", "test-digest": "8883eed05ec53128", "shows": [], "how": "read", "reader": "sonnet"}]}

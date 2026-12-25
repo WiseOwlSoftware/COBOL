@@ -1,11 +1,11 @@
       *>--- conformance-case
-      *> id: c13d-rgd-format2-level-49-control
+      *> id: c13d-rgd-format2-level-48-childless-control
       *> rules: [1985-SR-XIII.3.9.3-4]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
-      *> The control of c13d-rgd-format2-level-49: the same program
+      *> The control of c13d-rgd-format2-level-48-childless: the same program
       *> with the violation removed. It compiles and prints its line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C13D471C.

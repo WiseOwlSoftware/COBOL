@@ -17,6 +17,10 @@
 *> (§2023:9.1.13.7). The USE procedure ends the run there, for that status is a fatal one.
 *> A compiler that opens the file as its SHARING clause says is not refused: it displays OUTPUT PROCEDURE. One
 *> that ends the second MERGE after the USE procedure displays AFTER THE MERGE OF U3.
+*> Whether U3 is read before the output procedure or at its first RETURN is left open: GR7 a) puts only the
+*> initiation before it, and by GR9 the RETURN statements "are the requests for the next record". So the output
+*> procedure of the second MERGE displays nothing before its RETURN; a compiler that gives it a record displays
+*> A RECORD OF THE MERGE OF U3.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. MOSRO.
 ENVIRONMENT DIVISION.
@@ -74,7 +78,7 @@ M-P.
     DISPLAY "OTHER CONNECTOR " SO
     MERGE SW ASCENDING KEY SW-R USING U1 U2 OUTPUT PROCEDURE O-S
     DISPLAY "AFTER THE MERGE OF U1 " S1
-    MERGE SW ASCENDING KEY SW-R USING U3 U4 OUTPUT PROCEDURE O-S
+    MERGE SW ASCENDING KEY SW-R USING U3 U4 OUTPUT PROCEDURE O3-S
     DISPLAY "AFTER THE MERGE OF U3 " S3
     STOP RUN.
 O-S SECTION.
@@ -85,3 +89,8 @@ O-P.
         RETURN SW AT END MOVE 1 TO E
         END-RETURN
     END-PERFORM.
+O3-S SECTION.
+O3-P.
+    RETURN SW AT END DISPLAY "AT END OF THE MERGE OF U3"
+        NOT AT END DISPLAY "A RECORD OF THE MERGE OF U3"
+    END-RETURN.

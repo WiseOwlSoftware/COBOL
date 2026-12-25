@@ -1,0 +1,11 @@
+SEPARATE  [-123] [456+]
+LEADING      -7
+TRAILING     -8
+ZERO      [   ]
+FIVE      [005]
+JUSTIFIED [   AB] [   AB] [   AB]
+OCCURS    RSPQ
+LEFT       1234
+RIGHT     -2345
+NEITHER    3456
+VALUE     VAL
