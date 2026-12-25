@@ -153,12 +153,12 @@ public sealed class RecordedFailureTests
     /// <summary>A site in a library text is the marked line of that text or the line of the COPY statement (design §3.2); a path names the declared file
     /// whose place it ends in.</summary>
     [Theory]
-    [InlineData("x/LIB/B.cpy:2: error [COBOL0001]: said", true)]
-    [InlineData("LIB\\B.cpy:2: error [COBOL0001]: said", true)]
-    [InlineData("B.cpy:2: error [COBOL0001]: said", false)]
-    [InlineData("x/LIB/B.cpy:3: error [COBOL0001]: said", false)]
-    [InlineData("x/{id}.cob:4: error [COBOL0001]: said", true)]
-    [InlineData("x/{id}.cob:2: error [COBOL0001]: said", false)]
+    [InlineData("x/LIB/B.cpy(2,8): error COBOL0001: said", true)]
+    [InlineData("LIB\\B.cpy(2,8): error COBOL0001: said", true)]
+    [InlineData("B.cpy(2,8): error COBOL0001: said", false)]
+    [InlineData("x/LIB/B.cpy(3,8): error COBOL0001: said", false)]
+    [InlineData("x/{id}.cob(4,8): error COBOL0001: said", true)]
+    [InlineData("x/{id}.cob(2,8): error COBOL0001: said", false)]
     public void ASiteInALibraryText_IsFoundThereOrAtTheCopyStatement(string printed, bool passes)
     {
         SuiteTest flagged = PassingFlagged();
