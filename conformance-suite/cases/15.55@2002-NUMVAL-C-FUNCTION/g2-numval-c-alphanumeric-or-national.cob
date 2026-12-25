@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-numval-c-alphanumeric-or-national
-      *> rules: [2002-AR-15.55.2-1]
+      *> rules: [2002-AR-15.55.2-1, 2002-RV-15.5-T22.50]
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

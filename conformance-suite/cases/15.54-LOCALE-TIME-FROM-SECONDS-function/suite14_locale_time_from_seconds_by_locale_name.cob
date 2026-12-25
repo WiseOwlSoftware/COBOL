@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_locale_time_from_seconds_by_locale_name
       *> rules: [RV-15.54.4-1, AR-15.54.3-2, 2014-RV-15.50.3-1,
-      *>    2014-AR-15.50.2-2]
+      *>    2014-AR-15.50.2-2, RV-15.6-T21.48, 2014-RV-15.6-T22.44]
       *> accept: {from: 2014}
       *> requires: [A.4.9]
       *> source-format: fixed
