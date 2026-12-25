@@ -278,7 +278,7 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-107 conformance-suite test(s) name a rule of this entry in their header:
+109 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
@@ -290,6 +290,8 @@ SECOND
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-4-control`
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/qualifier-of-another-group`
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/qualifier-of-another-group-control`
+- `conformance-suite/cases/8.4.2.2-Qualification/duplicate-paragraph-from-another-section`
+- `conformance-suite/cases/8.4.2.2-Qualification/duplicate-paragraph-from-another-section-control`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb466-paragraph-name-duplicated-in-section`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb466-paragraph-name-duplicated-in-section-control`
