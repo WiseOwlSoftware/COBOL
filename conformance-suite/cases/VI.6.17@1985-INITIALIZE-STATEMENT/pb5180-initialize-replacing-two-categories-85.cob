@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb5180-initialize-replacing-two-categories-85
-      *> rules: [1985-FMT-VI.6.17.2]
+      *> rules: [1985-FMT-VI.6.17.2, 1985-SR-IV.2.1.4-p2]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb5180-initialize-replacing-two-categories-85-control
       *> source-format: fixed
       *>---
       *> §1985:VI.6.17.2 (THE INITIALIZE STATEMENT) prints the five
@@ -22,6 +24,6 @@
            05  X PIC X(3) VALUE "ABC".
        PROCEDURE DIVISION.
        P1.
-           INITIALIZE G REPLACING NUMERIC ALPHANUMERIC DATA BY ZERO.
+<<         INITIALIZE G REPLACING NUMERIC ALPHANUMERIC DATA BY ZERO.
            DISPLAY G.
            STOP RUN.
