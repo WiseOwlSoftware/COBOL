@@ -13,21 +13,11 @@
       *> inside one outer bracket). This is the ONLY source shape that
       *> can carry them: an ACCEPT with the AT phrase OMITTED writes
       *> neither operand, so it measures nothing about SR5.
-      *> WS-L is PIC S9(3) — SIGNED — so this source is exactly the
-      *> shape SR5 forbids, a description-level violation SR5 would
-      *> diagnose if the format existed.
-      *> Format 3 is Annex A.4.2 item 1, an optional element this
-      *> implementation DECLINES (docs/CONFORMANCE.md §4 item 4), with
-      *> A.4.1 carrying the licence from the format to SR5; per §5's
-      *> preamble a Not-claimed module's syntax is not accepted, so
-      *> "a parse error or a named error is the conforming posture".
-      *> WITNESS: the AT phrase parses (acceptStatement's screenTail)
-      *> and the binder refuses Format 3 BY NAME, COBOL1707 "the
-      *> ACCEPT statement's screen format 3" (ScreenFacility), so this
-      *> source is REFUSED rather than silently reinterpreted as a
-      *> Format-1 ACCEPT that drops the position operands. That refusal
-      *> is what SR5's row closes on. ENABLED in the negative manifest;
-      *> pb260-accept-screen-at-phrase.err holds the measured substring.
+      *> WS-L is PIC S9(3), a signed item, so this source is the shape
+      *> SR5 forbids, and the compiler reports it with COBOL9812, which
+      *> names the LINE phrase and quotes the rule. Fails if the AT
+      *> phrase draws a syntax error, or if the statement is read as a
+      *> device ACCEPT that drops the position operands.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1SCRW04.
        DATA DIVISION.
