@@ -6,7 +6,7 @@
       *> control: suite14_symbolic_characters_in_alphabets
       *> source-format: fixed
       *>---
-      *> §2023:12.3.7.3 SR16 e 2: "When the IN phrase is not specified,
+      *> §2023:12.3.7.3 SR16e.2: "When the IN phrase is not specified,
       *> the ordinal position specified by integer-1 shall exist in the
       *> native alphanumeric character set." The same sentence stands in
       *> §2014:12.3.6.2 and §2002:12.2.6.2.

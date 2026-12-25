@@ -6,7 +6,7 @@
       *> control: alphabet-literals-control
       *> source-format: fixed
       *>---
-      *> §2023:12.3.7.3 SR14 a: "A given character shall not be
+      *> §2023:12.3.7.3 SR14a: "A given character shall not be
       *> specified more than once in that ALPHABET clause." The same
       *> sentence stands in §2014:12.3.6.2 and §2002:12.2.6.2.
       *> "A" is specified by a literal and again by its ordinal position

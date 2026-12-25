@@ -6,7 +6,7 @@
       *> control: suite14_special_names_literals
       *> source-format: fixed
       *>---
-      *> §2023:12.3.7.3 SR17 b 4: "Each alphanumeric literal, when a
+      *> §2023:12.3.7.3 SR17b.4: "Each alphanumeric literal, when a
       *> THROUGH phrase is specified, shall be one character in length."
       *> The same sentence stands in §2014:12.3.6.2 and §2002:12.2.6.2.
       *> The literal after THRU has two characters, in the second
