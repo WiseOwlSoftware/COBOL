@@ -77,6 +77,25 @@ public sealed class Condition88
     /// consequences, not two guards.</para></summary>
     public string? FalseValue { get; set; }
 
+    /// <summary>What a diagnostic adds to the subject's name when it speaks of <see cref="FalseValue"/>.</summary>
+    internal const string FalsePhraseSubject = " (WHEN SET TO FALSE)";
+
+    /// <summary>Every literal the clause writes, in source order: each literal-2 and literal-3 (literal-5 and literal-6), then literal-4.
+    /// §2023:13.18.63.3 SR2 to SR7 speak of "literals in the VALUE clause", so a rule on their class or category is asked of each of
+    /// these; <see cref="Values"/> is the VALUE set alone.</summary>
+    internal IEnumerable<(string Literal, bool IsFalseValue)> WrittenLiterals
+    {
+        get
+        {
+            foreach (var (low, high) in Values)
+            {
+                yield return (low, false);
+                if (high is not null) yield return (high, false);
+            }
+            if (FalseValue is { } falseValue) yield return (falseValue, true);
+        }
+    }
+
     /// <summary>⛔ THE ONE COPIER of a condition-name onto a different conditional variable — a TYPEDEF clone
     /// (ISO §2023:13.18.58.4 GR1: "<i>the condition-names are part of the type</i>") and a SAME AS copy
     /// (§2023:13.18.49.4 GR2a) — and it lives HERE, next to the state, because a copier written at the call site is

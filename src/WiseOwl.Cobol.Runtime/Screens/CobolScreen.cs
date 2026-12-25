@@ -28,6 +28,7 @@ public sealed class CobolScreen
     private readonly Func<int, int, int, string, bool> _store;
     private readonly Func<int, string, bool> _consistent;
     private readonly Func<int, long> _operand;
+    private readonly Func<int, string> _unchanged;
     private readonly bool _decimalPointIsComma;
     private readonly string _currencySigns;
 
@@ -39,22 +40,28 @@ public sealed class CobolScreen
     /// or for an item without a source the fill of its category (§2023:14.9.1.4 GR13), and returns the whole device form (row I4);
     /// <paramref name="store"/> transfers the field's characters to the receiving item and answers false when the argument rule of
     /// NUMVAL or NUMVAL-C refuses them; <paramref name="consistent"/> is that rule alone, for the editor; <paramref name="operand"/>
-    /// reads an identifier operand of LINE, COLUMN or a color clause.</summary>
+    /// reads an identifier operand of LINE, COLUMN or a color clause; <paramref name="unchanged"/> (item) is asked in ACCEPT right
+    /// after <paramref name="load"/> of the same input field and answers what <paramref name="store"/> receives when the operator
+    /// does not change the field: for a numeric-edited item the numeric form of its de-edited value (row I4), for every other
+    /// item the device form <paramref name="load"/> returned.</summary>
     [GeneratedCodeCallable]
     public CobolScreen(ScreenFieldSpec[] layout, Func<int, int, int, string> load, Func<int, int, int, string, bool> store,
-        Func<int, string, bool> consistent, Func<int, long> operand, bool decimalPointIsComma, string currencySigns)
+        Func<int, string, bool> consistent, Func<int, long> operand, Func<int, string> unchanged, bool decimalPointIsComma,
+        string currencySigns)
     {
         ArgumentNullException.ThrowIfNull(layout);
         ArgumentNullException.ThrowIfNull(load);
         ArgumentNullException.ThrowIfNull(store);
         ArgumentNullException.ThrowIfNull(consistent);
         ArgumentNullException.ThrowIfNull(operand);
+        ArgumentNullException.ThrowIfNull(unchanged);
         ArgumentNullException.ThrowIfNull(currencySigns);
         _layout = layout;
         _load = load;
         _store = store;
         _consistent = consistent;
         _operand = operand;
+        _unchanged = unchanged;
         _decimalPointIsComma = decimalPointIsComma;
         _currencySigns = currencySigns;
     }
@@ -88,8 +95,7 @@ public sealed class CobolScreen
             Shown shown = Show(statement, field);
             Draw(screen, shown, shown.Fitted);
             // Row U4: the cursor is left after the last character drawn.
-            screen.CursorLine = field.Line;
-            screen.CursorColumn = Math.Min(field.Column + field.VisibleLength, screen.Size.Columns);
+            statement.PlaceCursor(field.Line, field.Column + field.VisibleLength);
         }
 
         statement.TestOverlap(_layout, item, ScreenBehavior.Output);
@@ -111,19 +117,22 @@ public sealed class CobolScreen
             hasInput |= field.Participates && _layout[field.Item].Size > 0 && (_layout[field.Item].Behavior & ScreenBehavior.Input) != 0;
         if (!hasInput) return statement.End(NoInputItem, cursor: false);
 
+        // The fields of the statement that have character positions, and for each the number of its input field or -1.
         var inputs = new List<Shown>();
-        var shownFields = new List<Shown>();
+        var shownFields = new List<(Shown Shown, int Input)>();
         foreach (PlacedField field in statement.Range)
         {
             if (!field.Participates || _layout[field.Item].Size == 0) continue;
             Shown shown = Show(statement, field);
-            shownFields.Add(shown);
-            if ((_layout[field.Item].Behavior & ScreenBehavior.Input) != 0) inputs.Add(shown);
+            bool input = (_layout[field.Item].Behavior & ScreenBehavior.Input) != 0;
+            if (input) shown = shown with { Unchanged = _unchanged(field.Item) };
+            shownFields.Add((shown, input ? inputs.Count : -1));
+            if (input) inputs.Add(shown);
         }
 
         // §2023:14.9.1.4 GR13 and GR19: every item shows its initial value with its attributes. BLANK and ERASE do nothing here
         // (§2023:13.18.7.3 GR5, §2023:13.18.21.4 GR2), and a SECURE field leaves its screen location as it is (§2023:13.18.50.3 GR3).
-        foreach (Shown shown in shownFields)
+        foreach ((Shown shown, _) in shownFields)
         {
             if (!shown.Secure) Draw(screen, shown, shown.Fitted);
         }
@@ -150,8 +159,7 @@ public sealed class CobolScreen
         screen.CursorVisible = true;
         while (editor.CrtStatus is null)
         {
-            screen.CursorLine = editor.CursorLine;
-            screen.CursorColumn = editor.CursorColumn;
+            statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
             statement.Terminal.Present(screen);
             if (statement.Terminal.ReadKey() is not { } key)
             {
@@ -160,23 +168,23 @@ public sealed class CobolScreen
             }
             if (editor.Apply(key) == EditorAnswer.Refused) statement.Terminal.Bell();
             // The later field shows over the earlier where two overlap (row I1), so every field is drawn again in order.
-            for (int i = 0; i < fields.Length; i++)
+            foreach ((Shown shown, int input) in shownFields)
             {
-                if (!inputs[i].Secure) Draw(screen, inputs[i], fields[i].Content);
+                if (!shown.Secure) Draw(screen, shown, input < 0 ? shown.Fitted : fields[input].Content);
             }
         }
-        screen.CursorLine = editor.CursorLine;
-        screen.CursorColumn = editor.CursorColumn;
+        statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
 
         // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order (row I1). A field the
-        // operator changed gives its characters; any other gives the whole device form of its value, so it returns that value
-        // even when its positions could not show it. GR21: "the fields with inconsistent data are not transferred".
+        // operator changed gives its characters; any other gives the whole device form of its value, for a numeric-edited item
+        // the numeric form of that value, so it returns the value even when its positions could not show it. GR21: "the fields
+        // with inconsistent data are not transferred".
         string crtStatus = editor.CrtStatus!;
         bool terminatorPressed = crtStatus[0] is '0' or '1' or '2';
         for (int i = 0; i < fields.Length; i++)
         {
             PlacedField field = inputs[i].Field;
-            string text = fields[i].Changed ? fields[i].Text : inputs[i].Form;
+            string text = fields[i].Changed ? fields[i].Text : inputs[i].Unchanged;
             if (_store(field.Item, field.Occurrence1, field.Occurrence2, text)) continue;
             crtStatus = InconsistentData;
         }
@@ -259,7 +267,7 @@ public sealed class CobolScreen
     {
         ScreenFieldSpec entry = _layout[field.Item];
         string form = _load(field.Item, field.Occurrence1, field.Occurrence2);
-        return new Shown(field, form, Fit(form, entry.Category, entry.Size, _decimalPointIsComma ? ',' : '.'),
+        return new Shown(field, Fit(form, entry.Category, entry.Size, _decimalPointIsComma ? ',' : '.'), form,
             Attributes(field.Item) & ~ScreenAttributes.Bell,
             ScreenAppearance.Foreground(_layout, field.Item, statement.Operand),
             ScreenAppearance.Background(_layout, field.Item, statement.Operand),
@@ -299,10 +307,10 @@ public sealed class CobolScreen
         return number.ToString().PadLeft(size);
     }
 
-    /// <summary>One field of a statement as it is shown: its place, its whole device form, the characters of its positions, its
-    /// attributes and colors, and whether keyed data stays unseen (§2023:13.18.50.3 GR3).</summary>
-    private readonly record struct Shown(PlacedField Field, string Form, string Fitted, ScreenAttributes Attributes, int Foreground,
-        int Background, bool Secure);
+    /// <summary>One field of a statement as it is shown: its place, the characters of its positions, what is transferred when the
+    /// operator does not change it, its attributes and colors, and whether keyed data stays unseen (§2023:13.18.50.3 GR3).</summary>
+    private readonly record struct Shown(PlacedField Field, string Fitted, string Unchanged, ScreenAttributes Attributes,
+        int Foreground, int Background, bool Secure);
 
     /// <summary>One execution of a screen statement.</summary>
     private sealed class Statement(VirtualScreen screen, ITerminal terminal, bool inScreenMode, PlacedField[] fields, int from, int to,
@@ -320,6 +328,14 @@ public sealed class CobolScreen
 
         /// <summary>The fields of the entry the statement names and of its subordinates, in declaration order.</summary>
         public ReadOnlySpan<PlacedField> Range => fields.AsSpan(from, to - from);
+
+        /// <summary>Put the cursor at a position of the statement's placement. The placement stands when the terminal's size
+        /// changes during the statement (row U10), so the position is brought into the screen as it is now.</summary>
+        public void PlaceCursor(int line, int column)
+        {
+            screen.CursorLine = Math.Clamp(line, 1, screen.Size.Lines);
+            screen.CursorColumn = Math.Clamp(column, 1, screen.Size.Columns);
+        }
 
         /// <summary>§2023:14.9.11.4 GR13 and §2023:14.9.1.4 GR22: two overlapping items of the statement's kind set
         /// EC-SCREEN-FIELD-OVERLAP to exist. It is detected after the placement conditions (row U7).</summary>

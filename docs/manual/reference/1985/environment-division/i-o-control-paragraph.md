@@ -227,7 +227,7 @@ SECOND FILE
 ## Proven by
 
 <!-- generated:proven-by -->
-49 conformance-suite test(s) name a rule of this entry in their header:
+50 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6-I-O-CONTROL/pb4919_rerun_optional_words_85`
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
@@ -240,6 +240,7 @@ SECOND FILE
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf07_09`
 - `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-FMT-VII_2_10_2`
 - `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VII_2_10_4-1`
+- `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/e85-io-control-clauses-in-reverse-order`
 - `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/e85-io-control-optional-words-omitted`
 - `conformance-suite/cases/VII.2.10@1985-I-O-CONTROL-PARAGRAPH/pb7770_io_control_lone_period_85`
 - `conformance-suite/cases/VII.2.11@1985-MULTIPLE-FILE-TAPE-CLAUSE/1985-FMT-VII_2_11_2`
