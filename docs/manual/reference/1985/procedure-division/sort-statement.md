@@ -323,7 +323,7 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-98 conformance-suite test(s) name a rule of this entry in their header:
+100 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
@@ -384,6 +384,8 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-giving-invalid-key-use`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-keep-record-sizes`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-merge-range-has-declaratives`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-other-independent-segment`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-other-independent-segment-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-partly-independent`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-output-proc-partly-independent-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/e85-sort-proc-other-independent-segment`

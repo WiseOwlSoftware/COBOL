@@ -405,13 +405,13 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
         if (lastAbsolute == all.Count - 1 || model.PageWidth is not { } pageWidth) return;   // no page width at COBOL-85
         var tail = all.Skip(lastAbsolute + 1).ToList();
         int prefixEnd = lastAbsolute >= 0 ? all[lastAbsolute].Right : 0;
-        int extent = EachDifferentPresentWhen(tail.Select(p => (IReadOnlyList<object>)PresentWhenClausesOf(p.Field, Edition.DialectLevel)).ToList())
-            ? tail.Max(p => p.Spec.Kind is ReportColumnKindModel.Relative or ReportColumnKindModel.AnchorSeed
-                ? prefixEnd + p.Spec.Value + p.Size - 1 : p.Right)
-            : tail.Max(p => p.Right);
+        bool eachAlone = EachDifferentPresentWhen(tail.Select(p => (IReadOnlyList<object>)PresentWhenClausesOf(p.Field, Edition.DialectLevel)).ToList());
+        int EndOf(NominalPlacement p) => eachAlone && p.Spec.Kind is (ReportColumnKindModel.Relative or ReportColumnKindModel.AnchorSeed)
+            ? prefixEnd + p.Spec.Value + p.Size - 1 : p.Right;
+        var widest = tail.MaxBy(EndOf)!;
+        int extent = EndOf(widest);
         if (extent > pageWidth)
         {
-            var widest = tail.OrderByDescending(p => p.Right).First();
             Report(widest, null, Sr8c, $"the report line ends in relative items, and they reach column {extent}, past the page "
                 + $"width {pageWidth}" + (model.PageWidthWritten ? "" : " (assumed 999, §2023:13.18.39.4 GR5)")
                 + " although they are not each subject to a different PRESENT WHEN clause, or the largest of those that "
