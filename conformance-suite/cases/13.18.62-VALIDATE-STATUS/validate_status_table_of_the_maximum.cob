@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: validate_status_table_of_the_maximum
       *> rules: [SR-13.18.62.3-7, 2002-SR-13.16.60.2-6,
-      *>    2014-SR-13.18.62.2-7]
+      *>    2014-SR-13.18.62.2-7, 2002-GR-13.16.60.3-7,
+      *>    2014-GR-13.18.62.3-7, GR-13.18.62.4-7]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
@@ -17,6 +18,11 @@
       *> §2014:13.18.62.2 SR7 and §2002:13.16.60.2 SR6 are the same.
       *> Fails if the entry is refused, or if a status goes to another
       *> occurrence.
+      *> With CNT 2 the third occurrence is not processed, so it is
+      *> "neither valid nor invalid" to the clause, whose data item is
+      *> initialized (§2002:13.16.60.3 GR7): the N left there by the
+      *> first VALIDATE is a space. A compiler that judges every
+      *> occurrence up to the maximum prints E or N.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VSTDEP.
        DATA DIVISION.
@@ -33,6 +39,10 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "1A3" TO IN-REC.
+           VALIDATE IN-REC.
+           DISPLAY "[" ERR-TAB "]".
+           MOVE 2 TO CNT.
+           MOVE "1A" TO IN-REC.
            VALIDATE IN-REC.
            DISPLAY "[" ERR-TAB "]".
            STOP RUN.

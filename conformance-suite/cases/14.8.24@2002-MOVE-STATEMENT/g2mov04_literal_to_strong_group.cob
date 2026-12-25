@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: g2mov04_literal_to_strong_group
       *> rules: [2002-SR-14.8.24.2-2, 2014-SR-14.9.24.2-2,
-      *>    SR-14.9.25.3-2]
+      *>    SR-14.9.25.3-2, 2002-GR-13.16.27.3-3]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, why: "SR2 of MOVE refuses
+      *>     what an alphanumeric group item would take"}
       *> control: g2mov04_literal_to_strong_group-control
       *>---
       *> §2002:14.8.24.2 SR2 - "If identifier-2 references a strongly-
@@ -11,7 +12,9 @@
       *>   described as a group item of the same type." Here literal-1
       *>   is specified, not identifier-1, and the receiver SG is of
       *>   the strong type TS, so the MOVE is refused at its line.
-      *>   Fails if a literal of the group's length slips past.
+      *>   Fails if a literal of the group's length slips past, as it
+      *>   may into an alphanumeric group item, which SG is not
+      *>   (§2002:13.16.27.3 GR3).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2MOV04.
        DATA DIVISION.

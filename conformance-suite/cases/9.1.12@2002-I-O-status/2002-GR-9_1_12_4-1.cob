@@ -9,6 +9,10 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> The third WRITE repeats the key of the last record written:
+      *> §2002:14.8.47.3 GR37 a) gives 21 when the value "is not greater
+      *> than" that key. A compiler that asks for a smaller key gives
+      *> the 22 of a duplicate key.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SEQERR.
        ENVIRONMENT DIVISION.
@@ -37,5 +41,8 @@
            MOVE "AAAA" TO IX-KEY
            WRITE IX-REC INVALID KEY DISPLAY "INVALID2" END-WRITE
            DISPLAY "S2=" WS-STAT
+           MOVE "BBBB" TO IX-KEY
+           WRITE IX-REC INVALID KEY DISPLAY "INVALID3" END-WRITE
+           DISPLAY "S3=" WS-STAT
            CLOSE IXF
            STOP RUN.
