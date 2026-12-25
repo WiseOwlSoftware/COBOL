@@ -5515,6 +5515,26 @@
     "why": "The only range is RECORD IS VARYING FROM 1 TO 10 (not CONTAINS n TO m) and the write of 3 bytes is inside it."
    }
   },
+  "g85_bf26_01-use-85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 43 (a second REWRITE with no READ between); none is a new cause of 23 or 42, a 48, or a 5x or 6x value."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "One SELECT, SQ-FILE, opened again after its CLOSE; the status shown is 43, which 2002 keeps."
+   }
+  },
+  "g85_bf26_07-use-85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 49 (REWRITE of a file open INPUT); none is a new cause of 23 or 42, a 48, or a 5x or 6x value."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "One SELECT, IX-FILE; each OPEN follows a CLOSE, and the status shown is 49, which 2002 keeps."
+   }
+  },
   "g85_bf26_09": {
    "VCR-7.90": {
     "reached": false,
@@ -5543,6 +5563,24 @@
    "VCR-7.90": {
     "reached": false,
     "why": "No PAGE clause in the program gives a width (no COLUMNS phrase) and every COLUMN number is small, so no line is limited or truncated by a page width; output is the same at 1985 and 2002."
+   }
+  },
+  "g85_bf28_01": {
+   "F.1-18": {
+    "reached": false,
+    "why": "Each USE names files that have an FD, or an open mode; the program has no SD."
+   }
+  },
+  "g85_bf28_02": {
+   "F.1-18": {
+    "reached": false,
+    "why": "Each USE names files that have an FD, or an open mode; the program has no SD."
+   }
+  },
+  "g85_bf28_03": {
+   "F.1-18": {
+    "reached": false,
+    "why": "Each USE names files that have an FD, or an open mode; the program has no SD."
    }
   },
   "g85_bf28_04": {
@@ -6919,6 +6957,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00, 10 and 44 (a REWRITE of another size); none is a new cause of 23 or 42, a 48, or a 5x or 6x value."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "One SELECT of a file that is opened, FC, each OPEN after a CLOSE; the status shown is 44, whose causes 2002 keeps."
    }
   },
   "g85_f19_03": {
@@ -8783,6 +8829,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "VF uses RECORD IS VARYING 5 TO 12, not RECORD CONTAINS n TO m."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 44 (a record larger than the largest); none is a new cause of 23 or 42, a 48, or a 5x or 6x value."
+   },
+   "R:1985-GR-IX.1.3.4-L2.5": {
+    "reached": false,
+    "why": "One SELECT, VF, and one OPEN; the status shown is 44, whose cause a 2002 keeps."
    }
   },
   "pb1190_varying_advancing_bounds-max-use-85": {
@@ -8797,6 +8851,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 44 (a record larger than the largest); none is a new cause of 23 or 42, a 48, or a 5x or 6x value."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "One SELECT, VF, and one OPEN; the status shown is 44, whose cause a 2002 keeps."
    }
   },
   "pb1190_varying_advancing_bounds-min-use-85": {
@@ -8811,6 +8873,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "Its RECORD clause is Format 2 (RECORD IS VARYING IN SIZE ...), not RECORD CONTAINS integer-4 TO integer-5, so the Format 3 range cannot be exceeded."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 44 (a record smaller than the smallest); none is a new cause of 23 or 42, a 48, or a 5x or 6x value."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "One SELECT, VF, and one OPEN; the status shown is 44, whose cause a 2002 keeps."
    }
   },
   "pb1190_varying_advancing_bounds-use-85": {
@@ -14161,6 +14231,14 @@
    "VCR-7.63": {
     "reached": false,
     "why": "The range is RECORD IS VARYING 3 TO 8 (Format 2), not CONTAINS integer-4 TO integer-5; WRITE with VL=9 is the Format 2 case, not this item."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 00 and 44 (a record larger than the largest); none is a new cause of 23 or 42, a 48, or a 5x or 6x value."
+   },
+   "R:1985-GR-VIII.1.3.4-L2.5": {
+    "reached": false,
+    "why": "One SELECT, RV, and one OPEN; the status shown is 44, whose cause a 2002 keeps."
    }
   },
   "pb6888-rel-write-size-small-85": {

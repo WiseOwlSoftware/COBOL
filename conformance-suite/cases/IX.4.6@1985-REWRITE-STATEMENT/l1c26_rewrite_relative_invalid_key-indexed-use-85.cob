@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c26_rewrite_relative_invalid_key-indexed-use-85
-      *> rules: [1985-GR-IX.4.6.4-10]
+      *> rules: [1985-GR-IX.4.6.4-10, 1985-GR-IX.4.6.4-14,
+      *>     1985-GR-IX.4.6.4-16]
       *> accept: [85, 2002]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed

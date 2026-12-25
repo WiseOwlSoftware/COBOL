@@ -2,7 +2,7 @@
       *> id: pb333_start_general_relation_operators
       *> rules: [SR-8.7.5.2-6, SR-8.7.5.2-9, SR-14.9.41.3-3,
       *>    FMT-14.9.41.2, 1985-GR-VIII.4.7.4-9, 1985-GR-IX.4.7.4-9,
-      *>    2014-SR-8.7.5.2-6]
+      *>    2014-SR-8.7.5.2-6, 1985-FMT-IX.4.7.2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

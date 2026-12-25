@@ -227,16 +227,20 @@ NO REGION D OR LATER, STATUS 23
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
 - `conformance-suite/cases/14.9.41-START/pb358_start_no_key_phrase`
+- `conformance-suite/cases/14.9.41-START/pb370_start_forward_operators`
 - `conformance-suite/cases/14.9.41-START/pb602_start_key_identity`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb333_start_general_relation_operators`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
+- `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-FMT-IX_4_7_2`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-2`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/1985-SR-IX_4_7_3-3`
+- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/e85-start-no-key-after-alternate`
+- `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/e85-start-on-part-of-alternate-key`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_bf10_11`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f15_04`
 - `conformance-suite/cases/IX.4.7@1985-START-STATEMENT/g85_f20_08`
@@ -247,6 +251,7 @@ NO REGION D OR LATER, STATUS 23
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-GR-VIII_4_7_4-4`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-SR-VIII_4_7_3-2`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/1985-SR-VIII_4_7_3-3`
+- `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/e85-rel-start-without-invalid-key`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf10_09`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf26_04`
 - `conformance-suite/cases/VIII.4.7@1985-START-STATEMENT/g85_bf26_04-use-85`
