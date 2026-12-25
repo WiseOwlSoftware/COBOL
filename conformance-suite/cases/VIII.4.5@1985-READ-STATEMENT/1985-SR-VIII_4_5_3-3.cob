@@ -7,10 +7,10 @@
       *>---
       *> §1985:VIII.4.5.3 SR3: "The NEXT phrase must be specified for
       *> files in dynamic access mode when records are to be retrieved
-      *> sequentially." F1 is in dynamic access mode. The AT END phrase
-      *> belongs to the sequential retrieval alone (format 1 of the
-      *> READ statement), and the statement has no NEXT phrase: no text
-      *> breaks the rule without breaking a format.
+      *> sequentially." F1 is in dynamic access mode, and the AT END
+      *> phrase makes the statement a sequential retrieval, the READ
+      *> statement of format 1. The format prints NEXT as optional, so
+      *> its absence breaks this rule alone.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. R85BRF.
        ENVIRONMENT DIVISION.

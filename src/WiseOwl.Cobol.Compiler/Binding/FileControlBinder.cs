@@ -82,13 +82,7 @@ public sealed partial class FileControlBinder
             // REPLACE it in the file-name table, so the program would silently run against the last ASSIGN target.
             if (screened && _host.Symbols.Declared.IsSelected(name))
             {
-                Edition.Error(DiagnosticCatalog.FileNameSelectedTwice, $"file-name '{name}' is specified in a second "
-                    + "SELECT clause; "
-                    + Edition.Edition.CiteRule(
-                        "§1985:VII.2.3.3 SR2: \"Each file-name in the Data Division must be specified only once in the FILE-CONTROL paragraph.\"",
-                        "§2023:12.4.5.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
-                        y2002: "§2002:12.3.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\"",
-                        y2014: "§2014:12.4.4.2 SR2: \"A given file-name may be specified in only one SELECT clause within a factory, function, object, or program.\""));
+                _selectedAgain.Add((Edition.Cursor, _host.Symbols.Files.SelectedFiles.First(s => CobolNames.Same(s.Item1, name)).Item2));
                 continue;
             }
             var file = new FileModel { CobolName = name, SelectName = name, WrittenName = CobolWordRule.WrittenSpelling(grp.fileName(), name), HasSelect = true, Optional = grp.OPTIONAL() is not null };
