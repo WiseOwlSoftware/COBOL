@@ -5,7 +5,11 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
+*> NOT PORTABLE: the two lines B W=Z rest on WiseOwl's determination of what an APPLY COMMIT clause does when the
+*> condition's checking is off at the CALL (docs/CONFORMANCE.md 5, A.4.3 determination (d)). The rules themselves are
+*> shown portably by suite23_apply_commit_under_a_sort.
 *> kb/Work PB3338, review finding w1154a R1-2 - the COMPILED path of ISO 12.4.6.3.4 GR4: "If a runtime element that
 *> contains an APPLY COMMIT clause is attempted to be invoked under the control of a file sort or a merge, then the
 *> EC-FLOW-APPLY exception condition is set to exist." Table 13 (14.6.13.1.6) names the condition EC-FLOW-APPLY-COMMIT:

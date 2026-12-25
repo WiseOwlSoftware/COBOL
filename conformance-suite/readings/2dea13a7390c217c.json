@@ -5,5 +5,5 @@
   {"id": "release", "text": "the same for RELEASE and a sort-merge description entry with VARYING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_38_4-9", "test-digest": "a2a2092712211506", "shows": ["write"], "how": "read", "reader": "opus"},
-  {"test": "occurs-depending-count-before-rewrite-and-release", "test-digest": "8cf1292e7f40422f", "shows": ["rewrite", "release"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-count-before-rewrite-and-release", "test-digest": "0b00ceb08233d40a", "shows": ["write", "rewrite", "release"], "how": "read", "reader": "opus"},
   {"test": "pb7029-occurs-depending-variable-records-85", "test-digest": "3a0d783031bc0286", "shows": [], "how": "read", "reader": "opus"}]}

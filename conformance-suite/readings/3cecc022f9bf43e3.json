@@ -21,5 +21,5 @@
   {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": ["extended-front"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": ["front"], "how": "read", "reader": "opus"},
   {"test": "pb5175-trailing-currency", "test-digest": "3d23163bbbae7b49", "shows": ["front", "before-minus", "back", "after-plus", "after-minus", "after-cr", "after-db"], "how": "read", "reader": "opus"},
-  {"test": "pb530_picture_editing_order_2023", "test-digest": "5e3dd3ecda723121", "shows": ["extended-front", "extended-back"], "how": "read", "reader": "opus"},
+  {"test": "pb530_picture_editing_order_2023", "test-digest": "2dfa650b1a5d7fbe", "shows": ["extended-front", "extended-back", "extended-leading", "extended-trailing"], "how": "read", "reader": "opus"},
   {"test": "picture_currency_second_symbol", "test-digest": "70a83fbcee02fbbc", "shows": ["before-plus", "before-minus"], "how": "read", "reader": "opus"}]}

@@ -16,7 +16,8 @@ namespace WiseOwl.Cobol.Runtime.IO;
 /// <c>status</c> (file, the status the PROGRAM is told, 1 when what the run unit does
 /// next is the implementor's, <see cref="LeavesTheNextActionToTheImplementor"/>, the USE-procedure depth), <c>enter</c> (a declarative begins: the depth it runs at, and the file whose I-O status
 /// selected it, or <c>-</c>; <see cref="CobolFile.UseSelected"/>), <c>leave</c> (a USE procedure ended; the depth left), <c>resume</c>
-/// (a RESUME statement executes; the depth), <c>stop</c> (STOP RUN, or a main program's GOBACK, begins; the depth it begins at) and
+/// (a RESUME statement executes; the depth), <c>display</c> (the run unit writes to its redirected standard output,
+/// <see cref="Follow"/>), <c>stop</c> (STOP RUN, or a main program's GOBACK, begins; the depth it begins at) and
 /// <c>end</c> (the run unit terminates; the depth). The file on <c>enter</c> is what ties a declarative to the status it applies to:
 /// without it a later, unrelated
 /// declarative (an EC-SIZE one, another file's, one entered after its own was declined) would read as the procedure the status
@@ -86,6 +87,10 @@ internal static class IoStatusTrace
         return targetPc;
     }
 
+    /// <summary>The process's standard output <paramref name="output"/>, each write to it an event of the trace; the stream itself
+    /// when nothing is traced. A reader of the trace so knows whether anything was shown between two other events.</summary>
+    internal static Stream Follow(Stream output) => Trace is null ? output : new Followed(output, Trace);
+
     /// <summary>STOP RUN, or a main program's GOBACK, begins.</summary>
     internal static void Stop()
     {
@@ -98,6 +103,35 @@ internal static class IoStatusTrace
     {
         if (Trace is null) return;
         Write($"end\t{exceptions.DeclarativeDepth}");
+    }
+
+    /// <summary>A standard output each write to which is a <c>display</c> event of <paramref name="trace"/>.</summary>
+    internal sealed class Followed(Stream output, Sink trace) : Stream
+    {
+        public override bool CanRead => false;
+        public override bool CanSeek => false;
+        public override bool CanWrite => true;
+        public override long Length => throw new NotSupportedException();
+        public override long Position { get => throw new NotSupportedException(); set => throw new NotSupportedException(); }
+
+        public override void Write(byte[] buffer, int offset, int count) => Write(buffer.AsSpan(offset, count));
+
+        public override void Write(ReadOnlySpan<byte> buffer)
+        {
+            trace.Write("display");
+            output.Write(buffer);
+        }
+
+        public override void Flush() => output.Flush();
+        public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
+        public override long Seek(long offset, SeekOrigin origin) => throw new NotSupportedException();
+        public override void SetLength(long value) => throw new NotSupportedException();
+
+        protected override void Dispose(bool disposing)
+        {
+            if (disposing) output.Dispose();
+            base.Dispose(disposing);
+        }
     }
 
     private static int Depth() => RunUnit.Current.Exceptions.DeclarativeDepth;

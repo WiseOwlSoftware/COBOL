@@ -2,8 +2,7 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "no", "restricts": "no", "clause": "§2023:14.9.38.4 GR7", "quote": "the EC-MCS-NO-RECEIVER exception condition is raised", "reason": "no general rule raises EC-MCS-NO-REQUESTER: the rule for an absent requestor names another condition"}],
  "pairs": [
-  {"test": "pb374_ec_mcs_names_raise", "test-digest": "9bd694e3055a413c", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "send-response-no-requester", "test-digest": "fe9d70e2fa623889", "shows": ["condition"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb374_ec_mcs_names_raise", "test-digest": "9bd694e3055a413c", "shows": ["name", "category"], "how": "read", "reader": "opus"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

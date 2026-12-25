@@ -6,7 +6,12 @@
   {"id": "linkage", "text": "LINKAGE SECTION with 77-level, constant and record entries", "observable": "yes", "restricts": "no"},
   {"id": "report", "text": "REPORT SECTION with report-description-entry, constant-entry and report-group-description-entry", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "SCREEN SECTION with constant-entry and screen-description-entry", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "type-declaration-entry in the file, working-storage, local-storage and linkage sections", "observable": "yes", "restricts": "no"}],
+  {"id": "type", "text": "type-declaration-entry in the file, working-storage, local-storage and linkage sections", "observable": "yes", "restricts": "no"},
+  {"id": "no-section", "text": "DATA DIVISION with no section", "observable": "yes", "restricts": "no"},
+  {"id": "empty-file-working-linkage", "text": "FILE, WORKING-STORAGE and LINKAGE SECTION, each without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "empty-local", "text": "LOCAL-STORAGE SECTION without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "empty-report", "text": "REPORT SECTION without an entry", "observable": "yes", "restricts": "no"},
+  {"id": "empty-screen", "text": "SCREEN SECTION without an entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_2_1", "test-digest": "9591682c4f02d64b", "shows": ["working", "local"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_4_2", "test-digest": "d3cff34854a7626b", "shows": ["file", "type"], "how": "read", "reader": "sonnet"},
@@ -15,5 +20,8 @@
   {"test": "pb1226-rd-without-report-group", "test-digest": "62a02dcbdc80f8a5", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb1226-rd-without-report-group-ok", "test-digest": "e61f47acf62e23a4", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb1227_constant_byte_length", "test-digest": "79c0a25b86af4be3", "shows": ["local", "type"], "how": "read", "reader": "sonnet"},
+  {"test": "sections_without_entries", "test-digest": "4968b829b5bd1058", "shows": ["empty-file-working-linkage"], "how": "read", "reader": "opus"},
   {"test": "suite02_entries_of_the_report_section", "test-digest": "8e66e2ab358a5231", "shows": ["report"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_data_division_header_alone", "test-digest": "882ff9bc64f678ef", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite02_local_storage_section_without_entries", "test-digest": "9bde11826ff1160e", "shows": ["empty-local"], "how": "read", "reader": "opus"},
+  {"test": "suite02_report_section_without_entries", "test-digest": "8ab2dd4f0e90d586", "shows": ["empty-report"], "how": "read", "reader": "opus"},
+  {"test": "suite14_data_division_header_alone", "test-digest": "882ff9bc64f678ef", "shows": ["no-section"], "how": "read", "reader": "opus"}]}

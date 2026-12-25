@@ -9,9 +9,8 @@
   stores the §2023:13.18.40.5 rule-8 zero image (all digit positions zero, both signs positive; BLANK WHEN ZERO applies)
   with no exception. **An infinity is a value farther from zero than every picture permits**, and has the disposition of a finite
   one: a MOVE of it sets EC-DATA-OVERFLOW, and with checking off stores the saturated image with its sign (`+9.99E+99`, `-9.99E+99`),
-  and an arithmetic statement of native arithmetic meets the size error condition of its resultant (`CobolDec.FromBinary64ToOdd`,
-  `CobolDec.FromNativeApproximation`; an infinite operand of a standard-decimal expression is EC-SIZE-OVERFLOW before any store,
-  D-FLOAT-TO-SDIDI). A NaN has no digits and stores the zero image, as a fixed-point receiver of it holds zero. With checking for
+  and an arithmetic statement whose result is one meets the size error condition of its resultant, in native and in standard-decimal
+  arithmetic (`CobolDec.FromBinary64ToOdd`, `CobolDec.FromNativeApproximation`; D-FLOAT-TO-SDIDI). A NaN has no digits and stores the zero image, as a fixed-point receiver of it holds zero. With checking for
   EC-DATA-NOT-FINITE on, a standard floating-point sending item that holds either one meets that condition first (D-FLOAT-EC-DATA).
   Pinned by `conformance:cases/14.9.25-MOVE/pb8250_infinity_overflows_float_edited` and
   `conformance:wiseowl/cases/A@2014-Rules/2014-DOC-A_1-63-unchecked-float-edited`. An ARITHMETIC statement's floating-point numeric-edited resultant takes the size error

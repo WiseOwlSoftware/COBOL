@@ -5,12 +5,14 @@
   {"id": "from", "text": "FROM an identifier and a literal", "observable": "yes", "restricts": "no"},
   {"id": "retry", "text": "the retry-phrase", "observable": "yes", "restricts": "no"},
   {"id": "lock", "text": "WITH LOCK and WITH NO LOCK", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY, in both orders", "observable": "yes", "restricts": "no"},
-  {"id": "end", "text": "END-REWRITE", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "END-REWRITE", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "INVALID KEY and then NOT INVALID KEY", "observable": "yes", "restricts": "no"},
+  {"id": "invalid-reversed", "text": "NOT INVALID KEY written before INVALID KEY", "observable": "yes", "restricts": "no"},
+  {"id": "invalid-no-key", "text": "INVALID and NOT INVALID without the word KEY", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_33_1", "test-digest": "d827af6513074d83", "shows": ["record-name", "file", "from", "end"], "how": "read", "reader": "opus"},
   {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["record-name", "retry"], "how": "read", "reader": "opus"},
   {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["record-name", "lock"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "2f0c532bb81ddc8b", "shows": ["invalid", "end"], "how": "read", "reader": "opus"},
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "019a3abbaa317142", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["file", "from", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["record-name", "end"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["record-name", "end", "invalid", "invalid-no-key"], "how": "read", "reader": "opus"}]}

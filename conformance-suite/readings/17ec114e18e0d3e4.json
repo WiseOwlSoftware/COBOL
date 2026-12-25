@@ -8,7 +8,7 @@
   {"id": "release", "text": "during a RELEASE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_43_4-8", "test-digest": "9f752cb65ae01480", "shows": ["c", "write"], "how": "read", "reader": "opus"},
-  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["a", "write", "rewrite", "release"], "how": "read", "reader": "opus"},
+  {"test": "g85_f18_03-use-85", "test-digest": "39773a212dc3a241", "shows": ["a", "write", "rewrite", "release"], "how": "read", "reader": "opus"},
   {"test": "pb339_into_current_record_2002", "test-digest": "c91a4bc17ff47662", "shows": ["a", "b", "write", "release"], "how": "read", "reader": "opus"},
   {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["a", "b", "write", "release"], "how": "read", "reader": "opus"},
   {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": ["a"], "how": "read", "reader": "opus"},

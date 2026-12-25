@@ -4,5 +4,6 @@
   {"id": "order", "text": "left to right, rightmost ALL subscript varying fastest", "observable": "yes", "restricts": "no"},
   {"id": "odo", "text": "ODO range from the DEPENDING object", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-AR-A_2_2-p4", "test-digest": "f0c8c70b3e3f5eda", "shows": ["each", "order", "odo"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["each", "order", "odo"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-AR-A_2_2-p4", "test-digest": "d6053c904a7043d5", "shows": ["each", "order", "odo"], "how": "read", "reader": "opus"},
+  {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["each", "order", "odo"], "how": "read", "reader": "sonnet"},
+  {"test": "table-all-as-the-repeated-argument", "test-digest": "f15c22ecf20f68d1", "shows": ["each", "odo"], "how": "read", "reader": "opus"}]}

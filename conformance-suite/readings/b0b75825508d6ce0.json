@@ -14,7 +14,7 @@
   {"id": "edges-no-is", "text": "FIRST DETAIL, LAST CONTROL HEADING and LAST DETAIL without IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_12_1", "test-digest": "82d004924d51f22e", "shows": ["global-code", "page", "phrases"], "how": "read", "reader": "opus"},
-  {"test": "2002-FMT-13_12_1-2", "test-digest": "d785e6d11499c368", "shows": ["control", "page", "phrases", "control-short"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-13_12_1-2", "test-digest": "e31dfa18f73bbe36", "shows": ["control", "page", "phrases", "control-short", "edges-no-is"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_7_4-p1", "test-digest": "0e70b9c937e4deca", "shows": ["bare"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_37_2-1", "test-digest": "bb9080a563181d24", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["global-short"], "how": "read", "reader": "opus"},

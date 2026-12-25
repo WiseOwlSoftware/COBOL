@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the three terminators end their statements", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_pb7024_scope_terminators", "test-digest": "f5791c4211c29338", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7024_scope_terminators", "test-digest": "7ac95b1a0e4a7d18", "shows": ["rule"], "how": "read", "reader": "opus"}]}

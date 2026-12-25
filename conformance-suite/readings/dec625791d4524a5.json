@@ -14,4 +14,4 @@
   {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["record-invalid", "record-word", "record-retry"], "how": "read", "reader": "opus"},
   {"test": "pb134_delete_file_format2", "test-digest": "8b9b490b45b30c35", "shows": ["file-names"], "how": "read", "reader": "opus"},
   {"test": "pb142_retry_conflict_class_ec", "test-digest": "93b8775d9ee634d5", "shows": ["file-exception", "file-retry"], "how": "read", "reader": "opus"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "2f0c532bb81ddc8b", "shows": ["record-invalid", "record-key"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "019a3abbaa317142", "shows": [], "how": "read", "reader": "opus"}]}

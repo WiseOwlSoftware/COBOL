@@ -11,6 +11,8 @@
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program", "test-digest": "5c78b75a9ba7ee7a", "shows": ["paragraph-of-other-program"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program-control", "test-digest": "22bf0e2231fee4e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-3-redefines-unqualified", "test-digest": "a43320ddbb18555b", "shows": ["redefinition"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-3-section-of-other-program", "test-digest": "a44c0060673530ba", "shows": ["section-of-other-program"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-3-section-of-other-program-control", "test-digest": "de7cfdf03d18b1b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-L2_8", "test-digest": "6ad08959e92dedea", "shows": ["registers"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-L2_8-control", "test-digest": "658de29029a03a8a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["uniqueness"], "how": "read", "reader": "opus"},

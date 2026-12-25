@@ -6,11 +6,19 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §2014:8.8.1.5 p3 (Arithmetic expressions). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 repair-r2 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.8.1.5 p3: "the EC-DATA-INCOMPATIBLE exception condition
+      *> is set to exist when an operand, or a combination of operands,
+      *> results in the signaling of an 'invalid operation' state" of
+      *> ISO/IEC 60559. The items are FLOAT-LONG and FLOAT-SHORT, whose
+      *> bytes are that standard's in this implementation.
+      *> - Infinity - infinity, infinity * 0, infinity / infinity and
+      *>   -infinity * 0 signal it. It is no cause of the size error
+      *>   condition (§2014:14.7.4), so in PHRASE neither phrase runs.
+      *> - ADD is the control: infinity + 1 is infinity, an operation
+      *>   that signals nothing (§2014:8.8.1.5.2). Its value has more
+      *>   integer digits than R has, so the size error is that of the
+      *>   store (§2014:14.7.4), EC-SIZE-TRUNCATION.
+      *> R keeps 7 in each.
        >>TURN EC-DATA-INCOMPATIBLE EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INFG.

@@ -1,10 +1,12 @@
       *>--- conformance-case
       *> id: suite02_index_data_items_as_arguments
-      *> rules: [2002-SR-13.16.58.2-9]
-      *> accept: [2002]
+      *> rules: [2002-SR-13.16.58.2-9, 2014-SR-13.18.60.2-10,
+      *>    SR-13.18.60.3-10]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:13.16.58.2 SR9: an index data item may be referenced
+      *> §2002:13.16.58.2 SR9 (§2014:13.18.60.2 SR10,
+      *> §2023:13.18.60.3 SR10): an index data item may be referenced
       *> in the USING phrase of a procedure division header, in the
       *> USING phrase of a CALL or INVOKE statement, and as an
       *> argument of an inline method invocation. A1 and A2 hold
@@ -34,7 +36,7 @@
            ELSE
                MOVE "OTHER" TO L-R
            END-IF
-           EXIT METHOD.
+           GOBACK.
        END METHOD COMPARES.
        END FACTORY.
        END CLASS S02IDK.
@@ -84,5 +86,5 @@
            ELSE
                DISPLAY "CALL OTHER VALUES"
            END-IF
-           EXIT PROGRAM.
+           GOBACK.
        END PROGRAM S02IDC.
