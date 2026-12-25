@@ -2,7 +2,9 @@
  "parts": [
   {"id": "format-1", "text": "INTO, several receivers, ROUNDED", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "INTO ... GIVING, ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-literal", "text": "literal-1 in format 2", "observable": "yes", "restricts": "no"},
   {"id": "format-3", "text": "BY ... GIVING, ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "format-3-literal", "text": "literal-2 in format 3", "observable": "yes", "restricts": "no"},
   {"id": "format-4", "text": "INTO ... GIVING ... REMAINDER", "observable": "yes", "restricts": "no"},
   {"id": "format-5", "text": "BY ... GIVING ROUNDED REMAINDER", "observable": "yes", "restricts": "no"},
   {"id": "format-4-rounded", "text": "ROUNDED in format 4", "observable": "yes", "restricts": "no"},

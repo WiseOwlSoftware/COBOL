@@ -1,5 +1,6 @@
 {"rule-digest": "e46637113b7bae41",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "less", "text": "LESS THAN and < hold for less values and for no others", "observable": "yes", "restricts": "no"},
+  {"id": "not-less", "text": "NOT LESS THAN and NOT < hold for the values that are not less and for no others", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": [], "how": "read", "reader": "opus"}]}

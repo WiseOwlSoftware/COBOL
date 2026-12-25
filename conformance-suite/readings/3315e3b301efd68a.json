@@ -1,5 +1,6 @@
 {"rule-digest": "3315e3b301efd68a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "format-4", "text": "in format 4 the remainder follows the calculation of rule 6, aligned and truncated, not rounded", "observable": "yes", "restricts": "no"},
+  {"id": "format-5", "text": "the same in format 5", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["format-4"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "7c8c9efe98571307",
  "parts": [
+  {"id": "both-forms", "text": "both forms of abbreviation are used within one sequence", "observable": "yes", "restricts": "no"},
   {"id": "insertion", "text": "the last stated subject and relational operator take the place of the omitted ones", "observable": "yes", "restricts": "no"},
+  {"id": "table-1", "text": "the result of the implied insertion complies with table 1", "observable": "yes", "restricts": "yes"},
   {"id": "ends", "text": "the insertion ends at a complete simple condition, whose subject and operator then count", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7030_abbreviated_relations_85", "test-digest": "c286bec705931bd9", "shows": ["insertion"], "how": "read", "reader": "opus"},

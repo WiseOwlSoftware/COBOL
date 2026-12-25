@@ -1,12 +1,13 @@
 {"rule-digest": "6684367142f2ecb6",
  "parts": [
-  {"id": "spaces", "text": "a space precedes and follows each reserved word of the relational operator", "observable": "yes", "restricts": "yes"},
+  {"id": "space-before", "text": "a space precedes each reserved word of the relational operator", "observable": "yes", "restricts": "yes"},
+  {"id": "space-after", "text": "a space follows each reserved word of the relational operator", "observable": "yes", "restricts": "yes"},
   {"id": "one-operator", "text": "NOT and the next key word or relation character are one operator", "observable": "yes", "restricts": "no"},
   {"id": "equivalent", "text": "NOT GREATER is LESS OR EQUAL, NOT LESS is GREATER OR EQUAL", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_1_1-p1", "test-digest": "d371df2143697cf5", "shows": ["one-operator", "equivalent"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-rel-op-paren-85", "test-digest": "aef93266c2f3ab0c", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-rel-op-paren-85", "test-digest": "aef93266c2f3ab0c", "shows": ["space-after"], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-op-paren-85-control", "test-digest": "c814c6202c7fcd59", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-op-spaced-85", "test-digest": "8476b8bde1cef7ad", "shows": ["one-operator"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-rel-op-unspaced-85", "test-digest": "77301c0a3d6d0b2d", "shows": ["spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-rel-op-unspaced-85", "test-digest": "77301c0a3d6d0b2d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-rel-op-unspaced-85-control", "test-digest": "6e85cec5a1ee2c71", "shows": [], "how": "read", "reader": "opus"}]}

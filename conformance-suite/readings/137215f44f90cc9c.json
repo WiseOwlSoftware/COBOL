@@ -1,6 +1,7 @@
 {"rule-digest": "137215f44f90cc9c",
  "parts": [
   {"id": "zero-base", "text": "zero raised to a power that is not greater than zero is a size error", "observable": "yes", "restricts": "no"},
+  {"id": "zero-base-above", "text": "zero raised to a power greater than zero has a value and no size error", "observable": "yes", "restricts": "no"},
   {"id": "positive-root", "text": "of a positive and a negative result the positive is returned", "observable": "yes", "restricts": "no"},
   {"id": "no-real", "text": "no real result is a size error", "observable": "yes", "restricts": "no"}],
  "pairs": [

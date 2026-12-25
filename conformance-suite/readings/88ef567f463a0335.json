@@ -1,6 +1,11 @@
 {"rule-digest": "88ef567f463a0335",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "greater", "text": "NOT GREATER is one relational operator, carried on to a later object", "observable": "yes", "restricts": "no"},
+  {"id": "greater-sign", "text": "NOT > is one relational operator", "observable": "yes", "restricts": "no"},
+  {"id": "less", "text": "NOT LESS is one relational operator", "observable": "yes", "restricts": "no"},
+  {"id": "less-sign", "text": "NOT < is one relational operator", "observable": "yes", "restricts": "no"},
+  {"id": "equal", "text": "NOT EQUAL is one relational operator", "observable": "yes", "restricts": "no"},
+  {"id": "equal-sign", "text": "NOT = is one relational operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5123_logical_not_before_relop", "test-digest": "04b20824b77e966b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5123_logical_not_before_relop", "test-digest": "04b20824b77e966b", "shows": ["greater-sign"], "how": "read", "reader": "opus"},
   {"test": "pb5784_not_not_abbreviated_relation_85", "test-digest": "21dfc6b1a10465a5", "shows": [], "how": "read", "reader": "opus"}]}

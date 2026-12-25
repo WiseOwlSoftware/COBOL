@@ -1,6 +1,7 @@
 {"rule-digest": "42ef298080cb4a05",
  "parts": [
   {"id": "independent", "text": "a GO TO in a section with a segment-number of 50 or more is not altered from a section with another segment-number", "observable": "yes", "restricts": "yes"},
+  {"id": "boundary", "text": "the segment-number 50 itself is such a segment-number", "observable": "yes", "restricts": "yes"},
   {"id": "same", "text": "an ALTER within the same independent segment is valid", "observable": "yes", "restricts": "no"},
   {"id": "fixed", "text": "an ALTER of a paragraph in an overlayable fixed segment is valid and performed", "observable": "yes", "restricts": "no"}],
  "pairs": [

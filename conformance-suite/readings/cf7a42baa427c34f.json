@@ -1,13 +1,15 @@
 {"rule-digest": "cf7a42baa427c34f",
  "parts": [
-  {"id": "not-for", "text": "not used with an alphabetic item or a group of elementary items with operational signs", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabetic", "text": "the NUMERIC test is not used with an item described as alphabetic", "observable": "yes", "restricts": "yes"},
+  {"id": "signed-group", "text": "the NUMERIC test is not used with a group of elementary items with operational signs", "observable": "yes", "restricts": "yes"},
   {"id": "unsigned", "text": "an item without an operational sign is numeric only if no sign is present", "observable": "yes", "restricts": "no"},
   {"id": "separate", "text": "valid signs of a SIGN IS SEPARATE item are + and -", "observable": "yes", "restricts": "no"},
+  {"id": "signed-content", "text": "an item with an operational sign is numeric only if its content is numeric too", "observable": "yes", "restricts": "no"},
   {"id": "other-signs", "text": "valid signs of the other signed items", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.3.1.2", "quote": "the implementor defines what constitutes valid sign(s) for data items not described with the SIGN IS SEPARATE clause"}],
  "pairs": [
   {"test": "1985-GR-VI_6_3_1_2-5", "test-digest": "c6a93f99392d1308", "shows": ["unsigned", "separate"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_3_1_2-p1", "test-digest": "2b98e871c612f344", "shows": ["separate"], "how": "read", "reader": "opus"},
-  {"test": "pb5122-numeric-alphabetic-item-at-85", "test-digest": "bcf61216f6b56b76", "shows": ["not-for"], "how": "read", "reader": "opus"},
+  {"test": "pb5122-numeric-alphabetic-item-at-85", "test-digest": "bcf61216f6b56b76", "shows": ["alphabetic"], "how": "read", "reader": "opus"},
   {"test": "pb5122-numeric-alphabetic-item-at-85-control", "test-digest": "c205cbfd7735184c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5122-numeric-signed-group-at-85", "test-digest": "e865fc2dfdbf432f", "shows": ["not-for"], "how": "read", "reader": "opus"},
+  {"test": "pb5122-numeric-signed-group-at-85", "test-digest": "e865fc2dfdbf432f", "shows": ["signed-group"], "how": "read", "reader": "opus"},
   {"test": "pb5122-numeric-signed-group-at-85-control", "test-digest": "d51e6b2b2c322440", "shows": [], "how": "read", "reader": "opus"}]}

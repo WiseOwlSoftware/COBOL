@@ -1,7 +1,11 @@
 {"rule-digest": "338490d2bd65987a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "before", "text": "a space precedes a logical operator", "observable": "yes", "restricts": "yes"},
+  {"id": "after", "text": "a space follows a logical operator", "observable": "yes", "restricts": "yes"},
+  {"id": "and", "text": "the operator AND needs its spaces", "observable": "yes", "restricts": "yes"},
+  {"id": "or", "text": "the operator OR needs its spaces", "observable": "yes", "restricts": "yes"},
+  {"id": "not", "text": "the operator NOT needs its space", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb5924-logop-space-required-85", "test-digest": "68427ec7a675477a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-logop-space-required-85", "test-digest": "68427ec7a675477a", "shows": ["and"], "how": "read", "reader": "opus"},
   {"test": "pb5924-logop-space-required-85-control", "test-digest": "5843da889cc483f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-logop-spaced-runs-85", "test-digest": "7982afde0a09288c", "shows": [], "how": "read", "reader": "opus"}]}

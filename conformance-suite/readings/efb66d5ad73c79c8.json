@@ -1,5 +1,7 @@
 {"rule-digest": "efb66d5ad73c79c8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "multiple", "text": "multiple redefinitions of the same positions are permitted", "observable": "yes", "restricts": "no"},
+  {"id": "original", "text": "each must use the data-name of the entry that originally defined the area", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb93-redefines-of-redefinition", "test-digest": "9095969bd8ae44f6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f09_01", "test-digest": "3fc680480dd9f9cc", "shows": ["multiple"], "how": "read", "reader": "opus"},
+  {"test": "pb93-redefines-of-redefinition", "test-digest": "9095969bd8ae44f6", "shows": ["original"], "how": "read", "reader": "opus"}]}

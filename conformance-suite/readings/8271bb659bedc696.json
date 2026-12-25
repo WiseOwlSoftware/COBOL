@@ -1,7 +1,16 @@
 {"rule-digest": "8271bb659bedc696",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "only", "text": "a reference anywhere else is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "set-relation", "text": "an explicit reference in a SET statement and in a relation condition", "observable": "yes", "restricts": "no"},
+  {"id": "search", "text": "an explicit reference in a SEARCH statement", "observable": "yes", "restricts": "no"},
+  {"id": "using", "text": "an explicit reference in the USING phrase of the Procedure Division header and of a CALL statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "usage-index-received-from-a-queue", "test-digest": "b3595e177f314e39", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "usage-index-record-written", "test-digest": "176eabac488649ca", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "usage-index-sent-to-a-queue", "test-digest": "b690212a47e0dc07", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7029-usage-numeric-pictures-index-items-85", "test-digest": "5bc68948efa1759f", "shows": ["set-relation"], "how": "read", "reader": "opus"},
+  {"test": "usage-index-all-subscript-argument", "test-digest": "7017368112dd037d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage-index-received-from-a-queue", "test-digest": "b3595e177f314e39", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "usage-index-record-written", "test-digest": "176eabac488649ca", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "usage-index-sent-to-a-queue", "test-digest": "b690212a47e0dc07", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "usage_alphanumeric_item_received_from_a_queue", "test-digest": "ee87be96ad8d631b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_alphanumeric_item_sent_to_a_queue", "test-digest": "564d79e75766b687", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_integer_all_subscript_argument", "test-digest": "77feb90d228345b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_record_beside_index_written", "test-digest": "0f13dfc89549ad07", "shows": [], "how": "read", "reader": "opus"}]}

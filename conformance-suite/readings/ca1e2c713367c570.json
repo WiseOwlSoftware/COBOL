@@ -1,7 +1,10 @@
 {"rule-digest": "ca1e2c713367c570",
  "parts": [
   {"id": "below-level-1", "text": "shall not be larger, unless data-name-2 has been specified with level number 1", "observable": "yes", "restricts": "yes"},
-  {"id": "external", "text": "and without the EXTERNAL clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "external", "text": "and without the EXTERNAL clause", "observable": "yes", "restricts": "yes"},
+  {"id": "equal", "text": "an item of the same size is allowed", "observable": "yes", "restricts": "no"},
+  {"id": "level-1", "text": "the exception: at level number 1 and without EXTERNAL the redefining item may be larger", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_42_2-9", "test-digest": "750599272a5c84fd", "shows": ["below-level-1"], "how": "read", "reader": "opus"},
-  {"test": "pb1280-redefines-external-larger", "test-digest": "1a4407c61fdf7316", "shows": ["external"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1280-redefines-external-larger", "test-digest": "1a4407c61fdf7316", "shows": ["external"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-redefines-working-storage-85", "test-digest": "a4ac6f105cf6b6ee", "shows": ["equal"], "how": "read", "reader": "opus"}]}

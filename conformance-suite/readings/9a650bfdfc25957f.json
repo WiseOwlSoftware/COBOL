@@ -2,6 +2,7 @@
  "parts": [
   {"id": "format-1", "text": "ADD ... TO with several operands and receivers, ROUNDED", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "ADD ... [TO] ... GIVING, ROUNDED", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-identifier", "text": "in format 2 the last operand before GIVING is an identifier (identifier-2), not only a literal", "observable": "yes", "restricts": "no"},
   {"id": "format-3", "text": "ADD CORRESPONDING or CORR, ROUNDED", "observable": "yes", "restricts": "no"},
   {"id": "size-error", "text": "[NOT] [ON] SIZE ERROR in each format", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "END-ADD", "observable": "yes", "restricts": "no"}],

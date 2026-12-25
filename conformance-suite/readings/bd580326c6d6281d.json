@@ -2,6 +2,7 @@
  "parts": [
   {"id": "symbols", "text": "the string is a combination of B / P V Z 0 9 , . * + - CR DB and the currency symbol", "observable": "yes", "restricts": "no"},
   {"id": "digits", "text": "the digit positions must range from 1 to 18", "observable": "yes", "restricts": "yes"},
+  {"id": "least", "text": "a string that describes no digit position is refused: the number must range from 1", "observable": "yes", "restricts": "yes"},
   {"id": "one-of", "text": "one 0, B, /, Z, *, +, comma, period, -, CR, DB or currency symbol makes the item numeric edited", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-6", "test-digest": "1a0c18ffdce4d60d", "shows": ["digits"], "how": "read", "reader": "opus"},
