@@ -195,7 +195,7 @@ PARAGRAPH 100
 ## Proven by
 
 <!-- generated:proven-by -->
-81 conformance-suite test(s) name a rule of this entry in their header:
+84 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb501_condition_name_entry_format`
 - `conformance-suite/cases/IV.4.2.2.1.1@1985-User-Defined-Words/1985-GR-IV_4_2_2_1_1_1-p3`
@@ -230,6 +230,8 @@ PARAGRAPH 100
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-p3`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-p4`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_2-p3`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_3-p1-control`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_4-p1`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/length-as-a-data-name-85`
 - `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/pb382-class-as-data-name-at-85`
@@ -272,6 +274,7 @@ PARAGRAPH 100
 - `conformance-suite/cases/IV.4@1985-LANGUAGE-CONCEPTS/pb7028_external_switch_85`
 - `conformance-suite/cases/IV.6.4.2.1.1@1985-Definition-of-Conditional-Statement/pb7028_receive_conditional_phrases_85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-length-as-computer-name-85`
+- `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb6714-length-as-computer-name-85-control`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb6714-hyphen-ended-computer-name-85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_computer_name_placeholder`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7029-external-switches-85`

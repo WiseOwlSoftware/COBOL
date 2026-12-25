@@ -119,13 +119,14 @@ SAY "HELLO"
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/1985-FMT-IV_4_2_2_2_1_1`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/1985-GR-IV_4_2_2_2_1_3-1`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/1985-SR-IV_4_2_2_2_1_2-1`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/g85_bf01_01`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/g85_f03_03`
+- `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/nonnumeric-literal-of-160-with-doubled-quotation-marks-85`
 - `conformance-suite/cases/IV.4.2.2.2.1@1985-Nonnumeric-Literals/pb5160-apostrophe-literal-85`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb5924-nonnumeric-literal-160-85`
 <!-- /generated:proven-by -->
