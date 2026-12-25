@@ -728,6 +728,11 @@ comparison is on the interpreted grid. Linux and macOS: a pty. The harness asser
 
 They run on the Windows and Linux legs of CI. macOS is section 9, question 3.
 
+The Windows harness is `PseudoConsole` of the Unit tests, and the program it runs is `tests/WiseOwl.Cobol.Tests.TerminalDriver`, which
+drives the console terminal with no compiler between (`PseudoTerminalTests`: tests 1, 4 for the CJK character, 5, 6 and 7, and a device
+ACCEPT and DISPLAY in screen mode). Tests 2 and 3 are the engine's over the scripted terminal until a compiled program runs in the harness.
+The combining character of test 4 is not judged on Windows (M8). The Linux pty harness is not built.
+
 ## 7. What claiming the module obliges
 
 **The obligation.** At 2023 and 2014, all of the list: "An implementation shall accept the syntax and provide the functionality for an
@@ -861,10 +866,21 @@ The first is decided. The others are open, one bare question each, with the desi
   wrong keys before any key was sent; with the request answered they were right.
 - **M5.** `System.Globalization.CharUnicodeInfo` has no member whose name contains "Width".
 
+- **M6.** A process created in a pseudoconsole by a parent whose own standard handles are pipes (a test host) wrote nothing to the
+  pseudoconsole until its `STARTUPINFO` named the standard handles (`STARTF_USESTDHANDLES`) and gave none.
+- **M7.** A test host's process tree ignores the keyboard's interrupt, and a child inherits that: Control and C typed into the
+  pseudoconsole ended the driver only after the driver called `SetConsoleCtrlHandler(NULL, FALSE)`. Then the console terminal's
+  `CancelKeyPress` handler ran and the cursor showed again.
+- **M8.** The Windows console host keeps a combining character (U+0301) in a cell of its own and writes a line to the pseudoconsole's pipe
+  as text, so the pipe cannot show at which column the character after it stands. A CJK character took two cells, as the writer assumes.
+- **M9.** In the pseudoconsole, with `Console.Out` and `Console.In` replaced in screen mode (section 5.4): a `Console.Out.Write` drew at
+  the virtual screen's cursor, `Console.In.ReadLine` returned the line keyed there (with Backspace), and the next write started on the
+  line below. This is L3's point, on Windows.
+
 **Not measured, and marked as such where used:** macOS; a Native AOT publish; a classic Windows console host without virtual terminal
 processing; `tmux`, `screen` and serial consoles; GnuCOBOL's and Micro Focus's behavior for the rows of section 2.14 other than those a
 kb/Work note names (the numbers 2001, 2002 and 2005 and the handling of a numeric field are recalled, not measured); the licences of the
-libraries of section 5.1; how `Console.ReadKey` and a replaced `Console.In` interleave on one terminal.
+libraries of section 5.1; how `Console.ReadKey` and a replaced `Console.In` interleave on a Linux terminal.
 
 **Least sure.**
 
