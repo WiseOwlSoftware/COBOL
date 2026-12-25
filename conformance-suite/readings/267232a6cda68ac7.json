@@ -7,7 +7,5 @@
  "pairs": [
   {"test": "sort-giving-second-file-sort-merge-file", "test-digest": "684f6e68ca40b764", "shows": ["later-giving"], "how": "read", "reader": "opus"},
   {"test": "sort-giving-sort-merge-file", "test-digest": "95b065f6dee7ae77", "shows": ["file-name-3"], "how": "read", "reader": "opus"},
-  {"test": "sort-giving-sort-merge-file-second", "test-digest": "2dc74e484d6df9bf", "shows": ["later-giving"], "how": "read", "reader": "opus"},
   {"test": "sort-using-second-file-sort-merge-file", "test-digest": "966c4f2952a24f0c", "shows": ["later-using"], "how": "read", "reader": "opus"},
-  {"test": "sort-using-sort-merge-file", "test-digest": "524deb5e6fbea2c2", "shows": ["file-name-2"], "how": "read", "reader": "opus"},
-  {"test": "sort-using-sort-merge-file-second", "test-digest": "c920da126a9a73f5", "shows": ["later-using"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-using-sort-merge-file", "test-digest": "524deb5e6fbea2c2", "shows": ["file-name-2"], "how": "read", "reader": "opus"}]}

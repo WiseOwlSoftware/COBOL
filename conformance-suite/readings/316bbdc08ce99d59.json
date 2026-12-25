@@ -14,7 +14,5 @@
   {"test": "pb1171-sort-merge-report-file", "test-digest": "1e55f5aeb345120b", "shows": ["giving-report"], "how": "read", "reader": "opus"},
   {"test": "pb1171-sort-merge-report-file-control", "test-digest": "1ad437de4ffca348", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sort-giving-sort-merge-file", "test-digest": "95b065f6dee7ae77", "shows": ["file-name-3"], "how": "read", "reader": "opus"},
-  {"test": "sort-giving-sort-merge-file-second", "test-digest": "2dc74e484d6df9bf", "shows": ["later-giving"], "how": "read", "reader": "opus"},
   {"test": "sort-using-sort-merge-file", "test-digest": "524deb5e6fbea2c2", "shows": ["file-name-2"], "how": "read", "reader": "opus"},
-  {"test": "sort-using-sort-merge-file-control", "test-digest": "44ee29539f32bb4f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "sort-using-sort-merge-file-second", "test-digest": "c920da126a9a73f5", "shows": ["later-using"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-using-sort-merge-file-control", "test-digest": "44ee29539f32bb4f", "shows": [], "how": "read", "reader": "opus"}]}

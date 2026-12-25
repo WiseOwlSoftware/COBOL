@@ -3,5 +3,4 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "reporting", "text": "EXIT PROGRAM in a USE GLOBAL BEFORE REPORTING procedure is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb404-exit-program-in-global-declarative", "test-digest": "39e42aa208f4c396", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "r85-exit-program-in-a-global-reporting-declarative", "test-digest": "6864df59c994aede", "shows": ["reporting"], "how": "read", "reader": "opus"}]}
+  {"test": "pb404-exit-program-in-global-declarative", "test-digest": "39e42aa208f4c396", "shows": ["rule"], "how": "read", "reader": "opus"}]}

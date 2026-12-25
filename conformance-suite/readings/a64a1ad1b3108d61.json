@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "1985-GR-X_5_4_4-4", "test-digest": "1f909444c013f7d9", "shows": ["except"], "how": "read", "reader": "opus"},
   {"test": "exit-program-in-a-global-declarative-85", "test-digest": "042fe14e69685cd3", "shows": ["must-not"], "how": "read", "reader": "opus"},
-  {"test": "exit-program-in-a-global-declarative-85-control", "test-digest": "dabdc32729e25d1f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-exit-program-in-a-global-reporting-declarative", "test-digest": "6864df59c994aede", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "exit-program-in-a-global-declarative-85-control", "test-digest": "dabdc32729e25d1f", "shows": [], "how": "read", "reader": "opus"}]}

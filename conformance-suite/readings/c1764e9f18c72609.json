@@ -14,5 +14,4 @@
   {"test": "pb5973-global-sum-counter-qualified-85", "test-digest": "4b916c3754117fb0", "shows": ["own", "container", "qualification"], "how": "read", "reader": "opus"},
   {"test": "pb5973-hidden-global-file-qualifies-85", "test-digest": "9b7b25a76f624d08", "shows": ["own", "container", "qualification"], "how": "read", "reader": "opus"},
   {"test": "pb5973-hidden-global-names-qualify-counters-85", "test-digest": "7c91b446dbdf3870", "shows": ["own", "container", "qualification"], "how": "read", "reader": "opus"},
-  {"test": "pb5975-qualified-global-data-beside-own-index-85", "test-digest": "c45535616ae7272c", "shows": ["own", "container", "qualification"], "how": "read", "reader": "opus"},
-  {"test": "use-before-reporting-first-qualifying-declarative-85", "test-digest": "7f5d471d68a11635", "shows": ["container", "indirect", "outermost"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5975-qualified-global-data-beside-own-index-85", "test-digest": "c45535616ae7272c", "shows": ["own", "container", "qualification"], "how": "read", "reader": "opus"}]}

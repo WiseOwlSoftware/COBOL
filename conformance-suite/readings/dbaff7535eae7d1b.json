@@ -13,8 +13,5 @@
   {"test": "1985-SR-VI_6_26_3-3-control", "test-digest": "4439206281cac3a3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subtract-composite-of-a-later-receiver-85", "test-digest": "a3b16b8bc8840213", "shows": ["format-1", "format-1-later-receiver"], "how": "read", "reader": "opus"},
   {"test": "subtract-composite-of-a-later-sender-85", "test-digest": "38367a2ee72dee28", "shows": ["format-1", "format-1-later-sender"], "how": "read", "reader": "opus"},
-  {"test": "subtract-composite-of-each-format-85-control", "test-digest": "933db84e9aa5d01b", "shows": ["giving-excluded", "pairs-separately"], "how": "read", "reader": "opus"},
-  {"test": "subtract-composite-of-format-2-85", "test-digest": "d9c8317179f2468a", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "subtract-composite-of-format-3-85", "test-digest": "d1f029d0656c8291", "shows": ["pair", "later-pair"], "how": "read", "reader": "opus"},
   {"test": "subtract-composite-of-later-operands-85-control", "test-digest": "368a19a7017cdb99", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_1985-SR-VI_6_26_3-2-3", "test-digest": "3f0941cd448cb059", "shows": [], "how": "read", "reader": "opus"}]}

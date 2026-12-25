@@ -15,7 +15,6 @@
   {"test": "g85-sort-file-in-two-same-sort-areas-control", "test-digest": "bc6338b4411d12e7", "shows": ["several"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-sort-file-two-record-areas-85", "test-digest": "1d04bdbd4eb0b5fc", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-sort-file-two-record-areas-85-control", "test-digest": "76397956b19fdddf", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1087_same_clauses_legal", "test-digest": "bf3429195c383471", "shows": ["b-other-file", "several"], "how": "read", "reader": "opus"},
   {"test": "pb5389-report-file-same-area-in-sort-area-85", "test-digest": "b1a301fffeb0af2c", "shows": ["several"], "how": "read", "reader": "opus"},
   {"test": "r85-file-in-two-same-record-areas", "test-digest": "cae9f845ee47e9a3", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "r85-same-area-partly-in-same-sort-merge-area", "test-digest": "9452b6f8f871d759", "shows": ["c-sort-merge"], "how": "read", "reader": "opus"},
