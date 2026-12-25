@@ -136,8 +136,11 @@ STATUS 20
 ## Proven by
 
 <!-- generated:proven-by -->
-6 conformance-suite test(s) name a rule of this entry in their header:
+9 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/comm-accept-count-io-cd`
+- `conformance-suite/cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/comm-accept-count-output-cd`
+- `conformance-suite/cases/A.2.1@2002-ACCEPT-MESSAGE-COUNT-STATEMENT/comm-accept-count-refusal-control`
 - `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-FMT-XIV_3_1_2`
 - `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-GR-XIV_3_1_4-1`
 - `conformance-suite/cases/XIV.3.1@1985-ACCEPT-MESSAGE-COUNT-STATEMENT/1985-GR-XIV_3_1_4-1-partly-received`

@@ -183,8 +183,10 @@ DAY REPORT.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+9 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.42@2002-TERMINATE-STATEMENT/g2-terminate-operand-not-a-report`
+- `conformance-suite/cases/14.9.46-TERMINATE/terminate-operand-refusal-control`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/1985-GR-XIII_4_7_4-4`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/1985-GR-XIII_4_7_4-6`

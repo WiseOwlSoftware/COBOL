@@ -191,8 +191,17 @@ SEND    00 0
 ## Proven by
 
 <!-- generated:proven-by -->
-23 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-1-2`
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-2-2`
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/2002-SR-A_2_3_2-3-2`
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-input-io-cd`
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-output-input-cd`
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-refusal-control`
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-refusal-control-output`
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-refusal-control-terminal`
+- `conformance-suite/cases/A.2.3@2002-ENABLE-statement/comm-enable-terminal-output-cd`
 - `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/1985-GR-XIV_3_2_4-1-repeated-destination`
 - `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/1985-GR-XIV_3_2_4-3-known-prefix-unknown-level`
 - `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/pb5287_key_matches_password_with_trailing_space`
