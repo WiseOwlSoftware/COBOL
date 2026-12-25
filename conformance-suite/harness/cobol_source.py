@@ -20,7 +20,7 @@ import itertools
 import re
 from dataclasses import dataclass, field, replace
 from functools import lru_cache, partial
-from typing import Callable, Iterable
+from typing import Callable, Iterable, Mapping
 
 from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
                         SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
@@ -110,6 +110,8 @@ class SourceUnit:
     container: int | None = None  # the index, in `source_units`' list, of the unit that directly contains this one
     name: str | None = None  # the name its PROGRAM-ID (or other unit) paragraph gives it, as a CALL names it
     types: list[Token] = field(default_factory=list)  # the GLOBAL type declarations of the units that contain it, nearest first
+    #: The phrases its OPTIONS paragraph, or that of a unit that contains it, implies for the FLOAT-BINARY and the FLOAT-DECIMAL usages.
+    float_defaults: dict[str, frozenset[str]] = field(default_factory=dict)
 
 
 def source_units(tokens: list[Token]) -> list[SourceUnit]:
@@ -150,6 +152,7 @@ def _source_units(tokens: list[Token]) -> list[SourceUnit]:
             elif open_units and open_units[-1] == len(units) - 1:
                 open_units.pop()  # a unit with no division of its own contains none: this one takes its place
             units[-1].container = open_units[-1] if open_units else None
+            units[-1].float_defaults = {}
             named = tokens[i + 2] if i + 2 < len(tokens) and nxt is not None and nxt.kind == PERIOD else None
             if named is not None and named.kind in (WORD, ALPHANUMERIC):
                 units[-1].name = named.text.strip("'\"").upper() if named.kind == ALPHANUMERIC else named.upper
@@ -165,13 +168,34 @@ def _source_units(tokens: list[Token]) -> list[SourceUnit]:
             continue
         if division is not None:
             getattr(units[-1], division).append(tok)
+        elif tok.kind == WORD and tok.upper == "OPTIONS" and nxt is not None and nxt.kind == PERIOD:
+            units[-1].float_defaults = _float_defaults(list(itertools.takewhile(lambda t: t.kind != PERIOD, tokens[i + 2:])))
         i += 1
     for k, unit in enumerate(units):
         if names := _repository_functions(configuration_environment(units, k)):
             unit.procedure = _with_function_words(unit.procedure, names)
         if unit.container is not None:   # a container stands before what it contains
             unit.types = _global_types(units[unit.container].data) + units[unit.container].types
+            # "all source elements contained in that source element unless overridden by a clause" of their own (§2023:11.9.4 GR1)
+            unit.float_defaults = units[unit.container].float_defaults | unit.float_defaults
     return units
+
+
+#: The phrases of a standard floating-point usage (§2014:13.18.60.1): the byte order of an item, and the encoding of a decimal one.
+_ENDIANNESS = frozenset({"HIGH-ORDER-LEFT", "HIGH-ORDER-RIGHT"})
+_ENCODING = frozenset({"BINARY-ENCODING", "DECIMAL-ENCODING"})
+
+
+def _float_defaults(options: list[Token]) -> dict[str, frozenset[str]]:
+    """What the FLOAT-BINARY and the FLOAT-DECIMAL clause of the OPTIONS paragraph `options` imply for a usage that does not say it
+    (§2023:11.9.8.3 SR2, SR3; §2023:11.9.9.3 SR1, SR2, SR4, SR5)."""
+    found: dict[str, frozenset[str]] = {}
+    for i, t in enumerate(options):
+        if t.upper in ("FLOAT-BINARY", "FLOAT-DECIMAL"):
+            phrases = itertools.takewhile(lambda w: w in _ENDIANNESS | _ENCODING,
+                                          (w.upper for w in options[i + 1:] if w.upper not in ("DEFAULT", "IS")))
+            found[t.upper] = frozenset(phrases)
+    return found
 
 
 def _global_types(data: list[Token]) -> list[Token]:
@@ -384,6 +408,7 @@ class _Entry:
     occurs: tuple[str, ...] = ()  # the words of an OCCURS clause's integers and DEPENDING phrase, which a layout compares
     value: bool = False  # a VALUE clause gives the item its initial content
     usage_word: str | None = None  # the usage its USAGE clause names (COMP, BINARY, PACKED-DECIMAL, ...), which a layout compares
+    usage_phrases: frozenset[str] = frozenset()  # the endianness and encoding phrases of its USAGE clause
     usage_words: tuple[Token, ...] = ()  # the tokens of the usage words (COMP, NATIONAL, COMP-3, ...) its clauses write
     value_class: str | None = None  # the class of the literal its VALUE clause names, which decides one with no PICTURE clause
     described_by: tuple[str, ...] = ()  # the name a SAME AS or TYPE clause takes the description from, then its qualifiers
@@ -432,7 +457,7 @@ _NAMED_CONSTANT = "another constant"
 #: What an entry takes with a description it does not write itself: "as though the data description identified by data-name-1
 #: had been coded in place of the SAME AS clause, excluding the level-number, name, and the EXTERNAL, GLOBAL, REDEFINES, and
 #: SELECT WHEN clauses" (§2002:13.16.47.3 GR1; a TYPE clause's: §2002:13.16.55.3 GR1).
-_DESCRIPTION = ("picture", "usage", "group_usage", "sign", "sign_position", "synchronized", "blank_when_zero", "usage_word",
+_DESCRIPTION = ("picture", "usage", "group_usage", "sign", "sign_position", "synchronized", "blank_when_zero", "usage_word", "usage_phrases",
                 "indexes", "occurs", "strong")
 
 
@@ -550,6 +575,7 @@ def _entry(sentence: list[Token], screen: bool) -> _Entry:
         e.value_class = _constant_class([t for t in rest[at + 1:at + 3] if t.upper != "IS"][:1])
     e.usage = _usage_class([w for w in clause_words if w not in ("USAGE", "IS")])
     e.usage_word = next((w for w in clause_words if w not in ("USAGE", "IS") and _usage_class([w]) is not None), None)
+    e.usage_phrases = (_ENDIANNESS | _ENCODING) & set(clause_words)
     group_usage_operand = {i + 2 if words[i + 1:i + 2] == ["IS"] else i + 1 for i, w in enumerate(words) if w == "GROUP-USAGE"}
     e.usage_words = tuple(tok for i, tok in enumerate(rest)
                           if i not in operands and i not in group_usage_operand
@@ -710,9 +736,10 @@ class _Tree:
     GR 1) and the storage areas the entries share."""
 
     def __init__(self, entries: list[_Entry], shared_record_areas: Iterable[Iterable[str]],
-                 currency: frozenset[str] = frozenset()) -> None:
+                 currency: frozenset[str] = frozenset(), float_defaults: Mapping[str, frozenset[str]] | None = None) -> None:
         self.entries = entries
         self.currency = currency
+        self.float_defaults = float_defaults or {}
         n = len(entries)
         self.parent: list[int | None] = [None] * n
         self.kids: list[list[int]] = [[] for _ in range(n)]
@@ -808,6 +835,29 @@ class _Tree:
             # numeric-edited", §2023:13.18.8.4 GR2): its display form is fixed
             return NUMERIC_EDITED_CLASS
         return pic
+
+    def _interchange_format(self, i: int) -> str | None:
+        """The usage, FLOAT-BINARY or FLOAT-DECIMAL, of an elementary item whose bytes the standard fixes: "a floating-point data item in
+        64-bit basic binary interchange format" of ISO/IEC 60559 (§2023:13.18.60.4 GR14 to GR18; §2014:13.18.60.4 GR13 to GR17) whose
+        entry, group or OPTIONS paragraph says its byte order (§2023:13.18.60.4 GR19) and, for a decimal one, its encoding (GR20).
+        Where none says them the implementor does (§2023:11.9.8.3 SR1, §2023:11.9.9.3 SR3, SR6)."""
+        held = next((self.entries[a] for a in self.lineage(i) if self.entries[a].usage_word), None)
+        if self.kids[i] or held is None or not (m := re.match(r"(FLOAT-BINARY|FLOAT-DECIMAL)-", held.usage_word or "")):
+            return None
+        said = held.usage_phrases, self.float_defaults.get(m.group(1), frozenset())
+        needed = (_ENDIANNESS,) if m.group(1) == "FLOAT-BINARY" else (_ENDIANNESS, _ENCODING)
+        return m.group(1) if all(any(phrases & kind for phrases in said) for kind in needed) else None
+
+    def interchanged(self, i: int) -> str | None:
+        """`_interchange_format` of an item whose place in its record the standard fixes too: each other item of the record has a
+        representation the standard gives, and none is SYNCHRONIZED, a clause that can add positions of the implementor's."""
+        usage = self._interchange_format(i)
+        if usage is None:
+            return None
+        record = [j for j in self._subtree(self.lineage(i)[-1]) if not self.kids[j] and self.entries[j].level not in (66, 88)]
+        fixed = all(not self.synchronized[j] and not self.entries[j].described_by
+                    and (self.elementary_class(j) in _PORTABLE_STORAGE or self._interchange_format(j)) for j in record)
+        return usage if fixed else None
 
     def _own_storage(self, i: int) -> set[str]:
         """The descriptions of the storage entry `i` holds itself whose representation is the implementor's."""
@@ -1347,6 +1397,9 @@ class _StorageFlow:
     the same place and the same representation (`_Layout.alike`) keeps it (§1985:VI.5.14.4 GR8: "no conversion of the index data
     item takes place"), so only a foreign value passes over: the items of two like groups, or the national item at the head of two
     records of one file.
+    An item in an interchange format of ISO/IEC 60559 whose byte order the program states (`_Tree.interchanged`) has the bytes the
+    standard gives, so its value may be read from bytes the program wrote; and a binary one's bytes may be read, since a value has one
+    representation there, where a decimal value can have several.
     INITIALIZE writes each elementary item by its own description, "as if a series of MOVE statements had been written,
     each of which has an elementary item as its receiving field" (§1985:VI.6.17.4 GR2), and so does a MOVE CORRESPONDING
     pair of two elementary items.
@@ -1366,6 +1419,8 @@ class _StorageFlow:
         self.names = _Names(tree)
         self.by_name = self.names.by_name
         self.foreign: dict[int, str] = {}
+        #: The items a foreign value holds the bytes of (None: another program's or a description this one does not hold).
+        self.origins: dict[int, set[tuple[int, int] | None]] = {}
         self.transfers: list[_Transfer] = []
         self.receiving: set[int] = set()  # the id of each token naming the receiver of a transfer: a write, no read
         self.read_files: set[str] = set()
@@ -1523,11 +1578,18 @@ class _StorageFlow:
                 walk(r, 0, True)
         return _Layout(views, cells, fill)
 
-    def _mark(self, i: int, why: str) -> bool:
-        if i in self.foreign:
-            return False
-        self.foreign[i] = why
-        return True
+    def _mark(self, i: int, why: str, origins: Iterable[tuple[int, int] | None] = (None,)) -> bool:
+        """Mark entry `i` as holding a foreign value with bytes of `origins`; whether that says anything new."""
+        known, self.foreign[i] = self.origins.setdefault(i, set()), self.foreign.get(i, why)
+        before = len(known)
+        known.update(origins)
+        return len(known) > before
+
+    def sends(self, i: int) -> set[tuple[int, int] | None]:
+        """The items whose own representation a copy of the bytes of entry `i` passes on: the ones its foreign value holds, and itself
+        where the standard does not fix its bytes."""
+        own = self.representation(i) and self.tree.interchanged(i) != "FLOAT-BINARY" or self.tree.synchronized[i]
+        return self.origins.get(i, set()) | ({(id(self), i)} if own else set())
 
     def _transfer(self, source: Iterable[int] | None, target: Iterable[int], at: str, how: str, whole: bool = True,
                   of_file: bool = False, shared: bool = False) -> None:
@@ -1612,7 +1674,7 @@ def _carry(t: _Transfer) -> bool:
     flow, roots = t.target
     got = flow.layout(roots)
     if t.source is None:
-        return any([flow._mark(c.entry, t.into) for c in got.cells if flow.representation(c.entry)])
+        return any([flow._mark(c.entry, t.into) for c in got.cells if flow.representation(c.entry) and not flow.tree.interchanged(c.entry)])
     sflow, sroots = t.source
     sent = sflow.layout(sroots, t.of_file)
     changed = False
@@ -1624,14 +1686,17 @@ def _carry(t: _Transfer) -> bool:
         if twins:
             passing = [sflow.foreign.get(s.entry) for s in twins]
             if None not in passing:
-                changed |= flow._mark(c.entry, passing[0])
-        elif flow.representation(c.entry):
+                changed |= flow._mark(c.entry, passing[0], set().union(*(sflow.origins[s.entry] for s in twins)))
+        elif flow.representation(c.entry) and not flow.tree.interchanged(c.entry):
             changed |= flow._mark(c.entry, t.into)
         else:
             others.append(c)
-    if any((sflow.representation(s.entry) or s.entry in sflow.foreign or sflow.tree.synchronized[s.entry])
-           and not (t.whole and sent.alike(s, got)) for s in sent.cells):
-        changed |= any([flow._mark(c.entry, t.out) for c in others])
+    passed = set().union(*(sflow.sends(s.entry) for s in sent.cells if not (t.whole and sent.alike(s, got))))
+    for c in others:
+        # An item in an interchange format reads back the bytes its own description wrote.
+        from_others = passed - {(id(flow), c.entry)} if flow.representation(c.entry) else passed
+        if from_others:
+            changed |= flow._mark(c.entry, t.out, from_others)
     return changed
 
 
@@ -1716,7 +1781,7 @@ def storage_issues(tokens: list[Token]) -> list[PortabilityIssue]:
     units = source_units(tokens)
     procedures = [u.procedure for u in units]
     trees = [_Tree(_entries(u.data, described=False), same_record_areas(u.environment),
-                   currency_symbols(configuration_environment(units, k))) for k, u in enumerate(units)]
+                   currency_symbols(configuration_environment(units, k)), u.float_defaults) for k, u in enumerate(units)]
     placed = [_Names(_Tree(_entries(u.data, types=u.types), same_record_areas(u.environment)), declarations=False)
               if any(e.described_by for e in t.entries) else _Names(t, declarations=False) for u, t in zip(units, trees)]
     flows = [_StorageFlow(tree, procedures, _Files(u, tree)) for u, tree in zip(units, trees)]
@@ -2258,7 +2323,7 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
       placeholders SUITE_SWITCH, SUITE_FEATURE, SUITE_SEND_FEATURE, SUITE_DISPLAY_DEVICE and SUITE_ACCEPT_DEVICE (§1985:C.2 item
       12), and an ALPHABET clause naming an implementor-name (§1985:C.2 item 14) other than the placeholder SUITE_CODE_NAME, which
       promises a code-name of an alphanumeric alphabet and none of a national one;
-    - a placeholder in a library text, which the harness does not substitute, and a placeholder anywhere but in the one
+    - a placeholder anywhere but in the one
       place of the general format that holds its name, since every whole word of it is replaced (`implementor_names.py`);
       from 2002 a program that writes a system-name's placeholder there may also use the word as its own (§2002:8.3.1.1 SR4).
       The operands of a LOCALE and an ORDER TABLE clause are judged by `written_out_names`;
@@ -2334,16 +2399,13 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
         if t.kind != WORD or t.upper not in PLACEHOLDERS:
             continue
         if id(t) not in slots and not (
-                t.upper in in_place and not at_85 and PLACEHOLDERS[t.upper].form is SYSTEM_NAME and t.source is None):
+                t.upper in in_place and not at_85 and PLACEHOLDERS[t.upper].form is SYSTEM_NAME):
             # From 2002 "a given word may be used as a system-name and as a user-defined word" (§2002:8.3.1.1 SR4), so a
             # program that writes the placeholder in its place may give the word its other use too: the harness replaces both.
             issues.append(PortabilityIssue(
                 t.line, t.source, t.upper,
                 f"{t.upper} is a placeholder, which the harness replaces wherever it is written with "
                 f"{PLACEHOLDERS[t.upper].promise}; the test writes it where the general format holds no such name"))
-        elif t.source is not None:
-            issues.append(PortabilityIssue(
-                t.line, t.source, t.upper, "the harness replaces a placeholder in the test's own source, never in a library text"))
     return issues
 
 

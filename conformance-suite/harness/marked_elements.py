@@ -172,17 +172,20 @@ def _move(segment: list[cobol_text.Token], classes: dict[str, set[str]]) -> tupl
     return cobol_source.SYMBOLIC_CLASS in classes.get(words[1], ()), numeric
 
 
-def entries(tokens: Iterable[cobol_text.Token], marked: Iterable[int]) -> int:
-    """How many entries and statements the `marked` lines are part of, each line counted by the first one on it."""
+def entries(tokens: Iterable[cobol_text.Token], marked: Iterable[int], source: str | None = None) -> int:
+    """How many entries and statements the `marked` lines of `source` (a library text the `tokens` hold, None for the program's own
+    text) are part of, each line counted by the first one on it."""
     segments = _segments(tokens)
-    return len({next((i for i, s in enumerate(segments) if any(t.source is None and t.line == number for t in s[2])), -number)
+    return len({next((i for i, s in enumerate(segments) if any(t.source == source and t.line == number for t in s[2])), -number)
                 for number in marked})
 
 
-def holds(lines: list[cobol_text.SourceLine], tokens: Iterable[cobol_text.Token], marked: Iterable[int], fixed: Collection[int]) -> dict[str, list[str]]:
-    """Edition -> the archaic and obsolete elements in the entries and statements of the `marked` lines, for the editions that have one."""
+def holds(lines: list[cobol_text.SourceLine], tokens: Iterable[cobol_text.Token], marked: Iterable[int], fixed: Collection[int],
+          source: str | None = None) -> dict[str, list[str]]:
+    """Edition -> the archaic and obsolete elements in the entries and statements of the `marked` lines of `source`, as `entries` reads
+    them, for the editions that have one; `lines` is that text."""
     marked, tokens = tuple(marked), list(tokens)
-    touched = [s for s in _segments(tokens) if any(t.source is None and t.line in marked for t in s[2])]
+    touched = [s for s in _segments(tokens) if any(t.source == source and t.line in marked for t in s[2])]
     texts = [reach.stream(segment) for _, _, segment in touched] + _line_facts(lines, marked, fixed)
     texts += [_VALIDATION for s in touched if _is_validation(*s)]
     moves = [s[2] for s in touched if s[2][0].upper == "MOVE"]

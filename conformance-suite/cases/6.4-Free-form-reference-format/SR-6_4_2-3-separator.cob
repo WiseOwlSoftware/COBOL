@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: SR-6_4_2-3-separator
 *> rules: [SR-6.4.2-p3]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> flag: {kind: syntax, at: {from: 2002}, unclosed: "the second
+*>    pseudo-text, whose == is split, has no closing delimiter"}
 *> control: SR-6_4_2-3-separator-control
 *> source-format: free
 *>---

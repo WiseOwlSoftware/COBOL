@@ -36,7 +36,7 @@ def case_01_every_fact_is_in_the_key(expect):
     book = PROGRAM.files[0]
     others = {"path": "cases/F/q.cob", "text": TEXT + " ", "source_format": "free", "header_end": 1, "flag_line": 1,
               "accept": ("2014",), "requires": ("A.4.9",), "in_suite": False,
-              "files": (dataclasses.replace(book, content=b"       01 C PIC X.\n"),)}
+              "files": (dataclasses.replace(book, content=b"       01 C PIC X.\n"),), "units": ("BOOK.cpy",), "stdin": book}
     expect.equal("each field of a program is tried", set(others), {f.name for f in dataclasses.fields(T.Program)})
     for name, value in others.items():
         expect.equal(f"another {name} is another key", dataclasses.replace(PROGRAM, **{name: value}).key() != PROGRAM.key(), True)
@@ -171,6 +171,64 @@ def case_08_a_mark_is_spelled_for_the_format_in_effect_at_its_line(expect):
     expect.equal("after a library text in free form, whose format ends with it", read(top, "       COPY B.", "<<         STOP RUN.",
                                                                                    book="       >>SOURCE FORMAT IS FREE\ncontinue\n"), ((3,), []))
     expect.equal("a text that begins in free form", read("procedure division.", "<< stop run.", form="free"), ((), [2]))
+
+
+def _read(text, *files, form="fixed", accept=(), flag_line=1, in_suite=False, units=(), stdin=None):
+    return T.read(T.Program(path="F/P.cob", text=text, source_format=form, header_end=0, flag_line=flag_line, accept=accept, requires=(),
+                            in_suite=in_suite, files=tuple(T.Declared(n, "F/" + n, c if isinstance(c, bytes) else c.encode()) for n, c in files),
+                            units=units, stdin=stdin))
+
+
+def case_10_a_site_in_a_library_text(expect):
+    """§3.2: a site in a library text is found at that file's line or at the line of the COPY statement that brings it in."""
+    head = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n"
+            "       01 N PIC 99.\n       PROCEDURE DIVISION.\n")
+    text = head + "           COPY A.\n           COPY PLAIN.\n           COPY A.\n           STOP RUN.\n"
+    inner = "<<         MOVE ALL \"12\" TO N.\n"
+    r = _read(text, ("A.cpy", "           DISPLAY 1.\n           COPY B.\n"), ("B.cpy", inner), ("PLAIN.cpy", "           CONTINUE.\n"))
+    expect.equal("the marked line of the text, and each COPY statement on the way to it",
+                 (r.marked_lines, r.library_marks, r.copied_at, r.refusals), ((), {"B.cpy": [1]}, {"": [7, 9], "A.cpy": [2]}, []))
+    expect.equal("the site is one statement, and holds the element the library line holds",
+                 (r.marked_entries, r.marked_elements.get("2023")), (1, ["obsolete: F.2(2)"]))
+    free = _read("procedure division.\ncopy a.\nstop run.\n", ("a.cpy", "continue\ndisplay 1 *> <<\n"), form="free")
+    expect.equal("the mark is the one of the format in effect at the COPY statement", (free.library_marks, free.copied_at), ({"a.cpy": [2]}, {"": [2]}))
+    wrong = _read("procedure division.\ncopy a.\nstop run.\n", ("a.cpy", "<< display 1\n"), form="free")
+    expect.equal("the fixed form's mark in a text in free form is refused at its line, and marks nothing",
+                 [(p, n) for p, n, _ in wrong.refusals], [("F/a.cpy", 1), ("F/P.cob", 1)])
+    unused = _read(head + "           STOP RUN.\n", ("B.cpy", inner))
+    expect("a mark in a text the program does not copy marks nothing", [m for _, _, m in unused.refusals if "it marks no line" in m], unused.refusals)
+    letter = _read("identification division.\nprogram-id. p.\ndata division.\nworking-storage section.\ncopy a.\nprocedure division.\nstop run.\n",
+                   ("a.cpy", "01 \u00c9 pic x. *> <<\n01 \u00c8 pic x.\n"), form="free", in_suite=True)
+    expect.equal("an extended letter is free on the marked line of a library text", [n for _, n, m in letter.refusals if "extended letters" in m], [2])
+
+
+def case_12_a_mark_for_a_line_that_holds_no_comment(expect):
+    """§3.2: a comment line that is a mark marks the next line, which can end with a floating literal continuation indicator."""
+    head = "data division.\nworking-storage section.\n"
+    r = _read(head + "*> <<\n01 y pic x(4) value \"\"-\n    \"ABCD\".\n", form="free")
+    expect.equal("the line after it, one entry", (r.marked_lines, r.marked_entries, r.refusals), ((4,), 1, []))
+    for name, after in (("a blank line", "\n"), ("a comment line", "*> text\n"), ("the end", "")):
+        r = _read(head + "*> <<\n" + after, form="free")
+        expect(f"followed by {name} it is refused", [n for _, n, m in r.refusals if "of its own" in m] == [3] and not r.marked_lines, r.refusals)
+    fixed = _read("       DATA DIVISION.\n      *> <<\n       01 Y PIC X.\n")
+    expect.equal("in fixed form a comment is no mark", fixed.marked_lines, ())
+
+
+def case_11_the_placeholders_of_the_declared_files(expect):
+    """§3.3: each declared file that holds a placeholder is staged as the text it is."""
+    text = ("       IDENTIFICATION DIVISION.\n       PROGRAM-ID. P.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n"
+            "       SPECIAL-NAMES.\n           COPY NAMES.\n       PROCEDURE DIVISION.\n           STOP RUN.\n")
+    names = "           LOCALE L IS SUITE-LOCALE. *> SUITE-SWITCH\n"
+    r = _read(text, ("NAMES.cpy", names), ("UNIT.cob", names), ("D.dat", "SUITE-SWITCH"), ("E.dat", "SUITE-SWITCHES"), ("N.dat", b"\xff\x00"),
+              units=("UNIT.cob",), stdin=T.Declared("IN.txt", "F/IN.txt", b"suite-locale"), accept=("2002",), flag_line=None, in_suite=True)
+    expect.equal("a library text in its format, a separate unit in the test's, any other file and the standard input as data", r.placeholders_in,
+                 {"NAMES.cpy": ["fixed", "SUITE-LOCALE"], "UNIT.cob": ["fixed", "SUITE-LOCALE"], "D.dat": ["data", "SUITE-SWITCH"],
+                  "IN.txt": ["data", "SUITE-LOCALE"]})
+    expect.equal("the lint accepts a placeholder in its place in a library text", r.refusals, [])
+    after = _read("       >>SOURCE FREE\ncopy names.\n", ("names.cpy", "locale l is suite-locale\n"))
+    expect.equal("the format is the one in effect at the COPY statement", after.placeholders_in, {"names.cpy": ["free", "SUITE-LOCALE"]})
+    wide = _read(text, ("NAMES.cpy", names.encode("utf-16")))
+    expect.equal("a placeholder in a UTF-16 text is refused", [p for p, _, m in wide.refusals if "UTF-16" in m], ["F/NAMES.cpy"])
 
 
 def case_09_a_test_that_runs_nowhere_has_no_output_to_judge(expect):
