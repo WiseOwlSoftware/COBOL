@@ -15,6 +15,10 @@
       *> DISPLAYs WS-INT, PIC 9(4); 14.9.11.4 GR1 leaves its device form
       *> to the implementor; by scripts/spec/place_witnesses.py (kb/Work
       *> PB4995).
+      *> The last two lines: §2014:14.9.24.3 GR5, a numeric-edited item
+      *> moved to a numeric-edited one is de-edited, so $1,234.56 has
+      *> the value 1234.56 and is edited again, without the currency
+      *> sign and the comma, and one decimal place is cut off.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NUMED.
        DATA DIVISION.
@@ -23,6 +27,8 @@
        01 WS-X    PIC X(7).
        01 WS-INT  PIC 9(4) VALUE ZERO.
        01 WS-OUT  PIC -(5)9.99.
+       01 WS-CUR  PIC $$,$$9.99.
+       01 WS-SHORT PIC ZZZZ9.9.
        PROCEDURE DIVISION.
            MOVE 123.45 TO WS-ED
            DISPLAY "[" WS-ED "]"
@@ -33,4 +39,8 @@
            MOVE WS-ED TO WS-INT
            MOVE WS-INT TO WS-OUT
            DISPLAY "[" WS-OUT "]"
+           MOVE 1234.56 TO WS-CUR
+           DISPLAY "[" WS-CUR "]"
+           MOVE WS-CUR TO WS-SHORT
+           DISPLAY "[" WS-SHORT "]"
            STOP RUN.

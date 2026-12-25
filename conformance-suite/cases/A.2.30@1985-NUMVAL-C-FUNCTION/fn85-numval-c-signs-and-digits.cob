@@ -8,7 +8,8 @@
       *> §1989:A.2.30.3 AR1: the content of argument-1 of NUMVAL-C has
       *> a sign + or - before the currency string, or +, -, CR or DB
       *> after the digits; the digits may end with a decimal point, or
-      *> begin with one. Each value is that of its digits with its sign
+      *> begin with one; the currency string may be left out, as in
+      *> the last form. Each value is that of its digits with its sign
       *> (§1989:A.2.30.4 RV1). Fails if a form is refused, or read with
       *> another sign or value.
        IDENTIFICATION DIVISION.
@@ -24,13 +25,14 @@
            02  FILLER PIC X(8) VALUE "$1,234CR".
            02  FILLER PIC X(8) VALUE "$12.".
            02  FILLER PIC X(8) VALUE "$.5".
+           02  FILLER PIC X(8) VALUE "1,234".
        01  WS-LIST REDEFINES WS-FORMS.
-           02  WS-FORM PIC X(8) OCCURS 8.
-       01  WS-I        PIC 9.
+           02  WS-FORM PIC X(8) OCCURS 9.
+       01  WS-I        PIC 99.
        01  WS-VALUE    PIC +9999.9.
        PROCEDURE DIVISION.
        P-1.
-           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 8
+           PERFORM VARYING WS-I FROM 1 BY 1 UNTIL WS-I > 9
                COMPUTE WS-VALUE =
                    FUNCTION NUMVAL-C (WS-FORM (WS-I))
                DISPLAY "[" WS-FORM (WS-I) "] " WS-VALUE

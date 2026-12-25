@@ -1,12 +1,13 @@
 {"rule-digest": "e19ef3a35065b866",
  "parts": [
-  {"id": "area-a", "text": "the level-number 01 or 77 begins in area A", "observable": "yes", "restricts": "yes"},
+  {"id": "area-01", "text": "the level-number 01 begins in area A", "observable": "yes", "restricts": "yes"},
+  {"id": "area-77", "text": "the level-number 77 begins in area A", "observable": "yes", "restricts": "yes"},
   {"id": "space", "text": "followed by at least one space", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "level-01-no-space-85", "test-digest": "5f3d8bab5c1a2a6a", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "level-01-no-space-85-control", "test-digest": "a35400e644951a73", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5924-level-01-area-b-85", "test-digest": "7774ffc230db9145", "shows": ["area-a"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-01-area-b-85", "test-digest": "7774ffc230db9145", "shows": ["area-01"], "how": "read", "reader": "opus"},
   {"test": "pb5924-level-01-area-b-85-control", "test-digest": "1df17c9b8afc89b0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5924-level-77-area-b-85", "test-digest": "8214996eed601cd7", "shows": ["area-a"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-level-77-area-b-85", "test-digest": "8214996eed601cd7", "shows": ["area-77"], "how": "read", "reader": "opus"},
   {"test": "pb5924-level-77-area-b-85-control", "test-digest": "037c9e2f85ec91d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7028_area_a_and_area_b_85", "test-digest": "1590234ec836927c", "shows": [], "how": "read", "reader": "opus"}]}

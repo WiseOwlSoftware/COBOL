@@ -98,7 +98,7 @@ No diagnostic's descriptor cites a rule of this entry.
 <!-- generated:proven-by -->
 4 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/tan-alphanumeric-argument`
+- `conformance-suite/cases/15.89-TAN/tan-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
 - `conformance-suite/cases/A.2.43@1985-TAN-FUNCTION/1989-RV-A_2_43_1-p1`
 - `conformance-suite/cases/A.2.43@1985-TAN-FUNCTION/w85_l1_tan_format`

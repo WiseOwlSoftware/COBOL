@@ -1,8 +1,10 @@
 {"rule-digest": "c786684c4812a82b",
  "parts": [
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "t-int", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "0 for a valid standard date", "observable": "yes", "restricts": "no"},
-  {"id": "field", "text": "otherwise identifies the subfield in error", "observable": "yes", "restricts": "no"}],
+  {"id": "field", "text": "otherwise the subfield in error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_68", "test-digest": "6874ba68c7e5d127", "shows": ["zero"], "how": "read", "reader": "sonnet"},
-  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["zero", "field"], "how": "read", "reader": "sonnet"},
-  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["field"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_68", "test-digest": "6874ba68c7e5d127", "shows": ["int", "zero"], "how": "read", "reader": "opus"},
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["int", "zero", "field"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "t-int", "field"], "how": "read", "reader": "opus"}]}

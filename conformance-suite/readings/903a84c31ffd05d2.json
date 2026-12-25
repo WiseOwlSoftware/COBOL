@@ -12,7 +12,7 @@
   {"test": "close_not_open_42", "test-digest": "bcf0f2af7662de0c", "shows": ["files", "before-use", "file-status"], "how": "read", "reader": "opus"},
   {"test": "delete_file_absent", "test-digest": "bdc250865afdc5d5", "shows": ["file-status"], "how": "read", "reader": "opus"},
   {"test": "exception_file_arg", "test-digest": "11d73b2b04914268", "shows": ["function"], "how": "read", "reader": "opus"},
-  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "abac28e0cfc969b9", "shows": ["function-n"], "how": "read", "reader": "opus"},
+  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "3d9b659a0388dbd5", "shows": ["function-n"], "how": "read", "reader": "opus"},
   {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["before-phrase", "before-use", "file-status"], "how": "read", "reader": "opus"},
   {"test": "l1c11_invalid_key_no_phrase_no_use", "test-digest": "b5e62339ed407bcc", "shows": ["records", "file-status"], "how": "read", "reader": "opus"},
   {"test": "unlock_not_open_42", "test-digest": "18907fec32f5924e", "shows": ["files", "before-use", "file-status"], "how": "read", "reader": "opus"}]}

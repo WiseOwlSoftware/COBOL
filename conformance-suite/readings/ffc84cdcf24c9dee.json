@@ -1,5 +1,7 @@
 {"rule-digest": "ffc84cdcf24c9dee",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "the characters of argument-1 are followed by those of argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "every character counts, the spaces at the end of argument-1 too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb59_numeric_literal_argument", "test-digest": "07bfd4042a2e5639", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "concat_result_by_argument_class_and_usage", "test-digest": "21f71e6944e516d0", "shows": ["order", "all"], "how": "read", "reader": "opus"},
+  {"test": "pb59_numeric_literal_argument", "test-digest": "07bfd4042a2e5639", "shows": ["order"], "how": "read", "reader": "opus"}]}

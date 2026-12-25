@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-III_2-p253
-      *> rules: [1985-GR-III.2-p253, 1985-GR-III.2-p255, 1985-GR-III.2-p283]
+      *> rules: [1985-GR-III.2-p253, 1985-GR-III.2-p255, 1985-GR-III.2-p283,
+      *>    1985-SR-III.2-p212]
       *> accept: [85]
       *> source-format: fixed
       *>---

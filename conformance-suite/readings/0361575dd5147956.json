@@ -3,8 +3,10 @@
   {"id": "id-1", "text": "identifier-1 is no variable-length group", "observable": "yes", "restricts": "yes"},
   {"id": "id-2", "text": "identifier-2 is no variable-length group", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-14_9_1_3-6", "test-digest": "e5aa2645f58c7c25", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-accept-dynamic-table", "test-digest": "b4904b66ad822acd", "shows": ["id-1"], "how": "read", "reader": "opus"},
   {"test": "suite14-accept-table-element", "test-digest": "4b04cd1b91e2b654", "shows": ["id-1"], "how": "read", "reader": "opus"},
   {"test": "suite14-accept-table-element-from-date", "test-digest": "e389f2a018d23c10", "shows": ["id-2"], "how": "read", "reader": "opus"},
   {"test": "suite14-accept-type-copy", "test-digest": "6eceed89b674148d", "shows": ["id-1"], "how": "read", "reader": "opus"},
-  {"test": "suite14-accept-type-copy-from-date", "test-digest": "c0b72e0ba0b76901", "shows": ["id-2"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14-accept-type-copy-from-date", "test-digest": "c0b72e0ba0b76901", "shows": ["id-2"], "how": "read", "reader": "opus"},
+  {"test": "suite14_accept_variable_length_group_control", "test-digest": "fe596289a67d6fa2", "shows": [], "how": "read", "reader": "opus"}]}

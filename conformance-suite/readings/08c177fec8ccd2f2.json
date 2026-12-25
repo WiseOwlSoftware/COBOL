@@ -8,6 +8,7 @@
   {"test": "2014-SR-14_9_47_2-9", "test-digest": "6edddd67ba4f0245", "shows": ["subscript"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_47_2-9-2", "test-digest": "b4ef3b8e3ecb3764", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_35_3-7", "test-digest": "a7a12eef0921870c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_51_3-9", "test-digest": "9fa7393b0917a126", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-bit-misaligned", "test-digest": "3b523b401d932056", "shows": ["aligned"], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-bit-misaligned-control", "test-digest": "aca3cdaaf22165a1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-write-file-bit-misaligned", "test-digest": "1ba9ca42011927cc", "shows": ["aligned"], "how": "read", "reader": "opus"},
@@ -17,4 +18,5 @@
   {"test": "rewrite-file-bit-subscript-exponentiation", "test-digest": "2a57094cbd6cdca1", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-bit-subscript-exponentiation-control", "test-digest": "5decaa6496f96d2c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-bit-subscript-identifier", "test-digest": "a8425688092db453", "shows": ["subscript"], "how": "read", "reader": "opus"},
-  {"test": "rewrite-file-bit-subscript-identifier-control", "test-digest": "1b9335ab7cb1dd71", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "rewrite-file-bit-subscript-identifier-control", "test-digest": "1b9335ab7cb1dd71", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"}]}

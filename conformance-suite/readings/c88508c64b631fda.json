@@ -1,9 +1,14 @@
 {"rule-digest": "c88508c64b631fda",
  "parts": [
-  {"id": "evaluate", "text": "EVALUATE", "observable": "yes", "restricts": "no"},
-  {"id": "if", "text": "IF", "observable": "yes", "restricts": "no"},
-  {"id": "search", "text": "SEARCH", "observable": "yes", "restricts": "no"},
-  {"id": "return", "text": "RETURN", "observable": "yes", "restricts": "no"}],
+  {"id": "evaluate", "text": "the EVALUATE statement is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "if", "text": "the IF statement is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "search", "text": "the SEARCH statement is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "return", "text": "the RETURN statement is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1-1", "test-digest": "bce1e5585a9b44c6", "shows": ["evaluate", "if"], "how": "read", "reader": "opus"},
-  {"test": "g85_x36", "test-digest": "269b4134385a8003", "shows": ["evaluate", "if", "search", "return"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1-1", "test-digest": "bce1e5585a9b44c6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_x04", "test-digest": "afe7b9f5a02b1b11", "shows": ["evaluate"], "how": "read", "reader": "opus"},
+  {"test": "g85_x05", "test-digest": "07ac6803b494a4a3", "shows": ["if"], "how": "read", "reader": "opus"},
+  {"test": "g85_x06", "test-digest": "8fc29ca1a1b821ae", "shows": ["search"], "how": "read", "reader": "opus"},
+  {"test": "g85_x07", "test-digest": "456447d9a0cddd3d", "shows": ["return"], "how": "read", "reader": "opus"},
+  {"test": "g85_x36", "test-digest": "269b4134385a8003", "shows": ["form"], "how": "read", "reader": "opus"}]}

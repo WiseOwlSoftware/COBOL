@@ -1,5 +1,9 @@
 {"rule-digest": "96fc6707c5cfffe7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "declarative", "text": "a format 1 SORT in the declarative portion is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "table-in-declarative", "text": "a format 2 SORT in the declarative portion is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anywhere", "text": "a SORT elsewhere in the procedure division is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1139-sort-in-declarative", "test-digest": "db28c3966d6f7b01", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-sort-placement-permitted", "test-digest": "d4d5203248657c7f", "shows": ["table-in-declarative", "anywhere"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-in-declarative", "test-digest": "db28c3966d6f7b01", "shows": ["declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-sort-in-declarative-control", "test-digest": "1e61021e13d42986", "shows": ["anywhere"], "how": "read", "reader": "opus"}]}

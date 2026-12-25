@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb602_start_key_identity
       *> rules: [SR-14.9.41.3-5, 1985-SR-VIII.4.7.3-4,
-      *>    2014-SR-14.9.37.2-5, 1985-FMT-VIII.4.7.2]
+      *>    2014-SR-14.9.37.2-5, 1985-FMT-VIII.4.7.2,
+      *>    1985-FMT-VI.5.3.2]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

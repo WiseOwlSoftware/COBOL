@@ -5,12 +5,14 @@
       *> requires: [A.3-4]
       *> source-format: fixed
       *>---
-      *> §2023:14.9.31.2 (RECEIVE statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the 2023 hand audit of the API drafts
-      *> (checked against the 2023 text, §2023:14.9.31.3 SR3) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.31.2 (RECEIVE statement): the first two statements
+      *> have every phrase, the exception phrases in both orders. The
+      *> last three leave out FROM; one has no optional phrase, one
+      *> CONTINUE without AFTER and SECONDS and an EXCEPTION phrase
+      *> alone, one a NOT EXCEPTION phrase alone, without ON, AFTER and
+      *> END-RECEIVE.
+      *> No statement is executed, since no message is there to be
+      *> received: the program must be translated.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RCVTEST.
        DATA DIVISION.
@@ -32,6 +34,14 @@
                  NOT ON EXCEPTION DISPLAY "RECEIVED 2"
                  ON EXCEPTION DISPLAY "EXCEPTION 2"
               END-RECEIVE
+              RECEIVE WS-FROM GIVING WS-MSG WS-LEN
+              RECEIVE WS-FROM GIVING WS-MSG WS-LEN
+                 CONTINUE 1
+                 EXCEPTION DISPLAY "EXCEPTION 3"
+              END-RECEIVE
+              RECEIVE WS-FROM GIVING WS-MSG WS-LEN
+                 CONTINUE MESSAGE RECEIVED
+                 NOT EXCEPTION DISPLAY "RECEIVED 4"
            END-IF
            DISPLAY "BOTH PHRASES ACCEPTED"
            STOP RUN.

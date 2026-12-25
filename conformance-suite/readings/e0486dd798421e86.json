@@ -1,5 +1,12 @@
 {"rule-digest": "e0486dd798421e86",
  "parts": [
-  {"id": "rule", "text": "the three phrases make CALL conditional", "observable": "yes", "restricts": "no"}],
+  {"id": "overflow", "text": "a statement with the ON OVERFLOW phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "a statement with the ON EXCEPTION phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "not-exception", "text": "a statement with the NOT ON EXCEPTION phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7028_call_conditional_phrases_85", "test-digest": "3b86fe6d7469ed0e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1-8", "test-digest": "c089f1084f3cd632", "shows": ["exception"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_6_4_2_1_1-8-control", "test-digest": "f5beedbd253aa0fd", "shows": ["form"], "how": "read", "reader": "opus"},
+  {"test": "call-with-not-on-exception-in-an-in-line-perform-85", "test-digest": "1699f89b9f4fdf26", "shows": ["not-exception"], "how": "read", "reader": "opus"},
+  {"test": "call-with-on-overflow-in-an-in-line-perform-85", "test-digest": "916ff2f7193a5496", "shows": ["overflow"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_call_conditional_phrases_85", "test-digest": "3b86fe6d7469ed0e", "shows": [], "how": "read", "reader": "opus"}]}

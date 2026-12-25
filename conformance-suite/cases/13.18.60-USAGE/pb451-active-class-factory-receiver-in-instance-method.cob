@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb451-active-class-factory-receiver-in-instance-method
 *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-14, 2014-SR-14.9.35.2-14,
-*>    2014-GR-13.18.60.3-21]
-*> flag: {kind: syntax, at: {from: 2014}, why: "Syntax rule 14 b) 2. of the SET statement"}
+*>    2014-GR-13.18.60.3-21, 2002-SR-14.8.35.2-14]
+*> flag: {kind: syntax, at: {from: 2002}, why: "Syntax rule 14 b) 2. of the SET statement"}
 *> control: pb451_active_class_factory_receiver_set_to_null
 *> source-format: free
 *>---

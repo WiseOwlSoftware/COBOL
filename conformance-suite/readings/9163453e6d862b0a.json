@@ -3,7 +3,10 @@
   {"id": "exact", "text": "format 1: exactly integer-2 occurrences", "observable": "yes", "restricts": "no"},
   {"id": "current", "text": "format 2: the current value of data-name-1", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "the value must be within integer-1 through integer-2", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.5.8.4", "quote": "the value of the data item referenced by data-name-1 must fall within the range integer-1 through integer-2"},
+  {"id": "limits", "text": "the values integer-1 and integer-2 themselves are in the range", "observable": "yes", "restricts": "no"},
   {"id": "beyond", "text": "the contents above it are undefined", "observable": "no", "restricts": "no", "clause": "§1985:VI.5.8.4", "quote": "The contents of the data items whose occurrence numbers exceed the value of the data item referenced by data-name-1 are undefined."}],
  "pairs": [
+  {"test": "1985-FMT-VI_5_8_2", "test-digest": "4790b07691333660", "shows": ["exact", "current", "limits"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_2-p1", "test-digest": "ea6ec15a3853a504", "shows": ["exact"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_5_8_4-2", "test-digest": "66778ad2dee4f778", "shows": ["current", "range"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_5_8_4-2", "test-digest": "66778ad2dee4f778", "shows": ["exact", "current", "range"], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-VI_5_8_3-legal", "test-digest": "5459c1f2df9ce5ec", "shows": ["current", "limits"], "how": "read", "reader": "opus"}]}

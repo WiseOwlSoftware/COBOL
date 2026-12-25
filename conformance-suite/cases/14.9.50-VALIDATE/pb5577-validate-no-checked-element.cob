@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5577-validate-no-checked-element
-      *> rules: [GR-14.9.50.4-4]
+      *> rules: [GR-14.9.50.4-4, 2014-GR-14.9.46.3-4]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: strong14_corresponding_raises_the_last_size_error
-      *> rules: [GR-14.7.6-p5, 2014-GR-14.7.5-p5]
+      *> rules: [GR-14.7.6-p5, 2014-GR-14.7.5-p5, 2014-GR-14.7.5-p3,
+      *>    GR-14.7.6-p3]
       *> accept: {from: 2014}
       *> requires: [A.3-1, A.3-3, A.3-19, A.3-46, A.4.12]
       *> source-format: fixed

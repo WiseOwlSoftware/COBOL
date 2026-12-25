@@ -1,10 +1,11 @@
 {"rule-digest": "8c94fe58b2331e98",
  "parts": [
-  {"id": "acc", "text": "an integer data item or literal accepted", "observable": "yes", "restricts": "no"},
-  {"id": "ref", "text": "anything else refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "item", "text": "an integer data item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "an integer literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ref", "text": "an argument-3 that is no integer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["acc"], "how": "read", "reader": "sonnet"},
-  {"test": "find-string-counted-by-an-item-with-decimals", "test-digest": "a54e49da7f4731e5", "shows": ["ref"], "how": "read", "reader": "sonnet"},
-  {"test": "pb4507_find_string_function_argument_3", "test-digest": "12dab4d76117d969", "shows": ["acc"], "how": "read", "reader": "sonnet"},
-  {"test": "pb4635_parenthesized_numeric_arguments", "test-digest": "0a2c1fb9a93027e2", "shows": ["acc"], "how": "read", "reader": "sonnet"},
-  {"test": "pb4712_find_string_counter_register_argument", "test-digest": "ff5a3aba429b66ab", "shows": ["acc"], "how": "read", "reader": "sonnet"}]}
+  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "find-string-counted-by-an-item-with-decimals", "test-digest": "a54e49da7f4731e5", "shows": ["ref"], "how": "read", "reader": "opus"},
+  {"test": "pb4507_find_string_function_argument_3", "test-digest": "12dab4d76117d969", "shows": ["item"], "how": "read", "reader": "opus"},
+  {"test": "pb4635_parenthesized_numeric_arguments", "test-digest": "0a2c1fb9a93027e2", "shows": ["item", "literal"], "how": "read", "reader": "opus"},
+  {"test": "pb4712_find_string_counter_register_argument", "test-digest": "ff5a3aba429b66ab", "shows": ["item"], "how": "read", "reader": "opus"}]}

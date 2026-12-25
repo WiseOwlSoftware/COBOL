@@ -1,10 +1,12 @@
 {"rule-digest": "ce2e83cf96642adf",
  "parts": [
   {"id": "accepted", "text": "numeric arguments are accepted in both positions", "observable": "yes", "restricts": "no"},
-  {"id": "refused", "text": "an argument of another class is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused-1", "text": "an argument-1 of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "refused-2", "text": "an argument-2 of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "AR-15_74_3-1", "test-digest": "a7ff4c5318bdc5b3", "shows": ["accepted"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-present-value-class-numeric-shapes", "test-digest": "9b5f080748dbf173", "shows": ["accepted"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f32_06", "test-digest": "92b3635baf309f88", "shows": ["accepted"], "how": "read", "reader": "sonnet"},
-  {"test": "present-value-alphanumeric-argument-1", "test-digest": "7d9e458a43c3770c", "shows": ["refused"], "how": "read", "reader": "sonnet"},
-  {"test": "present-value-alphanumeric-argument-2", "test-digest": "b94d67bdc002a97d", "shows": ["refused"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_74_3-1", "test-digest": "a7ff4c5318bdc5b3", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "g2-present-value-class-numeric-shapes", "test-digest": "9b5f080748dbf173", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "g85_f32_06", "test-digest": "92b3635baf309f88", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "numeric_arguments_of_the_numeric_functions", "test-digest": "d622ded4aead8b01", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "present-value-alphanumeric-argument-1", "test-digest": "7d9e458a43c3770c", "shows": ["refused-1"], "how": "read", "reader": "opus"},
+  {"test": "present-value-alphanumeric-argument-2", "test-digest": "b94d67bdc002a97d", "shows": ["refused-2"], "how": "read", "reader": "opus"}]}

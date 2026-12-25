@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_trim_leading_trailing_multi_arg2
 *> rules: [RV-15.96.4-1, RV-15.96.4-2, RV-15.96.1-T1.2,
-*>    FMT-15.96.2]
+*>    FMT-15.96.2, RV-15.6-T21.90]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

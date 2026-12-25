@@ -3,6 +3,7 @@
   {"id": "own", "text": "with SAME RECORD AREA the record is still in the area after the WRITE", "observable": "yes", "restricts": "no"},
   {"id": "other-files", "text": "it is also there as a record of the other files of the clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_write_same_record_area", "test-digest": "2058ba5855db917b", "shows": ["own"], "how": "read", "reader": "sonnet"},
+  {"test": "g2_write_same_record_area", "test-digest": "2058ba5855db917b", "shows": ["own", "other-files"], "how": "read", "reader": "opus"},
   {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["other-files"], "how": "read", "reader": "opus"},
-  {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["own", "other-files"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["other-files"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c37_write_same_record_area", "test-digest": "e309806b84b6373b", "shows": ["own", "other-files"], "how": "read", "reader": "opus"}]}

@@ -1,19 +1,18 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_26_3-17
-      *> rules: [2002-GR-14.8.26.3-17]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.26.3-17, 2014-GR-14.9.26.3-17]
+      *> accept: [2002, 2014]
       *> requires: [A.3-32, A.3-34]
       *> source-format: fixed
       *>---
-      *> §2002:14.8.26.3 GR17 (OPEN statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. UNDECIDED:
-      *> the confirmation pass asked whether the text decides the
-      *> outcome: How can a conforming 2002 program observe the current
-      *> volume pointer of a multi-reel/unit file, given that reel/unit
-      *> layout and volume switching are left to the implementor? Placed
-      *> from the audit's draft, its confirmation UNDECIDED by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.26.3 GR17 (§2002:14.8.26.3 GR17), the current volume
+      *> pointer after an OPEN statement: a) at the first or only reel
+      *> or unit if INPUT or I-O is specified, b) at the one that
+      *> contains the last record if EXTEND is specified, c) at the
+      *> newly created one for an unavailable file.
+      *> The records tell where the pointer stands: OUTPUT creates the
+      *> file and its two records are read back, EXTEND adds CCCC after
+      *> the last record, and INPUT and I-O each read AAAA first.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OPENVOL.
        ENVIRONMENT DIVISION.

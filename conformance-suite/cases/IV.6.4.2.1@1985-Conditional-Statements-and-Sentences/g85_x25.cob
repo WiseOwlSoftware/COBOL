@@ -1,23 +1,21 @@
       *>--- conformance-case
       *> id: g85_x25
       *> rules: [1985-GR-IV.6.4.2.1.1-5, 1985-GR-IV.6.4.2.1.1.1-4]
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "the source text shows the statement and its place"}
+      *> control: g85_x40
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:IV.6.4.2.1.1 GR5 (1985-GR-IV.6.4.2.1.1-5) and
-      *> §1985:IV.6.4.2.1.1.1 GR4 (1985-GR-IV.6.4.2.1.1.1-4). A
-      *> refusal. 'A conditional statement is one of the following'
-      *> lists a COMPUTE statement with the NOT ON SIZE ERROR phrase (a
-      *> conditional phrase is one of the listed phrases), and an
-      *> imperative statement 'is a conditional statement that is
-      *> delimited by its explicit scope terminator'
-      *> (§1985:IV.6.4.2.3.1). Line 10 of the program below writes a
-      *> COMPUTE statement with the NOT ON SIZE ERROR phrase without
-      *> its scope terminator as imperative-statement-1 of an inline
-      *> PERFORM (§1985:VI.6.21.2), where only imperative statements
-      *> may stand; that is the program's only fault. WiseOwl refuses
-      *> line 10 at 85 with COBOL2796; a compiler that accepts the
-      *> program fails.
+      *> §1985:IV.6.4.2.1.1 GR5: "An arithmetic statement (ADD, COMPUTE,
+      *> DIVIDE, MULTIPLY, SUBTRACT) that specifies the ON SIZE ERROR or
+      *> NOT ON SIZE ERROR phrase." is a conditional statement. An
+      *> imperative statement "is a conditional statement that is
+      *> delimited by its explicit scope terminator"
+      *> (§1985:IV.6.4.2.3.1), and in an in-line PERFORM only
+      *> imperative-statement-1 may stand (§1985:VI.6.21.2). The marked
+      *> statement has the NOT ON SIZE ERROR phrase and no END-COMPUTE,
+      *> so it is not an imperative statement. Fails if the COMPUTE with
+      *> the NOT ON SIZE ERROR phrase is taken for one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85X25.
        DATA DIVISION.
@@ -27,6 +25,6 @@
        MAIN-SEC SECTION.
        P0.
            PERFORM
-               COMPUTE N = N + 1 NOT ON SIZE ERROR DISPLAY "S"
+<<             COMPUTE N = N + 1 NOT ON SIZE ERROR DISPLAY "S"
            END-PERFORM.
            STOP RUN.

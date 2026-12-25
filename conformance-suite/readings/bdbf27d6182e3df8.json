@@ -1,14 +1,19 @@
 {"rule-digest": "bdbf27d6182e3df8",
  "parts": [
   {"id": "none", "text": "no exception: one space", "observable": "yes", "restricts": "no"},
-  {"id": "name", "text": "runtime element name followed by semicolon and space", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "the name of the program, a semicolon and a space", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "the name of the function, from its FUNCTION-ID paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "the name of the method, from its METHOD-ID paragraph", "observable": "yes", "restricts": "no"},
   {"id": "prop", "text": "propagated condition: name of the element where it occurred", "observable": "yes", "restricts": "no"},
   {"id": "pa", "text": "no paragraph or section form", "observable": "yes", "restricts": "no"},
-  {"id": "pbc", "text": "paragraph OF section and section-only forms", "observable": "yes", "restricts": "no"},
+  {"id": "para-section", "text": "the paragraph, OF, the section", "observable": "yes", "restricts": "no"},
+  {"id": "para-alone", "text": "a paragraph in no section", "observable": "yes", "restricts": "no"},
+  {"id": "section-alone", "text": "a section without a paragraph", "observable": "yes", "restricts": "no"},
   {"id": "line", "text": "implementor line identifier appended", "observable": "yes", "restricts": "no"},
-  {"id": "case", "text": "names exactly as written in the source (letter case preserved)", "observable": "yes", "restricts": "no"}],
+  {"id": "case", "text": "names exactly as written in the source (letter case preserved)", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "the LOCATION phrase of the PERFORM statement that enabled the checking", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["none", "name", "prop", "pa", "pbc", "line", "case"], "how": "read", "reader": "sonnet"},
-  {"test": "exception_location_in_function_method_and_perform", "test-digest": "5bfbfb2957b98910", "shows": ["name", "pbc", "case"], "how": "read", "reader": "sonnet"},
-  {"test": "exception_location_names_as_written", "test-digest": "8fad6692fed2463b", "shows": ["none", "name", "prop", "pa", "pbc", "line", "case"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_exception_location_section_only", "test-digest": "42137c7a5fb60366", "shows": ["pbc", "line"], "how": "read", "reader": "sonnet"}]}
+  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["none", "program", "prop", "pa", "para-section", "para-alone", "section-alone", "line", "case"], "how": "read", "reader": "opus"},
+  {"test": "exception_location_in_function_method_and_perform", "test-digest": "5bfbfb2957b98910", "shows": ["program", "function", "method", "para-section", "para-alone", "line", "case", "perform"], "how": "read", "reader": "opus"},
+  {"test": "exception_location_names_as_written", "test-digest": "8fad6692fed2463b", "shows": ["none", "program", "prop", "pa", "para-section", "para-alone", "section-alone", "line", "case"], "how": "read", "reader": "opus"},
+  {"test": "suite14_exception_location_section_only", "test-digest": "42137c7a5fb60366", "shows": ["section-alone", "line"], "how": "read", "reader": "opus"}]}

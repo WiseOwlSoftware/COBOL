@@ -1,10 +1,12 @@
 {"rule-digest": "c1852fe851fa1bb5",
  "parts": [
   {"id": "ident", "text": "item identification for every pair is done at the start of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "implied statements run in the order of the elements: only overlapping operands would show it", "observable": "no", "restricts": "no", "clause": "§2023:14.6.10", "quote": "When the data items are not described by the same data description entry, the result of the statement is undefined."}],
+  {"id": "order", "text": "the implied statements are executed in the order of the elements of the group after CORRESPONDING", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_6_5-p3", "test-digest": "ec00b1c31cf1f0d9", "shows": ["ident"], "how": "read", "reader": "sonnet"},
-  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb5185_add_corresponding_subscript_frozen", "test-digest": "143c8e251a87cfb0", "shows": ["ident"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5185_move_corresponding_subscript_frozen", "test-digest": "d23a90cfb216e28a", "shows": ["ident"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["ident"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_6_5-p3", "test-digest": "ec00b1c31cf1f0d9", "shows": ["ident"], "how": "read", "reader": "opus"},
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5185_add_corresponding_subscript_frozen", "test-digest": "143c8e251a87cfb0", "shows": ["ident"], "how": "read", "reader": "opus"},
+  {"test": "pb5185_move_corresponding_subscript_frozen", "test-digest": "d23a90cfb216e28a", "shows": ["ident"], "how": "read", "reader": "opus"},
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["ident"], "how": "read", "reader": "opus"},
+  {"test": "strong02_corresponding_in_the_order_of_the_first_group", "test-digest": "bd92e04d65a4e018", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "strong14_corresponding_raises_the_last_size_error", "test-digest": "74054567aaa3aba4", "shows": ["order"], "how": "read", "reader": "opus"}]}

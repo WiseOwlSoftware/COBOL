@@ -1,7 +1,22 @@
 {"rule-digest": "d8a833d2922a6589",
  "parts": [
-  {"id": "add", "text": "ADD", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "COMPUTE, DIVIDE, MULTIPLY, SUBTRACT", "observable": "yes", "restricts": "no"}],
+  {"id": "size-error", "text": "the ON SIZE ERROR phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-size-error", "text": "the NOT ON SIZE ERROR phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "add", "text": "within the ADD statement", "observable": "yes", "restricts": "no"},
+  {"id": "compute", "text": "within the COMPUTE statement", "observable": "yes", "restricts": "no"},
+  {"id": "divide", "text": "within the DIVIDE statement", "observable": "yes", "restricts": "no"},
+  {"id": "multiply", "text": "within the MULTIPLY statement", "observable": "yes", "restricts": "no"},
+  {"id": "subtract", "text": "within the SUBTRACT statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1_1-4", "test-digest": "2834adf14d7f83bf", "shows": ["add"], "how": "read", "reader": "opus"},
-  {"test": "g85_x40", "test-digest": "46ac63c5df92c5a8", "shows": ["add", "others"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1_1-4", "test-digest": "2834adf14d7f83bf", "shows": ["size-error", "not-size-error", "add"], "how": "read", "reader": "opus"},
+  {"test": "g85_x22", "test-digest": "70dbf12739bfb16d", "shows": ["size-error", "add"], "how": "read", "reader": "opus"},
+  {"test": "g85_x23", "test-digest": "b8958093d7777e6a", "shows": ["not-size-error", "add"], "how": "read", "reader": "opus"},
+  {"test": "g85_x24", "test-digest": "5a6a839d4499ff8f", "shows": ["size-error", "compute"], "how": "read", "reader": "opus"},
+  {"test": "g85_x25", "test-digest": "f57504a24fac9129", "shows": ["not-size-error", "compute"], "how": "read", "reader": "opus"},
+  {"test": "g85_x26", "test-digest": "15cc52b349184e89", "shows": ["size-error", "divide"], "how": "read", "reader": "opus"},
+  {"test": "g85_x27", "test-digest": "3a32b640423699ee", "shows": ["not-size-error", "divide"], "how": "read", "reader": "opus"},
+  {"test": "g85_x28", "test-digest": "122e98b08f3d6ee3", "shows": ["size-error", "multiply"], "how": "read", "reader": "opus"},
+  {"test": "g85_x29", "test-digest": "5293313e4002c0a6", "shows": ["not-size-error", "multiply"], "how": "read", "reader": "opus"},
+  {"test": "g85_x30", "test-digest": "b834510851186b58", "shows": ["size-error", "subtract"], "how": "read", "reader": "opus"},
+  {"test": "g85_x31", "test-digest": "57944ddd01655d58", "shows": ["not-size-error", "subtract"], "how": "read", "reader": "opus"},
+  {"test": "g85_x40", "test-digest": "46ac63c5df92c5a8", "shows": ["size-error", "not-size-error", "add", "compute", "divide", "multiply", "subtract"], "how": "read", "reader": "opus"}]}

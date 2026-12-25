@@ -2,4 +2,5 @@
  "parts": [
   {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_9-legal", "test-digest": "06c2a737acbd94bb", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_9-legal", "test-digest": "06c2a737acbd94bb", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["value"], "how": "read", "reader": "opus"}]}

@@ -1,12 +1,12 @@
 {"rule-digest": "9a2d85b473519159",
  "parts": [
-  {"id": "num", "text": "a numeric item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "edited", "text": "an alphanumeric numeric-edited item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "natedit", "text": "a national numeric-edited item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the result is integer or numeric as the item is", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "an alphanumeric numeric-edited item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national numeric-edited item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an integer item is accepted and gives a result of type integer", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric item is accepted and gives a result of type numeric", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the lowest algebraic value of argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "algebraic_functions_of_edited_items", "test-digest": "688a87ff2ed68e91", "shows": ["num", "edited", "natedit", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["num", "edited", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table_integer_functions_of_2023", "test-digest": "999f8ebed664877b", "shows": ["num", "natedit", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "algebraic_functions_of_edited_items", "test-digest": "688a87ff2ed68e91", "shows": ["anum", "nat", "num", "value"], "how": "read", "reader": "opus"},
+  {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["anum", "num", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_of_2023", "test-digest": "999f8ebed664877b", "shows": ["nat", "value"], "how": "read", "reader": "opus"}]}

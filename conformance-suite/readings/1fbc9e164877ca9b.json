@@ -2,7 +2,8 @@
  "parts": [
   {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "many", "text": "more than one argument-2 is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+  {"id": "t-num", "text": "the function is of type numeric: a result that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the present value of the amounts at the rate", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_74_3-1", "test-digest": "a7ff4c5318bdc5b3", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_74_3-1", "test-digest": "a7ff4c5318bdc5b3", "shows": ["num", "many", "value"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["num", "t-num", "value"], "how": "read", "reader": "opus"}]}

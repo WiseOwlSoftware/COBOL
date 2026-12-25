@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: use_global_and_file_name_2023
-*> rules: [GR-14.9.49.4-4, GR-14.9.49.4-5, FMT-14.9.49.2, GR-14.9.49.4-3]
+*> rules: [GR-14.9.49.4-4, GR-14.9.49.4-5, FMT-14.9.49.2, GR-14.9.49.4-3, GR-14.9.49.4-6]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

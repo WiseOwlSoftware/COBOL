@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-12_4_5_8_3-4", "test-digest": "4491a249e29f90c8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7693-file-status-based", "test-digest": "e7c0100c53f3b1ac", "shows": ["rule"], "how": "read", "reader": "opus"}]}

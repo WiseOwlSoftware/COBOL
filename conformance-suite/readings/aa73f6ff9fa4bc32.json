@@ -10,5 +10,5 @@
   {"test": "g2trn06_off_disables_following", "test-digest": "ce267b3e1ebf6c4d", "shows": ["enabled", "until-off"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_implied_on", "test-digest": "a300f2dd603ef1b6", "shows": ["enabled", "implied"], "how": "read", "reader": "opus"},
   {"test": "pb1381_turn_at_procedure_header", "test-digest": "3947d159e2a55d12", "shows": ["headers"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["enabled"], "how": "read", "reader": "opus"},
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "a9fcfcf9f4c64956", "shows": ["enabled"], "how": "read", "reader": "opus"},
   {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["enabled", "file", "until-off"], "how": "read", "reader": "opus"}]}

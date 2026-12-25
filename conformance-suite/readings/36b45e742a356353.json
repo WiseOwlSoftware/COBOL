@@ -1,5 +1,22 @@
 {"rule-digest": "36b45e742a356353",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "data", "text": "the names of MOVE, SET, STRING, UNSTRING, INSPECT, INITIALIZE and DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "arithmetic", "text": "the names of ADD, SUBTRACT, MULTIPLY, DIVIDE and COMPUTE", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "the names of IF, EVALUATE, PERFORM, GO TO and CALL", "observable": "yes", "restricts": "no"},
+  {"id": "search", "text": "the names of SEARCH and RAISE", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "the names of OPEN, CLOSE, READ, WRITE, REWRITE, DELETE and START", "observable": "yes", "restricts": "no"},
+  {"id": "ends", "text": "the names of CANCEL, EXIT, GOBACK and STOP", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "the names of SORT, MERGE, RELEASE and RETURN", "observable": "yes", "restricts": "no"},
+  {"id": "reports", "text": "the names of INITIATE, GENERATE and TERMINATE", "observable": "yes", "restricts": "no"},
+  {"id": "storage", "text": "the names of ACCEPT, ALLOCATE, FREE, INVOKE, UNLOCK and VALIDATE", "observable": "yes", "restricts": "no"},
+  {"id": "commit", "text": "the name of COMMIT", "observable": "yes", "restricts": "no"},
+  {"id": "rollback", "text": "the name of ROLLBACK", "observable": "yes", "restricts": "no"},
+  {"id": "messages", "text": "the names of CONTINUE, SEND and RECEIVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-RV-15_29_2-3", "test-digest": "1153f0ef392a94db", "shows": ["data", "arithmetic", "control"], "how": "read", "reader": "opus"},
+  {"test": "2014-RV-15_29_2-3-2", "test-digest": "48a0bc6f3fe428a8", "shows": ["search", "files"], "how": "read", "reader": "opus"},
+  {"test": "2014-RV-15_29_2-3-3", "test-digest": "683ade5e9e6695ef", "shows": ["ends", "sort", "reports", "storage"], "how": "read", "reader": "opus"},
+  {"test": "commit_under_the_control_of_a_sort", "test-digest": "4773696ed559a3cf", "shows": ["commit"], "how": "read", "reader": "opus"},
+  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "exception_statement_names_of_2023", "test-digest": "3e7c9271d680f5ca", "shows": ["messages"], "how": "read", "reader": "opus"},
+  {"test": "rollback_under_sort", "test-digest": "5853eeb6a3fd634e", "shows": ["rollback"], "how": "read", "reader": "opus"}]}

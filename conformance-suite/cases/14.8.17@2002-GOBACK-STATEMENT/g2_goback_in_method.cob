@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2_goback_in_method
-      *> rules: [2002-GR-14.8.17.3-4, 2014-GR-14.9.17.3-4]
+      *> rules: [2002-GR-14.8.17.3-4, 2014-GR-14.9.17.3-4,
+      *>    2014-GR-14.9.31.3-2]
       *> accept: [2002, 2014]
       *> requires: [A.4.12]
       *> source-format: fixed
@@ -30,6 +31,11 @@
       *>     raises EC-SIZE-OVERFLOW in the invoker (GR3a): its USE
       *>     procedure runs and resumes after the INVOKE. A GOBACK that
       *>     ignored RAISING (the main-program rule, GR2) prints no DECL.
+      *>   IN-M4, DECL EC-SIZE-OVERFLOW, AFTER-M4 - the same from an
+      *>     inline invocation: the statement "in which the inline
+      *>     invocation or function invocation was specified" is the
+      *>     MOVE (§2014:14.9.31.3 GR2 a) 2.), and the statement behind
+      *>     it is the next one.
        >>TURN EC-SIZE-OVERFLOW CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2GBK01.
@@ -62,6 +68,8 @@
            DISPLAY "AFTER-M3 R=" R-E.
            INVOKE O "M2".
            DISPLAY "AFTER-M2".
+           MOVE O :: "M4" TO R.
+           DISPLAY "AFTER-M4".
            STOP RUN.
        END PROGRAM G2GBK01.
 
@@ -98,5 +106,15 @@
            GOBACK.
            MOVE 99 TO LR.
        END METHOD M3.
+       METHOD-ID. M4.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 LR PIC 9(3).
+       PROCEDURE DIVISION RETURNING LR.
+       M4-P.
+           DISPLAY "IN-M4".
+           GOBACK RAISING EXCEPTION EC-SIZE-OVERFLOW.
+           DISPLAY "NOT-REACHED-M4".
+       END METHOD M4.
        END OBJECT.
        END CLASS G2GBK01C.

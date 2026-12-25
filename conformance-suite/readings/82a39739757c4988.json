@@ -1,5 +1,15 @@
 {"rule-digest": "82a39739757c4988",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "program", "text": "a procedure-name in the declaratives of a program is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "a procedure-name in the declaratives of a function is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "method", "text": "a procedure-name in the declaratives of a method is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1c24-resume-at-declarative-paragraph", "test-digest": "8e9667d1f96b887e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_31_2-3", "test-digest": "a4a12d0e5f0eac27", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_31_2-3-2", "test-digest": "d9b3165f093cf78a", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_31_2-3-2-control", "test-digest": "aeadf5df3081e5ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_31_2-3-3", "test-digest": "3ed1660e688e1476", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_31_2-3-3-control", "test-digest": "022507b7303503ec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_33_3-3", "test-digest": "9e1514237a7945dc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c24-resume-at-declarative-paragraph", "test-digest": "8e9667d1f96b887e", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "l1c24-resume-at-declarative-paragraph-control", "test-digest": "42b9f11d01dc5721", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": [], "how": "read", "reader": "opus"}]}

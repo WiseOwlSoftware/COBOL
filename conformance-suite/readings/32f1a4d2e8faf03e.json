@@ -4,9 +4,10 @@
   {"id": "literal", "text": "FROM a literal moves it to the record by the rules of MOVE", "observable": "yes", "restricts": "no"},
   {"id": "write", "text": "the WRITE without FROM is then executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_51_3-6", "test-digest": "a33c4cd20a9839ef", "shows": ["write"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_write_from_space", "test-digest": "9a848af5d1f886f4", "shows": ["literal", "write"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_9_51_3-6", "test-digest": "a33c4cd20a9839ef", "shows": ["identifier", "literal", "write"], "how": "read", "reader": "opus"},
+  {"test": "l1_write_from_space", "test-digest": "9a848af5d1f886f4", "shows": ["literal", "write"], "how": "read", "reader": "opus"},
   {"test": "pb348_from_into_move_rules_2023", "test-digest": "5bc55f8c6ea086d3", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "pb5412_from_part_of_the_record_area", "test-digest": "181bcfd5286b4b48", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "write_from_follows_the_rules_of_move", "test-digest": "e3a57c5c88c0d82a", "shows": ["identifier", "literal", "write"], "how": "read", "reader": "sonnet"}]}
+  {"test": "write_from_converts_as_a_move", "test-digest": "11f0d5471de86a65", "shows": ["identifier", "literal", "write"], "how": "read", "reader": "opus"},
+  {"test": "write_from_follows_the_rules_of_move", "test-digest": "e3a57c5c88c0d82a", "shows": ["identifier", "literal", "write"], "how": "read", "reader": "opus"}]}

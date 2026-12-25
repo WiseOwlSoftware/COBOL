@@ -4,12 +4,14 @@
   {"id": "linkage", "text": "77 identifies a noncontiguous linkage item", "observable": "yes", "restricts": "no"},
   {"id": "renames", "text": "66 identifies a RENAMES entry", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "88 defines a condition-name", "observable": "yes", "restricts": "no"},
-  {"id": "only", "text": "each only as its format describes", "observable": "yes", "restricts": "yes"}],
+  {"id": "only-77", "text": "77 only as format 1 describes", "observable": "yes", "restricts": "yes"},
+  {"id": "only-66", "text": "66 only as format 2 describes", "observable": "yes", "restricts": "yes"},
+  {"id": "only-88", "text": "88 only as format 3 describes", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_2-p1", "test-digest": "ea6ec15a3853a504", "shows": ["storage", "renames", "condition"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_7_1-p1", "test-digest": "51f2ca2bcaeab25b", "shows": ["linkage"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_7_4-2", "test-digest": "07a32b0d086e51e4", "shows": ["storage", "condition"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_5_7_4-2-66-85", "test-digest": "99929c79470d6f21", "shows": ["only"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_5_7_4-2-77-85", "test-digest": "560b7756907b1096", "shows": ["only"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_5_7_4-2-88-85", "test-digest": "8e9529b16a23a5c2", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_7_4-2-66-85", "test-digest": "99929c79470d6f21", "shows": ["only-66"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_7_4-2-77-85", "test-digest": "560b7756907b1096", "shows": ["only-77"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_7_4-2-88-85", "test-digest": "8e9529b16a23a5c2", "shows": ["only-88"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VI_5_3_3-1-control-85", "test-digest": "224e6ced09791105", "shows": ["storage", "renames", "condition"], "how": "read", "reader": "opus"}]}

@@ -57,5 +57,14 @@
            MOVE 2 TO RB
            READ FB WITH LOCK
            DISPLAY "FB " SB " " FB-R
+           MOVE 1 TO RB
+           READ FB NO LOCK
+           DISPLAY "FB " SB " " FB-R
+           MOVE 2 TO RB
+           READ FB LOCK
+           DISPLAY "FB " SB " " FB-R
+           MOVE 2 TO RA
+           READ FA
+           DISPLAY "FA " SA
            CLOSE FA FB
            STOP RUN.

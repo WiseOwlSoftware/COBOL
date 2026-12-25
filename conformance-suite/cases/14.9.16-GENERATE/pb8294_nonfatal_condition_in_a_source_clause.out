@@ -12,4 +12,10 @@ TERMINATE
 value 1
 procedure for EC-USER-A
 value 3
+value 1
+procedure for EC-USER-A
+value 4
+value 1
+procedure for EC-USER-A
+value 5
 end

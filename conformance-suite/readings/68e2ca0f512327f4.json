@@ -1,10 +1,16 @@
 {"rule-digest": "68e2ca0f512327f4",
  "parts": [
-  {"id": "zero", "text": "0 for a conforming valid date, time or combined value", "observable": "yes", "restricts": "no"},
-  {"id": "pos", "text": "otherwise the position of the character in error (a value)", "observable": "yes", "restricts": "no"},
-  {"id": "form", "text": "position of a character that breaks the form", "observable": "yes", "restricts": "no"}],
+  {"id": "anum", "text": "alphanumeric arguments", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "national arguments", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
+  {"id": "zero-date", "text": "0 for a conforming, valid date", "observable": "yes", "restricts": "no"},
+  {"id": "zero-time", "text": "0 for a conforming, valid time", "observable": "yes", "restricts": "no"},
+  {"id": "zero-combined", "text": "0 for a conforming, valid combined date and time", "observable": "yes", "restricts": "no"},
+  {"id": "pos", "text": "otherwise the position of the character that makes the value invalid", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "the position of a character that breaks the form", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "0b03b5c283d22996", "shows": ["zero", "pos", "form"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": ["zero", "pos"], "how": "read", "reader": "sonnet"},
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": ["zero", "pos"], "how": "read", "reader": "sonnet"},
-  {"test": "table_integer_functions_from_2014", "test-digest": "7058d7f270d8c499", "shows": ["pos"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "0b03b5c283d22996", "shows": ["anum", "zero-date", "pos", "form"], "how": "read", "reader": "opus"},
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["anum", "zero-combined", "pos"], "how": "read", "reader": "opus"},
+  {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": ["anum", "nat", "zero-date", "pos"], "how": "read", "reader": "opus"},
+  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": ["anum", "zero-time", "pos"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2014", "test-digest": "7058d7f270d8c499", "shows": ["anum", "type", "pos"], "how": "read", "reader": "opus"}]}

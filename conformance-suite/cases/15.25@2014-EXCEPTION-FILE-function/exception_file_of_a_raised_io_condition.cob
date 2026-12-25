@@ -9,7 +9,9 @@
 *> no EC-I-O condition: two zeros. c) An OPEN of a file that is not there:
 *> the I-O status 35 and the file-name "exactly as specified in the SELECT
 *> clause", in capitals and small letters. b) A RAISE statement that names
-*> an EC-I-O condition: two spaces.
+*> an EC-I-O condition, a GOBACK and an EXIT PROGRAM whose RAISING phrase
+*> names one: two spaces each time. The OPEN fails again before each of the
+*> two calls, so the last exception status is another one before them.
 *> Each line shows EXCEPTION-FILE between brackets. EXCEPTION-FILE-N stands
 *> in a STRING statement with a national item, where every operand is of
 *> class national if one is (§2014:14.9.39.2 SR1).
@@ -50,5 +52,26 @@ MAIN-P.
     OPEN INPUT Lost-File
     MOVE N"[  ]************" TO W
     RAISE EXCEPTION EC-I-O-AT-END
+    MOVE N"[35Lost-File]***" TO W
+    OPEN INPUT Lost-File
+    MOVE N"[  ]************" TO W
+    DISPLAY "GOBACK"
+    CALL "EXCRGOB"
+    MOVE N"[35Lost-File]***" TO W
+    OPEN INPUT Lost-File
+    MOVE N"[  ]************" TO W
+    DISPLAY "EXIT"
+    CALL "EXCREXI"
     DISPLAY "END"
     STOP RUN.
+END PROGRAM EXCRAISE.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXCRGOB.
+PROCEDURE DIVISION.
+    GOBACK RAISING EXCEPTION EC-I-O-AT-END.
+END PROGRAM EXCRGOB.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXCREXI.
+PROCEDURE DIVISION.
+    EXIT PROGRAM RAISING EXCEPTION EC-I-O-AT-END.
+END PROGRAM EXCREXI.

@@ -1,5 +1,6 @@
 {"rule-digest": "85f97c8bb5e23d89",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "spaces", "text": "argument-1 of spaces only", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "argument-1 of length zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_trim_zero_length_result_2014", "test-digest": "b5c3a379832b8207", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1_trim_zero_length_result_2014", "test-digest": "b5c3a379832b8207", "shows": ["spaces", "zero"], "how": "read", "reader": "opus"}]}

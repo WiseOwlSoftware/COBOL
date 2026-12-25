@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-level-number-no-space-85
-      *> rules: [1985-SR-IV.7.4-p6]
+      *> rules: [1985-SR-IV.7.4-p6, 1985-SR-IV.7.4-p1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: pb5924-level-number-no-space-85-control

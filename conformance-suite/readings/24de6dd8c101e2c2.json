@@ -1,9 +1,12 @@
 {"rule-digest": "24de6dd8c101e2c2",
  "parts": [
-  {"id": "value", "text": "formatted time equivalent of argument-2 in the format of argument-1", "observable": "yes", "restricts": "no"},
-  {"id": "offset", "text": "argument-3 supplies the offset", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "a national format gives a national result", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the time of argument-2 in the format of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "offset", "text": "argument-3 supplies the offset from UTC where the format requires it", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "an alphanumeric argument-1 gives an alphanumeric value", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument-1 gives a national value", "observable": "yes", "restricts": "no"},
+  {"id": "num2", "text": "a numeric argument-2 with a fraction is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "int3", "text": "an integer argument-3 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "formatted_time_literal_types", "test-digest": "c3d66e4a6d75cd20", "shows": ["value", "offset", "national"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["value", "offset"], "how": "read", "reader": "sonnet"},
-  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["value", "national"], "how": "read", "reader": "sonnet"}]}
+  {"test": "formatted_time_literal_types", "test-digest": "c3d66e4a6d75cd20", "shows": ["value", "offset", "anum", "nat", "int3"], "how": "read", "reader": "opus"},
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["value", "offset", "anum", "num2", "int3"], "how": "read", "reader": "opus"},
+  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["value", "nat"], "how": "read", "reader": "opus"}]}

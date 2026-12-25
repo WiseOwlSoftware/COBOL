@@ -40,6 +40,7 @@
                    88  K2-TWO VALUE 2.
                10  V PIC X.
        01  LIM PIC 9 VALUE 4.
+       01  THR PIC 9 VALUE 3.
        01  VV PIC X.
        PROCEDURE DIVISION.
        P1.
@@ -72,6 +73,14 @@
            SEARCH ALL E
                WHEN K1 (I) = 2 AND K2 (I) IS EQUAL TO 2
                    DISPLAY "SA7 " V (I).
+           SEARCH ALL E
+               WHEN K1 (I) = 4 AND K2 (I) = THR
+                   DISPLAY "SA8 " V (I)
+           END-SEARCH.
+           SEARCH ALL E
+               WHEN K1 (I) = 5 AND K2 (I) = LIM - 1
+                   DISPLAY "SA9 " V (I)
+           END-SEARCH.
            SET I TO 1.
            SEARCH E
                AT END DISPLAY "SB1 AT END"

@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1139-merge-in-declarative", "test-digest": "49cb601c894c12a5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2mrg01-merge-anywhere-but-declaratives", "test-digest": "28463d6de8f4b03b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1139-merge-in-declarative", "test-digest": "49cb601c894c12a5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1139-merge-in-declarative-control", "test-digest": "64778dfa50914a2e", "shows": [], "how": "read", "reader": "opus"}]}

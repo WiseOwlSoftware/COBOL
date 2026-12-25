@@ -2,4 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "set-size-of-fixed-item", "test-digest": "bf790086aaf09a15", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb458_set_size_qualified_bare", "test-digest": "271dc0f333e43ab4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-size-of-fixed-item", "test-digest": "bf790086aaf09a15", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "set-size-of-fixed-item-control", "test-digest": "87985b2d8f88a21a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": [], "how": "read", "reader": "opus"}]}

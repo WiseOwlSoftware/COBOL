@@ -4,8 +4,12 @@
   {"id": "system-name", "text": "a reserved word is no system-name", "observable": "yes", "restricts": "yes"},
   {"id": "intersect", "text": "one word may be a function-name and a user-defined word", "observable": "yes", "restricts": "no"},
   {"id": "context", "text": "the context decides which it is", "observable": "yes", "restricts": "no"},
+  {"id": "excluded", "text": "excluding LENGTH, RANDOM and SUM: they are function-names though reserved", "observable": "yes", "restricts": "no"},
   {"id": "system", "text": "and a system-name", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.4.2.2.1.2", "quote": "Rules for the formation of a system-name are defined by the implementor"}],
  "pairs": [
-  {"test": "1985-SR-IV_4_2_2_1-1", "test-digest": "3e7f76e754122dde", "shows": ["intersect", "context"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "1985-SR-IV_4_2_2_1_3-p1", "test-digest": "95293a9b8c65f850", "shows": ["system-name"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb382-class-as-data-name-at-85", "test-digest": "12a2aec956ad7254", "shows": ["user"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-SR-IV_4_2_2_1-1", "test-digest": "3e7f76e754122dde", "shows": ["intersect", "context"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_1_3-p1", "test-digest": "95293a9b8c65f850", "shows": ["system-name"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_2_1_3-p1-control", "test-digest": "ac7023853fa398bc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f03_02", "test-digest": "daed777534fa8707", "shows": ["context", "excluded"], "how": "read", "reader": "opus"},
+  {"test": "pb382-class-as-data-name-at-85", "test-digest": "12a2aec956ad7254", "shows": ["user"], "how": "read", "reader": "opus"},
+  {"test": "pb382-class-as-data-name-at-85-control", "test-digest": "b9f9473e2c52a8b9", "shows": [], "how": "read", "reader": "opus"}]}

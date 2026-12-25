@@ -6,7 +6,7 @@
   {"id": "success", "text": "all conditions satisfied: successful", "observable": "yes", "restricts": "no"},
   {"id": "manner", "text": "Its setting is varied during the search operation in a manner specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.34.3", "quote": "Its setting is varied during the search operation in a manner specified by the implementor"}],
  "pairs": [
-  {"test": "ec_range_search", "test-digest": "bb1edde51bd06788", "shows": ["no-match"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "ec_range_search", "test-digest": "912d3660e2958584", "shows": ["no-match"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["ignored", "success"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "l1_search_all_index_and_others", "test-digest": "0f6643aa107da6f6", "shows": ["ignored", "success"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb447_search_all_index_stays_in_table", "test-digest": "3e0a752598626a59", "shows": ["range", "success"], "how": "read", "reader": "claude-opus-5-6"}]}

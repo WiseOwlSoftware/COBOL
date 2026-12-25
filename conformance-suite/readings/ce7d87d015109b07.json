@@ -2,4 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb88-string-into-refmod", "test-digest": "c6e68039b50b7120", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_39_2-3", "test-digest": "e4428ce4cb892f03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb88-string-into-refmod", "test-digest": "c6e68039b50b7120", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb88-string-into-refmod-control", "test-digest": "1f1ef31018931ee9", "shows": [], "how": "read", "reader": "opus"}]}

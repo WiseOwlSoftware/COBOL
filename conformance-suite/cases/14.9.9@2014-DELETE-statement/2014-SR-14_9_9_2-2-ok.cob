@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_9_2-2-ok
       *> rules: [2002-SR-14.8.9.2-2, 2014-SR-14.9.9.2-2,
-      *>    SR-14.9.10.3-2, 1985-SR-IX.4.3.3-1]
+      *>    SR-14.9.10.3-2, 1985-SR-IX.4.3.3-1, FMT-14.9.51.2]
       *> accept: {from: 85}
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed

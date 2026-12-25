@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "move-corr-elementary-operand", "test-digest": "360e860bc33e591c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "move-corr-elementary-operand", "test-digest": "360e860bc33e591c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "move-corr-elementary-sender", "test-digest": "128f41dff03da97a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

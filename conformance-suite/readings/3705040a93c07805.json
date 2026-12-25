@@ -1,6 +1,12 @@
 {"rule-digest": "3705040a93c07805",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "universal", "text": "identifier-2 is accepted when identifier-1 is a universal object reference", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_22_2-7", "test-digest": "b2a0f2c7b34f7d83", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1136-invoke-class-name-identifier-2", "test-digest": "55f3c4b17503d801", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_22_2-7-control", "test-digest": "0af45f8f80226a50", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_23_3-7", "test-digest": "b614bf34da3dfa5f", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "pb1136-invoke-class-name-identifier-2", "test-digest": "55f3c4b17503d801", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1136-invoke-class-name-identifier-2-control", "test-digest": "f7d08667378782c7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1136_invoke_selector_forms", "test-digest": "2c2d3cec07167442", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "pb8115_invoke_identifier_2_function_identifier", "test-digest": "2f93ad777cae3f40", "shows": ["universal"], "how": "read", "reader": "opus"}]}

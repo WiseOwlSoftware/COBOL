@@ -10,7 +10,7 @@
   {"test": "2002-SR-12_2_2-3", "test-digest": "9ac2d84ab1374265", "shows": ["factory-source"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_2-3-control", "test-digest": "b51e5c5e0f92735a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_2_2-3-legal", "test-digest": "ea855049b20664d8", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "SR-12_3_3-3", "test-digest": "d7f8c309bb640f6e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_3-3", "test-digest": "f43a0005db88af18", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-object-computer-in-factory", "test-digest": "bad27dc2aee02a58", "shows": ["factory-object"], "how": "read", "reader": "opus"},
   {"test": "g2002-object-computer-in-factory-control", "test-digest": "04ddfb82b5b9f9e4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-in-factory", "test-digest": "97db57995f506e28", "shows": ["factory-repository"], "how": "read", "reader": "opus"},
@@ -20,6 +20,6 @@
   {"test": "suite23-factory-with-object-computer", "test-digest": "68a5ef66bef0c889", "shows": ["factory-object"], "how": "read", "reader": "opus"},
   {"test": "suite23-factory-with-repository", "test-digest": "56229f909c5ceae7", "shows": ["factory-repository"], "how": "read", "reader": "opus"},
   {"test": "suite23-factory-with-source-computer", "test-digest": "e46679ea35fcff7e", "shows": ["factory-source"], "how": "read", "reader": "opus"},
-  {"test": "suite23-object-with-object-computer", "test-digest": "6bcbe444d688dc75", "shows": ["object-object"], "how": "read", "reader": "opus"},
-  {"test": "suite23-object-with-repository", "test-digest": "a2d2c89f01a4d00a", "shows": ["object-repository"], "how": "read", "reader": "opus"},
+  {"test": "suite23-object-with-object-computer", "test-digest": "bbbb89fd1008e69d", "shows": ["object-object"], "how": "read", "reader": "opus"},
+  {"test": "suite23-object-with-repository", "test-digest": "262b7d85c50c9191", "shows": ["object-repository"], "how": "read", "reader": "opus"},
   {"test": "suite23-object-with-source-computer", "test-digest": "54aff869754f7b35", "shows": ["object-source"], "how": "read", "reader": "opus"}]}

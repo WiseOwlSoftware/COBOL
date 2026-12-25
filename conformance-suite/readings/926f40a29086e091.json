@@ -1,12 +1,15 @@
 {"rule-digest": "926f40a29086e091",
  "parts": [
-  {"id": "alphanumeric", "text": "several records or an alphanumeric group: alphanumeric spaces", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "one elementary national item: national spaces", "observable": "yes", "restricts": "no"},
-  {"id": "select-when", "text": "the record chosen by SELECT WHEN decides", "observable": "yes", "restricts": "no"}],
+  {"id": "alphanumeric", "text": "a shorter record is filled with alphanumeric spaces", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "an only record that is a national item is filled with national spaces", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "the same for one of usage national and category numeric", "observable": "yes", "restricts": "no"},
+  {"id": "numeric-edited", "text": "the same for category numeric-edited", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "the same for category boolean", "observable": "yes", "restricts": "no"},
+  {"id": "select-when", "text": "the same as chosen by SELECT WHEN", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_36_3-6", "test-digest": "784d4c9d69dd9b72", "shows": ["alphanumeric", "national"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-GR-14_8_36_3-6-2", "test-digest": "d5791607acebcedb", "shows": ["alphanumeric", "select-when"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-GR-14_8_36_3-6-3", "test-digest": "9f162c109d0922ac", "shows": ["national"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2014-GR-14_9_36_3-16", "test-digest": "715210bc4aa335bc", "shows": ["national"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "GR-14_9_40_4-16", "test-digest": "1fde17e115ef2709", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "sort_merge_national_fill_2023", "test-digest": "dac72339a773c045", "shows": ["national"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_36_3-6", "test-digest": "784d4c9d69dd9b72", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_36_3-6-2", "test-digest": "d5791607acebcedb", "shows": ["alphanumeric", "select-when"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_36_3-6-3", "test-digest": "9f162c109d0922ac", "shows": ["numeric", "numeric-edited", "boolean"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_36_3-16", "test-digest": "715210bc4aa335bc", "shows": ["numeric-edited", "boolean"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_40_4-16", "test-digest": "1fde17e115ef2709", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "sort_merge_national_fill_2023", "test-digest": "dac72339a773c045", "shows": ["national", "numeric"], "how": "read", "reader": "opus"}]}

@@ -9,4 +9,5 @@
  "pairs": [
   {"test": "inspect_replacing_first_repeated", "test-digest": "d4b95522c04446be", "shows": ["characters", "all", "first", "first-backward", "first-each"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["leading"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["first-backward"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["first-backward"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8184_inspect_signed_national_characters", "test-digest": "c2129226a7d6dc5f", "shows": ["all"], "how": "read", "reader": "opus"}]}

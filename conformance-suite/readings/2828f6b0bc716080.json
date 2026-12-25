@@ -1,7 +1,11 @@
 {"rule-digest": "2828f6b0bc716080",
  "parts": [
-  {"id": "outside", "text": "a value outside the range of the implementor: EC-RANGE-INDEX, the index unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "moved", "text": "the index is moved by the amount also when it then is not an occurrence number of the table", "observable": "yes", "restricts": "no"}],
+  {"id": "outside-up", "text": "UP BY to a value outside the range of the index: EC-RANGE-INDEX, unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "outside-down", "text": "DOWN BY to a value outside the range of the index: EC-RANGE-INDEX, unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "moved", "text": "the index is moved by the amount", "observable": "yes", "restricts": "no"},
+  {"id": "moved-not-valid", "text": "also when the new occurrence is not valid in the table", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["moved"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["outside"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["moved"], "how": "read", "reader": "opus"},
+  {"test": "set_index_beyond_every_range", "test-digest": "9be8469cfff37037", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_index_beyond_the_index_range", "test-digest": "07da9ccfe5bb7f5b", "shows": ["outside-up", "outside-down"], "how": "read", "reader": "opus"},
+  {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["moved", "moved-not-valid"], "how": "read", "reader": "opus"}]}

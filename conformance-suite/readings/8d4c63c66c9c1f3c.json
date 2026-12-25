@@ -1,7 +1,10 @@
 {"rule-digest": "8d4c63c66c9c1f3c",
  "parts": [
   {"id": "value", "text": "QUOTE and QUOTES are one or more quotation marks, with or without ALL", "observable": "yes", "restricts": "no"},
-  {"id": "not-delimiter", "text": "QUOTE cannot replace a quotation mark that bounds a literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-delimiter-quote", "text": "QUOTE cannot replace a quotation mark that bounds a literal", "observable": "yes", "restricts": "yes"},
+  {"id": "not-delimiter-quotes", "text": "QUOTES cannot replace a quotation mark that bounds a literal", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "quote-in-place-of-a-quotation-mark-85", "test-digest": "d88413a430a81873", "shows": ["not-delimiter"], "how": "read", "reader": "opus"},
+  {"test": "quote-in-place-of-a-quotation-mark-85", "test-digest": "d88413a430a81873", "shows": ["not-delimiter-quote"], "how": "read", "reader": "opus"},
+  {"test": "quote-in-place-of-a-quotation-mark-85-control", "test-digest": "9d30ea6f2783c222", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "quotes-in-place-of-a-quotation-mark-85", "test-digest": "0d7da85b815a6f06", "shows": ["not-delimiter-quotes"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_fig_space_quote", "test-digest": "cd0f3d534579b8d2", "shows": ["value"], "how": "read", "reader": "opus"}]}

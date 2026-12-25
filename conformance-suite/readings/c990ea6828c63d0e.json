@@ -3,5 +3,8 @@
   {"id": "relative", "text": "If the organization of the write file is relative, format 2 shall be specified", "observable": "yes", "restricts": "yes"},
   {"id": "indexed", "text": "If the organization of the write file is indexed, format 2 shall be specified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-14_9_51_3-3", "test-digest": "ad098bf29cdd2462", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5579_write_file_indexed_relative_2002", "test-digest": "585b64aafc195544", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w-advancing-on-indexed", "test-digest": "e892e2630bd5c623", "shows": ["indexed"], "how": "read", "reader": "opus"},
-  {"test": "w-advancing-on-relative", "test-digest": "88b4271363bb9e92", "shows": ["relative"], "how": "read", "reader": "opus"}]}
+  {"test": "w-advancing-on-relative", "test-digest": "88b4271363bb9e92", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "write-format-refusal-control", "test-digest": "012cb1cd085ed4d5", "shows": [], "how": "read", "reader": "opus"}]}

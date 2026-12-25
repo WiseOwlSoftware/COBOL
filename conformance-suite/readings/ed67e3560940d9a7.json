@@ -1,12 +1,13 @@
 {"rule-digest": "ed67e3560940d9a7",
  "parts": [
-  {"id": "anum", "text": "alphabetic or alphanumeric arguments are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alph", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "ind", "text": "an index argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "t-int", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the ordinal position of the maximum argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_71_3-2", "test-digest": "17a1503858638350", "shows": ["anum", "num", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["anum", "nat", "ind", "num", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_71_3-2", "test-digest": "17a1503858638350", "shows": ["anum", "num", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["num", "t-int", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["alph", "anum", "nat", "ind", "num", "value"], "how": "read", "reader": "opus"}]}

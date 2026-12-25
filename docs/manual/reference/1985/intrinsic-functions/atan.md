@@ -93,7 +93,7 @@ No diagnostic's descriptor cites a rule of this entry.
 <!-- generated:proven-by -->
 4 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/atan-alphanumeric-argument`
+- `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`
 - `conformance-suite/cases/A.2.8@1985-ATAN-FUNCTION/1989-GR-A_2_8_1-p1`
 - `conformance-suite/cases/A.2.8@1985-ATAN-FUNCTION/g85_bf38_02`
 - `conformance-suite/cases/A.2.8@1985-ATAN-FUNCTION/g85_f32_05`

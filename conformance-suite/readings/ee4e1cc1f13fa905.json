@@ -6,6 +6,8 @@
   {"test": "pb2689-dynamic-table-inside-shorter-group", "test-digest": "badca95361455289", "shows": ["incompatible-group"], "how": "read", "reader": "opus"},
   {"test": "pb393_move_varlen_group", "test-digest": "645bb570e6c61692", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7913-variable-elements-do-not-match-move", "test-digest": "581be3ddb6a72816", "shows": ["incompatible-group"], "how": "read", "reader": "opus"},
+  {"test": "pb7913-variable-elements-do-not-match-move-control", "test-digest": "89daf7b93cf304c5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-elementary", "test-digest": "b26adae5458bbff7", "shows": ["not-a-group"], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-literal", "test-digest": "05521f9723893de2", "shows": ["not-a-group"], "how": "read", "reader": "opus"},
   {"test": "suite14-variable-length-group-read-into", "test-digest": "913235ed5d915051", "shows": ["not-a-group"], "how": "read", "reader": "opus"},

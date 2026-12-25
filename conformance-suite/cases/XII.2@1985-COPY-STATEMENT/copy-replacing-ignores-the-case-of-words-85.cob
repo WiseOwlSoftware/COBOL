@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: copy-replacing-ignores-the-case-of-words-85
-      *> rules: [1985-GR-XII.2.4-5]
+      *> rules: [1985-GR-XII.2.4-5, 1985-GR-III.2-p316,
+      *>    1985-GR-III.2-p331]
       *> accept: [85]
       *> files: [CPYCASE.cpy]
       *> source-format: fixed

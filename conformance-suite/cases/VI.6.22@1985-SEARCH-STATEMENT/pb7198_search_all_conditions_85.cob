@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7198_search_all_conditions_85
-      *> rules: [1985-FMT-VI.6.22.2, 2014-FMT-14.9.34.1]
+      *> rules: [1985-FMT-VI.6.22.2, 2014-FMT-14.9.34.1,
+      *>    2002-FMT-14.8.34.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

@@ -5,6 +5,7 @@
   {"id": "digits-24", "text": "a record number with more digits than the relative key item holds gives status 24", "observable": "yes", "restricts": "no"},
   {"id": "boundary", "text": "where the file ends is a matter outside the language", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "to write outside the externally defined boundaries of the file"}],
  "pairs": [
-  {"test": "2014-GR-14_9_47_3-30", "test-digest": "207c3e3a30d8b249", "shows": ["exists-22", "locks"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-14_9_47_3-30", "test-digest": "207c3e3a30d8b249", "shows": ["exists-22", "locks"], "how": "read", "reader": "opus"},
   {"test": "pb1192_relative_write_boundary_85", "test-digest": "c985ff41d7f101bb", "shows": ["digits-24"], "how": "read", "reader": "opus"},
-  {"test": "write_relative_key_exists_2023", "test-digest": "4085040fd0e643d3", "shows": ["exists-22", "digits-24"], "how": "read", "reader": "sonnet"}]}
+  {"test": "write_relative_key_exists_2023", "test-digest": "4085040fd0e643d3", "shows": ["exists-22", "digits-24"], "how": "read", "reader": "opus"},
+  {"test": "write_relative_record_number_too_large", "test-digest": "b737ed55f7e8fa3e", "shows": ["digits-24"], "how": "read", "reader": "opus"}]}

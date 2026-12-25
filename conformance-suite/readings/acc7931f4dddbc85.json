@@ -1,11 +1,16 @@
 {"rule-digest": "acc7931f4dddbc85",
  "parts": [
-  {"id": "num", "text": "a numeric or integer item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "edited", "text": "an alphanumeric or national numeric-edited item is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the result is integer or numeric as the item is", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the greatest algebraic value of argument-1", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the greatest algebraic value of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "an alphanumeric argument (a numeric-edited item of usage display) is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument (a numeric-edited item of usage national) is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric argument that is no integer is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type-int", "text": "the function is of type integer for an integer argument", "observable": "yes", "restricts": "no"},
+  {"id": "type-num", "text": "the function is of type numeric for an argument with decimal places", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_33-T1_3", "test-digest": "ff22ebc4bd401b43", "shows": ["edited", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_5-T22_28", "test-digest": "d70c3c8f5dfc0dae", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb6377_move_folded_integer_function_to_alphanumeric", "test-digest": "5429d8499061f6bb", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_33-T1_3", "test-digest": "ff22ebc4bd401b43", "shows": ["value", "nat", "type-num"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_5-T22_28", "test-digest": "d70c3c8f5dfc0dae", "shows": ["value", "int", "num", "type-num"], "how": "read", "reader": "opus"},
+  {"test": "algebraic_functions_of_edited_items", "test-digest": "688a87ff2ed68e91", "shows": ["value", "anum", "nat", "num", "type-num"], "how": "read", "reader": "opus"},
+  {"test": "pb6377_move_folded_integer_function_to_alphanumeric", "test-digest": "5429d8499061f6bb", "shows": ["value", "int", "type-int"], "how": "read", "reader": "opus"},
+  {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["value", "int", "type-int"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["value", "int", "type-int"], "how": "read", "reader": "opus"}]}

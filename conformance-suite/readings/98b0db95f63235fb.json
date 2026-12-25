@@ -3,5 +3,8 @@
   {"id": "factory", "text": "the data item shall be described with the FACTORY phrase", "observable": "yes", "restricts": "yes"},
   {"id": "subclass", "text": "class-name-1 shall reference the same class or a subclass of the class specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_35_2-13-legal", "test-digest": "d78f43fd57add851", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-receiver-without-factory", "test-digest": "f17c06bcb9a48a88", "shows": ["factory"], "how": "read", "reader": "opus"},
-  {"test": "pb451-classname-sender-superclass-name", "test-digest": "aaa86849edd27722", "shows": ["subclass"], "how": "read", "reader": "opus"}]}
+  {"test": "pb451-classname-sender-receiver-without-factory-control", "test-digest": "056575f27ff242aa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-superclass-name", "test-digest": "aaa86849edd27722", "shows": ["subclass"], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-superclass-name-control", "test-digest": "217677ef1470db67", "shows": [], "how": "read", "reader": "opus"}]}

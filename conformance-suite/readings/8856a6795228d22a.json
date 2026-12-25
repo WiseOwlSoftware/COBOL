@@ -3,8 +3,16 @@
   {"id": "sequential", "text": "format 1: NEXT, PREVIOUS or neither, INTO, ADVANCING ON LOCK, IGNORING LOCK, retry-phrase, WITH LOCK, AT END, NOT AT END, END-READ", "observable": "yes", "restricts": "no"},
   {"id": "sequential-no-lock", "text": "format 1: WITH NO LOCK", "observable": "yes", "restricts": "no"},
   {"id": "random", "text": "format 2: INTO, WITH LOCK, WITH NO LOCK, KEY data-name and record-key-name, INVALID KEY, NOT INVALID KEY, END-READ", "observable": "yes", "restricts": "no"},
-  {"id": "random-lock", "text": "format 2: IGNORING LOCK and the retry-phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "random-lock", "text": "format 2: IGNORING LOCK and the retry-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "without-on", "text": "ADVANCING LOCK without the optional word ON", "observable": "yes", "restricts": "no"},
+  {"id": "without-at", "text": "END and NOT END without the optional word AT", "observable": "yes", "restricts": "no"},
+  {"id": "without-key", "text": "INVALID and NOT INVALID without the optional word KEY", "observable": "yes", "restricts": "no"},
+  {"id": "without-is", "text": "KEY data-name without the optional word IS", "observable": "yes", "restricts": "no"},
+  {"id": "without-with", "text": "LOCK and NO LOCK without the optional word WITH", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_29_1", "test-digest": "db1dd8537de72d02", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["sequential", "random"], "how": "read", "reader": "sonnet"},
-  {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": ["sequential", "sequential-no-lock", "random", "random-lock"], "how": "read", "reader": "sonnet"}]}
+  {"test": "file-record-pointer-keyed-round-trip", "test-digest": "779cdf923ee61cde", "shows": ["sequential", "random", "without-is"], "how": "read", "reader": "opus"},
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["sequential", "random"], "how": "read", "reader": "opus"},
+  {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": ["sequential", "sequential-no-lock", "random", "random-lock", "without-on"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["sequential", "random", "without-at", "without-key"], "how": "read", "reader": "opus"},
+  {"test": "read_next_with_lock_and_no_lock", "test-digest": "849e90cfbb7bc4e0", "shows": ["sequential", "sequential-no-lock", "without-with"], "how": "read", "reader": "opus"}]}

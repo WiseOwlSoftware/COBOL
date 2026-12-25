@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb88-string-into-refmod
       *> rules: [SR-14.9.43.3-4, 2014-SR-14.9.39.2-4,
-      *>    2002-SR-14.8.39.2-3, 1985-SR-VI.6.25.3-3]
+      *>    2002-SR-14.8.39.2-3, 1985-SR-VI.6.25.3-3,
+      *>    1985-SR-IV.4.3.8.4.3-3]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb88-string-into-refmod-control
       *> source-format: fixed

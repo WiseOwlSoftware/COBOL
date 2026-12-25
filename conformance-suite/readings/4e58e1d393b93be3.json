@@ -3,4 +3,4 @@
   {"id": "delete", "text": "43 for DELETE", "observable": "yes", "restricts": "no"},
   {"id": "rewrite", "text": "43 for REWRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "delete_rewrite_without_read_43", "test-digest": "e85236324401694d", "shows": ["delete", "rewrite"], "how": "read", "reader": "opus"}]}
+  {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["delete", "rewrite"], "how": "read", "reader": "opus"}]}

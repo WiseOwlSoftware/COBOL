@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: fmt_14_9_43_2_sender_groups_and_optional_words
-*> rules: [FMT-14.9.43.2, 2002-FMT-14.8.39.1]
+*> rules: [FMT-14.9.43.2, 2002-FMT-14.8.39.1, 2014-FMT-14.9.39.1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> 2023:14.9.43.2 (2014:14.9.39.1; 2002:14.8.39.1): several sending operands before one DELIMITED BY, a second group without the
       *> phrase, the optional words BY, WITH and ON left out, and the POINTER phrase.
@@ -21,10 +20,10 @@
                OVERFLOW DISPLAY "OV"
                NOT OVERFLOW DISPLAY "FITS"
            END-STRING
-           DISPLAY R " " P
+           DISPLAY R " " P (1:1)
            MOVE 9 TO P
            STRING "XY" DELIMITED BY SIZE INTO R WITH POINTER P
                ON OVERFLOW DISPLAY "OV"
            END-STRING
-           DISPLAY R " " P
+           DISPLAY R " " P (1:1)
            STOP RUN.

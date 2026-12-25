@@ -3,4 +3,7 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1182-string-non-integer-sender", "test-digest": "4f1a0365847a6253", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "string-delimiter-with-p-symbol", "test-digest": "0dd5d390a1ec9467", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "string-non-integer-delimiter", "test-digest": "271d98dcdce61300", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "string-non-integer-delimiter-control", "test-digest": "83231c736c99977b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "string-sender-with-p-symbol", "test-digest": "8b61b1b41bfc2953", "shows": ["rule"], "how": "read", "reader": "opus"}]}

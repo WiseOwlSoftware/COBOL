@@ -1,8 +1,21 @@
 {"rule-digest": "c1986a982a3e035a",
  "parts": [
-  {"id": "any", "text": "an item of any usage is taken as stored, valid for its usage or not", "observable": "yes", "restricts": "no"},
-  {"id": "excl", "text": "index, message-tag, object reference and pointer usages are refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "any", "text": "an item of any other usage is taken as stored", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "contents that are not valid for the usage are taken", "observable": "yes", "restricts": "no"},
+  {"id": "excl-index", "text": "usage index is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "excl-message-tag", "text": "usage message-tag is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "excl-object", "text": "usage object reference is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "excl-pointer", "text": "usage pointer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "excl-function-pointer", "text": "usage function-pointer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "excl-program-pointer", "text": "usage program-pointer is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "convert-from-any-of-an-index-item", "test-digest": "36cee8072f03fffe", "shows": ["excl"], "how": "read", "reader": "sonnet"},
-  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["any"], "how": "read", "reader": "sonnet"}]}
+  {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "convert-from-any-of-a-function-pointer-item", "test-digest": "ac020aa20b457ba9", "shows": ["excl-function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "convert-from-any-of-a-pointer-item", "test-digest": "8b6ca0d5ffa484f8", "shows": ["excl-pointer"], "how": "read", "reader": "opus"},
+  {"test": "convert-from-any-of-a-program-pointer-item", "test-digest": "a1cac39bb20d4c2c", "shows": ["excl-program-pointer"], "how": "read", "reader": "opus"},
+  {"test": "convert-from-any-of-an-index-item", "test-digest": "36cee8072f03fffe", "shows": ["excl-index"], "how": "read", "reader": "opus"},
+  {"test": "convert-from-any-of-an-object-reference", "test-digest": "557f4a4e625c2e5f", "shows": ["excl-object"], "how": "read", "reader": "opus"},
+  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["any", "invalid"], "how": "read", "reader": "opus"},
+  {"test": "convert_from_any_beside_a_message_tag_control", "test-digest": "f836c3f951c26ac2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "convert_from_any_beside_references_control", "test-digest": "4e2e15706540874a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "message-tag-refused-convert-any", "test-digest": "99bd967dd4e7c732", "shows": ["excl-message-tag"], "how": "read", "reader": "opus"}]}

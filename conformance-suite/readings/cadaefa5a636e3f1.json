@@ -4,4 +4,8 @@
   {"id": "factory", "text": "The value of literal-1 shall be the name of a method defined in the factory interface of object-class-name-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_22_2-3", "test-digest": "d95b819474c1d4c4", "shows": ["factory"], "how": "read", "reader": "opus"},
-  {"test": "pb1136-invoke-class-name-identifier-2", "test-digest": "55f3c4b17503d801", "shows": ["literal"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_22_2-3-control", "test-digest": "f261e6aacc84bf50", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_23_3-3", "test-digest": "63b840fd5715986d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "invoke_literal_method_every_receiver", "test-digest": "fbd4d52e6cb0614a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1136-invoke-class-name-identifier-2", "test-digest": "55f3c4b17503d801", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb1136-invoke-class-name-identifier-2-control", "test-digest": "f7d08667378782c7", "shows": [], "how": "read", "reader": "opus"}]}
