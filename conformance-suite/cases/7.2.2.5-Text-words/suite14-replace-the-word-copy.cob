@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14-replace-the-word-copy
       *> rules: [GR-7.2.2.5-p1, 2014-GR-7.2.1.4-p1, SR-7.2.4.3-3,
-      *>    2014-SR-7.2.3.2-3, 2002-SR-7.1.3.2-3]
+      *>    2014-SR-7.2.3.2-3, 2002-SR-7.1.3.2-3,
+      *>    2002-GR-7.1.1.4-3]
       *> flag: {kind: syntax, at: {from: 2002},
       *>    why: "Syntax rule 3 of the REPLACE statement"}
       *> control: replace_a_word_by_display

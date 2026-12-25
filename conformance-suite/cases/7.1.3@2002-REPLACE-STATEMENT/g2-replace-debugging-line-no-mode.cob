@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-replace-debugging-line-no-mode
       *> rules: [2002-SR-7.1.3.2-1, 2002-SR-7.1.3.2-3,
-      *>     2002-SR-7.1.3.2-5, 2002-SR-7.1.3.2-10]
+      *>     2002-SR-7.1.3.2-5, 2002-SR-7.1.3.2-10, 2002-GR-6.2.7-p3,
+      *>    2002-GR-7-p7]
       *> accept: [2002]
       *> source-format: fixed
       *>---

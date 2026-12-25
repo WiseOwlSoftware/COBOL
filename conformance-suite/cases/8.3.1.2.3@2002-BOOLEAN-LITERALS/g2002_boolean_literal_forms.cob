@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002_boolean_literal_forms
       *> rules: [2002-FMT-8.3.1.2.3.1, 2002-SR-8.3.1.2.3.2-1,
-      *>    2014-FMT-8.3.1.2.3.1]
+      *>    2014-FMT-8.3.1.2.3.1, 2002-SR-8.3.1.2-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

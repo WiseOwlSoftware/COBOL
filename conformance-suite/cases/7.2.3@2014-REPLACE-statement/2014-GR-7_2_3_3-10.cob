@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-7_2_3_3-10
-      *> rules: [2014-GR-7.2.3.3-10, 2014-FMT-7.2.3.1]
-      *> accept: [2014]
+      *> rules: [2014-GR-7.2.3.3-10, 2014-FMT-7.2.3.1,
+      *>    2002-GR-7.1.3.3-10]
+      *> accept: [2002, 2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:7.2.3.3 GR10 (REPLACE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

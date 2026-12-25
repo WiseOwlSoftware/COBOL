@@ -1,19 +1,21 @@
       *>--- conformance-case
       *> id: 2014-SR-8_3_1_1-5-3
-      *> rules: [2014-SR-8.3.1.1-5]
+      *> rules: [2002-SR-8.3.1.1-5, 2014-SR-8.3.1.1-5, SR-8.3.2.1-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-8_3_1_1-5-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.3.1.1 SR5 (Character-strings). A refusal: the rule
-      *> forbids line 5 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0901 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r5 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.3.1.1 SR5: "Intrinsic-function-names may be used as
+      *> user-defined words and system-names, except for — intrinsic
+      *> function names LENGTH, RANDOM, SIGN, and SUM; and — intrinsic
+      *> function names identified in a function-specifier in the
+      *> REPOSITORY paragraph." SIGN is one of the four.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SR5-SIGN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 SIGN PIC X VALUE "A".
+<<     01 SIGN PIC X VALUE "A".
        PROCEDURE DIVISION.
            DISPLAY "OK".
            STOP RUN.

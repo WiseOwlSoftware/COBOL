@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1367_define_general_format_alternatives
-*> rules: [FMT-7.3.11.2, 2014-FMT-7.3.9.1]
+*> rules: [FMT-7.3.11.2, 2014-FMT-7.3.9.1, 2002-FMT-7.2.9.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

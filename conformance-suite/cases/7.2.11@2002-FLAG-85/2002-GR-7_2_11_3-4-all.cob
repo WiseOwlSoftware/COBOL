@@ -2,19 +2,24 @@
 *> id: 2002-GR-7_2_11_3-4-all
 *> rules: [2002-GR-7.2.11.3-4, 2014-GR-7.3.12.3-4]
 *> accept: [2002, 2014]
+*> flag: {kind: directive, at: [2002, 2014]}
+*> control: flag_85_all_control
 *> source-format: free
 *>---
-*> §2002:7.2.11.3 GR4: the words after FLAG-85 name the syntax to
-*> diagnose, and ALL (GR4 a) applies every option. One construct of
-*> each of b) to k) is written; the case states the ZERO-LENGTH one
-*> (k), and Flag85DirectiveTests states each option's warning and its
-*> control. The program displays 12.
+*> §2002:7.2.11.3 GR4 a: "ALL: All of the options apply." The program
+*> has a construct of nearly every option after the directive; the
+*> marked line holds the one of NUMVAL (GR4 g), which the word ALL alone
+*> turns on.
+*> The marked line is flagged and the program gives its result all the
+*> same. Fails if the compiler reports no diagnostic at the marked line
+*> that it does not report for the control.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. W6F854.
->>FLAG-85 ALL
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SPECIAL-NAMES.
+    ALPHABET A0 IS NATIVE
+>>FLAG-85 ALL
     ALPHABET A1 IS STANDARD-1
     ALPHABET A2 IS STANDARD-2.
 DATA DIVISION.
@@ -45,10 +50,10 @@ PROCEDURE DIVISION.
     MOVE ED TO NUM
     DIVIDE DA BY DB GIVING DQ REMAINDER DR
     COMPUTE R1 = FUNCTION MAX (FUNCTION RANDOM (3) 2)
-    MOVE X40 TO N2
-    COMPUTE NV = FUNCTION NUMVAL ("12")
+    COMPUTE NV = FUNCTION NUMVAL ("12") *> <<
     SET VG-OK TO TRUE
     MOVE VG TO X40
+    DISPLAY "[" X40 (1:4) "]"
     MOVE NV TO NV-E
     DISPLAY NV-E
     STOP RUN.
