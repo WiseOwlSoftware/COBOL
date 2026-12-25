@@ -1,6 +1,6 @@
 ---
 title: "COBOL0829"
-description: "An overriding method's parameter declarations, returning item or exceptions do not conform to the method it overrides: they shall obey the rules of conformance…"
+description: "The parameter declarations, returning item or exceptions of an overriding method do not conform to the method it overrides, or those of an interface's method…"
 sidebar:
   order: 47
 ---
@@ -18,7 +18,7 @@ sidebar:
 - **Rule:** ISO [§2023:11.7.3 SR9](../../../standard/2023/clause-11/#11-7-3-sr9) / [§2023:9.3.8.2.3](../../../standard/2023/clause-9/#9-3-8-2-3)
 - **At `--std 85`:** Object orientation (class, interface and method definitions, properties, object references, object views, INVOKE, inline method invocation, SELF, SUPER and the predefined object references) is not in ANSI X3.23-1985, so at --std 85 the edition gate refuses the construct this rule governs; the 1985 text has no rule of it.
 
-An overriding method's parameter declarations, returning item or exceptions do not conform to the method it overrides: they shall obey the rules of conformance according to [§2023:9.3.8.2.3](../../../standard/2023/clause-9/#9-3-8-2-3), Conformance between interfaces.
+The parameter declarations, returning item or exceptions of an overriding method do not conform to the method it overrides, or those of an interface's method prototype to the prototype of the name the interface inherits: they shall obey the rules of conformance according to [§2023:9.3.8.2.3](../../../standard/2023/clause-9/#9-3-8-2-3), Conformance between interfaces.
 <!-- /generated:summary -->
 
 ## Cause and fix
@@ -32,6 +32,11 @@ arguments the superclass method declares, so the override must accept the same o
 method's, "the parameter declarations, returning item, and exceptions that may be raised on the procedure division
 header shall obey the rules of conformance according to 9.3.8.2.3, Conformance between interfaces"
 ([§2023:9.3.8.2.3](../../../standard/2023/clause-9/#9-3-8-2-3)).
+
+An interface that declares a method prototype of a name it inherits is asked the same rule: the prototype conforms to
+the inherited one, because "The inheriting interface shall always conform to each of the inherited interfaces"
+([§2023:9.3.10](../../../standard/2023/clause-9/#9-3-10)). COBOL 2002 refuses such a prototype whatever its parameters
+are ([COBOL2761](../cobol2761/)).
 
 To fix it, describe each parameter and the returning item of the overriding method exactly as the inherited method
 describes them. If the method needs different parameters, give it another name: it is then a new method, not an

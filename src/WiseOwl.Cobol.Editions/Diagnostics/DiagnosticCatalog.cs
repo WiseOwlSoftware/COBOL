@@ -8364,9 +8364,9 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2761 — an interface's method PROTOTYPE redeclares one it inherits. ISO §2023:11.7.3
     /// SR4 b): "if this method definition is contained in an interface definition, no inherited method prototype shall
-    /// have the same method resolution signature as the method prototype declared by this method definition". SR2 forbids
-    /// OVERRIDE in a prototype, so there is no legal spelling of a redeclaration. The interface twin of the class arm's
-    /// SR4 a) (COBOL0837).</summary>
+    /// have the same method resolution signature as the method prototype declared by this method definition"; COBOL-2002 compares the
+    /// names (§2002:11.6.2 SR4 b)). SR2 forbids OVERRIDE in a prototype, so there is no legal spelling of a redeclaration. A prototype of another
+    /// signature is legal from COBOL-2014 on when it conforms (COBOL0829). The interface twin of the class arm's SR4 a) (COBOL0837).</summary>
     public static readonly DiagnosticDescriptor InterfacePrototypeRedeclaresInherited = new(
         "COBOL2761", "interface-prototype-redeclares-inherited", DiagnosticSeverity.Error,
         "An interface's method prototype has the same method resolution signature as a method prototype it inherits. "
@@ -8830,12 +8830,12 @@ public static class DiagnosticCatalog
     // a member of it. The id is retired, never reallocated.
 
     /// <summary>COBOL0829 — an overriding method's procedure division header does not conform to the overridden
-    /// method's (§2023:11.7.3 SR9, by the rules of §2023:9.3.8.2.3 asked through
+    /// method's, or that of a prototype to the one its interface inherits under the name (§2023:11.7.3 SR9, by the rules of §2023:9.3.8.2.3 asked through
     /// <c>OoConformance.MethodConformanceMismatches</c>). The message names each mismatch.</summary>
     public static readonly DiagnosticDescriptor OverrideSignatureMismatch = new(
         "COBOL0829", "override-signature-mismatch", DiagnosticSeverity.Error,
-        "An overriding method's parameter declarations, returning item or exceptions do not conform to the method it "
-        + "overrides: they shall obey the rules of conformance according to §2023:9.3.8.2.3, Conformance between "
+        "The parameter declarations, returning item or exceptions of an overriding method do not conform to the method it "
+        + "overrides, or those of an interface's method prototype to the prototype of the name the interface inherits: they shall obey the rules of conformance according to §2023:9.3.8.2.3, Conformance between "
         + "interfaces.",
         "ISO §2023:11.7.3 SR9 / §2023:9.3.8.2.3",
         No1985Rule: No1985Oo);
