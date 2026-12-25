@@ -122,12 +122,13 @@ so it moves to the alphanumeric item as characters, aligned at the left and padd
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+8 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445_signed_literal_forms`
 - `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1445_signed_literal_leftmost_sign`
 - `conformance-suite/cases/8.3.3.3.2-Fixed-point-numeric-literals/pb1446_comma_point_literal_value_and_size`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/g85_bf01_02`
+- `conformance-suite/cases/IV.4.2.2.2@1985-Literals/numeric-literal-size-is-its-digits-85`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb5924-numeric-literal-18-digits-85`
 - `conformance-suite/cases/IV.4.2.2.2@1985-Literals/pb7028_literal_types_85`
 - `conformance-suite/cases/IV.4.2.2@1985-Character-Strings/1985-GR-IV_4_2_2_2-p1`
