@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2014-AR-15_42_2-1
-      *> rules: [2014-AR-15.42.2-1, 2014-FMT-15.42.1]
-      *> accept: [2014]
-      *> requires: [A.4.12]
+      *> rules: [2014-AR-15.42.2-1, 2014-FMT-15.42.1, 2002-AR-15.36.2-1,
+      *>    AR-15.46.3-1]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.42.2 AR1 (INTEGER-OF-DATE function). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_ord_of_a_national_argument
-      *> rules: [RV-15.70.4-2, 2002-RV-15.57.3-2, 2014-RV-15.65.3-2]
+      *> rules: [RV-15.70.4-2, 2002-RV-15.57.3-2, 2014-RV-15.65.3-2,
+      *>    2002-RV-15.5-T22.52]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

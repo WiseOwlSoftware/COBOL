@@ -28,6 +28,10 @@ public sealed class Condition88
     /// comparison spelling <see cref="Name"/> (a 2002 stand-in), else <see cref="Name"/>.</summary>
     public string DisplayName => WrittenName ?? Name;
 
+    /// <summary>The words a diagnostic names this level-88 entry with: its condition-name, or, for a content-validation
+    /// entry that writes none, the item it validates.</summary>
+    internal string Subject => Name.Length == 0 ? $"the content-validation entry of '{Parent.DisplayName}'" : $"condition-name '{DisplayName}'";
+
     /// <summary>The conditional variable (the immediately superior data item the condition tests).</summary>
     public required DataItem Parent { get; init; }
 

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb485-level-50-linkage
       *> rules: [2002-SR-13.16.31.2-5, 2014-SR-13.18.33.2-5,
-      *>    SR-13.18.33.3-5, SR-8.5.1.3.2-p1, 2014-SR-8.5.1.2.1-p1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-13.18.33.3-5, SR-8.5.1.3.2-p1, 2014-SR-8.5.1.2.1-p1,
+      *>    1985-SR-VI.5.7.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb485-level-50-linkage-ok
       *> source-format: fixed
       *>---
@@ -18,8 +19,8 @@
        PROGRAM-ID. PB485N2.
        DATA DIVISION.
        LINKAGE SECTION.
-       01  L-REC PIC X(4).
-<<     50  L-BAD PIC X(3).
+       01  G.
+<<     50  X PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "OK"

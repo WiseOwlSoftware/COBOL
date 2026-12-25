@@ -1,15 +1,16 @@
-*>--- conformance-case
-*> id: pb843-range-identifier-alphabet-numeric
-*> rules: [SR-14.9.13.3-3, 2014-SR-14.9.12.2-3]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB843. `WS-LO THRU WS-HI IN AL` - the trailing IN AL names an ALPHABET (8.3.2.2: a word is
-      *> only one type of user-defined word, so it is not a qualifier), so it is 14.9.13.2's
-      *> `[ IN alphabet-name-1 ]` phrase and 14.9.13.3 SR3 governs it: "Alphabet-name-1 may be specified only
-      *> when the literals or identifiers specified in the THROUGH phrase are of class alphabetic,
-      *> alphanumeric, or national." WS-LO and WS-HI are numeric. Before PB843 the phrase was read as a
-      *> qualifier and the verdict was COBOL1639 on 'WS-HIINAL' - the phrase's own rule never ran.
+      *>--- conformance-case
+      *> id: pb843-range-identifier-alphabet-numeric
+      *> rules: [2002-SR-14.8.12.2-3, 2014-SR-14.9.12.2-3,
+      *>    SR-14.9.13.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb843-range-identifier-alphabet-numeric-ok
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.13.3 (§2014:14.9.12.2, §2002:14.8.12.2) SR3: an
+      *> alphabet-name "may be specified only when" the operands of the
+      *> THROUGH phrase are of class alphabetic, alphanumeric or
+      *> national. These are numeric. The control makes them
+      *> alphanumeric. Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB843NEG2.
        ENVIRONMENT DIVISION.
@@ -23,8 +24,7 @@
        01 WS-HI PIC 9 VALUE 7.
        PROCEDURE DIVISION.
        MAIN-P.
-           EVALUATE WS-N
-               WHEN WS-LO THRU WS-HI IN AL DISPLAY "IN"
+<<         EVALUATE WS-N WHEN WS-LO THRU WS-HI IN AL DISPLAY "IN"
                WHEN OTHER                  DISPLAY "OUT"
            END-EVALUATE
            STOP RUN.

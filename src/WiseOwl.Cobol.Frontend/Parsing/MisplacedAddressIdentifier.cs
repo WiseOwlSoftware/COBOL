@@ -16,11 +16,6 @@ namespace WiseOwl.Cobol.Frontend.Parsing;
 /// </summary>
 internal static class MisplacedAddressIdentifier
 {
-    /// <summary>The words §2023:13.18.60.3 SR8 and SR9 share, the statements of <see cref="VerbsWithNoPointer"/> being on neither list.</summary>
-    private const string ReferencedOnlyIn = "\"may be referenced explicitly only in a CALL statement, an INITIALIZE statement, an INVOKE "
-        + "statement, a SET statement, a relation condition, a procedure division header, the argument list of an inline invocation of a "
-        + "method\" and the other places listed there (";
-
     /// <summary>The verbs whose own operand positions reach this class (an operand of an expression inside one is asked first).</summary>
     private static readonly int[] VerbsWithNoPointer = [Core.COMPUTE, Core.GO, Core.PERFORM, Core.RAISE, Core.SEND];
 
@@ -54,13 +49,13 @@ internal static class MisplacedAddressIdentifier
     {
         Core.PROGRAM => ("program-address-identifier",
             edition.CiteRuleFrom2002("§2002:8.4.2.12.3 GR1", "§2023:8.4.3.13.4 GR1", y2014: "§2014:8.4.2.13.3 GR1"),
-            "a program-pointer data item " + ReferencedOnlyIn
+            "\"" + ExplicitReferenceLists.ProgramPointer + "\" ("
                 + edition.CiteRuleFrom2002("§2002:13.16.58.2 SR7", "§2023:13.18.60.3 SR8", y2014: "§2014:13.18.60.2 SR8") + ")"),
         Core.FUNCTION => ("function-address-identifier",
             edition.CiteRuleFrom2002("§2023:8.4.3.12.4 GR1", "§2023:8.4.3.12.4 GR1", y2014: "§2014:8.4.2.12.3 GR1"), null),
         Core.IDENTIFIER => ("data-address-identifier",
             edition.CiteRuleFrom2002("§2002:8.4.2.11.3 GR1", "§2023:8.4.3.11.4 GR1", y2014: "§2014:8.4.2.11.3 GR1"),
-            "a data-pointer data item " + ReferencedOnlyIn
+            "\"" + ExplicitReferenceLists.DataPointer + "\" ("
                 + edition.CiteRuleFrom2002("§2002:13.16.58.2 SR8", "§2023:13.18.60.3 SR9", y2014: "§2014:13.18.60.2 SR9") + ")"),
         _ => null,
     };

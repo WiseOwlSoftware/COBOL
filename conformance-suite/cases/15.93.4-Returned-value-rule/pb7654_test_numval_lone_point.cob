@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7654_test_numval_lone_point
-      *> rules: [RV-15.93.4-1, AR-15.67.3-2]
+      *> rules: [RV-15.93.4-1, AR-15.67.3-2,
+      *>    2014-AR-15.62.2-2]
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

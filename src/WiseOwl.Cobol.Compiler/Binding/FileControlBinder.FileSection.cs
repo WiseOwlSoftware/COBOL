@@ -155,7 +155,10 @@ public sealed partial class FileControlBinder
             // entries or constant entries shall be associated with the file description entry for a report file."
             // Asked after the clause loop because the REPORT clause may follow any other clause (a record asked about
             // earlier would compile, and a WRITE of it would inject a line into the report output).
+            // Reported at the first of the entries, which is the forbidden text: the file description entry itself is legal.
             if (file.IsReportFile && fd.dataDescriptionEntry() is { Length: > 0 } entries)
+            {
+                using var forbidden = Edition.At(entries[0]);
                 Edition.Error(DiagnosticCatalog.ReportFileRecordEntry, $"file description entry '{name}' specifies a "
                     + $"REPORT clause and has {entries.Length} record description or constant "
                     + $"entr{(entries.Length == 1 ? "y" : "ies")} subordinate to it — "
@@ -164,6 +167,7 @@ public sealed partial class FileControlBinder
                         y2002: "§2002:13.3.4.2 SR7: \"No record description entries or constant entries shall be associated with the file description entry for a report file.\"",
                         y2014: "§2014:13.4.4.2 SR7: \"No record description entries or constant entries shall be associated with the file description entry for a report file.\"")
                     + " Remove them; the report's lines come from its REPORT SECTION description.");
+            }
             // §2023:13.16.3 SR7's FD half — every WRITTEN record of an EXTERNAL / GLOBAL FD has a data-name
             // (DataBinder.ClausePlacement.cs). Before the implied record, which is not written.
             ScreenFileRecordEntryNames(file);

@@ -1,27 +1,49 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_47_2-15
-      *> rules: [2002-SR-14.8.47.2-15, 2014-SR-14.9.47.2-15]
+      *> rules: [SR-14.9.51.3-15, 2014-SR-14.9.47.2-15,
+      *>     2002-SR-14.8.47.2-15, 1985-SR-VII.4.7.3-5]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: write-advancing-refusal-control
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.47.2 SR15 (WRITE statement). A refusal: the rule
-      *> forbids line 14 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL7737 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> ISO 14.9.51.3: "Integer-1 shall be positive or zero." The
+      *> marked line breaks it: integer-1 is negative.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ADVNEG.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SUITE-FEATURE IS TOF.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT PRT-FILE ASSIGN TO "PRTOUT".
+           SELECT P ASSIGN TO "ADVNEGP.dat".
+           SELECT L ASSIGN TO "ADVNEGL.dat".
        DATA DIVISION.
        FILE SECTION.
-       FD PRT-FILE.
-       01 PRT-REC PIC X(20).
+       FD P.
+       01 P-REC PIC X(4).
+       FD L LINAGE IS 20 LINES.
+       01 L-REC PIC X(4).
+       WORKING-STORAGE SECTION.
+       01 NI PIC 9 VALUE 1.
+       01 NV PIC 9V9 VALUE 1.5.
+       01 XN PIC X VALUE "2".
        PROCEDURE DIVISION.
-           OPEN OUTPUT PRT-FILE.
-           MOVE "HELLO" TO PRT-REC.
-           WRITE PRT-REC AFTER ADVANCING -1 LINES.
-           CLOSE PRT-FILE.
+       M1.
+           OPEN OUTPUT P L.
+           MOVE "AAAA" TO P-REC L-REC.
+           WRITE P-REC AFTER ADVANCING TOF.
+           WRITE P-REC AFTER ADVANCING NI LINES.
+<<         WRITE P-REC AFTER ADVANCING -1 LINES.
+           WRITE L-REC AFTER ADVANCING PAGE
+           END-WRITE.
+           WRITE L-REC AFTER ADVANCING 1 LINE
+               AT END-OF-PAGE CONTINUE
+           END-WRITE.
+           WRITE L-REC AFTER ADVANCING 1 LINE
+               NOT AT END-OF-PAGE CONTINUE
+           END-WRITE.
+           CLOSE P L.
+           DISPLAY "OK".
            STOP RUN.

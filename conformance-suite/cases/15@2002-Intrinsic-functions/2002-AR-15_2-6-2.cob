@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_2-6-2
-      *> rules: [2002-AR-15.2-6]
+      *> rules: [2002-AR-15.2-6, 2002-RV-15.5-T22.50,
+      *>    2002-RV-15.5-T22.71]
       *> accept: [2002]
       *> source-format: fixed
       *>---

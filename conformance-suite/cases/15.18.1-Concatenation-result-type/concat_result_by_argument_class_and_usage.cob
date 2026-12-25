@@ -2,7 +2,8 @@
 *> id: concat_result_by_argument_class_and_usage
 *> rules: [RV-15.18.1-T1.1, RV-15.18.1-T1.2, RV-15.18.1-T1.3,
 *>    RV-15.18.1-T1.4, RV-15.18.1-T1.5, RV-15.18.1-T1.6, FMT-15.18.2,
-*>    AR-15.18.3-2, RV-15.18.4-2, RV-15.18.4-3, RV-15.18.4-4]
+*>    AR-15.18.3-2, RV-15.18.4-2, RV-15.18.4-3, RV-15.18.4-4,
+*>    AR-15.18.3-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

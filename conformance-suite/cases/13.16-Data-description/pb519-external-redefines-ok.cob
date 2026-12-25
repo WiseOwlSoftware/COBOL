@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb519-external-redefines-ok
-      *> rules: [2002-SR-13.14.2-5, 2014-SR-13.16.2-5, SR-13.16.3-5]
-      *> accept: {from: 2002}
+      *> rules: [2002-SR-13.14.2-5, 2014-SR-13.16.2-5, SR-13.16.3-5,
+      *>    1985-SR-X.4.3.3-3]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of pb519-external-redefines:

@@ -1,29 +1,85 @@
-*>--- conformance-case
-*> id: pb815-raising-factory-presence-mismatch
-*> rules: [SR-14.9.18.3-4, 2014-SR-14.9.17.2-4]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB815 -- ISO 14.9.18.3 SR4 a): "the presence or absence of the FACTORY phrase is the same in
-      *> the data description entry of identifier-1 as in the RAISING phrase of the procedure division header
-      *> of the containing source element".  The header lists CN815A WITHOUT the FACTORY phrase; identifier-1
-      *> is described FACTORY OF CN815A.  The class matches, the FACTORY axis does not -> COBOL4211 (SR4a).
-      *> Before PB815 this axis could not be written on the header end at all (RAISING cobolWord+).
+      *>--- conformance-case
+      *> id: pb815-raising-factory-presence-mismatch
+      *> rules: [SR-14.9.18.3-4, 2014-SR-14.9.17.2-4]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: strong14-goback-object-legal
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.18.3 SR4: "Identifier-1 shall be an object
+      *> reference, subject to the following constraints:" a) requires
+      *> the same presence of FACTORY: XFCA has it, and the header
+      *> specifies S14GCA without it. (§2014:14.9.17.2 SR4 likewise.)
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PN815A.
+       PROGRAM-ID. S14GOM.
+       PROCEDURE DIVISION.
+           DISPLAY "GOBACK RAISING OBJECT"
+           GOBACK.
+       END PROGRAM S14GOM.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14GCA.
+       END CLASS S14GCA.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14GCF.
+       END CLASS S14GCF.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14GCC.
+       END CLASS S14GCC.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. S14GIA.
+       PROCEDURE DIVISION.
+       METHOD-ID. PING.
+       PROCEDURE DIVISION.
+       END METHOD PING.
+       END INTERFACE S14GIA.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. S14GIX.
+       END INTERFACE S14GIX.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14GCB INHERITS FROM S14GCA.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS CN815A.
+           CLASS S14GCA
+           CLASS S14GCC.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 A USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION RAISING S14GCA. GOBACK RAISING A.
+       END METHOD M.
+       END OBJECT.
+       END CLASS S14GCB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14GOS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS S14GCA
+           CLASS S14GCB
+           CLASS S14GCC
+           CLASS S14GCF
+           INTERFACE S14GIA
+           INTERFACE S14GIX.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 F USAGE OBJECT REFERENCE FACTORY OF CN815A.
-       PROCEDURE DIVISION RAISING CN815A.
-       MAIN-P.
-           SET F TO CN815A.
-           GOBACK RAISING F.
-       END PROGRAM PN815A.
-
-       IDENTIFICATION DIVISION.
-       CLASS-ID. CN815A.
-       END CLASS CN815A.
+       01 XSUB USAGE OBJECT REFERENCE S14GCB.
+       01 XOTHER USAGE OBJECT REFERENCE S14GCC.
+       01 XFCA USAGE OBJECT REFERENCE FACTORY OF S14GCA.
+       01 XCF USAGE OBJECT REFERENCE S14GCF.
+       01 XFCF USAGE OBJECT REFERENCE FACTORY OF S14GCF.
+       01 XIA USAGE OBJECT REFERENCE S14GIA.
+       01 XIX USAGE OBJECT REFERENCE S14GIX.
+       01 XU USAGE OBJECT REFERENCE.
+       01 XN PIC X(4).
+       PROCEDURE DIVISION RAISING S14GCA FACTORY OF S14GCF S14GIA.
+       P1.
+<<         GOBACK RAISING XFCA.
+       P2.
+           GOBACK RAISING XFCF.
+       P3.
+           GOBACK RAISING XIA.
+       END PROGRAM S14GOS.

@@ -1,17 +1,14 @@
       *>--- conformance-case
       *> id: pb153-allocate-restricted-returning-untyped
-      *> rules: [SR-14.9.3.3-4, 2014-SR-14.9.3.2-4]
+      *> rules: [2002-SR-14.8.3.2-4, 2014-SR-14.9.3.2-4, SR-14.9.3.3-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb153-allocate-restricted-returning-untyped-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO 14.9.3.3 SR4 - THE CONVERSE OF SR5, AND A SEPARATE ARM:
-      *> "If data-name-2 references a restricted data-pointer,
-      *> data-name-1 shall be specified and shall reference a typed
-      *> data item, and the data item referenced by data-name-2 shall
-      *> be restricted to the type of data-name-1." Here the RETURNING
-      *> pointer is restricted to TPT but the based item is untyped,
-      *> so the restriction can never be satisfied. A fixture for SR5
-      *> alone would leave this direction unproven.
+      *> §2023:14.9.3.3 (§2014:14.9.3.2, §2002:14.8.3.2) SR4: where
+      *> data-name-2 is a restricted data-pointer, data-name-1 shall
+      *> reference a typed data item. W is not typed. The control types
+      *> it. Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB153N2.
        DATA DIVISION.
@@ -23,5 +20,5 @@
        01 P TYPE PTR-T.
        PROCEDURE DIVISION.
        MAIN.
-           ALLOCATE W RETURNING P.
+<<         ALLOCATE W RETURNING P.
            STOP RUN.

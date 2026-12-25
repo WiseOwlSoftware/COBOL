@@ -1,23 +1,35 @@
       *>--- conformance-case
       *> id: pb8105-divide-operand-identifier
-      *> rules: [SR-14.9.12.3-1, 2002-SR-14.8.11.2-1,
-      *>     2014-SR-14.9.11.2-1]
+      *> rules: [SR-14.9.12.3-1, 2014-SR-14.9.11.2-1,
+      *>    2002-SR-14.8.11.2-1, 1985-SR-VI.6.11.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: strong14-divide-operands-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> 2002:14.8.11.2 SR1, 2014:14.9.11.2 SR1 and 2023:14.9.12.3 SR1:
-      *> "Identifier-1 and identifier-2 shall reference an elementary
-      *> data item of category numeric."
-      *> The operand stands in the statement's own format, not in an
-      *> arithmetic expression, so the message cites this rule
-      *> (kb/Work PB8105).
+      *> §2023:14.9.12.3 SR1: "Identifier-1 and identifier-2 shall
+      *> reference an elementary data item of category numeric." (The
+      *> 2014 and 2002 DIVIDE statements state the same, and 1985:
+      *> "Each identifier must refer to an elementary numeric item",
+      *> except after GIVING or REMAINDER, where numeric edited is
+      *> allowed too, and "Each literal must be a numeric literal".)
+      *> Identifier-1 is alphanumeric. Fails if the marked line is
+      *> accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB8105A.
+       PROGRAM-ID. S14DIV.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 N PIC 9(4) VALUE 100.
-       01 E PIC Z9.
+       01 A PIC 99 VALUE 2.
+       01 B PIC 99 VALUE 8.
+       01 Q PIC 99.
+       01 R PIC 99.
+       01 QE PIC Z9.
+       01 X PIC XX VALUE "12".
+       01 G.
+           05 G1 PIC 99 VALUE 2.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           DIVIDE E INTO N
-           STOP RUN.
+       MAIN-P.
+<<         DIVIDE X INTO B.
+           DIVIDE A INTO B GIVING Q REMAINDER R.
+           DIVIDE 2 INTO 8 GIVING QE.
+           DISPLAY "DIVIDE".
+           EXIT PROGRAM.

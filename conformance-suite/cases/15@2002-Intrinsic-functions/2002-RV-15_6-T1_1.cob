@@ -1,14 +1,12 @@
       *>--- conformance-case
       *> id: 2002-RV-15_6-T1_1
-      *> rules: [2002-RV-15.6-T1.1]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.47-T1.4, 2014-RV-15.55-T1.4]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.6 Table 1 row 1 (Intrinsic functions). An output test:
-      *> the program must translate and run at 2002 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Type integer of MAX for integer arguments (§2002:15.47 Table 1
+      *> row 4): it stands as the argument of FACTORIAL, which shall be
+      *> an integer. Of type numeric the reference is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T1.
        DATA DIVISION.

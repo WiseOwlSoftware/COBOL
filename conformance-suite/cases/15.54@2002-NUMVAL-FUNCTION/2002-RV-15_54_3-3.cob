@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-RV-15_54_3-3
-      *> rules: [2002-RV-15.54.3-3, 2014-RV-15.62.3-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-RV-15.54.3-3, 2014-RV-15.62.3-2,
+      *>    RV-15.67.4-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.54.3 RV3 (NUMVAL function). An output test: the

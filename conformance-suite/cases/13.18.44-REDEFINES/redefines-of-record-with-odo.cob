@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: redefines-of-record-with-odo
       *> rules: [SR-13.18.44.3-5, 2014-SR-13.18.44.2-5,
-      *>    2002-SR-13.16.42.2-6]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.42.2-6, 1985-SR-VI.5.10.3-5]
+      *> flag: {kind: syntax, at: {from: 85}, conflict: "the OCCURS DEPENDING entry T and the entry B, which redefines the record that holds it"}
       *> control: redefines_of_record_with_fixed_table
       *> source-format: fixed
       *>---
@@ -21,7 +21,7 @@
        01  N PIC 9 VALUE 2.
        01  A.
 <<         05  T PIC X OCCURS 1 TO 4 TIMES DEPENDING ON N.
-       01  B REDEFINES A PIC X(4).
+<<     01  B REDEFINES A PIC X(4).
        PROCEDURE DIVISION.
        MAIN-P.
            STOP RUN.

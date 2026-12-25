@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb952-argument-domain-checking-at-85
-*> rules: [AR-15.8.3-2, AR-15.10.3-2]
+*> rules: [AR-15.8.3-2]
 *> source-format: free
 *> portable: unverified
 *>---

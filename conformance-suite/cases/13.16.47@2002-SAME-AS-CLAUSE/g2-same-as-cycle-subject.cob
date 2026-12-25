@@ -2,7 +2,7 @@
       *> id: g2-same-as-cycle-subject
       *> rules: [SR-13.18.49.3-3, 2014-SR-13.18.49.2-3,
       *>    2002-SR-13.16.47.2-3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "A1 and B1, each of whose SAME AS clauses references the other"}
       *> control: same_as_without_a_cycle
       *> source-format: fixed
       *>---
@@ -19,7 +19,7 @@
        PROGRAM-ID. G2SAC05.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  A1 SAME AS B1.
+<<     01  A1 SAME AS B1.
 <<     01  B1 SAME AS A1.
        PROCEDURE DIVISION.
            DISPLAY "RAN"

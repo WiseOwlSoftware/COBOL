@@ -1,45 +1,39 @@
-*>--- conformance-case
-*> id: l1c37-write-auto-with-lock
-*> rules: [SR-14.9.51.3-22, 2014-SR-14.9.47.2-21]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.51.3 SR22 — WRITE WITH LOCK under LOCK MODE AUTOMATIC
-      *> Rule: "If automatic locking has been specified for the write
-      *>   file, neither the WITH LOCK phrase nor the WITH NO LOCK
-      *>   phrase shall be specified."
-      *>   cite.py --check 14.9.51.3 "If automatic locking has been
-      *>   specified for the write file, neither the WITH LOCK phrase
-      *>   nor the WITH NO LOCK phrase shall be specified"
-      *>   -> OK  §2023:14.9.51.3 SR22  (Syntax rules)
-      *> The file specifies LOCK MODE IS AUTOMATIC and the WRITE carries
-      *> WITH LOCK; everything else is valid (format 2 on a relative file,
-      *> SR3), so the only reason to reject is SR22. The lock phrases
-      *> are COBOL-2002 introductions, hence no 85 leg.
+      *>--- conformance-case
+      *> id: l1c37-write-auto-with-lock
+      *> rules: [SR-14.9.51.3-22, 2014-SR-14.9.47.2-21,
+      *>     2002-SR-14.8.47.2-21]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: write-lock-phrase-refusal-control
+      *> requires: [A.4.7]
+      *> source-format: fixed
+      *>---
+      *> ISO 14.9.51.3: "If automatic locking has been specified for
+      *> the write file, neither the WITH LOCK phrase nor the WITH NO
+      *> LOCK phrase shall be specified." The marked line breaks it:
+      *> WITH LOCK, and automatic locking is specified for A.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C37G.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RELF ASSIGN TO "L1C37G.REL"
+           SELECT A ASSIGN TO "L1C37GA.dat"
                ORGANIZATION IS RELATIVE
-               ACCESS MODE IS RANDOM
-               RELATIVE KEY IS RK
                LOCK MODE IS AUTOMATIC.
+           SELECT M ASSIGN TO "L1C37GM.dat"
+               ORGANIZATION IS RELATIVE
+               LOCK MODE IS MANUAL.
        DATA DIVISION.
        FILE SECTION.
-       FD RELF.
-       01 RREC.
-           05 RDATA PIC X(4).
-       WORKING-STORAGE SECTION.
-       01 RK PIC 9(4).
+       FD A.
+       01 A-REC PIC X(4).
+       FD M.
+       01 M-REC PIC X(4).
        PROCEDURE DIVISION.
        M1.
-           OPEN I-O RELF
-           MOVE 1 TO RK
-           MOVE "R001" TO RDATA
-           WRITE RREC WITH LOCK
-               INVALID KEY DISPLAY "INVALID"
-           END-WRITE
-           CLOSE RELF
+           OPEN OUTPUT M.
+           MOVE "AAAA" TO M-REC.
+<<         WRITE A-REC WITH LOCK.
+           WRITE M-REC WITH NO LOCK.
+           CLOSE M.
+           DISPLAY "OK".
            STOP RUN.

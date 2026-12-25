@@ -1,14 +1,13 @@
       *>--- conformance-case
       *> id: 2002-RV-15_51-T1_5
-      *> rules: [2002-RV-15.51-T1.5]
+      *> rules: [2002-RV-15.78.3-3, 2014-RV-15.90.3-5]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.51 Table 1 row 5 (Intrinsic functions). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> UPPER-CASE of three national letters returns three characters
+      *> (§2002:15.78.3 RV3): the correspondence of the letters is one
+      *> to one, so the length is that of the argument. A length
+      *> counted in bytes is greater.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NATFN.
        DATA DIVISION.

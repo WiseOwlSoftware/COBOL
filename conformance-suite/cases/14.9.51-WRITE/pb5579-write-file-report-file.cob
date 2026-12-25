@@ -1,23 +1,32 @@
       *>--- conformance-case
       *> id: pb5579-write-file-report-file
-      *> rules: [SR-14.9.51.3-12, 2014-SR-14.9.47.2-12]
+      *> rules: [SR-14.9.51.3-12, 2014-SR-14.9.47.2-12,
+      *>     2002-SR-14.8.47.2-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: write-file-kind-refusal-control
+      *> requires: [A.4.11, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB5579 - §2002:14.8.47.2 SR12 "The file description entry associated with the write file shall not contain
-      *> the REPORT clause" (§2023:14.9.51.3 SR12): WRITE FILE names a report file. Expected: COBOL2577.
+      *> ISO 14.9.51.3: "The file description entry associated with the
+      *> write file shall not contain the REPORT clause and shall not
+      *> be a sort-merge file description entry." The marked line
+      *> breaks it: the file description entry of RPF has a REPORT
+      *> clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P5579R01.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F ASSIGN TO "P5579R01.dat" ORGANIZATION IS SEQUENTIAL.
-           SELECT RPF ASSIGN TO "r.dat" ORGANIZATION IS SEQUENTIAL.
+           SELECT F ASSIGN TO "P5579R01F.dat".
+           SELECT RPF ASSIGN TO "P5579R01RPF.dat".
+           SELECT SW ASSIGN TO "P5579R01SW.dat".
        DATA DIVISION.
        FILE SECTION.
        FD F.
-       01 R PIC X(10).
+       01 F-REC PIC X(10).
        FD RPF REPORT IS RPT.
+       SD SW.
+       01 SW-REC PIC X(10).
        WORKING-STORAGE SECTION.
        01 W10 PIC X(10) VALUE "EXACT-TEN!".
        REPORT SECTION.
@@ -25,6 +34,10 @@
        01 LN TYPE DETAIL LINE PLUS 1.
           05 COLUMN 1 PIC X(3) VALUE "ABC".
        PROCEDURE DIVISION.
-       MAIN.
-           WRITE FILE RPF FROM W10.
+       M1.
+           OPEN OUTPUT F.
+<<         WRITE FILE RPF FROM W10.
+           WRITE F-REC FROM W10.
+           CLOSE F.
+           DISPLAY "OK".
            STOP RUN.

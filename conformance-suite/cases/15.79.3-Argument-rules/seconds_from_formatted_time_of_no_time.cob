@@ -1,0 +1,51 @@
+*>--- conformance-case
+*> id: seconds_from_formatted_time_of_no_time
+*> rules: [AR-15.79.3-4, 2014-AR-15.74.2-4]
+*> accept: {from: 2014}
+*> requires: [A.3-46, A.4.12]
+*> source-format: free
+*>---
+*> With a time format the content of argument-2 is a time in that format
+*> (§2023:15.79.3 AR4). 23:59:59 is one, 86399 seconds after midnight.
+*> The hour 25, the minute 60, a letter and a time of the other form are
+*> none: an incorrect value of the argument sets EC-ARGUMENT-FUNCTION
+*> (§2023:15.3 p5).
+>>TURN EC-ARGUMENT-FUNCTION CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SFFTTIME.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 T6 PIC X(6).
+01 T8 PIC X(8).
+01 R PIC 9(5).
+01 X REDEFINES R PIC X(5).
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-ARGUMENT-FUNCTION.
+H-P.
+    DISPLAY "  INCORRECT".
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+MAIN-P.
+    MOVE "235959" TO T6
+    COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss" T6)
+    DISPLAY T6 " " X
+    MOVE "250000" TO T6
+    DISPLAY T6
+    COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss" T6)
+    MOVE "126000" TO T6
+    DISPLAY T6
+    COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss" T6)
+    MOVE "12A000" TO T6
+    DISPLAY T6
+    COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hhmmss" T6)
+    MOVE "12:00:01" TO T8
+    COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hh:mm:ss" T8)
+    DISPLAY T8 " " X
+    MOVE "12.00.01" TO T8
+    DISPLAY T8
+    COMPUTE R = FUNCTION SECONDS-FROM-FORMATTED-TIME("hh:mm:ss" T8)
+    DISPLAY "END"
+    STOP RUN.

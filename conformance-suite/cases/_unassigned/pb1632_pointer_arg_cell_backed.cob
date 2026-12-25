@@ -20,6 +20,7 @@
        01 WQ USAGE POINTER.
        01 PP USAGE PROGRAM-POINTER.
        01 BP USAGE POINTER BASED.
+       01 WA USAGE POINTER.
        PROCEDURE DIVISION.
       *>   a pointer holding its own address, BY CONTENT
            SET WP TO ADDRESS OF WP
@@ -38,7 +39,10 @@
            SET WQ TO ADDRESS OF PP
            CALL "PB1632P" AS NESTED USING BY CONTENT PP
       *>   a BASED pointer, BY CONTENT then BY REFERENCE
-           ALLOCATE BP
+      *>   13.18.60.3 SR9 admits a data-pointer in ALLOCATE's RETURNING
+      *>   phrase alone, so BP is based over allocated bytes by SET
+           ALLOCATE 8 CHARACTERS INITIALIZED RETURNING WA
+           SET ADDRESS OF BP TO WA
            SET BP TO ADDRESS OF WQ
            CALL "PB1632T" AS NESTED USING BY CONTENT BP
            CALL "PB1632N" AS NESTED USING BY REFERENCE BP

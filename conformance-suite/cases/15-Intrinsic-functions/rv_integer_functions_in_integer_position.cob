@@ -2,7 +2,7 @@
       *> id: rv_integer_functions_in_integer_position
       *> rules: [RV-15.22.1-p2, RV-15.36.1-p2, RV-15.37.1-p2,
       *>    RV-15.43.1-T1.2, RV-15.45.1-p2, RV-15.47.1-p2,
-      *>    RV-15.48.1-p2, RV-15.58.1-T1.2]
+      *>    RV-15.48.1-p2, RV-15.58.1-T1.2, FMT-15.43.2, FMT-15.58.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

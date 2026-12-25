@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: current_date_is_the_date_and_time_of_the_system
-*> rules: [RV-15.21.1-p1, FMT-15.21.2]
-*> accept: {from: 2023}
+*> rules: [RV-15.21.1-p1, FMT-15.21.2, 2014-RV-15.18-p1,
+*>    2002-RV-15.16-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:15.21.1: "a 21-character alphanumeric value that represents

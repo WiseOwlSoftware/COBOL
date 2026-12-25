@@ -1,0 +1,8 @@
+NUMVAL          2.5
+NUMVAL-C        2.5
+NUMVAL-C 2      7.0
+NUMVAL-F        2.5
+TEST-NUMVAL     0.0
+TEST-NUMVAL-C   0.0
+TEST-NUMVAL-C 2 0.0
+TEST-NUMVAL-F   0.0

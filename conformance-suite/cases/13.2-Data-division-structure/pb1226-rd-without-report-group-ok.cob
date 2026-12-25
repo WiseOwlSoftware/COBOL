@@ -2,7 +2,8 @@
 *> id: pb1226-rd-without-report-group-ok
 *> rules: [FMT-13.2.1, FMT-13.8.2, GR-13.8.1-p1, SR-13.8.4-p2,
 *>    2014-FMT-13.2.1, 2014-SR-13.8.3-p2, 2014-GR-13.8-p1,
-*>    2014-FMT-13.8.1]
+*>    2014-FMT-13.8.1,
+*>    2002-SR-13.7.3-p2]
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free

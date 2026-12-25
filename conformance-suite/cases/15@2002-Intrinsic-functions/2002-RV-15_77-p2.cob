@@ -1,14 +1,13 @@
       *>--- conformance-case
       *> id: 2002-RV-15_77-p2
-      *> rules: [2002-RV-15.77-p2]
+      *> rules: [2002-RV-15.74-p2, 2014-RV-15.84-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.77 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Type integer of TEST-DAY-YYYYDDD (§2002:15.74 p2): it is the
+      *> leftmost position of a reference modification. Day 367 is in
+      *> error, so the value is 2 and the character the second; 2004060
+      *> is a valid day and gives 0.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INTTYPE.
        DATA DIVISION.

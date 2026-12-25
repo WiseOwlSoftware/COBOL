@@ -1,0 +1,18 @@
+LENGTH    1
+LENGTH N  1
+NO EXCEPTION, SPACES
+LOCATION   [Nam-Main; Start-Up OF Upper-S; ]
+LOCATION-N [Nam-Main; Start-Up OF Upper-S; ]
+A LINE FOLLOWS
+LOCATION   [Nam-None; ; ]
+LOCATION-N [Nam-None; ; ]
+A LINE FOLLOWS
+LOCATION   [Nam-Para; Only-Para; ]
+LOCATION-N [Nam-Para; Only-Para; ]
+A LINE FOLLOWS
+LOCATION   [Nam-Sect; Only-Sect; ]
+LOCATION-N [Nam-Sect; Only-Sect; ]
+A LINE FOLLOWS
+LOCATION   [Nam-Prop; Back-Para; ]
+LOCATION-N [Nam-Prop; Back-Para; ]
+A LINE FOLLOWS

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: calendar_date_month_bounds
-      *> rules: [GR-15.3.1.3-p2]
+      *> rules: [GR-15.3.1.3-p2, 2014-GR-15.3.1.1.2-p2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

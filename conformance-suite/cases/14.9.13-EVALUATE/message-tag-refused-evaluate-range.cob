@@ -1,14 +1,15 @@
-*>--- conformance-case
-*> id: message-tag-refused-evaluate-range
-*> rules: [SR-14.9.13.3-4]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB4740 - a message tag (USAGE MESSAGE-TAG, ISO 13.18.60.4 GR9: class and category message-tag) in a position its rules refuse.
-      *> ISO 14.9.13.3 SR4: "The two operands in a range-expression shall be of the same class and shall not be of
-      *> class boolean, message-tag, object, or pointer." (cite.py --check 14.9.13.3 OK, SR 4.)
-      *> Both ends of the range are message tags.
-      *> Refused at 2023, where USAGE MESSAGE-TAG exists (8.9; Annex E.2 item 25); below it the entry draws the COBOL0900 introduction gate (pb916-message-tag-introduction).
+      *>--- conformance-case
+      *> id: message-tag-refused-evaluate-range
+      *> rules: [SR-14.9.13.3-4]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: message-tag-refused-evaluate-range-ok
+      *> requires: [A.3-4]
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.13.3 (§2014:14.9.12.2, §2002:14.8.12.2) SR4: the
+      *> operands of a range-expression shall not be of class
+      *> message-tag. The control writes no range. Fails if the marked
+      *> line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NEGMESSAGETAGREFUSEDEVALUATERANGE.
        DATA DIVISION.
@@ -18,6 +19,6 @@
        01 U PIC X(8).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           EVALUATE T WHEN T THRU T DISPLAY "A" END-EVALUATE
+<<         EVALUATE T WHEN T THRU T DISPLAY "A" END-EVALUATE
            STOP RUN.
        END PROGRAM NEGMESSAGETAGREFUSEDEVALUATERANGE.
