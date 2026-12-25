@@ -18,7 +18,6 @@
   {"test": "move-high-value-to-numeric", "test-digest": "42c6fd0d203f6f02", "shows": ["numeric", "high-value"], "how": "read", "reader": "opus"},
   {"test": "move-low-value-to-numeric", "test-digest": "47d6ec1760ec8ef7", "shows": ["numeric", "low-value"], "how": "read", "reader": "opus"},
   {"test": "move-quote-to-numeric", "test-digest": "c3972b1c7554bbec", "shows": ["numeric", "quote"], "how": "read", "reader": "opus"},
-  {"test": "move-space-to-numeric", "test-digest": "a63fa5b088ffecad", "shows": ["numeric", "space"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-2023", "test-digest": "a01a162b094972ad", "shows": ["numeric", "space"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-edited", "test-digest": "dfb06f1cfb5362dc", "shows": ["numeric-edited", "space"], "how": "read", "reader": "opus"},
   {"test": "obsolete-2023-move-all-digits-integer", "test-digest": "777d684facc8a08c", "shows": ["permitted-literal", "obsolete"], "how": "read", "reader": "opus"}]}

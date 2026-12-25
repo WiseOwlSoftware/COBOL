@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_4_1_1_2-4-2
-      *> rules: [2014-SR-8.8.4.1.1.2-4]
+      *> rules: [2014-SR-8.8.4.1.1.2-4, 2002-SR-8.8.4.1.1.2-4,
+      *>    SR-8.8.4.2.3-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-8_8_4_1_1_2-4-legal-2
       *>---
       *> §2014:8.8.4.1.1.2 SR4 (Relation conditions). A refusal: the
       *> rule forbids line 15 of the program below, and WiseOwl refuses
@@ -23,7 +25,7 @@
            SET OB OF A TO NULL
            SET OB OF B TO NULL
            MOVE 1 TO N OF A N OF B
-           IF A < B
+<<         IF A < B
                DISPLAY "LT T"
            ELSE
                DISPLAY "LT F"

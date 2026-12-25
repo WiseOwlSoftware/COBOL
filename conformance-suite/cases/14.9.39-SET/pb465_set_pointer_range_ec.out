@@ -3,4 +3,6 @@ SIZE=EC-SIZE-ADDRESS
 B=[C]
 RANGE=EC-RANGE-PTR                   
 C=[C]
+RANGE=EC-RANGE-PTR                   
+C2=[C]
 D=[A]

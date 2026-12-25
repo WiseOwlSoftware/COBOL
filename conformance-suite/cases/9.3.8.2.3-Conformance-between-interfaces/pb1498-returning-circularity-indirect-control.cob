@@ -1,0 +1,64 @@
+*>--- conformance-case
+*> id: pb1498-returning-circularity-indirect-control
+*> rules: [GR-9.3.8.2.3-5, 2014-GR-9.3.8.1.2-5, 2002-GR-9.3.7.1.2-5]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+      *> The control of pb1498-returning-circularity-indirect: the
+      *> returning item of the interface's method is a universal object
+      *> reference, so it references no interface.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IHOPK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY. CLASS CINDK.
+       PROCEDURE DIVISION.
+       METHOD-ID. H.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R USAGE OBJECT REFERENCE CINDK.
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD H.
+       END INTERFACE IHOPK.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IINDK.
+       PROCEDURE DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION RETURNING R.
+       END METHOD M.
+       END INTERFACE IINDK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. CINDK INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY. CLASS BASE CLASS CINDK INTERFACE IINDK
+           INTERFACE IHOPK.
+       IDENTIFICATION DIVISION.
+       OBJECT. IMPLEMENTS IINDK.
+       PROCEDURE DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 R USAGE OBJECT REFERENCE IHOPK.
+       PROCEDURE DIVISION RETURNING R.
+           SET R TO NULL
+           GOBACK.
+       END METHOD M.
+       END OBJECT.
+       END CLASS CINDK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB1498XK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY. CLASS CINDK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 O USAGE OBJECT REFERENCE CINDK.
+       PROCEDURE DIVISION.
+           INVOKE CINDK "NEW" RETURNING O
+           DISPLAY "OK"
+           STOP RUN.
+       END PROGRAM PB1498XK.

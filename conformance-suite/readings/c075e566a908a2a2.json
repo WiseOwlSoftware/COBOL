@@ -1,5 +1,7 @@
 {"rule-digest": "c075e566a908a2a2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "procedure", "text": "the explicit identification within a procedure division statement", "observable": "yes", "restricts": "no"},
+  {"id": "environment", "text": "the explicit identification in the environment division", "observable": "yes", "restricts": "no"},
+  {"id": "data", "text": "the explicit identification in the data division", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "items_a_statement_refers_to", "test-digest": "6dc1edf258abb4ac", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "items_a_statement_refers_to", "test-digest": "6dc1edf258abb4ac", "shows": ["procedure", "environment", "data"], "how": "read", "reader": "opus"}]}

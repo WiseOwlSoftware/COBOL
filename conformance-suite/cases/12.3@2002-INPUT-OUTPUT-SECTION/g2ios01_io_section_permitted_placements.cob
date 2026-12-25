@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2ios01_io_section_permitted_placements
-      *> rules: [2002-SR-12.3.2-1, 2014-SR-12.4.2-1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-12.3.2-1, 2014-SR-12.4.2-1, SR-12.4.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:12.3.2 SR1 - the input-output section in each of the four

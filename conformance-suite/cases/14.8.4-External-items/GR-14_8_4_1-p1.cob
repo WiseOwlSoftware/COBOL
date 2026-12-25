@@ -2,14 +2,27 @@
       *> id: GR-14_8_4_1-p1
       *> rules: [GR-14.8.4.1-p1]
       *> accept: {from: 2023}
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.8.4.1 (External items). An output test: the program
-      *> must translate and run at 2023 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by inventory-2023 new-09 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.8.4.1: "In order to be able to check the conformance
+      *> of external items between runtime elements, the EC-EXTERNAL
+      *> exception conditions to be checked shall be enabled in both
+      *> the activating and activated runtime elements, which for
+      *> activated runtime elements shall be before the Environment
+      *> division." EX1 has another size in each called program than in
+      *> CO1. §2023:14.9.4.4 GR3 e) sets the condition only if
+      *> "checking for it is enabled for the associated exception in
+      *> both the activated program and activating runtime element", so
+      *> without that no condition exists and the program is called. No
+      *> called program refers to EX1.
+      *> CO2 has no checking, and is called.
+      *> CO3 enables it after its environment division, and is called.
+      *> CO4 enables it before, so its first CALL finds the condition.
+      *> The second CALL of CO4 stands where CO1 has the checking off,
+      *> so CO4 is called.
+      *> Fails if the condition is checked by one element alone (EXC2,
+      *> EXC3 or EXC5), or if it is not found (RAN4 NOT-EXC4).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CO1.
        >>TURN EC-EXTERNAL-FORMAT-CONFLICT CHECKING ON

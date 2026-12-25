@@ -1,7 +1,8 @@
 {"rule-digest": "555f5952838730c8",
  "parts": [
   {"id": "cobol", "text": "ENTRY-CONVENTION IS COBOL", "observable": "yes", "restricts": "no"},
-  {"id": "name", "text": "ENTRY-CONVENTION IS entry-convention-name-1", "observable": "implementor", "restricts": "no", "clause": "§2023:11.9.7.4 GR3", "quote": "When entry-convention-name-1 is specified, the meaning of the entry convention is implementor-defined."}],
+  {"id": "name", "text": "ENTRY-CONVENTION IS entry-convention-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-11_8_5_2-1", "test-digest": "c2f769a952cc674f", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "FMT-11_9_7_2", "test-digest": "8a091dd44997457c", "shows": ["cobol"], "how": "read", "reader": "opus"},
   {"test": "GR-11_9_7_4-1", "test-digest": "317d3d5213f3f382", "shows": ["cobol"], "how": "read", "reader": "opus"}]}

@@ -8,6 +8,7 @@
 *> §2023:14.9.10.4 GR12: "the same as if a separate DELETE FILE statement had been written for each file-name-1 in the same order".
 *> B is present (00, NOT ON EXCEPTION), A is open in another file connector that shares it with no other (62, ON EXCEPTION, GR15), C is absent (05, NOT ON EXCEPTION, GR14):
 *> the phrases run once for each name, in order, and the failure of A does not stop C. The phrases are written NOT first.
+*> The last DELETE FILE leaves the optional word ON out of both phrases: B is present again, so NOT EXCEPTION runs (00).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. DELFEACH.
 ENVIRONMENT DIVISION.
@@ -38,4 +39,10 @@ MAIN.
     OPEN INPUT B
     DISPLAY "B " SB
     DELETE FILE A
+    CLOSE B
+    OPEN OUTPUT B CLOSE B
+    DELETE FILE B
+        EXCEPTION DISPLAY "LEFT " SB
+        NOT EXCEPTION DISPLAY "GONE " SB
+    END-DELETE
     STOP RUN.

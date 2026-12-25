@@ -10,6 +10,9 @@
       *> (from left to right 0110); Y B-XOR Z is 1100, so line 3 is
       *> 1100 (from left to right 1000); B-NOT X is 0011, so line 4 is
       *> 0010 (B-NOT last: 0111); the parentheses of line 5 give 0110.
+      *> In line 6 the innermost parentheses come first: X B-OR Y is
+      *> 1110 and X B-XOR 1111 is 0011, B-AND gives 0010, and B-NOT of
+      *> that is 1101.
       *> Fails if an operation is done in another order.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. BOOLPREC.
@@ -34,6 +37,9 @@
            MOVE R TO RX
            DISPLAY RX
            COMPUTE R = (X B-OR Y) B-AND Z
+           MOVE R TO RX
+           DISPLAY RX
+           COMPUTE R = B-NOT ((X B-OR Y) B-AND (X B-XOR B"1111"))
            MOVE R TO RX
            DISPLAY RX
            STOP RUN.

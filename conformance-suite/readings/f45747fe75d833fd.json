@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb403-exit-perform-outside-perform", "test-digest": "712fca941d615d55", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb403-exit-perform-outside-perform", "test-digest": "712fca941d615d55", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb403-exit-perform-outside-perform-ok", "test-digest": "5fd331f673489635", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb403_exit_placement_context_2002", "test-digest": "f13978f4c19b76f8", "shows": [], "how": "read", "reader": "opus"}]}

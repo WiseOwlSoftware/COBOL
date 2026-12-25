@@ -9,6 +9,7 @@
   {"id": "period", "text": "OPTIONS. with every clause omitted, and the closing period", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-FMT-11_9_1", "test-digest": "3bba6e5b4940dd14", "shows": ["arithmetic", "default-rounded", "entry-convention", "float-binary", "float-decimal", "intermediate-rounding"], "how": "read", "reader": "opus"},
+  {"test": "l1c01_arithmetic_clause_forms", "test-digest": "7e6a916438b45d21", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
   {"test": "pb1508_options_period_bracket", "test-digest": "a080c737ce687b5f", "shows": ["arithmetic", "period"], "how": "read", "reader": "opus"},
   {"test": "pb1510_intermediate_rounding_nearest_even_tie", "test-digest": "e9ca156b34bdded8", "shows": ["arithmetic", "intermediate-rounding"], "how": "read", "reader": "opus"},
   {"test": "pb232_entry_convention_cobol", "test-digest": "04b1728a8b5283e9", "shows": ["entry-convention"], "how": "read", "reader": "opus"}]}

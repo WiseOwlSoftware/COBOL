@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: omitted_in_function_method_and_program
       *> rules: [2002-GR-8.8.4.1.7.3-1, 2002-GR-8.8.4.1.7.3-2,
-      *>    2002-SR-8.4.2.2.2-7, 2002-GR-8.4.2.2.3-6]
+      *>    2002-SR-8.4.2.2.2-7, 2002-GR-8.4.2.2.3-6,
+      *>    2002-SR-8.4.2.2.2-4]
       *> accept: [2002]
       *> source-format: fixed
       *>---

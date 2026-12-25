@@ -3,5 +3,6 @@
   {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.2.2", "quote": "is treated as a literal that maps, in a manner defined by the implementor, to the externalized name of the method to be invoked"}],
  "pairs": [
   {"test": "2002-GR-8_3_1_1_1-L4_2", "test-digest": "42459d6b5551ccb3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c06_entry_convention_oo", "test-digest": "b2fcf3cf5ac926e0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb303_as_module_name_and_invoke", "test-digest": "9efc226a24cbd8e6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1405_universal_externalized_name", "test-digest": "f48fbb0628b97252", "shows": [], "how": "read", "reader": "opus"}]}

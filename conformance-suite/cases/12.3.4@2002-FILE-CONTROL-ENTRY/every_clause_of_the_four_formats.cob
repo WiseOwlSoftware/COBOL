@@ -14,7 +14,9 @@
       *> their forms are allowed is the implementor's.
       *> PADDING CHARACTER (§2002:12.3.4.10.1) is written with a
       *> literal and with a data-name; ORGANIZATION also with
-      *> SEQUENTIAL alone.
+      *> SEQUENTIAL alone. The entry of SQ2 has none of the
+      *> optional words TO, MODE, IS, WITH, CHARACTER, OTHER and
+      *> FILE.
       *> IX: written K003, K001, K002; read in key order, then by
       *> each alternate key: ALT1 is K001's, CC and DD joined are
       *> K003's.
@@ -61,9 +63,12 @@
                PADDING CHARACTER IS "*"
                RESERVE 3
                SHARING WITH ALL OTHER.
-           SELECT SQ2 ASSIGN TO "FC4S2.DAT"
-               PADDING CHARACTER IS PAD-CH
-               FILE STATUS IS FS-SQ2.
+           SELECT SQ2 ASSIGN "FC4S2.DAT"
+               ACCESS SEQUENTIAL
+               LOCK MANUAL LOCK ON RECORD
+               PADDING PAD-CH
+               SHARING ALL
+               STATUS FS-SQ2.
            SELECT SQ3 ASSIGN TO "FC4S3.DAT"
                SEQUENTIAL.
            SELECT SF ASSIGN TO "FC4SF.TMP"
@@ -90,7 +95,7 @@
        01  FS-IX       PIC XX.
        01  FS-RL       PIC XX.
        01  FS-SQ       PIC XX.
-       01  FS-SQ2      PIC XX.
+       01  FS-SQ2      PIC XX VALUE SPACES.
        01  RL-K        PIC 9(4).
        01  PAD-CH      PIC X VALUE "#".
        01  EOF         PIC X.

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: evaluate_range_ends_identifiers_and_expressions
-*> rules: [FMT-14.9.13.2, 2014-FMT-14.9.12.1, 2002-FMT-14.8.12.1]
+*> rules: [FMT-14.9.13.2, 2014-FMT-14.9.12.1, 2002-FMT-14.8.12.1, 2002-GR-14.8.12.3-4,
+*>    2014-GR-14.9.12.3-4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

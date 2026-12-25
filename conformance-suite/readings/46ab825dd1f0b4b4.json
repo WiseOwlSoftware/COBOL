@@ -3,5 +3,6 @@
   {"id": "hexadecimal", "text": "hexadecimal-alphanumeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "one-byte", "text": "one-byte", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-11_9_10_3-1", "test-digest": "d35ab2362e0378bb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb152-options-initialize-fill-literal-not-hex", "test-digest": "5b54894b8461df06", "shows": ["hexadecimal"], "how": "read", "reader": "opus"},
   {"test": "pb152-options-initialize-fill-literal-two-bytes", "test-digest": "f1f4d82ebcd072a3", "shows": ["one-byte"], "how": "read", "reader": "opus"}]}

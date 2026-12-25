@@ -1,15 +1,18 @@
       *>--- conformance-case
       *> id: 2014-GR-14_6_3-p9
-      *> rules: [2014-GR-14.6.3-p9]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.6.3-p9, 2002-GR-14.5.3-p9, GR-14.6.3-p9]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.6.3 p9 (Execution). An output test: the program must
-      *> translate and run at 2014 and DISPLAY exactly the lines its
-      *> .out holds, the outcome the rule requires. Placed from written
-      *> and run by inventory-2014 r32 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.6.3 (§2014:14.6.3, §2002:14.5.3): there is no next
+      *> executable statement "if there are no procedure division
+      *> statements in a program, function, or method. In these cases, an
+      *> implicit GOBACK statement without any optional phrases is
+      *> executed." The function DEF has no procedure division
+      *> statements, so control returns to the statement that references
+      *> it. The value returned is undefined and is not shown.
+      *> Fails if the function is refused or if control does not come
+      *> back.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. DEF.
        DATA DIVISION.

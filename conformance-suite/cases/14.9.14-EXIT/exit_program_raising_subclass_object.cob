@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: exit_program_raising_subclass_object
-*> rules: [SR-14.9.14.3-5, 2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5]
+*> rules: [SR-14.9.14.3-5, 2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5, GR-14.6.13.1.1-p1,
+*>    GR-14.6.13.1.5-L2.1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

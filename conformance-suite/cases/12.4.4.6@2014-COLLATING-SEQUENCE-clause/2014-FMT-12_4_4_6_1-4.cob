@@ -1,18 +1,18 @@
       *>--- conformance-case
       *> id: 2014-FMT-12_4_4_6_1-4
-      *> rules: [2014-FMT-12.4.4.6.1]
-      *> accept: [2014]
+      *> rules: [2014-FMT-12.4.4.6.1, 2002-FMT-12.3.4.6.1]
+      *> accept: [2002, 2014]
       *> requires: [A.3-41]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:12.4.4.6.1 (COLLATING SEQUENCE clause). An output test:
-      *> the program must translate and run at 2014 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r37 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:12.4.4.6.1 (§2002:12.3.4.6.1): IS is an optional word:
+      *> COLLATING SEQUENCE AL. The alphabet AL orders Z before A, so the
+      *> first record in the order of the key is Z, though the native
+      *> sequence of the letters is A before Z.
+      *> Fails if the word is required, or if the clause has no effect
+      *> (A).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. M1.
+       PROGRAM-ID. CSNOIS.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.

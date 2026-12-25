@@ -3,4 +3,4 @@
   {"id": "comma", "text": "the DECIMAL-POINT IS COMMA clause takes part in the match", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_3_5_3-3", "test-digest": "1a1ed0df92481f65", "shows": ["comma"], "how": "read", "reader": "opus"},
-  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

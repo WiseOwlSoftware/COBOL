@@ -1,10 +1,13 @@
 {"rule-digest": "ebb9044ed3c63236",
  "parts": [
-  {"id": "key", "text": "a record is stored, retrieved or deleted by the value of its key", "observable": "yes", "restricts": "no"},
+  {"id": "stored", "text": "a record is stored by the value of its key", "observable": "yes", "restricts": "no"},
+  {"id": "retrieved", "text": "a record is retrieved by the value of a key", "observable": "yes", "restricts": "no"},
+  {"id": "deleted", "text": "a record is deleted by the value of its key", "observable": "yes", "restricts": "no"},
   {"id": "index", "text": "each key has an index of its own that gives access to any record", "observable": "yes", "restricts": "no"},
   {"id": "medium", "text": "the file is on a mass storage device", "observable": "no", "restricts": "no", "clause": "§2023:9.1.7.4", "quote": "An indexed file shall be associated with an indexed physical file that is on a mass storage device."}],
  "pairs": [
-  {"test": "2002-GR-9_1_7_3-p1", "test-digest": "2f0680573c432b3d", "shows": ["key", "index"], "how": "read", "reader": "opus"},
-  {"test": "GR-12_4_5_6_4-2", "test-digest": "adaa03ebd5a530a6", "shows": ["index"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_10_4-5", "test-digest": "7f9fc2399552c098", "shows": ["key"], "how": "read", "reader": "opus"},
-  {"test": "g2rw08_alt_key_order", "test-digest": "c77275b41600cd37", "shows": ["index"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_7_3-p1", "test-digest": "2f0680573c432b3d", "shows": ["stored", "retrieved", "deleted", "index"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_12_4-1", "test-digest": "625d094e95bcb61c", "shows": ["retrieved"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_6_4-2", "test-digest": "adaa03ebd5a530a6", "shows": ["stored", "index"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_10_4-5", "test-digest": "7f9fc2399552c098", "shows": ["stored", "deleted"], "how": "read", "reader": "opus"},
+  {"test": "g2rw08_alt_key_order", "test-digest": "c77275b41600cd37", "shows": ["stored", "retrieved", "index"], "how": "read", "reader": "opus"}]}

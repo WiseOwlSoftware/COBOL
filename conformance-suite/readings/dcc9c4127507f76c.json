@@ -1,5 +1,15 @@
 {"rule-digest": "dcc9c4127507f76c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "several", "text": "several file-names in one statement", "observable": "yes", "restricts": "no"},
+  {"id": "bare", "text": "CLOSE file-name-1 with no phrase", "observable": "yes", "restricts": "no"},
+  {"id": "reel", "text": "REEL", "observable": "yes", "restricts": "no"},
+  {"id": "unit", "text": "UNIT", "observable": "yes", "restricts": "no"},
+  {"id": "removal", "text": "FOR REMOVAL written after REEL or UNIT", "observable": "yes", "restricts": "no"},
+  {"id": "no-removal", "text": "REEL or UNIT without FOR REMOVAL", "observable": "yes", "restricts": "no"},
+  {"id": "for-left-out", "text": "REMOVAL without the optional word FOR", "observable": "yes", "restricts": "no"},
+  {"id": "no-rewind", "text": "WITH NO REWIND", "observable": "yes", "restricts": "no"},
+  {"id": "with-left-out", "text": "a phrase without the optional word WITH", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "WITH LOCK", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2clo08_lock_status_open_mode", "test-digest": "5d0d64dbfb05b91b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["bare", "reel", "unit", "removal", "no-removal", "no-rewind"], "how": "read", "reader": "opus"},
+  {"test": "g2clo08_lock_status_open_mode", "test-digest": "5d0d64dbfb05b91b", "shows": ["several", "bare", "reel", "unit", "removal", "for-left-out", "no-rewind", "with-left-out", "lock"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 *>--- conformance-case
 *> id: class_expanded_using_an_interface
 *> rules: [GR-9.3.12-p1, GR-12.3.8.4-3, 2014-GR-12.3.7.3-3,
-*>    2002-GR-12.2.7.3-3, FMT-11.3.2]
+*>    2002-GR-12.2.7.3-3, FMT-11.3.2, 2002-GR-9.3.12-p1,
+*>    2014-GR-9.3.12-p1, 2002-GR-11.2.3-6, 2014-GR-11.3.3-6,
+*>    GR-11.3.4-6, 2002-SR-11.2.2-9, 2014-SR-11.3.2-8, SR-11.3.3-8]
 *> accept: {from: 2002}
 *> requires: [A.4.10]
 *> source-format: free

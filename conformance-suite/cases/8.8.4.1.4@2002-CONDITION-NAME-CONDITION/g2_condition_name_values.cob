@@ -31,8 +31,10 @@
       *> DERIVATION (GR1: R-*, GR3: M-*, GR2: the rest):
       *>  NV-RNG is -10 THRU -1: NV=-10 T (low end), -1 T (high end),
       *>    0 F, -11 F.
-      *>  NV-MULTI is 3, 7, 11 THRU 20: 7 T (one value), 5 F, 20 T
-      *>    (end of the range among the values), 21 F.
+      *>  NV-MULTI is 3, 7, 11 THRU 20, 30 THRU 39: 7 T (one
+      *>    value), 5 F, 20 T
+      *>    (end of the range among the values), 21 F (between
+      *>    the ranges), 35 T (in the second range), 40 F.
       *>  DV PIC 9V99 = 2.50, 88 VALUE 2.5: equal algebraic values  T
       *>  BN BINARY PIC S9(4) = 7, 88 VALUE 7: usage irrelevant      T
       *>  AX PIC X(4) = "AB", 88 VALUE "AB": "AB" padded = "AB  "    T
@@ -64,7 +66,7 @@
        WORKING-STORAGE SECTION.
        01  NV PIC S9(3).
            88  NV-RNG VALUE -10 THRU -1.
-           88  NV-MULTI VALUE 3 7 11 THRU 20.
+           88  NV-MULTI VALUE 3 7 11 THRU 20 30 THRU 39.
        01  DV PIC 9V99 VALUE 2.50.
            88  DV-25 VALUE 2.5.
        01  BN PIC S9(4) USAGE BINARY VALUE 7.
@@ -97,6 +99,10 @@
            IF NV-MULTI DISPLAY "M3=T" ELSE DISPLAY "M3=F" END-IF
            MOVE 21 TO NV
            IF NV-MULTI DISPLAY "M4=T" ELSE DISPLAY "M4=F" END-IF
+           MOVE 35 TO NV
+           IF NV-MULTI DISPLAY "M5=T" ELSE DISPLAY "M5=F" END-IF
+           MOVE 40 TO NV
+           IF NV-MULTI DISPLAY "M6=T" ELSE DISPLAY "M6=F" END-IF
            IF DV-25 DISPLAY "C1=T" ELSE DISPLAY "C1=F" END-IF
            IF BN-7 DISPLAY "C2=T" ELSE DISPLAY "C2=F" END-IF
            IF AX-AB DISPLAY "C3=T" ELSE DISPLAY "C3=F" END-IF

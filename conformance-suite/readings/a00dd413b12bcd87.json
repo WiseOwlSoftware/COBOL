@@ -2,5 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "delete_file_each_name_its_own_statement", "test-digest": "94b0d3c3d8638744", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "delete_file_each_name_its_own_statement", "test-digest": "f02bb933c8b04b90", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb134_delete_file_format2", "test-digest": "8b9b490b45b30c35", "shows": [], "how": "read", "reader": "opus"}]}

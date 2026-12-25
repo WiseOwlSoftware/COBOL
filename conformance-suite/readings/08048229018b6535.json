@@ -1,9 +1,12 @@
 {"rule-digest": "08048229018b6535",
  "parts": [
-  {"id": "set", "text": "a locking phrase of an input-output statement sets the lock, and without one none is set", "observable": "yes", "restricts": "no"},
-  {"id": "release", "text": "the UNLOCK statement releases it", "observable": "yes", "restricts": "no"}],
+  {"id": "single-set", "text": "a locking phrase sets the lock under single-record locking", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "a statement without a locking phrase sets no lock", "observable": "yes", "restricts": "no"},
+  {"id": "multiple-set", "text": "locking phrases set locks on several records under multiple-record locking", "observable": "yes", "restricts": "no"},
+  {"id": "phrase-release", "text": "a locking phrase of a statement (WITH NO LOCK) releases the lock", "observable": "yes", "restricts": "no"},
+  {"id": "unlock", "text": "the UNLOCK statement releases it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_1_15-p3", "test-digest": "c6f7827cb42474fa", "shows": ["set", "release"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_15-p3", "test-digest": "c6f7827cb42474fa", "shows": ["single-set", "no-phrase", "unlock"], "how": "read", "reader": "opus"},
   {"test": "GR-9_1_16-p3", "test-digest": "9764e0c001289a52", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1c17_lock_mode_manual_explicit_only", "test-digest": "08c3f940f66aa9b7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["set", "release"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c17_lock_mode_manual_explicit_only", "test-digest": "08c3f940f66aa9b7", "shows": ["no-phrase"], "how": "read", "reader": "opus"},
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["single-set", "multiple-set", "phrase-release"], "how": "read", "reader": "opus"}]}

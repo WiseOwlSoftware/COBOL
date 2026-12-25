@@ -1,12 +1,15 @@
 {"rule-digest": "0fa10c9e13c546e4",
  "parts": [
-  {"id": "operands", "text": "format 1: identifier-1 and literal-1, repeated, END-DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "operands", "text": "format 1: identifier-1 and literal-1, one and several", "observable": "yes", "restricts": "no"},
   {"id": "upon", "text": "format 1: UPON mnemonic-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "advancing", "text": "format 1: WITH NO ADVANCING", "observable": "yes", "restricts": "no"},
-  {"id": "screen", "text": "format 2: screen-name-1 with AT LINE, COLUMN or COL, ON EXCEPTION, NOT ON EXCEPTION, END-DISPLAY", "observable": "yes", "restricts": "no"}],
+  {"id": "advancing", "text": "format 1: NO ADVANCING, with and without the optional word WITH", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "format 1: neither UPON nor NO ADVANCING", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "format 1: END-DISPLAY written and left out", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "format 2: screen-name-1 with AT LINE and COLUMN or COL in either order, identifiers and integers, NUMBER written and left out, ON EXCEPTION and NOT ON EXCEPTION, END-DISPLAY", "observable": "yes", "restricts": "no"},
+  {"id": "screen-omitted", "text": "format 2: the AT phrase, LINE, COLUMN and each EXCEPTION phrase left out, and the optional words AT and ON left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-14_8_10_1", "test-digest": "d8aa19652da4c61f", "shows": ["operands"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_10_3-13", "test-digest": "7ceff6ad96e11573", "shows": ["screen"], "how": "read", "reader": "sonnet"},
-  {"test": "display_screen_at_integers", "test-digest": "52b27594bfafadd7", "shows": ["screen"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_device_mnemonic_in_display", "test-digest": "f33385a27085f7f6", "shows": ["upon"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_l1_display_no_advancing", "test-digest": "3074a555247df3d4", "shows": ["operands", "advancing"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-14_8_10_1", "test-digest": "d8aa19652da4c61f", "shows": ["operands", "no-phrase", "end"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_10_3-13", "test-digest": "7ceff6ad96e11573", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "display_screen_at_integers", "test-digest": "52b27594bfafadd7", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "suite14_device_mnemonic_in_display", "test-digest": "f33385a27085f7f6", "shows": ["upon"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1_display_no_advancing", "test-digest": "3074a555247df3d4", "shows": ["operands", "advancing", "no-phrase"], "how": "read", "reader": "opus"}]}

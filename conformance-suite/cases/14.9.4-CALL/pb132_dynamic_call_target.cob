@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb132_dynamic_call_target
-*> rules: [SR-14.9.4.3-1, 2014-SR-14.9.4.2-1]
+*> rules: [SR-14.9.4.3-1, 2014-SR-14.9.4.2-1, 2014-GR-14.9.4.3-3]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

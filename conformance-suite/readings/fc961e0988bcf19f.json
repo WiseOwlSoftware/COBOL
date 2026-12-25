@@ -1,7 +1,14 @@
 {"rule-digest": "fc961e0988bcf19f",
  "parts": [
-  {"id": "arithmetic", "text": "Format 1 (arithmetic-compute), every phrase", "observable": "yes", "restricts": "no"},
-  {"id": "boolean", "text": "Format 2 (boolean-compute), several identifier-2, END-COMPUTE", "observable": "yes", "restricts": "no"}],
+  {"id": "rounded", "text": "Format 1: ROUNDED written for one identifier-1, for each, and for none", "observable": "yes", "restricts": "no"},
+  {"id": "repeated", "text": "Format 1: several identifier-1, and one", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "Format 1: ON SIZE ERROR alone and with NOT ON SIZE ERROR, in either order", "observable": "yes", "restricts": "no"},
+  {"id": "not-size-error", "text": "Format 1: NOT ON SIZE ERROR alone", "observable": "yes", "restricts": "no"},
+  {"id": "no-phrase", "text": "Format 1: neither phrase", "observable": "yes", "restricts": "no"},
+  {"id": "no-on", "text": "Format 1: the optional word ON left out before SIZE ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "END-COMPUTE written and left out in Format 1", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "Format 2: one and several identifier-2, END-COMPUTE written and left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-14_8_7_1", "test-digest": "e44b39eff9360cee", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
-  {"test": "g2cmp04_format_phrases", "test-digest": "62b0932d963cd21a", "shows": ["arithmetic", "boolean"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-14_8_7_1", "test-digest": "e44b39eff9360cee", "shows": ["repeated", "no-phrase"], "how": "read", "reader": "opus"},
+  {"test": "g2cmp04_format_phrases", "test-digest": "62b0932d963cd21a", "shows": ["rounded", "repeated", "size-error", "not-size-error", "no-phrase", "end", "boolean"], "how": "read", "reader": "opus"},
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["no-on"], "how": "read", "reader": "opus"}]}

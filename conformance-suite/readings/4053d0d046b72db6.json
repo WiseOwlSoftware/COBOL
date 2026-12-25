@@ -4,6 +4,7 @@
   {"id": "category", "text": "category alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "section", "text": "defined in the working-storage, local-storage, or linkage section", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2fst01_status_item_sections", "test-digest": "50afcfd8b437a3d1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2fst02-status-item-in-cd-record", "test-digest": "1c1861007ff78c29", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "g85-file-status-in-file-section", "test-digest": "b0be920313fc41c7", "shows": ["section"], "how": "read", "reader": "opus"},
   {"test": "g85-file-status-numeric", "test-digest": "06fd82a3557d3eb9", "shows": ["category"], "how": "read", "reader": "opus"},

@@ -1,7 +1,10 @@
 {"rule-digest": "35d9073d8eb52dee",
  "parts": [
   {"id": "expression", "text": "format 1: arithmetic-expression-1 IS [NOT] POSITIVE, NEGATIVE, ZERO", "observable": "yes", "restricts": "no"},
-  {"id": "standard-float", "text": "format 2: data-name-1 IS [NOT] POSITIVE, NEGATIVE, ZERO", "observable": "yes", "restricts": "no"}],
+  {"id": "expression-without-is", "text": "format 1 with the optional word IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "standard-float", "text": "format 2: data-name-1 IS [NOT] POSITIVE, NEGATIVE, ZERO", "observable": "yes", "restricts": "no"},
+  {"id": "standard-float-without-is", "text": "format 2 with the optional word IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_8_4_7_2", "test-digest": "a5f39bfab9e63798", "shows": ["expression"], "how": "read", "reader": "opus"},
-  {"test": "l1c32_sign_condition_format2", "test-digest": "d0a28e522b309fab", "shows": ["standard-float"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c32_sign_condition_format1", "test-digest": "cce58a402322d37b", "shows": ["expression", "expression-without-is"], "how": "read", "reader": "opus"},
+  {"test": "l1c32_sign_condition_format2", "test-digest": "d0a28e522b309fab", "shows": ["standard-float", "standard-float-without-is"], "how": "read", "reader": "opus"}]}

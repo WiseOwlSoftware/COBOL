@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: GR-12_3_6_4-10
-*> rules: [GR-12.3.6.4-10]
-*> accept: {from: 2023}
+*> rules: [GR-12.3.6.4-10, 2002-GR-12.2.5.3-10, 2014-GR-12.3.5.3-10]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:12.3.6.4 GR10: "When the PROGRAM COLLATING SEQUENCE clause is not specified and the source unit is not contained within a

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_5_2-1
-      *> rules: [2014-SR-14.9.5.2-1]
-      *> accept: [2014]
+      *> rules: [2014-SR-14.9.5.2-1, SR-14.9.5.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2014:14.9.5.2 SR1 (CANCEL statement). An output test: the

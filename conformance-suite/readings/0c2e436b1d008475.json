@@ -1,5 +1,22 @@
 {"rule-digest": "0c2e436b1d008475",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory", "text": "a SELECT clause with no file description entry in the same factory", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "a SELECT clause with no file description entry in the same function", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "a SELECT clause with no file description entry in the same object", "observable": "yes", "restricts": "yes"},
+  {"id": "program", "text": "a SELECT clause with no file description entry in the same program", "observable": "yes", "restricts": "yes"},
+  {"id": "fd", "text": "a file description entry is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "sd", "text": "a sort-merge file description entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-12_4_4_2-3", "test-digest": "7904f129796cf56e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-12_4_4_2-3", "test-digest": "7904f129796cf56e", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_2-3-2", "test-digest": "f5e869c9284ed284", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_2-3-3", "test-digest": "8da46e010ef6f4f5", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_2-3-control", "test-digest": "04d431d17d6c6f6e", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_4_4_2-1-ok", "test-digest": "e0f333c18629a3f5", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_2-3", "test-digest": "dc035aea13555fb0", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "assign_using_in_sort_and_merge", "test-digest": "ce8e330698bc9687", "shows": ["fd", "sd"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": ["fd", "sd"], "how": "read", "reader": "opus"},
+  {"test": "select_in_a_function_and_in_a_program", "test-digest": "8a80436ba3d09bda", "shows": ["fd"], "how": "read", "reader": "opus"},
+  {"test": "w73b-pb1077-select-without-fd", "test-digest": "e0e108979bb5fec7", "shows": ["program"], "how": "read", "reader": "opus"}]}

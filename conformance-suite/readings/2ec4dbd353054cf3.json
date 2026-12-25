@@ -1,7 +1,16 @@
 {"rule-digest": "2ec4dbd353054cf3",
  "parts": [
   {"id": "literal", "text": "Literal-4, if specified", "observable": "yes", "restricts": "yes"},
-  {"id": "name", "text": "program-prototype-name-1, if literal-4 is not specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "name", "text": "program-prototype-name-1, if literal-4 is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "prototype", "text": "the name of a prototype of the compilation group", "observable": "yes", "restricts": "no"},
+  {"id": "definition", "text": "the name of a definition specified previously", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "a name for which the external repository has information", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-12_3_8_4-10", "test-digest": "f3d3b2e7f1ff779d", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-program-names-nothing", "test-digest": "140ffcfbab858fdc", "shows": ["name"], "how": "read", "reader": "opus"},
-  {"test": "pb8551-program-literal-names-nothing", "test-digest": "b65d888933657fc0", "shows": ["literal"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-repository-program-names-nothing-control", "test-digest": "81560bfbfa27352c", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "pb237_program_prototype", "test-digest": "c0eed1360630ce32", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb8551-program-literal-names-nothing", "test-digest": "b65d888933657fc0", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb8551-program-literal-names-nothing-control", "test-digest": "7ec7c3fb43d36826", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": ["external"], "how": "read", "reader": "opus"}]}

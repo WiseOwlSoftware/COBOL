@@ -10,4 +10,4 @@
   {"test": "suite14-group-formal-longer-than-argument", "test-digest": "27a1089a2742c38c", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "suite14-odo-formal-longer-than-argument", "test-digest": "efa3788157684fa6", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "a766a7e89d7286c4", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

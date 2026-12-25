@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_call_overflow_phrase_taken
-      *> rules: [2002-GR-14.8.4.3-3, 2014-GR-14.9.4.3-3]
+      *> rules: [2002-GR-14.8.4.3-3, 2014-GR-14.9.4.3-3,
+      *>    2002-FMT-14.8.4.1, 2014-FMT-14.9.4.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

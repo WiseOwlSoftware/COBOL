@@ -2,6 +2,8 @@
       *> id: fatal_declarative_inside_active_perform
       *> rules: [GR-14.6.3-p8]
       *> accept: {from: 2023}
+      *> requires: [A.3-44, A.3-46]
+      *> termination: error
       *> source-format: fixed
       *>---
       *> §2023:14.6.3: "In the declarative section for a fatal

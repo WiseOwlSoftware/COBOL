@@ -1,6 +1,7 @@
 {"rule-digest": "0d0ce07e24042cec",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "variable", "text": "a record of the variable-length format (RECORD IS VARYING) of zero character positions", "observable": "yes", "restricts": "no"},
+  {"id": "fixed-or-variable", "text": "a record of the fixed-or-variable-length format (RECORD CONTAINS 0 TO n) of zero character positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1409_read_into_zero_length_record_takes_the_literal_substitution", "test-digest": "57e0389d39f772ed", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb721_zero_length_record", "test-digest": "4797bad27bb5b6fc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1409_read_into_zero_length_record_takes_the_literal_substitution", "test-digest": "57e0389d39f772ed", "shows": ["fixed-or-variable"], "how": "read", "reader": "opus"},
+  {"test": "pb721_zero_length_record", "test-digest": "4797bad27bb5b6fc", "shows": ["variable"], "how": "read", "reader": "opus"}]}

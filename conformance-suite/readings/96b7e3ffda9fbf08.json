@@ -10,7 +10,7 @@
   {"test": "GR-8_5_4-2", "test-digest": "cd0c79cff471dcc2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-8_5_4-3", "test-digest": "4fcaa2e4ab7449b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-8_5_4-4", "test-digest": "7dfd7629a9149335", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_4-7", "test-digest": "c0147aadca85bf65", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_4-7", "test-digest": "dbf100cd480e4ac5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb425_zero_length_sender_shapes", "test-digest": "921e317f76e497b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb721_zero_length_record", "test-digest": "4797bad27bb5b6fc", "shows": [], "how": "read", "reader": "opus"}]}

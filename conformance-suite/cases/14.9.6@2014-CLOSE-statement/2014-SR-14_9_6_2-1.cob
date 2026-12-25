@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_6_2-1
-      *> rules: [2002-SR-14.8.6.2-1, 2014-SR-14.9.6.2-1, SR-14.9.6.3-1]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-14.8.6.2-1, 2014-SR-14.9.6.2-1, SR-14.9.6.3-1,
+      *>    2002-GR-9.1.9-p1, 2014-GR-9.1.9-p1, GR-9.1.9-p1]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "The file control entry shows the organization"}
       *> control: 2014-SR-14_9_6_2-1-ok
       *> requires: [A.3-28]
       *> source-format: fixed

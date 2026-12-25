@@ -1,5 +1,10 @@
 {"rule-digest": "e8975bbded6ded8c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "a function-prototype-name that is neither the containing function nor in the REPOSITORY paragraph is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "containing", "text": "the user-function-name of the containing function definition", "observable": "yes", "restricts": "no"},
+  {"id": "repository", "text": "a function prototype specified in the REPOSITORY paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-function-prototype-not-in-repository", "test-digest": "6c09756afad5e6d0", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_3_2_3-3", "test-digest": "d60acdeb43866d5e", "shows": ["repository"], "how": "read", "reader": "opus"},
+  {"test": "g2-function-prototype-name-sources", "test-digest": "c450d6904e8cd0ab", "shows": ["containing", "repository"], "how": "read", "reader": "opus"},
+  {"test": "g2-function-prototype-not-in-repository", "test-digest": "6c09756afad5e6d0", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "g2-function-prototype-not-in-repository-control", "test-digest": "bd225f598e0b0dfd", "shows": ["repository"], "how": "read", "reader": "opus"}]}

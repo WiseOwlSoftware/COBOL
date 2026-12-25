@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: all_literal_beside_a_boolean_literal_and_a_result
       *> rules: [2002-GR-8.3.1.2.5.3-2, 2014-GR-8.3.1.2.5.3-2,
-      *>    GR-8.3.3.6.4-2]
+      *>    GR-8.3.3.6.4-2, 2002-SR-8.3.2-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
