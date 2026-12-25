@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb8070_global_item_of_canceled_program
-*> rules: [GR-14.9.36.4-4, GR-14.9.36.4-3, GR-12.4.6.3.4-5]
+*> rules: [GR-14.9.36.4-4, GR-14.9.36.4-3]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free
+*> portable: unverified
 *>---
 
 *> §2023:14.9.36.4 GR4: "Those data-items whose containing item has been canceled are not restored". G is described in the containing

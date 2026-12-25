@@ -2,7 +2,7 @@
 *> id: apply_commit_of_an_exited_initial_program
 *> rules: [GR-12.4.6.3.4-5]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.4.3]
+*> requires: [A.3-6, A.3-34, A.4.3]
 *> source-format: free
 *>---
 *> §2023:12.4.6.3.4 GR5: "An APPLY COMMIT clause is active when the runtime element in which it is contained has been activated and,

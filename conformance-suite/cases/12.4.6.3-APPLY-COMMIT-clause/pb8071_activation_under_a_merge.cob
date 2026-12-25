@@ -4,6 +4,7 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
 *> §2023:12.4.6.3.4 GR4 "under the control of a file sort or a merge": the merge arm. A15S is not executed. D2 resumes
 *> at the statement after the CALL statement.
