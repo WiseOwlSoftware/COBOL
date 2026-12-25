@@ -193,8 +193,17 @@ DISABLE 15 5
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-input-io-cd`
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-input-output-cd`
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-output-input-cd`
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-output-io-cd`
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-refusal-control`
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-refusal-control-output`
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-refusal-control-terminal`
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-terminal-input-cd`
+- `conformance-suite/cases/A.2.2@2002-DISABLE-STATEMENT/comm-disable-terminal-output-cd`
 - `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/1985-FMT-XIV_3_2_2`
 - `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/1985-GR-XIV_3_2_4-1`
 - `conformance-suite/cases/XIV.3.2@1985-DISABLE-STATEMENT/1985-GR-XIV_3_2_4-1-repeated-destination`

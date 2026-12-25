@@ -805,6 +805,14 @@ public sealed class DataItem
     /// clones the item, at which point the clone's copies ARE registered globally (data-model D17 inc 3).</summary>
     public List<Condition88> Own88s { get; } = [];
 
+    /// <summary>Every level-88 entry of this item: its condition-names (<see cref="Own88s"/>), then the content-validation
+    /// entries that write no condition-name (§2023:13.16.4 GR4). A rule of the VALUE clause of a level-88 entry is asked of
+    /// each of these.</summary>
+    internal IEnumerable<Condition88> Level88Entries =>
+        Validation is { ContentEntries.Count: > 0 } validation
+            ? Own88s.Concat(validation.ContentEntries.Select(static e => e.Values).Where(static v => v.Name.Length == 0))
+            : Own88s;
+
     /// <summary>Where this item's data description entry begins — the diagnostic cursor captured when it was bound,
     /// so a POST-BUILD pass (REDEFINES / RENAMES resolution, ODO, ANY LENGTH, TYPE expansion, …)
     /// can position its diagnostics at the entry: <c>using var _ = Edition.At(item);</c>. Default (unset) for a
