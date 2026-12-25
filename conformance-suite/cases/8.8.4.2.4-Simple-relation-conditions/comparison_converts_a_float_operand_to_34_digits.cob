@@ -17,7 +17,9 @@
       *> intermediate item holds 34: TRUNCATION gives a last digit 2
       *> and NEAREST-AWAY-FROM-ZERO a 3.
       *> An exact comparison finds F unequal to both literals; a
-      *> comparison in binary64 finds it equal to both.
+      *> comparison in binary64 finds it equal to both. The last
+      *> relation of C8CONVT has F as its second operand: it fails if
+      *> only the first operand is converted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C8CONV.
        PROCEDURE DIVISION.
@@ -44,6 +46,8 @@
              DISPLAY "TRUNCATION DIGIT 2" END-IF
            IF F = 8.881784197001252323389053344726563E-16
              DISPLAY "TRUNCATION DIGIT 3" END-IF
+           IF 8.881784197001252323389053344726562E-16 = F
+             DISPLAY "TRUNCATION DIGIT 2, F SECOND" END-IF
            GOBACK.
        END PROGRAM C8CONVT.
        IDENTIFICATION DIVISION.

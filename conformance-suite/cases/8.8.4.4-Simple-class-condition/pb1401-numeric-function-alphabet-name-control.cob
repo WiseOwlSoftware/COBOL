@@ -6,18 +6,19 @@
       *> source-format: fixed
       *>---
       *> The control of pb1401-numeric-function-alphabet-name: the
-      *> function is alphanumeric, and its value A is a character of
-      *> STANDARD-1.
+      *> same program with an alphanumeric function. The letters A and
+      *> B belong to the coded character set of STANDARD-1.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB1401NEGSR3-C.
+       PROGRAM-ID. NUMFUN-C.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
            ALPHABET AL IS STANDARD-1.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF FUNCTION UPPER-CASE("a") IS AL
-               DISPLAY "IN-SET"
+           IF FUNCTION UPPER-CASE ("ab") IS AL
+               DISPLAY "IN THE SET"
+           ELSE
+               DISPLAY "NOT IN THE SET"
            END-IF
-           DISPLAY "DONE"
            STOP RUN.

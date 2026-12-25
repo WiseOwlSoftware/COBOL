@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: object-reference-compared-with-a-data-pointer
-      *> rules: [2002-SR-8.8.4.1.1.2-5, 2014-SR-8.8.4.1.1.2-5]
+      *> rules: [2002-SR-8.8.4.1.1.2-5, 2014-SR-8.8.4.1.1.2-5,
+      *>    SR-8.8.4.2.3-5]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: object-reference-compared-with-a-data-pointer-control
       *>---
       *> §2014:8.8.4.1.1.2 SR5: "Identifier-3 and identifier-4 shall
