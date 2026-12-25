@@ -36,8 +36,8 @@ keeps a merge from reporting conflicts that are only line endings. The first bui
 grammars under `src/WiseOwl.Cobol.Frontend`, so it takes a few minutes; later builds regenerate it only when a grammar
 changes.
 
-The build leaves the compiler at `src/WiseOwl.Cobol.Cli/bin/Debug/net11.0/cobol` (`cobol.exe` on Windows). Build the
-whole solution, not one project: the tests run against the compiler the solution build produced.
+The build leaves the compiler in a folder of its own under `release/Debug/`; `python scripts/toolchain.py compiler` prints
+its path. Build the whole solution, not one project: the tests run against the compiler the solution build produced.
 
 ## Compile and run a program
 

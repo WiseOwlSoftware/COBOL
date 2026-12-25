@@ -1010,6 +1010,20 @@ one request, and a request holds a child slot for its length and frees it after.
 
 **Not done here.** `scripts/guard-compile.sh`, the CLI guard's per-program `dotnet "$CLI" --nist` loop, still starts a cold process per program.
 
+### 3.21 THE RELEASED COMPILER — a build never replaces a compiler that runs (owner decision)
+Windows locks a program's files while it runs, and even a build that changes nothing rewrites files of the CLI's output. A run that starts the compiler
+from the output therefore makes the next build fail. So the last step of a successful build (`CobolRelease`, `src/WiseOwl.Cobol.Cli`) copies the finished
+output to `release/<configuration>/<build>/` at the root of the tree, `<build>` a hash of what the output holds, and names that folder in
+`release/<configuration>/latest`. No release is overwritten: a build that changed something makes a new folder, and a running compiler keeps the one it was
+started from. A failed build leaves `latest` as it was. A release a day old that is not the latest and that no compiler runs from is removed by a later build.
+
+`latest` has one reader per language: `toolchain.compiler` (`python scripts/toolchain.py compiler [--tree DIR]`) and `TestRepo.CobolCommand`; the shell guard
+reads it in `guard_select_compiler`. The suite's runner refuses a compiler that lies in the output of a tree that releases elsewhere.
+
+A CI job builds once and never again, so nothing in it can collide: there the build copies nothing and `latest` names the output itself.
+
+**Never test after a failed build.** The released compiler is the last good one, so a test run after a failed build measures older code: chain them, `build && test`.
+
 ---
 
 ## 4. Standing risks

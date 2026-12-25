@@ -16,7 +16,6 @@ from pathlib import Path
 import selftest_cases
 from scratch_repo import scratch_dir
 from standard_streams import ensure_utf8
-import toolchain
 
 rp = selftest_cases.subject(__file__)   # scripts/orchestrator/run_probe.py
 EXE = sys.executable
@@ -71,7 +70,7 @@ def case_010_every_refusal_exits_2_and_runs_nothing(expect):
         "a compiler that does not exist": (["--root", str(root), "--std", "85", "--exe", str(d / "no.exe"), str(prog)],
                                            "no compiler at"),
         "a checkout with no build": (["--root", str(root), "--std", "85", "--tree", str(d), str(prog)],
-                                     "(build the checkout first)"),
+                                     "no compiler released in"),
         "a configuration without --tree": (["--root", str(root), "--std", "85", "--exe", EXE, "--configuration",
                                             "Release", str(prog)], "needs --tree"),
         "a program that does not exist": (["--root", str(root), "--std", "85", "--exe", EXE, str(d / "none.cob")],
@@ -232,13 +231,10 @@ def case_055_the_run_has_the_suite_adapter_s_environment(expect):
 
 def case_060_a_tree_resolves_its_built_compiler(expect):
     d = scratch_dir("run-probe-tree-")
-    expect.equal("--tree <checkout> names src/WiseOwl.Cobol.Cli/bin/<configuration>/<the target framework>/<cobol>",
-                 rp.compiler_of(d, "Release"),
-                 d / "src" / "WiseOwl.Cobol.Cli" / "bin" / "Release" / toolchain.target_framework() / rp.CLI_NAME)
     status, _, said = _run("--root", str(d / "runs"), "--std", "85", "--tree", str(d), "--configuration", "Release",
                            str(_plant(d, "p.cob", HELLO)))
-    expect("an unbuilt configuration is refused, naming the path it looked for",
-           status == 2 and str(rp.compiler_of(d, "Release")) in said, said)
+    expect("an unbuilt configuration is refused, naming the file it looked for",
+           status == 2 and str(d / "release" / "Release" / "latest") in said, said)
 
 
 if __name__ == "__main__":
