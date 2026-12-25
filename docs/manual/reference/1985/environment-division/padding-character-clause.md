@@ -156,8 +156,16 @@ AT END
 ## Proven by
 
 <!-- generated:proven-by -->
-17 conformance-suite test(s) name a rule of this entry in their header:
+27 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3`
+- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/2002-SR-12_3_4_10_2-3-control`
+- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-in-cd-record`
+- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-in-cd-record-control`
+- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-in-file-section`
+- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-in-file-section-control`
+- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-numeric`
+- `conformance-suite/cases/12.3.4.10@2002-PADDING-CHARACTER-CLAUSE/g2002-padding-item-numeric-control`
 - `conformance-suite/cases/VII.2.3@1985-FILE-CONTROL-ENTRY/pb7031_select_optional_words_omitted_85`
 - `conformance-suite/cases/VII.2.4@1985-ACCESS-MODE-CLAUSE/pb7031_external_file_same_clauses_85`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-FMT-VII_2_7_2`
@@ -171,6 +179,8 @@ AT END
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-1`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-2`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/1985-SR-VII_2_7_3-3`
+- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/g85-padding-item-in-report-section`
+- `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/g85-padding-item-in-report-section-control`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb3212-external-fd-item-padding-refused`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb5420-padding-symbolic-character`
 - `conformance-suite/cases/VII.2.7@1985-PADDING-CHARACTER-CLAUSE/pb5499-padding-table-element`
