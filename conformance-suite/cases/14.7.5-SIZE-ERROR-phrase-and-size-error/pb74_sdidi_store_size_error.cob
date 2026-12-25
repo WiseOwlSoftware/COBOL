@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb74_sdidi_store_size_error
-*> rules: [GR-14.7.5-3, GR-14.7.5-7]
+*> rules: [GR-14.7.5-3, GR-14.7.5-7, GR-14.7.4.3-7]
 *> accept: {from: 2023}
 *> requires: [A.3-3, A.3-14, A.3-46]
 *> source-format: free

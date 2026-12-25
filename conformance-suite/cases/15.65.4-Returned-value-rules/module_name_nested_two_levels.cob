@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: module_name_nested_two_levels
-*> rules: [RV-15.65.4-8, RV-15.65.4-7]
+*> rules: [RV-15.65.4-8, RV-15.65.4-7, RV-15.6-T21.59]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

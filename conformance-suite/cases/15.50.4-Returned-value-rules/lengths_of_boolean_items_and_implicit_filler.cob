@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: lengths_of_boolean_items_and_implicit_filler
 *> rules: [RV-15.50.4-1, RV-15.50.4-5, RV-15.14.4-3, RV-15.14.4-4, 2002-RV-15.39.3-5,
-*>    2014-RV-15.46.3-5]
+*>    2014-RV-15.46.3-5, 2014-RV-15.13.3-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

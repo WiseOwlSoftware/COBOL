@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: start_leftmost_item_of_the_alternate_key
-      *> rules: [GR-14.9.41.4-16]
+      *> rules: [GR-14.9.41.4-16, SR-14.9.41.3-6]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: nonfatal_condition_skips_every_not_phrase
-*> rules: [GR-14.6.13.1.4-3, 2014-GR-14.6.12.1.3-2, 2002-GR-14.5.12.1.3-2]
+*> rules: [GR-14.6.13.1.4-3, 2014-GR-14.6.12.1.3-2, 2002-GR-14.5.12.1.3-2,
+*>    2002-FMT-14.8.2.1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

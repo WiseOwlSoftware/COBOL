@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb418_initialize_dynamic_length_senders
-*> rules: [SR-14.9.20.3-8, GR-14.9.20.4-7]
+*> rules: [SR-14.9.20.3-8, GR-14.9.20.4-7, 2014-GR-14.9.19.3-6]
 *> accept: [2014]
 *> requires: [A.4.5]
 *> source-format: free

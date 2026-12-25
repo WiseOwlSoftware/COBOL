@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: global_report_two_groups_and_two_sums
       *> rules: [2002-GR-13.12.3-1, 2014-GR-13.14.3-1, GR-13.14.4-1,
-      *>    2002-SR-13.13.2-10, 2014-SR-13.15.2-10, SR-13.15.3-10]
+      *>    2002-SR-13.13.2-10, 2014-SR-13.15.2-10, SR-13.15.3-10,
+      *>    2002-GR-14.8.15.3-5]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

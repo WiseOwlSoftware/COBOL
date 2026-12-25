@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: move_zero_length_literal_is_space
-      *> rules: [GR-14.9.25.4-2, 2014-GR-14.9.24.3-2]
+      *> rules: [GR-14.9.25.4-2, 2014-GR-14.9.24.3-2,
+      *>    2014-GR-14.6.8.4-p1, GR-14.6.8.5-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

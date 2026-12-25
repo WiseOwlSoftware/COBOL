@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: week_date_letter_and_day_bounds
-      *> rules: [GR-15.3.1.6-p1, GR-15.3.1.7-p4, 2014-GR-15.3.1.1.6-p4]
+      *> rules: [GR-15.3.1.6-p1, GR-15.3.1.7-p4, 2014-GR-15.3.1.1.6-p4,
+      *>    2014-GR-15.3.1.1.5-p1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

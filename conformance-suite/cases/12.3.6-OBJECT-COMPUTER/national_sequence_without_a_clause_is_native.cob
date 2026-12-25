@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: national_sequence_without_a_clause_is_native
       *> rules: [2002-GR-12.2.5.3-10, 2014-GR-12.3.5.3-10,
-      *>    GR-12.3.6.4-10]
+      *>    GR-12.3.6.4-10, 2002-GR-14.5.2.1.1-p5,
+      *>    2014-GR-14.6.2.1.1-p5, GR-14.6.2.2-p5]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: turn_ec_all_every_family
       *> rules: [GR-7.3.25.4-2, 2002-GR-7.2.19.3-2,
-      *>    2014-GR-7.3.20.3-2]
+      *>    2014-GR-7.3.20.3-2, 2014-GR-14.6.12.1.2-2]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

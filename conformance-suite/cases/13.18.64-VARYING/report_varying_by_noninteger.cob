@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: report_varying_by_noninteger
-*> rules: [GR-13.18.64.4-5, 2014-GR-13.18.64.3-5, 2002-GR-13.16.62.3-5]
+*> rules: [GR-13.18.64.4-5, 2014-GR-13.18.64.3-5, 2002-GR-13.16.62.3-5,
+*>    2002-GR-14.5.12.1.5-T14.91, 2014-GR-14.6.12.1.5-T14.102,
+*>    GR-14.6.13.1.6-T13.127]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.11, A.4.12]
 *> source-format: free

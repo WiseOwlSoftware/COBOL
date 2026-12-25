@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb9242_when_open_mode_enables_no_other_mode
-*> rules: [GR-14.9.28.4-14, GR-14.9.28.4-18, GR-14.9.49.4-6, FMT-14.9.28.2]
+*> rules: [GR-14.9.28.4-14, GR-14.9.28.4-18, GR-14.9.49.4-6, FMT-14.9.28.2,
+*>    GR-14.9.28.4-19]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-46]
 *> source-format: free

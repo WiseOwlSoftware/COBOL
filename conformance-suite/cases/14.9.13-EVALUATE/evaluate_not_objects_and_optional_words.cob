@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: evaluate_not_objects_and_optional_words
       *> rules: [2002-FMT-14.8.12.1, 2014-FMT-14.9.12.1, FMT-14.9.13.2,
-      *>    2002-GR-14.8.12.3-4, 2002-SR-14.8.12.2-9, 2014-SR-14.9.12.2-10]
+      *>    2002-GR-14.8.12.3-4, 2002-SR-14.8.12.2-9, 2014-SR-14.9.12.2-10,
+      *>    GR-14.9.13.4-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

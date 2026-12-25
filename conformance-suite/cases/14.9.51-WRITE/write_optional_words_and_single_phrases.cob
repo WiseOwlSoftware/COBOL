@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: write_optional_words_and_single_phrases
-*> rules: [FMT-14.9.51.2]
-*> accept: {from: 2023}
+*> rules: [FMT-14.9.51.2, 2014-FMT-14.9.47.1]
+*> accept: {from: 2014}
 *> requires: [A.3-37, A.4.7, A.4.11]
 *> source-format: free
 *>---

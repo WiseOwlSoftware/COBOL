@@ -2,7 +2,7 @@
       *> id: display_of_with_or_without_correspondence
       *> rules: [RV-15.26.4-2, RV-15.26.4-3, 2002-RV-15.21.3-2,
       *>    2002-RV-15.21.3-3, 2014-RV-15.23.3-2, 2014-RV-15.23.3-3,
-      *>    2002-RV-15.5-T22.16]
+      *>    2002-RV-15.5-T22.16, 2014-RV-15.6-T22.17, RV-15.6-T21.20]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

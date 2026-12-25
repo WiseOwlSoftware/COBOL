@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5120_before_after_intersection
-      *> rules: [GR-14.9.22.4-9, FMT-14.9.22.2]
+      *> rules: [GR-14.9.22.4-9, FMT-14.9.22.2, 2014-GR-14.9.21.3-9]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

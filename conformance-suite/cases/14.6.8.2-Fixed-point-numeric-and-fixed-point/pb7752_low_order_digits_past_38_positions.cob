@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7752_low_order_digits_past_38_positions
       *> rules: [GR-14.6.8.2-4, GR-14.9.25.4-6, 2002-GR-8.3.1.2.2.1-4,
-      *>    2014-GR-8.3.1.2.2.1-4, GR-8.3.3.3.2-4]
+      *>    2014-GR-8.3.1.2.2.1-4, GR-8.3.3.3.2-4, 2014-SR-14.7.6-2,
+      *>    SR-14.7.7-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

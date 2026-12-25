@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_5_3-9
       *> rules: [2014-GR-14.9.5.3-9, 2014-GR-14.6.2.1.2.2-p1,
-      *>    GR-14.9.5.4-9]
-      *> accept: {from: 2014}
+      *>    GR-14.9.5.4-9, 2002-GR-14.8.5.3-9]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2014:14.9.5.3 GR9 (§2023:14.9.5.4 GR9): the CANCEL closes each

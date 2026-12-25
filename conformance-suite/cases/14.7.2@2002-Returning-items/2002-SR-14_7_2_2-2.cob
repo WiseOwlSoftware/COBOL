@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_2_2-2
       *> rules: [2002-SR-14.7.2.2-2, 2014-SR-14.8.2.2-2,
-      *>    2014-GR-9.3.6-L3.6, GR-14.8.3.3-2]
+      *>    2014-GR-9.3.6-L3.6, GR-14.8.3.3-2, 2002-SR-14.8.22.2-5]
       *> flag: {kind: syntax, at: {from: 2002},
       *>    why: "the 2023 text states the rule among its general
       *>    rules of conformance"}

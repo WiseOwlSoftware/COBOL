@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: category-of-level-1-name
       *> rules: [GR-14.6.13.1.6-p3, 2014-GR-14.6.12.1.5-p3,
-      *>    2002-GR-14.5.12.1.5-p3]
+      *>    2002-GR-14.5.12.1.5-p3, 2002-GR-14.5.12.1.2-2,
+      *>    GR-14.6.13.1.3-5, GR-14.6.13.1.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

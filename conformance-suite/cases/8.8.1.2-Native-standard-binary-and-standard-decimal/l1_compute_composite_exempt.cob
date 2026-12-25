@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_compute_composite_exempt
-*> rules: [GR-8.8.1.2-7, 2014-SR-8.8.1.1-7]
-*> accept: {from: 2014}
+*> rules: [GR-8.8.1.2-7, 2014-SR-8.8.1.1-7, 2002-SR-14.6.6-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:8.8.1.2 7 — "Arithmetic expressions allow the user to combine arithmetic operations without the

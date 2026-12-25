@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb8031_initialized_table_opening_replaces_fill
-*> rules: [GR-11.9.10.4-4, GR-11.9.10.4-2, GR-14.6.2.3.2-L2.6]
+*> rules: [GR-11.9.10.4-4, GR-11.9.10.4-2, GR-14.6.2.3.2-L2.6,
+*>    GR-14.6.2.3.2-p3]
 *> accept: {from: 2023}
 *> requires: [A.4.4]
 *> source-format: free

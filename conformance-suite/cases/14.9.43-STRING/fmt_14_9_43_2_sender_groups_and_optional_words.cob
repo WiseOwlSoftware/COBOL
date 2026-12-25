@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: fmt_14_9_43_2_sender_groups_and_optional_words
-*> rules: [FMT-14.9.43.2, 2002-FMT-14.8.39.1, 2014-FMT-14.9.39.1]
+*> rules: [FMT-14.9.43.2, 2002-FMT-14.8.39.1, 2014-FMT-14.9.39.1,
+*>    GR-14.9.43.4-8]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: merge_sequence_is_checked_in_the_named_alphabet
       *> rules: [2002-GR-14.8.23.3-6, 2014-GR-14.9.23.3-6,
-      *>    GR-14.9.24.4-6]
+      *>    GR-14.9.24.4-6, 2002-GR-14.5.12.1.5-T14.112,
+      *>    2014-GR-14.6.12.1.5-T14.123, GR-14.6.13.1.6-T13.148]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
