@@ -20,6 +20,8 @@
       *>   ACCEPT MESSAGE COUNT: 00, 20 (queue unknown, no action taken)
       *>   or an implementor-defined 9x, never the preset ZZ;
       *> - with status 20 ("No action taken") the count keeps its preset.
+      *> DISABLE INPUT and ENABLE INPUT of the same queue are no
+      *> RECEIVE either, and the date and time are kept after each.
       *> An implementation that writes the date or time outside a RECEIVE,
       *> leaves the status key alone or changes the count of an unknown
       *> queue prints another line.
@@ -41,16 +43,7 @@
            MOVE "ZZ" TO IN-STAT.
            MOVE 999999 TO IN-CNT.
            ACCEPT CIN MESSAGE COUNT.
-           IF IN-DATE = 123456
-               DISPLAY "DATE KEPT"
-           ELSE
-               DISPLAY "DATE CHANGED"
-           END-IF.
-           IF IN-TIME = 12345678
-               DISPLAY "TIME KEPT"
-           ELSE
-               DISPLAY "TIME CHANGED"
-           END-IF.
+           PERFORM SHOW-DATE-TIME.
            IF IN-STAT = "00" OR IN-STAT = "20"
               OR IN-STAT (1:1) = "9"
                DISPLAY "STATUS SET"
@@ -62,4 +55,21 @@
            ELSE
                DISPLAY "COUNT AS TABLE A.1"
            END-IF.
+           DISABLE INPUT CIN.
+           DISPLAY "AFTER DISABLE".
+           PERFORM SHOW-DATE-TIME.
+           ENABLE INPUT CIN.
+           DISPLAY "AFTER ENABLE".
+           PERFORM SHOW-DATE-TIME.
            STOP RUN.
+       SHOW-DATE-TIME.
+           IF IN-DATE = 123456
+               DISPLAY "DATE KEPT"
+           ELSE
+               DISPLAY "DATE CHANGED"
+           END-IF.
+           IF IN-TIME = 12345678
+               DISPLAY "TIME KEPT"
+           ELSE
+               DISPLAY "TIME CHANGED"
+           END-IF.

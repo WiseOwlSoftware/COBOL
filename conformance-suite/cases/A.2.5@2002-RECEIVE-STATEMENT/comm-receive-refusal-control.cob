@@ -6,7 +6,9 @@
       *> source-format: fixed
       *>---
       *> The legal twin of the refused RECEIVE operands of
-      *> §2002:A.2.5.2.
+      *> §2002:A.2.5.2. The last RECEIVE names a group item: "an
+      *> alphanumeric group item has class and category alphanumeric"
+      *> (§2002:8.5.2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C4RCOK.
        DATA DIVISION.
@@ -19,6 +21,9 @@
        01 NN PIC NN/NN.
        01 BO PIC 1(8).
        01 IX USAGE INDEX.
+       01 GRP.
+          05 G1 PIC X(3).
+          05 G2 PIC 99.
        COMMUNICATION SECTION.
        CD CIN FOR INPUT SYMBOLIC QUEUE IS IN-Q STATUS KEY IS IST.
        CD CIO FOR I-O SYMBOLIC TERMINAL IS IOT STATUS KEY IS IOS.
@@ -34,6 +39,7 @@
                CIN MESSAGE INTO MSG.
            RECEIVE CIN MESSAGE INTO
 <<             MSG.
+           RECEIVE CIN MESSAGE INTO GRP.
        DONE-P.
            DISPLAY "OK".
            STOP RUN.

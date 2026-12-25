@@ -7,12 +7,12 @@
       *>    1985-SR-XIV.2.2.3-12, 1985-SR-XIV.2.2.3-15,
       *>    1985-FMT-XIV.2.2.2, 1985-SR-XIV.2.1.1-p1,
       *>    1985-SR-XIV.2.1.2-p2, 1985-GR-VI.5.3.4-3,
-      *>    1985-GR-VI.5.7.4-3]
-      *> accept: [85]
+      *>    1985-GR-VI.5.7.4-3, 2002-GR-A.1.1.2-p2]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> 85-only witness (kb/Work PB7035): the legal forms of the
+      *> A witness (kb/Work PB7035): the legal forms of the
       *> syntax rules of §1985:XIV.2.2.3, one program with six CD
       *> entries, all in the COMMUNICATION SECTION ("A CD entry must
       *> appear only in the Communication Section.").
