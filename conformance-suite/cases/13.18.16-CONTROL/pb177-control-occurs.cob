@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb177-control-occurs
 *> rules: [SR-13.18.16.3-3]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb177-control-occurs-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.16.3 SR3: "Data-name-1 shall not be subject to any OCCURS clauses." Unscreened until
       *> kb/Work PB177 arm C - measured: it compiled and ran silently. SR3 is also the clause TWO shipping
@@ -29,7 +31,7 @@
              10 CT PIC X(3).
        01 WS-SRC PIC 99 VALUE 7.
        REPORT SECTION.
-       RD R-1
+       RD R-1  *> <<
            CONTROL IS CT
            PAGE LIMIT IS 10 LINES HEADING 1 FIRST DETAIL 2.
        01 DET-A TYPE DE LINE PLUS 1.

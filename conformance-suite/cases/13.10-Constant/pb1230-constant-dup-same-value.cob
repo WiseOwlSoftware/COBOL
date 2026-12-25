@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1230-constant-dup-same-value
-*> rules: [SR-13.10.3-9, 2014-SR-13.10.2-9]
+*> rules: [2002-SR-13.9.2-9, 2014-SR-13.10.2-9, SR-13.10.3-9]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1230-constant-dup-same-value-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB1230. ISO 1989:2023 13.10.3 SR9: "If constant-name-1
 *> duplicates another constant-name, the specification of
@@ -16,8 +17,8 @@ PROGRAM-ID. NEGPB1230.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 K CONSTANT AS 5.
-01 K CONSTANT AS 2 + 3.
+01 K CONSTANT AS 2 + 3.  *> <<
 PROCEDURE DIVISION.
 MAIN.
-    DISPLAY K
+    DISPLAY "OK"
     STOP RUN.

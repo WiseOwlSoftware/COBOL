@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb177-control-occurs-depending
-      *> rules: [SR-13.18.16.3-5, 2014-SR-13.18.16.2-5]
+      *> rules: [2002-SR-13.16.15.2-5, 2014-SR-13.18.16.2-5,
+      *>    SR-13.18.16.3-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb177-control-occurs-depending-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 13.18.16.3 SR5: "The entry specified by data-name-1 shall not have an occurs-depending table
       *> subordinate to it." Unscreened until kb/Work PB177 arm C - measured: it compiled and ran silently.
@@ -25,7 +28,7 @@
           05 CT OCCURS 1 TO 5 DEPENDING ON NN PIC X(3).
        01 WS-SRC PIC 99 VALUE 7.
        REPORT SECTION.
-       RD R-1
+<<     RD R-1
            CONTROL IS CG
            PAGE LIMIT IS 10 LINES HEADING 1 FIRST DETAIL 2.
        01 DET-A TYPE DE LINE PLUS 1.
