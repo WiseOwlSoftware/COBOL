@@ -5,6 +5,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> WRITE V-FIRST with LEN 12 sends four characters past the end of
+      *> V-FIRST: their content is undefined from COBOL 2002
+      *> (§2002:14.8.47.3 GR12), so the first eight characters of each
+      *> record are shown.
       *> §1985:VII.3.8.4 GR7 - "If integer-3 is not specified, the
       *> maximum number of character positions to be contained in any
       *> record of the file is equal to the greatest number of character
@@ -103,6 +107,6 @@
                END-READ
                IF EOF-SW = "N"
                    MOVE LEN TO LEN-E
-                   DISPLAY "R" LEN-E "=" V-SECOND (1:LEN)
+                   DISPLAY "R" LEN-E "=" V-FIRST
                END-IF
            END-IF.

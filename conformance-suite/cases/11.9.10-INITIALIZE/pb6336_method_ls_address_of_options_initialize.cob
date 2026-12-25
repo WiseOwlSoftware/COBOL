@@ -4,6 +4,8 @@
 *> accept: {from: 2023}
 *> source-format: free
 *>---
+*> No OPTIONS paragraph applies to M4, so the content of an item without a VALUE clause
+*> would be undefined there (§2023:13.18.63.4 GR4): its items have VALUE clauses.
       *> kb/Work PB6336 - a method LOCAL-STORAGE record whose ADDRESS OF is taken lives in a per-activation cell, and
       *>   that cell starts from the SAME initial state as every other local-storage item of the activation.
       *> §2023:11.9.10.4 GR2: "If LOCAL-STORAGE is specified, all data items in the local-storage section are
@@ -72,9 +74,9 @@
        DATA DIVISION.
        LOCAL-STORAGE SECTION.
        01 R.
-          05 F PIC X(4).
+          05 F PIC X(4) VALUE "VVVV".
        01 Q.
-          05 G PIC X(4).
+          05 G PIC X(4) VALUE "WWWW".
        01 P USAGE POINTER.
        PROCEDURE DIVISION.
            SET P TO ADDRESS OF R

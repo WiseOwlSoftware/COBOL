@@ -4,7 +4,7 @@ R2
 CAUGHT=EC-SIZE-OVERFLOW               
 R3
 CAUGHT=EC-SIZE-OVERFLOW               
-R4 X=00000
+R4
 WHEN=EC-SIZE-OVERFLOW               
 R5
 PHRASE=EC-SIZE-OVERFLOW               

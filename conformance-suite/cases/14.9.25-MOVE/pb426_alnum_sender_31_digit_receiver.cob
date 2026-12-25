@@ -5,6 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Leg 2 is WiseOwl's own determination: a sending item that is not numeric has an
+*> undefined result (§2023:14.6.13.2 rule 2), so no portable program may expect it.
       *> ISO §2023:14.9.25.4 GR6d 3 — THE SIZE RULE SEEN WHOLE, at the earliest edition with a receiver wide
       *> enough to hold the entire windowed operand (a 19-31 digit fixed-point item is COBOL-2002,
       *> §2002:13.16.38.2 SR6; at COBOL-85 the eighteen-digit ceiling truncates the window before it can be read

@@ -17,14 +17,17 @@
       *> its own OCCURS DEPENDING ON object, as a receiving item, a group
       *> of its MAXIMUM length: GOD is ten positions (GN, then GT up to
       *> nine times) whatever GN holds, GN being 3 before each RECEIVE.
+      *> The text begins with its own GN, 9, so the eight elements it
+      *> brings are inside the count afterwards. An element above the
+      *> count has an undefined content (§1985:VI.5.8.4 GR2b), so the
+      *> tenth position, never filled while GN was 9, is not looked at.
       *> GR8b: "If a message size is less than the area referenced by
-      *> identifier-1" the message is left aligned and the positions
-      *> past it are unchanged, and GR9b says the same of a segment; so
+      *> identifier-1" the message is left aligned and "the contents of
+      *> the character positions not occupied by characters of the
+      *> message are not changed", and GR9b says the same of a segment:
       *> the nine-character message and segment give TEXT LENGTH 0009
-      *> with END KEY 2 and 1, the whole text in GOD(1:9), and the tenth
-      *> position and, for the four-character message, every position
-      *> past the text, still the asterisks the area held. The message
-      *> text begins with its own GN, 5 for the first, so GN changes.
+      *> with END KEY 2 and 1, and the four-character message, received
+      *> while GN is 9, leaves the asterisks past its text.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5377A.
        ENVIRONMENT DIVISION.
@@ -40,8 +43,8 @@
            05  GN PIC 9.
            05  GT PIC X OCCURS 1 TO 9 DEPENDING ON GN.
        01  GSAVE PIC X(10).
-       01  MSG9 PIC X(9) VALUE "5ABCDEFGH".
-       01  MSG4 PIC X(4) VALUE "3ABC".
+       01  MSG9 PIC X(9) VALUE "9ABCDEFGH".
+       01  MSG4 PIC X(4) VALUE "9ABC".
        01  MSG2 PIC X(2) VALUE "XY".
        01  GN-E PIC X.
        01  IN-LEN-E PIC ZZZ9.
@@ -86,7 +89,7 @@
            MOVE 9 TO OUT-LEN.
            SEND COUT FROM MSG9 WITH EMI.
            MOVE 9 TO GN.
-           MOVE ALL "*" TO GOD.
+           MOVE "9*********" TO GOD.
            MOVE 3 TO GN.
            RECEIVE CIN MESSAGE INTO GOD
                NO DATA
@@ -94,14 +97,13 @@
            MOVE GN TO GN-E
            MOVE IN-LEN TO IN-LEN-E
            DISPLAY "MESSAGE " IN-LEN-E " " IN-END " " GN-E.
-           MOVE 9 TO GN.
            MOVE GOD TO GSAVE.
-           DISPLAY "GOD [" GSAVE(2:9) "]".
+           DISPLAY "GOD [" GSAVE(2:8) "]".
            SEND COUT FROM MSG9 WITH ESI.
            MOVE 2 TO OUT-LEN.
            SEND COUT FROM MSG2 WITH EMI.
            MOVE 9 TO GN.
-           MOVE ALL "*" TO GOD.
+           MOVE "9*********" TO GOD.
            MOVE 3 TO GN.
            RECEIVE CIN SEGMENT INTO GOD
                NO DATA
@@ -109,24 +111,21 @@
            MOVE GN TO GN-E
            MOVE IN-LEN TO IN-LEN-E
            DISPLAY "SEGMENT " IN-LEN-E " " IN-END " " GN-E.
-           MOVE 9 TO GN.
            MOVE GOD TO GSAVE.
-           DISPLAY "GOD [" GSAVE(2:9) "]".
+           DISPLAY "GOD [" GSAVE(2:8) "]".
            RECEIVE CIN SEGMENT INTO GSAVE
                NO DATA
                DISPLAY "NO DATA".
            MOVE 4 TO OUT-LEN.
            SEND COUT FROM MSG4 WITH EMI.
            MOVE 9 TO GN.
-           MOVE ALL "*" TO GOD.
-           MOVE 1 TO GN.
+           MOVE "9*********" TO GOD.
            RECEIVE CIN MESSAGE INTO GOD
                NO DATA
                DISPLAY "NO DATA".
            MOVE GN TO GN-E
            MOVE IN-LEN TO IN-LEN-E
            DISPLAY "SHORT " IN-LEN-E " " IN-END " " GN-E.
-           MOVE 9 TO GN.
            MOVE GOD TO GSAVE.
            DISPLAY "GOD [" GSAVE(2:9) "]".
            STOP RUN.

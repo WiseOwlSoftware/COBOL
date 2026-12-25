@@ -7,6 +7,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> The receiving item of the incompatible pair has an undefined content
+*> (§2023:14.6.13.2 rule 2) and is not shown.
       *> PB230 - ISO 14.7.6 last paragraph: "For any statement with the CORRESPONDING phrase, if any of the
       *> implied statements would set the EC-DATA-INCOMPATIBLE exception condition to exist, the
       *> EC-DATA-INCOMPATIBLE exception condition is set to exist after all of the implied statements are
@@ -64,15 +66,16 @@
            MOVE A OF G2 TO A-E1
            MOVE B OF G2 TO B-E1
            MOVE C OF G2 TO C-E1
-           DISPLAY "   A2=" A-E1 " B2=" B-E1 " C2=" C-E1.
+           DISPLAY "   B2=" B-E1 " C2=" C-E1.
            DISPLAY "L2 MOVE CORRESPONDING".
            MOVE CORRESPONDING G1 TO G3.
            MOVE A OF G3 TO A-E2
            MOVE B OF G3 TO B-E2
            MOVE C OF G3 TO C-E2
-           DISPLAY "   A3=" A-E2 " B3=" B-E2 " C3=" C-E2.
+           DISPLAY "   B3=" B-E2 " C3=" C-E2.
            DISPLAY "L3 all pairs compatible".
            MOVE "001002003" TO X1.
+           MOVE ZERO TO A OF G2.
            ADD CORRESPONDING G1 TO G2.
            MOVE A OF G2 TO A-E1
            MOVE B OF G2 TO B-E1

@@ -33,16 +33,15 @@
        WORKING-STORAGE SECTION.
        01 X PIC X(3) VALUE "ABC".
        01 N PIC 9(3) VALUE 123.
+       01 N-X REDEFINES N PIC X(3).
        01 G.
           05 GN PIC 9(3) VALUE 456.
-       01  N-E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE SPACE TO X.
            DISPLAY "X=[" X "]".
            MOVE SPACE TO N (1:2).
-           MOVE N TO N-E
-           DISPLAY "R=[" N-E "]".
+           DISPLAY "R=[" N-X "]".
            MOVE SPACES TO G.
            DISPLAY "G=[" G "]".
            STOP RUN.

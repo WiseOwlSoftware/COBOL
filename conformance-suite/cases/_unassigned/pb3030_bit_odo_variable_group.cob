@@ -6,6 +6,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Some of the bits shown have an undefined content (the filler
+      *> after the bit items, §2014:13.18.38.3 GR7 and 8.5.1.6.3, and the
+      *> occurrences above the count): those characters are WiseOwl's own
+      *> determination, so the test is not portable.
       *> kb/Work PB3030 - a VARIABLE-LENGTH GROUP whose OCCURS DEPENDING
       *> table holds USAGE BIT items: its current extent, its MOVE,
       *> its crossing of an activation boundary and its file record.

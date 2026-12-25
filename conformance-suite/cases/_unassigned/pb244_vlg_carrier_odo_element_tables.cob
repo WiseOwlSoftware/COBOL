@@ -119,6 +119,9 @@
            MOVE G1 TO G2
            DISPLAY "A2=[" G2 "]"
            MOVE 3 TO K
+           MOVE "zzz" TO DD(3)
+           MOVE "3" TO FX(3)
+           MOVE 33 TO NN(3)
            MOVE G1 TO G2
            DISPLAY "A3=[" G2 "]"
            IF G1 = G2 DISPLAY "B1 EQ" ELSE DISPLAY "B1 NE" END-IF
@@ -133,7 +136,6 @@
            MOVE 88 TO NN2(3)
            MOVE 1 TO K2
            MOVE G1 TO G2
-           MOVE 3 TO K2
            DISPLAY "A4=[" G2 "]"
            MOVE 2 TO K
            MOVE G1 TO G3
@@ -156,7 +158,6 @@
            MOVE G1 TO GX
            DISPLAY "F1=[" GX "] " KX
            MOVE 3 TO KX
-           DISPLAY "F2=[" GX "]"
            MOVE G1 TO GX
            DISPLAY "F3=[" GX "]"
            IF G1 = GX DISPLAY "F4 EQ" ELSE DISPLAY "F4 NE" END-IF
@@ -189,6 +190,7 @@
            MOVE 3 TO LK
            MOVE "rrr" TO LDD(3)
            MOVE "8" TO LFX(3)
+           MOVE 33 TO LNN(3)
            GOBACK.
        END PROGRAM PB244CAS.
        END PROGRAM PB244CAR.

@@ -6,6 +6,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> Some of the bits shown have an undefined content (the filler after the bit items,
+*> §2014:13.18.38.3 GR7 and 8.5.1.6.3, and the occurrences above the count): those
+*> characters are WiseOwl's own determination, so the test is not portable.
       *> kb/Work PB3598 - THE IMPLICIT FILLER AFTER AN OCCURS DEPENDING BIT RUN TRAVELS IN A VARIABLE-LENGTH GROUP MOVE AT A COUNT
       *> BELOW THE MAXIMUM.  Each group holds a dynamic-length item, so it is a variable-length group (8.5.1.12.1) and ISO 14.9.25.4
       *> GR9 a) governs the move: "The content of each character position that is not occupied by a corresponding table is moved to

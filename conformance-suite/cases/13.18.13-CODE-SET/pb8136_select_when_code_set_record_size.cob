@@ -10,6 +10,9 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> The bytes that WRITE R2 sends past the end of R2 are undefined
+      *> (§2023:14.9.51.4 GR13), so no more than the four bytes of R2 are
+      *> shown.
       *> kb/Work PB8136 - the size rules of WRITE and REWRITE on a file
       *> with a CODE-SET clause and SELECT WHEN clauses, no FORMAT
       *> clause. A character converted by an alphabet is still one
@@ -67,6 +70,7 @@
        WORKING-STORAGE SECTION.
        01 FS PIC XX.
        01 L PIC 99.
+       01 M PIC 99.
        01 W4 PIC X(4) VALUE "ABCD".
        01 W6 PIC X(6) VALUE "AVWXYZ".
        01 W7 PIC X(7) VALUE "ABCDEFG".
@@ -136,7 +140,9 @@
            PERFORM 3 TIMES
                MOVE 0 TO L
                READ F
-               DISPLAY "F " FS " " L " [" R1 (1:L) "]"
+               MOVE L TO M
+               IF M > 4 MOVE 4 TO M END-IF
+               DISPLAY "F " FS " " L " [" R1 (1:M) "]"
            END-PERFORM
            READ F
                AT END DISPLAY "F END"

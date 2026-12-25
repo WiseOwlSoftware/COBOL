@@ -45,6 +45,7 @@
           05 BO PIC 1(4) USAGE BIT.
        PROCEDURE DIVISION.
        MAIN.
+           MOVE B"0000" TO BO.
            INITIALIZE G REPLACING ALPHABETIC ALPHANUMERIC DATA BY "ZZ".
            DISPLAY "T1=[" AB "][" AN "][" NU "][" NA "][" BO "]".
            INITIALIZE G REPLACING NATIONAL DATA BY N"ab".

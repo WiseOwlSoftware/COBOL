@@ -8,6 +8,9 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> The characters of the record area beyond the record that is read are undefined
+*> (§2002:14.8.29.3 GR3), so the records of the variable-length file are shown at their
+*> own length.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB739E02.
       *> kb/Work PB739 at the COBOL-2002 FLOOR - two file connectors
@@ -253,7 +256,7 @@
            PERFORM UNTIL 1 = 2
              READ VS AT END EXIT PERFORM END-READ
              ADD 1 TO N
-             DISPLAY "V-R" N "=" V-LEN " " VS-REC
+             DISPLAY "V-R" N "=" V-LEN " " VS-REC (1:V-LEN)
            END-PERFORM
            CLOSE VS
            DISPLAY "V-COUNT=" N.

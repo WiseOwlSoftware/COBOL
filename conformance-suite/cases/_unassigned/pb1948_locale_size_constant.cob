@@ -5,6 +5,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> The two items that the raised condition leaves without a new value have no VALUE
+*> clause, so their content is undefined (§2002:13.16.61.3 GR4) and is not shown.
       *> kb/Work PB1948 - PICTURE ... LOCALE ... SIZE IS integer-1 (ISO 13.18.40.2 Format 2) names an
       *>   integer-n, so an integer constant-name stands there (13.10.3 SR2; 5.5 1; 13.10.4 GR1).
       *>   cite.py: OK  13.10.3 2)  (Syntax rules)
@@ -44,9 +46,9 @@
            MOVE 1234.50 TO S8
            DISPLAY "SILENT1=[" S8 "]"
            MOVE 1234.50 TO S7
-           DISPLAY "AFTER1=[" S7 "]"
+           DISPLAY "AFTER1"
            MOVE 1234.50 TO C11
            DISPLAY "SILENT2=[" C11 "]"
            MOVE 1234.50 TO C10
-           DISPLAY "AFTER2=[" C10 "]"
+           DISPLAY "AFTER2"
            STOP RUN.

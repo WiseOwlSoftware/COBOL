@@ -41,7 +41,7 @@
        77  FS          PIC XX.
        77  ONE         PIC 9 VALUE 1.
        77  N           PIC 9(4) VALUE 10.
-       77  S1          PIC X(6).
+       77  S1          PIC X(6) VALUE SPACES.
        77  S2          PIC X(3).
        77  S3          PIC X(3).
        77  U1          PIC X(4) VALUE "XY,Z".

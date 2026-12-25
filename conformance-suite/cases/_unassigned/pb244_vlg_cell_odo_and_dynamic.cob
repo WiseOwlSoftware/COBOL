@@ -63,12 +63,13 @@
            MOVE "z" TO T(3)
            DISPLAY "A1=[" G "] " FUNCTION LENGTH(G)
            MOVE 3 TO K
+           MOVE "z" TO T(3)
            DISPLAY "A2=[" G "] " FUNCTION LENGTH(G)
            MOVE 1 TO K
            DISPLAY "A3=[" G "] " FUNCTION LENGTH(G)
            MOVE G TO G2
-           MOVE 3 TO K
            DISPLAY "B1=[" G2 "]"
+           MOVE 3 TO K
            MOVE "Q" TO H2
            MOVE "mm" TO D2
            MOVE "1" TO T2(1)
@@ -76,10 +77,7 @@
            MOVE "3" TO T2(3)
            MOVE 2 TO K
            MOVE G2 TO G
-           MOVE 3 TO K
            DISPLAY "B2=[" G "]"
-           IF G = G2 DISPLAY "B3 EQ" ELSE DISPLAY "B3 NE" END-IF
-           MOVE 2 TO K
            IF G = G2 DISPLAY "B4 EQ" ELSE DISPLAY "B4 NE" END-IF
            MOVE "h" TO H
            MOVE "abc" TO D

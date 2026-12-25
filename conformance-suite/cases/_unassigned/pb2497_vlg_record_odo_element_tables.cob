@@ -166,10 +166,8 @@
            MOVE "c" TO OD(2) MOVE "2" TO OX(2)
            WRITE OREC
            CLOSE OF2
-           MOVE 1 TO WS-N
            OPEN INPUT OF2
            READ OF2
-           MOVE 2 TO WS-N
            DISPLAY "D [" OD(1) "][" OX(1) "][" OD(2) "][" OX(2) "]"
            CLOSE OF2
       *> E: the sort store.

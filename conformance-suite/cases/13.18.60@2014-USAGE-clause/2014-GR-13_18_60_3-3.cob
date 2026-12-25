@@ -38,7 +38,7 @@
            VALIDATE R
            DISPLAY "R done"
            MOVE ALL "?" TO NXR
-           MOVE "1" TO NXR(5:1)
+           MOVE 1 TO N2
            VALIDATE NX
            DISPLAY "NX done"
            STOP RUN.
