@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_release_from_literal_converts
       *> rules: [2002-GR-14.8.30.3-4, 2014-GR-14.9.30.3-4,
-      *>    GR-14.9.32.4-4]
+      *>    GR-14.9.32.4-4, FMT-14.9.32.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

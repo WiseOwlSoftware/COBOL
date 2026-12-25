@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb6260_f3_when_other_skips_unenabled_io
-*> rules: [GR-14.9.28.4-14, GR-14.9.28.4-17]
+*> rules: [GR-14.9.28.4-14, GR-14.9.28.4-17, FMT-14.9.28.2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb892_performed_declarative_resume
 *> rules: [GR-14.9.33.4-2, 2014-GR-14.9.31.3-2, 2014-DOC-A.4.11-1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
 *>---

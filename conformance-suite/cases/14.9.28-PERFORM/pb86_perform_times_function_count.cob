@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb86_perform_times_function_count
-*> rules: [SR-14.9.28.3-2, GR-14.9.28.4-7, GR-15.2-5, RV-15.44.1-p2,
+*> rules: [SR-14.9.28.3-2, GR-15.2-5, RV-15.44.1-p2,
 *>    RV-15.49.1-p2, RV-15.50.1-p2, RV-15.64.1-p2, RV-15.6-T21.58,
-*>    2014-FMT-14.9.27.1]
+*>    2014-FMT-14.9.27.1, FMT-14.9.28.2, GR-14.9.28.4-9]
 *> accept: {from: 2014}
 *> requires: [A.3-15]
 *> source-format: free

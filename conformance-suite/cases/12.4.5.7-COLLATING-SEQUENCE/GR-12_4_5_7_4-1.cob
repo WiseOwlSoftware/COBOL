@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: GR-12_4_5_7_4-1
       *> rules: [GR-12.4.5.7.4-1, GR-8.1.4-p1, 2014-GR-14.9.29.3-19,
-      *>    2014-FMT-12.4.4.1]
-      *> accept: {from: 2014}
+      *>    2014-FMT-12.4.4.1, 2002-GR-14.8.29.3-18, GR-14.9.30.4-21]
+      *> accept: {from: 2002}
       *> requires: [A.3-41]
       *> source-format: fixed
       *>---

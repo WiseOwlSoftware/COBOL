@@ -2,7 +2,7 @@
 *> id: pb66_float_edited_algebraic_and_checking
 *> rules: [GR-14.6.13.2-4, GR-14.9.25.4-5, GR-14.9.25.4-6, RV-15.43.4-1,
 *>    RV-15.58.4-1, 2014-GR-14.6.12.2-4, 2014-GR-14.9.24.3-5,
-*>    2014-RV-15.54.3-1]
+*>    2014-RV-15.54.3-1, 2014-GR-14.9.24.3-6]
 *> accept: {from: 2014}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

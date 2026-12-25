@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1_open_status_updated_2023
-      *> rules: [GR-14.9.27.4-1, GR-14.9.27.1-p1]
+      *> rules: [GR-14.9.27.4-1, GR-14.9.27.1-p1, GR-14.9.27.4-4]
       *> accept: {from: 2023}
       *> requires: [A.4.12]
       *> source-format: fixed

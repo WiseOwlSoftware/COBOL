@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_23_3-2
-      *> rules: [2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.23.3-2, 2002-GR-14.8.23.3-13,
+      *>    2014-GR-14.9.23.3-13]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:14.8.23.3 GR2: a record "containing fewer character

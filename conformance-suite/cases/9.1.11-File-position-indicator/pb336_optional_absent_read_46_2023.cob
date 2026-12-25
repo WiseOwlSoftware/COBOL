@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb336_optional_absent_read_46_2023
       *> rules: [GR-9.1.11-1, GR-9.1.11-2, GR-9.1.11-3, GR-9.1.13.4-1,
-      *>    GR-9.1.13.7-6, GR-14.9.30.4-1, GR-9.1.11-p2]
+      *>    GR-9.1.13.7-6, GR-14.9.30.4-1, GR-9.1.11-p2,
+      *>    GR-14.9.30.4-21]
       *> accept: {from: 2023}
       *> requires: [A.4.12]
       *> source-format: fixed

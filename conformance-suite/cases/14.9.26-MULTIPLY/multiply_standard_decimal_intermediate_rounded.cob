@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: multiply_standard_decimal_intermediate_rounded
-*> rules: [GR-14.9.26.4-3]
+*> rules: [GR-14.9.26.4-3, 2014-GR-14.9.25.3-3]
 *> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free
