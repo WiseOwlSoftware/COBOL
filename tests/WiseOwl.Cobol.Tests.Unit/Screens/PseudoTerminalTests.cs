@@ -15,7 +15,7 @@ namespace WiseOwl.Cobol.Tests.Unit.Screens;
 /// </summary>
 public sealed class PseudoTerminalTests
 {
-    private static readonly TimeSpan Limit = TimeSpan.FromSeconds(30);
+    private static readonly TimeSpan Limit = TimeSpan.FromMilliseconds(ObservationBudget.UnitMs);
     private static readonly TerminalSize Size = new(24, 80);
 
     private sealed class WindowsFactAttribute : FactAttribute
@@ -27,7 +27,7 @@ public sealed class PseudoTerminalTests
     }
 
     private static int CellsOf(int codePoint) =>
-        codePoint > 0xFFFF ? DeviceWidth.OfPair(char.ConvertFromUtf32(codePoint)[0], char.ConvertFromUtf32(codePoint)[1]) : DeviceWidth.Of((char)codePoint);
+        ScreenCellWidth.Of(codePoint);
 
     /// <summary>The driver in a pseudoconsole, with color: <c>NO_COLOR</c> and <c>TERM</c> of the test's own environment are
     /// taken away. <paramref name="standardInput"/> names a file the driver's standard input is redirected from.</summary>
@@ -85,7 +85,12 @@ public sealed class PseudoTerminalTests
                 // writes the line as text, so its rendering cannot show whether Z stands at column 6 (VtWriterTests shows the rule).
                 // Row I13: a device DISPLAY in screen mode writes at the screen's cursor.
                 Assert.Equal("IN SCREEN MODE", s.Line(11));
-                Assert.Equal("AFTER THE SCREEN", s.Line(12));
+                // The text of a device DISPLAY is shown whole: each of its three wide characters has two cells, and X follows them.
+                Assert.Equal("\u65E5", s[12, 1].Text);
+                Assert.Equal("\u672C", s[12, 3].Text);
+                Assert.Equal("\u8A9E", s[12, 5].Text);
+                AssertRun(s, 12, 7, "X", ScreenAttributes.None);
+                Assert.Equal("AFTER THE SCREEN", s.Line(13));
                 Assert.True(s.CursorVisible);
                 Assert.False(s.AskedCursorPosition);
                 return 0;
@@ -130,7 +135,10 @@ public sealed class PseudoTerminalTests
         console.Send("BOX\u007FB\r");   // B O X, Backspace, B, Enter
         Assert.True(console.WaitFor(s => s.Text().Contains("LINE BOB", StringComparison.Ordinal), Limit), Shown(console));
         Assert.Equal(0u, console.WaitForExit(Limit));
-        Assert.True(console.Look(s => s.Line(1) == "TITLE" && s.Line(3) == "NAME? BOB" && s.Line(4) == "HELLO BOB" && s.Line(5) == "LINE BOB"), Shown(console));
+        // What the program writes to standard error is text of the screen as well: it stands on its own line and stays when
+        // the screen is shown again.
+        Assert.True(console.Look(s => s.Line(1) == "TITLE SHOWN AGAIN" && s.Line(3) == "NAME? BOB" && s.Line(4) == "HELLO BOB"
+            && s.Line(5) == "ON STANDARD ERROR" && s.Line(6) == "LINE BOB"), Shown(console));
     }
 
     /// <summary>Test 5: the window is resized during an ACCEPT: the screen is drawn again and the ACCEPT completes.</summary>

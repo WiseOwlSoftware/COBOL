@@ -467,7 +467,8 @@ of line, clear to end of screen, clear all, BLANK SCREEN (set the default colors
 resize, and the screen as text (`ToText`: the lines without trailing spaces, for the dump setting and the tests). A color of -1 in a put
 is the screen's default color (row I5). Every operation keeps to the grid, so a placement made for a larger terminal is clipped (row
 U10). It records which cells changed since it was last presented, one column range for each line; a new screen, a resized one and one
-that scrolled are changed in every cell.
+that scrolled are changed in every cell. It also records where a run begins (`BeginsRun`): what one put or one clearing wrote is a run,
+the unit a device lays out when a character is wider or narrower than a cell (section 5.6). The runs are no part of the record of changes.
 
 It exists for four reasons: rules are applied to it with no device present (a service, a test); the device layer writes only differences;
 a resize or a return from another program's output is repaired by presenting it again; and a test reads it directly. One `VirtualScreen`
@@ -639,7 +640,9 @@ Environment (the `WISEOWL_COBOL_*` convention, read through `EnvironmentSetting`
 - `WISEOWL_COBOL_TERMINAL_SIZE` = `<lines>x<columns>`: the size when no device reports one. Default 24x80.
 - `WISEOWL_COBOL_SCREEN_DUMP` = a file: after every screen statement the virtual screen is appended to it as text (section 6.2): a heading
   line `=== screen N: L lines, C columns, cursor LINE,COLUMN shown|hidden ===`, the L lines with trailing spaces removed, then a line
-  `LINE,FIRST-LAST: HIGHLIGHT ... foreground N background N` for each run of cells that has an attribute or a color (`ScreenDump`).
+  `LINE,FIRST-LAST: HIGHLIGHT ... foreground N background N` for each run of cells that has an attribute or a color (`ScreenDump`). Before
+  its closing ` ===` the heading says `, bell N` when the process's terminal was asked for N audio tones since the dump before, and
+  `, default foreground N background N` with the default colors the screen has, each only when set.
 
 A value of a setting that the runtime cannot read stops the run, as for every other setting.
 
@@ -677,7 +680,9 @@ moves to column 1 of the next line; at the last line the screen scrolls) and pre
 - the lowering of device DISPLAY and device ACCEPT does not change, and a module compiled before screens existed behaves correctly when a
   program it calls has put the terminal in screen mode;
 - the virtual screen always equals what the device shows, which is what makes repainting after a resize correct;
-- `DISPLAY … UPON SYSERR` still goes to standard error. On a terminal that is the same device, and it will draw over the screen; the user
+- `Console.Error` is replaced by the same writer when standard error is the console too: a `DISPLAY … UPON SYSERR` and a report of the
+  runtime are then text at the cursor like any device DISPLAY, and the virtual screen stays what the device shows. A standard error that
+  is redirected keeps its writer; the user
   documentation says so.
 
 On a `StreamTerminal` nothing is replaced. Device DISPLAY writes its line to the stream as today, so a test's result lines are exactly its
@@ -688,8 +693,10 @@ return, and a carriage return with its line feed are each one Enter, a horizonta
 and VT220 sequences are the named keys (`ESC O P` or `ESC [ 1 1 ~` is F1, `ESC [ A` is Up, `ESC [ Z` is Shift+Tab, `ESC [ 5 ~` is Page Up;
 Shift with F1 to F12, a second parameter of 2, is F13 to F24), an escape followed by anything else is Escape and what follows stays in the
 stream, any other control character and any other sequence is a key the editor refuses, any other character is itself, and the end of the
-stream is the end of the input. The decoder reads one character at a time and keeps none, so a device ACCEPT after a screen ACCEPT reads
-the next line whole. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
+stream is the end of the input. The decoder reads one character at a time and never one it does not use: a carriage return is Enter when
+it arrives, with no look for its line feed, so an operator's Enter through a pipe ends the ACCEPT at once. The line ends are read through
+`LineEndReader`, which gives each as one line feed and drops the line feed after a carriage return at the next read; a terminal of the
+process makes that reader `Console.In`, so a device ACCEPT after a screen ACCEPT reads the next line whole. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
 Enter, which is also what GnuCOBOL does with that input (kb/Work PB9084).
 
 ### 5.5 Size, resize, no terminal
@@ -709,9 +716,18 @@ so the runtime carries a generated range table from the Unicode Character Databa
 East_Asian_Width W or F. No cell: General_Category Mn, Me or Cf, except U+00AD SOFT HYPHEN, and the conjoining Hangul medial vowels and
 final consonants (U+1160 to U+11FF, U+D7B0 to U+D7FF). One cell: every other code point; a surrogate pair's cells count at its first
 character position.
-The writer draws a field cell by cell: a wide character takes two cells and is followed by no padding, a zero-width character takes none,
-and the field is cut or padded with spaces to its column count. Fields after it are unaffected because each is positioned absolutely. The
-editor moves the cursor by character positions and the writer converts a position to a cell.
+The writer lays out each run of the virtual screen by itself (`VirtualScreen.BeginsRun`; a statement puts each field with one put, so a
+field is a run): the run begins at its own column and takes exactly its count of cells. Inside it a wide character takes two cells, and
+what follows it stands one cell to the right until a space of the run is left out; a zero-width character takes none, and what follows it
+stands one cell to the left until a space is added; a character that does not fit at the end of the run is cut, with everything after it,
+and the run is padded with spaces to its column count. So a field of four columns that holds two wide characters and two spaces shows both
+characters, and one that holds four wide characters shows two. Fields after it are unaffected, whatever their rendition, because each is
+positioned absolutely. A line that holds such a character is drawn whole when a cell of it, or where its runs begin, changes. The editor
+moves the cursor by character positions and the writer converts a position to a cell of its run.
+
+A device DISPLAY in screen mode (section 5.4) has no field: what it writes on a line, for as long as nothing else moves the cursor, is one
+run that takes as many positions as its characters take cells, so its text is shown whole and the cursor stands after it. A combining
+character of such a text has a position of its own, so the cursor stands one cell further right for each.
 
 ### 5.7 Trimming and Native AOT
 
