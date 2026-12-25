@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: r02_string_pointer_not_above_zero
-      *> rules: [2002-GR-14.8.39.3-4]
-      *> accept: [2002]
+      *> rules: [2002-GR-14.8.39.3-4, 2014-GR-14.9.39.3-4,
+      *>    GR-14.9.43.4-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.39.3 GR4: "If the POINTER phrase is specified, the

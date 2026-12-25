@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: level-50-in-a-report-group
       *> rules: [2002-SR-13.16.31.2-4, 2014-SR-13.18.33.2-4,
-      *>    SR-13.18.33.3-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-13.18.33.3-4,
+      *>    2014-GR-13.18.33-p1, GR-13.18.33.1-p1]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the level-number stands in the source, and the syntax
+      *>    rules allow 1 through 49 for the hierarchy of the entries"}
       *> control: level-50-in-a-report-group-control
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -13,6 +16,9 @@
       *> 49."
       *> The entry of the line has level 50, the first number after the
       *> range. The control has 49.
+      *> §2023:13.18.33.1: "Level numbers 1 through 49 indicate the
+      *> position of a data item or screen item within the hierarchical
+      *> structure"; 66, 77 and 88 are the numbers of special entries.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RGLV50.
        ENVIRONMENT DIVISION.

@@ -7,4 +7,5 @@ OK   ORD in the program collating sequence
 OK   ORD of the last literal
 OK   ORD of CHAR
 OK   CHAR of ORD
+OK   CHAR of the last position
 PASS

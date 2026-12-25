@@ -6,13 +6,17 @@
       *>    2014-GR-13.18.35.3-5, 2014-GR-13.18.37.3-3,
       *>    GR-13.18.35.4-1, GR-13.18.35.4-5, GR-8.4.3.15.4-3,
       *>    2014-GR-8.4.2.15.3-4, GR-8.4.3.15.4-4, GR-8.4.3.15.4-5,
-      *>    GR-13.18.35.4-6, 2002-GR-8.4.2.14.3-4]
+      *>    GR-13.18.35.4-6, 2002-GR-8.4.2.14.3-4,
+      *>    1985-SR-XIII.3.16.3-3]
       *> accept: {from: 85}
       *> requires: [A.1-159, A.1-159-page, A.4.11]
       *> source-format: fixed
       *>---
       *> §2023:13.18.37.4 GR3 has the same three effects on LINE-COUNTER
       *> after a report heading: R-A a), R-B and R-E b), R-C c).
+      *> §1985:XIII.3.16.3 SR3 limits NEXT GROUP to the relative form
+      *> only in a report without a PAGE clause: R-A (NEXT GROUP 5) and
+      *> R-C (NEXT PAGE) have one, and stand beside R-E, without it.
       *  §1985:XIII.3.10.6 GR3 - report heading first print line: a.
       *    absolute "on the line number specified by the integer of its
       *    LINE NUMBER clause"; b. relative, paged: "adding the integer

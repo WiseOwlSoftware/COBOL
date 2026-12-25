@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g85_f30_02
-      *> rules: [1985-FMT-XIII.3.13.2, 1985-GR-XIII.3.13.4-1]
+      *> rules: [1985-FMT-XIII.3.13.2, 1985-GR-XIII.3.13.4-1,
+      *>    1985-GR-XIII.3.13.4-2]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
@@ -8,7 +9,9 @@
       *> §1985:XIII.3.13.2 - the format GROUP INDICATE, only GROUP
       *> underlined (rendered page 624), so INDICATE is optional;
       *> §1985:XIII.3.13.4 GR1 - the item is presented only on the first
-      *> presentation in the report and after every control break.
+      *> presentation in the report and after every control break. GR2
+      *> (once after INITIATE) is only for a report with "neither a PAGE
+      *> clause nor a CONTROL clause": this one has a CONTROL clause.
       * Both spellings of the format are written in one detail group:
       * COLUMN 1 SOURCE K1 GROUP INDICATE and COLUMN 4 VALUE "HDR"
       * GROUP.

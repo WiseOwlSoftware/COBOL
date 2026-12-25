@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g85_bf02_04
       *> rules: [1985-GR-VI.6.25.4-10, 1985-GR-VI.6.25.4-11,
-      *>    2014-GR-14.9.39.3-9, 1985-GR-VI.6.25.4-9]
-      *> accept: [85, 2002, 2014]
+      *>    2014-GR-14.9.39.3-9, 1985-GR-VI.6.25.4-9,
+      *>    GR-14.9.43.4-9]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.25.4 GR10 - with no overflow, NOT ON OVERFLOW's
