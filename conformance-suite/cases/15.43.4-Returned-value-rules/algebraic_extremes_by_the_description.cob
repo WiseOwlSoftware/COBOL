@@ -13,8 +13,10 @@
 *> $**,**9.99 and BINARY-CHAR, signed and unsigned; and a national item.
 *> A BINARY-CHAR item holds at least the values between -128 and 128, or
 *> below 256 without a sign, so those are written as limits.
+*> S99PP and SP9 are not in the table. A position P is a zero of the value
+*> (§2023:13.18.40.4 GR14), so they hold at most 9900 and 0.09.
 *> Fails if an item with no sign has a negative lowest value, if the size
-*> of a binary item is that of its storage, or if BINARY-CHAR is short.
+*> of a binary item is that of its storage, if a P is a 9 or no position, or if BINARY-CHAR is short.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ALGEXT.
 DATA DIVISION.
@@ -27,6 +29,8 @@ WORKING-STORAGE SECTION.
 01 N PIC -9.99 USAGE NATIONAL.
 01 CS USAGE BINARY-CHAR SIGNED.
 01 CU USAGE BINARY-CHAR UNSIGNED.
+01 P PIC S99PP.
+01 Q PIC SP9.
 01 H PIC -(6)9.999.
 01 L PIC -(6)9.999.
 PROCEDURE DIVISION.
@@ -49,6 +53,12 @@ MAIN-P.
     COMPUTE H = FUNCTION HIGHEST-ALGEBRAIC(N)
     COMPUTE L = FUNCTION LOWEST-ALGEBRAIC(N)
     DISPLAY "NATIONAL   " H L
+    COMPUTE H = FUNCTION HIGHEST-ALGEBRAIC(P)
+    COMPUTE L = FUNCTION LOWEST-ALGEBRAIC(P)
+    DISPLAY "SCALED UP  " H L
+    COMPUTE H = FUNCTION HIGHEST-ALGEBRAIC(Q)
+    COMPUTE L = FUNCTION LOWEST-ALGEBRAIC(Q)
+    DISPLAY "SCALED DOWN" H L
     IF FUNCTION HIGHEST-ALGEBRAIC(CS) >= 127
         AND FUNCTION LOWEST-ALGEBRAIC(CS) <= -127
         DISPLAY "SIGNED CHAR"

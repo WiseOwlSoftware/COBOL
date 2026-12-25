@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-AR-15_39_2-1
       *> rules: [2002-AR-15.39.2-1, 2002-RV-15.39.3-2, AR-15.50.3-1,
-      *>    2014-AR-15.46.2-1]
+      *>    2014-AR-15.46.2-1, 2002-RV-15.39.3-3, 2014-RV-15.46.3-3,
+      *>    RV-15.50.4-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -16,7 +17,10 @@
       *> is "equal to the length of argument-1 in national character
       *> positions." The numeric item of usage national has 4 of
       *> them. An index item's length is the implementor's, more than
-      *> zero.
+      *> zero. The group GM is alphanumeric, so §2002:15.39.3 3) gives
+      *> its length in alphanumeric positions: the national item in it
+      *> counts with the positions that it occupies, not with its two
+      *> characters.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LENARG.
        DATA DIVISION.
@@ -35,6 +39,10 @@
           05 TA-1 PIC X(3).
           05 TA-2 PIC X(5).
        01 TN TYPEDEF PIC N(8).
+       01 GM.
+          05 GM-1 PIC X(3).
+          05 GM-2 PIC N(2).
+       01 C1 PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            IF FUNCTION LENGTH ("ABCDE") = 5
@@ -101,5 +109,11 @@
                DISPLAY "INDEX ITEM OK"
            ELSE
                DISPLAY "INDEX ITEM WRONG"
+           END-IF
+           IF FUNCTION LENGTH (GM) * FUNCTION BYTE-LENGTH (C1)
+                 = FUNCTION BYTE-LENGTH (GM)
+               DISPLAY "MIXED GROUP OK"
+           ELSE
+               DISPLAY "MIXED GROUP WRONG"
            END-IF
            STOP RUN.

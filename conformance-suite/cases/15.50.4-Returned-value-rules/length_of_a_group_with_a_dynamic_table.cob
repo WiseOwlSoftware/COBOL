@@ -11,11 +11,15 @@
 *> on their current capacity": 4 + 3 * 2 + 3 = 13, then 4 + 1 * 2 + 5 = 11.
 *> A group of a fixed item and two tables, of 2 * 2 and 3 * 3 positions, has
 *> 4 + 4 + 9 = 17: every table counts.
+*> With capacity 0 and length 0 only the fixed item is left: 4.
+*> The elements of a dynamic-capacity table hold a fixed character and a
+*> dynamic-length item each: 2 + (1 + 1) + (1 + 4) = 9.
 *> RV8: with PHYSICAL the value is that without it if the group is where it
 *> is defined, else "only the length of the implementor-defined pointer",
 *> which does not change with the contents. So the two values are those
 *> without PHYSICAL, or both are the same.
-*> Fails if one table alone counts (8 or 13), if a table counts with its largest or least capacity, if a
+*> Fails if one table alone counts (8 or 13), if an empty table counts for
+*> an element, if the items in the elements count as nothing (4), if a table counts with its largest or least capacity, if a
 *> dynamic-length item counts as nothing, or if PHYSICAL gives a third
 *> value.
 IDENTIFICATION DIVISION.
@@ -30,6 +34,11 @@ WORKING-STORAGE SECTION.
    05 HF PIC X(4).
    05 HT PIC X(2) OCCURS DYNAMIC CAPACITY IN HC.
    05 HU PIC X(3) OCCURS DYNAMIC CAPACITY IN HD.
+01 K.
+   05 KF PIC X(2).
+   05 KT OCCURS DYNAMIC CAPACITY IN KC.
+      10 KA PIC X.
+      10 KD PIC X DYNAMIC LENGTH.
 01 L1 PIC 99.
 01 L2 PIC 99.
 01 P1 PIC 99.
@@ -53,10 +62,23 @@ MAIN-P.
     IF (P1 = L1 AND P2 = L2) OR (P1 = P2 AND P1 > 0)
         DISPLAY "PHYSICAL"
     ELSE DISPLAY "PHYSICAL WRONG" END-IF
+    SET GC TO 0
+    MOVE "" TO GD
+    MOVE FUNCTION LENGTH(G) TO L1
+    MOVE L1 TO E
+    DISPLAY "CAPACITY 0, LENGTH 0 " E
     MOVE "F" TO HF
     SET HC TO 2
     SET HD TO 3
     MOVE FUNCTION LENGTH(H) TO L1
     MOVE L1 TO E
     DISPLAY "TWO TABLES 2 AND 3   " E
+    MOVE "F" TO KF
+    SET KC TO 2
+    MOVE "k" TO KA(1) KA(2)
+    MOVE "a" TO KD(1)
+    MOVE "bcde" TO KD(2)
+    MOVE FUNCTION LENGTH(K) TO L1
+    MOVE L1 TO E
+    DISPLAY "ITEMS IN THE TABLE   " E
     STOP RUN.
