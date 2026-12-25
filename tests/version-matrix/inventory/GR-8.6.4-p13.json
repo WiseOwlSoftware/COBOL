@@ -3,7 +3,7 @@
  "rule-digest": "5610419b51e1",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#DataBinder; src/WiseOwl.Cobol.Lowering/DataDivision/ValueInitializer.cs#ValueInitializer",
- "test-ref": "conformance:cases/13.18.15-CONSTANT-RECORD/constant_record; conformance:cases/13.18.15-CONSTANT-RECORD/pb416-initialize-target-constant-record; conformance:cases/_unassigned/constant-record-store",
+ "test-ref": "conformance:cases/13.18.15-CONSTANT-RECORD/constant_record; conformance:cases/13.18.15-CONSTANT-RECORD/pb416-initialize-target-constant-record; conformance:cases/13.18.15-CONSTANT-RECORD/constant-record-store",
  "editions": "2014,2023",
  "notes": "The structured constant holds its VALUE content (constant_record) and cannot be changed (COBOL1548; REDEFINES of it is refused COBOL2739). Static against automatic is not observable for unmodifiable content."
 }
