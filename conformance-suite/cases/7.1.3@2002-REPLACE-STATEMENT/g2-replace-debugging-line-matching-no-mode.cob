@@ -26,6 +26,12 @@
       *> debugging line, a comment after REPLACE (6.2.7): prints AZ.
       *> No match prints AL4Z; a result placed on a normal line
       *> prints AR3R4Z.
+      *> LEG 3 - the same rule where its condition is false: "L5" is on
+      *> an ordinary line and "L6" on a D line. The text being replaced
+      *> does not begin on a debugging line, so "R5" "R6" are not on
+      *> one: prints BR5R6Z. A compiler that takes any debugging line of
+      *> the replaced text for the first prints BZ; one that matches
+      *> nothing prints BL5Z.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2RPL06.
        ENVIRONMENT DIVISION.
@@ -36,10 +42,15 @@
            REPLACE =="L1"
       D    "L2"== BY =="R1"==
                    =="L3" "L4"== BY =="R3"
-                   "R4"==.
+                   "R4"==
+                   =="L5" "L6"== BY =="R5" "R6"==.
            DISPLAY "L1" "L2" "Z".
            DISPLAY "A"
       D    "L3"
            "L4"
+           "Z".
+           DISPLAY "B"
+           "L5"
+      D    "L6"
            "Z".
            STOP RUN.

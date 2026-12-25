@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: 2002-GR-7-T2_4
-*> rules: [2002-GR-7-T2.4, 2014-GR-7.1-T1.9]
+*> rules: [2002-GR-7-T2.4, 2014-GR-7.1-T1.9, 2002-GR-7-p2]
 *> accept: [2002, 2014]
 *> flag: {kind: directive, at: [2002, 2014]}
 *> control: flag_85_acts_on_replaced_text_control
@@ -14,6 +14,8 @@
 *> The marked line is flagged and the program gives its result all the
 *> same. Fails if the compiler reports no diagnostic at the marked line
 *> that it does not report for the control.
+*> §2002:7: the actions of the two "occur in two logical stages": the
+*> REPLACE statement in the first, this directive in the second.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FL85RT.
 DATA DIVISION.

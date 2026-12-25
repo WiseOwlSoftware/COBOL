@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: interface_expanded_using_an_interface
       *> rules: [SR-11.6.3-4, GR-11.6.4-4, 2014-SR-11.6.2-4,
-      *>    2014-GR-11.6.3-4, 2002-SR-11.5.2-4, 2002-GR-11.5.3-4]
+      *>    2014-GR-11.6.3-4, 2002-SR-11.5.2-4, 2002-GR-11.5.3-4,
+      *>    GR-7.1-p7, 2014-GR-7.1-p7]
       *> accept: {from: 2002}
       *> requires: [A.4.10]
       *> source-format: fixed
@@ -18,6 +19,14 @@
       *> Fails if the parameter is taken for a class-name only: the
       *> interface is expanded with the interface IEUGREET, whose method
       *> the object of class IEUDOG implements.
+      *> §2023:7.1 (§2014:7.1): the expansion of parameterized interfaces
+      *> "occurs after the text manipulation stage of processing". When
+      *> the text of IEUTAKER is manipulated V is 1, so its method is
+      *> TAKE; V is 2 where the interface is expanded.
+      *> Fails if the text is taken in at the EXPANDS phrase with the
+      *> compilation variables of that place: the method is then TOOK,
+      *> and the INVOKE statement of TAKE names no method.
+       >>DEFINE V AS 1
        IDENTIFICATION DIVISION.
        INTERFACE-ID. IEUGREET.
        PROCEDURE DIVISION.
@@ -32,13 +41,22 @@
        REPOSITORY.
            INTERFACE T.
        PROCEDURE DIVISION.
+       >>IF V = 1
        METHOD-ID. TAKE.
+       >>ELSE
+       METHOD-ID. TOOK.
+       >>END-IF
        DATA DIVISION.
        LINKAGE SECTION.
        01 X USAGE OBJECT REFERENCE T.
        PROCEDURE DIVISION USING X.
+       >>IF V = 1
        END METHOD TAKE.
+       >>ELSE
+       END METHOD TOOK.
+       >>END-IF
        END INTERFACE IEUTAKER.
+       >>DEFINE V AS 2 OVERRIDE
        IDENTIFICATION DIVISION.
        CLASS-ID. IEUDOG INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
