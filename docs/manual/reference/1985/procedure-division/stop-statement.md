@@ -148,10 +148,12 @@ AFTER
 ## Proven by
 
 <!-- generated:proven-by -->
-27 conformance-suite test(s) name a rule of this entry in their header:
+29 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last`
 - `conformance-suite/cases/14.9.42-STOP/pb397-stop-not-last-control`
+- `conformance-suite/cases/14.9.42-STOP/stop-not-last-in-its-sentence`
+- `conformance-suite/cases/14.9.42-STOP/stop-not-last-in-its-sentence-control`
 - `conformance-suite/cases/14.9.42-STOP/stop-run-not-last-in-a-sentence`
 - `conformance-suite/cases/14.9.42-STOP/stop-run-not-last-in-a-sentence-control`
 - `conformance-suite/cases/VI.6.24@1985-STOP-STATEMENT/1985-FMT-VI_6_24_2`
