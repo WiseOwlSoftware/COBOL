@@ -129,6 +129,10 @@ public sealed class RunUnit
     /// it replaces (<see cref="HostConfiguration"/>).</summary>
     public IClock Clock { get; set; } = SystemClock.Instance;
 
+    /// <summary>The run unit's terminal (docs/rearchitecture/DESIGN-screen-facility.md section 4.2). HOST CONFIGURATION like
+    /// <see cref="Clock"/> (<see cref="HostConfiguration"/>).</summary>
+    public Screens.ITerminal Terminal { get; set; } = Screens.NoTerminal.Instance;
+
     /// <summary>The run unit's LOCALE state (ISO §2023:8.2.1 / §2023:14.6.6; DESIGN-locale-facility §4.3): the two implementor
     /// defaults (determination L2) and the locale current per category — what a LOCALE-based collating sequence
     /// resolves at each use (<see cref="LocaleCollation"/>).</summary>
@@ -178,7 +182,7 @@ public sealed class RunUnit
     /// the one <see cref="Begin"/> starts in its place — a host that injects a fixed clock and then runs a compiled
     /// program's <c>Main</c> (whose first statement begins the run unit) keeps its clock. Every OTHER member is
     /// fresh in a new run unit; <c>RunUnitStateDriftTests</c> holds both halves by reflection.</summary>
-    public static IReadOnlyList<string> HostConfiguration { get; } = [nameof(Clock), nameof(DebugMode), nameof(MessagingSettings)];
+    public static IReadOnlyList<string> HostConfiguration { get; } = [nameof(Clock), nameof(DebugMode), nameof(MessagingSettings), nameof(Terminal)];
 
     /// <summary>The run unit's FACTORY OBJECTS, one per class, created at the first reference in THIS run unit
     /// (ISO §2023:9.3.14.2: "A factory object is created before it is first referenced by a run unit", and "deleted
@@ -452,6 +456,7 @@ public sealed class RunUnit
             ru.Clock = prior.Clock;
             ru._debugMode = prior._debugMode;
             ru.MessagingSettings = prior.MessagingSettings;
+            ru.Terminal = prior.Terminal;
         }
         // design 5.5: a run unit that serves a name is reachable from its beginning. The ambient replacement of EndForHost serves nothing: no program runs
         // in it until the host's next activation, so a published name would have no server behind it (the first lazy ambient run unit serves nothing either).
