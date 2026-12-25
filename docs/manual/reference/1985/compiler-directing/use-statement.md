@@ -311,7 +311,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-99 conformance-suite test(s) name a rule of this entry in their header:
+102 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/2002-SR-14_8_45_2-1`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
@@ -341,6 +341,7 @@ DONE
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-indexed-not-alone-in-sentence-85`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-indexed-outside-declaratives-85`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-indexed-placement-refusal-control-85`
+- `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-indexed-rest-not-paragraphs-85`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_read_into_use_at_end_and_rewrite_from_85`
@@ -359,6 +360,7 @@ DONE
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-not-alone-in-sentence-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-outside-declaratives-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-placement-refusal-control-85`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-rest-not-paragraphs-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/w85_pb362_declaratives_reference_boundary`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-FMT-VIII_4_8_2`
@@ -376,6 +378,7 @@ DONE
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/use-relative-not-alone-in-sentence-85`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/use-relative-outside-declaratives-85`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/use-relative-placement-refusal-control-85`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/use-relative-rest-not-paragraphs-85`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-FMT-X_5_5_2`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-SR-X_5_5_3-1`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-SR-X_5_5_3-1-use-85`
