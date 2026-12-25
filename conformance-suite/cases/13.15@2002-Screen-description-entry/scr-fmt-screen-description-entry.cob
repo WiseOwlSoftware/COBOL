@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-fmt-screen-description-entry
-*> rules: [2002-FMT-13.15.1, 2014-FMT-13.17.1, FMT-13.17.2, 2002-FMT-13.16.14.1,
-*>    2014-FMT-13.18.14.1, FMT-13.18.14.2, 2002-FMT-13.16.33.1, 2014-FMT-13.18.35.1, FMT-13.18.35.2]
+*> rules: [2002-FMT-13.15.1, 2014-FMT-13.17.1, FMT-13.17.2, 2002-FMT-13.16.14.1, 2014-FMT-13.18.14.1, FMT-13.18.14.2,
+*>     2002-FMT-13.16.33.1, 2014-FMT-13.18.35.1, FMT-13.18.35.2, DOC-A.4.2-20, 2014-DOC-A.4.1-20]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-screen-description-entry.in

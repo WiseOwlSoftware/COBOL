@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-dump-inconsistent-data-8001
 *> rules: [GR-9.2.3-3, GR-14.9.1.4-20, GR-14.9.1.4-21, GR-14.9.1.4-25, DOC-A.1-4, 2014-GR-14.9.1.3-20,
-*>     2014-GR-14.9.1.3-21, 2014-DOC-A.1-4, 2002-GR-14.8.1.3-20, 2002-GR-14.8.1.3-21]
+*>     2014-GR-14.9.1.3-21, 2014-DOC-A.1-4, 2002-GR-14.8.1.3-20, 2002-GR-14.8.1.3-21, 2002-DOC-B.1-4]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-dump-inconsistent-data-8001.in

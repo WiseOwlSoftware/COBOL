@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-show-word-reverse-video
 *> rules: [2002-SR-8.10-T1.44, 2014-SR-8.10-T1.58, SR-8.10-T3.10, 2002-FMT-13.16.46.1, 2014-FMT-13.18.48.1,
-*>    FMT-13.18.48.2]
+*>     FMT-13.18.48.2, DOC-A.4.2-19, 2014-DOC-A.4.1-19, 2002-DOC-B.3-2]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-show-word-reverse-video.in

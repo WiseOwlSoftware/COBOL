@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-dump-overlapping-input-items
-*> rules: [GR-14.9.1.4-22, GR-14.9.1.4-25, DOC-A.1-3]
+*> rules: [GR-14.9.1.4-22, GR-14.9.1.4-25, DOC-A.1-3, 2014-DOC-A.1-3, 2002-DOC-B.1-3]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-dump-overlapping-input-items.in

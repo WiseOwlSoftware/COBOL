@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-fmt-foreground-color
-*> rules: [2002-FMT-13.16.21.1, 2014-FMT-13.18.23.1, FMT-13.18.23.2]
+*> rules: [2002-FMT-13.16.21.1, 2014-FMT-13.18.23.1, FMT-13.18.23.2, DOC-A.4.2-13, 2014-DOC-A.4.1-13, 2002-DOC-B.3-2]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-foreground-color.in

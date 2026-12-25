@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-fmt-erase
-*> rules: [2002-FMT-13.16.19.1, 2014-FMT-13.18.21.1, FMT-13.18.21.2]
+*> rules: [2002-FMT-13.16.19.1, 2014-FMT-13.18.21.1, FMT-13.18.21.2, DOC-A.4.2-12, 2014-DOC-A.4.1-12]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-erase.in
