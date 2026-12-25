@@ -48,6 +48,9 @@
       *> BY IDENTIFIER-7 (TEST BEFORE), A 1..2 and B from 1 BY STP with STP = 2 until B > 5: B is 1, 3, 5 for each A,
       *>   6 bodies (1,1)(1,3)(1,5)(2,1)(2,3)(2,5).
       *>
+      *> CONDITION-1 TRUE AT ONCE (TEST BEFORE), A FROM 5 UNTIL A > 3 AFTER B FROM 2: GR13 sets all induction variables to
+      *>   their initialization values before e) 1 evaluates condition-1, so no body runs, A=5, and B=2, not its old value 7.
+      *>
       *> TEST AFTER (2 levels) IS THE CONTRAST ARM AND IS PINNED HERE SO NEITHER CAN DRIFT.  GR13 c) 4 is the
       *>   ONE sub-step of GR13 that states the increment BEFORE the reset - "the induction variable associated
       *>   with that condition is incremented by the associated augment value, all induction variables to the
@@ -175,6 +178,18 @@
            MOVE N TO N-E
            DISPLAY "BYITEM -N=" N-E
            DISPLAY "BYITEM -T=" T2
+      *> --- condition-1 true at the start: each induction variable has its initialization value ---
+           MOVE 0 TO N
+           MOVE 7 TO A
+           MOVE 7 TO B
+           PERFORM VARYING A FROM 5 BY 1 UNTIL A > 3
+                     AFTER B FROM 2 BY 1 UNTIL B > 3
+               ADD 1 TO N
+           END-PERFORM
+           MOVE N TO N-E
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "NONE   -N=" N-E " A=" A-E " B=" B-E
            STOP RUN.
        REC-AB.
            ADD 1 TO N

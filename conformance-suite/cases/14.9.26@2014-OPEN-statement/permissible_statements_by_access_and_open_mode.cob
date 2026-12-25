@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: permissible_statements_by_access_and_open_mode
-      *> rules: [2014-GR-14.9.26.3-6, 2014-GR-14.9.26.3-4]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.26.3-6, 2014-GR-14.9.26.3-4,
+      *>    GR-14.9.27.4-8]
+      *> accept: {from: 2014}
       *> requires: [A.3-31, A.3-32, A.3-34, A.3-35, A.4.12]
       *> source-format: fixed
       *>---
@@ -30,6 +31,8 @@
       *> READ can succeed, so only the first digit is shown, as 4x.
       *> A status 4x is critical: the USE procedure takes it and
       *> resumes at the next statement (§2014:14.9.31.3 GR2).
+      *> Table 20 of 2023 (§2023:14.9.27.4 GR8) has the same cells, and
+      *> §2023:9.1.13.7 the same status values.
       *> Two blanks are refused in source text and are not written:
       *> START in random access, and DELETE for a sequential file. A
       *> file is opened in extend mode in sequential access only.
