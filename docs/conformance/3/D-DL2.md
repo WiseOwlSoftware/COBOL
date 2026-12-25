@@ -22,7 +22,7 @@
   receiving data item … exceeds the size of the transferred data"*, but a dynamic-length receiver has no size of its own to exceed it:
   *"the new value becomes the content of the item. The new length of the dynamic-length elementary item is determined by the length of
   new content"* (§2014:8.5.1.7.3, §2023:8.5.1.10.4; COBOL-2002 has no dynamic-length item). One transfer, which is
-  the line as entered with no padding (DOC-A.1-5), that the item can hold is
+  the line as entered with no padding (A.1 item 5), that the item can hold is
   therefore the whole new content and gives the item its length, whatever its length was before. A transfer that exceeds the maximum is under
   §2014:14.9.1.3 GR4b and §2023:14.9.1.4 GR4b: an item with a content keeps the leftmost characters, *"truncated on the right"* at the
   maximum, and one of length zero is a zero-length item (§2014:8.5.4 and §2023:8.5.4, item 4), so *"all the characters of the transferred data
