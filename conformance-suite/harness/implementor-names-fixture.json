@@ -8,7 +8,7 @@
     "past column 72 is refused, never a moved margin, as is a placeholder without a name. A supplied name that is the placeholder",
     "keeps the word. The rule exists in two languages by nature, implementor_names.substitute (run.py's stage) and",
     "SuiteImplementorNames.Substitute (ConformanceSuiteRunner's Stage), and both are held to every case below: the",
-    "implementor_names self-test and SuiteImplementorNamesTests.",
+    "implementor_names self-test and SuiteImplementorNamesTests. A declared file that is no COBOL text is read as `data`.",
     "Each case: its source-format and implementor-names, the input, and its output or `refused`."
   ],
   "cases": [
@@ -26,6 +26,8 @@
     {"name": "a SOURCE FORMAT directive switches the form of the lines after it", "source-format": "fixed", "implementor-names": {"SUITE-COMPUTER": "HOST-9"}, "input": "       SOURCE-COMPUTER. SUITE-COMPUTER.\n       >>SOURCE FORMAT IS FREE\nOBJECT-COMPUTER. SUITE-COMPUTER. XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\n>>SOURCE FIXED\n       OBJECT-COMPUTER. SUITE-COMPUTER.\n", "output": "       SOURCE-COMPUTER. HOST-9.\n       >>SOURCE FORMAT IS FREE\nOBJECT-COMPUTER. HOST-9. XXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXXX\n>>SOURCE FIXED\n       OBJECT-COMPUTER. HOST-9.\n"},
     {"name": "every placeholder of a line is replaced by its own name, a literal with its quotation marks", "source-format": "fixed", "implementor-names": {"SUITE-SWITCH": "SWITCH-1", "SUITE-LOCALE": "\"tr-TR\"", "SUITE-LOCALE-2": "\"C\"", "SUITE-LOCALE-NAME": "TR"}, "input": "           SUITE-SWITCH IS SW\n           LOCALE L1 IS SUITE-LOCALE LOCALE L2 IS SUITE-LOCALE-2\n           LOCALE L3 IS SUITE-LOCALE-NAME.\n", "output": "           SWITCH-1 IS SW\n           LOCALE L1 IS \"tr-TR\" LOCALE L2 IS \"C\"\n           LOCALE L3 IS TR.\n"},
     {"name": "a placeholder without a name is refused", "source-format": "free", "implementor-names": {"SUITE-LOCALE": "\"C\""}, "input": "LOCALE L1 IS SUITE-LOCALE\nLOCALE L2 IS SUITE-LOCALE-2.\n", "refused": true},
-    {"name": "a placeholder in a literal or a comment needs no name", "source-format": "free", "implementor-names": {}, "input": "*> SUITE-LOCALE\nDISPLAY \"SUITE-DISPLAY-DEVICE\". *> SUITE-DISPLAY-DEVICE\n", "output": "*> SUITE-LOCALE\nDISPLAY \"SUITE-DISPLAY-DEVICE\". *> SUITE-DISPLAY-DEVICE\n"}
+    {"name": "a placeholder in a literal or a comment needs no name", "source-format": "free", "implementor-names": {}, "input": "*> SUITE-LOCALE\nDISPLAY \"SUITE-DISPLAY-DEVICE\". *> SUITE-DISPLAY-DEVICE\n", "output": "*> SUITE-LOCALE\nDISPLAY \"SUITE-DISPLAY-DEVICE\". *> SUITE-DISPLAY-DEVICE\n"},
+    {"name": "data has no comment, literal or reference format: every whole word that is a placeholder is replaced", "source-format": "data", "implementor-names": {"SUITE-LOCALE": "\"tr-TR\"", "SUITE-LOCALE-NAME": "tr-TR"}, "input": "*> SUITE-LOCALE,'SUITE-LOCALE-NAME'\r\nSUITE-LOCALE-3 suite-locale\n>>SOURCE FREE", "output": "*> \"tr-TR\",'tr-TR'\r\nSUITE-LOCALE-3 \"tr-TR\"\n>>SOURCE FREE"},
+    {"name": "a placeholder without a name is refused in data too", "source-format": "data", "implementor-names": {}, "input": "\"SUITE-LOCALE\"", "refused": true}
   ]
 }

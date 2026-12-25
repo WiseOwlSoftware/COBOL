@@ -61,7 +61,8 @@ public sealed class ConformanceSuiteDeclaredFilesTests
         """;
 
     private static SuiteResult Judge(string source, string expectedStdout, string? stdin = null, SuiteOutputFile? outputFile = null,
-        string? declaredFile = null, string? declaredContent = null, string? termination = null)
+        string? declaredFile = null, string? declaredContent = null, string? termination = null,
+        IReadOnlyDictionary<string, string>? placeholdersIn = null, IReadOnlyDictionary<string, string>? defaultLocales = null)
     {
         string dir = ScratchDirectory.Create("declared");
         try
@@ -70,12 +71,12 @@ public sealed class ConformanceSuiteDeclaredFilesTests
             File.WriteAllText(Path.Combine(dir, id + ".cob"), source + "\n", new UTF8Encoding(false));
             File.WriteAllText(Path.Combine(dir, id + ".out"), expectedStdout, new UTF8Encoding(false));
             if (declaredFile is not null) File.WriteAllText(Path.Combine(dir, declaredFile), declaredContent!, new UTF8Encoding(false));
-            var test = new SuiteTest(id, "planted", Path.Combine(dir, id + ".cob"), "free", [], [], [], "accept", [],
+            var test = new SuiteTest(id, "planted", Path.Combine(dir, id + ".cob"), "free", declaredFile is null || !declaredFile.EndsWith(".cpy") ? [] : [Path.Combine(dir, declaredFile)], [], [], "accept", [],
                 new Dictionary<string, string> { [""] = Path.Combine(dir, id + ".out") }, [], null, false,
                 new Dictionary<string, string>(), null, null,
                 stdin is null ? null : Path.Combine(dir, stdin),
                 outputFile is null ? null : new SuiteOutputFile(outputFile.Name, Path.Combine(dir, outputFile.Expected)),
-                Termination: termination);
+                Termination: termination, PlaceholdersIn: placeholdersIn?.ToDictionary(p => Path.Combine(dir, p.Key), p => p.Value), DefaultLocales: defaultLocales);
             return ConformanceSuiteRunner.Judge(Edition, test);
         }
         finally { ScratchDirectory.Remove(dir); }
@@ -98,6 +99,66 @@ public sealed class ConformanceSuiteDeclaredFilesTests
         Assert.True(closed.Verdict == ConformanceSuiteRunner.Pass, $"{closed.Verdict}: {closed.Reason}");
         SuiteResult fed = Judge(EchoProgram, "[        ]\n[        ]\n", stdin: "in.txt", declaredFile: "in.txt", declaredContent: "L1\nL2\n");
         Assert.True(fed.Verdict == ConformanceSuiteRunner.Fail && fed.Reason.Contains("[L1      ]"), $"{fed.Verdict}: {fed.Reason}");
+    }
+
+    /// <summary>The adapter's name is written over a placeholder of a declared library text and of the standard input, as in the program (design §3.3).</summary>
+    [Fact]
+    public void APlaceholderOfADeclaredFile_IsReplacedByTheAdaptersName()
+    {
+        const string Locale = """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. NAMED.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            SPECIAL-NAMES.
+                COPY NAMES.
+            PROCEDURE DIVISION.
+                SET LOCALE LC_ALL TO L
+                DISPLAY "SET"
+                STOP RUN.
+            """;
+        SuiteResult library = Judge(Locale, "SET\n", declaredFile: "NAMES.cpy", declaredContent: "LOCALE L IS SUITE-LOCALE.\n",
+            placeholdersIn: new Dictionary<string, string> { ["NAMES.cpy"] = "free" });
+        Assert.True(library.Verdict == ConformanceSuiteRunner.Pass, $"{library.Verdict}: {library.Reason}");
+        SuiteResult input = Judge(EchoProgram, "[SUITE-DI]\n[        ]\n", stdin: "in.txt", declaredFile: "in.txt", declaredContent: "SUITE-DISPLAY-DEVICE\n",
+            placeholdersIn: new Dictionary<string, string> { ["in.txt"] = "data" });
+        Assert.True(input.Verdict == ConformanceSuiteRunner.Fail && input.Reason.Contains("'[SUITE-DI]', got '["), $"{input.Verdict}: {input.Reason}");
+    }
+
+    /// <summary>A test that asks for its two default locales has two, and SET LOCALE takes each by its own word (§2023:8.2.1).</summary>
+    [Fact]
+    public void ATestThatAsksForItsDefaultLocales_HasTwo()
+    {
+        const string Program = """
+            IDENTIFICATION DIVISION.
+            PROGRAM-ID. DEFAULTS.
+            ENVIRONMENT DIVISION.
+            CONFIGURATION SECTION.
+            SPECIAL-NAMES.
+                LOCALE L IS SUITE-LOCALE.
+            DATA DIVISION.
+            WORKING-STORAGE SECTION.
+            01 D PIC X(8) VALUE "20261224".
+            01 U PIC X(40).
+            01 S PIC X(40).
+            01 N PIC X(40).
+            PROCEDURE DIVISION.
+                MOVE FUNCTION LOCALE-DATE(D, L) TO N
+                SET LOCALE LC_ALL TO USER-DEFAULT
+                MOVE FUNCTION LOCALE-DATE(D) TO U
+                SET LOCALE LC_ALL TO SYSTEM-DEFAULT
+                MOVE FUNCTION LOCALE-DATE(D) TO S
+                IF U = N DISPLAY "USER" END-IF
+                IF S = N DISPLAY "SYSTEM" END-IF
+                STOP RUN.
+            """;
+        static Dictionary<string, string> Asked(string user, string system) => new() { ["user"] = user, ["system"] = system };
+        foreach (var (asked, expected) in new[] {
+            (Asked("SUITE-LOCALE", "SUITE-OTHER-LC-TIME"), "USER\n"), (Asked("SUITE-OTHER-LC-TIME", "SUITE-LOCALE"), "SYSTEM\n") })
+        {
+            SuiteResult result = Judge(Program, expected, defaultLocales: asked);
+            Assert.True(result.Verdict == ConformanceSuiteRunner.Pass, $"{result.Verdict}: {result.Reason}");
+        }
     }
 
     [Fact]
@@ -171,7 +232,9 @@ public sealed class ConformanceSuiteDeclaredFilesTests
             {"editions": {"2023": [
               {"id": "a", "clause": "c", "source": "cases/c/a.cob", "source-format": "free", "files": [], "requires": [], "words": [],
                "expect": "accept", "implementor-defined": [], "expected-output": {"": "cases/c/a.out"}, "comparison": "exact", "in-suite": true, "options": {},
-               "stdin": "cases/c/a.in", "output-file": {"name": "R.DAT", "expected": "cases/c/a.R.exp"}, "termination": "error"},
+               "stdin": "cases/c/a.in", "output-file": {"name": "R.DAT", "expected": "cases/c/a.R.exp"}, "termination": "error",
+               "placeholders-in": {"cases/c/a.in": "data"}, "lines": [3], "library-lines": {"B.cpy": [1, 2]},
+               "default-locales": {"user": "SUITE-LOCALE", "system": "SUITE-LOCALE-2"}},
               {"id": "b", "clause": "c", "source": "cases/c/b.cob", "source-format": "free", "files": [], "requires": [], "words": [],
                "expect": "accept", "implementor-defined": [], "expected-output": {"": "cases/c/b.out"}, "comparison": "exact", "in-suite": true, "options": {}}
             ]}, "diagnostics": {}}
@@ -184,5 +247,9 @@ public sealed class ConformanceSuiteDeclaredFilesTests
         Assert.Null(b.Termination);
         Assert.Null(b.Stdin);
         Assert.Null(b.OutputFile);
+        Assert.Equal("data", a.PlaceholdersIn!["cases/c/a.in"]);
+        Assert.Equal([("", 3), ("B.cpy", 1), ("B.cpy", 2)], a.Site);
+        Assert.Equal("SUITE-LOCALE-2", a.DefaultLocales!["system"]);
+        Assert.True(b.PlaceholdersIn is null && !b.Site.Any() && b.DefaultLocales is null && !b.Unclosed);
     }
 }

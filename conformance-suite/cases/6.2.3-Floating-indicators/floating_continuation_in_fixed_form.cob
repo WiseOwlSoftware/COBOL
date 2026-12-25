@@ -11,7 +11,7 @@
       *> §2023:6.2.3.2 SR2 to SR6 and §2023:6.3.5: literals continued
       *> with the floating indicator alone, each line of them without a
       *> comment.
-      *> The control of 5 flagged tests.
+      *> The control of 4 flagged tests.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CONTFLT.
        DATA DIVISION.

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.3@2014-Lexical-elements", "cause": "gnucobol-nonconformance", "citation": "§2023:8.3.5 SR6", "defects": ["PB8946"]}
+{"verdict": "UNLOCATED", "diagnostics": ["�+z{\u0005:25: error: syntax error, unexpected end of file, expecting == or Word or Literal"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
