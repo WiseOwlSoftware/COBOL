@@ -3,10 +3,9 @@
 *> rules: [GR-13.6.4-1, GR-13.6.4-2, GR-13.18.5.4-2, GR-14.6.2.3.2-L2.5, 2002-GR-13.5.3-1,
 *>    2002-GR-13.16.5.3-2, 2014-GR-13.18.5.3-2, 2014-GR-13.6.3-1,
 *>    2014-GR-14.6.2.1.2.1-L2.4, 2014-GR-8.6.3-p2, 2014-GR-8.6.4-p1,
-*>    2014-GR-8.6.4-p3]
-*> accept: [2002, 2014]
+*>    2014-GR-8.6.4-p3, GR-8.6.5-p1, 2002-GR-8.6.4-p1, 2002-GR-8.6.4-p3]
+*> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1132 - a program that is neither INITIAL nor RECURSIVE
       *> keeps ONE instance across CALLs, but its LOCAL-STORAGE is

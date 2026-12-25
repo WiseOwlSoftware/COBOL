@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: scope_file_connector_persists
-      *> rules: [GR-8.6.4-p6, GR-9.1.4-p2, GR-8.6.4-p2, GR-8.6.4-p5]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.6.4-p6, GR-9.1.4-p2, GR-8.6.4-p2, GR-8.6.4-p5,
+      *>    GR-8.6.4-p3, 2014-GR-8.6.3-p3, 2002-GR-8.6.3-p3]
+      *> accept: {from: 2002}
       *> requires: [A.4.12]
       *> source-format: fixed
       *>---

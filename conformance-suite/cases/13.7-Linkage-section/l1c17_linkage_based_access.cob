@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1c17_linkage_based_access
       *> rules: [GR-13.7.4-1, 2002-GR-13.6.3-1, 2014-GR-13.7.3-1,
-      *>    2014-SR-13.16.2-16, 2014-GR-8.6.4-p1]
-      *> accept: [2002, 2014]
+      *>    2014-SR-13.16.2-16, 2014-GR-8.6.4-p1, GR-8.6.5-p1,
+      *>    2002-GR-8.6.4-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO §2023:13.7.4 GR1 — a BASED linkage item is accessed per 13.18.5
