@@ -301,7 +301,7 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-58 conformance-suite test(s) name a rule of this entry in their header:
+62 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
@@ -347,6 +347,10 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-subordinate-to-occurs-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-multiple-file-reel`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-multiple-file-reel-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-area`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-area-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-record-area`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-record-area-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-below-smallest`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-below-smallest-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-record-larger-fixed`
