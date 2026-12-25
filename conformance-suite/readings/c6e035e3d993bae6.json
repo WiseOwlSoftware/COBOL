@@ -6,5 +6,5 @@
   {"id": "s07", "text": "07 for CLOSE or OPEN with a reel phrase on another medium", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VII_1_3_5-L2_1", "test-digest": "6b1df9ba68058fc1", "shows": ["s00", "s05"], "how": "read", "reader": "opus"},
-  {"test": "suite85_length_conflict_sequential", "test-digest": "f8e7efdc31554df4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite85_length_conflict_sequential", "test-digest": "5f42a0aab43a1d5b", "shows": ["s04"], "how": "read", "reader": "opus"},
   {"test": "suite85_optional_phrases_on_mass_storage", "test-digest": "4ee8dde863bb6797", "shows": ["s07"], "how": "read", "reader": "opus"}]}

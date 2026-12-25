@@ -8,6 +8,6 @@
   {"test": "1985-GR-VII_4_3_4-25", "test-digest": "d29210d059451a70", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_4_5_4-18", "test-digest": "df5cfe5aa6a37f83", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf25_01", "test-digest": "b359fdfa05f30912", "shows": ["established"], "how": "read", "reader": "opus"},
-  {"test": "suite85_length_conflict_indexed", "test-digest": "ecfd746d25b931ae", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite85_length_conflict_relative", "test-digest": "a4c250c1cb428a67", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite85_length_conflict_sequential", "test-digest": "f8e7efdc31554df4", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite85_length_conflict_indexed", "test-digest": "d8a6644d1da07c4b", "shows": ["established"], "how": "read", "reader": "opus"},
+  {"test": "suite85_length_conflict_relative", "test-digest": "1ee26db7a6de6269", "shows": ["established"], "how": "read", "reader": "opus"},
+  {"test": "suite85_length_conflict_sequential", "test-digest": "5f42a0aab43a1d5b", "shows": ["established"], "how": "read", "reader": "opus"}]}
