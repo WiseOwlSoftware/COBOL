@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: record_locks_under_each_sharing_mode
       *> rules: [2002-GR-12.3.4.15.2-1, 2002-GR-9.1.14-2,
-      *>    2002-GR-9.1.14-3]
-      *> accept: [2002]
-      *> requires: [A.3-32, A.4.7]
+      *>    2002-GR-9.1.14-3, 2014-GR-12.4.4.14.2-1,
+      *>    2014-GR-9.1.14-2, 2014-GR-9.1.14-3, GR-12.4.5.15.3-1,
+      *>    GR-9.1.15-2, GR-9.1.15-3]
+      *> accept: {from: 2002}
+      *> requires: [A.3-32, A.4.7, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:12.3.4.15.2 GR1: the clause "also specifies whether

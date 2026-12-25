@@ -20,6 +20,8 @@
       *> without the word FUNCTION (§2023:8.4.3.2.3 SR2): the approximations
       *> of pi and e (§2023:15.73, §2023:15.27). It used to refuse SQRT and E
       *> (COBOL1649) and not know MYPI or EULER (COBOL1639).
+      *> EQUATE adds MYPI to the list and takes nothing out of it, so PI
+      *> without the word FUNCTION is still the function.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1083CW.
        ENVIRONMENT DIVISION.
@@ -41,6 +43,11 @@
                DISPLAY "MYPI IS PI"
            ELSE
                DISPLAY "MYPI WRONG"
+           END-IF
+           IF PI = MYPI
+               DISPLAY "PI IS STILL PI"
+           ELSE
+               DISPLAY "PI WRONG"
            END-IF
            IF EULER > 2.71828 AND EULER < 2.71829
                DISPLAY "EULER IS E"
