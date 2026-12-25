@@ -1,0 +1,7 @@
+{"rule-digest": "c3e13e650a7593af",
+ "parts": [
+  {"id": "blank-when-zero", "text": "If BLANK WHEN ZERO is specified, a COLUMN clause shall also be specified.", "observable": "yes", "restricts": "yes"},
+  {"id": "justified", "text": "If JUSTIFIED is specified, a COLUMN clause shall also be specified.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-rgd-blank-zero-without-column", "test-digest": "b06b2372db9c1d7c", "shows": ["blank-when-zero"], "how": "read", "reader": "opus"},
+  {"test": "c13d-rgd-justified-without-column", "test-digest": "ada0e818d68c5260", "shows": ["justified"], "how": "read", "reader": "opus"}]}

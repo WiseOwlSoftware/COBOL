@@ -1,13 +1,15 @@
 *>--- conformance-case
 *> id: pb1284-renames-bit-area-fractional
-*> rules: [SR-13.18.45.3-10, 2014-SR-13.18.45.2-10]
+*> rules: [SR-13.18.45.3-10, 2014-SR-13.18.45.2-10,
+*>    2002-SR-13.16.43.2-9]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1284-renames-bit-area-fractional-ok
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB1284 — ISO/IEC 1989:2023 §2023:13.18.45.3 SR10: "The area described by data-name-2 THROUGH data-name-3
-      *> shall define an integral number of bytes." A (3 bits) and B (2 bits) are same-level USAGE BIT items, which
-      *> §2023:8.5.1.6.3 packs into one byte, so A THRU B is a 5-bit area. Before the fix it compiled and X2 displayed
-      *> 10111.
+      *> §2023:13.18.45.3 SR10: "The area described by data-name-2 THROUGH
+      *> data-name-3 shall define an integral number of bytes."
+      *> (§2002:13.16.43.2 SR9 and §2014:13.18.45.2 SR10 say the same.)
+      *> The range A THRU B describes five bits.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1284RB.
        DATA DIVISION.
@@ -16,7 +18,7 @@
           05 A PIC 1(3) USAGE BIT VALUE B"101".
           05 B PIC 1(2) USAGE BIT VALUE B"11".
           05 C PIC 1(3) USAGE BIT VALUE B"000".
-       66 X2 RENAMES A THRU B.
+       66 X2 RENAMES A THRU B. *> <<
        PROCEDURE DIVISION.
-           DISPLAY "[" X2 "]".
+           DISPLAY "DONE".
            STOP RUN.

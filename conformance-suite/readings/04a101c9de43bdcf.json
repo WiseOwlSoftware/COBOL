@@ -1,0 +1,7 @@
+{"rule-digest": "04a101c9de43bdcf",
+ "parts": [
+  {"id": "detail", "text": "Data-name-2 shall be the name of a detail", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "It may be qualified only by a report-name", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-sum-upon-qualified-by-file-name", "test-digest": "b38074e1d8e740bc", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "pb482-sum-upon-not-detail", "test-digest": "05748db97c3afd1d", "shows": ["detail"], "how": "read", "reader": "opus"}]}

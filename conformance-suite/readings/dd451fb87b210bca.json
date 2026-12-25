@@ -1,0 +1,6 @@
+{"rule-digest": "dd451fb87b210bca",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "bit-usage-numeric-pic", "test-digest": "8149980af0a1350e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2002-usage-bit-inherited-pic-x", "test-digest": "a363cf2be99a7798", "shows": ["rule"], "how": "read", "reader": "opus"}]}

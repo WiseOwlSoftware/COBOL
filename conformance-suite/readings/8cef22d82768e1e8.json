@@ -1,0 +1,5 @@
+{"rule-digest": "8cef22d82768e1e8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-rgd-group-indicate-present-when", "test-digest": "4ed5b3f8290b2aa9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "1a2bda687d984454",
+ "parts": [
+  {"id": "a-above-last-line", "text": "a) If the current report group is a report heading, integer-1 shall be greater than the minimum last line number of the report group", "observable": "yes", "restricts": "yes"},
+  {"id": "a-below-first-detail", "text": "and less than the FIRST DETAIL integer.", "observable": "yes", "restricts": "yes"},
+  {"id": "b-from-first-detail", "text": "b) If the current report group is a body group, integer-1 shall lie between the FIRST DETAIL integer and the FOOTING integer, inclusive: not below FIRST DETAIL", "observable": "yes", "restricts": "yes"},
+  {"id": "b-to-footing", "text": "b) If the current report group is a body group, integer-1 shall lie between the FIRST DETAIL integer and the FOOTING integer, inclusive: not above FOOTING", "observable": "yes", "restricts": "yes"},
+  {"id": "c", "text": "c) If the current report group is a page footing, integer-1 shall be greater than the minimum last line number of the report group.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-next-group-body-absolute-range", "test-digest": "380dba9d1bd802cd", "shows": ["b-to-footing"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-body-below-first-detail", "test-digest": "b10eb42ae1b76944", "shows": ["b-from-first-detail"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-footing-absolute-range", "test-digest": "1ba15f2ea37b523f", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-heading-absolute-range", "test-digest": "c7e7c5a466af820a", "shows": ["a-below-first-detail"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-heading-at-last-line", "test-digest": "13e92f155f310bd2", "shows": ["a-above-last-line"], "how": "read", "reader": "opus"}]}

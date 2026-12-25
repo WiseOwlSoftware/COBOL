@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb486-typedef-not-first
 *> rules: [SR-13.16.3-4, 2014-SR-13.16.2-4, 2014-FMT-13.18.58.1]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb486-typedef-not-first-ok
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB486 - ISO 13.16.3 SR4 (cite.py OK): "If the TYPEDEF clause is
       *> specified, the data-name format of the entry-name clause shall also be
@@ -12,7 +13,7 @@
        PROGRAM-ID. PB486TD.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 T PIC X(4) IS TYPEDEF.
+       01 T PIC X(4) IS TYPEDEF.  *> <<
        01 V TYPE T.
        PROCEDURE DIVISION.
        MAIN-PARA.

@@ -1,0 +1,7 @@
+{"rule-digest": "c9bcc42103d22919",
+ "parts": [
+  {"id": "group-item", "text": "only if the subject of the entry is a group item", "observable": "yes", "restricts": "yes"},
+  {"id": "not-strong", "text": "that is not strongly typed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_18_29_2-1", "test-digest": "4d135d002618e63d", "shows": ["not-strong"], "how": "read", "reader": "opus"},
+  {"test": "pb79-group-usage-not-a-group", "test-digest": "06c237d4c870c220", "shows": ["group-item"], "how": "read", "reader": "opus"}]}

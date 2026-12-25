@@ -115,7 +115,6 @@ def case_05_every_observable_part_is_shown(expect):
     expect.equal("one part left", _state(both, _pair(shows=("a",)), _pair("ref", ()), parts=parts, kind="SR"), ("not-shown", "all-read"))
     expect.equal("two tests show the two parts; the implementor's owes nothing",
                  _state(both, _pair(shows=("a",)), _pair("ref", ("b",)), parts=parts, kind="SR"), ("strong", ""))
-    expect.equal("a rule with no observable part takes a ruling", _state(both, parts=parts[2:]), ("not-shown", "no-observable-part"))
 
 
 def case_06_a_test_that_claims_two_rows_of_one_text_is_read_for_both(expect):
@@ -153,8 +152,37 @@ def case_09_the_report_counts_each_row_once(expect):
         return T.RowStrength("r", kind, state, reason, RULE, (), ())
     got = T.report("2002", [row("GR", "strong"), row("GR", "unread", "stale"), row("SR", "not-shown", "no-refusal")])
     expect.equal("the closing line", got[-1], "=== STRENGTH 2002: strong 1 of the 3 rows a cleared test witnesses; not-shown 1 (no-refusal 1); "
-                                              "unread 1 (stale 1) ===")
-    expect.equal("one line a kind that has rows", [ln.split() for ln in got[1:-1]], [["GR", "1", "0", "1", "2"], ["SR", "0", "1", "0", "1"]])
+                                              "unread 1 (stale 1); not-observable 0 ===")
+    expect.equal("one line a kind that has rows", [ln.split() for ln in got[1:-1]], [["GR", "1", "0", "1", "0", "2"], ["SR", "0", "1", "0", "0", "1"]])
+    hidden = T.report("2002", [row("AR", "not-observable", "implementor"), row("AR", "not-observable", "no-program")])
+    expect("the rows no program shows stand in the count, by their reason",
+           "strong 0 of the 2 rows a cleared test witnesses; not-shown 0; unread 0; not-observable 2 (implementor 1, no-program 1)" in hidden[-1], hidden[-1])
+
+
+def case_10_a_rule_no_portable_program_shows_is_a_state_of_its_own(expect):
+    chosen = R.Part("a", "x", "implementor", False, "§2023:4.2.2", "w")
+    unseen = R.Part("b", "y", "no", False, "§2023:3.1", "w")
+    for name, parts, reason in (("the implementor's", (chosen,), "implementor"), ("no program's", (unseen,), "no-program"),
+                                ("some of each", (unseen, chosen), "implementor")):
+        for tests in ([ACCEPTED], [ACCEPTED, REFUSED]):
+            expect.equal(f"{name}, {len(tests)} test(s), none read", _state(tests, parts=parts), ("not-observable", reason))
+    expect.equal("a test read for it leaves it so", _state([ACCEPTED], _pair(shows=()), parts=(unseen,)), ("not-observable", "no-program"))
+    expect.equal("a restriction beside them is still owed", _state([ACCEPTED], parts=(chosen, R.Part("c", "z", "yes", True))),
+                 ("not-shown", "no-refusal"))
+    got = T.strength_of("r", "GR", "2002", R.Claims({"r": RULE}, {"r": (ACCEPTED,)}), {RULE: R.Reading((unseen, chosen, chosen), ())},
+                        lambda digest: False, lambda case: NOW)
+    expect.equal("the clauses of its reading are its reason", got.clauses, ("§2023:3.1", "§2023:4.2.2"))
+
+
+def case_11_a_restriction_in_an_argument_or_general_rule_owes_a_refusal(expect):
+    parts = (R.Part("class", "x", "yes", True), R.Part("value", "y", "yes", False))
+    both = [ACCEPTED, REFUSED]
+    for kind in ("AR", "GR"):
+        expect.equal(f"{kind}: no refused test", _state([ACCEPTED], _pair(shows=("value",)), parts=parts, kind=kind), ("not-shown", "no-refusal"))
+        expect.equal(f"{kind}: the refused test is not read", _state(both, _pair(shows=("value",)), parts=parts, kind=kind), ("unread", "no-reading"))
+        expect.equal(f"{kind}: read", _state(both, _pair(shows=("value",)), _pair("ref", ("class",)), parts=parts, kind=kind), ("strong", ""))
+        expect.equal(f"{kind}: a part that restricts nothing owes none", _state([ACCEPTED], _pair(shows=("value",)), parts=parts[1:], kind=kind),
+                     ("strong", ""))
 
 
 if __name__ == "__main__":

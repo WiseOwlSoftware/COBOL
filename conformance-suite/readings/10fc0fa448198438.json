@@ -1,0 +1,7 @@
+{"rule-digest": "10fc0fa448198438",
+ "parts": [
+  {"id": "record", "text": "specified in a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "or in any data item subordinate to a data item described with the CONSTANT RECORD clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1273-property-constant-record-without-no-set", "test-digest": "3453613dd7f9e0e9", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "property-on-a-constant-record-item", "test-digest": "1a9e9acef6f12dfd", "shows": ["record"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "4d3da3d460d51166",
+ "parts": [
+  {"id": "form", "text": "the clause and its phrases", "observable": "yes", "restricts": "no"},
+  {"id": "integer-1", "text": "integer-1 is required", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-page-no-integer-flagged", "test-digest": "aeb50a2a5100f7eb", "shows": ["integer-1"], "how": "read", "reader": "opus"}]}
