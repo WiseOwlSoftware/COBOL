@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_basic_characters_in_user_words
       *> rules: [SR-B.1-p2, 2002-SR-C-p3, 2014-SR-B.1-p3,
-      *>    2002-GR-C.2.1-T1.1, 2014-GR-B.3.1-T1.1]
+      *>    2002-GR-C.2.1-T1.1, 2014-GR-B.3.1-T1.1, 2014-GR-C.2-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

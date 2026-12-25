@@ -188,7 +188,7 @@ REMAINS C03CLARK
 ## Proven by
 
 <!-- generated:proven-by -->
-38 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.9@2002-DELETE-STATEMENT/2002-GR-14_8_9_3-2`
 - `conformance-suite/cases/14.9.10-DELETE/delete-record-invalid-key-sequential-access`
@@ -212,7 +212,9 @@ REMAINS C03CLARK
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f23_04`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f25_01`
 - `conformance-suite/cases/IX.4.3@1985-DELETE-STATEMENT/g85_f25_01-use-85`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/g85_bf21_06`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
+- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-VIII_1_3_1-p1-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1`
 - `conformance-suite/cases/VIII.2.6@1985-I-O-CONTROL-PARAGRAPH/1985-GR-VIII_2_6_1-p1-use-85`

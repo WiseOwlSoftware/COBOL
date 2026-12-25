@@ -250,7 +250,7 @@ SCOPEDEMO SEES HELPER OUTER
 ## Proven by
 
 <!-- generated:proven-by -->
-117 conformance-suite test(s) name a rule of this entry in their header:
+120 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
@@ -292,6 +292,7 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-record-name-referenced-85-control`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-report-name-referenced-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/contained-program-report-name-referenced-85-control`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/e85-common-program-calls-its-own-name`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/g85_bf32_02`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-qualified-set-85`
 - `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-index-name-qualified-set-85-control`
@@ -347,6 +348,7 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L3_3`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L3_3-control`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/communication-records-of-one-name-are-internal-85`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/e85-global-names-of-the-outermost-program`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/file-connectors-of-one-name-are-internal-85`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf24_04`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/g85_bf31_04`
@@ -365,6 +367,7 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/w85_pb7024_global_local_names`
 - `conformance-suite/cases/X.1@1985-INTRODUCTION-TO-THE-INTER-PROGRAM-COMMUNICATION/1985-GR-X_1_1-p1`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/external-names-are-not-global-85`
+- `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-first-qualifying-declarative-85`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5310_nested_global_sum_counter_odo_object`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5310_nested_sum_counter_hides_global`
 - `conformance-suite/wiseowl/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L2_1`

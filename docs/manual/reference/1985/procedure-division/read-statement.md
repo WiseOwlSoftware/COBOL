@@ -450,7 +450,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-126 conformance-suite test(s) name a rule of this entry in their header:
+135 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
@@ -474,6 +474,8 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-SR-IX_4_5_3-5-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-SR-IX_4_5_3-7`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-SR-IX_4_5_3-7-control`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/e85-idx-read-into-numeric-item`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/e85-idx-read-into-numeric-item-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/e85-idx-read-into-numeric-record`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/e85-idx-read-into-numeric-record-control`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/e85-not-phrase-branches-away`
@@ -516,6 +518,8 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-SR-VII_4_4_3-1`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-SR-VII_4_4_3-2`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/e85-read-updates-status`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/e85-seq-read-into-numeric-item`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/e85-seq-read-into-numeric-item-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/e85-seq-read-into-numeric-record`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/e85-seq-read-into-numeric-record-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/g85_bf18_03`
@@ -538,6 +542,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-at-end-missing-without-use-control`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/read-into-own-record-area-control`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/g85_f22_02`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/1985-GR-VII_4_6_4-6`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
@@ -553,6 +558,9 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/1985-SR-VIII_4_5_3-3`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/1985-SR-VIII_4_5_3-3-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/1985-SR-VIII_4_5_3-5`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/1985-SR-VIII_4_5_3-5-control`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/e85-rel-read-into-numeric-item`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/e85-rel-read-into-numeric-item-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/e85-rel-read-into-numeric-record`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/e85-rel-read-into-numeric-record-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/g85_bf25_08`
@@ -575,6 +583,7 @@ status is 23 ([§1985:IX.4.5.4 GR17](../../../../standard/1985/section-ix/#ix-4-
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-without-invalid-key-or-use`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/read-random-without-invalid-key-or-use-control`
 - `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/w85_pb370_read_relative_invalid_key`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-1`
 - `conformance-suite/wiseowl/cases/IX.4.5@1985-READ-STATEMENT/pb5591_indexed_output_use_excuses_phrases_85`
 - `conformance-suite/wiseowl/cases/VII.4.4@1985-READ-STATEMENT/pb5591_seq_read_mode_use_excuses_at_end_85`
 - `conformance-suite/wiseowl/cases/VIII.4.5@1985-READ-STATEMENT/pb5591_relative_output_use_excuses_phrases_85`

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: record_length_item_unaltered_85
       *> rules: [1985-GR-VII.3.8.4-9, 2002-GR-13.16.41.3-12,
-      *>    2014-GR-13.18.43.3-12, GR-13.18.43.4-12]
+      *>    2014-GR-13.18.43.3-12, GR-13.18.43.4-12,
+      *>    1985-FMT-VIII.2.3.2]
       *> accept: {from: 85}
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed

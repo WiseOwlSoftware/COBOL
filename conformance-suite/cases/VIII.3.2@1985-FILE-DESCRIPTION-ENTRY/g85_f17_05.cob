@@ -2,7 +2,7 @@
       *> id: g85_f17_05
       *> rules: [1985-GR-VIII.3.2.4-1, 1985-GR-VIII.3.2.4-2,
       *>    1985-GR-VIII.3.2.4-5, 1985-FMT-VIII.3.2.2,
-      *>    2002-FMT-13.3.4.1]
+      *>    2002-FMT-13.3.4.1, 1985-GR-VIII.4.9.4-8]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

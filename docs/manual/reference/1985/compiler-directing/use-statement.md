@@ -311,7 +311,7 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-119 conformance-suite test(s) name a rule of this entry in their header:
+120 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/2002-SR-14_8_45_2-1`
 - `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
@@ -329,6 +329,7 @@ DONE
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_5-3`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-open-after-close-with-lock`
+- `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/1985-GR-IX_4_5_4-10`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-FMT-IX_4_8_2`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-GR-IX_4_8_4-2`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-GR-IX_4_8_4-2-nondeclarative-reference`
