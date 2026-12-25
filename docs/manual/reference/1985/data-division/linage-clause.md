@@ -307,6 +307,7 @@ WRITE STATUS 48
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/e85-linage-zero-lines-control`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/g85_bf10_07`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/g85_bf22_05`
+- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/linage_footing_area_from_line_one_85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5300-external-linage-differs`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5361-linage-sum-counter-85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb5638-external-linage-agree`
