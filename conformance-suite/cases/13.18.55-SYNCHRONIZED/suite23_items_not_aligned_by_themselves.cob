@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_items_not_aligned_by_themselves
-      *> rules: [GR-13.18.55.4-10]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.55.4-10, 2014-GR-13.18.55.3-9,
+      *>    2002-GR-13.16.53.3-9]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:13.18.55.4 GR10: "An implementor may optionally specify
