@@ -98,7 +98,7 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-11 conformance-suite test(s) name a rule of this entry in their header:
+12 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/A.2.32@1985-ORD-MAX-FUNCTION/1989-AR-A_2_32_3-1`
 - `conformance-suite/cases/A.2.32@1985-ORD-MAX-FUNCTION/1989-GR-A_2_32_1-p1`
@@ -110,5 +110,6 @@ No diagnostic's descriptor cites a rule of this entry.
 - `conformance-suite/cases/A.2.32@1985-ORD-MAX-FUNCTION/w85_pb7024_ord_max_min`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-classes-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-max-arguments-of-two-classes`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-ord-max-numeric-argument-first`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-types-of-the-functions`
 <!-- /generated:proven-by -->
