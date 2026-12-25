@@ -725,6 +725,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   |---|---|
   | `SUITE-COMPUTER` | a computer-name the compiler accepts in SOURCE-COMPUTER and OBJECT-COMPUTER |
   | `SUITE-SWITCH` | a switch-name of an external switch that a SET statement may reference |
+  | `SUITE-SWITCH-2` | the same for another external switch: the status of one is not that of the other |
   | `SUITE-FEATURE` | a feature-name whose mnemonic-name WRITE ADVANCING accepts for a sequential file |
   | `SUITE-DISPLAY-DEVICE` | a device-name of the standard display device: DISPLAY UPON its mnemonic-name writes where DISPLAY without UPON does |
   | `SUITE-ACCEPT-DEVICE` | a device-name of the standard input device: ACCEPT FROM its mnemonic-name reads where ACCEPT without FROM does |
