@@ -333,7 +333,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-131 conformance-suite test(s) name a rule of this entry in their header:
+133 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
@@ -414,6 +414,8 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_medium_85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb5915_line_delimited_rewrite_size_85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb6752-seq-write-rewrite-status-use-85`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-a-record-of-the-same-record-area`
+- `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-a-record-of-the-same-record-area-control`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-integer-function-sequential`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-integer-function-sequential-control`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/rewrite-from-own-record-area`
