@@ -5,11 +5,19 @@
       *> requires: [A.4.4]
       *> source-format: fixed
       *>---
-      *> §2023:14.9.20.4 GR10 (INITIALIZE statement). An output test:
-      *> the program must translate and run at 2023 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.20.4 GR10 (§2014:14.9.19.3 GR9): in a group that
+      *> contains a dynamic-capacity table, "all the elements of the
+      *> table up to current capacity, if any, are initialized, whether
+      *> or not the INITIALIZED phrase is present in the OCCURS clause,
+      *> and the current capacity of the table is left unchanged".
+      *> Each table has three elements with a content of their own.
+      *> INITIALIZE gives them spaces and zeros, and the capacity is
+      *> still 3. The second table has the INITIALIZED phrase, and its
+      *> item has the value vv: a statement without the VALUE phrase
+      *> gives it spaces, not vv.
+      *> Fails if an element keeps its content, if the capacity changes,
+      *> or if the elements of the second table are left as INITIALIZED
+      *> makes them.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYNINIT.
        DATA DIVISION.
@@ -19,6 +27,10 @@
           05 TBL OCCURS DYNAMIC CAPACITY IN TBL-CAP TO 10.
              10 T-A PIC X(3).
              10 T-N PIC 99.
+       01 GRP2.
+          05 TBL2 OCCURS DYNAMIC CAPACITY IN TBL2-CAP TO 9
+                INITIALIZED.
+             10 T2-A PIC X(2) VALUE "vv".
        01 WS-CAP PIC 99.
        01 IX PIC 99.
        01  WS-CAP-E PIC Z9.
@@ -46,4 +58,11 @@
               MOVE T-N (IX) TO T-N-E1
               DISPLAY "E" IX-E "=[" T-A (IX) "]" T-N-E1
            END-PERFORM
+           MOVE "aa" TO T2-A (1)
+           MOVE "bb" TO T2-A (2)
+           MOVE "cc" TO T2-A (3)
+           INITIALIZE GRP2
+           MOVE TBL2-CAP TO WS-CAP-E
+           DISPLAY "INITIALIZED CAP=" WS-CAP-E "=[" T2-A (1) "]["
+               T2-A (2) "][" T2-A (3) "]"
            STOP RUN.
