@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: baseconvert_argument_1_not_an_integer_control
-*> rules: [SR-8.4.3.2.3-8]
+*> rules: [SR-8.4.3.2.3-8, AR-15.12.3-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

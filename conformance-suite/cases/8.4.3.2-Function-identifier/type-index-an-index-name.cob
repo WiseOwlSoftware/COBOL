@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: type-index-an-index-name
-*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8,
+*>    AR-15.3-5, 2014-AR-15.3-4, 2002-AR-15.2-4]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: type_index_an_index_name_control
 *> source-format: free
 *>---

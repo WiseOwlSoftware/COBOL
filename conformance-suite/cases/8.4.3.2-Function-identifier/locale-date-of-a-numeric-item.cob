@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: locale-date-of-a-numeric-item
-*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8,
+*>    AR-15.52.3-1, 2014-AR-15.48.2-1, 2002-AR-15.41.2-1]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: locale_function_arguments_control
 *> requires: [A.4.9]
 *> source-format: free

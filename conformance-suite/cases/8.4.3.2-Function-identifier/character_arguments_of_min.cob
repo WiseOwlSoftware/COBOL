@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: character_arguments_of_min
-*> rules: [SR-8.4.3.2.3-8]
+*> rules: [SR-8.4.3.2.3-8, AR-15.63.3-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

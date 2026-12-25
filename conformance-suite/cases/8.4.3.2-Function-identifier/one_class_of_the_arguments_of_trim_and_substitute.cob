@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: one_class_of_the_arguments_of_trim_and_substitute
-*> rules: [SR-8.4.3.2.3-8]
+*> rules: [SR-8.4.3.2.3-8, AR-15.96.3-2, AR-15.87.3-1, AR-15.87.3-2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

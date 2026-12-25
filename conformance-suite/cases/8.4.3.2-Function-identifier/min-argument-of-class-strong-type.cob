@@ -1,7 +1,10 @@
 *>--- conformance-case
 *> id: min-argument-of-class-strong-type
-*> rules: [SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2023}}
+*> rules: [SR-8.4.3.2.3-8, AR-15.63.3-1]
+*> flag: {kind: syntax, at: {from: 2023},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: character_arguments_of_min
 *> source-format: free
 *>---

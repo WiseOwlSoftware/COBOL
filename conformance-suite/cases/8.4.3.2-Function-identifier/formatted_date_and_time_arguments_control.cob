@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: formatted_date_and_time_arguments_control
-*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
+*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8, AR-15.41.3-5,
+*>    2014-AR-15.37.2-5, AR-15.40.3-6, 2014-AR-15.36.2-6, AR-15.48.3-3,
+*>    2014-AR-15.44.2-3]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

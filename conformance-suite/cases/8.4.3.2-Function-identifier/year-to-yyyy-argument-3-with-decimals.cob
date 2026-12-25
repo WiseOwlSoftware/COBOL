@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: year-to-yyyy-argument-3-with-decimals
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6,
+*>    AR-15.100.3-4, 2014-AR-15.93.2-4, 2002-AR-15.81.2-4]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: integer_arguments_of_the_integer_functions
 *> source-format: free
 *>---

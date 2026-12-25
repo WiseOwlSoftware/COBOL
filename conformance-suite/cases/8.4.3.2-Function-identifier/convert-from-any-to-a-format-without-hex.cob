@@ -1,7 +1,10 @@
 *>--- conformance-case
 *> id: convert-from-any-to-a-format-without-hex
-*> rules: [SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2023}}
+*> rules: [SR-8.4.3.2.3-8, AR-15.19.3-8]
+*> flag: {kind: syntax, at: {from: 2023},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: argument_types_of_2023_functions_control
 *> source-format: free
 *>---

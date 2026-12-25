@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: type-ordering-name-a-data-item
-*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8,
+*>    AR-15.3-12, 2014-AR-15.3-11, 2002-AR-15.2-11]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: type_ordering_name_a_data_item_control
 *> requires: [A.3-25, A.4.9]
 *> source-format: free

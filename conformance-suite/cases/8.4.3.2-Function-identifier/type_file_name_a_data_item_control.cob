@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: type_file_name_a_data_item_control
-*> rules: [SR-8.4.3.2.3-8]
+*> rules: [SR-8.4.3.2.3-8, AR-15.3-4]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

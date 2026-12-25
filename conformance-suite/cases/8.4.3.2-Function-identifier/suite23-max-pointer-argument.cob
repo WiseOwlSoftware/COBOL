@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: suite23-max-pointer-argument
-*> rules: [SR-8.4.3.2.3-8, 2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> rules: [SR-8.4.3.2.3-8, 2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8,
+*>    2014-AR-15.55.2-1, 2002-AR-15.47.2-1]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: suite23_argument_classes_control
 *> source-format: free
 *>---

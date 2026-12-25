@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: test-formatted-datetime-national-value
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8]
-*> flag: {kind: syntax, at: {from: 2014}}
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, AR-15.92.3-2,
+*>    2014-AR-15.85.2-2, 2014-AR-15.85.2-3]
+*> flag: {kind: syntax, at: {from: 2014},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: literal_formats_of_the_date_and_time_functions
 *> source-format: free
 *>---

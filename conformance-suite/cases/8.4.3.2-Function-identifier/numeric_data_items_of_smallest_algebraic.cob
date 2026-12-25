@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: numeric_data_items_of_smallest_algebraic
-*> rules: [SR-8.4.3.2.3-8]
+*> rules: [SR-8.4.3.2.3-8, AR-15.83.3-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

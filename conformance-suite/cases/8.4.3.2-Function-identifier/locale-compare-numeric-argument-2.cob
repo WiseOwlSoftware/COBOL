@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: locale-compare-numeric-argument-2
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6,
+*>    AR-15.51.3-2, 2014-AR-15.47.2-2, 2002-AR-15.40.2-2]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: character_arguments_of_the_compare_functions
 *> requires: [A.3-25, A.4.9]
 *> source-format: free

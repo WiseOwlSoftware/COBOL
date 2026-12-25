@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: integer-of-formatted-date-of-a-literal
-*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2014}}
+*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8, AR-15.48.3-3,
+*>    2014-AR-15.44.2-3]
+*> flag: {kind: syntax, at: {from: 2014},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: formatted_date_and_time_arguments_control
 *> source-format: free
 *>---

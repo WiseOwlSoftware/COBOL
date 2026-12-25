@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: locale_time_from_seconds_control
-*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
+*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8, AR-15.54.3-2,
+*>    2014-AR-15.50.2-2]
 *> accept: {from: 2014}
 *> requires: [A.4.9]
 *> source-format: free

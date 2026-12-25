@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: trim-numeric-argument-1
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8]
-*> flag: {kind: syntax, at: {from: 2014}}
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, AR-15.96.3-1,
+*>    2014-AR-15.89.2-1]
+*> flag: {kind: syntax, at: {from: 2014},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: data_items_as_argument_1_of_trim
 *> source-format: free
 *>---

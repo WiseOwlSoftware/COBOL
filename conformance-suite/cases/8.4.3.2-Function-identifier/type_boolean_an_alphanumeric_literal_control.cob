@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: type_boolean_an_alphanumeric_literal_control
-*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
+*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8,
+*>    AR-15.3-3, 2014-AR-15.3-3, 2002-AR-15.2-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

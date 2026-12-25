@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: arguments_that_are_no_message_tags
-*> rules: [SR-8.4.3.2.3-8]
+*> rules: [SR-8.4.3.2.3-8, AR-15.59.3-1, AR-15.63.3-1, AR-15.71.3-1,
+*>    AR-15.72.3-1]
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free

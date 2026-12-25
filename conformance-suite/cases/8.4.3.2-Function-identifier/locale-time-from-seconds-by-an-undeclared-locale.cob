@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: locale-time-from-seconds-by-an-undeclared-locale
-*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2014}}
+*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8, AR-15.54.3-2,
+*>    2014-AR-15.50.2-2]
+*> flag: {kind: syntax, at: {from: 2014},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: locale_time_from_seconds_control
 *> requires: [A.4.9]
 *> source-format: free

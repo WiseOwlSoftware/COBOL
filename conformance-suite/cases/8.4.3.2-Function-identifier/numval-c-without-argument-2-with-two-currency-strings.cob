@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: numval-c-without-argument-2-with-two-currency-strings
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6,
+*>    AR-15.68.3-3, 2014-AR-15.63.2-4, 2002-AR-15.55.2-4]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: one_currency_string_of_numval_c
 *> source-format: free
 *>---

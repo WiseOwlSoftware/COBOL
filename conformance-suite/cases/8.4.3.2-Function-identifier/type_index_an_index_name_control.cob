@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: type_index_an_index_name_control
-*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
+*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8,
+*>    AR-15.3-5, 2014-AR-15.3-4, 2002-AR-15.2-4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

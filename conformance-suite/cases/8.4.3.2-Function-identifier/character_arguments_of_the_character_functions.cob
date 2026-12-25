@@ -1,7 +1,11 @@
       *>--- conformance-case
       *> id: character_arguments_of_the_character_functions
       *> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8,
-      *>    2002-SR-8.4.2.2.2-6, 1985-SR-IV.4.3.8.3.3-1]
+      *>    2002-SR-8.4.2.2.2-6, 1985-SR-IV.4.3.8.3.3-1, AR-15.57.3-1,
+      *>    2014-AR-15.53.2-1, 2002-AR-15.45.2-1, AR-15.78.3-1,
+      *>    2014-AR-15.73.2-1, 2002-AR-15.65.2-1, AR-15.97.3-1,
+      *>    2014-AR-15.90.2-1, 2002-AR-15.78.2-1, AR-15.70.3-1,
+      *>    2014-AR-15.65.2-1, 2002-AR-15.57.2-1]
       *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

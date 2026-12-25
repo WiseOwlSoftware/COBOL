@@ -1,7 +1,11 @@
 *>--- conformance-case
 *> id: standard-compare-alphabet-as-ordering-name
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6]
-*> flag: {kind: syntax, at: {from: 2002}}
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6,
+*>    AR-15.85.3-5, 2002-AR-15.69.2-4, 2014-AR-15.79.2-5]
+*> flag: {kind: syntax, at: {from: 2002},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: character_arguments_of_the_compare_functions
 *> requires: [A.3-25, A.4.9]
 *> source-format: free

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: data_items_as_argument_1_of_trim
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8]
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, AR-15.96.3-1,
+*>    2014-AR-15.89.2-1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

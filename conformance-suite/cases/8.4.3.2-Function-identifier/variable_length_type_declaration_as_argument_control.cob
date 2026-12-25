@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: variable_length_type_declaration_as_argument_control
-*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
+*> rules: [2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8, AR-15.3-p4,
+*>    2014-AR-15.3-p4]
 *> accept: {from: 2014}
 *> requires: [A.4.5]
 *> source-format: free

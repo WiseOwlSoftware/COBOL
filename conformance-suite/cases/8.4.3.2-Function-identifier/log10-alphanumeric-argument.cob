@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: log10-alphanumeric-argument
       *> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8,
-      *>    2002-SR-8.4.2.2.2-6, 1985-SR-IV.4.3.8.3.3-1]
-      *> flag: {kind: syntax, at: {from: 85}}
+      *>    2002-SR-8.4.2.2.2-6, 1985-SR-IV.4.3.8.3.3-1, AR-15.56.3-1,
+      *>    2014-AR-15.52.2-1, 2002-AR-15.44.2-1]
+      *> flag: {kind: syntax, at: {from: 85},
+      *>    why: "The argument rule states the number, class,
+      *>    category or type of an argument, and SR8 of the
+      *>    function-identifier sends to it"}
       *> control: numeric_arguments_of_the_numeric_functions
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

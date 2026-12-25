@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: boolean_of_integer_argument_1_not_an_integer_control
-*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8]
+*> rules: [2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8, SR-8.4.3.2.3-8,
+*>    AR-15.13.3-1, 2014-AR-15.12.2-1, 2002-AR-15.11.2-1, AR-15.13.3-2,
+*>    2014-AR-15.12.2-2, 2002-AR-15.11.2-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

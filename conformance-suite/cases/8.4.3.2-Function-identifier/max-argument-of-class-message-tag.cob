@@ -1,7 +1,10 @@
 *>--- conformance-case
 *> id: max-argument-of-class-message-tag
-*> rules: [SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2023}}
+*> rules: [SR-8.4.3.2.3-8, AR-15.59.3-1]
+*> flag: {kind: syntax, at: {from: 2023},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: arguments_that_are_no_message_tags
 *> requires: [A.3-4]
 *> source-format: free

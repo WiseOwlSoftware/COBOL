@@ -1,7 +1,10 @@
 *>--- conformance-case
 *> id: standard-compare-level-with-decimals
-*> rules: [SR-8.4.3.2.3-8]
-*> flag: {kind: syntax, at: {from: 2023}}
+*> rules: [SR-8.4.3.2.3-8, AR-15.85.3-6]
+*> flag: {kind: syntax, at: {from: 2023},
+*>    why: "The argument rule states the number, class, category or
+*>    type of an argument, and SR8 of the function-identifier sends
+*>    to it"}
 *> control: character_arguments_of_the_compare_functions
 *> requires: [A.3-25, A.4.9]
 *> source-format: free
