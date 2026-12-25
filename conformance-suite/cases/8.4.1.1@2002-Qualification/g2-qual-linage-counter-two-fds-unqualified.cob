@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: g2-qual-linage-counter-two-fds-unqualified
-      *> rules: [2002-SR-8.4.1.1.2-6]
+      *> rules: [2002-SR-8.4.1.1.2-6, 2002-SR-8.4.1.1-6,
+      *>    2014-SR-8.4.1.1.2-8, SR-8.4.2.2.3-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2-qual-linage-counter-two-fds-unqualified-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:8.4.1.1.2 SR6 - "LINAGE-COUNTER shall be qualified if more
+      *> §2002:8.4.1.1.2 SR6: "LINAGE-COUNTER shall be qualified if more
       *> than one file description entry containing a LINAGE clause has
-      *> been specified in the source element." F1 and F2 both carry a
-      *> LINAGE clause in this source element; the MOVE names
-      *> LINAGE-COUNTER with no file-name and is refused at that line.
-      *> The accepted, qualified half is g2-qual-linage-counter-two-fds.
+      *> been specified in the source element." F1 and F2 both have one,
+      *> and the marked line names LINAGE-COUNTER with no file-name. The
+      *> control qualifies it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2QUAL07.
        ENVIRONMENT DIVISION.
@@ -27,6 +29,7 @@
        01  N PIC 99.
        PROCEDURE DIVISION.
            OPEN OUTPUT F1 F2.
-           MOVE LINAGE-COUNTER TO N.
+<<         MOVE LINAGE-COUNTER TO N.
            CLOSE F1 F2.
+           DISPLAY "DONE".
            STOP RUN.
