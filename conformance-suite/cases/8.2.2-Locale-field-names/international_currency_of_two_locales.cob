@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: international_currency_of_two_locales
-*> rules: [GR-8.2.2-T1, 2014-GR-8.2.1-T1, 2002-GR-8.2.1-T1]
+*> rules: [GR-8.2.2-T1, 2014-GR-8.2.1-T1, 2002-GR-8.2.1-T1, AR-15.68.3-5, 2014-AR-15.63.2-6, 2002-AR-15.55.2-6]
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free

@@ -31,8 +31,9 @@
       *> negative value the test asks that NUMVAL-C and de-editing
       *> agree, because a locale may give the negative sign no
       *> character. The amount has no decimals, because a locale may
-      *> give the decimal separator none. Both steps are made under the system default and
-      *> the user default locale.
+      *> give the decimal separator none. Both steps are made under
+      *> the system default and the user default locale; that these two
+      *> differ is not promised.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14LOCCU.
        DATA DIVISION.

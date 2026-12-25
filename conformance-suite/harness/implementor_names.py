@@ -104,10 +104,11 @@ PLACEHOLDERS: dict[str, Placeholder] = {
                                                "function, a letter that is none of A to Z, a to z"),
     SUITE_OTHER_LC_MONETARY: Placeholder(LITERAL, "the same for a locale that edits the amount 12 by the picture $Z9 in another way "
                                                   "than SUITE-LOCALE's, and gives TEST-NUMVAL-C another result for 1,234.50, for the "
-                                                  "two have other separators, and refuses 1,234,567.89 as SUITE-LOCALE writes "
-                                                  "it; each has a currency string, a decimal separator, two decimals and a sign "
+                                                  "two have other separators, and neither takes the other's text of "
+                                                  "1234567.89 edited by Z(6)9.99; each has a currency string, a decimal separator, two decimals and a sign "
                                                   "of a negative amount; the currency code of the locale is three capital "
-                                                  "letters, none of them I, and is not its currency_symbol in small letters"),
+                                                  "letters, none of them I, and is not its currency_symbol, whatever the "
+                                                  "case of the letters"),
     SUITE_OTHER_LC_MONETARY_SIGN: Placeholder(LITERAL, "the same for a locale that edits a negative amount by a picture with the symbol + in "
                                                        "another way than SUITE-LOCALE's; each has a sign of a negative amount"),
     SUITE_OTHER_LC_MONETARY_GROUP: Placeholder(LITERAL, "the same for a locale that edits the amount 1234567 with more than one digit before the "

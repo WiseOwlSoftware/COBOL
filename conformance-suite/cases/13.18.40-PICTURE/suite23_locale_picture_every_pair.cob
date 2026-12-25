@@ -38,7 +38,11 @@
       *> more digits than one group); . brings the decimal separator
       *> and the decimals, without it they are lost (O); + brings the
       *> sign, "If the symbol '+' is not specified, the item will be
-      *> unsigned" (P); Z shows a leading zero as a space (Q).
+      *> unsigned" (P); Z shows a leading zero as a space (Q). The
+      *> symbol 9 "represents a digit position that shall contain a
+      *> numeric character in the range 0 through 9" (T): 5 in 9(3).99
+      *> is 005 and 00 with the zero fill of GR14, so the text has four
+      *> zeros. No separator is a zero.
       *> §2014:13.18.40.3 GR17 and 13.18.40.4 GR9, §2002:13.16.38.3
       *> GR17 and 13.16.38.4 GR9 are the same rules, and Table 12 of
       *> both has the same x's.
@@ -73,6 +77,8 @@
        01  P PIC 99 LOCALE SIZE 40 USAGE NATIONAL.
        01  Q PIC ZZ9 LOCALE SIZE 3 USAGE NATIONAL.
        01  R PIC 99 LOCALE SIZE 40 USAGE NATIONAL.
+       01  T PIC 9(3).99 LOCALE SIZE 40 USAGE NATIONAL.
+       01  ZERO-COUNT PIC 9 VALUE 0.
        01  X PIC N(40).
        01  V PIC S9(7)V99.
        01  W PIC X.
@@ -121,6 +127,14 @@
                DISPLAY "LEADING ZEROS ARE SPACES"
            ELSE
                DISPLAY "LEADING ZEROS WRONG"
+           END-IF.
+           MOVE 5 TO T.
+           MOVE T TO X.
+           INSPECT X TALLYING ZERO-COUNT FOR ALL N"0".
+           IF ZERO-COUNT = 4
+               DISPLAY "FOUR ZEROS FILLED"
+           ELSE
+               DISPLAY "ZEROS NOT FILLED"
            END-IF.
            STOP RUN.
        CHECK-P.
