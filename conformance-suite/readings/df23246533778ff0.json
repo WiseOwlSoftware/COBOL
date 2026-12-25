@@ -1,5 +1,9 @@
 {"rule-digest": "df23246533778ff0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "one", "text": "one sort-merge-area clause names one but not all of the file-names of the file-area clause: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "several", "text": "two sort-merge-area clauses name a file-name: the one that omits another file-name of the file-area clause is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1087-same-file-area-partly-in-sort-area", "test-digest": "87c3864d0b161d9f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-12_3_6_2-10", "test-digest": "c935a480b21d8451", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-file-area-partly-in-sort-area", "test-digest": "87c3864d0b161d9f", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-file-area-partly-in-sort-area-control", "test-digest": "1bdfc3fc3b95c043", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5250_same_record_area_partly_in_sort_area", "test-digest": "c1d9aad7afe555bd", "shows": [], "how": "read", "reader": "opus"}]}

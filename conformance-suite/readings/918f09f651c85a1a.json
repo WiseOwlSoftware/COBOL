@@ -2,9 +2,11 @@
  "parts": [
   {"id": "needed", "text": "a method that raises corresponds to a prototype that has a RAISING phrase", "observable": "yes", "restricts": "yes"},
   {"id": "exception", "text": "an exception-name corresponds only to the same exception-name", "observable": "yes", "restricts": "yes"},
-  {"id": "class", "text": "a class-name corresponds to the same class or a superclass, with FACTORY in both or neither", "observable": "yes", "restricts": "yes"},
+  {"id": "class", "text": "a class-name corresponds to the same class or a superclass", "observable": "yes", "restricts": "yes"},
+  {"id": "class-factory", "text": "with FACTORY in both or neither", "observable": "yes", "restricts": "yes"},
   {"id": "class-interface", "text": "or to an interface that its factory object, or its instance object, implements", "observable": "yes", "restricts": "yes"},
-  {"id": "interface", "text": "an interface-name corresponds to the same interface or an inherited one", "observable": "yes", "restricts": "yes"}],
+  {"id": "interface", "text": "an interface-name corresponds only to the same interface or an inherited one", "observable": "yes", "restricts": "yes"},
+  {"id": "interface-inherited", "text": "the name of an inherited interface is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "implements-raising-added", "test-digest": "f1c14aaf024ca807", "shows": ["needed"], "how": "read", "reader": "opus"},
   {"test": "implements-raising-added-control", "test-digest": "99c22e243dadd80c", "shows": [], "how": "read", "reader": "opus"},
@@ -12,9 +14,11 @@
   {"test": "pb972-raising-exception-name-differs-control", "test-digest": "503eee2dc1969d72", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb972-raising-interface-not-inherited", "test-digest": "9cca5390ac773f91", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "pb972-raising-interface-not-inherited-control", "test-digest": "6fcf3f0aeea602ee", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb972_raising_conformance", "test-digest": "2c19432cd769abbb", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14-raising-factory-added", "test-digest": "e1795f2fce8159e9", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "suite14-raising-factory-dropped", "test-digest": "5652b98ac700453e", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb972_raising_conformance", "test-digest": "2c19432cd769abbb", "shows": ["interface-inherited"], "how": "read", "reader": "opus"},
+  {"test": "repository-exception-not-in-the-interface", "test-digest": "99df8b5a84b60504", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository_exceptions_of_a_method", "test-digest": "de052fba1bc9c8b9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-raising-factory-added", "test-digest": "e1795f2fce8159e9", "shows": ["class-factory"], "how": "read", "reader": "opus"},
+  {"test": "suite14-raising-factory-dropped", "test-digest": "5652b98ac700453e", "shows": ["class-factory"], "how": "read", "reader": "opus"},
   {"test": "suite14-raising-interface-of-factory-only", "test-digest": "314f492b758ba406", "shows": ["class-interface"], "how": "read", "reader": "opus"},
   {"test": "suite14-raising-interface-of-instances-only", "test-digest": "234263857ee71ace", "shows": ["class-interface"], "how": "read", "reader": "opus"},
   {"test": "suite14_raising_factory_of_class", "test-digest": "2e34a5663a880cb5", "shows": [], "how": "read", "reader": "opus"}]}

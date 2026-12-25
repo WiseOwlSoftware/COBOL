@@ -1,6 +1,7 @@
 {"rule-digest": "d36335f4a775b85a",
  "parts": [
-  {"id": "explicit", "text": "an explicit CLOSE releases the record locks of the file", "observable": "yes", "restricts": "no"},
+  {"id": "explicit", "text": "an explicit CLOSE releases a record lock of the file", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "it releases all record locks, not one", "observable": "yes", "restricts": "no"},
   {"id": "implicit", "text": "an implicit CLOSE (CANCEL of the program, end of an initial program) does so too", "observable": "yes", "restricts": "no"},
   {"id": "except", "text": "the record locks of a file subject to commit and rollback outlast the CLOSE", "observable": "yes", "restricts": "no"}],
  "pairs": [

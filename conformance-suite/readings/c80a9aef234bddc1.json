@@ -1,10 +1,14 @@
 {"rule-digest": "c80a9aef234bddc1",
  "parts": [
-  {"id": "count", "text": "the number of arguments equals the number of parameters", "observable": "yes", "restricts": "no"},
-  {"id": "optional", "text": "fewer arguments match when the parameters to the right are all OPTIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "count", "text": "no match with fewer arguments than parameters that are not OPTIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "more", "text": "no match with more arguments than parameters", "observable": "yes", "restricts": "no"},
+  {"id": "optional", "text": "fewer arguments match when the parameters to the right are OPTIONAL", "observable": "yes", "restricts": "no"},
+  {"id": "optional-all", "text": "and only when all of them are", "observable": "yes", "restricts": "no"},
   {"id": "extra-returning", "text": "an invocation with a returning item does not match a method without one", "observable": "yes", "restricts": "no"},
   {"id": "no-returning", "text": "an invocation without a returning item does not match a method with one", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-9_3_6-L3_1-4", "test-digest": "7332e12351c4f850", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_1-5", "test-digest": "a65edc5679be9014", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["optional"], "how": "read", "reader": "opus"},
   {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": ["no-returning"], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1500_universal_no_match", "test-digest": "42e38277f9a283a8", "shows": ["count", "extra-returning"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,16 @@
 {"rule-digest": "99e48f5459163aca",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "auto-status", "text": "the file status item is automatically subject to the clause of the file connector", "observable": "yes", "restricts": "no"},
+  {"id": "auto-linage", "text": "the data items of the LINAGE clause are automatically subject", "observable": "yes", "restricts": "no"},
+  {"id": "auto-record", "text": "the data item of the RECORD clause is automatically subject", "observable": "yes", "restricts": "no"},
+  {"id": "linage-section", "text": "a LINAGE data item in the file section is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "working-storage", "text": "such an item in the working-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "local-storage", "text": "such an item in the local-storage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "such an item in the linkage section is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "status-section", "text": "a FILE STATUS item outside the three sections: the rule of the FILE STATUS clause refuses it whether or not the file has an APPLY COMMIT clause", "observable": "no", "restricts": "no", "clause": "§2023:12.4.5.8.3 SR2", "quote": "defined in the working-storage, local-storage, or linkage section"},
+  {"id": "record-file-section", "text": "a RECORD clause item in the file section: another rule refuses it", "observable": "no", "restricts": "no", "clause": "§2023:13.18.43.3 SR6", "quote": "Data-name-1 shall describe an elementary unsigned integer in the working-storage, local-storage, or linkage section"}],
  "pairs": [
-  {"test": "g2023-apply-commit-linage-item-in-file-section", "test-digest": "ed29f84ab265d937", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-12_4_6_3_3-9", "test-digest": "89dfa814217fea7d", "shows": ["auto-status", "auto-linage", "auto-record", "working-storage"], "how": "read", "reader": "opus"},
+  {"test": "g2023-apply-commit-linage-item-in-file-section", "test-digest": "ed29f84ab265d937", "shows": ["linage-section"], "how": "read", "reader": "opus"},
+  {"test": "g2023-apply-commit-linage-item-in-file-section-control", "test-digest": "ad74adade9bb8f92", "shows": ["working-storage"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["auto-status", "working-storage"], "how": "read", "reader": "opus"}]}

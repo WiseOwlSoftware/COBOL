@@ -1,12 +1,18 @@
 {"rule-digest": "a9710897bf64e8dc",
  "parts": [
-  {"id": "ec", "text": "a user-defined exception-name of the phrase may be raised by EXIT or GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "ec", "text": "a user-defined exception-name of the phrase may be raised", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "a predefined exception-name of the table may be raised, though no RAISING phrase of the header names it", "observable": "yes", "restricts": "no"},
+  {"id": "exit", "text": "raised by an EXIT statement", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "raised by a GOBACK statement", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "an object of the named class may be raised", "observable": "yes", "restricts": "no"},
   {"id": "subclass", "text": "an object of a subclass of it may be raised", "observable": "yes", "restricts": "no"},
-  {"id": "interface", "text": "an object implementing the named interface may be raised", "observable": "yes", "restricts": "no"}],
+  {"id": "interface", "text": "an object that implements the named interface may be raised", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_1_3-12", "test-digest": "21ef3e607d7db1cd", "shows": [], "how": "mutation", "reader": "sonnet"},
-  {"test": "GR-14_2_3-12", "test-digest": "789f94b8d920f752", "shows": ["ec"], "how": "mutation", "reader": "sonnet"},
-  {"test": "oo_ec_goback_raising", "test-digest": "f26441b9ee4208d8", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["subclass"], "how": "read", "reader": "sonnet"},
-  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["class", "interface"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_1_3-12", "test-digest": "21ef3e607d7db1cd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-14_2_3-12", "test-digest": "789f94b8d920f752", "shows": ["ec", "goback"], "how": "read", "reader": "opus"},
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["ec", "exit", "class"], "how": "read", "reader": "opus"},
+  {"test": "l1_exit_raising_object_sending", "test-digest": "452b088627cb00ed", "shows": ["exit", "class"], "how": "read", "reader": "opus"},
+  {"test": "oo_ec_goback_raising", "test-digest": "f26441b9ee4208d8", "shows": ["goback", "class"], "how": "read", "reader": "opus"},
+  {"test": "pb1121_object_propagation_boundary", "test-digest": "bd438331d820e101", "shows": ["goback", "class", "interface"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["exit", "goback", "subclass"], "how": "read", "reader": "opus"},
+  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": ["goback", "class", "interface"], "how": "read", "reader": "opus"}]}

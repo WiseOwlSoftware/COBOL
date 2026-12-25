@@ -1,5 +1,11 @@
 {"rule-digest": "154399098a43bd02",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "one-only", "text": "only one of two dependent items is specified: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "both", "text": "both are specified in the list of identifiers", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "neither is specified", "observable": "yes", "restricts": "no"},
+  {"id": "same-clause", "text": "the other item is already subject to the same APPLY COMMIT clause", "observable": "yes", "restricts": "no"},
+  {"id": "another-clause", "text": "the other item is already subject to another APPLY COMMIT clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb3338_apply_commit_sr8_odo_dependency", "test-digest": "dd49b15913217f57", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-12_4_6_3_3-8", "test-digest": "57e10350b557d9d2", "shows": ["both"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_sr8_odo_dependency", "test-digest": "dd49b15913217f57", "shows": ["one-only"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_sr8_odo_dependency-control", "test-digest": "e6d3fb9afea80609", "shows": ["both"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,7 @@
 {"rule-digest": "239b55124aed2ed8",
  "parts": [
-  {"id": "truncated", "text": "when no method matches otherwise, a literal argument that is truncated still binds", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "step 3 is repeated without 5c and 5d: a truncated literal BY VALUE binds", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "and without 4c and 4d: a truncated literal passed BY CONTENT binds", "observable": "yes", "restricts": "no"},
+  {"id": "superclass", "text": "step 4 is repeated: the method is one of a superclass", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-9_3_6-L2_5", "test-digest": "3caa6cc09ee8b1cd", "shows": ["truncated"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-9_3_6-L2_5", "test-digest": "3caa6cc09ee8b1cd", "shows": ["value"], "how": "read", "reader": "opus"}]}
