@@ -8,6 +8,7 @@
   {"test": "pb165_dynamic_call_description_check", "test-digest": "eed1d89bde141315", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5335_alias_group_argument_length", "test-digest": "eb21c361002e8bbf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": ["argument-group"], "how": "read", "reader": "opus"},
+  {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["argument-group"], "how": "read", "reader": "opus"},
   {"test": "suite14-group-formal-longer-than-argument", "test-digest": "27a1089a2742c38c", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "suite14-odo-formal-longer-than-argument", "test-digest": "efa3788157684fa6", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "a766a7e89d7286c4", "shows": [], "how": "read", "reader": "opus"},

@@ -5,6 +5,7 @@
   {"id": "no-returning", "text": "the address of data-name-1 is set in a statement without the RETURNING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_9_3_2", "test-digest": "5791d9b62fb4519e", "shows": ["returning", "name"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_3_4-7", "test-digest": "34bfc0007bd75c55", "shows": ["name", "no-returning"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_3_3-3", "test-digest": "d1ec686a1d5103b8", "shows": ["returning", "name"], "how": "read", "reader": "opus"},
   {"test": "allocate_initialized", "test-digest": "040251075ce6e81e", "shows": ["returning", "name", "no-returning"], "how": "read", "reader": "opus"},
   {"test": "pb151_allocate", "test-digest": "84d1c820bdec4477", "shows": ["returning"], "how": "read", "reader": "opus"},

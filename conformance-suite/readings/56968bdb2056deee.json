@@ -9,6 +9,7 @@
   {"test": "pb3139_strong_vlg_pointer_call", "test-digest": "2cf4a4f61b5b9fcd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb427-strong-group-argument-not-same-type", "test-digest": "565198ef1a8a74cf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7651-noninteger-numeric-to-group", "test-digest": "2c7de13165ad113d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8202-group-by-content-to-index-formal", "test-digest": "f805760a5ecf8b88", "shows": ["not-a-move", "group-argument-not-a-move"], "how": "read", "reader": "opus"},
   {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb878_invoke_content_move_rules", "test-digest": "35e07500e33519f4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb965-fixed-table-off-position", "test-digest": "fa22a4e4d4a1490d", "shows": [], "how": "read", "reader": "opus"},

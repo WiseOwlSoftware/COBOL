@@ -4,4 +4,6 @@
   {"id": "sharing", "text": "SHARING clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["lock-mode"], "how": "read", "reader": "opus"},
+  {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sharing_clause_sets_the_mode", "test-digest": "95197d08bcf91ba6", "shows": ["sharing"], "how": "read", "reader": "opus"}]}

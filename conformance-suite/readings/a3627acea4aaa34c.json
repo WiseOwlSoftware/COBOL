@@ -4,6 +4,8 @@
   {"id": "nest", "text": "the same name on two programs of the nest that are not directly in one container", "observable": "yes", "restricts": "yes"},
   {"id": "other-unit", "text": "the same name on a program contained in another separately compiled program is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb5924-same-name-nested-programs-85", "test-digest": "9deec2b2edb7675a", "shows": ["other-unit"], "how": "read", "reader": "opus"},
   {"test": "pb660-duplicate-contained-program-name", "test-digest": "42dd8a86bff6099b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb660-duplicate-contained-program-name-control", "test-digest": "6495fdd5cbea4eac", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7033_program_id_forms_85", "test-digest": "28c2e8d4a8f2e445", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7033_program_id_forms_85", "test-digest": "28c2e8d4a8f2e445", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same-name-twice-in-one-program-85", "test-digest": "956cdea76dcfa099", "shows": ["nest"], "how": "read", "reader": "opus"}]}

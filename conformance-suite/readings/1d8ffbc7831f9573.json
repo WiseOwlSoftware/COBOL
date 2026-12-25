@@ -5,4 +5,5 @@
   {"id": "temporary", "text": "the sum is kept in a temporary data item: a store into the first receiver does not change it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["sum"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_26_4-5", "test-digest": "0070b0e77dbe01d6", "shows": ["sum", "each"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_26_4-5", "test-digest": "0070b0e77dbe01d6", "shows": ["sum", "each"], "how": "read", "reader": "opus"},
+  {"test": "l1_subtract_format1_initial_evaluation", "test-digest": "7a80b3b0f25181ca", "shows": ["sum", "temporary"], "how": "read", "reader": "opus"}]}

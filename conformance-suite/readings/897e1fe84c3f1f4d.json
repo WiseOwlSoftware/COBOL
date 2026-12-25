@@ -12,7 +12,11 @@
   {"test": "1985-SR-VIII_4_5_3-5-control", "test-digest": "cb2a0556d90b924c", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["with-use"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["with-use"], "how": "read", "reader": "opus"},
+  {"test": "read-indexed-use-of-another-file-85", "test-digest": "24f677d7f028f25d", "shows": ["no-invalid-key", "use-other-file"], "how": "read", "reader": "opus"},
+  {"test": "read-indexed-use-of-another-file-85-control", "test-digest": "6d94302989789ce8", "shows": ["with-use"], "how": "read", "reader": "opus"},
   {"test": "read-indexed-without-invalid-key-or-use", "test-digest": "7f35f09c03270bd9", "shows": ["no-invalid-key"], "how": "read", "reader": "opus"},
   {"test": "read-indexed-without-invalid-key-or-use-control", "test-digest": "f13d16cb72ac6f93", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "read-random-without-invalid-key-or-use", "test-digest": "c8abd56cdd18ec1d", "shows": ["no-invalid-key"], "how": "read", "reader": "opus"},
-  {"test": "read-random-without-invalid-key-or-use-control", "test-digest": "8391ac261bc0de96", "shows": ["phrase"], "how": "read", "reader": "opus"}]}
+  {"test": "read-random-without-invalid-key-or-use-control", "test-digest": "8391ac261bc0de96", "shows": ["phrase"], "how": "read", "reader": "opus"},
+  {"test": "read-relative-use-of-another-file-85", "test-digest": "2c6c19f6c5341412", "shows": ["no-invalid-key", "use-other-file"], "how": "read", "reader": "opus"},
+  {"test": "read-relative-use-of-another-file-85-control", "test-digest": "41e7f77ae5c7fec5", "shows": ["with-use"], "how": "read", "reader": "opus"}]}

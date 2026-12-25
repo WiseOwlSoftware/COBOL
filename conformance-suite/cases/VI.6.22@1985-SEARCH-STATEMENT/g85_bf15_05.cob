@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: g85_bf15_05
-      *> rules: [1985-GR-VI.6.22.4-4, 1985-GR-VI.6.22.4-5]
-      *> accept: [85, 2002]
+      *> rules: [1985-GR-VI.6.22.4-4, 1985-GR-VI.6.22.4-5,
+      *>    2002-GR-14.8.34.3-1, 2014-GR-14.9.34.3-1, GR-14.9.37.4-1,
+      *>    1985-GR-VI.6.22.4-6]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.22.4 GR4 - SEARCH ALL ignores the initial index

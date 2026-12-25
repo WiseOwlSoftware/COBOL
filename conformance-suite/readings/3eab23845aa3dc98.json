@@ -3,4 +3,5 @@
   {"id": "level", "text": "a level that is not defined or not available sets EC-ORDER-NOT-SUPPORTED", "observable": "yes", "restricts": "no"},
   {"id": "table", "text": "a cultural ordering table that is not available on the processor sets EC-ORDER-NOT-SUPPORTED", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_85_4-2", "test-digest": "7838cfba66a9ffae", "shows": ["level"], "how": "read", "reader": "opus"}]}
+  {"test": "RV-15_85_4-2", "test-digest": "7838cfba66a9ffae", "shows": ["level"], "how": "read", "reader": "opus"},
+  {"test": "pb101_ec_order_not_supported", "test-digest": "fda8a397792acf6a", "shows": ["table"], "how": "read", "reader": "opus"}]}

@@ -8,12 +8,15 @@
   {"id": "not-a-bit-item", "text": "an argument that is no bit data item may be subscripted by a data-name", "observable": "yes", "restricts": "no"},
   {"id": "intrinsic", "text": "a bit argument of an intrinsic function may be subscripted by a data-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_2_2_2-12", "test-digest": "004df9ca3f785a94", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_2_2_2-12", "test-digest": "bf2daf5401cd0bac", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-argument-inside-a-byte", "test-digest": "9c9e29eb65ebb9e7", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-argument-inside-a-byte-control", "test-digest": "730d0d6ad9e277e4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-not-byte-aligned", "test-digest": "d86dbc6204b0bb83", "shows": ["aligned"], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-not-byte-aligned-control", "test-digest": "c86f4e578afa38fd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-reference-modified-by-data-name", "test-digest": "1eed6508c01fd771", "shows": ["refmod"], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-reference-modified-by-data-name-control", "test-digest": "ee3289bd57c78849", "shows": [], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-subscripted-by-a-power", "test-digest": "ca27d2205c3e1981", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
   {"test": "function-bit-argument-subscripted-by-a-power-control", "test-digest": "7cf7fa8cf1895ad6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "function-bit-argument-subscripted-by-data-name", "test-digest": "f3c06f2e30427004", "shows": ["subscripts"], "how": "read", "reader": "opus"},
-  {"test": "function-bit-argument-subscripted-by-data-name-control", "test-digest": "2347bb6e6fd1c2f6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "function-bit-argument-subscripted-by-data-name", "test-digest": "2b221bf817a12b82", "shows": ["subscripts", "phrase-written"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-argument-subscripted-by-data-name-control", "test-digest": "0d98d1aca02f489f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8330_no_function_is_activated", "test-digest": "df1c8d218198725c", "shows": ["not-a-bit-item"], "how": "read", "reader": "opus"}]}

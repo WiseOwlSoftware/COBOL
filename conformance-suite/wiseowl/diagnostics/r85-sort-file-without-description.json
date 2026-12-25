@@ -1,1 +1,1 @@
-{"refuse-at": ["85"], "expect": "sort-merge file description entry (SD); §1985:VII.2.3.3 SR2 (of a report file §1985:XIII.2.3.3 SR2, of a sort or merge file §1985:XI.2.3.3 SR1)"}
+{"refuse-at": ["85", "2002", "2014", "2023"], "expect": "COBOL2635"}

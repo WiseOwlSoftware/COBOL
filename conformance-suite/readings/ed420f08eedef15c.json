@@ -3,6 +3,7 @@
   {"id": "synonyms", "text": "the four words are synonyms in format 1, report-writer", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "ALL FORMATS: COLUMN and COL are synonyms in format 2, screen-item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_14_3-18", "test-digest": "0c104a2892995bcb", "shows": ["screen"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_14_2-1", "test-digest": "6805b6a4716d8fa3", "shows": ["synonyms"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_14_3-1", "test-digest": "545b8d7e06e2c6f6", "shows": ["synonyms"], "how": "read", "reader": "opus"},
   {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": [], "how": "read", "reader": "opus"},

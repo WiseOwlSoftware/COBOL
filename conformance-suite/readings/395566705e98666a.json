@@ -5,4 +5,4 @@
   {"id": "system-default", "text": "COBOL cannot set the system default locale", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-8_2_1-p9", "test-digest": "cb789d607767bc10", "shows": ["system-default"], "how": "read", "reader": "opus"},
-  {"test": "locale_defaults_and_switches", "test-digest": "0751f8cf3676c5b9", "shows": ["cobol-switch"], "how": "read", "reader": "opus"}]}
+  {"test": "locale_defaults_and_switches", "test-digest": "30a5a28bd452938b", "shows": ["cobol-switch"], "how": "read", "reader": "opus"}]}

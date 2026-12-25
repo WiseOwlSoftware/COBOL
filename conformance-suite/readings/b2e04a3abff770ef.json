@@ -20,6 +20,7 @@
   {"test": "2002-SR-13_16_38_2-9-control", "test-digest": "ccb5b15253bcd16d", "shows": ["two-plus"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-8-2", "test-digest": "da4044471e2b4c54", "shows": ["one-minus"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-8-2-control", "test-digest": "182ea53c377131e9", "shows": ["two-minus"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_40_2-8-legal", "test-digest": "efc32d90f026f497", "shows": ["has-a", "has-x", "has-z", "has-one", "has-star", "two-minus"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_40_3-21", "test-digest": "2f4cd8aee70f3a0f", "shows": ["has-z", "has-star"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_40_3-29", "test-digest": "7882391da07f57ac", "shows": ["two-plus", "two-currency"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-no-required-symbol-flagged", "test-digest": "809a65b8bb2bd7d4", "shows": ["rule"], "how": "read", "reader": "opus"},

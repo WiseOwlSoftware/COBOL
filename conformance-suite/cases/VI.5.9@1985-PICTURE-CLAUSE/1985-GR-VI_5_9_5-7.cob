@@ -4,12 +4,16 @@
       *> accept: [85]
       *> source-format: fixed
       *>---
-      *> §1985:VI.5.9.5 GR7 (THE PICTURE CLAUSE). An output test: the
-      *> program must translate and run at 85 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the witness-drafting pass (a rule the
-      *> audit never drafted) by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §1985:VI.5.9.5 GR7, floating insertion editing. F-RGT: a
+      *> floating string may "have simple insertion characters
+      *> immediately to the right of this string", and they "are part of
+      *> the floating string". So 5 in $$,999 has the currency symbol in
+      *> the position of the comma, immediately before the first digit
+      *> position outside the string. F-PZ and F-MZ: the digit position
+      *> 9 stays outside the string, so zero is not all spaces, and the
+      *> table gives a data item that is positive or zero + for the
+      *> symbol + and a space for the symbol -. Fails if the comma after
+      *> the string stays, or zero has the sign of a negative value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FLT85.
        DATA DIVISION.
@@ -23,6 +27,9 @@
        01  F-CP    PIC $$$$+.
        01  F-CCR   PIC $$$$CR.
        01  F-CDB   PIC $$$$DB.
+       01  F-RGT   PIC $$,999.
+       01  F-PZ    PIC +++9.
+       01  F-MZ    PIC ---9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE 12.34 TO F-CUR.
@@ -73,4 +80,9 @@
            DISPLAY "I1[" F-CDB "]".
            MOVE 8 TO F-CDB.
            DISPLAY "I2[" F-CDB "]".
+           MOVE 5 TO F-RGT.
+           DISPLAY "J1[" F-RGT "]".
+           MOVE ZERO TO F-PZ F-MZ.
+           DISPLAY "K1[" F-PZ "]".
+           DISPLAY "K2[" F-MZ "]".
            STOP RUN.

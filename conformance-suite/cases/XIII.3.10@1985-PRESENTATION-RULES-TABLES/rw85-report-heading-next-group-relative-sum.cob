@@ -12,8 +12,9 @@
       *> and the line number on which the final print line of the
       *> report heading report group is presented must be less than the
       *> value of integer-3 of the FIRST DETAIL phrase of the PAGE
-      *> clause." The sum is 2 + 6 = 8, and FIRST DETAIL is 8. Fails if
-      *> the marked line is accepted in silence.
+      *> clause." The heading is on lines 2 and 3. The sum is 3 + 5 = 8,
+      *> and FIRST DETAIL is 8. Fails if the integer is added to the
+      *> first line of the heading: 2 + 5 is less than 8.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SE85RA03.
        ENVIRONMENT DIVISION.
@@ -30,9 +31,11 @@
        RD  R1 PAGE LIMIT 20 LINES HEADING 1 FIRST DETAIL 8
            LAST DETAIL 12 FOOTING 14.
        01  TYPE RH
-           LINE 2
-<<         NEXT GROUP PLUS 6.
-           02  COLUMN 1 PIC XX VALUE "RH".
+<<         NEXT GROUP PLUS 5.
+           02  LINE 2.
+               03  COLUMN 1 PIC XX VALUE "RH".
+           02  LINE PLUS 1.
+               03  COLUMN 1 PIC XX VALUE "R2".
        01  DE-1 TYPE DE LINE PLUS 1.
            02  COLUMN 1 PIC XX VALUE "DE".
        PROCEDURE DIVISION.

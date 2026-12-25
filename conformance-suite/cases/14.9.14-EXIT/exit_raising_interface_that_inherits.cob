@@ -1,0 +1,47 @@
+*>--- conformance-case
+*> id: exit_raising_interface_that_inherits
+*> rules: [2002-SR-14.8.13.2-5, 2014-SR-14.9.13.2-5, SR-14.9.14.3-5]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> §2023:14.9.14.3 SR5 b) (§2014:14.9.13.2 SR5, §2002:14.8.13.2 SR5): "the interface referenced by that
+*> interface-name shall conform to an interface specified in the RAISING phrase of the procedure division header".
+*> F is described with A26IFB, which inherits A26IFA and so conforms to it; the header names A26IFA alone.
+*> A compiler that asks for the same interface-name refuses the program.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. A26IFA.
+PROCEDURE DIVISION.
+METHOD-ID. PING.
+PROCEDURE DIVISION.
+END METHOD PING.
+END INTERFACE A26IFA.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. A26IFB INHERITS FROM A26IFA.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    INTERFACE A26IFA.
+PROCEDURE DIVISION.
+METHOD-ID. PONG.
+PROCEDURE DIVISION.
+END METHOD PONG.
+END INTERFACE A26IFB.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. A26IFM.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    INTERFACE A26IFA
+    INTERFACE A26IFB.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 W PIC X VALUE "N".
+01 F USAGE OBJECT REFERENCE A26IFB.
+PROCEDURE DIVISION RAISING A26IFA.
+MAIN-P.
+    IF W = "Y"
+        EXIT PROGRAM RAISING F
+    END-IF
+    DISPLAY "OK"
+    GOBACK.
+END PROGRAM A26IFM.

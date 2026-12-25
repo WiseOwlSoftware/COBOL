@@ -4,6 +4,6 @@
   {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
   {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_expected_capacity_exceeded", "test-digest": "94e995ed8889174d", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_expected_capacity_exceeded", "test-digest": "c50781c5d1691215", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "opus"},
   {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
   {"test": "table14-nonfatal-2014", "test-digest": "e99b072b417f1bd6", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}

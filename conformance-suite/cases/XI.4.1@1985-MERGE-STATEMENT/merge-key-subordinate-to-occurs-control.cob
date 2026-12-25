@@ -23,7 +23,7 @@
        01  SR.
            05 G.
               10 SK PIC 9.
-           05 SV PIC X(7).
+           05 SV PIC 9(7).
        FD  F1.
        01  R1 PIC X(8).
        FD  F2.
@@ -37,6 +37,6 @@
        MAIN-PARA.
            OPEN OUTPUT F1 F2.
            CLOSE F1 F2.
-           MERGE SW ASCENDING KEY SK USING F1 F2 GIVING FG.
+           MERGE SW ASCENDING KEY SV SK USING F1 F2 GIVING FG.
            DISPLAY "DONE".
            STOP RUN.

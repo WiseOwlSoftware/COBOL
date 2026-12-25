@@ -4,5 +4,6 @@
   {"id": "compiled", "text": "under WITH DEBUGGING MODE the line is compiled", "observable": "yes", "restricts": "no"},
   {"id": "space", "text": "when followed by at least one space character: >>D with another character behind it is no debugging indicator", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-6_1_2-T1_2", "test-digest": "273c96f8e2d039dc", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-6_1_2-T1_4", "test-digest": "9afd2316fdd82208", "shows": ["comment"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-6_2_7-p1", "test-digest": "2cae59b9eabfef36", "shows": ["compiled"], "how": "read", "reader": "opus"}]}

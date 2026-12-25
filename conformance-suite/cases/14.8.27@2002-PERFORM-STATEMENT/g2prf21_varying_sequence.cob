@@ -57,6 +57,16 @@
       *>                     effect": B starts at 1, and at 3 when it
       *>                     is set again. A value taken once would
       *>                     give 212223 for the second A.
+      *>   H [111322] A=3 B=2  B FROM W(M) BY W(M), the set moves 2 to M:
+      *>                     identifier-6 and identifier-7 are
+      *>                     identified "each time": B is 1, then
+      *>                     +W(2)=2 -> 3, and is set again from W(2)=2.
+      *>                     Subscripts evaluated once give
+      *>                     111213212223.
+      *>   K [111112121122211212221222] A=2 B=2 J=2  TEST AFTER with
+      *>                     two AFTER phrases (c): when J >= 2, J is
+      *>                     set to 1 and B augmented; when B >= 2 too,
+      *>                     both are set to 1 and A augmented.
       *> Each leg fails on the wrong test position (D0/B0), the wrong
       *>   final value (any J/A/B/S/I/G/X), a nested-variable order
       *>   error (E/CA), or a cached augment/subscript (G/X).
@@ -64,7 +74,7 @@
        PROGRAM-ID. G2PRF21.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 T   PIC X(20).
+       01 T   PIC X(24).
        01 P   PIC 99.
        01 C   PIC 9.
        01 J   PIC 9.
@@ -80,6 +90,9 @@
        01 FV  PIC 9.
        01 BVT VALUE "0105".
           05 BV PIC 99 OCCURS 2.
+       01 M   PIC 9.
+       01 WT VALUE "12".
+          05 W PIC 9 OCCURS 2.
        01  C-E PIC X.
        01  J-E PIC X.
        01  A-E PIC X.
@@ -169,6 +182,28 @@
            MOVE A TO A-E
            MOVE B TO B-E
            DISPLAY "F [" T(1:P - 1) "] A=" A-E " B=" B-E
+           PERFORM RST
+           MOVE 1 TO M
+           PERFORM VARYING A FROM 1 BY 1 UNTIL A > 2
+                     AFTER B FROM W(M) BY W(M) UNTIL B > 3
+               STRING A B DELIMITED BY SIZE INTO T WITH POINTER P
+               MOVE 2 TO M
+           END-PERFORM
+           MOVE A TO A-E
+           MOVE B TO B-E
+           DISPLAY "H [" T(1:P - 1) "] A=" A-E " B=" B-E
+           PERFORM RST
+           PERFORM WITH TEST AFTER
+                   VARYING A FROM 1 UNTIL A >= 2
+                     AFTER B FROM 1 UNTIL B >= 2
+                     AFTER J FROM 1 UNTIL J >= 2
+               STRING A B J DELIMITED BY SIZE INTO T
+                   WITH POINTER P
+           END-PERFORM
+           MOVE A TO A-E
+           MOVE B TO B-E
+           MOVE J TO J-E
+           DISPLAY "K [" T(1:P - 1) "] A=" A-E " B=" B-E " J=" J-E
            STOP RUN.
        RST.
            MOVE SPACES TO T

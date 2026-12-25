@@ -7,4 +7,5 @@
   {"id": "national-padding", "text": "a national record area is padded with national spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb6070_line_sequential_varying_max_above_descriptions", "test-digest": "1f20eb1a645b7dee", "shows": ["long", "status", "rest"], "how": "read", "reader": "opus"},
+  {"test": "read_line_sequential_national_fill", "test-digest": "3ac968e4e3ea2839", "shows": ["national-padding"], "how": "read", "reader": "opus"},
   {"test": "read_line_sequential_pads_a_short_line", "test-digest": "606361e4a4c2bbd8", "shows": ["pad"], "how": "read", "reader": "opus"}]}

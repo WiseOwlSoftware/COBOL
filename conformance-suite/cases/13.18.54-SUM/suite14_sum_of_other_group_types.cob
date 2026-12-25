@@ -13,13 +13,15 @@
       *> D2 is generated after 5 and 7, the footings are printed at the
       *> end, after 30 too: 42. "The current report group may be a page
       *> footing and data-name-1 may be defined in any body group", so
-      *> the page footing also sums T1 of the control footing.
+      *> the page footing also sums T1 of the control footing. For a
+      *> report footing data-name-1 may be "in any other report group
+      *> other than a report heading", so it sums T1 as well.
       *> SR4 c: an addend in another report group "either shall not
       *> reference a repeating item" or shall have the levels of the
       *> sum: DA does not repeat, and the entry of the control footing
       *> that sums it has two occurrences, 42 in each.
-      *> Fails if a page footing may sum the items of a detail only, or
-      *> if a sum that repeats refuses an addend that does not.
+      *> Fails if a page or a report footing may sum the items of a
+      *> detail only, or if a sum that repeats refuses an addend that does not.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WB8WQUM.
        ENVIRONMENT DIVISION.
@@ -57,6 +59,7 @@
        01  TYPE RF LINE PLUS 1.
            05  COLUMN 1 PIC X VALUE "R".
            05  COLUMN 3 PIC 999 SUM DA.
+           05  COLUMN 7 PIC 999 SUM T1.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRT

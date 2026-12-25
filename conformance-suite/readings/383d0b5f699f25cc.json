@@ -4,4 +4,5 @@
   {"id": "sequence", "text": "a sequence of contiguous characters", "observable": "yes", "restricts": "no"},
   {"id": "not-part", "text": "not part of the string of characters that it delimits", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p76", "test-digest": "c0b6670bd6f611ed", "shows": ["character", "not-part"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p76", "test-digest": "c0b6670bd6f611ed", "shows": ["character", "not-part"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_27_4-10", "test-digest": "a111ff3d20da289f", "shows": ["sequence"], "how": "read", "reader": "opus"}]}

@@ -10,6 +10,6 @@
   {"test": "pb5195-alter-one-paragraph-section-85", "test-digest": "6619b905443efb30", "shows": ["paragraph"], "how": "read", "reader": "opus"},
   {"test": "pb5195-alter-one-paragraph-section-85-control", "test-digest": "57a32953f30ab13d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_alter_proceed_to_85", "test-digest": "4545dce2c444ced5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-alter-go-to-depending", "test-digest": "094522c982700bff", "shows": ["no-depending"], "how": "read", "reader": "opus"},
+  {"test": "r85-alter-go-to-depending", "test-digest": "5f776d221f2d3917", "shows": ["no-depending"], "how": "read", "reader": "opus"},
   {"test": "r85-alter-go-to-depending-control", "test-digest": "12ab3673ca87d92d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alter-paragraph-of-two-sentences", "test-digest": "d10358d566c11367", "shows": ["single-sentence"], "how": "read", "reader": "opus"}]}

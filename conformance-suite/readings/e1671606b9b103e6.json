@@ -8,4 +8,6 @@
   {"test": "pb5924-pic-single-cs-85", "test-digest": "79808f498218ddba", "shows": ["needed"], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-cs-85-control", "test-digest": "23577928d9496a6a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-pic-single-plus-85", "test-digest": "59c4e3c7bf76f2a9", "shows": ["needed"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-pic-single-plus-85-control", "test-digest": "af0c487014304113", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-pic-single-plus-85-control", "test-digest": "af0c487014304113", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-one-minus-and-one-currency", "test-digest": "3f5d531ac0b7a0b6", "shows": ["needed", "one-of"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-one-minus-and-one-currency-control", "test-digest": "747a7aa12e3b6347", "shows": [], "how": "read", "reader": "opus"}]}

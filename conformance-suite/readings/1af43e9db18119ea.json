@@ -11,6 +11,8 @@
   {"id": "move-not-possible", "text": "an argument that a MOVE statement could not store in the parameter does not match", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-9_3_6-L3_4", "test-digest": "4e95980bf4f1d5ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "content_argument_that_cannot_be_moved", "test-digest": "c1ef17f1f44488c7", "shows": ["move", "move-not-possible"], "how": "read", "reader": "opus"},
+  {"test": "content_argument_that_no_move_could_store", "test-digest": "9324fd740b669a30", "shows": ["move", "move-not-possible"], "how": "read", "reader": "opus"},
   {"test": "literal_by_content_is_not_truncated", "test-digest": "fdb6ac9d5bb27fad", "shows": ["move", "literal"], "how": "read", "reader": "opus"},
   {"test": "literal_that_every_method_truncates", "test-digest": "9e3fd770dd5333c9", "shows": ["move", "literal"], "how": "read", "reader": "opus"},
   {"test": "pb1063_restricted_pointer_by_content", "test-digest": "d02ff16791938018", "shows": ["set-pointer"], "how": "read", "reader": "opus"},
@@ -21,4 +23,4 @@
   {"test": "suite14_content_argument_reference_parameter", "test-digest": "ce2b7a230f896494", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_content_object_of_subclass", "test-digest": "d0286abf32a275cc", "shows": ["set-object"], "how": "read", "reader": "opus"},
   {"test": "suite14_index_parameter_by_content", "test-digest": "f7729c64118bf0f1", "shows": ["set-index"], "how": "read", "reader": "opus"},
-  {"test": "suite14_truncated_literal_binds", "test-digest": "398504ab2db8a070", "shows": ["move"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_truncated_literal_binds", "test-digest": "7a84a087294e6afe", "shows": ["move"], "how": "read", "reader": "opus"}]}

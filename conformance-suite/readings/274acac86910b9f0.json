@@ -9,6 +9,7 @@
   {"id": "properties", "text": "property-names", "observable": "yes", "restricts": "no"},
   {"id": "user-functions", "text": "user-function-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-11_5_4-2", "test-digest": "46c8501465c11a09", "shows": ["function-prototypes", "user-functions"], "how": "read", "reader": "opus"},
   {"test": "GR-8_3_2_2-L2_1", "test-digest": "384d529ab8fada5e", "shows": ["programs"], "how": "read", "reader": "opus"},
   {"test": "GR-8_3_2_2-L5_1", "test-digest": "a205764518f16ba0", "shows": ["program-prototypes"], "how": "read", "reader": "opus"},
   {"test": "class_and_interface_by_externalized_name", "test-digest": "019ab47ae6237163", "shows": ["classes", "interfaces"], "how": "read", "reader": "opus"},

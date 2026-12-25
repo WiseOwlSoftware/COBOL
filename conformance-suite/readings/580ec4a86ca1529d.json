@@ -3,4 +3,5 @@
   {"id": "permitted", "text": "a reference-modified item of length zero is a zero-length item where the directive permits it", "observable": "yes", "restricts": "no"},
   {"id": "not-permitted", "text": "it is none where the directive does not permit it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb1380_renames_ref_mod_zero_length", "test-digest": "0e94a7da18c12b78", "shows": ["permitted", "not-permitted"], "how": "read", "reader": "opus"},
   {"test": "pb425_zero_length_sender_shapes", "test-digest": "921e317f76e497b7", "shows": ["permitted"], "how": "read", "reader": "opus"}]}

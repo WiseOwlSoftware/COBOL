@@ -9,4 +9,6 @@
  "pairs": [
   {"test": "1985-GR-XIII_3_20_4-9", "test-digest": "4dfd31d676136440", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["use", "suppress", "present"], "how": "read", "reader": "opus"},
-  {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": ["nonprintable"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": ["use", "page-footing-use"], "how": "read", "reader": "opus"},
+  {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": ["nonprintable"], "how": "read", "reader": "opus"},
+  {"test": "use-procedure-runs-before-the-lines-are-formatted-85", "test-digest": "5838350f5c407c28", "shows": ["use", "present", "page-footing-use", "use-before-format"], "how": "read", "reader": "opus"}]}

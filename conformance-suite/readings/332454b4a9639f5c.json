@@ -7,5 +7,5 @@
   {"id": "division-sum", "text": "division is executed before addition and subtraction", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "basic_characters_in_the_syntax", "test-digest": "89e0d02c63bd261a", "shows": ["product-sum", "division-sum"], "how": "read", "reader": "opus"},
-  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["unary-first", "power-product", "product-sum"], "how": "read", "reader": "opus"},
+  {"test": "pb158_arith_precedence_spine", "test-digest": "c52bf6ade98582fe", "shows": ["unary-first", "power-product", "product-sum"], "how": "read", "reader": "opus"},
   {"test": "pb2017_arithmetic_operator_spacing", "test-digest": "9d45c9ae5fdfc511", "shows": ["power-division", "product-sum"], "how": "read", "reader": "opus"}]}

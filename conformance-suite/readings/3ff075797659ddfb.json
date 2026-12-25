@@ -6,6 +6,7 @@
   {"id": "conformance", "text": "The rules for conformance as specified in", "observable": "yes", "restricts": "yes"},
   {"id": "returning-item", "text": "The rules for conformance as specified in 14.8.2, Parameters and 14.8.3, Returning items apply (returning item)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_7_2_2-L2_1-2", "test-digest": "600881686c5b9291", "shows": ["returning-item"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_22_2-5", "test-digest": "0af92958bc5674d0", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_22_2-5-control", "test-digest": "434d9ab21d5064dd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_22_2-5", "test-digest": "43383c0e09f10ec6", "shows": ["content"], "how": "read", "reader": "opus"},

@@ -12,4 +12,5 @@
   {"test": "e85-seq-rewrite-output-extend-mode", "test-digest": "8f9285ad4f9c69df", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f20_01-extend-use-85", "test-digest": "3f5fddedeb439cc3", "shows": ["others"], "how": "read", "reader": "opus"},
   {"test": "g85_f20_01-notopen-use-85", "test-digest": "f342ae1b561052ab", "shows": ["open-first"], "how": "read", "reader": "opus"},
-  {"test": "g85_f20_03-io-use-85", "test-digest": "c96bcdb8023842dd", "shows": ["others"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f20_03-io-use-85", "test-digest": "c96bcdb8023842dd", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "g85_f20_03-notopen-use-85", "test-digest": "a83426c32ed39289", "shows": ["open-first", "permitted", "write-not-open"], "how": "read", "reader": "opus"}]}

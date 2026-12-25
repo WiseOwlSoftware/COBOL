@@ -3,4 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
   {"id": "random", "text": "the status after a READ statement of format 2", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_29_3-2", "test-digest": "46671bc0696f2601", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_29_3-2", "test-digest": "46671bc0696f2601", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "read_retry_makes_more_attempts", "test-digest": "21eef3479059a63b", "shows": ["rule", "random"], "how": "read", "reader": "opus"}]}

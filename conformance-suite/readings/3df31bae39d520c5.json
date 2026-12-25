@@ -12,6 +12,9 @@
   {"id": "condition-name", "text": "e) a condition-name of such an item", "observable": "yes", "restricts": "no"},
   {"id": "index-name", "text": "e) an index-name of such an item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "c13n2-linkage-returning-conformance-ok", "test-digest": "208958038d8057a7", "shows": ["returning"], "how": "read", "reader": "opus"},
   {"test": "pb1249-linkage-item-not-referenceable", "test-digest": "1199234ec310dd84", "shows": ["conditions"], "how": "read", "reader": "opus"},
   {"test": "pb1249-linkage-item-not-referenceable-ok", "test-digest": "b9cea45f02ba67d1", "shows": ["using"], "how": "read", "reader": "opus"},
-  {"test": "pb1249_linkage_based_item_referenceable", "test-digest": "1461631be49305c3", "shows": ["based"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1249_linkage_based_item_referenceable", "test-digest": "1461631be49305c3", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "pb1249_linkage_referenceable_legs", "test-digest": "734dcc4715b770f2", "shows": ["under-using", "redefines", "renames", "under-redefines", "condition-name", "index-name"], "how": "read", "reader": "opus"},
+  {"test": "suite14_linkage_description_used", "test-digest": "5dcd0bdbe0871ec3", "shows": ["under-using", "under-returning"], "how": "read", "reader": "opus"}]}

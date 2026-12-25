@@ -4,4 +4,5 @@
   {"id": "others", "text": "the case of the other symbols", "observable": "yes", "restricts": "no"},
   {"id": "format-2", "text": "ALL FORMATS: lower-case picture symbols in the locale format stand for the upper-case ones", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "picture_locale_letters_of_either_case", "test-digest": "274fb4f7226e61d1", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "suite23_picture_letters_of_either_case", "test-digest": "9e9f1ebeb8697e2e", "shows": ["currency", "others"], "how": "read", "reader": "opus"}]}

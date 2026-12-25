@@ -19,4 +19,7 @@
   {"test": "c13d-next-group-heading-absolute-range-control", "test-digest": "cda05cc97eceb2f4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-heading-at-last-line", "test-digest": "13e92f155f310bd2", "shows": ["a-above-last-line"], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-heading-at-last-line-control", "test-digest": "3abab785edf036ee", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_f01_04", "test-digest": "92f0ffc49fd16e66", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f01_04", "test-digest": "92f0ffc49fd16e66", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "next-group-absolute-at-the-last-of-two-lines-footing", "test-digest": "b47b01843e2b1018", "shows": ["c", "last-of-several"], "how": "read", "reader": "opus"},
+  {"test": "next-group-absolute-at-the-last-of-two-lines-heading", "test-digest": "d97fe99d8d2edc08", "shows": ["a-above-last-line", "last-of-several"], "how": "read", "reader": "opus"},
+  {"test": "next_group_absolute_after_a_group_of_two_lines", "test-digest": "0713b55459c9601e", "shows": [], "how": "read", "reader": "opus"}]}

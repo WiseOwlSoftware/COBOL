@@ -5,6 +5,7 @@
  "pairs": [
   {"test": "2002-SR-13_14_2-2", "test-digest": "59f6f1175fe85889", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4604-clause-keyword-at-the-entry-name-slot", "test-digest": "736b2bfbf021b58b", "shows": ["other-levels"], "how": "read", "reader": "opus"},
   {"test": "pb485-level-77-filler", "test-digest": "fc37e2050e7a374a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb485-level-77-filler-ok", "test-digest": "4331e383602a5069", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb485-level-77-unnamed", "test-digest": "2e3e6b2dfa3d3125", "shows": ["rule"], "how": "read", "reader": "opus"},

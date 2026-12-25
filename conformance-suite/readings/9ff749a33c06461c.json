@@ -8,6 +8,8 @@
  "pairs": [
   {"test": "SR-5_5-1", "test-digest": "3c2f896f1251e963", "shows": ["otherwise"], "how": "read", "reader": "opus"},
   {"test": "integers_in_occurs_and_perform", "test-digest": "6198353b58f27e2a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-integer-floating-literal", "test-digest": "565c982870a1d2ca", "shows": ["fixed-point"], "how": "read", "reader": "opus"},
+  {"test": "occurs-integer-floating-literal-control", "test-digest": "2448b572717cd80a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-integer-with-a-fraction", "test-digest": "2d7605cc6edb6b02", "shows": ["integer-literal"], "how": "read", "reader": "opus"},
   {"test": "occurs-signed-integer", "test-digest": "e2dc53f6906d6bd6", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "pb859-occurs-zero-times", "test-digest": "cd208ad13425bf30", "shows": ["nonzero"], "how": "read", "reader": "opus"},

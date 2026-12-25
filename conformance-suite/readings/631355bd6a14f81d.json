@@ -9,6 +9,7 @@
   {"id": "words", "text": "CONTROL without IS, LIMITS without ARE", "observable": "yes", "restricts": "no"},
   {"id": "final-names", "text": "FINAL with several data-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb7033_rd_forms_85", "test-digest": "d918a04d6f40f777", "shows": ["final", "final-data-name", "page", "none", "code", "data-names", "words", "final-names"], "how": "read", "reader": "opus"},
   {"test": "pb7034_code_and_control_clauses_85", "test-digest": "cce99ae99f89860d", "shows": ["final-data-name", "code", "data-names"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["final", "page", "none"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_clause_forms_85", "test-digest": "54aeb3be5070c3ec", "shows": ["final-data-name", "page"], "how": "read", "reader": "opus"},

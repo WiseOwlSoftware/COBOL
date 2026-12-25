@@ -9,7 +9,7 @@
       *> §2014:14.9.11.3 GR7 (§2023:14.9.12.4 GR7): under standard-
       *> decimal arithmetic the remainder is the result of (dividend -
       *> (subsidiary-quotient * divisor)). The quotient is
-      *> 411522630041152263004115226300.4..., and the exact product of
+      *> 411522630041152263004115226300.1961..., and the exact product of
       *> its integer part and the divisor has 60 digits. A standard-
       *> decimal intermediate data item holds 34 (§2014:8.8.1.5.1,
       *> §2023:8.8.1.5.2), so the product is

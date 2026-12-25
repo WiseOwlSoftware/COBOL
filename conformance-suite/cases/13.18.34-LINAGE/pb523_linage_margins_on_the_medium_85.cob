@@ -53,36 +53,37 @@
       *>   repositioned to the first line that may be written on the next
       *>   logical page"   -> OK  §2023:14.9.51.4 GR26  (General rules)
       *>
-      *> THE LOGICAL PAGE. LINAGE IS 2 LINES LINES AT TOP 3 LINES AT
+      *> THE LOGICAL PAGE. LINAGE IS 3 LINES LINES AT TOP 3 LINES AT
       *> BOTTOM 2. GR1 makes the logical page size the sum of every phrase
-      *> but FOOTING — 3 + 2 + 2 = 7 lines — and GR8 lays the pages
-      *> contiguously, so page 1 is physical lines 1-7 and page 2 begins
-      *> at physical line 8. GR4 gives the top margin the first 3 lines of
-      *> a page, GR2 the page body the next 2, GR5 the bottom margin the
-      *> last 2; page-1 body lines 1-2 are physical lines 4-5 and page-2
-      *> body lines 1-2 are physical lines 11-12. GR7 d) puts the device
+      *> but FOOTING — 3 + 3 + 2 = 8 lines — and GR8 lays the pages
+      *> contiguously, so page 1 is physical lines 1-8 and page 2 begins
+      *> at physical line 9. GR4 gives the top margin the first 3 lines of
+      *> a page, GR2 the page body the next 3, GR5 the bottom margin the
+      *> last 2; page-1 body lines 1-3 are physical lines 4-6 and page-2
+      *> body lines 1-3 are physical lines 12-14. GR7 d) puts the device
       *> on body line 1 at OPEN OUTPUT.
       *>
       *> THE THREE WRITES. §2023:14.9.51.4 GR25f presents the line after the
       *> advance and §2023:13.18.34.4 GR7c 2 adds the advance to the counter:
-      *>   W1: counter 1 -> 2, AAAA on page-1 body line 2  = line 5.
-      *>   W2: the counter would reach 3, past the page size — §2023:14.9.51.4
-      *>       GR26 a)'s page overflow — and with the AFTER phrase "the
-      *>       device is repositioned to the first line that may be
-      *>       written on the next logical page and the logical record is
-      *>       presented on that line": page-2 body line 1 = line 11.
-      *>       GR7 c) 4 resets the counter to one.
-      *>   W3: counter 1 -> 2, CCCC on page-2 body line 2 = line 12.
+      *>   W1, one line: counter 1 -> 2, AAAA on page-1 body line 2 =
+      *>       line 5. Body line 3 stays free: a counter equal to the
+      *>       page size would be a case of its own.
+      *>   W2, two lines: the counter would reach 4, past the page size —
+      *>       §2023:14.9.51.4 GR26 a)'s page overflow — and with the AFTER
+      *>       phrase "the device is repositioned to the first line that
+      *>       may be written on the next logical page and the logical
+      *>       record is presented on that line": page-2 body line 1 =
+      *>       line 12. GR7 c) 4 resets the counter to one.
+      *>   W3, one line: counter 1 -> 2, CCCC on page-2 body line 2 =
+      *>       line 13.
       *>
       *> THE LINES THAT FOLLOW FROM. Every physical line ends in a line
-      *> feed, the last one (line 12) at CLOSE, so the reader sees 12 line
+      *> feed, the last one (line 13) at CLOSE, so the reader sees 13 line
       *> feeds; the first A is on the line after the 4 that ended blank,
-      *> the first B after 10 and the first C after 11:
-      *> LINES=  12, A@=   5, B@=  11, C@=  12. A compiler that keeps the
-      *> margins in the LINAGE-COUNTER but not on the medium writes the 5
-      *> margin lines between AAAA and BBBB as ONE, and produces LINES=0004,
-      *> A@=0002, B@=0003, C@=0004 — every one of the four values differs,
-      *> so no single arithmetic accident can make this fixture pass.
+      *> the first B after 11 and the first C after 12:
+      *> LINES=  13, A@=   5, B@=  12, C@=  13. A compiler that keeps the
+      *> margins in the LINAGE-COUNTER but not on the medium puts AAAA on
+      *> line 2.
       *>
       *> ⛔ WHY EACH WRITE IS PRECEDED BY ITS OWN MOVE. §2023:14.9.51.4 GR4 —
       *>   python scripts/spec/cite.py --check 14.9.51.4 "The logical
@@ -110,7 +111,7 @@
            SELECT RDA ASSIGN TO "pb523l-a.prt".
        DATA DIVISION.
        FILE SECTION.
-       FD PRTA LINAGE IS 2 LINES LINES AT TOP 3 LINES AT BOTTOM 2.
+       FD PRTA LINAGE IS 3 LINES LINES AT TOP 3 LINES AT BOTTOM 2.
        01 A-REC PIC X(4).
        FD RDA.
        01 R-CHAR PIC X.
@@ -130,7 +131,7 @@
            MOVE "AAAA" TO A-REC.
            WRITE A-REC AFTER ADVANCING 1 LINE.
            MOVE "BBBB" TO A-REC.
-           WRITE A-REC AFTER ADVANCING 1 LINE.
+           WRITE A-REC AFTER ADVANCING 2 LINES.
            MOVE "CCCC" TO A-REC.
            WRITE A-REC AFTER ADVANCING 1 LINE.
            CLOSE PRTA.

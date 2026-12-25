@@ -6,7 +6,9 @@
   {"id": "external-outside", "text": "an item without the external attribute in a containing program may have the name of the external record", "observable": "yes", "restricts": "no"},
   {"id": "global-outside", "text": "a contained program may describe another item with the name of the global item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IV_4_3_8-p2", "test-digest": "2546a83d9c3b8a77", "shows": ["global-outside"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-p2", "test-digest": "a53337fdfbfbe991", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "external-names-are-not-global-85", "test-digest": "3caabe05c48b7ea9", "shows": ["external-outside"], "how": "read", "reader": "opus"},
   {"test": "external-record-name-in-an-outer-program-85", "test-digest": "7338e89873855381", "shows": ["external-containing"], "how": "read", "reader": "opus"},
   {"test": "external-record-name-in-an-outer-program-85-control", "test-digest": "65f6f0e2b4d97766", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5073-global-data-name-duplicated", "test-digest": "7252524373235d58", "shows": ["global"], "how": "read", "reader": "opus"},

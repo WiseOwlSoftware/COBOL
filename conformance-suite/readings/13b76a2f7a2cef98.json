@@ -29,5 +29,6 @@
   {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["input-absent", "io-absent", "output-absent", "extend-absent"], "how": "read", "reader": "opus"},
   {"test": "merge_opens_its_using_files_shared_read_only", "test-digest": "2943d9f61be45cf1", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
   {"test": "open_shared_with_read_only", "test-digest": "1671a1498e6f9560", "shows": ["request-read-only-input", "request-all-input", "request-all-io-extend"], "how": "read", "reader": "opus"},
+  {"test": "pb3492_keyed_file_replaced_or_removed", "test-digest": "09fac59ea3762a3b", "shows": ["output-available", "input-optional-invalid-key"], "how": "read", "reader": "opus"},
   {"test": "pb714_sort_using_sharing_read_only", "test-digest": "30c980fef99cb81f", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
   {"test": "pb740_clauseless_share_2023", "test-digest": "144b01fdb952cab2", "shows": ["open-no-other", "request-all-io-extend"], "how": "read", "reader": "opus"}]}

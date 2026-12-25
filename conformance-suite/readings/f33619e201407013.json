@@ -6,7 +6,7 @@
   {"id": "national-in", "text": "that in a national set of the IN phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "suite14_ordinal_positions_of_the_native_set", "test-digest": "25d0bae55971669c", "shows": ["national"], "how": "read", "reader": "opus"},
-  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "7e72cf553dde1e7c", "shows": ["national-in"], "how": "read", "reader": "opus"},
+  {"test": "suite14_symbolic_characters_in_alphabets", "test-digest": "41c094d7189e5eec", "shows": ["alphanumeric-in", "national-in"], "how": "read", "reader": "opus"},
   {"test": "suite23_symbolic_characters_clause", "test-digest": "d16396fa018d7f8d", "shows": ["alphanumeric", "alphanumeric-in", "national", "national-in"], "how": "read", "reader": "refute-tests-a1-c9-12"},
-  {"test": "symbolic_character_of_a_native_position", "test-digest": "5b8232b161a40a77", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "symbolic_character_of_a_native_position", "test-digest": "5b8232b161a40a77", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_native_sequence_figuratives", "test-digest": "70b9b0141ac0fd88", "shows": ["alphanumeric", "alphanumeric-in"], "how": "read", "reader": "opus"}]}

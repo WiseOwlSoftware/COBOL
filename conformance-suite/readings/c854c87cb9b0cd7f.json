@@ -10,5 +10,6 @@
   {"test": "1985-GR-VI_6_21_4-15", "test-digest": "6b32ababdcec97bf", "shows": ["non-independent", "independent"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-1", "test-digest": "b458ead9cc6501c9", "shows": ["mixed"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_2-1-control", "test-digest": "12abf860377f151b", "shows": ["non-independent", "several"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_2-p1-use-85", "test-digest": "e6236e226a5a0406", "shows": ["non-independent", "independent", "several", "a-declarative-section-executed-within-a-range-in"], "how": "read", "reader": "opus"},
   {"test": "r85-perform-range-of-two-independent-segments", "test-digest": "af3610a5eaf91c26", "shows": ["only-one"], "how": "read", "reader": "opus"},
   {"test": "r85-perform-range-of-two-independent-segments-control", "test-digest": "08db3d8c67d8683b", "shows": [], "how": "read", "reader": "opus"}]}

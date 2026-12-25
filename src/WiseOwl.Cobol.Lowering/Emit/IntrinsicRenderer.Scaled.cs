@@ -142,12 +142,16 @@ internal sealed partial class IntrinsicRenderer
     /// <summary>The argument rule of the NUMVAL or NUMVAL-C reference <paramref name="numval"/>, asked as TEST-NUMVAL or TEST-NUMVAL-C answers it for the same
     /// arguments under the same edition, arithmetic and SPECIAL-NAMES clauses: 0 when the argument is acceptable (§2023:15.93.4 RV1, §2023:15.94.4 RV1). A screen item's
     /// consistency is this rule (§2023:14.9.1.4 GR20), and no site states it a second time.</summary>
-    internal NumX ArgumentTestOf(BoundIntrinsicCall numval) => numval.Sig.Id switch
+    internal NumX ArgumentTestOf(BoundIntrinsicCall numval)
     {
-        IntrinsicFunction.Numval => TestNumval(numval),
-        IntrinsicFunction.NumvalC => TestNumvalC(numval),
-        _ => throw new InvalidOperationException($"FUNCTION {numval.Sig.Name} is neither NUMVAL nor NUMVAL-C, so no TEST function states its argument rule"),
-    };
+        using var own = Own();
+        return numval.Sig.Id switch
+        {
+            IntrinsicFunction.Numval => TestNumval(numval),
+            IntrinsicFunction.NumvalC => TestNumvalC(numval),
+            _ => throw new InvalidOperationException($"FUNCTION {numval.Sig.Name} is neither NUMVAL nor NUMVAL-C, so no TEST function states its argument rule"),
+        };
+    }
 
     private NumX TestNumvalF(BoundIntrinsicCall ic) =>
         new(BodyN(IntrinsicBody.TestNumvalF, [Str(ic.Args[0])], CommaFlag, DigitCapFlag, ExponentRulesFlags, CapacityExponentFlag), 0);

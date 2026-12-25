@@ -4,4 +4,5 @@
   {"id": "format-1", "text": "with IGNORING LOCK a locked record is made available in a sequential read", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_29_3-11", "test-digest": "b0d18c180cbe4de3", "shows": ["format-2"], "how": "read", "reader": "opus"},
-  {"test": "file_sharing", "test-digest": "0eb3870565c9407a", "shows": ["format-2"], "how": "read", "reader": "opus"}]}
+  {"test": "file_sharing", "test-digest": "0eb3870565c9407a", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["format-1"], "how": "read", "reader": "opus"}]}

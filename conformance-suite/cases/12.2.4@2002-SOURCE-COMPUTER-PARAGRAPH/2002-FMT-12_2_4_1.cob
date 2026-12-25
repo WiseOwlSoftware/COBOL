@@ -9,11 +9,13 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The control of source-computer-debugging-without-period, which
+      *> has the marked paragraph without the second period.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRCCMP.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. WITH DEBUGGING MODE.
+<<     SOURCE-COMPUTER. WITH DEBUGGING MODE.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "START".

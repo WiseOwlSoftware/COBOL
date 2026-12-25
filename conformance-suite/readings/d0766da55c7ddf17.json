@@ -6,6 +6,8 @@
   {"id": "exempt", "text": "section-names, paragraph-names and level-numbers need no letter", "observable": "yes", "restricts": "no"},
   {"id": "level", "text": "a level-number may be identical to any other level-number", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-8_3_1_1_1-p5", "test-digest": "52afb0856d8d94bd", "shows": ["letter"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_1-p5-legal", "test-digest": "c3d7393c5948f1a0", "shows": ["exempt"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-C-p1", "test-digest": "0b1b183f01a15611", "shows": ["extended"], "how": "read", "reader": "opus"},
   {"test": "l1c03_level_number_as_procedure_name", "test-digest": "9519bea64bd25536", "shows": ["exempt"], "how": "read", "reader": "opus"},
   {"test": "letterless_procedure_names_and_repeated_level_numbers", "test-digest": "7bd90355909d8fac", "shows": ["exempt", "level"], "how": "read", "reader": "opus"},

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: r85-evaluate-fewer-objects-in-a-later-when-control
-      *> rules: [1985-SR-VI.6.13.3-5]
-      *> accept: [85]
+      *> rules: [1985-SR-VI.6.13.3-5, 2002-SR-14.8.12.2-2,
+      *>    2014-SR-14.9.12.2-2, SR-14.9.13.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of r85-evaluate-fewer-objects-in-a-later-when: each

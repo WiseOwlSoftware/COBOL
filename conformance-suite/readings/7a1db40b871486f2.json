@@ -3,4 +3,9 @@
   {"id": "data-name-2", "text": "Data-name-2 shall not be subscripted", "observable": "yes", "restricts": "yes"},
   {"id": "data-name-3", "text": "data-name-3 shall not be subscripted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1c24-renames-subscripted-operand", "test-digest": "45b861091eadba2f", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_18_45_2-7", "test-digest": "6a4418c9b2edbc7a", "shows": ["data-name-3"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_45_2-7-ok", "test-digest": "0830f9b931069191", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_45_3-7", "test-digest": "fd83f5599d55166c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c24-renames-subscripted-operand", "test-digest": "45b861091eadba2f", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "l1c24-renames-subscripted-operand-ok", "test-digest": "22323909d9c4d6c3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_renames_operands_plain", "test-digest": "a903c04b7bd08640", "shows": [], "how": "read", "reader": "opus"}]}

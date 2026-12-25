@@ -11,7 +11,8 @@
       *> previously closed with lock"
       *> The CLOSE formats (WITH NO REWIND, WITH LOCK) and the lock:
       *> OPEN of a file closed with lock ends 38, shown in the USE
-      *> procedure of F2.
+      *> procedure of F2. FOR is an optional word of [ FOR REMOVAL ];
+      *> it is written once and left out once.
       *> Sibling of the withdrawn 1985-FMT-VII_4_2_2 (kb/Work PB6880,
       *> PB6883, PB6888): the critical I-O status is displayed inside
       *> a USE procedure that ends the run unit by STOP RUN, so the
@@ -58,6 +59,7 @@
            DISPLAY R2.
            IF ST1 = "99"
                CLOSE F1 REEL
+               CLOSE F1 REEL REMOVAL
                CLOSE F1 UNIT FOR REMOVAL.
            CLOSE F1 F2 WITH LOCK.
            DISPLAY "CLOSED " ST1 ST2.

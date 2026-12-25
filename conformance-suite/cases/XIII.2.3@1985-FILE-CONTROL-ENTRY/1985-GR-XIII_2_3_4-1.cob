@@ -2,20 +2,26 @@
       *> id: 1985-GR-XIII_2_3_4-1
       *> rules: [1985-GR-XIII.2.3.4-1]
       *> accept: [85]
-      *> requires: [A.4.11]
+      *> requires: [A.4.11, padding-character-removed-2014]
       *> source-format: fixed
       *>---
-      *> §1985:XIII.2.3.4 GR1 (THE FILE CONTROL ENTRY). An output test:
-      *> the program must translate and run at 85 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XIII.2.3.4 GR1: the file control entries of an external
+      *> report file have "The same specification for the OPTIONAL
+      *> phrase", "The same value of integer-1 in the RESERVE clause"
+      *> and "The same specification for the PADDING CHARACTER clause".
+      *> Both programs write all three alike, with the same
+      *> organization and access mode, so XR is one file: the program
+      *> OUTERP opens it and INNERP writes its report to it. Fails if a
+      *> phrase is refused at an external report file, or if two equal
+      *> entries give two file connectors: the file of INNERP is then
+      *> not open.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OUTERP.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT XR ASSIGN TO "XRDATA"
+           SELECT OPTIONAL XR ASSIGN TO "XRDATA"
+               PADDING CHARACTER IS "*"
                RESERVE 2 AREAS
                ORGANIZATION IS SEQUENTIAL
                ACCESS MODE IS SEQUENTIAL.
@@ -39,7 +45,8 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT XR ASSIGN TO "XRDATA"
+           SELECT OPTIONAL XR ASSIGN TO "XRDATA"
+               PADDING CHARACTER IS "*"
                RESERVE 2 AREAS
                ORGANIZATION IS SEQUENTIAL
                ACCESS MODE IS SEQUENTIAL.

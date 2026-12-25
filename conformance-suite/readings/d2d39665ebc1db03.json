@@ -7,4 +7,5 @@
   {"id": "elementary", "text": "without RECORD IS VARYING the implied move follows the rules of an elementary MOVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf25_08", "test-digest": "c5c8b41f80ebd17b", "shows": ["both", "size", "unsuccessful", "subscript", "elementary"], "how": "read", "reader": "opus"},
-  {"test": "g85_f16_06", "test-digest": "f2a646607e1a7fbf", "shows": ["both", "size", "unsuccessful", "subscript"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f16_06", "test-digest": "f2a646607e1a7fbf", "shows": ["both", "size", "unsuccessful", "subscript"], "how": "read", "reader": "opus"},
+  {"test": "idx85-read-into-elementary-move", "test-digest": "ee3b01e6eede6521", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

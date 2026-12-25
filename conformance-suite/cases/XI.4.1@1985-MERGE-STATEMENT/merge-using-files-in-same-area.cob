@@ -5,6 +5,10 @@
       *> flag: {kind: syntax, at: [85]}
       *> control: merge-using-files-in-same-area-control
       *>---
+      *> §1985:XI.4.1.3 SR8: "No pair of file-names in a MERGE statement
+      *> may be specified in the same SAME AREA, SAME SORT AREA, or SAME
+      *> SORT-MERGE AREA clause."
+      *> The pair is the two USING files.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MGSAR.
        ENVIRONMENT DIVISION.
@@ -14,6 +18,7 @@
            SELECT B ASSIGN TO "MGSARb.dat".
            SELECT C ASSIGN TO "MGSARc.dat".
            SELECT D ASSIGN TO "MGSARd.dat".
+           SELECT E ASSIGN TO "MGSARe.dat".
            SELECT SW ASSIGN TO "MGSAR.srt".
        I-O-CONTROL.
            SAME AREA FOR A B.
@@ -27,6 +32,8 @@
        01  CR PIC 9(4).
        FD  D.
        01  DR PIC 9(4).
+       FD  E.
+       01  ER PIC 9(4).
        SD  SW.
        01  SR PIC 9(4).
        PROCEDURE DIVISION.
@@ -37,6 +44,6 @@
            CLOSE B.
 <<         MERGE SW ASCENDING KEY SR
                USING A B
-               GIVING C.
+               GIVING C D.
            DISPLAY "DONE".
            STOP RUN.

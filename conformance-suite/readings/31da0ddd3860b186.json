@@ -4,6 +4,8 @@
   {"id": "other-pointer", "text": "an item of class pointer of another category", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_3_3-3", "test-digest": "d1ec686a1d5103b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "allocate_by_name_returning_a_data_pointer", "test-digest": "1208d11a669b8cb4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1-allocate-returning-numeric", "test-digest": "a14af447fd2e7d17", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1-allocate-returning-numeric-ok", "test-digest": "831102738e722902", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1-allocate-returning-program-pointer", "test-digest": "0b4cf9abdde4f38f", "shows": ["other-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": [], "how": "read", "reader": "opus"}]}

@@ -11,6 +11,12 @@
   {"test": "c13d-occurs-key-first-outside-control", "test-digest": "6d146bd4ff45d0e7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-later-not-under", "test-digest": "109c0b15609960e0", "shows": ["subsequent"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-later-not-under-control", "test-digest": "2193627c6380dd47", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-key-outside-the-table", "test-digest": "4e96f05211ff190d", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-later-key-is-the-table", "test-digest": "eb2f7de647681f66", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-key-outside-the-table", "test-digest": "f6460d081e153235", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-later-key-is-the-table", "test-digest": "ff59402c1d7e0b45", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["subject", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb1018_occurs_key_qualified", "test-digest": "f1e787ec96d40dc4", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "pb1263_occurs_key_items_admitted", "test-digest": "0b7fc33a1822eef5", "shows": ["subject", "subordinate"], "how": "read", "reader": "opus"}]}

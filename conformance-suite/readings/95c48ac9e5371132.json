@@ -14,4 +14,4 @@
   {"test": "pb506-report-value-not-repeating-ok", "test-digest": "fc846cfae6753250", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb506-report-value-operand-count", "test-digest": "bd5ed251ffcbd2a7", "shows": ["column"], "how": "read", "reader": "opus"},
   {"test": "pb506-report-value-operand-count-ok", "test-digest": "c02b64be081ea291", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["occurs", "subordinate", "once"], "how": "read", "reader": "opus"}]}
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["occurs", "subordinate", "once"], "how": "read", "reader": "opus"}]}

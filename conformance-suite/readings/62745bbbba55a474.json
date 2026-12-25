@@ -10,10 +10,13 @@
   {"id": "second", "text": "the object in a later position corresponds to the subject of the same position (condition-2)", "observable": "yes", "restricts": "yes"},
   {"id": "subject-false", "text": "b) a condition object is allowed where the subject is the word FALSE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-VI_6_13_2", "test-digest": "01679e0165dd3693", "shows": ["subject-false"], "how": "read", "reader": "opus"},
   {"test": "evaluate-condition-object-against-identifier", "test-digest": "997353d3cbf47c78", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "evaluate-condition-object-against-identifier-ok", "test-digest": "11252ecf185df3d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate-noninteger-subject-alphanumeric-object", "test-digest": "de7940f432db8eb6", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "evaluate-noninteger-subject-alphanumeric-object-ok", "test-digest": "71cfda8c5a563da4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "evaluate-second-object-of-a-set-invalid", "test-digest": "d025bf55afa0ab6b", "shows": ["true", "second"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-second-object-of-a-set-invalid-ok", "test-digest": "04f0a3d6e81348e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate-true-object-against-identifier", "test-digest": "0acc6b1d50c9af31", "shows": ["true"], "how": "read", "reader": "opus"},
   {"test": "evaluate-true-object-against-identifier-ok", "test-digest": "ca4278d7eaa9b551", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5481_literal_subject_literal_object_85", "test-digest": "b6ae4a130ce5a84a", "shows": [], "how": "read", "reader": "opus"},

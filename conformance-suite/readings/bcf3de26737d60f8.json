@@ -4,5 +4,5 @@
   {"id": "binary", "text": "under standard-binary arithmetic the argument is not rounded", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "RV-15_84_4-1", "test-digest": "9279054b45d93078", "shows": ["decimal"], "how": "read", "reader": "opus"},
-  {"test": "sqrt_standard_binary_argument_not_rounded", "test-digest": "94b37f0a8066cb6e", "shows": ["binary"], "how": "read", "reader": "opus"},
+  {"test": "sqrt_standard_binary_argument_not_rounded", "test-digest": "06b86a2e06fa53f1", "shows": ["binary"], "how": "read", "reader": "opus"},
   {"test": "suite14_sqrt_standard_decimal_argument_not_rounded", "test-digest": "36eff87d878c2bec", "shows": ["decimal"], "how": "read", "reader": "opus"}]}

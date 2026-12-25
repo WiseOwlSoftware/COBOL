@@ -7,6 +7,7 @@
   {"id": "present", "text": "c) PRESENT WHEN counts, and decides which LINE is first", "observable": "yes", "restricts": "no"},
   {"id": "first-body-group", "text": "the chronologically first body group has no page fit test", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2-line-next-page-body-rf", "test-digest": "070499b346ff144e", "shows": ["next-page", "first-body-group"], "how": "read", "reader": "opus"},
   {"test": "page_fit_at_the_limit_and_over_occurs", "test-digest": "548db6b3c787002a", "shows": ["absolute", "trial", "occurs"], "how": "read", "reader": "opus"},
   {"test": "page_fit_counts_a_step_past_an_absent_line", "test-digest": "ff930e46abb9cada", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["next-page", "absolute", "trial", "present"], "how": "read", "reader": "opus"}]}

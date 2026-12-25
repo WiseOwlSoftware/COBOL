@@ -25,7 +25,7 @@
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES.
        01  D1 TYPE DE LINE PLUS 1.
-           03  COLUMN 10 20 PIC X VALUE "A".
+           03  COLUMN 5 10 20 PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.

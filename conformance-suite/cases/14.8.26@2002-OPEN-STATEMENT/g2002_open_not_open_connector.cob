@@ -5,7 +5,6 @@
       *> accept: [2002, 2014]
       *> requires: [A.3-31, A.3-35, A.4.7, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.26.3 GR4 - "When a file connector is not open, no
       *> statement shall be executed that references the associated
@@ -20,7 +19,7 @@
       *> STATEMENT (§2002:14.8.31.3 GR2), so no implementor choice about
       *> continuing after a fatal I-O status (§2002:9.1.12) is reached;
       *> USE counts its runs.
-      *>   OPEN=00, W1, W2=00, CLOSE=00: F is created with BBBB, AAAA.
+      *>   OPEN=00, W1, W2=00, CLOSE=00: F is created with 2222, 1111.
       *>   F is now not open:
       *>   CLOSE-NOT-OPEN=42  §2002:9.1.12.6 GR2, "A CLOSE or UNLOCK
       *>              statement is attempted for a file connector that is not in an
@@ -42,9 +41,9 @@
       *>              only) cannot apply: item 9 alone; USE=7.
       *>   The exempt SORT: F (USING) and G (GIVING) are both not open,
       *>   which §2002:14.8.36.3 GR8 a) and c) require; G receives F's
-      *>   records in ascending key order: G1=AAAA, G2=BBBB, G3=10.
+      *>   records in ascending key order: G1=1111, G2=2222, G3=10.
       *>   The exempt OPEN: OPEN INPUT F succeeds (REOPEN=00), and F still
-      *>   holds exactly BBBB, AAAA, then '10' (§2002:9.1.12.3 GR1a):
+      *>   holds exactly 2222, 1111, then '10' (§2002:9.1.12.3 GR1a):
       *>   the forbidden WRITE added nothing (§2002:14.8.47.3 GR13, "the
       *>   write operation does not take place"). USE stays 7: the AT END
       *>   phrase takes precedence (§2002:9.1.12).
@@ -76,48 +75,50 @@
        01 G-REC PIC X(4).
        SD W.
        01 W-REC.
-          05 W-KEY PIC X(4).
+          05 W-KEY PIC 9(4).
        WORKING-STORAGE SECTION.
        01 ST PIC XX.
        01 RS PIC XX.
        01 GS PIC XX.
        01 RK PIC 9(4) VALUE 1.
        01 WS-USE PIC 9 VALUE 0.
+       01 WS-USE-X PIC X VALUE "0".
        PROCEDURE DIVISION.
        DECLARATIVES.
        IO-ERR SECTION.
            USE AFTER STANDARD EXCEPTION PROCEDURE ON F R.
        IO-ERR-P.
            ADD 1 TO WS-USE
+           MOVE WS-USE TO WS-USE-X
            RESUME AT NEXT STATEMENT.
        END DECLARATIVES.
        MAIN SECTION.
        M1.
            OPEN OUTPUT F
            DISPLAY "OPEN=" ST
-           MOVE "BBBB" TO F-REC
+           MOVE "2222" TO F-REC
            WRITE F-REC
            DISPLAY "W1=" ST
-           MOVE "AAAA" TO F-REC
+           MOVE "1111" TO F-REC
            WRITE F-REC
            DISPLAY "W2=" ST
            CLOSE F
            DISPLAY "CLOSE=" ST
            CLOSE F
-           DISPLAY "CLOSE-NOT-OPEN=" ST " USE=" WS-USE
+           DISPLAY "CLOSE-NOT-OPEN=" ST " USE=" WS-USE-X
            UNLOCK F
-           DISPLAY "UNLOCK=" ST " USE=" WS-USE
+           DISPLAY "UNLOCK=" ST " USE=" WS-USE-X
            READ F AT END DISPLAY "READ AT END RAN" END-READ
-           DISPLAY "READ=" ST " USE=" WS-USE
+           DISPLAY "READ=" ST " USE=" WS-USE-X
            START F FIRST
-           DISPLAY "START=" ST " USE=" WS-USE
+           DISPLAY "START=" ST " USE=" WS-USE-X
            WRITE F-REC
-           DISPLAY "WRITE=" ST " USE=" WS-USE
+           DISPLAY "WRITE=" ST " USE=" WS-USE-X
            REWRITE F-REC
-           DISPLAY "REWRITE=" ST(1:1) " USE=" WS-USE
+           DISPLAY "REWRITE=" ST(1:1) " USE=" WS-USE-X
            DELETE R RECORD INVALID KEY DISPLAY "DELETE INVALID KEY"
            END-DELETE
-           DISPLAY "DELETE=" RS " USE=" WS-USE
+           DISPLAY "DELETE=" RS " USE=" WS-USE-X
            SORT W ON ASCENDING KEY W-KEY USING F GIVING G
            OPEN INPUT G
            READ G AT END MOVE "EOF" TO G-REC END-READ
@@ -128,12 +129,12 @@
            DISPLAY "G3=" GS
            CLOSE G
            OPEN INPUT F
-           DISPLAY "REOPEN=" ST " USE=" WS-USE
+           DISPLAY "REOPEN=" ST " USE=" WS-USE-X
            READ F AT END MOVE "EOF" TO F-REC END-READ
            DISPLAY "F1=" ST " " F-REC
            READ F AT END MOVE "EOF" TO F-REC END-READ
            DISPLAY "F2=" ST " " F-REC
            READ F AT END MOVE "EOF" TO F-REC END-READ
-           DISPLAY "F3=" ST " USE=" WS-USE
+           DISPLAY "F3=" ST " USE=" WS-USE-X
            CLOSE F
            STOP RUN.

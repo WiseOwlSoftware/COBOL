@@ -21,6 +21,13 @@
       *> 4, where the saved 5 makes the page fit test fail, and C
       *> is on line 4 of page 5. A compiler that does not use the
       *> saved line number with NEXT PAGE prints C on page 4.
+      *> Z1 has no LINE clause, it is a dummy group. The rule causes
+      *> "a page advance to take place just before any other
+      *> non-dummy body group is printed" and the saved number "will
+      *> affect the location of the next non-dummy body group": the
+      *> GENERATE of Z1 leaves the page, and the FOOTING integer 17
+      *> that A put in LINE-COUNTER. A compiler that spends the saved
+      *> number on Z1 prints C on page 4 as well.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S02NGP.
        ENVIRONMENT DIVISION.
@@ -42,16 +49,26 @@
            03  COLUMN 1 PIC X VALUE "B".
        01  C1 TYPE DETAIL LINE 4 NEXT PAGE.
            03  COLUMN 1 PIC X VALUE "C".
+       01  Z1 TYPE DETAIL.
+           03  PIC Z9 SOURCE W-P.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRT
            INITIATE R1
            GENERATE A1
+           GENERATE Z1
+           MOVE PAGE-COUNTER TO W-P
+           MOVE LINE-COUNTER TO W-L
+           DISPLAY "Z ON" W-P " " W-L
            GENERATE B1
            MOVE PAGE-COUNTER TO W-P
            MOVE LINE-COUNTER TO W-L
            DISPLAY "B ON" W-P W-L
            GENERATE A1
+           GENERATE Z1
+           MOVE PAGE-COUNTER TO W-P
+           MOVE LINE-COUNTER TO W-L
+           DISPLAY "Z ON" W-P " " W-L
            GENERATE C1
            MOVE PAGE-COUNTER TO W-P
            MOVE LINE-COUNTER TO W-L

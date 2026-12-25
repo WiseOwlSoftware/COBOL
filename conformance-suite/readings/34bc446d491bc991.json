@@ -5,6 +5,9 @@
   {"id": "prime", "text": "the prime record key is accepted", "observable": "yes", "restricts": "no"},
   {"id": "alternate", "text": "an alternate record key is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_f21_05", "test-digest": "ef72dfd9f453d69e", "shows": ["alternate"], "how": "read", "reader": "opus"},
   {"test": "pb5883-read-key-qualified-85", "test-digest": "142f9cc02a56ed35", "shows": ["prime"], "how": "read", "reader": "opus"},
   {"test": "read-key-not-a-record-key", "test-digest": "b734091c9c199719", "shows": ["not-a-key"], "how": "read", "reader": "opus"},
-  {"test": "read-key-not-a-record-key-control", "test-digest": "c862b01cb66a56cd", "shows": ["prime"], "how": "read", "reader": "opus"}]}
+  {"test": "read-key-not-a-record-key-control", "test-digest": "c862b01cb66a56cd", "shows": ["prime"], "how": "read", "reader": "opus"},
+  {"test": "read-key-of-another-file", "test-digest": "132468001a817fa2", "shows": ["other-file"], "how": "read", "reader": "opus"},
+  {"test": "read-key-of-another-file-control", "test-digest": "cc7979b828f7ec26", "shows": ["prime"], "how": "read", "reader": "opus"}]}

@@ -4,5 +4,5 @@
   {"id": "elementary", "text": "the length of an elementary item", "observable": "yes", "restricts": "no"},
   {"id": "group", "text": "the length of a group with no variable occurrence item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf05_04", "test-digest": "f568ae03d950e0c6", "shows": ["literal", "elementary", "group"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf05_04", "test-digest": "1ce3a6e1fa49f553", "shows": ["literal", "elementary", "group"], "how": "read", "reader": "opus"},
   {"test": "g85_f36_03", "test-digest": "06a98df7041cbbe0", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

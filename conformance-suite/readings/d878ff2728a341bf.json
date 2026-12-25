@@ -4,4 +4,5 @@
   {"id": "specified", "text": "a group with GROUP-USAGE specified is not", "observable": "yes", "restricts": "no"},
   {"id": "implied", "text": "a group with GROUP-USAGE implied is not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_27_3-3", "test-digest": "498797f0a559998c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_27_3-3", "test-digest": "498797f0a559998c", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "g2-gu-bit-group-ws-and-cd", "test-digest": "fdd72e70a93e64e3", "shows": ["specified", "implied"], "how": "read", "reader": "opus"}]}

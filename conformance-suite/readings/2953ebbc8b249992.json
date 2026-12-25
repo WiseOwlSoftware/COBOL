@@ -4,4 +4,5 @@
   {"id": "several-interfaces", "text": "the names of interfaces: each of several", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_6_4-2", "test-digest": "e08d95dfa7768cc1", "shows": ["inherits"], "how": "read", "reader": "opus"},
+  {"test": "interface_inherits_several_through_levels", "test-digest": "182559db7c01cd67", "shows": ["inherits", "several-interfaces"], "how": "read", "reader": "opus"},
   {"test": "l1p5_interface_inherits_multiple", "test-digest": "84105036efb5bad0", "shows": ["inherits", "several-interfaces"], "how": "read", "reader": "opus"}]}

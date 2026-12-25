@@ -9,4 +9,5 @@
   {"id": "move-conversion", "text": "the implicit MOVE converts and edits as a MOVE statement does", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_19_3-4", "test-digest": "770a2fb2cf35f9b1", "shows": ["elementary", "group", "data-pointer", "move"], "how": "read", "reader": "opus"},
+  {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["elementary", "group", "move", "move-conversion"], "how": "read", "reader": "opus"},
   {"test": "suite14_initialize_replacing_pointer_control", "test-digest": "65f632a7361458ef", "shows": ["elementary", "data-pointer", "object-reference", "program-pointer"], "how": "read", "reader": "opus"}]}

@@ -6,8 +6,10 @@
   {"id": "two-files", "text": "one exception-name with two different file-names in two groups is no repetition", "observable": "yes", "restricts": "no"},
   {"id": "two-names", "text": "one file-name under two exception-names is no repetition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5725_turn_name_with_two_files", "test-digest": "447dca7db66bf76a", "shows": ["two-files"], "how": "read", "reader": "opus"},
+  {"test": "pb5725_turn_name_with_two_files", "test-digest": "d2e9229a3487893b", "shows": ["two-files", "two-names"], "how": "read", "reader": "opus"},
+  {"test": "turn-duplicate-name-with-file", "test-digest": "674d81bd5e534a05", "shows": ["two-groups"], "how": "read", "reader": "opus"},
   {"test": "turn-one-exception-name-twice", "test-digest": "e6028e41e8942f13", "shows": ["name-twice"], "how": "read", "reader": "opus"},
   {"test": "turn-one-file-name-twice", "test-digest": "2674caa5b883ee20", "shows": ["one-list"], "how": "read", "reader": "opus"},
   {"test": "turn_directive_with_a_file_name", "test-digest": "2205ae00650e6c37", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "turn_directives_well_formed", "test-digest": "1b66190e76d5ab13", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "turn_names_with_files_each_once", "test-digest": "7810fac0e351e91b", "shows": [], "how": "read", "reader": "opus"}]}

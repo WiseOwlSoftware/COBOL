@@ -19,10 +19,9 @@
        FD  PRT REPORT IS R1.
        REPORT SECTION.
        RD  R1 PAGE LIMIT 30 LINES.
-       01  DET TYPE DE.
-           02  LINE PLUS 1.
-               03  COLUMN 1 PIC X VALUE "A".
-               03  COLUMN 3 PIC X VALUE "B".
+       01  DET TYPE DE LINE PLUS 1.
+           02  COLUMN 1 PIC X VALUE "A".
+           02  COLUMN 3 PIC X VALUE "B".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"

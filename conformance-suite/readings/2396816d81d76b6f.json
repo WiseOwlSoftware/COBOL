@@ -3,4 +3,6 @@
   {"id": "accepted", "text": "the RESUME statement is accepted", "observable": "yes", "restricts": "no"},
   {"id": "transfers", "text": "the RESUME statement transfers control", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_33_4-1", "test-digest": "4e39c56d3a781b86", "shows": ["accepted"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-14_9_33_2", "test-digest": "732b7ea5a7233d88", "shows": ["accepted", "transfers"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_33_4-1", "test-digest": "4e39c56d3a781b86", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "resume_after_a_propagated_condition", "test-digest": "299e129c18fc19b1", "shows": ["accepted", "transfers"], "how": "read", "reader": "opus"}]}

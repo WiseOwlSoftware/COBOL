@@ -6,4 +6,6 @@
   {"id": "switch-on", "text": "with the switch the debugging lines are compiled", "observable": "yes", "restricts": "no"},
   {"id": "switch-off", "text": "without the switch they are not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_1_1-p1", "test-digest": "ed0584739bfe3aa4", "shows": ["processing", "table", "switch-on"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_4_3_8_2_4-1", "test-digest": "75c5d50e8b83782b", "shows": ["table", "position"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_1_1-p1", "test-digest": "ed0584739bfe3aa4", "shows": ["processing", "table", "switch-on"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_3_4-5", "test-digest": "998c560fa3b00520", "shows": ["switch-off"], "how": "read", "reader": "opus"}]}

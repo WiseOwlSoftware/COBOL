@@ -12,4 +12,5 @@
   {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": ["start", "order"], "how": "read", "reader": "opus"},
   {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["increment", "no-match", "negative", "zero", "greater"], "how": "read", "reader": "opus"},
   {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["increment"], "how": "read", "reader": "opus"},
-  {"test": "pb5121_search_index_below_table", "test-digest": "d000a336008bfb8c", "shows": ["zero"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5121_search_index_below_table", "test-digest": "d000a336008bfb8c", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "search_stops_at_the_current_count", "test-digest": "0e71aa782d40ec62", "shows": ["increment", "no-match", "greater", "depending"], "how": "read", "reader": "opus"}]}

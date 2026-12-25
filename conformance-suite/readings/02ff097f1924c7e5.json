@@ -4,4 +4,6 @@
   {"id": "returned", "text": "a USE procedure that has returned control is executed again and does not set EC-FLOW-USE to exist", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_45_3-2", "test-digest": "a33ce034ccd60eee", "shows": ["flow-use"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_49_4-2", "test-digest": "815b2429fdb7a8b5", "shows": ["flow-use"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_49_4-2", "test-digest": "815b2429fdb7a8b5", "shows": ["flow-use"], "how": "read", "reader": "opus"},
+  {"test": "nonfatal_use_procedure_ends_the_statement", "test-digest": "2710bdef24fbe446", "shows": ["returned"], "how": "read", "reader": "opus"},
+  {"test": "pb370_exception_object_identity", "test-digest": "4c90ceac1de6e633", "shows": ["returned"], "how": "read", "reader": "opus"}]}

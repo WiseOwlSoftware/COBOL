@@ -26,4 +26,4 @@
   {"test": "pb325-start-random-access-control", "test-digest": "481e767f86b76171", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_sort_using_85", "test-digest": "877be03cb3a78fd9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "permissible_statements_by_access_and_open_mode", "test-digest": "aaadae633f454b72", "shows": ["open-first", "permitted", "blank"], "how": "read", "reader": "opus"}]}
+  {"test": "permissible_statements_by_access_and_open_mode", "test-digest": "7ce8909193c947b2", "shows": ["open-first", "permitted", "blank"], "how": "read", "reader": "opus"}]}

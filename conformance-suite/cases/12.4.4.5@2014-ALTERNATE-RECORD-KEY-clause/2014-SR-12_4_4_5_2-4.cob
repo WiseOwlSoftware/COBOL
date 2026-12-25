@@ -6,11 +6,20 @@
       *> requires: [A.3-40]
       *> source-format: fixed
       *>---
-      *> §2014:12.4.4.5.2 SR4 (ALTERNATE RECORD KEY clause). An output
-      *> test: the program must translate and run at 2014 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014 r9 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:12.4.5.6.3 SR4 (§2014:12.4.4.5.2 SR4 and §2002:12.3.4.5.2
+      *> SR4 the same): an alternate key shall not begin at the first
+      *> byte of the prime key, but "This restriction does not apply in
+      *> the case where either key is specified using the SOURCE
+      *> phrase".
+      *> F: the alternate key AK has the phrase and begins with the
+      *> prime key K. The record 001BBB is found by AK.
+      *> G: the prime key PK has the phrase, and the alternate key GK,
+      *> a data item, is its first component. Two records have GK 001;
+      *> READ KEY IS GK gives the first of the duplicates "that was
+      *> released to the operating environment" (§2023:14.9.30.4 GR32),
+      *> 001BBB, which is not the lower prime key.
+      *> Fails if the phrase at one of the two keys does not lift the
+      *> restriction.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A4S.
        ENVIRONMENT DIVISION.
@@ -22,12 +31,22 @@
                RECORD KEY IS K
                ALTERNATE RECORD KEY IS AK SOURCE IS K B
                FILE STATUS IS FS.
+           SELECT G ASSIGN TO "a4sg.dat"
+               ORGANIZATION IS INDEXED
+               ACCESS MODE IS DYNAMIC
+               RECORD KEY IS PK SOURCE IS GK GB
+               ALTERNATE RECORD KEY IS GK WITH DUPLICATES
+               FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.
        FD F.
        01 R.
           05 K PIC X(3).
           05 B PIC X(3).
+       FD G.
+       01 GR.
+          05 GK PIC X(3).
+          05 GB PIC X(3).
        WORKING-STORAGE SECTION.
        01 FS PIC XX.
        PROCEDURE DIVISION.
@@ -44,4 +63,15 @@
            READ F KEY IS AK
            DISPLAY "R=" FS " " R
            CLOSE F
+           OPEN OUTPUT G
+           MOVE "001BBB" TO GR
+           WRITE GR
+           MOVE "001AAA" TO GR
+           WRITE GR
+           CLOSE G
+           OPEN INPUT G
+           MOVE "001" TO GK
+           READ G KEY IS GK
+           DISPLAY "G=" FS (1:1) " " GR
+           CLOSE G
            STOP RUN.

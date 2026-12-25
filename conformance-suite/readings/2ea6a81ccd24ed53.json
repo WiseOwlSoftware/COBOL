@@ -4,6 +4,7 @@
   {"id": "positive", "text": "a signed integer-1 must be positive", "observable": "yes", "restricts": "yes"},
   {"id": "signed-zero", "text": "a signed integer-1 that is zero is not positive and is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "subscript-literal-that-is-a-signed-zero", "test-digest": "5365276b86769b80", "shows": ["signed-zero"], "how": "read", "reader": "opus"},
   {"test": "subscript-literal-that-is-negative", "test-digest": "080886d4da799b95", "shows": ["positive"], "how": "read", "reader": "opus"},
   {"test": "subscript-literal-that-is-negative-control", "test-digest": "6058d70301c02e55", "shows": ["signed"], "how": "read", "reader": "opus"},
   {"test": "w85_1985-SR-IV_4_3_8_2_3", "test-digest": "a5414dee118cc758", "shows": ["signed"], "how": "read", "reader": "opus"}]}

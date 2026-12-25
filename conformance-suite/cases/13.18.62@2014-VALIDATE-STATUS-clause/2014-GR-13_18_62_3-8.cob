@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_62_3-8
       *> rules: [2014-GR-13.18.62.3-8, 2002-GR-13.16.60.3-8,
-      *>    GR-13.18.62.4-8]
+      *>    GR-13.18.62.4-8, SR-13.18.62.3-7, 2014-SR-13.18.62.2-7,
+      *>    2002-SR-13.16.60.2-6]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
@@ -27,7 +28,7 @@
        01 ST.
           05 SR OCCURS 2.
              10 S PIC X OCCURS 3
-                    VALIDATE-STATUS "E" WHEN ERROR FOR D
+<<                  VALIDATE-STATUS "E" WHEN ERROR FOR D
                     VALIDATE-STATUS "K" WHEN NO ERROR FOR D.
        PROCEDURE DIVISION.
        MAIN-PARA.

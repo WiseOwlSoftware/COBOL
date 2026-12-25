@@ -297,6 +297,72 @@ public sealed class ScreenStatementRuleTests
         Assert.Equal("WS-CURSOR", accept.SpecialNames.Cursor!.Item.CobolName);
     }
 
+    private static string Class(string outerClause, string factoryClause, string factoryItem = "01 F-CRT PIC X(4).") => $"""
+        IDENTIFICATION DIVISION.
+        CLASS-ID. SCRC.
+        {(outerClause.Length == 0 ? "" : $"ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    {outerClause}.")}
+        FACTORY.
+        {(factoryClause.Length == 0 ? "" : $"ENVIRONMENT DIVISION.\nCONFIGURATION SECTION.\nSPECIAL-NAMES.\n    {factoryClause}.")}
+        DATA DIVISION.
+        WORKING-STORAGE SECTION.
+        {factoryItem}
+        01 WS-NAME PIC X(10).
+        SCREEN SECTION.
+        01 S-M.
+           05 S-F LINE 1 COLUMN 1 PIC X(10) USING WS-NAME.
+        PROCEDURE DIVISION.
+        METHOD-ID. M1.
+        PROCEDURE DIVISION.
+            ACCEPT S-M.
+        END METHOD M1.
+        END FACTORY.
+        END CLASS SCRC.
+        """;
+
+    /// <summary>"At the outer level of a source unit that defines a class, the CURSOR and CRT STATUS clauses shall not be
+    /// specified" (§2023:12.3.7.3 SR1).</summary>
+    [Theory]
+    [InlineData("CURSOR IS F-CRT")]
+    [InlineData("CRT STATUS IS F-CRT")]
+    public void SpecialNamesClause_AtTheOuterLevelOfAClass_IsRefused(string clause)
+    {
+        foreach (int edition in Editions)
+            AssertOne(Class(clause, ""), edition, "COBOL2644", Clause(edition, "§2002:12.2.6.2 SR1", "§2014:12.3.6.2 SR1", "§2023:12.3.7.3 SR1"));
+    }
+
+    /// <summary>"In a factory definition or instance definition, the only clauses that may be specified are the CURSOR and CRT
+    /// STATUS clauses" (§2023:12.3.7.3 SR2): the clause names an item of the factory, and the rule of the item holds there.</summary>
+    [Theory, MemberData(nameof(Editions))]
+    public void SpecialNamesClause_InAFactoryDefinition_NamesAnItemOfTheFactory(int edition)
+    {
+        var (diagnostics, statements) = Bind(Class("", "CRT STATUS IS F-CRT"), edition);
+        Assert.Empty(diagnostics.Select(d => d[..Math.Min(d.Length, 300)]));
+        var accept = Assert.Single(statements.OfType<BoundAcceptScreen>());   // the method's, of the factory's record
+        Assert.Equal("F-CRT", accept.SpecialNames.CrtStatus!.Item.CobolName);
+        Assert.Null(accept.SpecialNames.Cursor);
+        AssertOne(Class("", "CRT STATUS IS F-CRT", "01 F-CRT PIC X(5)."), edition, "COBOL9817",
+            Clause(edition, "§2002:12.2.6.2 SR26", "§2014:12.3.6.2 SR30", "§2023:12.3.7.3 SR30"));
+    }
+
+    /// <summary>The exception-names of EC-SCREEN in a USE statement, a RAISING phrase and, in 2023, the WHEN phrase of an
+    /// exception-checking PERFORM.</summary>
+    [Theory, MemberData(nameof(Editions))]
+    public void EcScreenNames_ResolveInUseRaisingAndPerformWhen(int edition)
+    {
+        string perform = edition < 2023 ? "DISPLAY S-MAIN" : """
+            PERFORM
+                DISPLAY S-MAIN
+            WHEN EC-SCREEN-FIELD-OVERLAP
+                CONTINUE
+            END-PERFORM
+            """;
+        string source = Program($"{perform}\n    GOBACK RAISING EXCEPTION EC-SCREEN-ITEM-TRUNCATED.")
+            .Replace("PROCEDURE DIVISION.\nP1.", "PROCEDURE DIVISION.\nDECLARATIVES.\nD1 SECTION.\n    USE AFTER EXCEPTION CONDITION EC-SCREEN.\nD1-P.\n    CONTINUE.\nEND DECLARATIVES.\nM1 SECTION.\nP1.")
+            .Replace("    STOP RUN.\n", "");
+        Assert.Empty(Bind(source, edition).Diagnostics.Select(d => d[..Math.Min(d.Length, 300)]));
+        Assert.Contains(Bind(source, edition, constructing: false).Diagnostics, d => d.Contains("COBOL1707", StringComparison.Ordinal) && d.Contains("EC-SCREEN", StringComparison.Ordinal));
+    }
+
     // ── EC-SCREEN names and OPTIONS INITIALIZE SCREEN ────────────────────────────────────────────────────────
 
     [Theory, MemberData(nameof(Editions))]
@@ -354,7 +420,8 @@ public sealed class ScreenStatementRuleTests
             var context = new EditionContext(edition);
             var bound = new BinderDriver().Bind(parsed.Tree!, context, parsed.Directives);
             List<BoundStatement> statements = [];
-            foreach (var statement in bound.Units.SelectMany(u => u.Bound.Paragraphs).SelectMany(p => p.Statements)) Flatten(statement, statements);
+            var programs = bound.Units.Select(u => u.Bound).Concat(bound.ClassUnits.SelectMany(c => new[] { c.Bound, c.FactoryBound }));
+            foreach (var statement in programs.SelectMany(p => p.Paragraphs).SelectMany(p => p.Statements)) Flatten(statement, statements);
             return ([.. context.Diagnostics.Select(d => d.ToString())], statements);
         }
         finally { FileHarness.TryDelete(path); }

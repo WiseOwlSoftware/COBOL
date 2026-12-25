@@ -7,4 +7,4 @@
   {"id": "exceeded", "text": "a lock beyond a maximum is unsuccessful", "observable": "implementor", "restricts": "no", "clause": "§2002:12.3.4.8.3", "quote": "The implementor shall specify the maximum number of record locks that may be held by a file connector"}],
  "pairs": [
   {"test": "2002-GR-12_3_4_8_3-7", "test-digest": "cf58afb68fc3a368", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "45bcae863259f535", "shows": ["several", "denied", "free"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c25_rewrite_record_lock_release", "test-digest": "593a57cfa9eccf1a", "shows": ["several", "denied", "free"], "how": "read", "reader": "opus"}]}

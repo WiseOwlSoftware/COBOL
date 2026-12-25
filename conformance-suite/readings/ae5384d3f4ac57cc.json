@@ -3,4 +3,4 @@
   {"id": "and-or-parentheses", "text": "AND is evaluated before OR, and parentheses first", "observable": "yes", "restricts": "no"},
   {"id": "negation", "text": "NOT applies to the simple condition that follows it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_2_7_2-1", "test-digest": "e37f093a12141d9b", "shows": ["and-or-parentheses"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-7_2_7_2-1", "test-digest": "6d1432d9fdecd655", "shows": ["and-or-parentheses", "negation"], "how": "read", "reader": "opus"}]}

@@ -5,6 +5,7 @@
   {"id": "space", "text": "followed by at least one space", "observable": "yes", "restricts": "yes"},
   {"id": "no-name", "text": "a level 01 or 77 entry without a name is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-SR-IV_7_4-p1", "test-digest": "353d8d8363b5f384", "shows": ["no-name"], "how": "read", "reader": "opus"},
   {"test": "level-01-no-space-85", "test-digest": "5f3d8bab5c1a2a6a", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "level-01-no-space-85-control", "test-digest": "a35400e644951a73", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-level-01-area-b-85", "test-digest": "7774ffc230db9145", "shows": ["area-01"], "how": "read", "reader": "opus"},

@@ -18,8 +18,12 @@
   {"id": "one-of", "text": "shall be one of the following: no other condition", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "cce-abbreviated-relation", "test-digest": "b201812defcddc91", "shows": ["abbreviated"], "how": "read", "reader": "opus"},
+  {"test": "cce-arithmetic-expression-and-alphanumeric-literal", "test-digest": "8ba22542fb367743", "shows": ["category-of-expression"], "how": "read", "reader": "opus"},
+  {"test": "cce-boolean-expression-and-numeric-literal", "test-digest": "4b51e5a900c6ee54", "shows": ["category-of-expression"], "how": "read", "reader": "opus"},
+  {"test": "cce-class-condition", "test-digest": "d8cfd1af19c9cc29", "shows": ["one-of"], "how": "read", "reader": "opus"},
   {"test": "cce-operands-of-two-categories", "test-digest": "14652e81aadeb006", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "cce-ordering-of-alphanumeric-literals", "test-digest": "118069358e68f6c5", "shows": ["operators"], "how": "read", "reader": "opus"},
+  {"test": "cce-sign-condition", "test-digest": "3f21442a59128ade", "shows": ["one-of"], "how": "read", "reader": "opus"},
   {"test": "cce_relations_well_formed", "test-digest": "017eed954c72d9cd", "shows": ["literals", "arithmetic", "equal-sign", "not-equal-sign", "complex"], "how": "read", "reader": "opus"},
   {"test": "constant_condition_unequal_operator", "test-digest": "7a12d7fc6a5140e6", "shows": ["unequal"], "how": "read", "reader": "opus"},
   {"test": "g2cce01_nonnumeric_relation", "test-digest": "c20ebafb6017e93a", "shows": ["literals", "is-equal-to", "is-not-equal-to", "equal-sign", "not-equal-sign"], "how": "read", "reader": "opus"},

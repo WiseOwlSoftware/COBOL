@@ -6,4 +6,6 @@
   {"id": "environment-global", "text": "the explicit identification in the environment division: a global name of a containing source element", "observable": "yes", "restricts": "no"},
   {"id": "data-global", "text": "the explicit identification in the data division: a global name of a containing source element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "items_a_statement_refers_to", "test-digest": "6dc1edf258abb4ac", "shows": ["procedure", "environment", "data"], "how": "read", "reader": "opus"}]}
+  {"test": "items_a_statement_refers_to", "test-digest": "6dc1edf258abb4ac", "shows": ["procedure", "environment", "data"], "how": "read", "reader": "opus"},
+  {"test": "odo_object_named_by_the_nearest_program", "test-digest": "6c2d431ea4765a49", "shows": ["data", "data-global"], "how": "read", "reader": "opus"},
+  {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["procedure", "environment-global"], "how": "read", "reader": "opus"}]}

@@ -4,5 +4,7 @@
   {"id": "mismatch", "text": "groups whose corresponding tables do not match are not compatible", "observable": "yes", "restricts": "yes"},
   {"id": "second-pair", "text": "so are groups whose first pair of tables matches and whose second does not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "move_of_groups_of_two_variable_length_items", "test-digest": "74c827dbb7550ad6", "shows": ["match"], "how": "read", "reader": "opus"},
   {"test": "pb204-nested-vlg-element-width", "test-digest": "fabb4ef718042c71", "shows": ["mismatch"], "how": "read", "reader": "opus"},
-  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["match"], "how": "read", "reader": "opus"}]}
+  {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "second-pair-of-tables-does-not-match", "test-digest": "a92e3a5ee0edfe5c", "shows": ["second-pair"], "how": "read", "reader": "opus"}]}

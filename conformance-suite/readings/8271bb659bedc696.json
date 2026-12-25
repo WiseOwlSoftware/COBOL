@@ -6,6 +6,7 @@
   {"id": "using", "text": "an explicit reference in the USING phrase of the Procedure Division header and of a CALL statement", "observable": "yes", "restricts": "no"},
   {"id": "through-group", "text": "a reference to the group of the item is no explicit reference: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-VI_5_14_4-8", "test-digest": "22e3b3083e11ec32", "shows": ["through-group"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_4_1_1-p2-control-85", "test-digest": "49e34e1b30f77b92", "shows": ["using"], "how": "read", "reader": "opus"},
   {"test": "g85_bf15_07", "test-digest": "a2d95ea30c0d92f2", "shows": ["set-relation", "search"], "how": "read", "reader": "opus"},
   {"test": "pb7029-usage-numeric-pictures-index-items-85", "test-digest": "5bc68948efa1759f", "shows": ["set-relation"], "how": "read", "reader": "opus"},

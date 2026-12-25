@@ -3,4 +3,4 @@
   {"id": "header", "text": "the Communication Section header is followed by CD entries", "observable": "yes", "restricts": "no"},
   {"id": "entry", "text": "an entry is CD, a cd-name and clauses, ended by a period", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": ["header", "entry"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "59f6f491c293427e", "shows": ["header", "entry"], "how": "read", "reader": "opus"}]}

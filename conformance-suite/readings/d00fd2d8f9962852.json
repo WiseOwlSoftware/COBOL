@@ -21,4 +21,6 @@
   {"test": "g2002-repository-two-property-specifiers", "test-digest": "6c6eca2df7636b86", "shows": ["property"], "how": "read", "reader": "opus"},
   {"test": "g2002-repository-two-property-specifiers-control", "test-digest": "533e9e8115eced96", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1017_repository_identical_repeats", "test-digest": "5fbf10279ef7335f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb974_repository_as_phrase", "test-digest": "5ef6bb32f97a84a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "repository-two-expansions-of-one-name", "test-digest": "5a173a7216e81f89", "shows": ["expands"], "how": "read", "reader": "opus"},
+  {"test": "repository-two-expansions-of-one-name-control", "test-digest": "aab8b207cecd622a", "shows": [], "how": "read", "reader": "opus"}]}

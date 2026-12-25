@@ -19,6 +19,11 @@
       *> seven characters of the longer record are all kept.
       *> §2023:13.18.43.4 GR5 keeps the rule. Fails if file B holds
       *> fewer characters than its largest record.
+      *> Where format 2 is implied, "integer-2 shall be the record size
+      *> of the smallest record description entry", so the record of
+      *> three characters is written too, and its content comes back;
+      *> with format 1 it comes back as well. The entry of five
+      *> characters stands last: the largest is not the last one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RECBYT.
        ENVIRONMENT DIVISION.
@@ -41,6 +46,7 @@
        FD  B.
        01  B-3 PIC X(3).
        01  B-7 PIC X(7).
+       01  B-5 PIC X(5).
        WORKING-STORAGE SECTION.
        01  L PIC 9(3).
        01  W-N PIC N(5) VALUE N"ABCDE".
@@ -53,6 +59,8 @@
            MOVE "VWXYZ" TO C-X
            MOVE FUNCTION BYTE-LENGTH (C-X) TO L
            WRITE C-X
+           MOVE "ABC" TO B-3
+           WRITE B-3
            MOVE "SEVENTH" TO B-7
            WRITE B-7
            CLOSE A B C
@@ -81,6 +89,10 @@
                DISPLAY "WRONG: ALPHANUMERIC RECORD IN BYTES"
            END-IF
            DISPLAY C-X
+           READ B
+               AT END DISPLAY "WRONG: AT END"
+           END-READ
+           DISPLAY B-3
            READ B
                AT END DISPLAY "WRONG: AT END"
            END-READ

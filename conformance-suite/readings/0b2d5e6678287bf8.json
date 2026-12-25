@@ -3,6 +3,8 @@
   {"id": "undeclared", "text": "a name that no PROGRAM-ID paragraph declares is refused", "observable": "yes", "restricts": "yes"},
   {"id": "later", "text": "a name that only a later PROGRAM-ID paragraph declares is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "end-program-name-of-a-later-program", "test-digest": "91936a53945ce818", "shows": ["later"], "how": "read", "reader": "opus"},
+  {"test": "end-program-name-of-a-later-program-control", "test-digest": "fc305c1c87bac281", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7029-end-program-header-85", "test-digest": "4ad7697236c1960f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-end-program-name-of-no-program", "test-digest": "900aad8e4ca37b91", "shows": ["undeclared"], "how": "read", "reader": "opus"},
   {"test": "r85-end-program-name-of-no-program-control", "test-digest": "a23fa477e89a19ed", "shows": [], "how": "read", "reader": "opus"}]}

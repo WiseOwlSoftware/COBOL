@@ -6,4 +6,5 @@
   {"id": "exceeded", "text": "a request for a lock that would exceed either limit is unsuccessful and has the status of that condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "run_unit_holds_255_record_locks", "test-digest": "f6dfecd725a0bbdb", "shows": ["multiple", "maxima"], "how": "read", "reader": "opus"},
-  {"test": "suite23_record_lock_maxima", "test-digest": "9d1315f2ff5a63d2", "shows": ["multiple", "others", "maxima"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_record_lock_maxima", "test-digest": "9d1315f2ff5a63d2", "shows": ["multiple", "others", "maxima"], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_lock_refusals", "test-digest": "0ba2c4fff8e098d4", "shows": ["multiple", "maxima", "exceeded"], "how": "read", "reader": "opus"}]}

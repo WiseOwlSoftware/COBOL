@@ -1,23 +1,26 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_14_2-8-2
-      *> rules: [2014-SR-13.18.14.2-8]
+      *> rules: [2014-SR-13.18.14.2-8, 2002-SR-13.16.14.2-8,
+      *>    SR-13.18.14.3-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: column_items_under_one_present_when
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.14.2 SR8 (COLUMN clause). A refusal: the rule
-      *> forbids line 17 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL2745 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r11 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.14.2 SR8 (§2002:13.16.14.2 SR8, §2023:13.18.14.3
+      *> SR8): "a) If any two or more items overlap each other, they
+      *> shall each be subject to a different PRESENT WHEN clause."
+      *> The first item covers the columns 3 to 6 and the second stands
+      *> in column 5. Only the second has a PRESENT WHEN clause.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. P1.
+       PROGRAM-ID. COLOVL2.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RPT ASSIGN TO "r.txt".
+           SELECT PRT ASSIGN TO "colovl2.prt".
        DATA DIVISION.
        FILE SECTION.
-       FD  RPT REPORT IS R1.
+       FD  PRT REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  WS-ON PIC 9 VALUE 1.
        REPORT SECTION.
@@ -25,14 +28,8 @@
        01  D1 TYPE DE.
            03  LINE PLUS 1.
                05  COLUMN 3 PIC X(4) VALUE "AAAA".
-               05  COLUMN 5 PIC X VALUE "B"
-                   PRESENT WHEN WS-ON = 1.
+<<             05  COLUMN 5 PIC X VALUE "B" PRESENT WHEN WS-ON = 1.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           OPEN OUTPUT RPT.
-           INITIATE R1.
-           GENERATE D1.
-           TERMINATE R1.
-           CLOSE RPT.
-           DISPLAY "DONE".
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.

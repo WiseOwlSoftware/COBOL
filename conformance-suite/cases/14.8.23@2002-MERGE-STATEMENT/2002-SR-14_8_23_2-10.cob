@@ -42,7 +42,7 @@
        01  SW-REC.
            05 SW-DATA  PIC X(3).
            05 SW-KEY   PIC 9(3).
-           05 SW-REST  PIC X(2).
+           05 SW-REST  PIC 9(2).
        WORKING-STORAGE SECTION.
        01  EOF-SW PIC X VALUE "N".
        PROCEDURE DIVISION.

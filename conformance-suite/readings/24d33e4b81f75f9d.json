@@ -3,4 +3,6 @@
   {"id": "one-open", "text": "one file of the reel is open at a time, and the files are written in the order of their positions", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.5.4", "quote": "Not more than one of the files may be in the open mode at one time"},
   {"id": "sequential", "text": "c, a file of the reel that is not a sequential file is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-XIII_4_5_4-13", "test-digest": "83339b745686957b", "shows": ["one-open"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_4_5_4-13", "test-digest": "83339b745686957b", "shows": ["one-open"], "how": "read", "reader": "opus"},
+  {"test": "report-multiple-file-reel-relative-member-85", "test-digest": "11e43af0237745ea", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "report-multiple-file-reel-relative-member-85-control", "test-digest": "400926e58eee03e3", "shows": [], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,4 @@
   {"id": "contained", "text": "and any programs contained within it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c15_initial_container_resets_nested", "test-digest": "6ce96319ff0499f5", "shows": ["contained"], "how": "read", "reader": "opus"},
-  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["itself", "contained"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c21_initial_program_state", "test-digest": "a2b3499d6e6847ea", "shows": ["itself", "contained"], "how": "read", "reader": "opus"}]}
