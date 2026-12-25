@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: invalid indicator 'N' at column #", "cause": "gnucobol-nonconformance", "citation": "§2023:7.3.24.3 GR4", "defects": ["PB9065"]}
