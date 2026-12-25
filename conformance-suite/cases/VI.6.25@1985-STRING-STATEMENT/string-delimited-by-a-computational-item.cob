@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: string-delimited-by-a-computational-item
-      *> rules: [1985-SR-VI.6.25.3-2]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.6.25.3-2, 2002-SR-14.8.39.2-1,
+      *>    2014-SR-14.9.39.2-1, SR-14.9.43.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: string-delimited-by-a-computational-item-control
       *> source-format: fixed
       *>---

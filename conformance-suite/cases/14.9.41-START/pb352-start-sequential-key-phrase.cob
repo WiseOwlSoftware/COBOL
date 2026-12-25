@@ -1,28 +1,37 @@
-*>--- conformance-case
-*> id: pb352-start-sequential-key-phrase
-*> rules: [SR-14.9.41.3-2, 2014-SR-14.9.37.2-2]
-*> source-format: free
-*> portable: unverified
-*>---
-*> ISO 1989:2023 14.9.41.3 SR2 - the KEY-phrase arm of the same rule. SR2 requires FIRST or LAST on a
-*> sequential-organization file, and the general format admits at most ONE of FIRST / KEY / LAST, so a
-*> KEY phrase here is the same violation as the bare form and shall be reported the same way. The
-*> pairing matters: SR2's two spellings used to share ONE early return that reported neither.
-IDENTIFICATION DIVISION.
-PROGRAM-ID. P352KYPH.
-ENVIRONMENT DIVISION.
-INPUT-OUTPUT SECTION.
-FILE-CONTROL.
-    SELECT SQF ASSIGN TO "p352kyph.dat"
-        ORGANIZATION IS SEQUENTIAL
-        ACCESS MODE IS SEQUENTIAL.
-DATA DIVISION.
-FILE SECTION.
-FD SQF.
-01 SQ-REC PIC X(5).
-PROCEDURE DIVISION.
-MAIN.
-    OPEN INPUT SQF
-    START SQF KEY IS = SQ-REC END-START
-    CLOSE SQF
-    STOP RUN.
+      *>--- conformance-case
+      *> id: pb352-start-sequential-key-phrase
+      *> rules: [SR-14.9.41.3-2, 2014-SR-14.9.37.2-2,
+      *>    2002-SR-14.8.37.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb352-start-sequential-no-phrase-control
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.41.3 SR2 (§2014:14.9.37.2 SR2, §2002:14.8.37.2 SR2):
+      *> "If the organization of the file referenced by file-name-1 is
+      *> sequential, either the FIRST or the LAST phrase shall be
+      *> specified." SQF is sequential and the statement has the KEY
+      *> phrase in their place. Fails if only a START statement without
+      *> any phrase is refused.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. P352KYPH.
+       ENVIRONMENT DIVISION.
+       INPUT-OUTPUT SECTION.
+       FILE-CONTROL.
+           SELECT SQF ASSIGN TO "p352kyph.dat"
+               ORGANIZATION IS SEQUENTIAL
+               ACCESS MODE IS SEQUENTIAL.
+       DATA DIVISION.
+       FILE SECTION.
+       FD SQF.
+       01 SQ-REC PIC X(5).
+       PROCEDURE DIVISION.
+       MAIN.
+           OPEN OUTPUT SQF
+           MOVE "AAAAA" TO SQ-REC
+           WRITE SQ-REC
+           CLOSE SQF
+           OPEN INPUT SQF
+<<         START SQF KEY IS = SQ-REC END-START
+           CLOSE SQF
+           DISPLAY "DONE"
+           STOP RUN.
