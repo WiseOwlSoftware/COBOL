@@ -232,7 +232,8 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
     expect.equal("the names are those the 2023 annexes give", set(T.ANNEX) - set(T.ASSUMED), set(generate.annex_names(specs["2023"])))
     expect.equal("each assumed form has its item in every edition, the FORMAT clause's from 2002, the first with the clause",
                  {n: sorted(T.ANNEX[n], key=int) for n in T.ASSUMED},
-                 {**dict.fromkeys(T.ASSUMED, ["85", "2002", "2014", "2023"]), T.FORMATTED: ["2002", "2014", "2023"], T.CODE_SET: ["2002", "2014", "2023"]})
+                 {**dict.fromkeys(T.ASSUMED, ["85", "2002", "2014", "2023"]), T.FORMATTED: ["2002", "2014", "2023"], T.CODE_SET: ["2002", "2014", "2023"],
+                  T.QUAD: ["2014", "2023"]})
     expect.equal("each construct row the tool finds records its editions, and each such row is found",
                  set(T.CONSTRUCTS), set(OPTIONAL))
 

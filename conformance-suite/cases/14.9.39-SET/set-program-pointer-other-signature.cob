@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: set-program-pointer-other-signature
       *> rules: [SR-14.9.39.3-22, 2014-SR-14.9.35.2-22,
-      *>    2002-SR-14.8.35.2-21]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-14.8.35.2-21,
+      *>    GR-13.18.60.4-25, 2014-GR-13.18.60.3-24, 2002-GR-13.16.58.3-17]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "Syntax rule 22 of the SET statement (21 in 2002) refuses the address that this rule keeps out of the pointer."}
       *> control: set-program-pointer-other-signature-control
       *> source-format: fixed
       *>---
