@@ -403,7 +403,9 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
 
     // ── CANCEL ─────────────────────────────────────────────────────────────────────────────────
 
-    /// <summary>Emit CANCEL (ISO §2023:14.9.5): one registry call per target, left to right (GR2). Under enabled EC-PROGRAM checking (&gt;&gt;TURN, §2023:7.3.25) each target's
+    /// <summary>Emit CANCEL (ISO §2023:14.9.5): every target's name taken first, then one registry call per target, left to right (GR2). A name is an identifier of the
+    /// statement, and "the identifiers within a statement are evaluated in left to right order as the first operation of the execution of that statement" (§2023:14.6.4 GR7), so a subscript
+    /// out of range in the last target cancels no program. Under enabled EC-PROGRAM checking (&gt;&gt;TURN, §2023:7.3.25) each target's
     /// <see cref="CobolCallException"/> runs the §2023:14.6.13.1.3 sequence (status, F3 selection, fatal default) instead of crashing raw: §2023:14.9.5.2 gives CANCEL no
     /// conditional phrase, and every name it can raise (EC-PROGRAM-CANCEL-ACTIVE) is raised OUTSIDE any activation, so the arm's <c>!ControlTransferred</c> filter is vacuously
     /// true here.</summary>
@@ -413,9 +415,17 @@ internal sealed partial class CallEmitter(EmitContext ctx, PlaceTable places, Nu
         using var family = b.Family(EmitFamily.InterProgramCommunication);
         var ecProg = EnabledProgramNames();
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
-        foreach (var (literal, dynamic, scopePath) in c.Targets)
+        var names = new List<Func<EmitExpr>>(c.Targets.Count);
+        foreach (var (literal, dynamic, _) in c.Targets)
         {
-            var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, Name(literal, dynamic), CallerPath(scopePath),
+            if (literal is not null) { names.Add(() => Name(literal, null)); continue; }
+            var taken = b.NewLocal(ctx.Names.Next(NameStems.CancelledName), Text);
+            body.Add(b.LocalDecl(taken, Name(null, dynamic)));
+            names.Add(() => b.Load(b.LocalAt(taken)));
+        }
+        foreach (var ((_, _, scopePath), name) in c.Targets.Zip(names))
+        {
+            var cancel = b.Do(b.Call(RuntimeRefs.ProgramRegistry.Cancel, null, name(), CallerPath(scopePath),
                 b.Constant(Bool, c.RefusesEveryActiveProgram)));
             body.Add(ecProg.Count == 0 ? cancel : b.Try(b.Block(cancel), [CallEcCatch(ecProg, byPhrase: false, phraseFlag: null)]));
         }
