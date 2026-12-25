@@ -1,6 +1,6 @@
 ---
 title: "COBOL6169"
-description: "A communication section or communication description entry breaks a syntax rule of the communication facility: ISO/IEC 1989:2002 Annex A (the facility \"may be…"
+description: "A communication section or communication description entry breaks a syntax rule of the communication facility: ISO §2002:A (the facility \"may be used only in a…"
 sidebar:
   order: 728
 ---
@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `communication-entry-rule`
-- **Rule:** ISO/IEC 1989:2002 Annex A; A.1.2.1; A.1.2.2
+- **Rule:** ISO [§2002:A](../../../standard/2002/annex-a/#a); [§2002:A.1.2.1](../../../standard/2002/annex-a/#a-1-2-1); [§2002:A.1.2.2](../../../standard/2002/annex-a/#a-1-2-2); [§2002:A.1.2.3](../../../standard/2002/annex-a/#a-1-2-3)
 - **At `--std 85`:** [§1985:XIV.2.2.2](../../../standard/1985/section-xiv/#xiv-2-2-2) / [§1985:XIV.2.2.3 SR2](../../../standard/1985/section-xiv/#xiv-2-2-3-sr2) / [§1985:XIV.2.2.3 SR4](../../../standard/1985/section-xiv/#xiv-2-2-3-sr4) / [§1985:XIV.2.2.3 SR5](../../../standard/1985/section-xiv/#xiv-2-2-3-sr5) / [§1985:XIV.2.2.3 SR6](../../../standard/1985/section-xiv/#xiv-2-2-3-sr6) / [§1985:XIV.2.2.3 SR8](../../../standard/1985/section-xiv/#xiv-2-2-3-sr8) / [§1985:XIV.2.2.3 SR9](../../../standard/1985/section-xiv/#xiv-2-2-3-sr9) / [§1985:XIV.2.2.3 SR10](../../../standard/1985/section-xiv/#xiv-2-2-3-sr10) / [§1985:XIV.2.2.3 SR14](../../../standard/1985/section-xiv/#xiv-2-2-3-sr14) / [§1985:XIV.2.2.3 SR15](../../../standard/1985/section-xiv/#xiv-2-2-3-sr15) / [§1985:XIV.2.2.4 GR2k](../../../standard/1985/section-xiv/#xiv-2-2-4-gr2) / [§1985:XIV.2.2.4 GR24](../../../standard/1985/section-xiv/#xiv-2-2-4-gr24)
 
-A communication section or communication description entry breaks a syntax rule of the communication facility: ISO/IEC 1989:2002 Annex A (the facility "may be used only in a program definition"), A.1.2.1 (the clauses each format prints) and A.1.2.2 (the INITIAL clause, the record area's size, the VALUE clauses and the data-names).
+A communication section or communication description entry breaks a syntax rule of the communication facility: ISO [§2002:A](../../../standard/2002/annex-a/#a) (the facility "may be used only in a program definition"), [§2002:A.1.2.1](../../../standard/2002/annex-a/#a-1-2-1) (the clauses each format prints) and [§2002:A.1.2.2](../../../standard/2002/annex-a/#a-1-2-2) (the INITIAL clause, the record area's size, the VALUE clauses and the data-names).
 <!-- /generated:summary -->
 
 ## Cause and fix

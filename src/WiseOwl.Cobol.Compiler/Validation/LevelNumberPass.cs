@@ -117,9 +117,9 @@ internal static class LevelNumberRules
             Requirement2002: "data description entries subordinate to a CD, FD, or SD entry shall have level-numbers with the "
             + "values 66, 88, or 1 through 49"),
         // The communication section is gone from 2014 (§2014:E.2), so 2014 and 2023 name the 2002 rule (P2.3a(a)).
-        [LevelNumberArm.CommunicationRecord] = new("ISO/IEC 1989:2002 13.16.31 SR2",
+        [LevelNumberArm.CommunicationRecord] = new("ISO §2002:13.16.31.2 SR2",
             "data description entries subordinate to a CD entry shall have level-numbers with the values "
-            + "66, 88, or 1 through 49", [66, 88], "ISO §2002:13.16.31.2 SR2", "ISO/IEC 1989:2002 13.16.31 SR2",
+            + "66, 88, or 1 through 49", [66, 88], "ISO §2002:13.16.31.2 SR2", "ISO §2002:13.16.31.2 SR2",
             "§1985:VI.5.7.3 SR2", "data description entries subordinate to a CD, FD, or SD entry must have level-numbers with the "
             + "values 01 through 49, 66, or 88",
             Requirement2002: "data description entries subordinate to a CD, FD, or SD entry shall have level-numbers with the "

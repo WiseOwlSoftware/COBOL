@@ -1048,9 +1048,8 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     {
         using var _ = ctx.Edition.On(args[0]);
         if (args[0] is not BoundStringLiteral)
-            ctx.Edition.Error(DiagnosticCatalog.FormattedDateFormatNotLiteral, $"FUNCTION {sig.Name} argument-1 shall be a literal date/time format "
-                + "(ISO §15 — the FORMATTED-*/INTEGER-OF-FORMATTED-DATE/SECONDS-FROM-FORMATTED-TIME/"
-                + "TEST-FORMATTED-DATETIME format is a literal)");
+            ctx.Edition.Error(DiagnosticCatalog.FormattedDateFormatNotLiteral, $"FUNCTION {sig.Name} argument-1 shall be a national or alphanumeric "
+                + $"literal, the date and time format ({EditionInfo.Designated(format.LiteralRule)})");
 
         // §2023:15.38.3/§2023:15.39.3/§2023:15.40.3/§2023:15.41.3/§2023:15.48.3/§2023:15.79.3/§2023:15.92.3 AR2 — the format's CONTENT.
         // The literal screen above establishes only that argument-1 IS a literal; this asks

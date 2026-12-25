@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `debug-target-subscripted`
-- **Rule:** X3.23-1985 USE FOR DEBUGGING syntax rules 10 and 12 ([§1985:XV.3.2.3](../../../standard/1985/section-xv/#xv-3-2-3))
+- **Rule:** [§1985:XV.3.2.3 SR10](../../../standard/1985/section-xv/#xv-3-2-3-sr10) / SR12
 
 The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand [ALL REFERENCES OF] identifier-1 is written without subscripts or indexes and is not reference modified (syntax rule 10: "If the data description entry of the data item referenced by identifier-1 contains an OCCURS clause or is subordinate to a data description entry that contains an OCCURS clause, identifier-1 must be specified without the subscripting normally required" (as corrected by Errata C160); syntax rule 12: "Identifier-1 must not be reference modified"). The section runs for every occurrence, and DEBUG-SUB-1 to DEBUG-SUB-3 tell which one a statement referenced.
 <!-- /generated:summary -->

@@ -15,10 +15,10 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `floating-debugging-on-fixed-indicator`
-- **Rule:** ISO/IEC 1989:2002 clause 6.1.2.1 SR8
+- **Rule:** ISO [§2002:6.1.2.1 SR8](../../../standard/2002/clause-6/#6-1-2-1-sr8)
 - **At `--std 85`:** The floating indicators of the reference format (*&gt;, &gt;&gt;D, the floating continuation) are not in ANSI X3.23-1985, whose reference format has only the fixed indicator area, so the 1985 text has no rule of them.
 
-A line with a fixed debugging indicator (D in column 7) or the fixed continuation indicator (a hyphen in column 7) also begins its program text with the floating debugging indicator &gt;&gt;D. ISO/IEC 1989:2002 clause 6.1.2.1 SR8: "A floating debugging indicator shall not be specified on a line that contains a fixed debugging indicator or a fixed continuation indicator." Use one indicator on the line.
+A line with a fixed debugging indicator (D in column 7) or the fixed continuation indicator (a hyphen in column 7) also begins its program text with the floating debugging indicator &gt;&gt;D. ISO [§2002:6.1.2.1 SR8](../../../standard/2002/clause-6/#6-1-2-1-sr8): "A floating debugging indicator shall not be specified on a line that contains a fixed debugging indicator or a fixed continuation indicator." Use one indicator on the line.
 <!-- /generated:summary -->
 
 ## Cause and fix
