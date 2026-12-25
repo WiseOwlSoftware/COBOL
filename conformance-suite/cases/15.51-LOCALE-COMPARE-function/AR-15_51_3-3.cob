@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: AR-15_51_3-3
-      *> rules: [AR-15.51.3-3, RV-15.6-T21.45, 2014-AR-15.47.2-3]
+      *> rules: [AR-15.51.3-3, RV-15.6-T21.45, 2014-AR-15.47.2-3,
+      *>    2002-AR-15.40.2-3]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
