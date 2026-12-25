@@ -11,6 +11,8 @@
       *> recorded the status and never dispatched; the generated handler pc was dead code) - and execution
       *> resumes (AFTER-NEG). (2) An interval with more fraction digits than the implementor's m (GR1) is
       *> truncated by the implicit COMPUTE without ROUNDED: the program continues after at most a second.
+      *> (3) An interval of exactly zero is not "less than zero" (14.6.13.1.6 Table 13), so it raises nothing and
+      *> AFTER-ZERO is the first line: a compiler that tests for not greater than zero runs the handler before it.
       >>TURN EC-CONTINUE-LESS-THAN-ZERO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CA1.
@@ -29,6 +31,8 @@
        END DECLARATIVES.
        MAIN-SEC SECTION.
        MAIN.
+           CONTINUE AFTER 0 SECONDS
+           DISPLAY "AFTER-ZERO"
            CONTINUE AFTER W-NEG SECONDS
            DISPLAY "AFTER-NEG"
            CONTINUE AFTER W-FRAC SECONDS
