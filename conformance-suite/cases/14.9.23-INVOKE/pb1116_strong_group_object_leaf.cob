@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1116_strong_group_object_leaf
-*> rules: [SR-14.9.23.3-5, 2002-SR-14.8.22.2-13]
-*> accept: [2002]
+*> rules: [SR-14.9.23.3-5, 2002-SR-14.8.22.2-13, 2014-SR-14.9.22.2-13,
+*>    SR-14.9.23.3-13]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB1116 -- a strongly-typed group whose subordinate is an

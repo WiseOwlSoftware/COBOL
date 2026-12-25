@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: suite23_open_against_other_connectors
-*> rules: [GR-9.1.15-p5, GR-9.1.13.9-1, 2014-GR-9.1.14-p5, 2002-GR-9.1.14-p5]
+*> rules: [GR-9.1.15-p5, GR-9.1.13.9-1, 2014-GR-9.1.14-p5, 2002-GR-9.1.14-p5,
+*>    GR-9.1.13.7-1, GR-9.1.15-p2]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free

@@ -1,7 +1,8 @@
 {"rule-digest": "3311379e62bf174c",
  "parts": [
   {"id": "literal-1", "text": "the first literal of the statement, the operand before TO, INTO, BY or FROM, must be numeric", "observable": "yes", "restricts": "yes"},
-  {"id": "literal-2", "text": "the second literal, the operand after TO, INTO, BY or FROM in the GIVING format, must be numeric", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-2", "text": "the second literal, the operand after TO, INTO, BY or FROM in the GIVING format, must be numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "later-literal", "text": "a later literal of the list before TO or FROM must be numeric", "observable": "yes", "restricts": "yes", "open-at": ["1985-SR-VI.6.11.3-2", "1985-SR-VI.6.20.3-2"], "clause": "§1985:VI.6.11.4 GR2", "quote": "literal-1 or the value of the data item referenced by identifier-1 is divided into literal-2", "reason": "DIVIDE and MULTIPLY have one operand before INTO or BY; only ADD and SUBTRACT have a list there"}],
  "pairs": [
   {"test": "2014-SR-14_9_11_2-3", "test-digest": "706240fc89793551", "shows": ["literal-2"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_2_2-3", "test-digest": "c4fc52d57648d5bb", "shows": ["literal-2"], "how": "read", "reader": "opus"},
@@ -13,11 +14,12 @@
   {"test": "multiply-by-alphanumeric-literal-giving", "test-digest": "24a57b53449a29ec", "shows": ["literal-2"], "how": "read", "reader": "opus"},
   {"test": "multiply-by-alphanumeric-literal-giving-control", "test-digest": "f9270bbb8a3c2005", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_add_operand_kinds_85", "test-digest": "30fd6a89342e1103", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "f32e17242bd5ab42", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8105-add-operand-literal", "test-digest": "f2b53fce293b1217", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "pb8105-add-operand-literal-ok", "test-digest": "26cf27476882a6a1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8105-divide-operand-literal", "test-digest": "93a2468af136a875", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "strong14-divide-operands-legal", "test-digest": "8c64896ffe4c5050", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "subtract-giving-literal1-nonnumeric", "test-digest": "c33337efa1605867", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "subtract-operand-refusal-control", "test-digest": "949e8ad1e3b02766", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_1985-SR-VI_6_26_3-2-3", "test-digest": "3f0941cd448cb059", "shows": [], "how": "read", "reader": "opus"}]}

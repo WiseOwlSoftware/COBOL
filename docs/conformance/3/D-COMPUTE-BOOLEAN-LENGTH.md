@@ -7,7 +7,9 @@
   intermediate value included, and it is here too. So a boolean expression has one length, in COMPUTE as in a relation, an EVALUATE subject
   and an argument, at `--std 2002`, `2014` and `2023`. With Z1 a PIC 1 item of value B"0", `COMPUTE R = Z1 B-OR B"111"` stores B"111", with
   boolean zeros to the right. An ALL literal has no length of its own and takes that of the other operand (§2023:8.3.3.6.4 GR2):
-  `Z1 B-OR ALL B"1"` is B"1". A shift has the length of its first operand (§2023:8.8.2 GR9).
+  `Z1 B-OR ALL B"1"` is B"1". ZERO and an ALL literal that no
+  operand gives a length, the operand of B-NOT or of a shift, have the length of their own rule (§2023:8.3.3.6.4 GR3, §2014:8.3.1.2.5.3 GR2
+  and §2002:8.3.1.2.5.3 GR2): `COMPUTE R = B-NOT ZERO` stores B"1" with boolean zeros to the right. A shift has the length of its first operand (§2023:8.8.2 GR9).
   The other reading, in which data items alone count, does not hold: GR3 takes the value "subject to the specifications in 8.8.2" and no
   rule says which positions of a longer value would be lost; `COMPUTE R = B"111"` is legal and would have no length; and the same term in
   "shall reference only boolean items of length 1" (§2014:8.8.4.1.2.2 SR1) has to include literals, because a boolean condition has a truth

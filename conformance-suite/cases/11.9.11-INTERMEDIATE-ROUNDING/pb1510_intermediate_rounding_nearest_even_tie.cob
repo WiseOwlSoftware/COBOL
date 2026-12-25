@@ -2,7 +2,7 @@
 *> id: pb1510_intermediate_rounding_nearest_even_tie
 *> rules: [GR-11.9.11.2-3, GR-8.8.1.5.3-p1, SR-8.10-T2.27,
 *>    SR-8.10-T3.11, 2014-SR-8.10-T1.45, 2014-SR-8.10-T1.59,
-*>    2014-FMT-11.9.1, DOC-A.3-3, DOC-A.3-10]
+*>    2014-FMT-11.9.1, DOC-A.3-3, DOC-A.3-10, 2014-DOC-A.3-5]
 *> accept: {from: 2014}
 *> requires: [A.3-1, A.3-3, A.3-10]
 *> source-format: free

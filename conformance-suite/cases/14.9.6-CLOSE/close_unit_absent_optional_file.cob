@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: close_unit_absent_optional_file
-*> rules: [GR-14.9.6.4-6, 2014-GR-14.9.6.3-6, 2002-GR-14.8.6.3-6]
+*> rules: [GR-14.9.6.4-6, 2014-GR-14.9.6.3-6, 2002-GR-14.8.6.3-6,
+*>    2002-FMT-12.3.4.1]
 *> accept: {from: 2002}
 *> requires: [A.3-28]
 *> source-format: free

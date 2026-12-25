@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: picture-locale-on-a-group-control
       *> rules: [2002-SR-13.16.38.2-1, 2014-SR-13.18.40.2-1,
-      *>    SR-13.18.40.3-1]
+      *>    SR-13.18.40.3-1, 2002-SR-13.16.38.2-5,
+      *>    2014-SR-13.18.40.2-5, SR-13.18.40.3-5]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

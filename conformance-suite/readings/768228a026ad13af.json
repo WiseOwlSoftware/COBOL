@@ -1,5 +1,7 @@
 {"rule-digest": "768228a026ad13af",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "STOP RUN that is not the last statement of its sequence is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "last-of-sequence", "text": "STOP RUN that is the last statement of its sequence, though not of the sentence, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb397-stop-not-last", "test-digest": "075b0558d96206cb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb397-stop-not-last", "test-digest": "075b0558d96206cb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb397-stop-not-last-control", "test-digest": "f54ac89812928283", "shows": [], "how": "read", "reader": "opus"}]}

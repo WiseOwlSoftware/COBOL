@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: dynamic_tables_in_seven_dimensions
-      *> rules: [SR-8.5.1.9.1-3, 2014-SR-8.5.1.6.3-3]
+      *> rules: [SR-8.5.1.9.1-3, 2014-SR-8.5.1.6.3-3, SR-8.5.1.9.2-p1]
       *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: word-of-64-with-combining-characters
-*> rules: [GR-8.1.3.2-4]
+*> rules: [GR-8.1.3.2-4, SR-8.3.2.1-p1]
 *> flag: {kind: syntax, at: {from: 2023}, why: "the word is in the source text, and more than 63 characters are no COBOL word"}
 *> control: word_of_63_with_combining_characters
 *> requires: [A.4.6]

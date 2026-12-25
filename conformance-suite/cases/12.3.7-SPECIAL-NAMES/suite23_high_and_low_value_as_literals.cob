@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: suite23_high_and_low_value_as_literals
-*> rules: [GR-12.3.7.4-10]
-*> accept: {from: 2023}
+*> rules: [GR-12.3.7.4-10, GR-12.3.7.4-8, 2002-GR-12.2.6.3-8,
+*>    2014-GR-12.3.6.3-8]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:12.3.7.4 GR10: "When specified as literals in the SPECIAL-NAMES paragraph, the figurative constants HIGH-VALUE and

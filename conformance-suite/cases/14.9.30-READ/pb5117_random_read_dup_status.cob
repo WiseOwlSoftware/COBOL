@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5117_random_read_dup_status
-      *> rules: [GR-14.9.30.4-27]
+      *> rules: [GR-14.9.30.4-27, 2002-GR-14.8.29.3-24,
+      *>    2014-GR-14.9.29.3-25]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

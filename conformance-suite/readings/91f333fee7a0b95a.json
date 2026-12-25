@@ -1,7 +1,7 @@
 {"rule-digest": "91f333fee7a0b95a",
  "parts": [
   {"id": "mixed", "text": "one USE statement of format 1 may cover files of different organization or access", "observable": "yes", "restricts": "no"},
-  {"id": "mixed-format-3", "text": "one USE statement of format 3 may cover files of different organization or access", "observable": "yes", "restricts": "no"}],
+  {"id": "mixed-format-3", "text": "one USE statement of format 3 may cover files of different organization or access", "observable": "yes", "restricts": "no", "open-at": ["85"], "clause": "§1985:VII.4.6.1", "quote": "The USE statement specifies procedures for input-output error handling", "reason": "At 85 the USE statement of these rows has one format, for files; format 3, whose operands are exception-names and files, begins with 2002."}],
  "pairs": [
   {"test": "g85_bf28_01", "test-digest": "e84aa11ab0c7ee36", "shows": ["mixed"], "how": "read", "reader": "opus"},
   {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["mixed"], "how": "read", "reader": "opus"},
