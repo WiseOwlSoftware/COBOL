@@ -84,7 +84,7 @@ internal sealed class SearchBinder(BinderContext ctx, StatementBinder host)
         IReadOnlyList<Position>? enclosing = written ?? fromWhens?.Subscripts ?? (table.SubscriptArity == 1 ? [] : null);
         if (enclosing is null)
         {
-            ctx.Validation.SearchNestedDynamicWithoutOccurrence(verb, WrittenSource.Of(dref), table);
+            ctx.Validation.SearchNestedDynamicWithoutOccurrence(verb, dref, table);
             bail = BoundRejected.Reported(ctx.Edition);
             return false;
         }
