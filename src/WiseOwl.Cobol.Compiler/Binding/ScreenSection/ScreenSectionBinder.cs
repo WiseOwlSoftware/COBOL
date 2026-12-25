@@ -93,6 +93,34 @@ internal sealed class ScreenSectionBinder(DataBinder host, ScreenScope scope)
             scope.Register(entry);
         }
         scope.Add(record);
+        OverlapWarning(record, written);
+    }
+
+    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: when every LINE and COLUMN operand of the record is an
+    /// integer its layout is the same at every execution, so two output items or two input items that share a character position
+    /// set EC-SCREEN-FIELD-OVERLAP whenever a statement names the whole record (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). The
+    /// positions are the runtime's own (<see cref="ScreenPlacement"/>), on a screen without an edge.</summary>
+    private void OverlapWarning(ScreenModel record, List<Written> written)
+    {
+        var layout = record.Items.Select(item => item.Spec).ToArray();
+        if (!ScreenPlacement.HasConstantPositions(layout)) return;
+        var log = new ScreenConditionLog();
+        var fields = ScreenPlacement.Place(layout, 1, 1, _ => 0, new TerminalSize(int.MaxValue, int.MaxValue), ref log);
+        foreach (var (behavior, statement, rule) in new[]
+        {
+            (ScreenBehavior.Output, "DISPLAY", Rule("§2002:14.8.10.3 GR12", "§2014:14.9.10.3 GR12", "§2023:14.9.11.4 GR13")),
+            (ScreenBehavior.Input, "ACCEPT", Rule("§2002:14.8.1.3 GR22", "§2014:14.9.1.3 GR22", "§2023:14.9.1.4 GR22")),
+        })
+        {
+            var (earlier, later) = ScreenPlacement.FindOverlap(layout, fields, 0, behavior);
+            if (earlier < 0) continue;
+            using var at = Edition.At(written[fields[later].Item].Syntax);
+            Edition.Warning(DiagnosticCatalog.ScreenItemsOverlap, $"screen record '{record.Name ?? "FILLER"}': the item "
+                + $"'{written[fields[later].Item].Display}' at line {fields[later].Line}, column {fields[later].Column} occupies a "
+                + $"character position of '{written[fields[earlier].Item].Display}' at line {fields[earlier].Line}, column "
+                + $"{fields[earlier].Column}, so every {statement} of the record sets EC-SCREEN-FIELD-OVERLAP ({rule})");
+            return;
+        }
     }
 
     /// <summary>Read the clauses of one entry; a clause written twice is reported once (the general format has each clause once).</summary>

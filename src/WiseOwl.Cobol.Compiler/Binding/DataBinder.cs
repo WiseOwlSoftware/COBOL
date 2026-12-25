@@ -159,6 +159,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             Communication = State.Communication,
             StorageTier = State.StorageTier,
             Reports = State.Reports,
+            Screens = State.Screens,
             UnitChecking = State.UnitChecking,
             Linkage = new LinkageFacts(Linkage.Roots, Linkage.Formals, Linkage.Returning, Linkage.SuppressedRootFields,
                 Linkage.ExternalBackings),
