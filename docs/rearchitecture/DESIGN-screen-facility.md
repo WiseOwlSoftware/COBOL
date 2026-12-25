@@ -196,11 +196,13 @@ screen items with TO or USING clauses", SR4). The steps, in the order the genera
    inconsistent data does (GR20; rows I2 and I3).
 6. On a terminator or function key, transfer each participating input field to its TO or USING item: a numeric item by
    `COMPUTE receiving-field = FUNCTION NUMVAL (screen-item)`, a numeric-edited one by NUMVAL-C, any other by MOVE (GR22). The argument of
-   NUMVAL and NUMVAL-C is the characters in the field (below). Fields with
+   NUMVAL and NUMVAL-C is the characters in the field (below), and NUMVAL-C looks for the currency string of the item's own PICTURE
+   (row U14). The receiving field of a COMPUTE is numeric or numeric-edited (§2023:14.9.8.3 SR1); for a TO or USING operand of another
+   category the COMPUTE stores into an item of the screen item's own description and a MOVE takes that item to the operand. Fields with
    inconsistent data stay behind: "but the fields with inconsistent data are not transferred" (GR21). The COMPUTE is part of the ACCEPT,
    so the checking of the ACCEPT's line decides its size error: where EC-SIZE-TRUNCATION is checked, a value that does not fit the
-   receiving item leaves that item unchanged and the condition exists (§2023:14.7.5); elsewhere the COMPUTE stores what a COMPUTE
-   without that checking stores.
+   receiving item leaves that item unchanged and the condition exists (§2023:14.7.5; row U13); elsewhere the COMPUTE stores what a
+   COMPUTE without that checking stores.
 7. Set the CRT status and the cursor locator (GR23).
 8. Select the phrase (GR24, GR25): normal termination runs NOT ON EXCEPTION; an unsuccessful completion, a function key, or an EC-SCREEN
    condition that exists runs ON EXCEPTION, or without the phrase the PERFORM's WHEN phrase (2023 only), a USE declarative, or nothing.
@@ -352,6 +354,8 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | U10 | Size of the terminal changing during a statement | not stated | The placement of the statement stands; the screen is redrawn clipped to the new size. | Operands are "evaluated once at the start of execution". |
 | U11 | A line or column number below 1 that is not a written zero: a MINUS phrase that reaches before the record's first line or column, or a record that the statement starts at line or column 0 | not stated beyond §2023:13.18.35.4 GR14, §2023:13.18.14.4 GR18 | As the zero of the same rule: a line below 1 sets EC-SCREEN-LINE-NUMBER and the item does not participate; a column below 1 sets EC-SCREEN-STARTING-COLUMN and the column is 1. | One rule for every number that is not a position. |
 | U12 | SET ATTRIBUTE of HIGHLIGHT or LOWLIGHT for an entry whose own setting is the other | one statement cannot name both: "HIGHLIGHT and LOWLIGHT shall not both be specified in the same SET statement" (§2023:14.9.39.3 SR16); from one statement to the next not stated beyond §2023:14.9.39.4 GR11, §2023:13.17.4 GR2 | Turning one intensity on turns the entry's other intensity off, whether a clause or an earlier SET statement gave it, so an entry never has both on; between the levels of a hierarchy §2023:13.17.4 GR2 decides as for the clauses. The compiler diagnoses a statement that names both, and the engine refuses such a setting (an `ArgumentException`), because no rule gives it a result. | An entry has one intensity (§2023:13.17.2 admits one of the two clauses), and "The latest settings of the attributes are used". |
+| U13 | A size error of the COMPUTE that transfers a numeric or numeric-edited field: the receiving items, the CRT status and the phrase | not stated: §2023:14.9.1.4 GR22 writes the COMPUTE without a SIZE ERROR phrase, §2023:14.7.5 sets EC-SIZE-TRUNCATION to exist under checking and sends it to §2023:14.6.13.1.3, and no rule of the ACCEPT names it | Under EC-SIZE-TRUNCATION checking the receiving item of that field is unchanged and every other field is transferred, as a field with inconsistent data stays behind (GR21). The CRT status and the cursor locator are stored as the key left them; a size error does not change the status. Then the statement raises EC-SIZE-TRUNCATION, before any other condition of the statement (row U7), as the fatal condition it is: the WHEN phrase of a PERFORM (2023), a USE declarative, propagation, or the end of the run unit. Neither ON EXCEPTION nor NOT ON EXCEPTION is executed. Without checking the receiving item holds what a COMPUTE without the phrase stores (`docs/conformance/7/DOC-A.1-70.md`) and the statement completes. | GR25 gives ON EXCEPTION an unsuccessful completion, a function key and an EC-SCREEN condition, so the rules of the ACCEPT do not give the phrase a size error (§2023:14.6.13.1.3 item 1). A procedure that resumes finds the status and the cursor of this ACCEPT and the rest of the form transferred. The transfer runs in the record's `Store` method, outside the statement: `ScreenStore.Checked` is the same COMPUTE with the size error taken by an ON SIZE ERROR phrase, which the method runs when the ACCEPT that called the engine has the checking, and the method answers the condition to the engine. |
+| U14 | The currency string NUMVAL-C looks for in a numeric-edited field | GR22 b writes NUMVAL-C without argument-2, where the function looks for the one currency string of the compilation unit (§2023:15.68.3 AR3, AR4 a); not stated for a unit with several CURRENCY SIGN clauses | The currency string of the item's own PICTURE symbol (§2023:12.3.7.4 GR13). An item whose PICTURE has no currency symbol admits the unit's one currency string, and no currency string in a unit that has several. The rules of an argument-2 a program writes (AR2, AR3; COBOL1644) are not asked of the transfer. | The item accepts what it shows, and a program with two CURRENCY SIGN clauses is legal source whose screen items must be transferred. A currency string of the CURRENCY SIGN clause may hold what AR2 forbids in argument-2 (§2023:12.3.7.3 SR23 b). |
 
 ## 3. Binding and lowering
 
@@ -416,7 +420,8 @@ statements those binders make.
 - `ScreenItemModel`: the entry's tree. A group holds its children; an elementary item holds its `Fact`s after the hierarchy is resolved:
   position recipe, attribute set, behavior flags (AUTO, FULL, REQUIRED, SECURE), color operands, OCCURS chain (at most two counts),
   category and size, the conceptual item, the device item of a numeric item, the bound load (`BoundMove`s or a literal recipe) and the
-  bound store (`BoundMove`, or `BoundCompute` over the field's characters).
+  bound store (`BoundMove`, or `BoundCompute` over the field's characters, and for the COMPUTE its form under EC-SIZE-TRUNCATION checking,
+  `ScreenStore.Checked`, row U13).
 - A statement on a screen-name acts on that entry and every entry subordinate to it: `ScreenItems.Covered(item)` reads them from the
   record's entries in declaration order, so no range is stored.
 - An OCCURS item's transfers are bound once, against two occurrence-number temporaries that subscript the FROM, TO or USING operand

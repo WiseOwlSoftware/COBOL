@@ -18,7 +18,7 @@
   {"id": "words-device", "text": "IS left out in the device-name entry", "observable": "yes", "restricts": "no"},
   {"id": "optional-words-of-four-clauses", "text": "IS left out in the DECIMAL-POINT, feature-name and ORDER TABLE entries, and FOR in the ALPHABET clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_1_3-20", "test-digest": "3197e2c5ae63e127", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_1_4-20", "test-digest": "b83a169589c7b000", "shows": ["screen"], "how": "read", "reader": "opus read this program as 2002-GR-14_8_1_3-20; claude-fable-5-2 read it again under this id"},
   {"test": "alphabet_of_the_current_locale", "test-digest": "c03086ca5ce18f35", "shows": [], "how": "read", "reader": "opus"},
   {"test": "alphabet_of_two_locales_orders_a_table", "test-digest": "78ec8c3c61ecf820", "shows": ["alphanumeric", "national", "locale"], "how": "read", "reader": "opus"},
   {"test": "each_phrase_of_the_alphabet_clause", "test-digest": "eeb398c8001ee3c7", "shows": ["alphanumeric", "national", "symbolic"], "how": "read", "reader": "opus"},

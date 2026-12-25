@@ -1,8 +1,7 @@
 *>--- conformance-case
 *> id: 2002-GR-14_8_1_3-20
-*> rules: [2002-GR-14.8.1.3-20, 2014-GR-14.9.1.3-20, GR-14.9.1.4-20,
-*>    FMT-12.3.7.2, 2014-FMT-12.3.6.1]
-*> accept: {from: 2002}
+*> rules: [2002-GR-14.8.1.3-20]
+*> accept: [2002]
 *> requires: [A.4.2]
 *> stdin: 2002-GR-14_8_1_3-20.in
 *> source-format: free
@@ -17,14 +16,17 @@
 *> changes nothing: both ACCEPT statements are successful and the fields get 123, ABC and 12.5. A compiler that
 *> judges the numeric-edited item as NUMVAL does refuses the currency sign. What follows inconsistent data is the
 *> implementor's and is not shown. The standard input holds the keys of the operator; a line end is the enter key.
-*> The later texts have the same rule: §2014:14.9.1.3 GR20, §2023:14.9.1.4 GR20.
+*> The SPECIAL-NAMES paragraph has the CURSOR clause and then the CRT STATUS clause, the order in which the general
+*> format of 2002 prints them (§2002:12.2.6.1). The formats of 2014 and 2023 print the CRT STATUS clause first
+*> (§2014:12.3.6.1, §2023:12.3.7.2), so the same program for those editions is the test GR-14_9_1_4-20, with the
+*> two clauses the other way round and the same rule (§2014:14.9.1.3 GR20, §2023:14.9.1.4 GR20).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. CONSDATA.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SPECIAL-NAMES.
-    CRT STATUS IS WS-CRT
-    CURSOR IS WS-CUR.
+    CURSOR IS WS-CUR
+    CRT STATUS IS WS-CRT.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01  WS-CRT PIC X(4) VALUE "????".

@@ -36,6 +36,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
     private static readonly Rule AcceptPositionRule = new("14.9.1", "14.8.1", "14.9.1", 5);
     private static readonly Rule DisplayPositionRule = new("14.9.11", "14.8.10", "14.9.10", 3);
     private static readonly Rule SetAttributeRule = new("14.9.39", "14.8.35", "14.9.35", 15);
+    private static readonly Rule SetIntensityRule = SetAttributeRule with { Number = 16 };
 
     /// <summary>Bind ACCEPT format 3. The statement holds a positioning phrase, or its operand is a screen-name
     /// (<c>AcceptDisplayBinder.ScreenFormatOf</c>).</summary>
@@ -156,7 +157,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
             return BoundRejected.Reported(ctx.Edition);
         var changes = new List<ScreenAttributeChange>();
         var seen = ScreenAttributes.None;
-        bool repeated = false;
+        bool refused = false;
         foreach (var setting in set.screenAttributeSetting())
         {
             bool on = setting.ON() is not null;
@@ -170,14 +171,24 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                     ctx.Edition.Error(DiagnosticCatalog.SetScreenAttributeRepeated,
                         $"'{WrittenSource.Of(name)}' is written more than once in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. Any "
                         + $"particular screen-attribute shall not be specified more than once in a SET statement ({SetAttributeRule.Cite(ctx.Edition.Edition)})");
-                    repeated = true;
+                    refused = true;
                     continue;
+                }
+                const ScreenAttributes intensities = ScreenAttributes.Highlight | ScreenAttributes.Lowlight;
+                if ((attribute & intensities) != ScreenAttributes.None && (seen & intensities) != ScreenAttributes.None)
+                {
+                    // SR16, reported once, at the second of the two words: whether each is turned on or off is not asked.
+                    using var _ = ctx.Edition.At(name);
+                    ctx.Edition.Error(DiagnosticCatalog.SetScreenAttributeBothIntensities,
+                        $"'{WrittenSource.Of(name)}' is the second intensity in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. HIGHLIGHT and LOWLIGHT shall "
+                        + $"not both be specified in the same SET statement ({SetIntensityRule.Cite(ctx.Edition.Edition)})");
+                    refused = true;
                 }
                 seen |= attribute;
                 changes.Add(new ScreenAttributeChange(attribute, on));
             }
         }
-        return repeated ? BoundRejected.Reported(ctx.Edition) : new BoundSetScreenAttribute(item.Record, item, changes);
+        return refused ? BoundRejected.Reported(ctx.Edition) : new BoundSetScreenAttribute(item.Record, item, changes);
     }
 
     private static ScreenAttributes AttributeOf(Core.ScreenAttributeNameContext name) =>
