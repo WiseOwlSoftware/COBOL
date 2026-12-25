@@ -1568,6 +1568,8 @@ WiseOwl.Cobol.Runtime.ResultLength.ResultLength() -> void
 WiseOwl.Cobol.Runtime.ReturningConformance
 WiseOwl.Cobol.Runtime.RunUnit.MessagingSettings.get -> WiseOwl.Cobol.Runtime.Messaging.MessagingSettings!
 WiseOwl.Cobol.Runtime.RunUnit.MessagingSettings.set -> void
+WiseOwl.Cobol.Runtime.RunUnit.Terminal.get -> WiseOwl.Cobol.Runtime.Screens.ITerminal!
+WiseOwl.Cobol.Runtime.RunUnit.Terminal.set -> void
 WiseOwl.Cobol.Runtime.RunUnitEndedException
 WiseOwl.Cobol.Runtime.RunUnitEndedException.Abnormal.get -> bool
 WiseOwl.Cobol.Runtime.RunUnitEndedException.ExitStatus.get -> long
@@ -1585,6 +1587,14 @@ WiseOwl.Cobol.Runtime.Screens.ITerminal.LeaveScreenMode() -> void
 WiseOwl.Cobol.Runtime.Screens.ITerminal.Present(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
 WiseOwl.Cobol.Runtime.Screens.ITerminal.ReadKey() -> WiseOwl.Cobol.Runtime.Screens.TerminalKey?
 WiseOwl.Cobol.Runtime.Screens.ITerminal.Size.get -> WiseOwl.Cobol.Runtime.Screens.TerminalSize
+WiseOwl.Cobol.Runtime.Screens.NoTerminal
+WiseOwl.Cobol.Runtime.Screens.NoTerminal.Bell() -> void
+WiseOwl.Cobol.Runtime.Screens.NoTerminal.EnterScreenMode(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
+WiseOwl.Cobol.Runtime.Screens.NoTerminal.HasKeyboard.get -> bool
+WiseOwl.Cobol.Runtime.Screens.NoTerminal.LeaveScreenMode() -> void
+WiseOwl.Cobol.Runtime.Screens.NoTerminal.Present(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
+WiseOwl.Cobol.Runtime.Screens.NoTerminal.ReadKey() -> WiseOwl.Cobol.Runtime.Screens.TerminalKey?
+WiseOwl.Cobol.Runtime.Screens.NoTerminal.Size.get -> WiseOwl.Cobol.Runtime.Screens.TerminalSize
 WiseOwl.Cobol.Runtime.Screens.PlacedField
 WiseOwl.Cobol.Runtime.Screens.PlacedField.Column.get -> int
 WiseOwl.Cobol.Runtime.Screens.PlacedField.Column.init -> void
@@ -2593,6 +2603,7 @@ static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl
 static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.RunUnit.TryRunAmbientFree(System.Action! body) -> bool
 static WiseOwl.Cobol.Runtime.RuntimeAbi.CallAbi.get -> int
+static WiseOwl.Cobol.Runtime.Screens.NoTerminal.Instance.get -> WiseOwl.Cobol.Runtime.Screens.NoTerminal!
 static WiseOwl.Cobol.Runtime.Screens.PlacedField.operator !=(WiseOwl.Cobol.Runtime.Screens.PlacedField left, WiseOwl.Cobol.Runtime.Screens.PlacedField right) -> bool
 static WiseOwl.Cobol.Runtime.Screens.PlacedField.operator ==(WiseOwl.Cobol.Runtime.Screens.PlacedField left, WiseOwl.Cobol.Runtime.Screens.PlacedField right) -> bool
 static WiseOwl.Cobol.Runtime.Screens.ScreenCell.operator !=(WiseOwl.Cobol.Runtime.Screens.ScreenCell left, WiseOwl.Cobol.Runtime.Screens.ScreenCell right) -> bool
