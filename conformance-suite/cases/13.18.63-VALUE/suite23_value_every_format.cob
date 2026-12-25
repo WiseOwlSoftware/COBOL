@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: suite23_value_every_format
       *> rules: [FMT-13.18.63.2, 2014-FMT-13.18.63.1,
-      *>    2002-FMT-13.16.61.1, 2002-SR-13.16.61.2-7, 2014-SR-13.18.63.2-7,
-      *>    SR-13.18.63.3-17]
+      *>    2002-FMT-13.16.61.1, 2002-SR-13.16.61.2-7,
+      *>    2014-SR-13.18.63.2-7, SR-13.18.63.3-17,
+      *>    2014-GR-8.3.1.1.1-p2]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11, A.4.14]
       *> source-format: fixed
@@ -22,6 +23,9 @@
       *> V1: 2 is allowed, 6 is not. V2: 7 is forbidden only while
       *> W-ON is Y.
       *> Fails if a form is refused or its literals are not used.
+      *> §2014:8.3.1.1.1 p2 lists the types of user-defined words. REV
+      *> is an alphabet-name, C1-ON a condition-name, R a report-name
+      *> and SYM-LF a symbolic-character: the program declares each.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23VFMT.
        ENVIRONMENT DIVISION.

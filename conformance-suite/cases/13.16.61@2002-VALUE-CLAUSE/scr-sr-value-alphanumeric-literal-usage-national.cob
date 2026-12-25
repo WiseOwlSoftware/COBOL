@@ -14,6 +14,7 @@
 *> the item is of class national, literals in the VALUE clause shall be national literals."), so this entry breaks
 *> both; scr-sr-value-figurative-constant shows the screen section's rule alone. Nothing else in the program is wrong.
 *> A compiler that accepts it fails.
+*> The test scr-sr-value-numeric-literal-usage-national breaks the rule on the literal of the specified usage alone.
 *> The later texts have the same rule: §2014:13.18.63.2 SR14, §2023:13.18.63.3 SR15.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SRX039.
