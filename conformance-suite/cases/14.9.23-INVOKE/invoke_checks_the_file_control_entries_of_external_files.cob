@@ -4,7 +4,8 @@
       *> accept: {from: 2023}
       *> requires: [A.3-46, A.4.11, A.4.12]
       *> files: [INVXSAM.cbl, INVXOPT.cbl]
-      *> compilations: ["INVXSAM.cbl", "INVXOPT.cbl", "{self}"]
+      *> compilations: ["INVXSAM.cbl update", "INVXOPT.cbl update",
+      *>    "{self}"]
       *> source-format: fixed
       *>---
       *> §2023:14.9.23.4 GR7 d: external items are checked, and if a rule
