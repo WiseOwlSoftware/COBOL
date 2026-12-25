@@ -329,7 +329,7 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-128 conformance-suite test(s) name a rule of this entry in their header:
+129 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
@@ -453,6 +453,7 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-symbolic-characters-fewer-than-integers-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-symbolic-characters-more-than-integers`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-symbolic-characters-more-than-integers-control`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/sort-by-native-under-another-program-sequence-85`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_ca3_figurative_display_pcs`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/1985-SR-VII_3_4_3-2`
 - `conformance-suite/cases/VII.3.4@1985-CODE-SET-CLAUSE/suite85_code_set_converts_both_ways`

@@ -239,11 +239,13 @@ receiving item is aligned by its decimal point and truncated on the left
 ## Proven by
 
 <!-- generated:proven-by -->
-82 conformance-suite test(s) name a rule of this entry in their header:
+84 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14-copy-replacing-copy-by-word`
 - `conformance-suite/cases/7.2.2@2014-COPY-statement/suite14_copy_replacing_words`
+- `conformance-suite/cases/7.2.3-COPY/copy-without-its-period`
+- `conformance-suite/cases/7.2.3-COPY/copy-without-its-period-control`
 - `conformance-suite/cases/7.2.3-COPY/pb1353_replacing_operands_legal`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-mode`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5214-debugging-line-copy-no-mode`

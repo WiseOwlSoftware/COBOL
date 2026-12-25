@@ -263,7 +263,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-119 conformance-suite test(s) name a rule of this entry in their header:
+121 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer-control`
@@ -338,6 +338,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-SR-VI_5_8_3-14`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-SR-VI_5_8_3-14-control`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-SR-VI_5_8_3-2`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/counter-within-an-external-or-a-global-record-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_bf10_04`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_bf11_01`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_bf11_02`
@@ -378,6 +379,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-item-not-global`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-rewrite-and-release`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-keys-in-another-order-than-the-items`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/search-all-in-the-program-collating-sequence-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/w85_1985-SR-VI_5_8_3-legal`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/w85_pb1018_occurs_key_qualified`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`
