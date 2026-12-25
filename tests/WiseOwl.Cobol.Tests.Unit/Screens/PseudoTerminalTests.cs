@@ -194,12 +194,13 @@ public sealed class PseudoTerminalTests
     }
 
     /// <summary>Keys typed before the program showed its first screen, Enter among them: they are the keys of its first ACCEPT.
-    /// A Unix terminal holds them as a line until then and makes a line feed of the Enter; what it showed of them is above
-    /// the screen, which begins on an empty display.</summary>
+    /// A Unix terminal holds them as a line until then and makes a line feed of the Enter; what it showed of them, and what the
+    /// program wrote before, is above the screen, which begins on an empty display.</summary>
     [PseudoTerminalFact]
     public void KeysTypedBeforeTheFirstScreen_AreTheKeysOfTheAccept()
     {
         using PseudoTerminal terminal = Start(string.Create(CultureInfo.InvariantCulture, $"early {ObservationBudget.UnitMs}"));
+        Assert.True(terminal.WaitFor(s => s.Text().Contains("WAITING FOR KEYS", StringComparison.Ordinal)), terminal.Shown());
         terminal.Send("AB\r");
         Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
         Assert.True(terminal.Look(s => s.Text()) == "\nNAME: AB\nGOT AB IN 24x80\nPROGRAM ENDED 0", terminal.Shown());
