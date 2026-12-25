@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: GR-8_6_3-p7
-      *> rules: [GR-8.6.3-p7]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.6.3-p7, 2014-GR-8.6.2-p7, 2002-GR-8.6.2-p7]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:8.6.3 (GR-8.6.3-p7): "If a data item or file connector
-      *> is external, the storage associated with that item is
-      *> associated with ..."
-      *> Every describer of an external item reaches one
-      *> representation: a separate copy prints another value.
+      *> §2023:8.6.3, §2014:8.6.2, §2002:8.6.2: "An external item may
+      *> be accessed by any runtime element in the run unit that
+      *> describes it." "In a run unit, there is only one
+      *> representation of an external item."
+      *> A function, a factory method, a program and an initial
+      *> program describe SHR, and each reads what the one before it
+      *> stored. Fails if one of them has a copy of its own, or if the
+      *> initial program or CANCEL sets the item to another value.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. EXFN-F2.
        DATA DIVISION.

@@ -1,27 +1,29 @@
       *>--- conformance-case
       *> id: pb8191_strong_type_locale_word_literal
-      *> rules: [GR-8.5.3.1-p7, 2002-GR-8.5.3-p7, 2014-GR-8.5.3-p6,
-      *>    2014-GR-8.5.3-p7]
+      *> rules: [GR-8.5.3.1-p7, 2002-GR-8.5.3-p7, 2014-GR-8.5.3-p7]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8191. Locale specifications of two PICTURE clauses
       *> match when "both specify the LOCALE phrase with the same
       *> external identification, where the external identification is
       *> the external-locale-name or literal value associated with a
-      *> locale-name" (2002 and 2014 8.5.3, 2023 8.5.3.1). The word
-      *> fr_FR and the literal "fr_FR" are one identification, so the
-      *> two REC-T are equivalent and the argument conforms to the
-      *> prototype's formal parameter. The refused twin is
+      *> locale-name" (2002 and 2014 8.5.3, 2023 8.5.3.1).
+      *> SUITE-LOCALE-NAME is a word, an external-locale-name, and
+      *> SUITE-LOCALE a literal whose value has the characters of that
+      *> word. They are one identification, so the two REC-T are
+      *> equivalent and the argument conforms to the prototype's
+      *> formal parameter. The refused twin is
       *> pb8191-strong-type-locale-differs.
+      *> Fails if the word is compared with the literal and its
+      *> quotation marks, or never equals a literal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8191S IS PROTOTYPE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LB IS "fr_FR".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  REC-T IS TYPEDEF STRONG.
@@ -35,7 +37,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LA IS fr_FR.
+           LOCALE LA IS SUITE-LOCALE-NAME.
        REPOSITORY.
            PROGRAM PB8191S.
        DATA DIVISION.
@@ -56,7 +58,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LB IS "fr_FR".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  REC-T IS TYPEDEF STRONG.

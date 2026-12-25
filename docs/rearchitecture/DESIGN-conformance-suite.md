@@ -739,7 +739,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-LOCALE-CURRENCY` | three letters, the first three characters of int_curr_symbol of `SUITE-LOCALE` and not its currency_symbol: TEST-NUMVAL-C accepts them, a space and an amount with `SUITE-LOCALE`, and does not with `SUITE-OTHER-LC-MONETARY`, which has another int_curr_symbol and currency_symbol; it stands as the literal of a VALUE clause |
   | `SUITE-WIDER-LC-CTYPE` | a literal of a locale whose LC_CTYPE identifies as alphabetic at least one character that CHAR gives under the native alphanumeric collating sequence and that is none of A to Z, a to z and the space |
   | `SUITE-DISTINCT-LC-NUMERIC` | a literal of a locale whose LC_NUMERIC has another decimal_point than the period and another thousands_sep than the comma. No statement reads the category (§2023:8.2.1), so the promise rests on the locale's data |
-  | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives |
+  | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives, whose characters are those of the value of `SUITE-LOCALE` |
   | `SUITE-LOCALE-MISSING` | a literal the LOCALE clause accepts though no locale of it is available when the program runs |
   | `SUITE-ORDER-TABLE` | a literal the ORDER TABLE clause accepts, of an ordering table available when the program runs |
   | `SUITE-ORDER-TABLE-MISSING` | a literal the ORDER TABLE clause accepts though no ordering table of it is available when the program runs |
