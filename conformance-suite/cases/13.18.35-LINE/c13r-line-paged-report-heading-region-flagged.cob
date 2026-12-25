@@ -2,7 +2,9 @@
       *> id: c13r-line-paged-report-heading-region-flagged
       *> rules: [2002-SR-13.16.33.2-6, 2014-SR-13.18.35.2-6,
       *>     SR-13.18.35.3-6, 1985-SR-XIII.3.8.3-8,
-      *>    2002-GR-13.16.55.3-8, 2014-GR-13.18.57.3-8, GR-13.18.57.4-8]
+      *>    2002-GR-13.16.55.3-8, 2014-GR-13.18.57.3-8, GR-13.18.57.4-8,
+      *>    2002-GR-13.16.37.3-2, 2014-GR-13.18.39.3-2,
+      *>    GR-13.18.39.4-2]
       *> flag: {kind: syntax, at: {from: 85}, why: "the line and the
       *>    limits of the page are integers in the source"}
       *> control: c13r-line-clause-regions-legal

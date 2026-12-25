@@ -1,8 +1,9 @@
 {"rule-digest": "4fd6b1fc6c9a9a24",
  "parts": [
   {"id": "printed", "text": "the line number of the final print line", "observable": "yes", "restricts": "no"},
-  {"id": "nonprintable", "text": "a nonprintable group does not change LINE-COUNTER", "observable": "yes", "restricts": "no"},
-  {"id": "last-of-two-lines", "text": "a page heading of two print lines: the line number of the second", "observable": "yes", "restricts": "no"}],
+  {"id": "final", "text": "of a page heading with several print lines: the line of the final one", "observable": "yes", "restricts": "no"},
+  {"id": "nonprintable", "text": "a nonprintable group does not change LINE-COUNTER", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "page_heading_of_two_lines_line_counter_85", "test-digest": "fc34ed3ec3416799", "shows": ["printed", "final"], "how": "read", "reader": "opus"},
   {"test": "pb5789_page_heading_nonprintable_85", "test-digest": "5b2d67071d9f66dd", "shows": ["nonprintable"], "how": "read", "reader": "opus"},
   {"test": "pb5789_page_heading_relative_after_rh_85", "test-digest": "18aceb153f76e26d", "shows": ["printed"], "how": "read", "reader": "opus"}]}
