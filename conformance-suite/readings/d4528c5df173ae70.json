@@ -1,0 +1,11 @@
+{"rule-digest": "d4528c5df173ae70",
+ "parts": [
+  {"id": "no-qualifier", "text": "Data-name-1 cannot be used as a qualifier", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "can only be qualified by the names of the associated level 01, FD, CD, or SD entries", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs-own", "text": "may have an OCCURS clause in its data description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs-above", "text": "nor be subordinate to an item that has an OCCURS clause in its data description entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1283-renames-occurs-ancestor", "test-digest": "225eb055bcf1bea4", "shows": ["occurs-above"], "how": "read", "reader": "opus"},
+  {"test": "pb1283-renames-occurs-operand", "test-digest": "9bbf3c68484e462c", "shows": ["occurs-own"], "how": "read", "reader": "opus"},
+  {"test": "renames-name-as-qualifier", "test-digest": "9f15817dca90a1c0", "shows": ["no-qualifier"], "how": "read", "reader": "opus"},
+  {"test": "renames-qualified-by-level-05-group", "test-digest": "5c0c3719c06d681a", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

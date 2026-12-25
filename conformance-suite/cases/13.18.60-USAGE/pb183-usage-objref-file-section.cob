@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb183-usage-objref-file-section
-*> rules: [SR-13.18.60.3-15, 2014-SR-13.18.60.2-15]
+*> rules: [SR-13.18.60.3-15, 2014-SR-13.18.60.2-15,
+*>    2002-SR-13.16.58.2-14]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: usage_file_section_record_not_object
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 13.18.60.3 SR15: "The USAGE OBJECT REFERENCE clause shall not be specified in the file
 *> section." THE DIRECT DECLARATION ARM - a textbook two-arm dispatch with only the indirect arm
@@ -21,7 +23,7 @@ FILE-CONTROL.
 DATA DIVISION.
 FILE SECTION.
 FD F.
-01 R USAGE OBJECT REFERENCE.
+01 R USAGE OBJECT REFERENCE. *> <<
 WORKING-STORAGE SECTION.
 01 W PIC X.
 PROCEDURE DIVISION.

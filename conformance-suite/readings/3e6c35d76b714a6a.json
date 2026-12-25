@@ -1,0 +1,7 @@
+{"rule-digest": "3e6c35d76b714a6a",
+ "parts": [
+  {"id": "count", "text": "there shall be one subscript-1 specified for each OCCURS clause for the subject of the entry or superordinate to that entry, specified in the same order as a subscripted reference to the subject of the entry would be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "maximum", "text": "Each instance of subscript-1 shall not exceed the maximum number of occurrences specified in the OCCURS clause associated with that instance", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-value-sr16-max-ws", "test-digest": "695c6f2090dc0815", "shows": ["maximum"], "how": "read", "reader": "opus"},
+  {"test": "pb505-table-value-subscript-count", "test-digest": "8dfd29c34e11ea3d", "shows": ["count"], "how": "read", "reader": "opus"}]}

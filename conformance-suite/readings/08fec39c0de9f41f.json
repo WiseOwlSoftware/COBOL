@@ -1,0 +1,9 @@
+{"rule-digest": "08fec39c0de9f41f",
+ "parts": [
+  {"id": "overlap", "text": "If any two or more items overlap each other, they shall each be subject to a different PRESENT WHEN clause", "observable": "yes", "restricts": "yes"},
+  {"id": "absolute-width", "text": "The rightmost column positions of all absolute items shall not exceed the page width", "observable": "yes", "restricts": "yes"},
+  {"id": "relative-width", "text": "If the report line ends in a set of relative printable items or consists only of such, they shall not cause the page width to be exceeded unless each of them is subject to a different PRESENT WHEN clause, in which case this rule applies only to the largest of them", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1222-column-overlap", "test-digest": "bf5a35f3bd76d1ab", "shows": ["overlap"], "how": "read", "reader": "opus"},
+  {"test": "pb1222-column-past-page-width", "test-digest": "379631fa981e8278", "shows": ["absolute-width"], "how": "read", "reader": "opus"},
+  {"test": "pb1222-relative-tail-past-page-width", "test-digest": "1db7f4f1429bf46d", "shows": ["relative-width"], "how": "read", "reader": "opus"}]}

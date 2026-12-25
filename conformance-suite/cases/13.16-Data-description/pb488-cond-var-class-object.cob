@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb488-cond-var-class-object
-*> rules: [SR-13.16.3-24, SR-13.18.60.3-11, 2014-SR-13.16.2-24]
+*> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24,
+*>    SR-13.18.60.3-11]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb488-cond-var-class-object-ok
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.16.3 syntax rule 24 e) / 13.18.60.3 syntax rule 11 - a data item of the class object
 *> shall not be a conditional variable. The object-reference sibling of the pointer case, measured by
@@ -12,7 +14,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE.
-       88 O-NULL VALUE NULL.
+       88 O-NULL VALUE 0.  *> <<
        PROCEDURE DIVISION.
-           IF O-NULL DISPLAY "T" ELSE DISPLAY "F" END-IF
+           DISPLAY "OK"
            STOP RUN.

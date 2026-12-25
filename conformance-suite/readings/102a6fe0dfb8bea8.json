@@ -1,0 +1,4 @@
+{"rule-digest": "102a6fe0dfb8bea8",
+ "parts": [
+  {"id": "list", "text": "Reserved words shall not begin with the digits 0 through 9 or the letters 'X', 'Y', or 'Z', except for the words ZERO, ZEROES, and ZEROS.", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

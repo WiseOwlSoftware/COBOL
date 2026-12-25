@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb183-usage-objref-in-group
 *> rules: [SR-13.18.60.3-14, 2014-SR-13.18.60.2-14,
-*>    2014-GR-8.5.1.5.1-p2]
+*>    2002-SR-13.16.58.2-13]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: usage_object_reference_level_01
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 13.18.60.3 SR14 - the OBJECT REFERENCE category. One fixture per rejecting category: a single
 *> case cannot distinguish which of SR14's phrases the screen's class predicate actually covers, and
@@ -13,7 +14,7 @@ PROGRAM-ID. NEGPB183B.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 G.
-   05 O USAGE OBJECT REFERENCE.
+   05 O USAGE OBJECT REFERENCE. *> <<
    05 F PIC X(4).
 PROCEDURE DIVISION.
 MAIN.

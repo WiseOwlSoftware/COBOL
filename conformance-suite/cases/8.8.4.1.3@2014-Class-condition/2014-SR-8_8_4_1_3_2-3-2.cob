@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_4_1_3_2-3-2
-      *> rules: [2014-SR-8.8.4.1.3.2-3]
+      *> rules: [2014-SR-8.8.4.1.3.2-3, SR-8.8.4.4.3-3,
+      *>    2002-SR-8.8.4.1.3.2-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-8_8_4_1_3_2-3-2-control
       *>---
       *> §2014:8.8.4.1.3.2 SR3 (Class condition). A refusal: the rule
       *> forbids line 8 of the program below, and WiseOwl refuses it at
@@ -16,7 +18,7 @@
        01  X PIC X(2) VALUE "01".
        PROCEDURE DIVISION.
        MAIN-P.
-           IF FUNCTION BOOLEAN-OF-INTEGER(1, 2) IS BOOLEAN
+<<         IF FUNCTION BOOLEAN-OF-INTEGER(1, 2) IS BOOLEAN
                DISPLAY "B T"
            ELSE
                DISPLAY "B F"

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb8-refmod-of-refmod-data
-*> rules: [SR-8.4.3.3.3-3, 2014-SR-8.4.2.3.2-3]
+*> rules: [SR-8.4.3.3.3-3, 2014-SR-8.4.2.3.2-3,
+*>    2002-SR-8.4.2.3.2-3]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb8-refmod-of-refmod-data-control
 *>---
       *> ISO 8.4.3.3.3 SR3 on a DATA REFERENCE - the sibling PB8's sweep found (CLAUDE.md rule 4). This
       *> COMPILED CLEAN and silently returned A(2:2): dataReferenceSuffix* admits unlimited ref-mods and the
@@ -15,5 +17,5 @@
        01 A PIC X(10) VALUE "ABCDEFGHIJ".
        01 T PIC X(2).
        PROCEDURE DIVISION.
-           MOVE A (3:4)(2:2) TO T
+           MOVE A (3:4)(2:2) TO T  *> <<
            STOP RUN.

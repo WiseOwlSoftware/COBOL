@@ -1,0 +1,9 @@
+{"rule-digest": "48d7054865085f9f",
+ "parts": [
+  {"id": "open", "text": "An opening pseudo-text delimiter shall be immediately preceded by a space", "observable": "yes", "restricts": "yes"},
+  {"id": "close", "text": "a closing pseudo-text delimiter shall be immediately followed by one of the separators space, comma, semicolon, or period", "observable": "yes", "restricts": "yes"},
+  {"id": "balanced", "text": "Pseudo-text delimiters may appear only in balanced pairs delimiting pseudo-text.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_3_2-6", "test-digest": "495505f1c2c15fe6", "shows": ["open"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_2-6-2", "test-digest": "0b13ce4747146a8c", "shows": ["balanced"], "how": "read", "reader": "opus"},
+  {"test": "pb1353-pseudo-text-delimiter-glued", "test-digest": "b472082169196da6", "shows": ["close"], "how": "read", "reader": "opus"}]}

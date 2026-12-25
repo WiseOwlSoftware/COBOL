@@ -1,0 +1,6 @@
+{"rule-digest": "c99542a91a540a66",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_58_2-11", "test-digest": "62e0c16eefad238d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2002-usage-national-inherited-pic-xbx", "test-digest": "5ed07a1ac01de9ae", "shows": ["rule"], "how": "read", "reader": "opus"}]}

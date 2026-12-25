@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: l1m8-report-section-in-method
-*> rules: [SR-13.8.3-1, 2014-SR-13.8.2-1]
+*> rules: [SR-13.8.3-1, 2014-SR-13.8.2-1, 2002-SR-13.7.2-1]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: method_without_a_report_section
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.8.3 SR1 — a REPORT SECTION in a METHOD definition
       *> Rule: "Within a class definition, the report section may be
@@ -43,7 +45,7 @@
        PROCEDURE DIVISION.
        METHOD-ID. RUNM.
        DATA DIVISION.
-       REPORT SECTION.
+       REPORT SECTION. *> <<
        PROCEDURE DIVISION.
        MAIN-M.
            CONTINUE.

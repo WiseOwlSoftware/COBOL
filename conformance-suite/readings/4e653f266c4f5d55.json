@@ -1,0 +1,5 @@
+{"rule-digest": "4e653f266c4f5d55",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb681-table-element-not-subscripted", "test-digest": "86e573a34a334448", "shows": ["rule"], "how": "read", "reader": "opus"}]}

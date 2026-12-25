@@ -1,0 +1,6 @@
+{"rule-digest": "072b846f3ca325aa",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c04-constant-record-file-section", "test-digest": "45a2ae6af11a3fbd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c04-constant-record-linkage", "test-digest": "6f2bae0d4ea2b5ca", "shows": ["rule"], "how": "read", "reader": "opus"}]}

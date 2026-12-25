@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb389-active-class-outside-class
-*> rules: [SR-13.18.60.3-16, 2014-SR-13.18.60.2-16]
+*> rules: [SR-13.18.60.3-16, 2014-SR-13.18.60.2-16,
+*>    2002-SR-13.16.58.2-15]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: usage_object_reference_without_active_class
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:13.18.60.3 syntax rule 16: "The ACTIVE-CLASS phrase may be specified only in a
       *> factory definition, an instance definition, or the linkage or local-storage section
@@ -17,7 +19,7 @@
        PROGRAM-ID. PB389N1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       01 A USAGE OBJECT REFERENCE ACTIVE-CLASS. *> <<
        PROCEDURE DIVISION.
        MAIN.
            STOP RUN.

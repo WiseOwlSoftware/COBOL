@@ -1,0 +1,5 @@
+{"rule-digest": "b9831cc011fa3673",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb847-function-pointer-no-parentheses", "test-digest": "cfba265e8ceb5140", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,5 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Compiler.Symbols;
 
 namespace WiseOwl.Cobol.Compiler.Binding.NameTables;
@@ -41,8 +40,7 @@ internal sealed class VaryingCounterNames(ElementEntries entries, ReportModel mo
         var verdict = _own.Contains(key) ? VaryingCounterDeclaration.TwiceInEntry
             : _enclosing.Any(c => c.Name == key) ? VaryingCounterDeclaration.DeclaredAbove
             : VaryingCounterDeclaration.Declared;
-        if (verdict == VaryingCounterDeclaration.Declared && !model.VaryingNames.Contains(name, CobolNames.Comparer))
-            model.VaryingNames.Add(name);
+        if (verdict == VaryingCounterDeclaration.Declared) model.VaryingNames.TryAdd(name, word);
         _own.Add(key);
         return verdict;
     }

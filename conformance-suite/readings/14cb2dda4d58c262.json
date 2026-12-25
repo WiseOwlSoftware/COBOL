@@ -1,0 +1,11 @@
+{"rule-digest": "14cb2dda4d58c262",
+ "parts": [
+  {"id": "subscripts", "text": "subscripting ... consist[s] of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "refmod", "text": "reference modification ... consist[s] of only fixed-point numeric literals or arithmetic expressions in which all operands are fixed-point numeric literals", "observable": "yes", "restricts": "yes"},
+  {"id": "exponentiation", "text": "the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "function-bit-argument-not-byte-aligned", "test-digest": "d86dbc6204b0bb83", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-argument-reference-modified-by-data-name", "test-digest": "1eed6508c01fd771", "shows": ["refmod"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-argument-subscripted-by-a-power", "test-digest": "ca27d2205c3e1981", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
+  {"test": "function-bit-argument-subscripted-by-data-name", "test-digest": "f3c06f2e30427004", "shows": ["subscripts"], "how": "read", "reader": "opus"}]}

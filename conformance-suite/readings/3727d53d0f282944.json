@@ -1,0 +1,6 @@
+{"rule-digest": "3727d53d0f282944",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1217-block-contains-equal-bounds", "test-digest": "1e9841dc05f10b22", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1217-block-contains-inverted-range", "test-digest": "5f895063b4b4678b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

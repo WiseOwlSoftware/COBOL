@@ -1,0 +1,5 @@
+{"rule-digest": "ba9ea1ca17dc17de",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-next-group-over-9999-unpaged", "test-digest": "760b28052ca09e60", "shows": ["rule"], "how": "read", "reader": "opus"}]}

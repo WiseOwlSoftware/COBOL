@@ -1,13 +1,15 @@
 *>--- conformance-case
 *> id: pb881-move-corresponding-constant-record
-*> rules: [SR-13.18.15.3-2, 2014-GR-13.18.15-p1, GR-13.18.15.1-p1,
-*>    2014-SR-13.18.15.2-2]
+*> rules: [GR-13.18.15.1-p1, SR-13.18.15.3-2, 2014-SR-13.18.15.2-2, 2014-GR-13.18.15-p1]
+*> flag: {kind: syntax, at: {from: 2014}, why: "the receiving operand of the MOVE statement is a constant record, which the source text shows"}
+*> control: pb881-move-corresponding-constant-record-ok
 *> source-format: free
-*> portable: unverified
 *>---
-*> kb/Work PB881 — ISO 13.18.15.3 SR2 over MOVE CORRESPONDING: identifier-2 is the receiving group, and every
-*> subordinate item paired with it is stored into, so a CONSTANT RECORD shall not be it. The CORRESPONDING
-*> binder resolved the receiving group with the plain reference resolver and rewrote the constant's members.
+      *> §2023:13.18.15.3 SR2: "Neither the data item described by the
+      *> subject of the entry nor any data item subordinate to the subject
+      *> of the entry shall be specified as a receiving data item."
+      *> (§2014:13.18.15.2 SR2 says the same.)
+      *> This leg: the subject of the entry receives a MOVE CORRESPONDING.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB881NMC.
        DATA DIVISION.
@@ -18,5 +20,5 @@
           05 F1 PIC X(3) VALUE "old".
        PROCEDURE DIVISION.
        MAIN.
-           MOVE CORRESPONDING S TO CG
+           MOVE CORRESPONDING S TO CG *> <<
            STOP RUN.

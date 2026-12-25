@@ -1,13 +1,21 @@
 *>--- conformance-case
 *> id: pb1222-multiple-column-with-occurs
-*> rules: [SR-13.18.14.3-10, 2014-SR-13.18.14.2-10]
+*> rules: [SR-13.18.14.3-10, 2014-SR-13.18.14.2-10,
+*>    2002-SR-13.16.14.2-10]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1222-multiple-column-with-occurs-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
-      *> kb/Work PB1222 - ISO 13.18.14.3 SR10 a): "No OCCURS clause shall be specified in the same entry."
-      *> cite.py: OK  13.18.14.3 10) a)  (Syntax rules)
-      *> A multiple COLUMN clause and an OCCURS clause in one entry. The binder compounded the two repetition vehicles and
-      *> printed four items; the LINE twin (13.18.35.3 SR10 d) was already refused.
+      *> §2023:13.18.14.3 SR10: "If more than one integer-1 or integer-2
+      *> operand is specified the clause is referred to as a multiple
+      *> COLUMN clause and the following additional rules apply: a) No
+      *> OCCURS clause shall be specified in the same entry. b) All the
+      *> occurrences of integer-1 shall be in increasing order of
+      *> magnitude." (§2002:13.16.14.2 SR10 and §2014:13.18.14.2 SR10 say
+      *> the same.)
+      *> This leg (a): a multiple COLUMN clause and an OCCURS clause in one
+      *> entry.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W11EPB1222MULTIPLECOLUMN.
        ENVIRONMENT DIVISION.
@@ -25,7 +33,7 @@
        REPORT SECTION.
        RD  R1 PAGE LIMIT IS 20 LINES.
        01  D1 TYPE DE LINE PLUS 1.
-           03  COLUMN 5 10 PIC X VALUE "A" OCCURS 2 STEP 20.
+           03  COLUMN 5 10 PIC X VALUE "A" OCCURS 2 STEP 20. *> <<
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT.
@@ -33,4 +41,5 @@
            GENERATE D1.
            TERMINATE R1.
            CLOSE RPT.
+           DISPLAY "DONE".
            STOP RUN.

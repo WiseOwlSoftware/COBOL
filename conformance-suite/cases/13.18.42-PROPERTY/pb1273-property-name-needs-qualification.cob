@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1273-property-name-needs-qualification
-*> rules: [SR-13.18.42.3-3, 2014-SR-13.18.42.2-3]
+*> rules: [SR-13.18.42.3-3, 2014-SR-13.18.42.2-3,
+*>    2002-SR-13.16.40.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: property_name_unique_without_qualification
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1273 — ISO/IEC 1989:2023 §2023:13.18.42.3 SR3: "The PROPERTY clause may be specified only for an
       *> elementary item whose name does not require qualification for uniqueness of reference." N names two items.
@@ -36,7 +38,7 @@
        01 R1.
           05 N PIC X VALUE "A".
        01 R2.
-          05 N PIC 9 VALUE 7 PROPERTY.
+          05 N PIC 9 VALUE 7 PROPERTY. *> <<
        PROCEDURE DIVISION.
        METHOD-ID. SHOW.
        PROCEDURE DIVISION.
