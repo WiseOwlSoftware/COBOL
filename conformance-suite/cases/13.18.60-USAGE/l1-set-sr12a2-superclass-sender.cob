@@ -2,8 +2,11 @@
       *> id: l1-set-sr12a2-superclass-sender
       *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-12, GR-9.3.8.2.1-p1,
       *>    2014-SR-14.9.35.2-12, 2014-GR-13.18.60.3-21]
+      *> flag: {kind: syntax, at: {from: 2002}, why:
+      *>    "§2023:14.9.39.3 SR12 a) 2.: the class of the sender shall
+      *>    be that of the receiver or a subclass of it"}
+      *> control: pb6969_class_reference_holds_subclass_object
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.39.3 SR12a.2. — "if the data item referenced by
       *> identifier-3 is described without an ONLY phrase, the
@@ -55,7 +58,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE L1A2NB "NEW" RETURNING B.
-           SET D TO B.
+<<         SET D TO B.
            STOP RUN.
        END PROGRAM L1SETA2N.
 

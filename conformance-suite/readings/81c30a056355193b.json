@@ -1,0 +1,7 @@
+{"rule-digest": "81c30a056355193b",
+ "parts": [
+  {"id": "subordinate", "text": "Each qualifier shall be the name to which the item being qualified is subordinate (condition-name: with whose conditional variable it is associated)", "observable": "yes", "restricts": "yes"},
+  {"id": "order", "text": "in the order of successively more inclusive levels in the hierarchy", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-8_4_1_1_2-4", "test-digest": "2600c5669efc7d20", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "pb567-condition-name-misqualified", "test-digest": "c4537bb76deabd99", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

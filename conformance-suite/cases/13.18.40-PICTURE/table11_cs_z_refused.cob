@@ -1,6 +1,9 @@
       *>--- conformance-case
       *> id: table11_cs_z_refused
-      *> rules: [SR-13.18.40.6-T11.2]
+      *> rules: [SR-13.18.40.6-T11.2, 2002-SR-13.16.38.5-T12.2,
+      *>    2014-SR-13.18.40.5-T12.2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: table11_2_accepted_neighbour
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---
@@ -15,7 +18,7 @@
            LOCALE US IS SUITE-LOCALE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A PIC Z$9 LOCALE IS US SIZE IS 10.
+<<     01 A PIC Z$9 LOCALE IS US SIZE IS 10.
        PROCEDURE DIVISION.
        P1.
            DISPLAY "OK".

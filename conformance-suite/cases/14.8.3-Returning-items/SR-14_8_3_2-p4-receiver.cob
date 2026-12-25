@@ -9,8 +9,12 @@
       *> §2023:14.8.3.2 (SR-14.8.3.2-p4): "For an operand that is
       *> described as a variable-occurrence data item, the maximum
       *> length is used."
-      *> An occurs-depending receiver counts at its maximum, AS
-      *> NESTED and by name: all 7 characters arrive.
+      *> An occurs-depending receiver and sender count at their
+      *> maximum, 7, AS NESTED and by name, so they conform to an item
+      *> of 7 characters: a compiler that takes the current length
+      *> refuses the calls or displays EXC. The content above the
+      *> DEPENDING ON value is undefined (13.18.38.4 GR7): only the
+      *> occurrences in use are displayed.
        >>TURN EC-PROGRAM CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ODOR.
@@ -24,15 +28,13 @@
        PROCEDURE DIVISION.
        M-P.
            CALL "SO1" AS NESTED RETURNING A
-           MOVE 5 TO N
            DISPLAY "1[" A "]"
            MOVE 2 TO N
            CALL "ODOD" RETURNING A ON EXCEPTION DISPLAY "EXC"
            END-CALL
-           MOVE 5 TO N
            DISPLAY "2[" A "]"
            CALL "SO2" AS NESTED RETURNING B
-           DISPLAY "3[" B "]"
+           DISPLAY "3[" B(1:4) "]"
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SO1.

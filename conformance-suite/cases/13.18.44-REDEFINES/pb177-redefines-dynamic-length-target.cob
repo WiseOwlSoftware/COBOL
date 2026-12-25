@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb177-redefines-dynamic-length-target
 *> rules: [SR-13.18.44.3-17, 2014-SR-13.18.44.2-17]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: suite14_redefines_below_variable_length_group
+*> requires: [A.4.5]
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.44.3 SR17, the DATA-NAME-2 arm of the same two-sided rule (kb/Work PB177 arm C). Here the
       *> redefined item is itself a DYNAMIC-LENGTH ELEMENTARY item, the second shape SR17 names. Two fixtures
@@ -13,7 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 D PIC X DYNAMIC LENGTH.
-       01 B REDEFINES D PIC X(4).
+       01 B REDEFINES D PIC X(4). *> <<
        PROCEDURE DIVISION.
        MAIN.
            DISPLAY "X".

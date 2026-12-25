@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_63_3-16
-      *> rules: [2014-GR-13.18.63.3-16]
-      *> accept: [2014]
+      *> rules: [2014-GR-13.18.63.3-16, GR-13.18.63.4-16,
+      *>    GR-13.18.63.4-14, 2014-GR-13.18.63.3-14]
+      *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.63.3 GR16 (VALUE clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -42,7 +42,7 @@
        MAIN.
            MOVE A-C TO N  DISPLAY "A[" N "]"
            MOVE B-C TO N  DISPLAY "B[" N "]"
-           MOVE C-C TO N  DISPLAY "C[" N "]"
+           MOVE C-C TO N  DISPLAY "C[" N "] " C-X (5)
            MOVE D-C TO N  DISPLAY "D[" N "]"
            MOVE E-C TO N  DISPLAY "E[" N "]"
            STOP RUN.

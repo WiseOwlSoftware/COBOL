@@ -3,11 +3,11 @@
       *> rules: [2002-GR-13.16.52.3-6, 2002-GR-13.16.52.3-7,
       *>    2002-GR-13.16.52.3-9, 2014-GR-13.18.54.3-7,
       *>    2014-FMT-13.18.54.1, 2014-GR-13.18.54.3-9,
-      *>    2014-GR-13.18.54.3-3, 2014-GR-13.18.54.3-6]
+      *>    2014-GR-13.18.54.3-3, 2014-GR-13.18.54.3-6,
+      *>    2002-FMT-13.16.52.1]
       *> accept: [2002, 2014]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> Derived from g2sum01_sum_cd_addends_timing: its entries and
       *> statements, its record in WORKING-STORAGE in place of a

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: l1c35_unstring_or_delimiter_sequence
       *> rules: [GR-14.9.48.4-10, 2014-GR-14.9.44.3-10,
-      *>    2014-FMT-14.9.44.1]
-      *> accept: [85, 2002, 2014]
+      *>    2014-FMT-14.9.44.1, 2002-GR-14.8.44.3-10]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> ISO §2023:14.9.48.4 GR10 — OR'd delimiters: one match, no shared

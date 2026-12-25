@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb855-picture-editing-es-mid-string
 *> rules: [SR-13.18.40.3-25, SR-13.18.40.6-p9]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb530_picture_editing_order_2023
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB855 - ISO 1989:2023 13.18.40.6 (Precedence rules), the closing sentence: "If the EDITING phrase is
       *> specified, the precedence of 'es' as related to Table 10, Format 1 picture symbol order of precedence, has
@@ -21,6 +22,6 @@
        PROGRAM-ID. PB855MID.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 PE01 PIC 99L99 EDITING L FOR NEGATIVE IS "(".
+       01 PE01 PIC 99L99 EDITING L FOR NEGATIVE IS "(". *> <<
        PROCEDURE DIVISION.
            STOP RUN.

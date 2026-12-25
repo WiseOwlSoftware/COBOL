@@ -2,7 +2,8 @@
       *> id: 2002-SR-8_3_1_2_3_2-1
       *> rules: [2002-SR-8.3.1.2.3.2-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-8_3_1_2_3_2-1-control
       *>---
       *> §2002:8.3.1.2.3.2 SR1 (Boolean literals). A refusal: the rule
       *> forbids line 5 of the program below, and WiseOwl refuses it at
@@ -13,7 +14,7 @@
        PROGRAM-ID. BOOLLIT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 B1 PIC 1 VALUE B"".
+<<     01 B1 PIC 1 VALUE B"".
        PROCEDURE DIVISION.
-           DISPLAY B1.
+           DISPLAY "OK".
            STOP RUN.

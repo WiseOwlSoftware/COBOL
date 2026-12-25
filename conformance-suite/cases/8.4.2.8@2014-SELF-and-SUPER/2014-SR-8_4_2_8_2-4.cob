@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_2_8_2-4
-      *> rules: [2014-SR-8.4.2.8.2-4]
+      *> rules: [2014-SR-8.4.2.8.2-4, SR-8.4.3.8.3-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-8_4_2_8_2-4-control
       *>---
       *> §2014:8.4.2.8.2 SR4 (SELF and SUPER). A refusal: the rule
       *> forbids line 48 of the program below, and WiseOwl refuses it at
@@ -56,7 +57,7 @@
        PROCEDURE DIVISION.
        METHOD-ID. GO-IT.
        PROCEDURE DIVISION.
-           INVOKE S9GPA OF SUPER "HELLO".
+<<         INVOKE S9GPA OF SUPER "HELLO".
        END METHOD GO-IT.
        END OBJECT.
        END CLASS S9GPC.

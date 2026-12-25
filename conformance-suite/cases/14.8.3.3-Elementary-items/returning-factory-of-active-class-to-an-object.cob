@@ -2,7 +2,7 @@
 *> id: returning-factory-of-active-class-to-an-object
 *> rules: [GR-14.8.3.3-2, 2014-SR-14.8.2.2-2, 2002-SR-14.7.2.2-2]
 *> flag: {kind: syntax, at: {from: 2002}, why: "the 2023 text states the rule among its general rules of conformance"}
-*> control: argument_of_active_class_each_invocation
+*> control: returning_factory_of_active_class_to_a_factory_item
 *> source-format: free
 *>---
 *> §2023:14.8.3.3 rule 2 (§2014:14.8.2.2, §2002:14.7.2.2): for a returning item with the ACTIVE-CLASS phrase the
@@ -54,6 +54,7 @@ REPOSITORY.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 X USAGE OBJECT REFERENCE ACFKC ONLY.
+01 Y USAGE OBJECT REFERENCE FACTORY OF ACFKC ONLY.
 PROCEDURE DIVISION.
 P1.
     INVOKE ACFKC "NEW" RETURNING X

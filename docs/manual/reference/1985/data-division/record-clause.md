@@ -245,7 +245,7 @@ AFTER END: 13
 ## Proven by
 
 <!-- generated:proven-by -->
-56 conformance-suite test(s) name a rule of this entry in their header:
+57 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.32-JUSTIFIED/pb339_into_current_record_85`
 - `conformance-suite/cases/13.18.43-RECORD/c13r-record-above-maximum-flagged`
@@ -261,6 +261,7 @@ AFTER END: 13
 - `conformance-suite/cases/13.18.43-RECORD/c13r-record-varying-negative-minimum-flagged`
 - `conformance-suite/cases/13.18.43-RECORD/pb1276_record_contains_sizes_file`
 - `conformance-suite/cases/13.18.43-RECORD/pb5785_read_into_record_clause_larger`
+- `conformance-suite/cases/13.18.43-RECORD/record_length_item_unaltered_85`
 - `conformance-suite/cases/14.9.35-REWRITE/pb6966_rewrite_fixed_file_shorter_description`
 - `conformance-suite/cases/VII.1.3@1985-LANGUAGE-CONCEPTS/pb5197_record_contains_range_documents_1985`
 - `conformance-suite/cases/VII.3.2@1985-FILE-DESCRIPTION-ENTRY/pb7031_fd_optional_words_omitted_85`

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_sum_counter_signed_and_its_addends
-      *> rules: [GR-13.18.54.4-1, GR-13.18.54.4-6]
-      *> accept: {from: 2023}
+      *> rules: [GR-13.18.54.4-1, GR-13.18.54.4-6, GR-13.18.54.4-3,
+      *>    2014-GR-13.18.54.3-3, 2014-GR-13.18.54.3-1]
+      *> accept: {from: 2014}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

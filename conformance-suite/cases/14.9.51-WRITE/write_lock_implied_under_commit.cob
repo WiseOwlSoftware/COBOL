@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-32, A.4.3, A.4.7]
 *> source-format: free
-*> portable: unverified
 *>---
 *> Each file has one record in a block: a record can be locked
 *> because it is in the block of a locked one (§2023:9.1.16, NOTE).

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: usage_packed_no_sign
-*> rules: [GR-13.18.60.4-11]
+*> rules: [GR-13.18.60.4-11, FMT-13.18.60.2]
 *> accept: {from: 2023}
 *> requires: [A.3-23]
 *> source-format: free

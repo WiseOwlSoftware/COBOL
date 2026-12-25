@@ -1,0 +1,8 @@
+{"rule-digest": "c328fc97316fd374",
+ "parts": [
+  {"id": "one-point", "text": "A literal shall not contain more than one decimal point.", "observable": "yes", "restricts": "yes"},
+  {"id": "not-rightmost", "text": "may appear anywhere within the literal except as the rightmost character", "observable": "yes", "restricts": "yes"},
+  {"id": "assumed", "text": "The decimal point is treated as an assumed decimal point", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-8_3_1_2_2_1-3", "test-digest": "b7d9055004511372", "shows": ["one-point"], "how": "read", "reader": "opus"},
+  {"test": "literal-that-ends-with-its-decimal-point", "test-digest": "3897cd4fc8b8e4a4", "shows": ["not-rightmost"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: GR-13_18_43_4-8
       *> rules: [GR-13.18.43.4-8, 2014-GR-13.18.43.3-8,
-      *>    2014-GR-13.18.43.3-13]
-      *> accept: {from: 2014}
+      *>    2014-GR-13.18.43.3-13, GR-13.18.43.4-13,
+      *>    2002-GR-13.16.41.3-13]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:13.18.43.4 GR8 (RECORD clause). An output test: the

@@ -1,0 +1,5 @@
+{"rule-digest": "2768787801076455",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2opr05-factory-property-receiver-no-set", "test-digest": "731339a24cd480f4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

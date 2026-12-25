@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb528_picture_composition_comma_85
-      *> rules: [SR-13.18.40.3-13, 2014-SR-13.18.40.2-10]
+      *> rules: [SR-13.18.40.3-13, 2014-SR-13.18.40.2-10,
+      *>    2002-SR-13.16.38.2-11]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
