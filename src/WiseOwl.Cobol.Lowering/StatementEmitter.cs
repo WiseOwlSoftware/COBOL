@@ -318,12 +318,9 @@ internal sealed class StatementEmitter : IBoundStatementVisitor<Lowered>, IState
     // ── Screen handling (docs/rearchitecture/DESIGN-screen-facility.md section 3.4) ───────────────────────────
     // The binder builds these nodes only with the construction switch on (ScreenFacility); the lowering of each is
     // ScreenStatementEmitter's.
-    public Lowered Visit(BoundAcceptScreen n) => throw ScreenStatementNotLowered("ACCEPT screen");
-    public Lowered Visit(BoundDisplayScreen n) => throw ScreenStatementNotLowered("DISPLAY screen");
-    public Lowered Visit(BoundSetScreenAttribute n) => throw ScreenStatementNotLowered("SET ATTRIBUTE");
-
-    private static InvalidOperationException ScreenStatementNotLowered(string statement) =>
-        new($"{statement} reached the lowering, which has no emitter for it (docs/rearchitecture/DESIGN-screen-facility.md section 8, phase 5)");
+    public Lowered Visit(BoundAcceptScreen n) => Lowered.Through(_u.ScreenStatements.Emit(n));
+    public Lowered Visit(BoundDisplayScreen n) => Lowered.Through(_u.ScreenStatements.Emit(n));
+    public Lowered Visit(BoundSetScreenAttribute n) => Lowered.Through(_u.ScreenStatements.Emit(n));
     public Lowered Visit(BoundInitialize n) => Lowered.Through(_initialize.Emit(n));
     public Lowered Visit(BoundValidate n) => Lowered.Through(_validate.Emit(n));
 

@@ -1,0 +1,273 @@
+// Copyright (c) 2026 Brent Rector. All rights reserved.
+// Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+
+using System.ComponentModel;
+
+namespace WiseOwl.Cobol.Runtime.Screens;
+
+/// <summary>
+/// One field of a placed screen record: one occurrence of an elementary screen item (ISO/IEC 1989:2023 §2023:9.2.1).
+/// <paramref name="Item"/> is the entry's index in the layout; <paramref name="Occurrence1"/> and <paramref name="Occurrence2"/> count
+/// from 1 and are 0 for a dimension the item does not have; <paramref name="Line"/> and <paramref name="Column"/> are positions of the
+/// terminal, valid when <paramref name="Participates"/>; <paramref name="VisibleLength"/> is the number of character positions that fit
+/// on the line (§2023:13.18.14.4 GR19), 0 for a field that does not participate; <paramref name="Conditions"/> are the conditions this
+/// field's position sets to exist.
+/// </summary>
+public readonly record struct PlacedField(int Item, int Occurrence1, int Occurrence2, int Line, int Column, int VisibleLength,
+    bool Participates, ScreenConditions Conditions);
+
+/// <summary>The conditions of one screen statement in the order detected: every one, and the first
+/// (docs/rearchitecture/DESIGN-screen-facility.md row U7).</summary>
+public struct ScreenConditionLog
+{
+    /// <summary>Every condition detected.</summary>
+    public ScreenConditions All { get; private set; }
+
+    /// <summary>The condition detected first, or none.</summary>
+    public ScreenConditions First { get; private set; }
+
+    /// <summary>Record one condition.</summary>
+    public void Add(ScreenConditions condition)
+    {
+        if (condition == ScreenConditions.None) return;
+        if (All == ScreenConditions.None) First = condition;
+        All |= condition;
+    }
+}
+
+/// <summary>
+/// The position rules of a screen record (docs/rearchitecture/DESIGN-screen-facility.md sections 2.4 and 2.6). Pure: it reads a layout,
+/// the record's start, the values of the identifier operands and the terminal's size, and performs no input or output. The engine
+/// calls it at the start of each statement; the compiler calls it for a record whose positions are all constants, to warn of an
+/// overlap. It is public because the runtime grants the compiler no <c>InternalsVisibleTo</c>; it is the compiler's and the engine's
+/// interface, not one for a hand-written caller.
+/// </summary>
+/// <remarks>
+/// <para>A running position, the line and the last column of the preceding screen item, walks the entries in declaration order.
+/// Both are numbers of the screen record: line 1, column 1 is the record's start (§2023:13.18.35.4 GR11, §2023:13.18.14.4 GR14).
+/// Before the first item the running position is line 1 with no column used, which gives the first item line 1, column 1
+/// (§2023:13.18.35.4 GR13 a, §2023:13.18.14.4 GR17 a).</para>
+/// <para>One rule places every entry. A LINE clause without PLUS or MINUS gives the line; PLUS and MINUS add to and subtract from
+/// the line of the preceding item (§2023:13.18.35.4 GR12); no LINE clause takes that line (GR13 b). A COLUMN clause without PLUS or
+/// MINUS gives the column; PLUS and MINUS count from the last column of the preceding item, so PLUS 1 is the next column
+/// (§2023:13.18.14.4 GR15); no COLUMN clause is COLUMN 1 when the entry writes LINE (GR16) and COLUMN PLUS 1 when it does not
+/// (GR17 b).</para>
+/// <para>A group entry is placed by the same rule as an item of no character positions: its clauses move the running position
+/// once, where the group begins, and its first elementary item that writes neither clause starts there (row U1).</para>
+/// <para>An entry with OCCURS is placed once for each occurrence, with its clauses and its subordinate entries: "each occurrence
+/// behaves as though it had the same COLUMN clause specified", "the same subordinate entries with the same COLUMN clause", and the
+/// same for LINE (§2023:13.18.38.4 GR6 a to d).</para>
+/// </remarks>
+[EditorBrowsable(EditorBrowsableState.Never)]
+public static class ScreenPlacement
+{
+    /// <summary>
+    /// Every field of the whole record, in declaration order, an entry with OCCURS once for each occurrence.
+    /// <paramref name="line"/> and <paramref name="column"/> are the record's start, the values of the statement's AT phrase or 1
+    /// (§2023:14.9.11.4 GR14 to GR16, §2023:14.9.1.4 GR15 to GR17); <paramref name="operand"/> reads an identifier operand of a LINE
+    /// or COLUMN clause, each at most once in a call; <paramref name="size"/> is the terminal's size at the start of the statement
+    /// (row I12). The conditions are added to <paramref name="log"/> in the order detected: by field, and within a field the line,
+    /// then the starting column, then the truncation.
+    /// </summary>
+    public static PlacedField[] Place(ScreenFieldSpec[] layout, long line, long column, Func<int, long> operand, TerminalSize size,
+        ref ScreenConditionLog log)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        ArgumentNullException.ThrowIfNull(operand);
+        var walk = new Walk(layout, line, column, operand, size);
+        for (int index = 0; index < layout.Length;)
+            index = walk.PlaceEntry(index, 0, 0);
+        foreach (PlacedField field in walk.Fields)
+            AddInOrder(ref log, field.Conditions);
+        return [.. walk.Fields];
+    }
+
+    /// <summary>The index after the last entry subordinate to <paramref name="item"/>: the fields of a statement that names
+    /// <paramref name="item"/> are those whose item index is from <paramref name="item"/> up to this index.</summary>
+    public static int EndOf(ScreenFieldSpec[] layout, int item)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        int end = item + 1;
+        while (end < layout.Length && IsWithin(layout, end, item)) end++;
+        return end;
+    }
+
+    /// <summary>
+    /// The first two fields that overlap among the participating fields of <paramref name="item"/> and its subordinates whose
+    /// behavior has a flag of <paramref name="kind"/>: <see cref="ScreenBehavior.Output"/> for DISPLAY (§2023:14.9.11.4 GR13),
+    /// <see cref="ScreenBehavior.Input"/> for ACCEPT (§2023:14.9.1.4 GR22). The result holds two indexes into
+    /// <paramref name="fields"/>, the earlier field first, or (-1, -1) when no two overlap. Two fields overlap when they have a
+    /// character position of the terminal in common.
+    /// </summary>
+    public static (int Earlier, int Later) FindOverlap(ScreenFieldSpec[] layout, ReadOnlySpan<PlacedField> fields, int item,
+        ScreenBehavior kind)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        int end = EndOf(layout, item);
+        for (int later = 0; later < fields.Length; later++)
+        {
+            if (!TakesPart(layout, fields[later], item, end, kind)) continue;
+            for (int earlier = 0; earlier < later; earlier++)
+            {
+                if (TakesPart(layout, fields[earlier], item, end, kind) && Share(fields[earlier], fields[later]))
+                    return (earlier, later);
+            }
+        }
+        return (-1, -1);
+    }
+
+    /// <summary>Whether no LINE or COLUMN clause of the layout has an identifier operand: the positions are known at compile
+    /// time, apart from the statement's AT phrase and the terminal's size.</summary>
+    public static bool HasConstantPositions(ScreenFieldSpec[] layout)
+    {
+        ArgumentNullException.ThrowIfNull(layout);
+        foreach (ScreenFieldSpec entry in layout)
+        {
+            if (IsIdentifier(entry.Line) || IsIdentifier(entry.Column)) return false;
+        }
+        return true;
+    }
+
+    private static bool IsIdentifier(ScreenOperand operand) => operand.Kind != ScreenPositionKind.Absent && operand.Operand >= 0;
+
+    private static bool IsWithin(ScreenFieldSpec[] layout, int entry, int ancestor)
+    {
+        for (int at = layout[entry].Parent; at >= 0; at = layout[at].Parent)
+        {
+            if (at == ancestor) return true;
+        }
+        return false;
+    }
+
+    private static bool TakesPart(ScreenFieldSpec[] layout, PlacedField field, int item, int end, ScreenBehavior kind) =>
+        field.Participates && field.VisibleLength > 0 && field.Item >= item && field.Item < end
+        && (layout[field.Item].Behavior & kind) != 0;
+
+    private static bool Share(PlacedField a, PlacedField b) =>
+        a.Line == b.Line && a.Column < b.Column + b.VisibleLength && b.Column < a.Column + a.VisibleLength;
+
+    private static void AddInOrder(ref ScreenConditionLog log, ScreenConditions conditions)
+    {
+        log.Add(conditions & ScreenConditions.LineNumber);
+        log.Add(conditions & ScreenConditions.StartingColumn);
+        log.Add(conditions & ScreenConditions.ItemTruncated);
+    }
+
+    /// <summary>One walk over a layout: the running position and the fields placed so far.</summary>
+    private sealed class Walk(ScreenFieldSpec[] layout, long startLine, long startColumn, Func<int, long> operand, TerminalSize size)
+    {
+        private readonly Dictionary<int, long> _operands = [];
+
+        // The running position, in numbers of the screen record: the line of the preceding item and its last column.
+        private long _line = 1;
+        private long _lastColumn;
+
+        public List<PlacedField> Fields { get; } = [];
+
+        /// <summary>Place every occurrence of an entry and of its subordinates; answer the index after them.</summary>
+        public int PlaceEntry(int index, int occurrence1, int occurrence2)
+        {
+            int occurs = layout[index].Occurs;
+            if (occurs <= 1) return PlaceOccurrence(index, occurrence1, occurrence2);
+            int end = index + 1;
+            for (int occurrence = 1; occurrence <= occurs; occurrence++)
+            {
+                // The outer table is the first dimension (§2023:13.18.38.3 SR12 admits two).
+                end = occurrence1 == 0
+                    ? PlaceOccurrence(index, occurrence, 0)
+                    : PlaceOccurrence(index, occurrence1, occurrence);
+            }
+            return end;
+        }
+
+        private int PlaceOccurrence(int index, int occurrence1, int occurrence2)
+        {
+            ScreenFieldSpec entry = layout[index];
+            long line = entry.Line.Kind switch
+            {
+                ScreenPositionKind.Absolute => Value(entry.Line),
+                ScreenPositionKind.Plus => _line + Value(entry.Line),
+                ScreenPositionKind.Minus => _line - Value(entry.Line),
+                _ => _line,
+            };
+            long column = entry.Column.Kind switch
+            {
+                ScreenPositionKind.Absolute => Value(entry.Column),
+                ScreenPositionKind.Plus => _lastColumn + Value(entry.Column),
+                ScreenPositionKind.Minus => _lastColumn - Value(entry.Column),
+                _ => entry.Line.Kind == ScreenPositionKind.Absent ? _lastColumn + 1 : 1,
+            };
+
+            if (entry.IsGroup)
+            {
+                _line = line;
+                _lastColumn = column - 1;
+            }
+            else
+            {
+                Fields.Add(Field(index, occurrence1, occurrence2, entry.Size, line, ref column));
+                _line = line;
+                _lastColumn = column + entry.Size - 1;
+            }
+
+            int next = index + 1;
+            while (next < layout.Length && layout[next].Parent == index)
+                next = PlaceEntry(next, occurrence1, occurrence2);
+            return next;
+        }
+
+        /// <summary>The validity rules of one elementary item's position (§2023:13.18.35.4 GR14, §2023:13.18.14.4 GR18 and GR19).
+        /// A column number below 1 becomes 1 for this item and for the items placed after it.</summary>
+        private PlacedField Field(int index, int occurrence1, int occurrence2, int length, long line, ref long column)
+        {
+            var conditions = ScreenConditions.None;
+            bool participates = true;
+
+            long screenLine = startLine + line - 1;
+            if (line < 1 || screenLine < 1 || screenLine > size.Lines)
+            {
+                conditions |= ScreenConditions.LineNumber;
+                participates = false;
+            }
+
+            if (column < 1)
+            {
+                conditions |= ScreenConditions.StartingColumn;
+                column = 1;
+            }
+            long screenColumn = startColumn + column - 1;
+            if (screenColumn < 1)
+            {
+                conditions |= ScreenConditions.StartingColumn;
+                screenColumn = 1;
+            }
+            if (screenColumn > size.Columns)
+            {
+                conditions |= ScreenConditions.StartingColumn;
+                participates = false;
+            }
+
+            int visible = 0;
+            if (participates)
+            {
+                visible = (int)Math.Min(length, size.Columns - screenColumn + 1);
+                if (visible < length) conditions |= ScreenConditions.ItemTruncated;
+            }
+            return new PlacedField(index, occurrence1, occurrence2, Saturate(screenLine), Saturate(screenColumn), visible,
+                participates, conditions);
+        }
+
+        private long Value(ScreenOperand clause)
+        {
+            if (clause.Operand < 0) return clause.Constant;
+            if (!_operands.TryGetValue(clause.Operand, out long value))
+            {
+                value = operand(clause.Operand);
+                _operands.Add(clause.Operand, value);
+            }
+            return value;
+        }
+
+        private static int Saturate(long value) => (int)Math.Clamp(value, int.MinValue, int.MaxValue);
+    }
+}
