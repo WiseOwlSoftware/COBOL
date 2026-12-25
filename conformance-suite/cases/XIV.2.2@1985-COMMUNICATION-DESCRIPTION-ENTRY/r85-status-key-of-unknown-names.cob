@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-status-key-of-unknown-names
-      *> rules: [1985-GR-XIV.2.2.5-T1, 1985-GR-XIV.2.2.5-p1]
+      *> rules: [1985-GR-XIV.2.2.5-T1, 1985-GR-XIV.2.2.5-p1,
+      *>    1985-GR-XIV.3.6.4-4]
       *> accept: [85]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

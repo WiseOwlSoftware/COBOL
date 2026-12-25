@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb165_content_conformance
 *> rules: [SR-14.9.4.3-25, GR-14.9.4.4-3, GR-14.9.4.4-6,
-*>    GR-14.8.2.3.3-L2.2]
+*>    GR-14.8.2.3.3-L2.2, GR-14.8.2.3.3-L2.1]
 *> accept: [2002, 2023]
 *> source-format: free
 *>---

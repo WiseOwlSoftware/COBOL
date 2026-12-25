@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7903_rollback_open_state_of_several_files
-*> rules: [GR-14.9.36.4-3, GR-9.1.15-p8, GR-14.9.36.4-4]
+*> rules: [GR-14.9.36.4-3, GR-9.1.15-p8, GR-14.9.36.4-4,
+*>    GR-14.9.36.4-6]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3, A.4.7]
 *> source-format: free

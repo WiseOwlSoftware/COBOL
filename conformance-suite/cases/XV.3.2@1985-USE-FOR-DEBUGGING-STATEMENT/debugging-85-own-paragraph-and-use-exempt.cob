@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: debugging-85-own-paragraph-and-use-exempt
-      *> rules: [1985-SR-XV.3.2.3-4]
+      *> rules: [1985-SR-XV.3.2.3-4, 1985-SR-XV.3.2.3-5]
       *> accept: [85]
       *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
