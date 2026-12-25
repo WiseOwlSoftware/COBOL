@@ -134,7 +134,7 @@ internal sealed class UnitEmitters
         Call = new CallEmitter(Ctx, Places, Num, ecState, Ec, Move, Records, dispatchState, Ptr, Brackets, Statements, Debug);
         Transactions = new TransactionEmitter(Ctx, Places, SeqIo, Call);   // APPLY COMMIT, COMMIT, ROLLBACK; an item's area is the activation boundary's
         ReportSection = new ReportSectionEmitter(Ctx, Num, Places, Converter, Cond, ecState, Call);   // the REPORT SECTION's engines, over the activation boundary's image pair
-        ScreenSection = new ScreenSectionEmitter(Ctx, Num, Cond, NumericStore);   // the SCREEN SECTION's engines and the methods they call back
+        ScreenSection = new ScreenSectionEmitter(Ctx, Num, Cond, NumericStore, ecState);   // the SCREEN SECTION's engines and the methods they call back
         ScreenStatements = new ScreenStatementEmitter(Ctx, Num, NumericStore, Ec, ecState, Statements);
         ClauseSubscripts = new ClauseSubscriptMembers(Ctx, Statements, clauseSubscriptMembers);   // a clause operand's evaluated subscript, a member of the class
         if (Ctx.Tree is { } tree) tree.Places.EvaluatedPosition = ClauseSubscripts.Call;

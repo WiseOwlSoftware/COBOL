@@ -612,7 +612,7 @@ stand on its row's citation.
 ⛔ **WHERE A DECLARED FREE WORD'S USER-WORD READING FAILS, ITS KEYWORD IS PUT BACK, SO A LATER CONSTRUCT'S EDITION REFUSAL
 STAYS REACHABLE.** The union grammar spells a construct at the editions that lack it so its named
 refusal can answer, and a gated word that heads or begins such a construct is free exactly there. Retyped with the rest,
-`01 SCREEN LINE 1.` in a COBOL-85 SCREEN SECTION made the header COBOL0001 "unexpected 'SCREEN'" instead of COBOL1560;
+`01 SCREEN LINE 1.` in a COBOL-85 SCREEN SECTION made the header COBOL0001 "unexpected 'SCREEN'" instead of the section's COBOL0900;
 `01 TYPEDEF PIC X.` made `01 T PIC X TYPEDEF.` at 85 COBOL1941 "'TYPEDEF' is not a clause" instead of the clause's COBOL0900;
 a FACTORY paragraph header drew COBOL5506; and every clause and paragraph a closed format's list opens with a gated word
 (the USAGE words, BASED, ALIGNED, GROUP-USAGE, PROPERTY, CONSTANT RECORD, the FD's FORMAT and LABEL, SHARING, PADDING,
@@ -924,22 +924,19 @@ token-level gate never retypes it and the declaration half carries the whole job
 reservation-gated one included — is a **one-line JSON edit**; the lexer HashSet, the two parser rules, and the
 reserved-word funnel cannot silently disagree.
 
-⛔ **A DECLINED MODULE TOKENIZES ITS WORDS, AND OWES EVERY ONE OF THEM A `nameSlot` ROW.** This
-compiler declines Annex A.4.2 (screen handling) by TOKENIZING the module's words, so the refusal can name itself
-(COBOL1560 / COBOL1707) instead of drawing a generic parse error — but §2023:8.3.2.1 SR3 ("Context-sensitive
+⛔ **THE SCREEN MODULE TOKENIZES ITS WORDS, AND OWES EVERY ONE OF THEM A `nameSlot` ROW.** The lexer has a
+token for each word of Annex A.4.2 (screen handling) — but §2023:8.3.2.1 SR3 ("Context-sensitive
 words may be used as user-defined words and system-names in contexts other than the language construct in which
 they are defined") means a lexer token is not a reservation, and the fifteen §2023:8.10 screen words are legal
 user-defined words at EVERY edition while the seven §2023:8.9 ones (COL, COLS, COLUMN, COLUMNS, CRT, CURSOR, SCREEN)
-are barred only where §2023:8.9 reserves them — all but COLUMN from 2002. Declining a module may cost the user its
-constructs; it may never cost the user its words. So each of the 22 carries a `nameSlot` row and the §2023:8.9 seven
+are barred only where §2023:8.9 reserves them — all but COLUMN from 2002. A module's tokens may never cost the
+user its words. So each of the 22 carries a `nameSlot` row and the §2023:8.9 seven
 ride the derived gate above, and the SPECIAL-NAMES pair is gated the other way too: `crtStatusClause` /
 `cursorClause` are `{reservedHere("CRT")}?` / `{reservedHere("CURSOR")}?`, so `SPECIAL-NAMES. CURSOR IS FOO.` at
 `--std 85` stays the §2023:12.3.7 implementor-switch entry it is instead of drawing a screen verdict.
 **The population is DERIVED, never listed** (CLAUDE.md rule 5): it is `CobolScreen.g4` plus the SPECIAL-NAMES screen
 clauses, joined against `CobolLexer.g4`'s single-literal tokens, keeping what §2023:8.9 leaves free at ≥ 1 edition.
-Every member has a `nameSlot` row, and every rule `ScreenFacility` refuses — read off its `Report*` context-parameter
-types — is either in `CobolScreen.g4`, in the named external pair, a `screenClause` alternative shared with the data
-description entry, or explicitly excluded. The same shape is what any future declined module owes its words.
+Every member has a `nameSlot` row. The same shape is what any module that tokenizes its words owes them.
 
 **3.3b SUBSCRIPT-mode vocabulary (D9 partial).** The SUBSCRIPT mode stays (the `x(i)` vs `(a+b)`
 disambiguation genuinely needs lexer-mode context and cannot be cleanly expressed in the parser given
@@ -3135,13 +3132,14 @@ out where syntax can (a literal, function-identifier, inline-invocation or secon
 `Format.Unprinted`); the positioning phrase proves it (`Format.ProvedBy`); and a statement that writes neither holds
 the format only PRESUMED, so a phrase joins it only when no enclosing open statement may take the phrase at the target
 edition by any reading — the superset reading's rule. A legal program never loses a phrase this way (after a device
-ACCEPT / DISPLAY a phrase is an enclosing statement's or the program is in error), and an inner screen statement that
-yields its phrase is still refused by name (Annex A.4.2 is declined: `AcceptDisplayBinder.ScreenFormatOf`). A top-level
+ACCEPT / DISPLAY a phrase is an enclosing statement's or the program is in error). An inner screen statement without
+the positioning phrase yields its phrase to an enclosing statement that may take it, where §2023:14.5.3.3 makes it the
+phrase of the inner statement: a departure, until the presumed reading is a parse-time screen-name test. A top-level
 statement whose presumed phrase reaches the binder with an operand that proves to be no screen-name is named COBOL2269 by
-`AcceptDisplayBinder.DeviceFormatPhrase` (Format 1 prints no exception phrase), never COBOL1707. The phrases
+`AcceptDisplayBinder.DeviceFormatPhrase` (Format 1 prints no exception phrase). The phrases
 were once bound to the positioning phrase instead (a rule `screenTail`) to stop that stealing, which left the legal
-unpositioned `ACCEPT screen-name-1 ON EXCEPTION …` a parse error where COBOL1707 belongs. Should the screen module ever
-be claimed, the presumed reading must become a parse-time screen-name test, scoped per program.
+unpositioned `ACCEPT screen-name-1 ON EXCEPTION …` a parse error. The presumed reading must become a parse-time
+screen-name test, scoped per program.
 One consequence for error recovery: an owner's `conditionalPhrases` is entered, and so added to the tree, even when no
 phrase is written, so a hint that asks which construct ENDED just before the offending token descends through
 `ParseTreeTail.LastWrittenRuleChild` (ACCEPT … FROM / DISPLAY … UPON's mnemonic suffix, SEARCH ALL's second WHEN),

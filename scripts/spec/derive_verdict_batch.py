@@ -2,7 +2,7 @@
 """Emit a verdict BATCH FILE from a `derived-verdicts` selector — the Python half of the shared predicate.
 
     python scripts/spec/derive_verdict_batch.py --list
-    python scripts/spec/derive_verdict_batch.py screen-handling-only oo-optional-items-only -o batch.json
+    python scripts/spec/derive_verdict_batch.py standard-binary-only oo-optional-items-only -o batch.json
     python scripts/spec/derive_verdict_batch.py --all -o out/a4-derived.json --notes-from decision
     python scripts/spec/derive_verdict_batch.py --self-test   # prove every ARM FIELD can fail
 

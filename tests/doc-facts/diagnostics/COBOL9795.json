@@ -5,7 +5,7 @@
       "source": "catalog",
       "id": "screen-items-overlap",
       "severity": "warning",
-      "title": "Two items of a screen record whose LINE and COLUMN operands are all integers occupy the same character position, so every DISPLAY or ACCEPT of both sets the EC-SCREEN-FIELD-OVERLAP exception condition to exist (ISO §2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). The program is legal: the later item is shown over the earlier.",
+      "title": "An ACCEPT or DISPLAY screen statement names an entry that holds two items at the same character position, in a screen record whose LINE and COLUMN operands are all integers, so the statement sets the EC-SCREEN-FIELD-OVERLAP exception condition to exist each time it is executed (ISO §2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). The program is legal: the later item is shown over the earlier. Two items at one position that are shown by statements of their own draw no warning.",
       "rule": "ISO §2023:14.9.11.4 GR13 / §2023:14.9.1.4 GR22",
       "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
     }

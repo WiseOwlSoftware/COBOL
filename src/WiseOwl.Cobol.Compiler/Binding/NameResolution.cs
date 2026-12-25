@@ -87,7 +87,7 @@ internal sealed class NameResolution(ReferenceResolver refs, DataBinder data)
         // declaration's own error is the one diagnostic; the reference answers for its statement through the refusal ledger
         // and reports nothing more. A refusal the ledger does not hold is left to the statement funnel's COBOL2362 net.
         // A screen-name of a bound section is no such consequence: it is reported below as a name that is no data item.
-        object? refusedSection = nonData is { Kind: DeclarationKind.ScreenEntry } ? data.Symbols.DataNames.DeclinedScreenSection : null;
+        object? refusedSection = nonData is { Kind: DeclarationKind.ScreenEntry } ? data.Symbols.DataNames.RefusedScreenSectionOf(name) : null;
         if (refusedSection is not null || nonData is { Kind: DeclarationKind.ConstantName, DeclarationRefused: true })
         {
             if (refs.ReportOnce(dref))

@@ -196,6 +196,14 @@ internal sealed class LiveProcess : IDisposable
         _process.StandardInput.Flush();
     }
 
+    /// <summary>Write <paramref name="text"/> to the program's stdin as it is, with no line end added: the keys of a screen
+    /// <c>ACCEPT</c>, or a part of a line.</summary>
+    public void SendText(string text)
+    {
+        _process.StandardInput.Write(text);
+        _process.StandardInput.Flush();
+    }
+
     public bool HasExited => _process.HasExited;
 
     /// <summary>The operating-system process id.</summary>

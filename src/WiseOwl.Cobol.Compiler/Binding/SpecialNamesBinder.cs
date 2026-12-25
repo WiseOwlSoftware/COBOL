@@ -246,17 +246,17 @@ public sealed partial class SpecialNamesBinder
                 // symbolic-character operand's VALUE is declared by that clause, wherever it stands in the source.
                 if (entry.currencySignClause() is { } cur) { currencyClauses.Add(cur); continue; }
                 // §2023:12.3.7 CURSOR / CRT STATUS (Annex A.4.2 item 25): each clause is kept for the pass that resolves its
-                // data-name once the unit's data items are declared (ScreenSpecialNameClauses). At an edition without the
-                // clause its gate is the one report (special-names-cursor-2002, special-names-crt-status-2002;
-                // VersionConformancePass), and nothing is kept.
+                // data-name once the unit's data items are declared (ScreenSpecialNameClauses). COBOL-85 has neither
+                // clause and reserves neither CRT nor CURSOR (§2023:8.9 reserves them from 2002), so the parser reads
+                // neither clause there: CURSOR IS is an implementor-name entry and CRT STATUS is no clause (COBOL1970).
                 if (entry.cursorClause() is { } curs)
                 {
-                    if (!Edition.GateRefuses(Constructs.SpecialNamesCursor2002)) ScreenSpecialNameClauses.Write(_host, curs, null);
+                    ScreenSpecialNameClauses.Write(_host, curs, null);
                     continue;
                 }
                 if (entry.crtStatusClause() is { } crt)
                 {
-                    if (!Edition.GateRefuses(Constructs.SpecialNamesCrtStatus2002)) ScreenSpecialNameClauses.Write(_host, null, crt);
+                    ScreenSpecialNameClauses.Write(_host, null, crt);
                     continue;
                 }
                 if (entry.implementorSwitchEntry() is { } sw) BindImplementorNameEntry(sw);
