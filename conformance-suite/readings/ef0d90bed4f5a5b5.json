@@ -1,13 +1,18 @@
 {"rule-digest": "ef0d90bed4f5a5b5",
  "parts": [
-  {"id": "class", "text": "argument-1 is of class alphabetic, alphanumeric or national", "observable": "yes", "restricts": "yes"},
-  {"id": "length", "text": "argument-1 is at least one character position long", "observable": "yes", "restricts": "no"}],
+  {"id": "alphabetic", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "an argument of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "length", "text": "an argument of at least one character position is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_45_2-1", "test-digest": "ff93fdb45dde64a3", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_78_4-1", "test-digest": "6f5b51b7d23347a1", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "lower-case-numeric-argument", "test-digest": "0b87206b9cace72f", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5622-reverse-zero-length-2002", "test-digest": "2709231d4182d21f", "shows": ["length"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5622-upper-lower-zero-length-2002", "test-digest": "647cd50f62b6e9de", "shows": ["length"], "how": "read", "reader": "sonnet", "places": 2},
-  {"test": "reverse-numeric-argument", "test-digest": "a3644a2641b56305", "shows": ["class"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_case_reverse_zero_length", "test-digest": "5b77dcb9b28163a6", "shows": ["length"], "how": "read", "reader": "sonnet", "places": 3},
-  {"test": "upper-case-numeric-argument", "test-digest": "15dcf55e4eb0dada", "shows": ["class"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_45_2-1", "test-digest": "ff93fdb45dde64a3", "shows": ["alphabetic", "alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "RV-15_78_4-1", "test-digest": "6f5b51b7d23347a1", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "character_arguments_of_the_character_functions", "test-digest": "360b6d756b4f047d", "shows": ["alphanumeric"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "character_functions_by_the_class_of_the_argument", "test-digest": "913a09993de475ad", "shows": ["alphabetic", "national", "length"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "lower-case-numeric-argument", "test-digest": "0b87206b9cace72f", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "pb5622-reverse-zero-length-2002", "test-digest": "2709231d4182d21f", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "pb5622-upper-lower-zero-length-2002", "test-digest": "647cd50f62b6e9de", "shows": ["length"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "reverse-numeric-argument", "test-digest": "a3644a2641b56305", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "suite14_case_reverse_zero_length", "test-digest": "5b77dcb9b28163a6", "shows": ["length"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "upper-case-numeric-argument", "test-digest": "15dcf55e4eb0dada", "shows": ["class"], "how": "read", "reader": "opus"}]}

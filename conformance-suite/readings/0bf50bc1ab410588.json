@@ -1,9 +1,14 @@
 {"rule-digest": "0bf50bc1ab410588",
  "parts": [
-  {"id": "zero", "text": "conforming content gives 0", "observable": "yes", "restricts": "no"},
-  {"id": "position", "text": "otherwise the position of the first character in error", "observable": "yes", "restricts": "no"},
-  {"id": "incomplete", "text": "otherwise LENGTH + 1", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "a) content that conforms to the argument rules of NUMVAL-C gives 0", "observable": "yes", "restricts": "no"},
+  {"id": "first-error", "text": "b) otherwise the position of the first character in error", "observable": "yes", "restricts": "no"},
+  {"id": "after-spaces", "text": "b) NOTE 1: spaces inside a string of numeric characters: the first nonspace after them", "observable": "yes", "restricts": "no"},
+  {"id": "long", "text": "b) NOTE 2: more than 31 digits: the 32nd digit", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length", "text": "c) NOTE: a zero-length argument-1 gives LENGTH + 1, that is 1", "observable": "yes", "restricts": "no"},
+  {"id": "only-spaces", "text": "c) NOTE: only spaces give LENGTH + 1", "observable": "yes", "restricts": "no"},
+  {"id": "incomplete", "text": "c) NOTE: valid but incomplete characters give LENGTH + 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "ed77514c7ddf8d21", "shows": ["position"], "how": "read", "reader": "sonnet"},
-  {"test": "pb9181_test_numval_c_partly_matching_currency", "test-digest": "f902a9ea84a14ab6", "shows": ["position", "incomplete"], "how": "read", "reader": "sonnet"},
-  {"test": "test_numval_c_of_national_arguments", "test-digest": "bda3f8f1a1390956", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"}]}
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["zero", "first-error", "after-spaces", "only-spaces"], "how": "read", "reader": "opus"},
+  {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "b9b54f9cf41b3da4", "shows": ["long"], "how": "read", "reader": "opus"},
+  {"test": "pb9181_test_numval_c_partly_matching_currency", "test-digest": "f902a9ea84a14ab6", "shows": ["first-error", "incomplete"], "how": "read", "reader": "opus"},
+  {"test": "test_numval_c_of_national_arguments", "test-digest": "2a6a395518f3d055", "shows": ["zero", "first-error", "zero-length", "incomplete"], "how": "read", "reader": "opus"}]}

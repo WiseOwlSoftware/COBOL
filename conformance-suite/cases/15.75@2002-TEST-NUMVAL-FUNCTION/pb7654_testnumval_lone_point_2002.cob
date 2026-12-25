@@ -16,6 +16,8 @@
       *>   C " .5 -"          -> 0 (the control conforms)
       *> D NUMVAL(" . 5") raises EC-ARGUMENT-FUNCTION (§2002:15.2; the
       *> declarative runs); E NUMVAL(" .5 -") is -0.50.
+      *> Z the argument G has no element, so it is zero-length, which
+      *> NOTE 3 of §2002:15.75.3 RV1 names: LENGTH + 1, that is 1.
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7654C.
@@ -26,6 +28,9 @@
        01 R-E PIC ZZ9.
        01 V   PIC S9V99 VALUE 9.99.
        01 V-E PIC -9.99.
+       01 N   PIC 9 VALUE 0.
+       01 G.
+          05 C PIC X OCCURS 0 TO 5 TIMES DEPENDING ON N.
        PROCEDURE DIVISION.
        DECLARATIVES.
        ARG-ERR SECTION.
@@ -54,4 +59,7 @@
            COMPUTE V = FUNCTION NUMVAL(" .5 -")
            MOVE V TO V-E
            DISPLAY "E " V-E
+           MOVE FUNCTION TEST-NUMVAL(G) TO R
+           MOVE R TO R-E
+           DISPLAY "Z " R-E
            STOP RUN.

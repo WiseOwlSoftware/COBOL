@@ -1,10 +1,16 @@
 {"rule-digest": "681006d678e8f588",
  "parts": [
-  {"id": "rule", "text": "argument-1 is a data item of class alphabetic, alphanumeric or national", "observable": "yes", "restricts": "yes"}],
+  {"id": "alph", "text": "an alphabetic data item", "observable": "yes", "restricts": "no"},
+  {"id": "alnum", "text": "an alphanumeric data item", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national data item", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "a literal is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "class", "text": "an item of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-AR-15_89_2-1-legal", "test-digest": "7beb6e3610870b94", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "2014-RV-15_89_3-1", "test-digest": "d109e0e2f359f084", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb7276_trim_data_item_argument_1", "test-digest": "2fc702db96161cea", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "trim-literal-argument-1", "test-digest": "e821295a11c89edc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "trim-numeric-argument-1", "test-digest": "4e856ea405290cc0", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-AR-15_89_2-1-legal", "test-digest": "7beb6e3610870b94", "shows": ["alph"], "how": "read", "reader": "opus"},
+  {"test": "2014-RV-15_89_3-1", "test-digest": "d109e0e2f359f084", "shows": ["alnum", "nat"], "how": "read", "reader": "opus"},
+  {"test": "data_items_as_argument_1_of_trim", "test-digest": "89ceacafc949429f", "shows": ["alnum"], "how": "read", "reader": "opus"},
+  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["alnum"], "how": "read", "reader": "opus"},
+  {"test": "pb7276_trim_data_item_argument_1", "test-digest": "2fc702db96161cea", "shows": ["alnum"], "how": "read", "reader": "opus"},
+  {"test": "trim-literal-argument-1", "test-digest": "e821295a11c89edc", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "trim-numeric-argument-1", "test-digest": "4e856ea405290cc0", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "trim_without_argument_2_by_the_class_of_argument_1", "test-digest": "73f9f13885c7874d", "shows": ["alph", "alnum", "nat"], "how": "read", "reader": "opus"}]}

@@ -5,5 +5,5 @@
   {"id": "minus", "text": "a minus sign makes the value negative", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_54_3-3", "test-digest": "ca6d1233b382293c", "shows": ["cr", "db", "minus"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_signs_and_letters", "test-digest": "92a6ba2bd09a7857", "shows": ["cr", "db", "minus"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_signs_and_letters", "test-digest": "44d9000e4135d33d", "shows": ["cr", "db", "minus"], "how": "read", "reader": "sonnet"},
   {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["cr", "minus"], "how": "read", "reader": "sonnet"}]}

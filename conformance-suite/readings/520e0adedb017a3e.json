@@ -2,5 +2,5 @@
  "parts": [
   {"id": "atleastone", "text": "ALL must give at least one argument, else the result is undefined", "observable": "no", "restricts": "no", "clause": "§2002:15.2", "quote": "otherwise the result of the reference to the function-identifier is undefined"}],
  "pairs": [
-  {"test": "1989-AR-A_2_2-p4", "test-digest": "f0c8c70b3e3f5eda", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "1989-AR-A_2_2-p4", "test-digest": "ae8d697bfe1168f6", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": [], "how": "read", "reader": "sonnet"}]}

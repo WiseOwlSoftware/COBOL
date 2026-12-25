@@ -1,6 +1,8 @@
 {"rule-digest": "c90b6275b8b5ee0f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "argument-1 alone", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "argument-1 and argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "three", "text": "the three arguments", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-15_81_1", "test-digest": "70280d637e3a0656", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-FMT-15_81_1-2", "test-digest": "f7bf06ae4bf0d5a9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-15_81_1", "test-digest": "70280d637e3a0656", "shows": ["three"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-15_81_1-2", "test-digest": "f7bf06ae4bf0d5a9", "shows": ["one", "two", "three"], "how": "read", "reader": "opus"}]}

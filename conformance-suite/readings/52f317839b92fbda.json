@@ -1,11 +1,15 @@
 {"rule-digest": "52f317839b92fbda",
  "parts": [
-  {"id": "accepted", "text": "zero and positive integers are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "zero is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "positive", "text": "a positive integer is accepted", "observable": "yes", "restricts": "no"},
   {"id": "negative", "text": "a negative value is an incorrect argument", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "an argument-1 with a fraction is refused", "observable": "yes", "restricts": "yes"},
   {"id": "seed", "text": "the value is the seed of the sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_62_2-2", "test-digest": "44b79d3b5e723d74", "shows": ["accepted", "seed"], "how": "read", "reader": "sonnet"},
-  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["accepted", "negative"], "how": "read", "reader": "sonnet"},
-  {"test": "g2rnd02-random-seed-class-and-domain", "test-digest": "5b54a5510904ddc5", "shows": ["accepted", "negative", "seed"], "how": "read", "reader": "sonnet"},
-  {"test": "pb636_random_total_seed", "test-digest": "e2cd6971678046a5", "shows": ["accepted", "negative", "seed"], "how": "read", "reader": "sonnet"},
-  {"test": "random_is_at_least_zero_and_less_than_one", "test-digest": "bf888c396306310e", "shows": ["accepted", "seed"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_62_2-2", "test-digest": "44b79d3b5e723d74", "shows": ["zero", "positive", "seed"], "how": "read", "reader": "opus"},
+  {"test": "argument_values_the_numeric_functions_exclude", "test-digest": "ca2f016fab92f0f1", "shows": ["zero", "negative"], "how": "read", "reader": "opus"},
+  {"test": "g2rnd02-random-seed-class-and-domain", "test-digest": "5b54a5510904ddc5", "shows": ["zero", "positive", "negative", "seed"], "how": "read", "reader": "opus"},
+  {"test": "g2rnd04-random-noninteger-seed", "test-digest": "e4226f5f0d85047e", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "g2rnd04_random_integer_seed_control", "test-digest": "5acae1630eaa7502", "shows": ["positive"], "how": "read", "reader": "opus"},
+  {"test": "pb636_random_total_seed", "test-digest": "e2cd6971678046a5", "shows": ["zero", "positive", "negative", "seed"], "how": "read", "reader": "opus"},
+  {"test": "random_is_at_least_zero_and_less_than_one", "test-digest": "bf888c396306310e", "shows": ["zero", "positive", "seed"], "how": "read", "reader": "opus"}]}
