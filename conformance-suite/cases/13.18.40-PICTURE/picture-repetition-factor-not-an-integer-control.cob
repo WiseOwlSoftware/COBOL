@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: picture-repetition-factor-not-an-integer-control
-      *> rules: [2014-SR-13.18.40.2-6, SR-13.18.40.3-6]
-      *> accept: {from: 2014}
+      *> rules: [2014-SR-13.18.40.2-6, SR-13.18.40.3-6,
+      *>    2002-SR-13.16.38.2-7, 2002-SR-13.9.2-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of picture-repetition-factor-not-an-integer: the
