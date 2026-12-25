@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: r02_cancel_of_a_program_that_contains_an_active_program
-      *> rules: [2002-GR-14.8.5.3-5, 2014-GR-14.9.5.3-5,
-      *>    GR-14.9.5.4-5]
+      *> rules: [2002-GR-14.8.5.3-5, 2014-GR-14.9.5.3-5, GR-14.9.5.4-5,
+      *>    GR-14.6.2.2-p4]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
@@ -21,7 +21,10 @@
       *> is not canceled: its counter, 1 before the statement, is still
       *> 1 on the return and 2 at the next call. A canceled program
       *> would be in its initial state and count 1 again. The last
-      *> CANCEL, made when nothing is active, does cancel it.
+      *> CANCEL, made when nothing is active, does cancel it: the
+      *> EXIT PROGRAM statement has ended the active state of OWN02CB
+      *> (§2023:14.6.2.2). Were it still active, the program would not
+      *> be canceled and its count would go on.
        >>TURN EC-PROGRAM-CANCEL-ACTIVE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OWN02CA.

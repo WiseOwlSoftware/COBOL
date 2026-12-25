@@ -1,8 +1,7 @@
       *>--- conformance-case
       *> id: perform-times-alphanumeric-identifier
       *> rules: [1985-SR-VI.6.21.3-4, 2002-SR-14.8.27.2-2,
-      *>    2014-SR-14.9.27.2-2, SR-14.9.28.3-2, 2002-SR-5.4-2,
-      *>    2014-SR-5.5-2, SR-5.5-2]
+      *>    2014-SR-14.9.27.2-2, SR-14.9.28.3-2]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: perform-times-noninteger-identifier-control
       *> source-format: fixed

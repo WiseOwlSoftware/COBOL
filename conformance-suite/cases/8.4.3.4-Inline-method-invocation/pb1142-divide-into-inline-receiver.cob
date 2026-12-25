@@ -1,7 +1,6 @@
 *>--- conformance-case
 *> id: pb1142-divide-into-inline-receiver
-*> rules: [2002-SR-8.4.2.4.2-1, 2014-SR-8.4.2.4.2-1,
-*>    SR-8.4.3.4.3-1, FMT-14.9.26.2]
+*> rules: [2002-SR-8.4.2.4.2-1, 2014-SR-8.4.2.4.2-1, SR-8.4.3.4.3-1]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb1142-divide-into-inline-receiver-control
 *> source-format: free

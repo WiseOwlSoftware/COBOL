@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-14_9_35_3-6
-      *> rules: [SR-14.9.35.3-6, 2014-SR-14.9.33.2-5]
-      *> accept: {from: 2014}
+      *> rules: [SR-14.9.35.3-6, 2014-SR-14.9.33.2-5,
+      *>    2002-SR-14.8.33.2-6]
+      *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35, A.4.13]
       *> source-format: fixed
       *>---
@@ -13,8 +14,8 @@
       *> The rule holds "If record-name-1 is specified". The last
       *> REWRITE has the FILE phrase instead: WA is alphabetic, which no
       *> MOVE stores in the numeric record R2, but it is a valid sending
-      *> operand of a MOVE, which is all that §2023:14.9.35.3 SR10 and
-      *> §2014:14.9.33.2 SR9 a) ask. A compiler that checks it against
+      *> operand of a MOVE, which is all that §2023:14.9.35.3 SR10,
+      *> §2014:14.9.33.2 SR9 a) and §2002:14.8.33.2 SR10 a) ask. A compiler that checks it against
       *> the record of the file refuses the program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWFROM.

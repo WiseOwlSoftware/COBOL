@@ -47,6 +47,14 @@
       *> first operand: PB matches the last operand and the PA behind
       *> it the one before (a cycle that goes on with the next operand
       *> after a match: ca).
+      *> 17, b): a partial word matches the leftmost (LEADING) or the
+      *> rightmost (TRAILING) characters alone; LX stands last in LA-LX
+      *> and TX first in TX-TB, so neither is replaced (else: ac).
+      *> 18, c) 3: the equivalence holds for a partial word too: px-
+      *> matches the leftmost characters of PX-LX (unmatched: 0).
+      *> 19, c) 3: a hexadecimal format is not excepted, so NX"004a"
+      *> matches NX"004A" (unmatched: the content is the character of
+      *> that code and not z).
       *> 15, SR1: a COPY statement is no part of a literal; the
       *> characters stay as they are.
        IDENTIFICATION DIVISION.
@@ -74,6 +82,8 @@
        01 PA PIC X VALUE "a".
        01 PB PIC X VALUE "b".
        01 PC PIC X VALUE "c".
+       01 PX-LX PIC X VALUE "0".
+       01 NJ PIC N.
        PROCEDURE DIVISION.
        MAIN-P.
            COPY CPYMATCH REPLACING
@@ -91,6 +101,8 @@
                =="ABC"== BY =="xyz"==
                ==N"AB"== BY ==N"zz"==
                ==PA== BY ==PB==
-               ==PB== BY ==PC==.
+               ==PB== BY ==PC==
+               LEADING ==px-== BY ==LA-==
+               ==NX"004a"== BY ==N"z"==.
            DISPLAY "15 " "COPY CPYMATCH. END".
            STOP RUN.
