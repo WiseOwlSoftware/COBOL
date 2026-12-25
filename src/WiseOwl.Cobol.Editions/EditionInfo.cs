@@ -125,6 +125,11 @@ public readonly partial record struct EditionInfo
     /// and "Literal-1 shall not be a zero-length literal" (§2014:13.18.25.2 SR5). §2002:13.16.23.2 has neither.</summary>
     public bool ScreenOperandRulesOf2014 => Year >= 2014;
 
+    /// <summary>The edition has screen handling: the Screen Section, the screen formats of ACCEPT and DISPLAY and the SPECIAL-NAMES
+    /// clauses CURSOR and CRT STATUS begin in COBOL-2002 (§2002:13.8, §2002:14.8.1, §2002:12.2.6); §1985:VI.4.5.2 lists the sections of
+    /// the 1985 Data Division, and the Screen Section is not among them.</summary>
+    public bool HasScreenHandling => Year >= 2002;
+
     /// <summary>⛔ WHETHER TWO EQUIVALENT TYPE DECLARATIONS NEED THE SAME STRONG PHRASE AND EXTERNAL CLAUSE: COBOL-2023 makes it a
     /// conjunct of the equivalence ("Two type declarations are considered equivalent when they have the same type-name, both have the
     /// same presence or absence of the EXTERNAL clause and the STRONG phrase, and for each elementary item", §2023:8.5.3.1), so a STRONG
