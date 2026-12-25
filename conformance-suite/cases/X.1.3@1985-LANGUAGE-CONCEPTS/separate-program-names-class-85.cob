@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: separate-program-names-class-85
-      *> rules: [1985-SR-X.1.3.8-p5, 1985-SR-X.1.3.8-L4.2,
-      *>    1985-GR-VI.4.5.4-1]
+      *> rules: [1985-SR-X.1.3.8-p5, 1985-GR-VI.4.5.4-1,
+      *>    1985-SR-X.1.3.8-L4.2]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85], why: "the source text
+      *>    has the class condition and no such class-name"}
       *> control: separate-program-names-class-85-control
       *>---
       *> §1985:X.1.3.8 p5: "may be referenced only by statements and

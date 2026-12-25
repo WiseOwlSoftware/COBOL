@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: r85-move-odo-lengths
-      *> rules: [1985-GR-VI.6.19.4-2, 1985-GR-VI.5.8.4-3,
-      *>    1985-GR-VI.6.19.4-5]
+      *> rules: [1985-GR-VI.6.19.4-2, 1985-GR-VI.6.19.4-5,
+      *>    1985-GR-VI.5.8.4-3]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -17,6 +17,12 @@
       *> RECEIVER: N is 1, then takes 3, so G receives three characters,
       *> 3 and two spaces. A length evaluated before the first move
       *> leaves the B and C of G.
+      *> GR5: the areas of a group move are filled without consideration
+      *> for the items in them "except as noted in the OCCURS clause":
+      *> "only that part of the table area that is specified by the
+      *> value of the data item referenced by data-name-1 at the start
+      *> of the operation will be used" (§1985:VI.5.8.4 GR3a). SENDER
+      *> fails if G is moved with its largest length, 2BCDE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MVODOL.
        DATA DIVISION.

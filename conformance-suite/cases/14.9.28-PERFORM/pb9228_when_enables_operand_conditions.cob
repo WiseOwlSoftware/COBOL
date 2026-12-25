@@ -2,7 +2,7 @@
 *> id: pb9228_when_enables_operand_conditions
 *> rules: [GR-14.9.28.4-14, GR-8.4.3.2.4-6, GR-14.6.13.1.3-4,
 *>    GR-14.6.13.1.1-p6, GR-14.6.13.1.1-p9,
-      *>    GR-14.9.28.4-17]
+*>    GR-14.9.28.4-17]
 *> accept: {from: 2023}
 *> requires: [A.3-46]
 *> source-format: free
