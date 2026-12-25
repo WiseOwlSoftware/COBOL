@@ -1,21 +1,17 @@
       *>--- conformance-case
       *> id: pb452-set-content-sign-required
       *> rules: [GR-14.9.39.4-32, 2014-SR-14.9.35.2-31]
-      *> flag: {kind: syntax, at: {from: 2014}, why: "the violation is
-      *>    in the words the source writes"}
-      *> control: pb452-set-content-sign-required-control
       *> requires: [A.3-16]
       *> source-format: fixed
+      *> portable: unverified
       *>---
-      *> ISO 1989:2023 14.9.39.3 SR31 a): "If FARTHEST-FROM-ZERO is specified, and identifier-14 describes a
-      *> signed numeric item for which the absolute value of the positive value farthest from zero is different
-      *> from the absolute value of the negative value farthest from zero, the SIGN phrase shall be specified."
-      *> A PIC S9(4) COMP-5 item owns its 2-byte container's whole two's-complement range (CONFORMANCE.md DOC-A.1-208),
-      *> -32768 .. 32767, so |min| is not |max| and GR32 a)'s "the value farthest away from zero permitted by the
-      *> specifications of identifier-14" names two different magnitudes. COBOL1939 (kb/Work PB452).
-      *> The same statement WITH the phrase is legal and appears in 2014/pb452_set_content_numeric lines K and L.
-      *> Rejected at 2014 and 2023 only because the format itself is a 2014 addition: below that the statement
-      *> draws the introduction diagnostic COBOL0900 instead (constructs.json set-numeric-content-2014).
+      *> NOT PORTABLE: the minimum range of BINARY-SHORT SIGNED is
+      *>    symmetric, and "The implementor may allow a wider range"
+      *>    (§2023:13.18.60.4 GR11), so the implementor decides whether
+      *>    the two values farthest from zero differ in absolute value.
+      *> §2023:14.9.39.3 SR31 a), §2014:14.9.35.2 SR31 b). Where they
+      *> differ, the SIGN phrase shall be specified. In WiseOwl COBOL
+      *> they are -32768 and 32767 (docs/CONFORMANCE.md DOC-A.1-208).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB452SIGNREQUIRED.
        DATA DIVISION.
@@ -23,6 +19,6 @@
        01 WS-BINARY USAGE BINARY-SHORT SIGNED.
        PROCEDURE DIVISION.
        MAIN-PARA.
-<<         SET CONTENT OF WS-BINARY TO FARTHEST-FROM-ZERO
+           SET CONTENT OF WS-BINARY TO FARTHEST-FROM-ZERO
            DISPLAY "DONE"
            STOP RUN.

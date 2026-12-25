@@ -1,16 +1,16 @@
-*>--- conformance-case
-*> id: pb665-set-address-of-untyped-from-restricted
-*> rules: [SR-14.9.39.3-19, 2014-SR-14.9.35.2-19]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB665. ISO 14.9.39.3 SR19, last sentence: "If identifier-6 references a restricted data-pointer, either
-      *> identifier-5 shall reference a data-pointer restricted to the same type or data-name-1 shall be a typed item of the
-      *> type to which identifier-6 is restricted." SET ADDRESS OF names no identifier-5, so data-name-1 shall be that typed
-      *> item: the untyped window W (from the pointer PS and from ADDRESS OF HOLDER, the other spelling of identifier-6)
-      *> and R3, typed to a DIFFERENT, weakly-typed type, are each refused COBOL0869 ("third sentence"). The
-      *> conforming spelling (R2, TYPE T-REC) and a plain pointer sender (PL) are legal and are the positive golden
-      *> 2002/pb665_restricted_pointer_conforming.
+      *>--- conformance-case
+      *> id: pb665-set-address-of-untyped-from-restricted
+      *> rules: [SR-14.9.39.3-19, 2014-SR-14.9.35.2-19,
+      *>    2002-SR-14.8.35.2-19]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb665-set-address-of-untyped-from-restricted-control
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.39.3 SR19, last sentence. Identifier-6 of the marked
+      *> SET statement is a restricted data-pointer, and data-name-1 is
+      *> not a typed item. The statements after it are legal: a sender
+      *> restricted to the type of data-name-1, and an unrestricted
+      *> sender for an item without a type.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB665N.
        DATA DIVISION.
@@ -30,9 +30,8 @@
        PROCEDURE DIVISION.
        MAIN.
            SET PS TO ADDRESS OF HOLDER
-           SET ADDRESS OF W TO PS
-           SET ADDRESS OF R3 TO PS
-           SET ADDRESS OF W TO ADDRESS OF HOLDER
+<<         SET ADDRESS OF W TO PS
            SET ADDRESS OF R2 TO PS
            SET ADDRESS OF W TO PL
+           DISPLAY "DONE"
            STOP RUN.

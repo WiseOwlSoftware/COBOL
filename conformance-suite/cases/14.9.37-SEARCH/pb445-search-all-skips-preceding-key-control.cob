@@ -1,12 +1,12 @@
       *>--- conformance-case
       *> id: pb445-search-all-skips-preceding-key-control
       *> rules: [SR-14.9.37.3-11, 2014-SR-14.9.34.2-9,
-      *>    2002-SR-14.8.34.2-9]
-      *> accept: {from: 2002}
+      *>    2002-SR-14.8.34.2-9, 1985-SR-VI.6.22.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
-      *> Control of pb445-search-all-skips-preceding-key: the preceding
-      *> data-name of the KEY phrase is referenced too.
+      *> Control of pb445-search-all-skips-preceding-key: the WHEN
+      *> phrase refers to both keys.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB445SEARCHALLSKIPSPRECEDINGK.
        DATA DIVISION.
