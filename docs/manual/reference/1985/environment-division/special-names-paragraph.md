@@ -329,7 +329,7 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-45 conformance-suite test(s) name a rule of this entry in their header:
+47 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
@@ -356,6 +356,8 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f06_04`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f07_01`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/g85_f07_02`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/high_value_of_shared_position_1985`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/low_value_in_the_class_clause_1985`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-currency-sign-twice-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5171-special-names-out-of-order-85`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb5173_currency_sign_e_at_85`
