@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: set_capacity_by_and_to_zero
-      *> rules: [GR-14.9.39.4-29, 2014-GR-14.9.35.3-29]
+      *> rules: [GR-14.9.39.4-29, 2014-GR-14.9.35.3-29,
+      *>    2014-SR-14.9.35.2-30,
+      *>    SR-14.9.39.3-30]
       *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.4]
       *> source-format: fixed

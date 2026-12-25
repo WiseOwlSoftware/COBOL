@@ -1,12 +1,13 @@
       *>--- conformance-case
       *> id: pb7198_search_all_conditions_85
       *> rules: [1985-FMT-VI.6.22.2, 2014-FMT-14.9.34.1,
-      *>    2002-FMT-14.8.34.1]
-      *> accept: [85, 2002, 2014]
+      *>    2002-FMT-14.8.34.1, FMT-14.9.37.2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> kb/Work PB7198: format 2 of the SEARCH statement
-      *> (§1985:VI.6.22.2) joins the conditions of its WHEN phrase with
+      *> (§1985:VI.6.22.2; the same in the later editions, as in
+      *> §2023:14.9.37.2) joins the conditions of its WHEN phrase with
       *> AND, repeated, and writes each condition of the form
       *> data-name-1 IS EQUAL TO operand with IS and TO each present or
       *> left out, or data-name-1 IS = operand with IS present or left
