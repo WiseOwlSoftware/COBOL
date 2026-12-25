@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 15.7-ABS", "cause": "gnucobol-nonconformance", "citation": "§2002:15.35.3 RV1", "defects": ["PB3883"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.7-ABS"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 15.7-ABS"}}}
