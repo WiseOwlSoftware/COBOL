@@ -316,9 +316,11 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 ## Proven by
 
 <!-- generated:proven-by -->
-25 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
+- `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details`
+- `conformance-suite/cases/14.9.16-GENERATE/pb5078-generate-report-two-details-ok`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-10`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-11`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/1985-GR-XIII_3_20_4-13`
@@ -331,6 +333,7 @@ the two details, then the page footing and, last, the report footing ([§1985:XI
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_04`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f29_06`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/g85_f30_06`
+- `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/generate-report-name-with-no-detail-group`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5573-type-control-ref-mod-85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-page-heading-without-page-85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb5789-type-cf-final-twice-85`

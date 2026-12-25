@@ -232,7 +232,7 @@ WHEN phrase and takes WHEN OTHER.
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier-ok`
@@ -248,6 +248,7 @@ WHEN phrase and takes WHEN OTHER.
 - `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-more-objects-than-subjects`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-more-objects-than-subjects-ok`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb399_evaluate_selection_set_shapes`
+- `conformance-suite/cases/14.9.13-EVALUATE/pb842_evaluate_condition_subject`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-FMT-VI_6_13_2`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-GR-VI_6_13_4-1`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/1985-GR-VI_6_13_4-2`

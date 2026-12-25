@@ -252,8 +252,10 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-97 conformance-suite test(s) name a rule of this entry in their header:
+99 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing`
+- `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing-ok`
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb5987-declaratives-after-section`
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb5987-declaratives-after-section-ok`
 - `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-end`
