@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb1238-fd-linage-relative
-*> rules: [SR-13.4.5.3-5, SR-13.4.5.3-7, 2014-FMT-13.4.4.1,
-*>    2014-SR-13.4.4.2-4, 2014-SR-13.4.4.2-6]
+*> rules: [2002-SR-13.3.4.2-6, 2014-SR-13.4.4.2-6, SR-13.4.5.3-7,
+*>    SR-13.4.5.3-5, 2014-FMT-13.4.4.1, 2014-SR-13.4.4.2-4]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1238-fd-linage-relative-ok
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> A LINAGE CLAUSE ON A RELATIVE FILE'S DESCRIPTION ENTRY (kb/Work PB1238, PB865).
       *> ISO/IEC 1989:2023 §2023:13.4.5.3 SR7: "Format 2 is the file description entry for a
@@ -19,7 +21,7 @@
            SELECT F ASSIGN TO "pb1238nl.dat" ORGANIZATION RELATIVE.
        DATA DIVISION.
        FILE SECTION.
-       FD F LINAGE IS 20 LINES.
+       FD F LINAGE IS 20 LINES.  *> <<
        01 R PIC X(10).
        PROCEDURE DIVISION.
            DISPLAY "RAN"

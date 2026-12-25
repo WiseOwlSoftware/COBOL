@@ -1,0 +1,7 @@
+{"rule-digest": "c6309ae922589cdd",
+ "parts": [
+  {"id": "depending-alone", "text": "The TO and DEPENDING phrases shall either be both absent or both present: DEPENDING without TO", "observable": "yes", "restricts": "yes"},
+  {"id": "to-alone", "text": "The TO and DEPENDING phrases shall either be both absent or both present: TO without DEPENDING", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-occurs-report-depending-without-to", "test-digest": "299eb4b9acaff9be", "shows": ["depending-alone"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-to-without-depending", "test-digest": "4e20354367f3af3b", "shows": ["to-alone"], "how": "read", "reader": "opus"}]}

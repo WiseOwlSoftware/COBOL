@@ -1,0 +1,7 @@
+{"rule-digest": "7eea5357dda44fd0",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-line-paged-next-page-in-page-footing-flagged", "test-digest": "bcbe75c32318c1c0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-next-page-in-page-heading-flagged", "test-digest": "b56850c5297ae3e5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-paged-next-page-in-report-heading-flagged", "test-digest": "4f4b8bc2472c68b4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "b823f86ae8c8eccc",
+ "parts": [
+  {"id": "same-entry", "text": "in a data description entry that contains a REDEFINES clause", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "in an entry that is subordinate to an entry containing a REDEFINES clause", "observable": "yes", "restricts": "yes"},
+  {"id": "condition-name", "text": "This rule does not apply to condition-name entries", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-value-sr10-sub-ws", "test-digest": "431626c89a01fb68", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb550-value-in-redefining-entry", "test-digest": "a5fe0cb0edb4e119", "shows": ["same-entry"], "how": "read", "reader": "opus"}]}

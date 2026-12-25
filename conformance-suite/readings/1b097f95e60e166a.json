@@ -1,0 +1,8 @@
+{"rule-digest": "1b097f95e60e166a",
+ "parts": [
+  {"id": "not-elsewhere", "text": "Data-name-3 shall not be defined elsewhere in the source element.", "observable": "yes", "restricts": "yes"},
+  {"id": "same-level", "text": "If qualifiers are required for uniqueness, it shall be treated as though implicitly defined at the same level as the entry containing the OCCURS clause.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-13_18_38_3-30", "test-digest": "35c1414d1ae74613", "shows": ["same-level"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-capacity-name-defined", "test-digest": "d6ba5a73320e4027", "shows": ["not-elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb457_capacity_register_qualified", "test-digest": "8c9f3f8031fcffea", "shows": ["same-level"], "how": "read", "reader": "opus"}]}

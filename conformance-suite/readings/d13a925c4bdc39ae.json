@@ -1,0 +1,8 @@
+{"rule-digest": "d13a925c4bdc39ae",
+ "parts": [
+  {"id": "subject", "text": "the data item described by the subject of the entry", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "any data item subordinate to the subject of the entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-constant-record-subject-receiving", "test-digest": "f3a2122e9e47fbf5", "shows": ["subject"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-constant-record-subordinate-receiving", "test-digest": "22dbbb9c1671438d", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb881-move-corresponding-constant-record", "test-digest": "39a3e25b5f90f0d3", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

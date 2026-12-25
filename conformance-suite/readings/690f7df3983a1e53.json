@@ -1,0 +1,9 @@
+{"rule-digest": "690f7df3983a1e53",
+ "parts": [
+  {"id": "currency", "text": "only one currency symbol", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "only one editing sign control symbol", "observable": "yes", "restricts": "yes"},
+  {"id": "extended", "text": "either one or two extended editing sign control symbols", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-editing-three-extended-flagged", "test-digest": "3a46bf8cd57c8e08", "shows": ["extended"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-currency-symbols-flagged", "test-digest": "2439839999422b2a", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-two-sign-symbols-flagged", "test-digest": "c5e045d2a5d9ba98", "shows": ["sign"], "how": "read", "reader": "opus"}]}

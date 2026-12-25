@@ -1,0 +1,6 @@
+{"rule-digest": "8f84fdf4c301678a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-sign-binary-item-flagged", "test-digest": "4326fb3b2064d8bb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-sign-packed-item-flagged", "test-digest": "775d4c001119f5ee", "shows": ["rule"], "how": "read", "reader": "opus"}]}

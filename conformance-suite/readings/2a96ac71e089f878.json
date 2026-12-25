@@ -1,0 +1,9 @@
+{"rule-digest": "2a96ac71e089f878",
+ "parts": [
+  {"id": "binary", "text": "a USAGE clause specifying BINARY", "observable": "yes", "restricts": "yes"},
+  {"id": "computational", "text": "a USAGE clause specifying COMPUTATIONAL", "observable": "yes", "restricts": "yes"},
+  {"id": "packed-decimal", "text": "a USAGE clause specifying PACKED-DECIMAL", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_58_2-3", "test-digest": "1fa63b5e3adc7324", "shows": ["binary"], "how": "read", "reader": "opus"},
+  {"test": "usage-computational-alphanumeric-picture", "test-digest": "e667f8ea1c3b37bc", "shows": ["computational"], "how": "read", "reader": "opus"},
+  {"test": "usage-packed-decimal-alphanumeric-picture", "test-digest": "e384561f72b12197", "shows": ["packed-decimal"], "how": "read", "reader": "opus"}]}

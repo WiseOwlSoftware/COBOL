@@ -1,0 +1,12 @@
+{"rule-digest": "e1d924595535e25d",
+ "parts": [
+  {"id": "forms", "text": "Integer-1 specifies an absolute line number. Integer-2 specifies a relative vertical distance.", "observable": "yes", "restricts": "no"},
+  {"id": "page-limit-integer-1", "text": "Integer-1 shall not exceed the page limit", "observable": "yes", "restricts": "yes"},
+  {"id": "page-limit-integer-2", "text": "Integer-2 shall not exceed the page limit", "observable": "yes", "restricts": "yes"},
+  {"id": "unpaged", "text": "or 9999 if the report is not divided into pages", "observable": "yes", "restricts": "yes"},
+  {"id": "unsigned", "text": "Integer-1 and integer-2 shall be unsigned.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13d-next-group-integer-over-page-limit", "test-digest": "c936149de607a1d4", "shows": ["page-limit-integer-1"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-over-9999-unpaged", "test-digest": "760b28052ca09e60", "shows": ["unpaged"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-over-page-limit", "test-digest": "713886df42d2b0ce", "shows": ["page-limit-integer-2"], "how": "read", "reader": "opus"},
+  {"test": "c13d-next-group-signed", "test-digest": "df279c1d6fb6de2e", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}

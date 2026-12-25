@@ -1,0 +1,7 @@
+{"rule-digest": "2d114d7e057a79a6",
+ "parts": [
+  {"id": "elementary", "text": "any subordinate elementary item, but the same usage shall be specified in both entries", "observable": "yes", "restricts": "yes"},
+  {"id": "group", "text": "any subordinate group item, but the same usage shall be specified in both entries", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "usage-subordinate-contradicts-group", "test-digest": "faa7bcc87d97ca8e", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "usage-subordinate-group-contradicts-group", "test-digest": "a26a6bcddf99d7f0", "shows": ["group"], "how": "read", "reader": "opus"}]}

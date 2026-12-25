@@ -1,0 +1,8 @@
+{"rule-digest": "689567c1dde72ce5",
+ "parts": [
+  {"id": "form", "text": "the clause and its phrases", "observable": "yes", "restricts": "no"},
+  {"id": "integer-2", "text": "integer-2, not signed", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-4", "text": "integer-4, not signed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-record-contains-negative-minimum-flagged", "test-digest": "cebc76d7dd0cba63", "shows": ["integer-4"], "how": "read", "reader": "opus"},
+  {"test": "c13r-record-varying-negative-minimum-flagged", "test-digest": "81182c6233daa03c", "shows": ["integer-2"], "how": "read", "reader": "opus"}]}

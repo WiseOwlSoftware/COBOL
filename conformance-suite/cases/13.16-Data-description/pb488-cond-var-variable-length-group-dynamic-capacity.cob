@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb488-cond-var-variable-length-group-dynamic-capacity
-*> rules: [SR-13.16.3-24, 2014-SR-13.16.2-24]
+*> rules: [2014-SR-13.16.2-24, SR-13.16.3-24]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb488-cond-var-variable-length-group-dynamic-capacity-ok
+*> requires: [A.4.4]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 13.16.3 syntax rule 24 - "... h) A variable-length group."
 *>
@@ -16,8 +18,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G.
-       88 G-COND VALUE "AB".
+       88 G-COND VALUE "AB".  *> <<
           05 E PIC X(2) OCCURS DYNAMIC CAPACITY IN N FROM 1 TO 3.
        PROCEDURE DIVISION.
-           IF G-COND DISPLAY "T" ELSE DISPLAY "F" END-IF
+           DISPLAY "OK"
            STOP RUN.

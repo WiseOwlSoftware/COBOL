@@ -1,0 +1,9 @@
+{"rule-digest": "b891b1f8c70ded42",
+ "parts": [
+  {"id": "data-name-2", "text": "Data-name-2 must be one of the data-names specified in the CONTROL clause for this report", "observable": "yes", "restricts": "yes"},
+  {"id": "not-lower", "text": "Data-name-2 must not be a lower level control than the associated control for the report group in which the RESET phrase appears", "observable": "yes", "restricts": "yes"},
+  {"id": "final", "text": "FINAL, if specified in the RESET phrase, must also appear in the CONTROL clause for this report", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13n2-sum-reset-final-not-a-control", "test-digest": "82b121820c8c0b57", "shows": ["final"], "how": "read", "reader": "opus"},
+  {"test": "c13n2-sum-reset-not-a-control", "test-digest": "a77911789a3fa82d", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "pb5079-reset-lower-control", "test-digest": "3d37a90afc3c9cda", "shows": ["not-lower"], "how": "read", "reader": "opus"}]}

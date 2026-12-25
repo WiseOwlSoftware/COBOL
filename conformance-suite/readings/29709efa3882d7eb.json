@@ -1,0 +1,19 @@
+{"rule-digest": "29709efa3882d7eb",
+ "parts": [
+  {"id": "plain-item", "text": "If identifier-2 references a data item whose data description entry is not subject to any OCCURS clause, the VALIDATE-STATUS clause shall not be specified in an entry that is subject to any OCCURS clause.", "observable": "yes", "restricts": "yes"},
+  {"id": "a-subscripted", "text": "If the VALIDATE-STATUS clause is specified in an entry that is not subject to any OCCURS clause, identifier-2 shall be subscripted.", "observable": "yes", "restricts": "yes"},
+  {"id": "a-count", "text": "The number of subscripts shall be the same as the number of nested OCCURS clauses to which the data item referenced by identifier-2 is subject.", "observable": "yes", "restricts": "yes"},
+  {"id": "a-literal", "text": "Only literal subscripts may be specified.", "observable": "yes", "restricts": "yes"},
+  {"id": "b-not-subscripted", "text": "If the VALIDATE-STATUS clause is specified in an entry that is subject to one or more OCCURS clauses, identifier-2 shall not be subscripted.", "observable": "yes", "restricts": "yes"},
+  {"id": "b-nesting", "text": "The data item referenced by identifier-2 and the subject of the entry shall both be subject to the same number of OCCURS clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "b-occurrences", "text": "and the number of occurrences specified in the corresponding OCCURS clauses shall be equal.", "observable": "yes", "restricts": "yes"},
+  {"id": "depending-maximum", "text": "If an OCCURS clause associated with identifier-2 has a DEPENDING phrase, the maximum integer of the TO phrase is used in determining the number of occurrences of identifier-2.", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c13d-vstat-nesting-differs", "test-digest": "cb9be89b7868a056", "shows": ["b-nesting"], "how": "read", "reader": "opus"},
+  {"test": "c13d-vstat-subscripted-in-table-entry", "test-digest": "27b4b602901834c2", "shows": ["b-not-subscripted"], "how": "read", "reader": "opus"},
+  {"test": "c13d-vstat-table-entry-for-plain-item", "test-digest": "fe73b2d4538e1c53", "shows": ["plain-item"], "how": "read", "reader": "opus"},
+  {"test": "c13d-vstat-table-item-unsubscripted", "test-digest": "c626feb84a1ec855", "shows": ["a-subscripted"], "how": "read", "reader": "opus"},
+  {"test": "c13d-vstat-table-item-variable-subscript", "test-digest": "b69d128178bcae08", "shows": ["a-literal"], "how": "read", "reader": "opus"},
+  {"test": "c13d-vstat-table-occurrences-differ", "test-digest": "da04162a4d5651bd", "shows": ["b-occurrences"], "how": "read", "reader": "opus"},
+  {"test": "c13d-vstat-too-few-subscripts", "test-digest": "f597022df889a1ca", "shows": ["a-count"], "how": "read", "reader": "opus"},
+  {"test": "validate_status_table_of_the_maximum", "test-digest": "2ecf88c0045087bd", "shows": ["depending-maximum"], "how": "read", "reader": "opus"}]}
