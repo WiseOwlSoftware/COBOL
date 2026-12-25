@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c33_turn_io_warning_explicit_only
       *> rules: [GR-7.3.25.4-3, GR-7.3.25.4-4, GR-9.1.13.1-p4,
-      *>    GR-14.6.13.1.6-T13.60]
+      *>    GR-14.6.13.1.6-T13.60, GR-7.3.25.4-2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

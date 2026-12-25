@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: turn_directive_with_a_file_name
       *> rules: [SR-7.3.25.3-4, 2014-SR-7.3.20.2-5, 2002-SR-7.2.19.2-5,
-      *>    SR-7.3.25.3-3, 2014-SR-7.3.20.2-4, 2002-SR-7.2.19.2-4]
+      *>    SR-7.3.25.3-3, 2014-SR-7.3.20.2-4, 2002-SR-7.2.19.2-4,
+      *>    2014-FMT-7.3.20.1, 2002-FMT-7.2.19.1, FMT-7.3.25.2,
+      *>    SR-7.3.25.3-2]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed
