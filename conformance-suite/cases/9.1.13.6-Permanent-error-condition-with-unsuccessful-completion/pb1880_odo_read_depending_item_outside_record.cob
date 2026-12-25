@@ -46,8 +46,11 @@
            OPEN OUTPUT OUW.
            MOVE "99ABCDEFGHIJ" TO OUW-R.
            WRITE OUW-R.
+           MOVE "99ABCDEFGHIJ" TO OUW-R.
            WRITE OUW-R.
+           MOVE "99ABCDEFGHIJ" TO OUW-R.
            WRITE OUW-R.
+           MOVE "99ABCDEFGHIJ" TO OUW-R.
            WRITE OUW-R.
            CLOSE OUW.
            OPEN INPUT OU.

@@ -79,11 +79,11 @@
            MOVE "HELLO" TO F-REC.
            WRITE F-REC.
            CLOSE F-OUT.
-           MOVE SPACES TO F-REC.
            OPEN INPUT F-OUT.
+           MOVE SPACES TO F-REC.
            READ F-OUT AT END MOVE "EOF" TO F-REC END-READ.
-           CLOSE F-OUT.
            DISPLAY "F=" F-REC.
+           CLOSE F-OUT.
            SORT S-WK ON ASCENDING KEY S-REC
                INPUT PROCEDURE IS FEED
                OUTPUT PROCEDURE IS DRAIN.

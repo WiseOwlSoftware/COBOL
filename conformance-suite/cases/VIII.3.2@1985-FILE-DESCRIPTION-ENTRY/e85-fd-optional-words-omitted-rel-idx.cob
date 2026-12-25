@@ -16,7 +16,8 @@
       *> names.
       *> LC, XC: RECORD VARYING without the TO phrase; LD, XD: without
       *> the FROM and the DEPENDING ON phrase; LF, XF: with no phrase.
-      *> LE, XE: RECORD 5 TO 9.
+      *> LE, XE: RECORD 5 TO 9, the sizes of the smallest and of the
+      *> largest record (§1985:VII.3.8.4 GR14); one of each is written.
       *> Each file is written and read back: a file with DEPENDING gives
       *> the length of the record back in N (4 and 5).
        IDENTIFICATION DIVISION.
@@ -80,7 +81,8 @@
        01  LD-R PIC X(6).
        FD  LE
            RECORD 5 TO 9.
-       01  LE-R PIC X(7).
+       01  LE-R PIC X(5).
+       01  LE-S PIC X(9).
        FD  LF
            RECORD VARYING.
        01  LF-R PIC X(6).
@@ -118,7 +120,8 @@
            RECORD 5 TO 9.
        01  XE-R.
            05 XE-K PIC X(2).
-           05 XE-V PIC X(5).
+           05 XE-V PIC X(3).
+       01  XE-S PIC X(9).
        FD  XF
            RECORD VARYING.
        01  XF-R.
@@ -141,8 +144,10 @@
            WRITE LC-R INVALID KEY DISPLAY "LC INVALID".
            MOVE "LD3456" TO LD-R.
            WRITE LD-R INVALID KEY DISPLAY "LD INVALID".
-           MOVE "LE34567" TO LE-R.
+           MOVE "LE345" TO LE-R.
            WRITE LE-R INVALID KEY DISPLAY "LE INVALID".
+           MOVE "LF3456789" TO LE-S.
+           WRITE LE-S INVALID KEY DISPLAY "LE INVALID".
            MOVE "LF3456" TO LF-R.
            WRITE LF-R INVALID KEY DISPLAY "LF INVALID".
            CLOSE LA LB LC LD LE LF.
@@ -161,6 +166,8 @@
            DISPLAY LD-R.
            READ LE AT END DISPLAY "LE END".
            DISPLAY LE-R.
+           READ LE AT END DISPLAY "LE END".
+           DISPLAY LE-S.
            READ LF AT END DISPLAY "LF END".
            DISPLAY LF-R.
            CLOSE LA LB LC LD LE LF.
@@ -175,8 +182,10 @@
            WRITE XC-R INVALID KEY DISPLAY "XC INVALID".
            MOVE "XD3456" TO XD-R.
            WRITE XD-R INVALID KEY DISPLAY "XD INVALID".
-           MOVE "XE34567" TO XE-R.
+           MOVE "XE345" TO XE-R.
            WRITE XE-R INVALID KEY DISPLAY "XE INVALID".
+           MOVE "XF3456789" TO XE-S.
+           WRITE XE-S INVALID KEY DISPLAY "XE INVALID".
            MOVE "XF3456" TO XF-R.
            WRITE XF-R INVALID KEY DISPLAY "XF INVALID".
            CLOSE XA XB XC XD XE XF.
@@ -195,6 +204,8 @@
            DISPLAY XD-R.
            READ XE AT END DISPLAY "XE END".
            DISPLAY XE-R.
+           READ XE AT END DISPLAY "XE END".
+           DISPLAY XE-S.
            READ XF AT END DISPLAY "XF END".
            DISPLAY XF-R.
            CLOSE XA XB XC XD XE XF.

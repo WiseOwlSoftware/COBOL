@@ -1,6 +1,7 @@
 FA abA12
 FB abB12
 FC abC12
+FC abC
 FD abD12
 FE abE12
 FF abF12
@@ -15,6 +16,7 @@ FN OK
 FO OK
 FP OK
 FQ abQ12
+FQ abQ
 FR abR12
 FS abS12
 FT OK

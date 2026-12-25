@@ -43,6 +43,8 @@
            MOVE "FIRST" TO IX-DATA
            WRITE IX-REC
            DISPLAY "W1 " ST
+           MOVE "0001" TO IX-KEY
+           MOVE "FIRST" TO IX-DATA
            WRITE IX-REC
                INVALID KEY DISPLAY "INVALID-KEY-PHRASE"
                NOT INVALID KEY DISPLAY "NOT-INVALID"

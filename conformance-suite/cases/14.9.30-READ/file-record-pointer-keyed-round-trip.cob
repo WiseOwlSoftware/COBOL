@@ -49,6 +49,7 @@
            OPEN OUTPUT IX
            MOVE "05" TO KK OF IREC
            SET IP OF IREC TO ADDRESS OF X
+           SET IQ OF IREC(1) TO NULL
            SET IQ OF IREC(2) TO ADDRESS OF Y
            WRITE IREC
            DISPLAY "WRITE " FS

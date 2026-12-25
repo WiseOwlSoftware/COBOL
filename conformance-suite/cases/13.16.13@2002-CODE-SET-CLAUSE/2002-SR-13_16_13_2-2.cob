@@ -36,15 +36,15 @@
            MOVE N"XYZ" TO R-N
            WRITE NREC
            CLOSE NFILE
-           MOVE SPACES TO R-N
            OPEN INPUT NFILE
+           MOVE SPACES TO R-N
            READ NFILE
                AT END DISPLAY "EOF"
            END-READ
-           CLOSE NFILE
            IF R-N = N"XYZ"
                DISPLAY "NAT OK"
            ELSE
                DISPLAY "NAT BAD"
            END-IF
+           CLOSE NFILE
            STOP RUN.

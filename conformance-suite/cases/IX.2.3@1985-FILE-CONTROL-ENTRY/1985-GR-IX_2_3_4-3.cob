@@ -1,9 +1,12 @@
       *>--- conformance-case
       *> id: 1985-GR-IX_2_3_4-3
-      *> rules: [1985-GR-IX.2.3.4-3]
+      *> rules: [1985-GR-IX.2.3.4-3, 1985-GR-IX.2.3.4-5]
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> §1985:IX.2.3.4 GR5: OUT-FILE and IN-FILE are associated with the
+      *> storage medium of one implementor-name, IXDATA: IN-FILE reads
+      *> the records that OUT-FILE wrote.
       *> §1985:IX.2.3.4 GR3 (THE FILE CONTROL ENTRY). An output test:
       *> the program must translate and run at 85 and DISPLAY exactly
       *> the lines its .out holds, the outcome the rule requires. Placed

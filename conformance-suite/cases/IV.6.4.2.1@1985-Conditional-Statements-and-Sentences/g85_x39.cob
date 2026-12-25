@@ -50,6 +50,8 @@
            PERFORM
                WRITE XREC NOT INVALID KEY DISPLAY "WRITE NOT IK"
                END-WRITE
+               MOVE "K001" TO XKEY
+               MOVE "D001" TO XDAT
                WRITE XREC INVALID KEY DISPLAY "WRITE IK"
                END-WRITE
            END-PERFORM.

@@ -151,6 +151,7 @@
                INVALID DISPLAY "RW4 INVALID"
                NOT INVALID DISPLAY "RW4 OK " WS-ST
            END-REWRITE.
+           MOVE "B4" TO F-KEY.
            READ IX-FILE
                INVALID DISPLAY "R4 INVALID"
                NOT INVALID DISPLAY "R4 " F-DATA

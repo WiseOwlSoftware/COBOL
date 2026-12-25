@@ -143,6 +143,7 @@
                REWRITE IX-REC INVALID KEY
                DISPLAY "ERR" END-REWRITE
                DISPLAY "END-REWRITE " FS
+               MOVE "K1" TO IX-KEY
                DELETE IX INVALID KEY
                DISPLAY "ERR" END-DELETE
                DISPLAY "END-DELETE " FS

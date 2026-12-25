@@ -47,8 +47,8 @@
                AT END SET WS-EOF TO TRUE
                       MOVE SPACES TO IN-REC
            END-READ
-           CLOSE IN-FILE
            DISPLAY IN-REC(1:11)
+           CLOSE IN-FILE
            IF WS-EOF
                DISPLAY "EOF"
            ELSE

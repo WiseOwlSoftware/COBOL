@@ -19,6 +19,8 @@
       *> SR1 leaves the FD clauses to §1985:VII.3.2 for the file
       *> kind). Each program writes the record "abX12" to its file,
       *> reads it back and shows it.
+      *> FXC and FXQ (RECORD 3 TO 5) have a record of each of the two
+      *> sizes (§1985:VII.3.8.4 GR14) and write both.
       *> The legs fail if an FD form is refused or the record read
       *> differs from the record written.
        IDENTIFICATION DIVISION.
@@ -75,6 +77,7 @@
            LABEL RECORDS STANDARD
            DATA RECORD RECC.
        01  RECC PIC X(5).
+       01  RECC2 PIC X(3).
        FD  FXD
            EXTERNAL
            RECORD IS VARYING IN SIZE FROM 3 TO 5 CHARACTERS
@@ -130,7 +133,7 @@
            LABEL RECORD IS STANDARD
            DATA RECORDS RECQ RECQ2.
        01  RECQ PIC X(5).
-       01  RECQ2 PIC X(5).
+       01  RECQ2 PIC X(3).
        FD  FXR
            RECORD VARYING TO 5.
        01  RECR PIC X(5).
@@ -181,10 +184,15 @@
            OPEN OUTPUT FXC.
            MOVE "abC12" TO RECC.
            WRITE RECC.
+           MOVE "abC" TO RECC2.
+           WRITE RECC2.
            CLOSE FXC.
            OPEN INPUT FXC.
            READ FXC AT END MOVE "EOF  " TO RECC.
            MOVE RECC TO SHOWN.
+           PERFORM SHOW.
+           READ FXC AT END MOVE "EOF" TO RECC2.
+           MOVE RECC2 TO SHOWN.
            PERFORM SHOW.
            CLOSE FXC.
            MOVE "FD" TO PFX.
@@ -308,10 +316,15 @@
            OPEN OUTPUT FXQ.
            MOVE "abQ12" TO RECQ.
            WRITE RECQ.
+           MOVE "abQ" TO RECQ2.
+           WRITE RECQ2.
            CLOSE FXQ.
            OPEN INPUT FXQ.
            READ FXQ AT END MOVE "EOF  " TO RECQ.
            MOVE RECQ TO SHOWN.
+           PERFORM SHOW.
+           READ FXQ AT END MOVE "EOF" TO RECQ2.
+           MOVE RECQ2 TO SHOWN.
            PERFORM SHOW.
            CLOSE FXQ.
            MOVE "FR" TO PFX.

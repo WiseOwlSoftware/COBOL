@@ -41,14 +41,14 @@
        01 FS PIC XX.
        PROCEDURE DIVISION.
        MAIN-P.
+           OPEN OUTPUT F.
            MOVE B"1" TO B.
            MOVE "AB" TO E (1).
            MOVE "CD" TO E (2).
-           OPEN OUTPUT F.
            WRITE R.
            CLOSE F.
-           MOVE SPACES TO E (1) E (2).
            OPEN INPUT F.
+           MOVE SPACES TO E (1) E (2).
            READ F
                AT END DISPLAY "EOF"
                NOT AT END

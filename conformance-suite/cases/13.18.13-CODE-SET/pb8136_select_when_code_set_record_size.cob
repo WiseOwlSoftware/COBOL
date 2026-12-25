@@ -91,6 +91,7 @@
            DISPLAY "W R2 ITEM 6 " FS
            MOVE "ABCDEF" TO H1
            WRITE H1
+           MOVE "ABCDEF" TO H1
            WRITE H1
            CLOSE F H
            PERFORM SHOW-F
