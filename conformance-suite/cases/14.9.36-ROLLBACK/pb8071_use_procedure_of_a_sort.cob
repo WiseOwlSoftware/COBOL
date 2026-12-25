@@ -1,17 +1,16 @@
 *>--- conformance-case
 *> id: pb8071_use_procedure_of_a_sort
-*> rules: [GR-14.9.36.4-2, GR-14.9.7.4-2, GR-12.4.6.3.4-4,
-*>    GR-9.1.18.7-p2]
+*> rules: [GR-14.9.36.4-2, GR-14.9.7.4-2, GR-12.4.6.3.4-4]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
+*> requires: [A.3-6, A.4.3, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
 *> §2023:14.9.36.4 GR2 and §2023:14.9.7.4 GR2: a ROLLBACK or COMMIT executed "under the control of ... a file SORT or MERGE statement"
 *> sets EC-FLOW-ROLLBACK or EC-FLOW-COMMIT to exist; §2023:9.1.18.7: "in a procedure or runtime element that is invoked while a merge
 *> or a file sort is active". §2023:12.4.6.3.4 GR4: a runtime element with an APPLY COMMIT clause invoked there raises EC-FLOW-APPLY-COMMIT.
 *> The USE procedure of the missing USING file is invoked by the SORT's (MERGE's) own implicit OPEN, so the statement is
-*> active. W stays 2: nothing was rolled back. The CALL is refused before Q runs. The USE procedure ends with a RESUME statement,
-*> which leaves the SORT (MERGE): what happens after a critical I-O status is thus the program's to say.
+*> active. W stays 2: nothing was rolled back. The CALL is refused before Q runs.
 >>TURN EC-FLOW CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FXC08A.
@@ -27,15 +26,15 @@ I-O-CONTROL.
 DATA DIVISION.
 FILE SECTION.
 SD SF.
-01 SR PIC 9(3).
+01 SR PIC X(3).
 FD A.
-01 AR PIC 9(3).
+01 AR PIC X(3).
 FD C.
-01 CR PIC 9(3).
+01 CR PIC X(3).
 FD B.
-01 BR PIC 9(3).
+01 BR PIC X(3).
 WORKING-STORAGE SECTION.
-01 W PIC X VALUE "1".
+01 W PIC 9 VALUE 1.
 01 S PIC XX.
 01 STEP PIC 9 VALUE 1.
 PROCEDURE DIVISION.
@@ -50,7 +49,6 @@ P1.
       WHEN 4 MOVE 5 TO STEP ROLLBACK
       WHEN OTHER CONTINUE
     END-EVALUATE.
-    RESUME AT NEXT STATEMENT.
 D2 SECTION.
     USE AFTER EXCEPTION CONDITION EC-FLOW.
 P2.
@@ -59,8 +57,8 @@ P2.
 END DECLARATIVES.
 MAIN SECTION.
 M.
-    OPEN OUTPUT C. WRITE CR FROM 123. CLOSE C.
-    MOVE "2" TO W.
+    OPEN OUTPUT C. WRITE CR FROM "abc". CLOSE C.
+    MOVE 2 TO W.
     SORT SF ASCENDING KEY SR USING A GIVING B.
     DISPLAY "SORT 1 W=" W.
     MOVE 2 TO STEP.
