@@ -6,16 +6,20 @@
       *> source-format: fixed
       *>---
       *> §2014:12.3.7.2 SR2 (REPOSITORY paragraph). A refusal: the rule
-      *> forbids line 6 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1761 there; a compiler that accepts it fails.
+      *> forbids the zero-length literal of the marked line. The class
+      *> S021CZ is defined, so the line breaks no other rule: a
+      *> compiler that takes AS "" for no AS phrase accepts it.
       *> Placed from written and run by inventory-2014 r9 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S021CZ.
+       END CLASS S021CZ.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S021L3.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-<<         CLASS S021C AS "".
+<<         CLASS S021CZ AS "".
        PROCEDURE DIVISION.
            STOP RUN.
        END PROGRAM S021L3.

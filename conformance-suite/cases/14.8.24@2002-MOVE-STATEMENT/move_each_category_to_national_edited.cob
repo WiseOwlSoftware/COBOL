@@ -1,11 +1,13 @@
       *>--- conformance-case
       *> id: move_each_category_to_national_edited
-      *> rules: [2002-SR-14.8.24.2-8]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.24.2-8, 2014-SR-14.9.24.2-10,
+      *>    SR-14.9.25.3-10]
+      *> accept: {from: 2002}
       *> requires: [A.3-16]
       *> source-format: fixed
       *>---
-      *> §2002:14.8.24.2 SR8, Table 17: in the column National,
+      *> §2002:14.8.24.2 SR8, Table 17 (§2014:14.9.24.2 SR10, Table 17,
+      *> §2023:14.9.25.3 SR10, Table 16): in the column National,
       *> National-edited the table has Yes for each sender of this
       *> program. The receiver is PIC NNBN: the first three characters
       *> of the sender, left aligned, with a space inserted before the
