@@ -517,8 +517,10 @@ LENGTH 0005 END KEY 2 STATUS 00
 ## Proven by
 
 <!-- generated:proven-by -->
-125 conformance-suite test(s) name a rule of this entry in their header:
+127 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-24`
+- `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-GR-A_1_2_3-6-2`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-1-2`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-10-2`
 - `conformance-suite/cases/A.1.2@2002-COMMUNICATION-DESCRIPTION-ENTRY/2002-SR-A_1_2_2-12-2`
