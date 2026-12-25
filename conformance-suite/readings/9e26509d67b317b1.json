@@ -1,9 +1,10 @@
 {"rule-digest": "9e26509d67b317b1",
  "parts": [
-  {"id": "group", "text": "Identifier-1 shall reference either an alphanumeric or national group item", "observable": "yes", "restricts": "yes"},
-  {"id": "usage", "text": "or an elementary item described implicitly or explicitly as usage display or national", "observable": "yes", "restricts": "yes"}],
+  {"id": "group", "text": "a group item referenced by identifier-1 shall be an alphanumeric or national group item", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary", "text": "an elementary item referenced by identifier-1 shall be described implicitly or explicitly as usage display or national", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-VI_6_18_3-1", "test-digest": "58e9834c6fb163da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "inspect-identifier-1-computational", "test-digest": "cf363db6a6ac72c2", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "pb3665_inspect_omitted_keyword_function_controls", "test-digest": "75bc915afc7db5d0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5646-inspect-national-group-national-literal", "test-digest": "ae8af0847f803cf3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-inspect-typed-group", "test-digest": "841f93fb73cb78f2", "shows": ["group"], "how": "read", "reader": "opus"},

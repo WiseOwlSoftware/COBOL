@@ -1,0 +1,7 @@
+{"rule-digest": "5bb7e947195f1da1",
+ "parts": [
+  {"id": "with-lock", "text": "neither the WITH LOCK phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "no-lock", "text": "nor the WITH NO LOCK phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "apply-commit-rewrite-lock", "test-digest": "a686160d5da2a105", "shows": ["with-lock"], "how": "read", "reader": "opus"},
+  {"test": "rewrite-apply-commit-with-no-lock", "test-digest": "363bebd11275a27a", "shows": ["no-lock"], "how": "read", "reader": "opus"}]}

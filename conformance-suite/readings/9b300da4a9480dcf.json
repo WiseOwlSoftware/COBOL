@@ -1,0 +1,5 @@
+{"rule-digest": "9b300da4a9480dcf",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "multiply-composite-over-18-digits", "test-digest": "aacc3f629a16d7fa", "shows": ["rule"], "how": "read", "reader": "opus"}]}

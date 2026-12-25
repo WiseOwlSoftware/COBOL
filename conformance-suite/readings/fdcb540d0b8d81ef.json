@@ -1,0 +1,7 @@
+{"rule-digest": "fdcb540d0b8d81ef",
+ "parts": [
+  {"id": "clause", "text": "the ALL phrase is specified in the SHARING clause of the file control entry", "observable": "yes", "restricts": "yes"},
+  {"id": "statement", "text": "the ALL phrase is specified on the OPEN statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "open-sharing-all-without-lock-mode", "test-digest": "82964d981a3f24ac", "shows": ["statement"], "how": "read", "reader": "opus"},
+  {"test": "sharing-all-no-lockmode", "test-digest": "6870e2b6a8a6db23", "shows": ["clause"], "how": "read", "reader": "opus"}]}

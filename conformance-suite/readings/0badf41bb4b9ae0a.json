@@ -1,0 +1,7 @@
+{"rule-digest": "0badf41bb4b9ae0a",
+ "parts": [
+  {"id": "literal-3", "text": "literal-3", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-5", "text": "the size of the data item referenced by identifier-5", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "inspect-characters-by-two-character-item", "test-digest": "20a00b2277fb45af", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
+  {"test": "r02-inspect-characters-by-two-characters", "test-digest": "6452644bab695546", "shows": ["literal-3"], "how": "read", "reader": "opus"}]}

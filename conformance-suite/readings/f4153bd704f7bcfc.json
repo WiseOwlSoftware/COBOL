@@ -1,0 +1,5 @@
+{"rule-digest": "f4153bd704f7bcfc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1136-invoke-receiver-not-object-reference", "test-digest": "3c79ee85e4a226af", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "3217c7052771afca",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1c23-raise-in-perform-finally", "test-digest": "a6cc2c0daa073b61", "shows": ["rule"], "how": "read", "reader": "opus"}]}

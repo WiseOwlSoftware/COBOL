@@ -1,0 +1,6 @@
+{"rule-digest": "c48e3c6c997236b7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_23_2-13", "test-digest": "cdec29ec78d4cd3f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb994-merge-using-random-access", "test-digest": "f47147b023bbdde5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

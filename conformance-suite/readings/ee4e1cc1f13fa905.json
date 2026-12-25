@@ -1,0 +1,10 @@
+{"rule-digest": "ee4e1cc1f13fa905",
+ "parts": [
+  {"id": "not-a-group", "text": "an operand that is no group is not compatible with a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "incompatible", "text": "two groups of which one is a variable-length group shall be compatible groups", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7913-variable-elements-do-not-match-move", "test-digest": "581be3ddb6a72816", "shows": ["incompatible"], "how": "read", "reader": "opus"},
+  {"test": "suite14-variable-length-group-elementary", "test-digest": "b26adae5458bbff7", "shows": ["not-a-group"], "how": "read", "reader": "opus"},
+  {"test": "suite14-variable-length-group-literal", "test-digest": "05521f9723893de2", "shows": ["not-a-group"], "how": "read", "reader": "opus"},
+  {"test": "suite14-variable-length-group-read-into", "test-digest": "913235ed5d915051", "shows": ["not-a-group"], "how": "read", "reader": "opus"},
+  {"test": "suite14-variable-length-group-write-from", "test-digest": "999c0ebbf12df8c4", "shows": ["not-a-group"], "how": "read", "reader": "opus"}]}

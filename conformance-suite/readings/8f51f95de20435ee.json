@@ -1,9 +1,9 @@
 {"rule-digest": "8f51f95de20435ee",
  "parts": [
-  {"id": "varying-from", "text": "a nonnumeric literal after FROM in VARYING is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "varying-by", "text": "after BY in VARYING", "observable": "yes", "restricts": "yes"},
-  {"id": "after-from", "text": "after FROM in AFTER", "observable": "yes", "restricts": "yes"},
-  {"id": "after-by", "text": "after BY in AFTER", "observable": "yes", "restricts": "yes"}],
+  {"id": "varying-from", "text": "the literal in the FROM phrase of VARYING shall be numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "varying-by", "text": "the literal in the BY phrase of VARYING shall be numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "after-from", "text": "the literal in the FROM phrase of AFTER shall be numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "after-by", "text": "the literal in the BY phrase of AFTER shall be numeric", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_27_2-3-legal", "test-digest": "8a7659a0483faf78", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_28_3-3", "test-digest": "9419446819d29ba0", "shows": [], "how": "read", "reader": "opus"},

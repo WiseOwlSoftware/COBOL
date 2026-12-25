@@ -1,0 +1,10 @@
+{"rule-digest": "ed8eda333ccee460",
+ "parts": [
+  {"id": "input", "text": "in the input", "observable": "yes", "restricts": "yes"},
+  {"id": "output", "text": "output procedure", "observable": "yes", "restricts": "yes"},
+  {"id": "merge", "text": "a MERGE", "observable": "yes", "restricts": "yes"},
+  {"id": "sort", "text": "SORT statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "rollback-in-merge-output-procedure", "test-digest": "40c38b063cf7b747", "shows": ["output", "merge"], "how": "read", "reader": "opus"},
+  {"test": "rollback-in-sort-input-procedure", "test-digest": "56353641ab416557", "shows": ["input", "sort"], "how": "read", "reader": "opus"},
+  {"test": "rollback-in-sort-output-procedure", "test-digest": "42a9e6936cabab1e", "shows": ["output", "sort"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,18 @@
+{"rule-digest": "a86af7a2bad73338",
+ "parts": [
+  {"id": "numeric", "text": "either a numeric item", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-edited", "text": "a numeric-edited item is prohibited", "observable": "yes", "restricts": "yes"},
+  {"id": "space", "text": "SPACE", "observable": "yes", "restricts": "yes"},
+  {"id": "quote", "text": "QUOTE", "observable": "yes", "restricts": "yes"},
+  {"id": "high-value", "text": "HIGH-VALUE", "observable": "yes", "restricts": "yes"},
+  {"id": "low-value", "text": "LOW-VALUE", "observable": "yes", "restricts": "yes"},
+  {"id": "all-literal", "text": "ALL \"literal\"", "observable": "yes", "restricts": "yes"},
+  {"id": "all-symbolic", "text": "ALL symbolic-character)", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "move-all-letters-to-numeric", "test-digest": "d55a78ddca054df5", "shows": ["numeric", "all-literal"], "how": "read", "reader": "opus"},
+  {"test": "move-all-symbolic-character-to-numeric", "test-digest": "b36b5a7f368b25cd", "shows": ["numeric", "all-symbolic"], "how": "read", "reader": "opus"},
+  {"test": "move-high-value-to-numeric", "test-digest": "42c6fd0d203f6f02", "shows": ["numeric", "high-value"], "how": "read", "reader": "opus"},
+  {"test": "move-low-value-to-numeric", "test-digest": "47d6ec1760ec8ef7", "shows": ["numeric", "low-value"], "how": "read", "reader": "opus"},
+  {"test": "move-quote-to-numeric", "test-digest": "c3972b1c7554bbec", "shows": ["numeric", "quote"], "how": "read", "reader": "opus"},
+  {"test": "move-space-to-numeric", "test-digest": "a63fa5b088ffecad", "shows": ["numeric", "space"], "how": "read", "reader": "opus"},
+  {"test": "move-space-to-numeric-edited", "test-digest": "dfb06f1cfb5362dc", "shows": ["numeric-edited", "space"], "how": "read", "reader": "opus"}]}

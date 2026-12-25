@@ -1,0 +1,7 @@
+{"rule-digest": "a6ce5c12a0970945",
+ "parts": [
+  {"id": "place", "text": "may be specified only in a declarative or in an imperative statement in a WHEN phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "next-statement", "text": "the NEXT STATEMENT phrase shall be specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_8_31_2-1", "test-digest": "295468c9529df065", "shows": ["place"], "how": "read", "reader": "opus"},
+  {"test": "pb1154-resume-at-in-f3-when", "test-digest": "73eb0c7a84b8c50f", "shows": ["next-statement"], "how": "read", "reader": "opus"}]}

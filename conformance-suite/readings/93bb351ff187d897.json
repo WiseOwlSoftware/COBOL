@@ -1,0 +1,7 @@
+{"rule-digest": "93bb351ff187d897",
+ "parts": [
+  {"id": "one-area", "text": "there shall be at most one record area subordinate to the FD for file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "same-type", "text": "shall be a strongly-typed group item of the same type as identifier-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb337-read-into-strong-record-areas", "test-digest": "564d34e602123534", "shows": ["one-area"], "how": "read", "reader": "opus"},
+  {"test": "read-into-strong-group-from-other-record", "test-digest": "c75484736790d638", "shows": ["same-type"], "how": "read", "reader": "opus"}]}
