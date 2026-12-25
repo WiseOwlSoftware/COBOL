@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_1_1_2-9
       *> rules: [2014-SR-8.4.1.1.2-9, 2002-SR-8.4.1.1.2-7,
-      *>    SR-8.4.2.2.3-9]
+      *>    SR-8.4.2.2.3-9, 2002-SR-8.4.1.1-6]
       *> requires: [A.4.11]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}}

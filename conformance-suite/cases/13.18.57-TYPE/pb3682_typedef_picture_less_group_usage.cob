@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb3682_typedef_picture_less_group_usage
-*> rules: [GR-13.18.57.4-1, GR-13.18.60.4-1]
+*> rules: [GR-13.18.57.4-1, GR-13.18.60.4-1, 2002-GR-8.5.3-p1,
+*>    2014-GR-8.5.3-p1]
 *> accept: {from: 2002}
 *> requires: [A.3-16]
 *> source-format: free

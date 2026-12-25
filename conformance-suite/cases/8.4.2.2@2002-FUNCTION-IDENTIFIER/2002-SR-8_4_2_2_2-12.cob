@@ -4,15 +4,16 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:8.4.2.2.2 SR12 (Function-identifier). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WRONG:
-      *> Suite portability rule: never DISPLAY an unedited numeric item.
-      *> W is PIC 9 and is DISPLAYed directly. The SR12 usage itself
-      *> (subscript 1 + 1 of literals, byte-aligned bit item) is valid;
-      *> by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.4.2.2.2 SR12 (§2014:8.4.2.2.2 SR14): "If
+      *> function-prototype-name-1 is specified" and the formal
+      *> parameter is BY REFERENCE, the subscript of a bit argument
+      *> consists of fixed-point numeric literals or an arithmetic
+      *> expression of them. ELEM (1 + 1) and ELEM (3) comply, and each
+      *> starts at a byte boundary.
+      *> INTEGER-OF-BOOLEAN is an intrinsic function and has no
+      *> prototype, so its argument may have the data-name I as its
+      *> subscript. A compiler that applies the rule to every function
+      *> refuses the program.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. TESTBIT.
        DATA DIVISION.
@@ -37,6 +38,7 @@
        WORKING-STORAGE SECTION.
        01 TBL.
           05 ELEM PIC 1(8) USAGE BIT OCCURS 3 TIMES.
+       01 I PIC 9 VALUE 2.
        01 W PIC 9.
        01 WX PIC X.
        PROCEDURE DIVISION.
@@ -49,5 +51,10 @@
            COMPUTE W = FUNCTION TESTBIT(ELEM(3))
            MOVE W TO WX
            DISPLAY "RESULT " WX
+           IF FUNCTION INTEGER-OF-BOOLEAN (ELEM (I)) = 1
+               DISPLAY "INTRINSIC 1"
+           ELSE
+               DISPLAY "INTRINSIC WRONG"
+           END-IF
            STOP RUN.
        END PROGRAM MAINPROG.

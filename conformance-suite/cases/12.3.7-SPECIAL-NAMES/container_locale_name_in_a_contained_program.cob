@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: container_locale_name_in_a_contained_program
-*> rules: [GR-12.3.7.4-1, 2014-GR-12.3.6.3-1, 2002-GR-12.2.6.3-1]
+*> rules: [GR-12.3.7.4-1, 2014-GR-12.3.6.3-1, 2002-GR-12.2.6.3-1,
+*>    SR-8.4.6.1-p4, 2014-SR-8.4.5-p5, 2002-SR-8.4.5-p5]
 *> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free

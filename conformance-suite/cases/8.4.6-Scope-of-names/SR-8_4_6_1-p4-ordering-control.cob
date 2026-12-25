@@ -11,7 +11,8 @@
       *> element that contains a configuration section or in any source
       *> element contained within that source element". CFGONE and
       *> CFGTWO follow one another and neither contains the other;
-      *> CFGTWO references its own name. A string is equal to itself in
+      *> CFGTWO references its own name, and so does CFGIN, which it
+      *> contains. A string is equal to itself in
       *> every ordering.
       *> The control of SR-8_4_6_1-p4-ordering.
        IDENTIFICATION DIVISION.
@@ -39,5 +40,19 @@
            IF FUNCTION STANDARD-COMPARE (X "ABC"
                OT-TWO) = "="
                DISPLAY "EQUAL" ELSE DISPLAY "UNEQUAL" END-IF
+           CALL "CFGIN"
            GOBACK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. CFGIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  Y PIC X(3) VALUE "ABC".
+       PROCEDURE DIVISION.
+       MAIN-P.
+           IF FUNCTION STANDARD-COMPARE (Y "ABC"
+               OT-TWO) = "="
+               DISPLAY "CONTAINED EQUAL"
+           ELSE DISPLAY "CONTAINED UNEQUAL" END-IF
+           GOBACK.
+       END PROGRAM CFGIN.
        END PROGRAM CFGTWO.

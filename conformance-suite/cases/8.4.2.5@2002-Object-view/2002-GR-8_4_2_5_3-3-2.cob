@@ -1,16 +1,22 @@
       *>--- conformance-case
       *> id: 2002-GR-8_4_2_5_3-3-2
       *> rules: [2002-GR-8.4.2.5.3-3, 2014-GR-8.4.2.5.3-3,
-      *>    GR-8.4.3.5.4-3, 2002-GR-14.7-p2, 2014-GR-14.8-p2]
+      *>    GR-8.4.3.5.4-3, 2002-GR-14.7-p2, 2014-GR-14.8-p2,
+      *>    2002-GR-8.4.2.5.3-5, 2014-GR-8.4.2.5.3-5, GR-8.4.3.5.4-5]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.10, A.4.12]
       *> source-format: fixed
       *>---
-      *> §2002:8.4.2.5.3 GR3 (Object-view). An output test: the program
-      *> must translate and run at 2002 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from
-      *> written and run by inventory-2002 w2 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:8.4.2.5.3 GR3 (§2014:8.4.2.5.3 GR3, §2023:8.4.3.5.4
+      *> GR3), of AS FACTORY OF class-name-1: "If the object referenced
+      *> by identifier-1 is not the factory object of class-name-1 or
+      *> the factory object of a subclass of class-name-1, the
+      *> EC-OO-CONFORMANCE exception condition is set to exist". GR5 is
+      *> the same rule with ONLY and without the subclass.
+      *> FC is a subclass of FB, so its factory object passes; that of
+      *> FX does not. The object that NEW of FB returns is of the class
+      *> FB, but it is no factory object: neither view passes.
+      *> Fails if the view compares the class alone.
        >>TURN EC-OO-CONFORMANCE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
@@ -24,6 +30,7 @@
        WORKING-STORAGE SECTION.
        01 OFU USAGE OBJECT REFERENCE.
        01 OFB USAGE OBJECT REFERENCE FACTORY OF FB.
+       01 OFO USAGE OBJECT REFERENCE FACTORY OF FB ONLY.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -41,6 +48,11 @@
            SET OFU TO FX.
            SET OFB TO OFU AS FACTORY OF FB.
            DISPLAY "AFTER-FX".
+           INVOKE FB "NEW" RETURNING OFU.
+           SET OFB TO OFU AS FACTORY OF FB.
+           DISPLAY "AFTER-INSTANCE".
+           SET OFO TO OFU AS FACTORY OF FB ONLY.
+           DISPLAY "AFTER-INSTANCE-ONLY".
            STOP RUN.
        END PROGRAM MAINP.
 

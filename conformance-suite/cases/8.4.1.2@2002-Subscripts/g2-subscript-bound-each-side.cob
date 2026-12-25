@@ -25,6 +25,11 @@
       *>   B4  IDX = 4    greater than OCCURS 3  -> "B4 Y"
       *>   BF  J / 2 with J = 3, i.e. 1.5: not an integer
       *>       (also §2002:8.4.1.2.3 GR1b)       -> "BF Y"
+      *>   BD  U (1, 4) of a 2 by 3 table: the second subscript is
+      *>       greater than its OCCURS 3, though the fourth element
+      *>       of the table exists               -> "BD Y"
+      *>   BR  U (3, 1): the first is greater than OCCURS 2 -> "BR Y"
+      *>   BL  U (2, 3): the highest of both     -> "BL N  6"
       *> Each leg can fail: an unraised condition prints N, a raise on a
       *> legal subscript prints Y or loses the element value, and a
       *> truncated 1.5 would read T (1) silently.
@@ -35,6 +40,9 @@
        WORKING-STORAGE SECTION.
        01  G.
            05 T PIC 9(2) OCCURS 3 TIMES.
+       01  D VALUE "010203040506".
+           05 ROW2 OCCURS 2 TIMES.
+               10 U PIC 9(2) OCCURS 3 TIMES.
        01  IDX PIC S9(2) VALUE 0.
        01  J   PIC 9 VALUE 3.
        01  R   PIC 9(2) VALUE 0.
@@ -80,4 +88,20 @@
            MOVE "N" TO HIT.
            MOVE T (J / 2) TO R.
            DISPLAY "BF " HIT.
+           MOVE 1 TO J.
+           MOVE 4 TO IDX.
+           MOVE "N" TO HIT.
+           MOVE U (J, IDX) TO R.
+           DISPLAY "BD " HIT.
+           MOVE 3 TO J.
+           MOVE 1 TO IDX.
+           MOVE "N" TO HIT.
+           MOVE U (J, IDX) TO R.
+           DISPLAY "BR " HIT.
+           MOVE 2 TO J.
+           MOVE 3 TO IDX.
+           MOVE "N" TO HIT.
+           MOVE U (J, IDX) TO R.
+           MOVE R TO R-E
+           DISPLAY "BL " HIT " " R-E.
            STOP RUN.

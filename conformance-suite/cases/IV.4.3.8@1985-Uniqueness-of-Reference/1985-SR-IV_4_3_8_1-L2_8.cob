@@ -7,11 +7,13 @@
       *>    of the two files and the reference are in the program"}
       *> control: 1985-SR-IV_4_3_8_1-L2_8-control
       *>---
-      *> §1985:IV.4.3.8.1 SRL2.8 (Uniqueness of Reference). A refusal:
-      *> the rule forbids line 17 of the program below, and WiseOwl
-      *> refuses it at 85 with COBOL5997 there; a compiler that accepts
-      *> it fails. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:IV.4.3.8.1, qualification rule 8: "LINAGE-COUNTER must
+      *> be qualified each time it is referenced if more than one file
+      *> description entry containing a LINAGE clause has been
+      *> specified in the source program." The first reference is
+      *> qualified and the marked one is not.
+      *> A compiler that takes the file of the first reference for the
+      *> second fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LCQUAL.
        ENVIRONMENT DIVISION.
@@ -28,6 +30,7 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PFILE1 PFILE2.
+           IF LINAGE-COUNTER OF PFILE1 = 1 DISPLAY "FIRST".
 <<         IF LINAGE-COUNTER = 1 DISPLAY "ONE".
            CLOSE PFILE1 PFILE2.
            STOP RUN.

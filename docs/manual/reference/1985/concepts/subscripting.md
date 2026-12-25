@@ -204,7 +204,7 @@ FLAG 2 OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
+44 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.44-REDEFINES/pb1279_redefines_within_occurs`
 - `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2`
@@ -242,6 +242,7 @@ FLAG 2 OFF
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-that-is-alphanumeric-85`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-with-a-decimal-place`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-data-item-with-a-decimal-place-control`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-a-signed-zero`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/table-element-named-without-a-subscript`

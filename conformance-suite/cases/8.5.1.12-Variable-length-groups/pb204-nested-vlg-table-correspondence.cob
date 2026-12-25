@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb204-nested-vlg-table-correspondence
       *> rules: [SR-14.8.2.2-p3, 2014-SR-14.8.1.1-p3,
-      *>    2014-GR-8.5.1.9-1, 2014-GR-8.5.1.9.1-p2,
-      *>    GR-8.5.1.12.1-1, GR-8.5.1.12.1-p4]
+      *>    2014-GR-8.5.1.9-1, 2014-GR-8.5.1.9.1-p2, GR-8.5.1.12.1-1,
+      *>    GR-8.5.1.12.1-p4, GR-8.5.1.12.2-p2]
       *> flag: {kind: syntax, at: {from: 2014}, why: "The general rules of variable-length groups say which groups are compatible."}
       *> control: strong14-vlg-parameter-legal
       *> requires: [A.4.4, A.4.5]
