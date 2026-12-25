@@ -460,7 +460,7 @@ THREE
 ## Proven by
 
 <!-- generated:proven-by -->
-116 conformance-suite test(s) name a rule of this entry in their header:
+120 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/9.1.13.2-Successful-completion/pb141_close_forms`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
@@ -574,6 +574,10 @@ THREE
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/g85_bf37_04`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/g85_f19_05`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/g85_z02`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-i-o-ok`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input`
+- `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/open-85-report-file-input-ok`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb5819_record_sizes_kept_after_extend_85`
 - `conformance-suite/cases/XIII.4.5@1985-OPEN-STATEMENT/pb7034_open_attribute_conflict_85`
 - `conformance-suite/wiseowl/cases/14.9.27-OPEN-STATEMENT/pb6161_second_select_opens_an_open_file_85`

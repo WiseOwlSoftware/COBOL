@@ -183,7 +183,7 @@ DAY REPORT.
 ## Proven by
 
 <!-- generated:proven-by -->
-7 conformance-suite test(s) name a rule of this entry in their header:
+9 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/1985-GR-XIII_4_7_4-4`
@@ -191,5 +191,7 @@ DAY REPORT.
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_bf35_03`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f01_03`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/g85_f31_04`
+- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/terminate-85-names-no-report`
+- `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/terminate-85-names-no-report-ok`
 - `conformance-suite/cases/XIII.4.7@1985-TERMINATE-STATEMENT/w85_l1c33_terminate_multi_order_no_close`
 <!-- /generated:proven-by -->
