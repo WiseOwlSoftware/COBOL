@@ -234,6 +234,7 @@ FINAL 002
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL2375](../../../../reference/diagnostics/cobol2375/) (warning): A statement in a declarative procedure names a procedure in the nondeclarative portion of the procedure division.
 - [COBOL2377](../../../../reference/diagnostics/cobol2377/) (error): A USE statement appears somewhere other than immediately after a section header in the declaratives portion.
 - [COBOL5848](../../../../reference/diagnostics/cobol5848/) (error): The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand ALL [REFERENCES OF] identifier-1 is a data item.
 - [COBOL6334](../../../../reference/diagnostics/cobol6334/) (error): The identifier-1 of the X3.23-1985 USE FOR DEBUGGING operand [ALL REFERENCES OF] identifier-1 is written without…
@@ -247,7 +248,7 @@ FINAL 002
 ## Proven by
 
 <!-- generated:proven-by -->
-72 conformance-suite test(s) name a rule of this entry in their header:
+104 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/XV.1@1985-INTRODUCTION-TO-THE-DEBUG-MODULE/w85_pb7024_debug_level2_forms`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-FMT-XV_3_2_2`
@@ -280,15 +281,47 @@ FINAL 002
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-1`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-1-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-10`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-10-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-11`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-11-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-12`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-12-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-3`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-3-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-4`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-4-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-5`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-5-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-6`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-6-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-7`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-7-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-8`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-8-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-9`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/1985-SR-XV_3_2_3-9-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-all-procedures-and-name-in-statement`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-all-procedures-and-name-in-statement-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-all-procedures-in-two-statements`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-all-procedures-in-two-statements-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-cd-name-in-two-statements`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-cd-name-in-two-statements-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-debug-name-in-exception-procedure`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-debug-name-in-exception-procedure-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-file-name-in-two-statements`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-file-name-in-two-statements-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-identifier-in-two-statements`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-identifier-in-two-statements-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-identifier-twice-in-statement`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-identifier-twice-in-statement-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-on-debugging-section-name`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-on-debugging-section-name-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-performed-from-exception-procedure`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-performed-from-exception-procedure-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-refers-to-nondeclarative`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-refers-to-nondeclarative-ok`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-subscripted-item-within-table`
+- `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-85-subscripted-item-within-table-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-sections-apart-85`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/debugging-sections-apart-85-ok`
 - `conformance-suite/cases/XV.3.2@1985-USE-FOR-DEBUGGING-STATEMENT/pb4978_debug_all_subscript_85`

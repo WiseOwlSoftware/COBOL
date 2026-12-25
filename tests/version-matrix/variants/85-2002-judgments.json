@@ -17500,6 +17500,34 @@
     "reached": false,
     "why": "MOVE ALL \"Z\" goes to three alphanumeric record items; no digit fill reaches a numeric receiver."
    }
+  },
+  "global-record-under-a-redeclared-file-name": {
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "The GLOBAL declarative ends with STOP RUN and calls no program; each EXIT PROGRAM stands in the ordinary procedure of a contained program."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 20 LINES is a literal within the value rules, so no WRITE finds an invalid value."
+   },
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 20 LINES is a literal within the value rules, so no OPEN finds an invalid value."
+   }
+  },
+  "global-record-qualified-by-a-redeclared-file-name": {
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "The program has no declaratives; its EXIT PROGRAM stands in the ordinary procedure of the contained program."
+   },
+   "VCR-7.145": {
+    "reached": false,
+    "why": "LINAGE IS 20 LINES is a literal within the value rules, so no WRITE finds an invalid value."
+   },
+   "VCR-7.84": {
+    "reached": false,
+    "why": "LINAGE IS 20 LINES is a literal within the value rules, so no OPEN finds an invalid value."
+   }
   }
  }
 }

@@ -202,6 +202,7 @@ may have either procedures wholly in non-independent segments or procedures whol
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-RW-PERFORMED-CONTROL-STORE** (determination): a store into a control data item that a PERFORM of a USE BEFORE REPORTING procedure reaches is compiled and warned of, COBOL9760
 - **D-VARYING-AFTER-ORDER** (determination): PERFORM VARYING … AFTER under TEST BEFORE — the reset/augment ORDER ([§2023:14.9.28.4 GR13e](../../../../standard/2023/clause-14-9-28/#14-9-28-4-gr13) 2 from 2002; [§1985:VI.6.21.4 GR10](../../../../standard/1985/section-vi-6/#vi-6-21-4-gr10) d) 1 at 1985 orders it the other way, per edition)
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
