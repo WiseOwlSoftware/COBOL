@@ -1572,6 +1572,158 @@ WiseOwl.Cobol.Runtime.RunUnitEndedException
 WiseOwl.Cobol.Runtime.RunUnitEndedException.Abnormal.get -> bool
 WiseOwl.Cobol.Runtime.RunUnitEndedException.ExitStatus.get -> long
 WiseOwl.Cobol.Runtime.RunUnitEndedException.RunUnitEndedException(long exitStatus, bool abnormal, string! message) -> void
+WiseOwl.Cobol.Runtime.Screens.CobolScreen
+WiseOwl.Cobol.Runtime.Screens.CobolScreen.Accept(int item, long line, long column, long cursorLocator) -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
+WiseOwl.Cobol.Runtime.Screens.CobolScreen.CobolScreen(WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec![]! layout, System.Func<int, int, int, string!>! load, System.Func<int, int, int, string!, bool>! store, System.Func<int, string!, bool>! consistent, System.Func<int, long>! operand, bool decimalPointIsComma, string! currencySigns) -> void
+WiseOwl.Cobol.Runtime.Screens.CobolScreen.Display(int item, long line, long column) -> WiseOwl.Cobol.Runtime.Screens.ScreenOutcome!
+WiseOwl.Cobol.Runtime.Screens.CobolScreen.SetAttribute(int item, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, bool on) -> void
+WiseOwl.Cobol.Runtime.Screens.ITerminal
+WiseOwl.Cobol.Runtime.Screens.ITerminal.Bell() -> void
+WiseOwl.Cobol.Runtime.Screens.ITerminal.EnterScreenMode(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
+WiseOwl.Cobol.Runtime.Screens.ITerminal.HasKeyboard.get -> bool
+WiseOwl.Cobol.Runtime.Screens.ITerminal.LeaveScreenMode() -> void
+WiseOwl.Cobol.Runtime.Screens.ITerminal.Present(WiseOwl.Cobol.Runtime.Screens.VirtualScreen! screen) -> void
+WiseOwl.Cobol.Runtime.Screens.ITerminal.ReadKey() -> WiseOwl.Cobol.Runtime.Screens.TerminalKey?
+WiseOwl.Cobol.Runtime.Screens.ITerminal.Size.get -> WiseOwl.Cobol.Runtime.Screens.TerminalSize
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributes.Bell = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributes.Blink = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributes.Highlight = 4 -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributes.Lowlight = 8 -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributes.None = 0 -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributes.ReverseVideo = 16 -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenAttributes.Underline = 32 -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.Auto = 4 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.BlankLine = 64 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.BlankScreen = 128 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.EraseLine = 256 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.EraseScreen = 512 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.Full = 8 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.Input = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.None = 0 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.Output = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.Required = 16 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenBehavior.Secure = 32 -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenCell
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Attributes.get -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Attributes.init -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Background.get -> int
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Background.init -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Character.get -> char
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Character.init -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Deconstruct(out char Character, out WiseOwl.Cobol.Runtime.Screens.ScreenAttributes Attributes, out int Foreground, out int Background) -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Equals(WiseOwl.Cobol.Runtime.Screens.ScreenCell other) -> bool
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Foreground.get -> int
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.Foreground.init -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.ScreenCell() -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenCell.ScreenCell(char Character, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes Attributes, int Foreground, int Background) -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenConditions.DataIncompatible = 32 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenConditions.FieldOverlap = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenConditions.Implementor = 16 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenConditions.ItemTruncated = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenConditions.LineNumber = 4 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenConditions.None = 0 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenConditions.StartingColumn = 8 -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory.Alphabetic = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory.Alphanumeric = 0 -> WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory.Boolean = 3 -> WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory.National = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory.Numeric = 4 -> WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory.NumericEdited = 5 -> WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Attributes.get -> WiseOwl.Cobol.Runtime.Screens.ScreenAttributes
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Background.get -> WiseOwl.Cobol.Runtime.Screens.ScreenOperand
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Behavior.get -> WiseOwl.Cobol.Runtime.Screens.ScreenBehavior
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Category.get -> WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Column.get -> WiseOwl.Cobol.Runtime.Screens.ScreenOperand
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Foreground.get -> WiseOwl.Cobol.Runtime.Screens.ScreenOperand
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.IsGroup.get -> bool
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Line.get -> WiseOwl.Cobol.Runtime.Screens.ScreenOperand
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Occurs.get -> int
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Parent.get -> int
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.ScreenFieldSpec(int parent, bool isGroup, int size, WiseOwl.Cobol.Runtime.Screens.ScreenFieldCategory category, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, WiseOwl.Cobol.Runtime.Screens.ScreenBehavior behavior, WiseOwl.Cobol.Runtime.Screens.ScreenOperand line, WiseOwl.Cobol.Runtime.Screens.ScreenOperand column, WiseOwl.Cobol.Runtime.Screens.ScreenOperand foreground, WiseOwl.Cobol.Runtime.Screens.ScreenOperand background, int occurs) -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenFieldSpec.Size.get -> int
+WiseOwl.Cobol.Runtime.Screens.ScreenOperand
+WiseOwl.Cobol.Runtime.Screens.ScreenOperand.Constant.get -> long
+WiseOwl.Cobol.Runtime.Screens.ScreenOperand.Equals(WiseOwl.Cobol.Runtime.Screens.ScreenOperand other) -> bool
+WiseOwl.Cobol.Runtime.Screens.ScreenOperand.Kind.get -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
+WiseOwl.Cobol.Runtime.Screens.ScreenOperand.Operand.get -> int
+WiseOwl.Cobol.Runtime.Screens.ScreenOperand.ScreenOperand() -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenOperand.ScreenOperand(WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind kind, long constant, int operand) -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenOutcome
+WiseOwl.Cobol.Runtime.Screens.ScreenOutcome.Conditions.get -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenOutcome.CrtStatus.get -> string!
+WiseOwl.Cobol.Runtime.Screens.ScreenOutcome.CursorColumn.get -> int
+WiseOwl.Cobol.Runtime.Screens.ScreenOutcome.CursorLine.get -> int
+WiseOwl.Cobol.Runtime.Screens.ScreenOutcome.First.get -> WiseOwl.Cobol.Runtime.Screens.ScreenConditions
+WiseOwl.Cobol.Runtime.Screens.ScreenOutcome.ScreenOutcome(string! crtStatus, WiseOwl.Cobol.Runtime.Screens.ScreenConditions conditions, WiseOwl.Cobol.Runtime.Screens.ScreenConditions first, int cursorLine, int cursorColumn) -> void
+WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
+WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Absent = 0 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
+WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Absolute = 1 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
+WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Minus = 3 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
+WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind.Plus = 2 -> WiseOwl.Cobol.Runtime.Screens.ScreenPositionKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKey
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.Character.get -> char
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.Character.init -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.Deconstruct(out WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind Kind, out char Character, out int Number) -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.Equals(WiseOwl.Cobol.Runtime.Screens.TerminalKey other) -> bool
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.Kind.get -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.Kind.init -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.Number.get -> int
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.Number.init -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.TerminalKey() -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalKey.TerminalKey(WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind Kind, char Character = '\0', int Number = 0) -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.BackTab = 3 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Backspace = 10 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Character = 0 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Delete = 11 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Down = 5 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.End = 9 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Enter = 1 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Escape = 16 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Function = 13 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Home = 8 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Insert = 12 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Left = 6 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Other = 17 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.PageDown = 15 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.PageUp = 14 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Right = 7 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Tab = 2 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind.Up = 4 -> WiseOwl.Cobol.Runtime.Screens.TerminalKeyKind
+WiseOwl.Cobol.Runtime.Screens.TerminalSize
+WiseOwl.Cobol.Runtime.Screens.TerminalSize.Columns.get -> int
+WiseOwl.Cobol.Runtime.Screens.TerminalSize.Columns.init -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalSize.Deconstruct(out int Lines, out int Columns) -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalSize.Equals(WiseOwl.Cobol.Runtime.Screens.TerminalSize other) -> bool
+WiseOwl.Cobol.Runtime.Screens.TerminalSize.Lines.get -> int
+WiseOwl.Cobol.Runtime.Screens.TerminalSize.Lines.init -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalSize.TerminalSize() -> void
+WiseOwl.Cobol.Runtime.Screens.TerminalSize.TerminalSize(int Lines, int Columns) -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Clear() -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.ClearToEndOfLine(int line, int column) -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.ClearToEndOfScreen(int line, int column) -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.CursorColumn.get -> int
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.CursorColumn.set -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.CursorLine.get -> int
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.CursorLine.set -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.CursorVisible.get -> bool
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.CursorVisible.set -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.DefaultBackground.get -> int
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.DefaultBackground.set -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.DefaultForeground.get -> int
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.DefaultForeground.set -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Put(int line, int column, System.ReadOnlySpan<char> text, WiseOwl.Cobol.Runtime.Screens.ScreenAttributes attributes, int foreground, int background) -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Resize(WiseOwl.Cobol.Runtime.Screens.TerminalSize size) -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Scroll() -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.Size.get -> WiseOwl.Cobol.Runtime.Screens.TerminalSize
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.VirtualScreen(WiseOwl.Cobol.Runtime.Screens.TerminalSize size) -> void
+WiseOwl.Cobol.Runtime.Screens.VirtualScreen.this[int line, int column].get -> WiseOwl.Cobol.Runtime.Screens.ScreenCell
 WiseOwl.Cobol.Runtime.SetIndexTableRange
 WiseOwl.Cobol.Runtime.SizeChecks
 WiseOwl.Cobol.Runtime.SizeChecks.All = WiseOwl.Cobol.Runtime.SizeChecks.Range | WiseOwl.Cobol.Runtime.SizeChecks.Truncation -> WiseOwl.Cobol.Runtime.SizeChecks
@@ -1721,6 +1873,10 @@ override WiseOwl.Cobol.Runtime.ObjectReferenceOperand.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Occurrence.ToString() -> string!
 override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Screens.ScreenCell.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Screens.ScreenOperand.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Screens.TerminalKey.GetHashCode() -> int
+override WiseOwl.Cobol.Runtime.Screens.TerminalSize.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.VarComponent.GetHashCode() -> int
 override WiseOwl.Cobol.Runtime.__FACTORY_BASE.__CobolInvoke(string! name, string! written, WiseOwl.Cobol.Runtime.CobolInvokeArg![]! args, WiseOwl.Cobol.Runtime.CobolInvokeArg? returning) -> void
 override sealed WiseOwl.Cobol.Runtime.ExternalFileDescriptor.Equals(WiseOwl.Cobol.Runtime.ExternalDescriptor? other) -> bool
@@ -2403,6 +2559,16 @@ static WiseOwl.Cobol.Runtime.ReturningConformance.CallReturningViolation(WiseOwl
 static WiseOwl.Cobol.Runtime.ReturningConformance.ReturningViolation(WiseOwl.Cobol.Runtime.ActivationDescription! receiving, WiseOwl.Cobol.Runtime.ActivationDescription! sending, WiseOwl.Cobol.Runtime.ConformanceClauses? clauses = null) -> string?
 static WiseOwl.Cobol.Runtime.RunUnit.TryRunAmbientFree(System.Action! body) -> bool
 static WiseOwl.Cobol.Runtime.RuntimeAbi.CallAbi.get -> int
+static WiseOwl.Cobol.Runtime.Screens.ScreenCell.operator !=(WiseOwl.Cobol.Runtime.Screens.ScreenCell left, WiseOwl.Cobol.Runtime.Screens.ScreenCell right) -> bool
+static WiseOwl.Cobol.Runtime.Screens.ScreenCell.operator ==(WiseOwl.Cobol.Runtime.Screens.ScreenCell left, WiseOwl.Cobol.Runtime.Screens.ScreenCell right) -> bool
+static WiseOwl.Cobol.Runtime.Screens.ScreenOperand.operator !=(WiseOwl.Cobol.Runtime.Screens.ScreenOperand left, WiseOwl.Cobol.Runtime.Screens.ScreenOperand right) -> bool
+static WiseOwl.Cobol.Runtime.Screens.ScreenOperand.operator ==(WiseOwl.Cobol.Runtime.Screens.ScreenOperand left, WiseOwl.Cobol.Runtime.Screens.ScreenOperand right) -> bool
+static WiseOwl.Cobol.Runtime.Screens.TerminalKey.Function(int number) -> WiseOwl.Cobol.Runtime.Screens.TerminalKey
+static WiseOwl.Cobol.Runtime.Screens.TerminalKey.Of(char character) -> WiseOwl.Cobol.Runtime.Screens.TerminalKey
+static WiseOwl.Cobol.Runtime.Screens.TerminalKey.operator !=(WiseOwl.Cobol.Runtime.Screens.TerminalKey left, WiseOwl.Cobol.Runtime.Screens.TerminalKey right) -> bool
+static WiseOwl.Cobol.Runtime.Screens.TerminalKey.operator ==(WiseOwl.Cobol.Runtime.Screens.TerminalKey left, WiseOwl.Cobol.Runtime.Screens.TerminalKey right) -> bool
+static WiseOwl.Cobol.Runtime.Screens.TerminalSize.operator !=(WiseOwl.Cobol.Runtime.Screens.TerminalSize left, WiseOwl.Cobol.Runtime.Screens.TerminalSize right) -> bool
+static WiseOwl.Cobol.Runtime.Screens.TerminalSize.operator ==(WiseOwl.Cobol.Runtime.Screens.TerminalSize left, WiseOwl.Cobol.Runtime.Screens.TerminalSize right) -> bool
 static WiseOwl.Cobol.Runtime.SetAmount.Land(WiseOwl.Cobol.Runtime.CobolDec amount, out System.Int128 whole) -> WiseOwl.Cobol.Runtime.SetAmountLanding
 static WiseOwl.Cobol.Runtime.SetIndexTableRange.AugmentWithinTable(long index, System.Int128 amount, bool down, long highest, string! detail) -> long
 static WiseOwl.Cobol.Runtime.SetIndexTableRange.WithinTable(long occurrence, long highest, string! detail) -> bool
@@ -2479,5 +2645,13 @@ virtual WiseOwl.Cobol.Runtime.ExternalDescriptor.PrintMembers(System.Text.String
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryIndexOutcome.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.Repository.RepositoryUnitRow.ToString() -> string
+~override WiseOwl.Cobol.Runtime.Screens.ScreenCell.Equals(object obj) -> bool
+~override WiseOwl.Cobol.Runtime.Screens.ScreenCell.ToString() -> string
+~override WiseOwl.Cobol.Runtime.Screens.ScreenOperand.Equals(object obj) -> bool
+~override WiseOwl.Cobol.Runtime.Screens.ScreenOperand.ToString() -> string
+~override WiseOwl.Cobol.Runtime.Screens.TerminalKey.Equals(object obj) -> bool
+~override WiseOwl.Cobol.Runtime.Screens.TerminalKey.ToString() -> string
+~override WiseOwl.Cobol.Runtime.Screens.TerminalSize.Equals(object obj) -> bool
+~override WiseOwl.Cobol.Runtime.Screens.TerminalSize.ToString() -> string
 ~override WiseOwl.Cobol.Runtime.VarComponent.Equals(object obj) -> bool
 ~override WiseOwl.Cobol.Runtime.VarComponent.ToString() -> string
