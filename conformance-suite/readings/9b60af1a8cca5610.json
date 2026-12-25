@@ -17,6 +17,7 @@
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_picture_special_insertion", "test-digest": "4e82877071d2b91f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["x", "digits", "sign"], "how": "read", "reader": "opus"},
+  {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "picture-32-digit-positions-with-p-flagged", "test-digest": "d3455059daa9e7ce", "shows": ["p-maximum"], "how": "read", "reader": "opus"},
   {"test": "picture-edited-sender-with-p-to-an-edited-receiver", "test-digest": "929d5c26f63cf68f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_31_digit_positions_with_p", "test-digest": "fb8a650ef8fd505f", "shows": [], "how": "read", "reader": "opus"},
