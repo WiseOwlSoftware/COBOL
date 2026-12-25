@@ -4,8 +4,8 @@
   {"id": "specified", "text": "a file-name of the Data Division has a file control entry", "observable": "yes", "restricts": "yes"},
   {"id": "described", "text": "a file-name of a SELECT clause has a description entry in the same program", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-13_4_4_2-1", "test-digest": "926d7c2761f0bbbe", "shows": ["specified"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-13_4_4_2-1-ok", "test-digest": "e0f333c18629a3f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_4_4_2-1", "test-digest": "926d7c2761f0bbbe", "shows": ["specified"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "2014-SR-13_4_4_2-1-ok", "test-digest": "e0f333c18629a3f5", "shows": [], "how": "read", "reader": "opus", "places": 3},
   {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_access_modes_85", "test-digest": "ae5024236fdc4682", "shows": [], "how": "read", "reader": "opus"},

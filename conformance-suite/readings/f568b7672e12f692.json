@@ -12,6 +12,8 @@
  "pairs": [
   {"test": "pb183-usage-objref-in-group", "test-digest": "ad496f86ffee6ad6", "shows": ["object-reference"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-pointer-in-group", "test-digest": "712fadfd49f0fba8", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb183-usage-pointer-in-strong-typedef", "test-digest": "8c6d73ed6303404c", "shows": ["strong"], "how": "read", "reader": "opus"},
+  {"test": "pb183-usage-pointer-in-weak-typedef", "test-digest": "cbb9b2640c0c549f", "shows": ["not-strong"], "how": "read", "reader": "opus"},
   {"test": "pb183-usage-progptr-in-group", "test-digest": "65cd1c172bd2a430", "shows": ["program-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb183_usage_index_in_group_ok", "test-digest": "b4e8eca7e9289831", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb183_usage_pointer_placement_ok", "test-digest": "44c28b93b87b784f", "shows": ["level-1", "strong"], "how": "read", "reader": "opus"},
