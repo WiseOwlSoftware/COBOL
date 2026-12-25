@@ -278,7 +278,7 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-97 conformance-suite test(s) name a rule of this entry in their header:
+99 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
@@ -313,6 +313,8 @@ SECOND
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-3-paragraph-of-other-program`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-3-paragraph-of-other-program-control`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-3-redefines-unqualified`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-3-section-of-other-program`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-3-section-of-other-program-control`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-4`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-L2_6`
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/1985-SR-IV_4_3_8_1-L2_8`
