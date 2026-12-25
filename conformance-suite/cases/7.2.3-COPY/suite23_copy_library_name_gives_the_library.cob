@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_copy_library_name_gives_the_library
-      *> rules: [GR-7.2.3.4-2, GR-7.2.3.4-3]
+      *> rules: [GR-7.2.3.4-2, GR-7.2.3.4-3, FMT-7.2.3.2]
       *> accept: {from: 2023}
       *> files: [S23TXT.cpy]
       *> libraries: {LIBA: [S23TXT.cpy], LIBB: [S23TXT.cpy]}

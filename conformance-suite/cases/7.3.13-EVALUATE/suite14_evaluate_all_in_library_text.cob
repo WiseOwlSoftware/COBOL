@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_evaluate_all_in_library_text
-      *> rules: [SR-7.3.13.3-9, 2014-SR-7.3.10.2-9, 2002-SR-7.2.10.2-9]
+      *> rules: [SR-7.3.13.3-9, 2014-SR-7.3.10.2-9, 2002-SR-7.2.10.2-9,
+      *>    SR-7.3.3-8, 2014-SR-7.3.2-8, 2002-SR-7.2.2-8]
       *> accept: {from: 2002}
       *> files: [W14EVA.cpy]
       *> source-format: fixed

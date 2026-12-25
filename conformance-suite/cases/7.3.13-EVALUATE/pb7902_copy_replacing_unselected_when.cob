@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7902_copy_replacing_unselected_when
       *> rules: [GR-7.2.3.4-9, GR-7.3.13.4-4, GR-7.3.13.4-5,
-      *>    GR-7.3.13.4-8, GR-7.3.13.4-10]
+      *>    GR-7.3.13.4-8, GR-7.3.13.4-10, GR-7.2.1-p9]
       *> accept: {from: 2002}
       *> files: [PB7902E.cpy, PB7902T.cpy]
       *> source-format: fixed
