@@ -1168,9 +1168,11 @@ per reference the statement itself holds (`DebugIdentification.Written`, by iden
 verbs' emitters the bound place (`IdentifiedAtStore`) and step (`IdentifyAgain`); it decides nothing.
 
 **Where it stands.** Every statement that identifies identifies in the binder: STRING, UNSTRING, INSPECT (`StringUnstringBinder`, `InspectBinder`), CALL and a
-user-defined function's activation (`CallBinder.IdentifyAliasing`, called by `UdfBinder` too), RECEIVE (`CommunicationBinder`), INVOKE (`OoBinder.Identified` at the
+user-defined function's activation (`CallBinder.IdentifyAliasing`, called by `UdfBinder` too), RECEIVE (`CommunicationBinder` for a cd-name, `MessagingBinder` for a message-tag),
+ACCEPT (`AcceptDisplayBinder`), the item of SEARCH's VARYING phrase (`SearchBinder`), INVOKE (`OoBinder.Identified` at the
 statement forms and the inline invocation, `OoBinder.IdentifiedSteps` at an object-property accessor's GET and SET, whose step sits where the accessor runs and is no
-operand evaluation) and the debug triggers with INITIALIZE (`DebugTriggerIdentification`). `PlaceIdentification` (Lowering) holds the rendering only
+operand evaluation) and the debug triggers with INITIALIZE (`DebugTriggerIdentification`). CANCEL has sending operands only: `CallEmitter.EmitCancel` takes the name
+of every program into a local before it cancels the first. `PlaceIdentification` (Lowering) holds the rendering only
 (`Declarations`, `Declare`) and the sender-before-receiver order of a store (`SenderFirst`, which is ordering, not identification). A hoisted local's name is the backend's:
 the Roslyn backend spells `__idn<serial>` (`LocalNames`), so a family's move renamed the locals its statements hoist and nothing else.
 

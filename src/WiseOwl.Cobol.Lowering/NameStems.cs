@@ -132,6 +132,8 @@ internal static class NameStems
     // ── CALL ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────
     public static readonly NameStem CallError = new("__callErr", NameSequence.Call);
     public static readonly NameStem CallSucceeded = new("__callOk", NameSequence.Call);
+    /// <summary>The name of one program a CANCEL statement names by an identifier, taken before the statement cancels any.</summary>
+    public static readonly NameStem CancelledName = new("__cancel", NameSequence.Call);
     /// <summary>One activation's question how much of its result is in use (<c>ResultLength</c>): a CALL's, a function's and an INVOKE's.</summary>
     public static readonly NameStem ResultLength = new("__rlen", NameSequence.Call);
 
