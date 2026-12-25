@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb346_read_retry_record_conflict_2023
-*> rules: [GR-9.1.13.8-2, GR-14.9.30.4-9, FMT-14.9.30.2]
+*> rules: [GR-14.9.30.4-9, FMT-14.9.30.2, GR-9.1.13.8-1]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
@@ -19,8 +19,8 @@
       *>
       *> Every holder here is a file connector of the EXECUTING run unit, and
       *> a connector cannot release a lock while another statement of the same
-      *> run unit is executing, so every retry form exhausts. What differs is
-      *> WHERE each form lands, and the four answers are four different rules:
+      *> run unit is executing, so every retry form below exhausts. What
+      *> differs is WHICH rule each form lands by:
       *>
       *>   no phrase        14.7.9.3 GR4 a) -> 9.1.13.8 item 1 = '51'
       *>   0 / -3 TIMES     GR4 a) ("arithmetic-expression-1 ... negative or
@@ -36,10 +36,10 @@
       *>                    the timeout temporary holds a zero-length period,
       *>                    no attempt is made in it, and the closing
       *>                    paragraph lands the same             = '51'
-      *>   FOREVER          GR4 b) -> GR3, "until the input-output operation
-      *>                    has been completed" — which here never happens, so
-      *>                    it is the deadlock 9.1.13.8 item 2 leaves the
-      *>                    implementor to detect (A.1 item 109)      = '52'
+      *> RETRY FOREVER is not written here: "The implementor shall specify under
+      *> what conditions a deadlock is detected" (§2023:9.1.13.8 GR2), so the
+      *> statement may wait for ever. It stands in
+      *> retry_forever_on_a_record_of_the_own_run_unit.
       *>
       *> The 0-SECONDS / 30-SECONDS PAIR is the point: they agree, and they
       *> agree with 0 TIMES. 2023/pb142_retry_conflict_class_ec pins the same
@@ -139,9 +139,6 @@
                INVALID KEY CONTINUE
            END-READ
            DISPLAY "R2S30=" RB-ST
-           MOVE 1 TO RB-RRN
-           READ RB RETRY FOREVER INVALID KEY CONTINUE END-READ
-           DISPLAY "R2FVR=" RB-ST
       *> §2023:14.9.47.4 GR1 — once RA releases, the same READ succeeds: the
       *> conflict was the lock, not a wedged connector.
            UNLOCK RA RECORDS
@@ -179,10 +176,6 @@
                AT END CONTINUE
            END-READ
            DISPLAY "S1S30=" SB-ST
-           READ SB NEXT RECORD RETRY FOREVER
-               AT END CONTINUE
-           END-READ
-           DISPLAY "S1FVR=" SB-ST
       *> §2023:14.9.30.4 GR10a — every conflict above left the file position
       *> indicator unchanged, so once the lock is gone SB still reads
       *> ordinal 1, not ordinal 2.

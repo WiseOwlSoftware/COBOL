@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: propagate_on_for_every_unit_that_follows
       *> rules: [2002-GR-7.2.17.3-1, 2002-GR-7.2.17.3-2,
-      *>    2002-FMT-7.2.17.1]
-      *> accept: [2002]
+      *>    2002-FMT-7.2.17.1, GR-7.3.21.4-1, 2014-GR-7.3.18.3-1]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:7.2.17.3 GR1: "When the ON phrase is specified or

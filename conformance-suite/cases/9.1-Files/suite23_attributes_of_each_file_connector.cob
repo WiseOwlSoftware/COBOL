@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_attributes_of_each_file_connector
-*> rules: [GR-9.1.3-p2]
-*> accept: {from: 2023}
+*> rules: [GR-9.1.3-p2, 2014-GR-9.1.3-p2, 2002-GR-9.1.3-p2]
+*> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free
 *>---
@@ -22,6 +22,7 @@
 *> Fails if one position, key of reference, open mode or status is kept for all files: the second IA line
 *> would not be record 2, the second IB line not record 2, or the status line not show each file's own value. Without IB's own
 *> open mode the last line would be 2B-.
+*> §2014:9.1.3 p2 and §2002:9.1.3 p2 are the same rule.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23ATTR.
 ENVIRONMENT DIVISION.

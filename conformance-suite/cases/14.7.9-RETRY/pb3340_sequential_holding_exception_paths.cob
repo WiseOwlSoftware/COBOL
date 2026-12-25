@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3340_sequential_holding_exception_paths
-*> rules: [GR-9.1.18.2-p1, GR-14.9.7.4-3, GR-14.7.9.3-4, GR-9.1.13.8-1, GR-9.1.13.8-2, GR-9.1.16-p4, GR-9.1.16-p7, GR-9.1.16-p9,
+*> rules: [GR-9.1.18.2-p1, GR-14.9.7.4-3, GR-14.7.9.3-4, GR-9.1.13.8-1, GR-9.1.16-p4, GR-9.1.16-p7, GR-9.1.16-p9,
 *>    GR-14.7.9.1-p1]
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-31, A.3-32, A.3-34, A.3-35, A.4.3, A.4.7]
@@ -15,10 +15,8 @@
 *> - G's WRITE answers '51' (ISO 9.1.13.8 1): "I-O status = 51. The input-output statement is unsuccessful due to an attempt
 *>   to access a record that is currently locked by another file connector"), and its USE AFTER STANDARD EXCEPTION
 *>   declarative runs first (ISO 9.1.13.1: EC-I-O-RECORD-OPERATION).
-*> - RETRY 2 TIMES ends with '51' (ISO 14.7.9.3 4), closing paragraph: "Otherwise, the statement is unsuccessful"); the
-*>   holder is this run unit's own transaction, which cannot end while the statement runs, so RETRY FOREVER ends with the
-*>   deadlock '52' (ISO 9.1.13.8 2), "The implementor shall specify under what conditions a deadlock is detected";
-*>   docs/CONFORMANCE.md DOC-A.1-109).
+*> - RETRY 2 TIMES ends with '51' (ISO 14.7.9.3 4), closing paragraph: "Otherwise, the statement is unsuccessful").
+*>   RETRY FOREVER stands in retry_forever_on_a_hold_of_the_own_transaction.
 *> - H's READ of the record F appended answers '51' with no declarative: the FILE STATUS item tells it and execution goes
 *>   on; a READ of a record F did not change answers '00'. A READ IGNORING LOCK makes the held record available ('00',
 *>   ISO 14.9.30.4 GR12), and H's REWRITE of it answers '51': it is still held.
@@ -30,7 +28,7 @@
 *>   specified in all the active APPLY COMMIT clauses and releases all record locks associated with those files", and GR4
 *>   releases the file locks of a closed file): G's WRITE answers '00', and the file holds C1, F's X2 and G's G2.
 *> Each line can fail on its own: a statement that ignored the holding answers '00' (and the file shows its record), a
-*> RETRY that waited on its own run unit never ends, and a declarative that did not run omits its "USE G" line.
+*> declarative that did not run omits its "USE G" line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3340EX.
        ENVIRONMENT DIVISION.
@@ -91,8 +89,6 @@
            DISPLAY "G WRITE " GS
            WRITE GREC FROM "G2" RETRY 2 TIMES
            DISPLAY "G WRITE RETRY 2 TIMES " GS
-           WRITE GREC FROM "G2" RETRY FOREVER
-           DISPLAY "G WRITE RETRY FOREVER " GS
            CLOSE G
            OPEN EXTEND K
            WRITE KREC FROM "K2"

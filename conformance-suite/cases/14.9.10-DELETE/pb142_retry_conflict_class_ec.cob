@@ -55,11 +55,9 @@
                ON EXCEPTION
                    DISPLAY "TIMES=" B-ST " " FUNCTION EXCEPTION-STATUS
            END-DELETE
-      *> GR3 -- FOREVER. Was '52'/EC-I-O-RECORD-OPERATION.
-           DELETE FILE F-B RETRY FOREVER
-               ON EXCEPTION
-                   DISPLAY "FOREVER=" B-ST " " FUNCTION EXCEPTION-STATUS
-           END-DELETE
+      *> GR3 -- FOREVER may wait for ever for a file this run unit
+      *> holds, so it stands in
+      *> delete_file_retry_forever_on_a_file_of_the_own_run_unit.
       *> GR4a -- a zero arithmetic-expression-2 makes no attempt at all.
            DELETE FILE F-B RETRY FOR 0 SECONDS
                ON EXCEPTION

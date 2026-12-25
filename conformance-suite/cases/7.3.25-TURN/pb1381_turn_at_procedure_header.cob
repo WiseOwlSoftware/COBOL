@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb1381_turn_at_procedure_header
 *> rules: [GR-7.3.25.4-6, GR-7.3.25.4-8, 2014-GR-7.3.20.3-5,
-*>    2014-GR-7.3.20.3-7]
-*> accept: [2002, 2014]
+*>    2014-GR-7.3.20.3-7, 2002-GR-7.2.19.3-4]
+*> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---
