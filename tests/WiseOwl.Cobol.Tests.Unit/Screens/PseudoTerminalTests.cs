@@ -71,6 +71,8 @@ public sealed class PseudoTerminalTests
     {
         using PseudoTerminal terminal = Start("draw");
         Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        // A console host hides the cursor while it renders and shows it again after the last line.
+        Assert.True(terminal.WaitFor(s => s.CursorVisible), terminal.Shown());
         AssertShows(terminal, s =>
         {
             AssertRun(s, 1, 1, "PLAIN", ScreenAttributes.None);
@@ -103,7 +105,6 @@ public sealed class PseudoTerminalTests
             AssertRun(s, 12, 7, "X", ScreenAttributes.None);
             Assert.Equal("AFTER THE SCREEN", s.Line(13));
             Assert.Equal("PROGRAM ENDED 0", s.Line(14));
-            Assert.True(s.CursorVisible);
             Assert.False(s.AskedCursorPosition);
         });
     }
@@ -217,14 +218,17 @@ public sealed class PseudoTerminalTests
         terminal.Resize(new TerminalSize(30, 100));
         terminal.Send("C");
         Assert.True(terminal.WaitFor(s => s.Line(2) == "NAME: ABC"), terminal.Shown());
+        terminal.Send("\r");
+        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
+        // The program saw the new size, and the screen it drew again on it is the screen with its renditions.
         AssertShows(terminal, s =>
         {
             AssertRun(s, 2, 1, "NAME:", ScreenAttributes.Highlight);
             AssertRun(s, 2, 7, "ABC", ScreenAttributes.Underline);
+            Assert.Equal("NAME: ABC", s.Line(2));
+            Assert.Equal("GOT ABC IN 30x100", s.Line(3));
+            Assert.Equal("PROGRAM ENDED 0", s.Line(4));
         });
-        terminal.Send("\r");
-        Assert.True(terminal.WaitForProgramEnd() == 0, terminal.Shown());
-        Assert.True(terminal.Look(s => s.Line(3)) == "GOT ABC IN 30x100", terminal.Shown());
     }
 
     /// <summary>Test 6: the program is interrupted during an ACCEPT, with the cursor hidden: the cursor is visible again, the
