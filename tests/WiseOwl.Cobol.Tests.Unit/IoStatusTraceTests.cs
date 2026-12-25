@@ -98,6 +98,25 @@ public sealed class IoStatusTraceTests : IDisposable
     public void TheFlag_MarksTheStatusesAfterWhichTheImplementorDecides(string told, bool marked) =>
         Assert.Equal(marked, IoStatusTrace.LeavesTheNextActionToTheImplementor(told));
 
+    /// <summary>A write to the followed standard output is a <c>display</c> event, before the bytes go on unchanged; a flush is
+    /// none.</summary>
+    [Fact]
+    public void AWriteToTheFollowedOutput_IsAnEvent()
+    {
+        string path = Path.Combine(_dir, "followed.txt");
+        using var sink = new IoStatusTrace.Sink(path);
+        var output = new MemoryStream();
+        using (var writer = new StreamWriter(new IoStatusTrace.Followed(output, sink)) { AutoFlush = true })
+        {
+            writer.Write("shown");
+            writer.Flush();
+            sink.Write("stop\t0");
+            writer.Write("again");
+        }
+        Assert.Equal("shownagain", System.Text.Encoding.UTF8.GetString(output.ToArray()));
+        Assert.Equal("display\nstop\t0\ndisplay\n", ReadShared(path));
+    }
+
     private static string ReadShared(string path)
     {
         using var stream = new FileStream(path, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
