@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_49_3-3
-      *> rules: [2014-GR-13.18.49.3-3, 2014-GR-13.18.49.3-5, 2014-SR-13.18.52.2-1]
-      *> accept: [2014]
+      *> rules: [2014-GR-13.18.49.3-3, 2014-GR-13.18.49.3-5,
+      *>    2014-SR-13.18.52.2-1, GR-13.18.49.4-3, GR-13.18.49.4-5]
+      *> accept: {from: 2014}
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.49.3 GR3; §2014:13.18.49.3 GR5; §2014:13.18.52.2
       *> SR1 (SAME AS clause). An output test: the program must
@@ -42,7 +42,8 @@
                DISPLAY "USAGE DIFF"
            END-IF
            MOVE -12 TO P2
-           DISPLAY "[" G2 "]"
+           IF G2 = "-012" DISPLAY "[-012]"
+               ELSE DISPLAY "OTHER SIGN" END-IF
            MOVE -12 TO N
            DISPLAY "[" W "]"
            MOVE -12 TO M

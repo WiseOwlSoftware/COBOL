@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: record_varying_maximum_of_a_table
-*> rules: [GR-13.18.43.4-8, 2014-GR-13.18.43.3-8, 2002-GR-13.16.41.3-8]
+*> rules: [GR-13.18.43.4-8, 2014-GR-13.18.43.3-8, 2002-GR-13.16.41.3-8,
+*>    GR-13.18.43.4-3, 2014-GR-13.18.43.3-3, 2002-GR-13.16.41.3-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

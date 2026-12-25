@@ -276,7 +276,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// 1989:2002 §2002:13.16.22, §2002:13.16.49): the FORMAT clause's kinds, one <c>RecordPlan</c> per record description entry in the order written (the
     /// order SELECT WHEN GR3 evaluates), the byte offset of the conditional variable all the clauses share (SR4), and the CODE-SET alphabet,
     /// which a file translated item by item carries here and not in <see cref="CodeSetRegistration"/>'s whole-record conversion. A file
-    /// with several record description entries then registers the SELECT WHEN selector: the entries' conditions compiled, in order, over the
+    /// with SELECT WHEN clauses (<see cref="FileModel.SelectsRecordEntry"/>) then registers the selector: the entries' conditions compiled, in order, over the
     /// internal image the runtime hands it — stored into the file's record area, which every record description of the file overlays
     /// (§2023:13.18.33.4 GR3) and which the READ or WRITE that follows replaces or sends anyway. Registered ONLY for such a file.</summary>
     private ImmutableArray<EmitStmt> RecordFormatRegistration(EmitBuilder b, FileModel file)
@@ -291,8 +291,8 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
         var plans = b.ArrayInit(RuntimeRefs.Types.RecordPlan, [.. records.Select(r => Plan(b, RecordPlans.Of(r), FileModel.IsNationalRecord(r), byStatement))]);
         var kinds = b.Constant(RuntimeRefs.Types.RecordFormatKinds, (int)(file.Format ?? RecordFormatKinds.None));
         var selecting = records.Select(r => r.SelectWhen).ToList();
-        int selector = records.Count > 1 && !byStatement
-            ? selecting.Select((sw, i) => sw?.Condition is { } c ? RecordLayout.OffsetOf(c.Parent, sw.Subscripts) : null).First(o => o is not null) ?? 0
+        int selector = file.SelectsRecordEntry
+            ? selecting.Select((sw, i) => sw?.Condition is { } c ? RecordLayout.OffsetOf(c.Parent, sw.Subscripts) : null).FirstOrDefault(o => o is not null) ?? 0
             : -1;
         EmitExpr? codeSet = file.CodeSetCorrespondence is { } map ? CodeSet(b, map) : null;
         EmitExpr format = byStatement
@@ -301,7 +301,7 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
             : b.New(RuntimeRefs.RecordFormat.New, kinds, plans, b.Constant(Int, selector), codeSet ?? b.Omitted(RuntimeRefs.RecordFormat.New, 3));
         var list = ImmutableArray.CreateBuilder<EmitStmt>();
         list.Add(b.Do(b.Call(RuntimeRefs.CobolFile.RegisterRecordFormat, null, Key(b, file), format)));
-        if (records.Count <= 1 || byStatement) return list.ToImmutable();
+        if (!file.SelectsRecordEntry) return list.ToImmutable();
         var image = b.Stamp(new ParameterDecl("__sw", Str, Nullability.Oblivious, null));
         var body = ImmutableArray.CreateBuilder<EmitStmt>();
         if (places.RecordArea(file) is { } area) body.Add(io.ImageInto(b, area, b.Load(b.ParamAt(0, "__sw", Str)), storesIntoOwnItem: false));
@@ -338,14 +338,12 @@ internal sealed class FileRegistrationEmitter(EmitContext ctx, NumericRenderer n
     /// statement selects its entry by the SELECT WHEN conditions: the FILE phrase's statement always does (§2023:13.18.51.4 GR2: the clauses have effect
     /// for "REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase"), and so does every statement at <c>--std 2002</c>
     /// (§2002:13.16.49.3 GR1: "evaluated for READ, REWRITE, and WRITE statements associated with that file"), which
-    /// <see cref="DialectBehavior.SelectWhenOnlyForFilePhraseStatements"/> separates. A file with one entry has nothing to select.</summary>
+    /// <see cref="DialectBehavior.SelectWhenOnlyForFilePhraseStatements"/> separates. A file without the clauses has nothing to select.</summary>
     internal int? NamedRecordEntry(FileModel file, Place record, bool filePhrase)
     {
-        if (filePhrase || !file.TranslatesByRecord) return null;
+        if (filePhrase || !file.SelectsRecordEntry) return null;
         if (!DialectBehaviors.IsActive(DialectBehavior.SelectWhenOnlyForFilePhraseStatements, ctx.Data.DialectLevel)) return null;
-        var records = file.WrittenRecords.ToList();
-        if (records.Count < 2) return null;
-        int index = records.IndexOf(record.Item.Root);
+        int index = file.WrittenRecords.ToList().IndexOf(record.Item.Root);
         return index < 0 ? null : index;
     }
 
