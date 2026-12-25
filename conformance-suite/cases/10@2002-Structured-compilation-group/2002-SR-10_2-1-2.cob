@@ -1,15 +1,16 @@
       *>--- conformance-case
       *> id: 2002-SR-10_2-1-2
       *> rules: [2002-SR-10.2-1, 2014-SR-10.3-1]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2002-SR-10_2-1-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:10.2 SR1 (Structured compilation group). A refusal: the
-      *> rule forbids line 1 of the program below, and WiseOwl refuses
-      *> it at 2002 with COBOL0001 there; a compiler that accepts it
-      *> fails. Placed from written and run by inventory-2002 w2 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-       ENVIRONMENT DIVISION.
+      *> §2002:10.2: "A source unit may contain one or more divisions,
+      *> specified in the following order": identification, environment,
+      *> data, procedure. The environment division header stands before
+      *> the identification division of the only source unit. The
+      *> control has the two in order.
+<<     ENVIRONMENT DIVISION.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ORDEF.
        PROCEDURE DIVISION.
