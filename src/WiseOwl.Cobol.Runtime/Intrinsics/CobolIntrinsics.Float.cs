@@ -140,13 +140,13 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Asin(double x) => Math.Asin(x);     // §2023:15.10.4 RV1 — arcsin in [−π/2, π/2]
     [GeneratedCodeCallable]
-    public static double Atan(double x) => Math.Atan(x);     // §2023:15.11 — arctan in (−π/2, π/2)
+    public static double Atan(double x) => Returned(Math.Atan(x), "ATAN", "§2023:15.11.4 RV1");     // §2023:15.11 — arctan in (−π/2, π/2)
     [GeneratedCodeCallable]
-    public static double Cos(double x) => Math.Cos(x);       // §2023:15.20
+    public static double Cos(double x) => Returned(Math.Cos(x), "COS", "§2023:15.20.4 RV1");       // §2023:15.20
     [GeneratedCodeCallable]
-    public static double Sin(double x) => Math.Sin(x);       // §2023:15.82
+    public static double Sin(double x) => Returned(Math.Sin(x), "SIN", "§2023:15.82.4 RV1");       // §2023:15.82
     [GeneratedCodeCallable]
-    public static double Tan(double x) => Math.Tan(x);       // §2023:15.89
+    public static double Tan(double x) => Returned(Math.Tan(x), "TAN", "§2023:15.89.4 RV1");       // §2023:15.89
     /// <summary>SQRT (§2023:15.84) on the NATIVE carrier.</summary>
     /// <remarks><para>§2023:15.84.3 <b>rule 2</b> ("The value of argument-1 shall be zero or positive") is decided by the
     /// <see cref="DomainScaled"/> screen on the exact operand (an explicit <c>x &lt; 0</c> test
@@ -281,7 +281,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Sin(CobolDec x)
     {
-        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Math.Sin(d);
+        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Sin(d);
         return SinReduced(ReduceQuarterTurns(x), x.Sig < 0);
     }
 
@@ -297,7 +297,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Cos(CobolDec x)
     {
-        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Math.Cos(d);
+        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Cos(d);
         return CosReduced(ReduceQuarterTurns(x));
     }
 
@@ -316,7 +316,7 @@ public static partial class CobolIntrinsics
     [GeneratedCodeCallable]
     public static double Tan(CobolDec x)
     {
-        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Math.Tan(d);
+        if (IsBinary64(x, out double d) || Math.Abs(d) <= QuarterPi) return Tan(d);
         return TanReduced(ReduceQuarterTurns(x), x.Sig < 0);
     }
 
