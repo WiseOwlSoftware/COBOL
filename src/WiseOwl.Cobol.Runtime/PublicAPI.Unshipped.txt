@@ -1683,6 +1683,7 @@ override sealed WiseOwl.Cobol.Runtime.IO.KeyedConnector.OpenCore(WiseOwl.Cobol.R
 readonly WiseOwl.Cobol.Runtime.VarImageMode.Agree -> bool
 readonly WiseOwl.Cobol.Runtime.VarImageMode.ByReference -> bool
 static WiseOwl.Cobol.Runtime.AcceptSource.DeviceNumeric(in WiseOwl.Cobol.Runtime.NumProfile receiver, int size, bool commaMode) -> System.Int128
+static WiseOwl.Cobol.Runtime.AcceptSource.DeviceContent(int length, int maximum) -> string!
 static WiseOwl.Cobol.Runtime.AcceptSource.DeviceTransfer() -> string!
 static WiseOwl.Cobol.Runtime.ActivationCategory.FigurativeSenderOf(string? category) -> WiseOwl.Cobol.Runtime.FigurativeSender?
 static WiseOwl.Cobol.Runtime.ActivationCategory.OfFigurative(WiseOwl.Cobol.Runtime.FigurativeSender sender) -> string!

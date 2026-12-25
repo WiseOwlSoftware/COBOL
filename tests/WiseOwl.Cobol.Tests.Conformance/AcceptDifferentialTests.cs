@@ -825,7 +825,7 @@ public sealed class AcceptDifferentialTests
     [Theory]
     [InlineData(2014)]
     [InlineData(2023)]
-    public void Device_EmptyDynamicLengthReceiver_StoresTheContentAndItsLength(int edition)
+    public void Device_TransferAboveTheMaximumOfADynamicLengthReceiver_IsIgnoredWhenItIsEmpty(int edition)
         => AssertOutputs("""
             IDENTIFICATION DIVISION.
             PROGRAM-ID. ACCDYN0.
@@ -842,7 +842,7 @@ public sealed class AcceptDifferentialTests
                 STOP RUN.
             END PROGRAM ACCDYN0.
             """,
-            expected: "000000000\nabcdef              ]000000020\nghijkl              ]000000020",
+            expected: "000000000\nabcdef              ]000000020\n]000000000",
             stdin: "abcdef\nghijkl\n",
             dialect: edition);
 
