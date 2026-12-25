@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g85_f01_02
-      *> rules: [1985-GR-XIII.3.20.4-4, 1985-GR-XIII.3.20.4-6, 1985-GR-XIII.3.20.4-8]
+      *> rules: [1985-GR-XIII.3.20.4-4, 1985-GR-XIII.3.20.4-6,
+      *>    1985-GR-XIII.3.20.4-8, 1985-FMT-XIII.3.7.2]
       *> accept: [85, 2002]
       *> requires: [A.4.11]
       *> source-format: fixed

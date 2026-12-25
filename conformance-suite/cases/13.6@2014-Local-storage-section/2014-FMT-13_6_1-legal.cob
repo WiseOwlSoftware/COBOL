@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 2014-FMT-13_6_1-legal
-      *> rules: [2014-FMT-13.6.1]
-      *> accept: [2014]
+      *> rules: [2014-FMT-13.6.1, 2002-FMT-13.5.1, FMT-13.6.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.6.1 (Local-storage section). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

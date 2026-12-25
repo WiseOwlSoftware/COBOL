@@ -2,7 +2,7 @@
       *> id: l1c20_page_clause_defaults
       *> rules: [GR-13.18.39.4-3, 2014-GR-13.18.39.3-3,
       *>    2014-GR-13.18.39.3-2]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

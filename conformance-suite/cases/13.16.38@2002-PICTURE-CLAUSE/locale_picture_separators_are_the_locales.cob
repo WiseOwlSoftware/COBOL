@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: locale_picture_separators_are_the_locales
-      *> rules: [2002-GR-13.16.38.4-12, 2014-GR-13.18.40.4-12]
+      *> rules: [2002-GR-13.16.38.4-12, 2014-GR-13.18.40.4-12,
+      *>    2014-GR-13.18.40.4-11, 2002-GR-13.16.38.4-11]
       *> accept: [2002, 2014]
       *> requires: [A.4.9]
       *> source-format: fixed

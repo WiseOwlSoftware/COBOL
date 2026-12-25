@@ -270,7 +270,7 @@ WRITE STATUS 48
 ## Proven by
 
 <!-- generated:proven-by -->
-31 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1`
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1-ok`
@@ -299,6 +299,7 @@ WRITE STATUS 48
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7007_linage_violation_then_advancing_page_85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_data_names_next_page_85`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/pb7031_linage_top_bottom_margins_85`
+- `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/suite85_linage_without_margins_and_footing`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/w85_pb489_linage_qualified_operands`
 - `conformance-suite/cases/VII.3.7@1985-LINAGE-CLAUSE/w85_pb523_linage_margins_on_the_medium_85`
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/pb5984_line_delimited_linage_one_record_per_write_85`

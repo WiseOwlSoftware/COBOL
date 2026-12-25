@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: multiple_line_clause_and_page_fit
       *> rules: [2002-SR-13.16.33.2-1, 2002-GR-13.16.33.3-2,
-      *>    2002-GR-13.16.33.3-9]
+      *>    2002-GR-13.16.33.3-9, 2002-FMT-13.16.33.1,
+      *>    2002-GR-13.16.33.3-7]
       *> accept: [2002]
       *> requires: [A.1-159]
       *> source-format: fixed

@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb8202_group_and_index_by_content
-*> rules: [SR-14.8.2.2-2, 2014-SR-14.8.1.1-2, 2002-SR-14.7.1.1-2]
+*> rules: [SR-14.8.2.2-2, 2014-SR-14.8.1.1-2, 2002-SR-14.7.1.1-2,
+*>    2014-SR-14.8.1.2.2-L2.2, 2002-SR-14.7.1.2.2-L2.2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

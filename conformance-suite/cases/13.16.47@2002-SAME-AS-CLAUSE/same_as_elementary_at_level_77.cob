@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: same_as_elementary_at_level_77
       *> rules: [SR-13.18.49.3-8, 2014-SR-13.18.49.2-8,
-      *>    2002-SR-13.16.47.2-8]
+      *>    2002-SR-13.16.47.2-8, FMT-13.16.2, 2002-FMT-13.14.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
