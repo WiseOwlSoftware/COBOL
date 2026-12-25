@@ -8,7 +8,9 @@
       *> source-format: fixed
       *>---
       *> §2023:13.15.3 SR3: a level-number shall be an integer from 1
-      *> through 49. The elementary entry has level 77.
+      *> through 49; §1985:XIII.3.9.3 SR3: "In format 3 the level-number
+      *> may be any integer from 02 to 49 inclusive". The elementary
+      *> entry has level 50, the first number past the range.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C13D453.
        ENVIRONMENT DIVISION.
@@ -22,7 +24,7 @@
        RD  R1 PAGE LIMIT 30 LINES.
        01  DET TYPE DE.
            02  LINE PLUS 1.
-<<     77  COLUMN 1 PIC X VALUE "A".
+<<             50  COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "OK"
