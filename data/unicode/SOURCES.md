@@ -4,10 +4,12 @@ Every file here is redistributed under the **Unicode License v3** (`LICENSE-UNIC
 permits copying and redistribution of the data files with the notice. Nothing here is, or is derived from, ISO/IEC
 14651 text or its Common Template Table.
 
-These files are the ONLY inputs of three generators, each of which writes an embedded artifact plus a manifest whose
+These files are the ONLY inputs of four generators. Three write an embedded artifact plus a manifest whose
 `inputs` block records the SHA-256 of every file it read (a unit test fails when data, artifact and manifest drift
 apart — `CollationTableTests.Manifest_InputsAndOutput_MatchTheCommittedFiles`,
-`GraphemeBreakerTests.Table_MatchesTheManifest_AndThePinnedInputs`, `CldrLocaleLoaderTests.Pack_Loads_AndEveryFileParses`):
+`GraphemeBreakerTests.Table_MatchesTheManifest_AndThePinnedInputs`, `CldrLocaleLoaderTests.Pack_Loads_AndEveryFileParses`);
+the screen width generator writes a C# source file that holds the SHA-256 of its inputs
+(`ScreenCellWidthTests.Table_WasMadeFromThePinnedInputs`, and its `--check` compares the committed table with the inputs):
 
 | Generator | Reads | Writes |
 |---|---|---|
@@ -15,8 +17,9 @@ apart — `CollationTableTests.Manifest_InputsAndOutput_MatchTheCommittedFiles`,
 | the same script | `ducet/<version>/allkeys.txt`, `UnicodeData.txt`, `Blocks.txt` and, from 6.0.0, `PropList.txt` | `src/WiseOwl.Cobol.Runtime/Collation/Data/ducet-<version>.bin` + `.manifest.json` (STANDARD-COMPARE's default ordering table of one COBOL edition) |
 | `scripts/collation/pack-cldr-collation.py` | `cldr/collation/*.xml`, `cldr/bcp47/collation.xml`, `cldr/supplemental/supplementalData.xml`, `cldr/RELEASE` | `src/WiseOwl.Cobol.Runtime/Collation/Cldr/Data/cldr-collation.zip` + `.manifest.json` (the CLDR collation pack) |
 | `scripts/unicode/generate-grapheme-table.py` | `GraphemeBreakProperty.txt`, `emoji-data.txt`, `DerivedCoreProperties.txt` | `src/WiseOwl.Cobol.Runtime/Unicode/Segmentation/Data/grapheme-break.bin` + `.manifest.json` (the grapheme cluster property table) |
+| `scripts/unicode/generate-screen-width-table.py` | `EastAsianWidth.txt`, `UnicodeData.txt` | `src/WiseOwl.Cobol.Runtime/Screens/ScreenCellWidth.Table.cs` (the cells a character takes on a terminal: generated C#, which holds the version and the SHA-256 of both inputs) |
 
-Regenerating is deliberate: fetch a newer pinned set (all of the SAME Unicode/CLDR release; the files under `ducet/` stay), run the three
+Regenerating is deliberate: fetch a newer pinned set (all of the SAME Unicode/CLDR release; the files under `ducet/` stay), run the four
 generators, run the tests (including the full CLDR conformance files and the ICU cross-checks), and commit data +
 artifacts + manifests together.
 
@@ -34,6 +37,7 @@ artifacts + manifests together.
 | `GraphemeBreakProperty.txt` | UCD 17.0.0 | `https://www.unicode.org/Public/17.0.0/ucd/auxiliary/GraphemeBreakProperty.txt` | the Grapheme_Cluster_Break property (UAX #29) |
 | `emoji-data.txt` | UCD 17.0.0 (emoji 17.0) | `https://www.unicode.org/Public/17.0.0/ucd/emoji/emoji-data.txt` | `Extended_Pictographic` (the emoji ZWJ-sequence rule GB11) |
 | `DerivedCoreProperties.txt` | UCD 17.0.0 | `https://www.unicode.org/Public/17.0.0/ucd/DerivedCoreProperties.txt` | `Indic_Conjunct_Break` (InCB — the conjunct rule GB9c) |
+| `EastAsianWidth.txt` | UCD 17.0.0 | `https://www.unicode.org/Public/17.0.0/ucd/EastAsianWidth.txt` (retrieved 2026-12-25) | the East_Asian_Width property (UAX #11): the characters a terminal draws two cells wide |
 | `cldr/collation/*.xml` (135 files) | CLDR release-48-2 `common/collation/` — the whole directory | `https://raw.githubusercontent.com/unicode-org/cldr/release-48-2/common/collation/<name>.xml` | every locale's collation tailoring rules (LDML Part 5): the source of every locale's order (`Collation/CLDR/README.md`); `es.xml` / `fr.xml` / `en.xml` are also the rule sources of the shipped `.tailor` files |
 | `cldr/bcp47/collation.xml` | CLDR release-48-2 | `https://raw.githubusercontent.com/unicode-org/cldr/release-48-2/common/bcp47/collation.xml` | the BCP 47 `-u-` collation keys (co/ka/kb/kc/kf/kh/kk/kn/kr/ks/kv) and the `co` type aliases (`phonebk` = phonebook …) |
 | `cldr/supplemental/supplementalData.xml` | CLDR release-48-2 | `https://raw.githubusercontent.com/unicode-org/cldr/release-48-2/common/supplemental/supplementalData.xml` | read for its `<parentLocales>` (the general table's plain entries and the `component="collations"` table): the non-truncating parents of the collation fallback chain (nb → no, yue → zh_Hant …) |
