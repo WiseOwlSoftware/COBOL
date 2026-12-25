@@ -5,14 +5,17 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:7.1.2.2 SR11 - "The length of a text-word within
+      *> §2002:7.1.2.2 SR11: "The length of a text-word within
       *> pseudo-text and within library text shall be from 1 through 322
       *> character positions".
       *> Pseudo-text-1 holds ONE text-word, an alphanumeric literal of
-      *> 320 characters with its two quotation marks: 322 character
-      *> positions, the longest 2002 allows. It matches nothing of the
-      *> library text, so the library text is copied unchanged and the
-      *> program displays COPIED.
+      *> 320 characters and its two quotation symbols: 322 character
+      *> positions, the longest 2002 allows. The literal is written with
+      *> 160 pairs of quotation symbols, each pair one character of its
+      *> content, so it has the 160 characters that §2002:8.3.1.2.1.2
+      *> allows and no other rule limits it. It matches nothing of the
+      *> library text, so that text is copied unchanged and the program
+      *> displays COPIED.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5700A.
        ENVIRONMENT DIVISION.
@@ -20,10 +23,13 @@
        WORKING-STORAGE SECTION.
        PROCEDURE DIVISION.
        MAIN-P.
-           COPY PB5700A REPLACING =="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"== BY ==S==.
+           COPY PB5700A REPLACING ==""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""== BY ==S==.
            STOP RUN.

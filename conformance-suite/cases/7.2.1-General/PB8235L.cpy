@@ -1,3 +1,3 @@
        >>IF 1 = 2
-       >>WIBBLE
+<<     >>WIBBLE
        >>END-IF

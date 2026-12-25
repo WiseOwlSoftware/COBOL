@@ -8,7 +8,8 @@
       *> §2023:7.2.4.3 SR3: "Pseudo-text-1 shall contain one or more
       *> text-words, at least one of which shall be neither a separator
       *> comma nor a separator semicolon." The one on the marked line
-      *> holds a comma alone.
+      *> holds a separator comma alone, a comma with its space
+      *> (§2023:8.3.5).
       *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. REPLW.
@@ -19,6 +20,6 @@
        PROCEDURE DIVISION.
            DISPLAY AAA.
            CONTINUE.
-<<     REPLACE ==,== BY ==BBB==.
+<<     REPLACE ==, == BY ==BBB==.
            DISPLAY BBB.
            STOP RUN.
