@@ -2,4 +2,7 @@
  "parts": [
   {"id": "order", "text": "the optional clauses may be written in any order", "observable": "yes", "restricts": "no"},
   {"id": "initial", "text": "the INITIAL clause has the one place the general format gives it", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-SR-A_1_2_2-3", "test-digest": "5de3283b8a96acd8", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-clause-out-of-place", "test-digest": "788e4946e04f32b9", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-clause-out-of-place-control", "test-digest": "57520cd33c54240a", "shows": [], "how": "read", "reader": "opus"}]}

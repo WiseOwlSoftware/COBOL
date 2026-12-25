@@ -2,4 +2,10 @@
  "parts": [
   {"id": "seven", "text": "an OCCURS clause may be subordinate to another one as long as at most seven subscripts are required", "observable": "yes", "restricts": "no"},
   {"id": "eight", "text": "one that makes eight subscripts necessary is refused", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-SR-13_16_36_2-9", "test-digest": "bfd0ae2759d55de3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["seven"], "how": "read", "reader": "opus"},
+  {"test": "pb1260-table-needs-eight-subscripts", "test-digest": "3a3d531e0f325c5c", "shows": ["eight"], "how": "read", "reader": "opus"},
+  {"test": "pb1260-table-needs-eight-subscripts-control", "test-digest": "10a6a6ad3a9eac15", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1260_seven_nested_tables_are_legal", "test-digest": "0e0b1ceb91d46389", "shows": ["seven"], "how": "read", "reader": "opus"},
+  {"test": "pb1629_type_table_at_seven_subscripts_is_legal", "test-digest": "c2c80ca5e808a533", "shows": ["seven"], "how": "read", "reader": "opus"}]}

@@ -1,11 +1,16 @@
 {"rule-digest": "ec7e1b2991057683",
  "parts": [
-  {"id": "fixed", "text": "a) Z, *, two floating symbols, or 9 with an insertion symbol", "observable": "yes", "restricts": "no"},
-  {"id": "float", "text": "b) a significand and E and an exponent", "observable": "yes", "restricts": "no"},
-  {"id": "exponent", "text": "the exponent +9 to +9999 and +9(n)", "observable": "yes", "restricts": "no"},
+  {"id": "fixed", "text": "a) at least one symbol 'Z' or '*'", "observable": "yes", "restricts": "no"},
+  {"id": "pairs", "text": "a) two identical symbols: '+', '-', the currency symbol", "observable": "yes", "restricts": "no"},
+  {"id": "insertion", "text": "a) '9' and one of B, CR, DB, 0, /, ',', '.', +, -, the currency symbol", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "b) the significand is a valid character-string of a numeric item or of a fixed-point numeric-edited one, followed by E", "observable": "yes", "restricts": "no"},
+  {"id": "exponent", "text": "b) the exponent +9, +99, +999, +9999", "observable": "yes", "restricts": "no"},
+  {"id": "exponent-repeat", "text": "b) the exponent +9(n)", "observable": "yes", "restricts": "no"},
   {"id": "significand", "text": "neither floating insertion nor zero suppression with replacement in the significand (the precedence table, a syntax rule, forbids both too)", "observable": "yes", "restricts": "yes"},
-  {"id": "other-exponent", "text": "no other exponent: a restriction of the general rule alone", "observable": "implementor", "restricts": "yes", "clause": "§2014:3.2.1", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
+  {"id": "other-exponent", "text": "no other exponent: +99999 and an exponent without a sign, a restriction of the general rule alone", "observable": "implementor", "restricts": "yes", "clause": "§2014:3.2.1", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
  "pairs": [
-  {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_picture_floating_exponent_forms", "test-digest": "0bd3f7ab3f816185", "shows": ["float", "exponent"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "suite14-picture-floating-significand", "test-digest": "4a8bdef8e94f571d", "shows": ["significand"], "how": "read", "reader": "opus"},
+  {"test": "suite14-picture-zero-suppressed-significand", "test-digest": "6c72ccc4d62b1254", "shows": ["significand"], "how": "read", "reader": "opus"},
+  {"test": "suite14_picture_floating_exponent_forms", "test-digest": "0bd3f7ab3f816185", "shows": ["exponent-repeat"], "how": "read", "reader": "opus"}]}

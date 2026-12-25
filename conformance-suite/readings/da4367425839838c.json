@@ -1,0 +1,9 @@
+{"rule-digest": "da4367425839838c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_2-16", "test-digest": "97a75ebeded22693", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_40_3-20", "test-digest": "a093fd3d6e95e1ff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-cd-record-legal-forms", "test-digest": "7e320baf1ec17cbc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-symbols-mutually-exclusive-control", "test-digest": "62af1a766d11b7b4", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "0b36c292a373534c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_42_2-5", "test-digest": "6116ab6529363fda", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_42_2-5-control", "test-digest": "59485d650c0be869", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_44_3-4", "test-digest": "1a9a6bd22b2be8b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-redefines-cd-entry-rules-ws", "test-digest": "6049f86bbfce3206", "shows": [], "how": "read", "reader": "opus"}]}

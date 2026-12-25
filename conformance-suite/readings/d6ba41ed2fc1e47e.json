@@ -2,4 +2,7 @@
  "parts": [
   {"id": "inside", "text": "the characters are permitted in a user-defined word", "observable": "yes", "restricts": "no"},
   {"id": "start", "text": "except as the start character", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "b3-item-2-character-first", "test-digest": "47eaea26da444f7c", "shows": ["start"], "how": "read", "reader": "opus"},
+  {"test": "b3-item-2-character-first-control", "test-digest": "b13202064043cf9e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "b3_item_2_characters", "test-digest": "25858cf5923973d6", "shows": ["inside"], "how": "read", "reader": "opus"}]}

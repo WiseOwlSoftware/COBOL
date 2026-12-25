@@ -2,4 +2,10 @@
  "parts": [
   {"id": "places", "text": "the section stands in a program, function and method definition and in a program and function prototype definition", "observable": "yes", "restricts": "no"},
   {"id": "elsewhere", "text": "and in no other definition: not in a factory or an instance definition", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "SR-13_7_3-1", "test-digest": "82f6776ee5ceb2af", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "factory-definition-data-section-control", "test-digest": "16e3052b40d4f385", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-linkage-section-placement", "test-digest": "50345306f98a3505", "shows": ["places"], "how": "read", "reader": "opus"},
+  {"test": "object-definition-data-section-control", "test-digest": "f557707526e6d623", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1251-factory-linkage", "test-digest": "45466c6481808555", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "pb1251-object-linkage", "test-digest": "ff05fd706e82c451", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}

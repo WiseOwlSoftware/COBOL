@@ -1,0 +1,7 @@
+{"rule-digest": "017ba11d9f91ae0a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_38_2-4", "test-digest": "8e77ff7bf7a9f21e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_2-4-control", "test-digest": "c472952c5588c38c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": [], "how": "read", "reader": "opus"}]}

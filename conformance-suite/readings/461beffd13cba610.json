@@ -1,0 +1,10 @@
+{"rule-digest": "461beffd13cba610",
+ "parts": [
+  {"id": "over", "text": "a record description entry of more bytes than integer-1 is refused, a variable-length one counted at its maximum", "observable": "yes", "restricts": "yes"},
+  {"id": "among", "text": "it is refused where another record description entry of the file complies", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2-record-contains-odo-maximum", "test-digest": "f1083779d351b615", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-record-contains-odo-maximum-over", "test-digest": "dab01767d7e1fd87", "shows": ["over"], "how": "read", "reader": "opus"},
+  {"test": "g2-record-contains-odo-maximum-over-control", "test-digest": "18bcf4549553c560", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf22_07", "test-digest": "3e51f94d875b39b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb721_record_bytes_synonym", "test-digest": "1e8123a226de7f35", "shows": [], "how": "read", "reader": "opus"}]}

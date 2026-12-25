@@ -1,0 +1,8 @@
+{"rule-digest": "eb1a4c908041c485",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "SR-13_18_5_3-1", "test-digest": "9135d17e87a206e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1212_composed_entry_class_rules_legal", "test-digest": "745e6cbf502b7eac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb231-based-object-reference", "test-digest": "4827594a21d34e4d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb231-based-object-reference-ok", "test-digest": "2d1888381b722ffb", "shows": [], "how": "read", "reader": "opus"}]}
