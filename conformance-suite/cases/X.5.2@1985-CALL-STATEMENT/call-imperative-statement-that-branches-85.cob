@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: call-imperative-statement-that-branches-85
-      *> rules: [1985-GR-X.5.2.4-2, 1985-GR-X.5.2.4-3]
-      *> accept: [85]
+      *> rules: [1985-GR-X.5.2.4-2, 1985-GR-X.5.2.4-3,
+      *>    2002-GR-14.8.4.3-3, 2014-GR-14.9.4.3-3]
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
       *> §1985:X.5.2.4 GR2: "If a procedure branching or conditional

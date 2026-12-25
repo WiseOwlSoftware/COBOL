@@ -10,22 +10,24 @@
        PROGRAM-ID. CALGRP-C.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
+       77  FIRST-OP PIC X VALUE "F".
        01  REC.
            05  GRP.
                10  FLD-A PIC X VALUE "A".
                10  FLD-B PIC X VALUE "B".
        PROCEDURE DIVISION.
        MAIN-P.
-           CALL "CALGRPS-C" USING REC.
+           CALL "CALGRPS-C" USING FIRST-OP REC.
            STOP RUN.
        END PROGRAM CALGRP-C.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CALGRPS-C.
        DATA DIVISION.
        LINKAGE SECTION.
+       01  K PIC X.
        01  L PIC X(2).
-       PROCEDURE DIVISION USING L.
+       PROCEDURE DIVISION USING K L.
        S-P.
-           DISPLAY "IN".
+           DISPLAY "IN " K L.
            EXIT PROGRAM.
        END PROGRAM CALGRPS-C.

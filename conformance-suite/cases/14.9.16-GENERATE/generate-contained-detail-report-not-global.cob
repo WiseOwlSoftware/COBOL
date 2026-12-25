@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: generate-contained-detail-report-not-global
       *> rules: [2002-SR-14.8.15.2-3, 2014-SR-14.9.15.2-3,
-      *>    SR-14.9.16.3-3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-14.9.16.3-3, 2002-GR-13.12.3-1, 2014-GR-13.14.3-1,
+      *>    GR-13.14.4-1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the report
+      *>    description entry and the reference both stand in the source
+      *>    text"}
       *> control: generate-contained-detail-report-not-global-ok
       *> requires: [A.4.11]
       *> source-format: fixed
@@ -12,6 +15,9 @@
       *> description entry and the file description entry shall contain
       *> a GLOBAL clause. The report description has none. The control
       *> writes it. Fails if the marked line is accepted in silence.
+      *> It fails too if the report groups of a report without the
+      *> GLOBAL clause are global (§2023:13.14.4 GR1, §2014:13.14.3 GR1,
+      *> §2002:13.12.3 GR1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. GENCRD.
        ENVIRONMENT DIVISION.

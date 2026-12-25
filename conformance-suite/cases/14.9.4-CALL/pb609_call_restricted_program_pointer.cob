@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb609_call_restricted_program_pointer
 *> rules: [SR-14.9.4.3-14, 2014-SR-14.9.4.2-14]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB609 -- ISO 14.9.4.3 SR14, the CALL side of the restricted program-pointer.
