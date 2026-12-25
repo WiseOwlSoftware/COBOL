@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2002-hex-national-literal-misgrouped-control
-      *> rules: [2002-SR-8.3.1.2.4.2-5, 2014-SR-8.3.1.2.4.2-5]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.3.1.2.4.2-5, 2014-SR-8.3.1.2.4.2-5,
+      *>    SR-8.3.3.5.3-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

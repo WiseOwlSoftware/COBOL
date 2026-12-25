@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb847-function-pointer-no-parentheses
-*> rules: [SR-8.4.3.2.3-5, 2014-FMT-8.4.2.2.1, 2014-SR-8.4.2.2.2-5]
+*> rules: [SR-8.4.3.2.3-5, 2014-FMT-8.4.2.2.1,
+*>    2014-SR-8.4.2.2.2-5]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb847-function-pointer-no-parentheses-control
 *>---
       *> ISO/IEC 1989:2023 §2023:8.4.3.2.3 SR5 - "If function-pointer-name-1 is specified, the parentheses shall be
       *> specified." A prototype or intrinsic function-identifier may omit an empty argument list; one naming a
@@ -29,6 +31,6 @@
        PROCEDURE DIVISION.
        MAIN.
            SET FZ TO ADDRESS OF FUNCTION PBZ847N
-           COMPUTE R = FUNCTION FZ
+           COMPUTE R = FUNCTION FZ  *> <<
            STOP RUN.
        END PROGRAM PB847N1.

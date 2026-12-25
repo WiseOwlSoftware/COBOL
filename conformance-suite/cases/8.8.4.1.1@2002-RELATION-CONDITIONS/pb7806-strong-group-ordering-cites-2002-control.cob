@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7806-strong-group-ordering-cites-2002-control
-      *> rules: [2002-SR-8.8.4.1.1.2-4, 2014-SR-8.8.4.1.1.2-4]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.8.4.1.1.2-4, 2014-SR-8.8.4.1.1.2-4,
+      *>    SR-8.8.4.2.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

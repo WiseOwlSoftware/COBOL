@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb7806-strong-group-ordering-cites-2002
-      *> rules: [2002-SR-8.8.4.1.1.2-4, 2014-SR-8.8.4.1.1.2-4]
+      *> rules: [2002-SR-8.8.4.1.1.2-4, 2014-SR-8.8.4.1.1.2-4,
+      *>    SR-8.8.4.2.3-4]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb7806-strong-group-ordering-cites-2002-control
       *>---
       *> ISO 2002 8.8.4.1.1.2 SR4: "Strongly-typed group items that

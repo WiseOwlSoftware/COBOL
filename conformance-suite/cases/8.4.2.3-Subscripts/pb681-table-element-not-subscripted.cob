@@ -2,7 +2,8 @@
 *> id: pb681-table-element-not-subscripted
 *> rules: [SR-8.4.2.3.3-5, 2014-SR-8.4.1.2.2-5]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb681-table-element-not-subscripted-control
 *>---
 *> ISO 1989:2023 §2023:8.4.2.3.3 SR5: "Each table element reference shall be subscripted except when such reference
 *> appears" - as a SEARCH subject, in a REDEFINES clause, in an OCCURS KEY IS phrase, in a SORT key or table
@@ -18,10 +19,9 @@
        01  B PIC X(8).
        01  T.
            05 R OCCURS 3.
-              10 E PIC X OCCURS 3.
+              10 E PIC X OCCURS 3 VALUE "A".
                  88 E-Y VALUE "Y".
        PROCEDURE DIVISION.
-           MOVE E TO B.
-           SET E-Y TO TRUE.
+           MOVE E TO B.  *> <<
            DISPLAY B.
            STOP RUN.

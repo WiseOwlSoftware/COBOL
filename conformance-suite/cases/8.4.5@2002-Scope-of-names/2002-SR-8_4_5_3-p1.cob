@@ -3,7 +3,7 @@
       *> rules: [2002-SR-8.4.5.3-p1, SR-8.4.6.4-p1, GR-8.3.2.2.17-p1,
       *>    2014-SR-8.4.5.3-p1]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014], why: "the class name BAR is written in the data description and declared nowhere"}
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the class name BAR is written in the data description and declared nowhere"}
       *> control: 2002-SR-8_4_5_3-p1-control
       *>---
       *> §2002:8.4.5.3 p1 (Scope of names). A refusal: the rule forbids

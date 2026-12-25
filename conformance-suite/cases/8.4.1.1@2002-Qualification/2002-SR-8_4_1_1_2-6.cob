@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_1_1_2-6
-      *> rules: [2002-SR-8.4.1.1.2-6]
+      *> rules: [2002-SR-8.4.1.1.2-6, 2014-SR-8.4.1.1.2-8,
+      *>    SR-8.4.2.2.3-8]
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: 2002-SR-8_4_1_1_2-6-control
       *>---
       *> §2002:8.4.1.1.2 SR6 (Qualification). A refusal: the rule

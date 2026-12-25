@@ -2,7 +2,8 @@
       *> id: pb7805-data-item-is-no-function-pointer
       *> rules: [SR-8.4.3.2.3-4, 2014-SR-8.4.2.2.2-4]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: pb7805-data-item-is-no-function-pointer-control
       *>---
       *> ISO SR4 of the function-identifier (2014 8.4.2.2.2, 2023
       *> 8.4.3.2.3): "Function-pointer-name-1 shall be defined as a
@@ -28,11 +29,11 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 FP USAGE FUNCTION-POINTER TO FNDB.
-       01 NOTFP USAGE POINTER.
+       01 NOTFP USAGE POINTER VALUE NULL.
        01 R PIC 9(4).
        PROCEDURE DIVISION.
            SET FP TO ADDRESS OF FUNCTION FNDB
-           MOVE FUNCTION NOTFP (21) TO R
-           DISPLAY R
+<<         MOVE FUNCTION NOTFP (21) TO R
+           IF R = 42 DISPLAY "OK" END-IF
            STOP RUN.
        END PROGRAM NOTFPT.

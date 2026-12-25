@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2014-SR-8_4_2_8_2-4
-      *> rules: [2014-SR-8.4.2.8.2-4]
+      *> rules: [2014-SR-8.4.2.8.2-4, SR-8.4.3.8.3-4]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2014]}
+      *> flag: {kind: syntax, at: {from: 2014}}
       *> control: 2014-SR-8_4_2_8_2-4-control
       *>---
       *> §2014:8.4.2.8.2 SR4 (SELF and SUPER). A refusal: the rule

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2opr05-factory-property-receiver-no-set-control
-      *> rules: [2002-SR-8.4.2.9.2-4, 2014-SR-8.4.2.9.2-4]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.4.2.9.2-4, 2014-SR-8.4.2.9.2-4,
+      *>    SR-8.4.3.9.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

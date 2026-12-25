@@ -2,7 +2,7 @@
       *> id: pb877-subscript-count-mismatch-control
       *> rules: [SR-8.4.2.3.3-3, 2014-SR-8.4.1.2.2-3,
       *>    2002-SR-8.4.1.2.2-3, 1985-SR-IV.4.3.8.2.3-2]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of

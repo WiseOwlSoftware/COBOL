@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb8066-program-address-numeric-literal-control
 *> rules: [FMT-8.4.3.13.2, SR-8.4.3.13.3-2, 2002-FMT-8.4.2.12.1,
-*>    2002-SR-8.4.2.12.2-2]
-*> accept: [2002]
+*>    2002-SR-8.4.2.12.2-2, 2014-SR-8.4.2.13.2-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> The control of

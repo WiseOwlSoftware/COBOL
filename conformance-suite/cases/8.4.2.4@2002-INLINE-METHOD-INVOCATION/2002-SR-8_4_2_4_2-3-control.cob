@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_4_2-3-control
-      *> rules: [2002-SR-8.4.2.4.2-3]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.4.2-3, 2014-SR-8.4.2.4.2-3,
+      *>    SR-8.4.3.4.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of
@@ -22,8 +23,7 @@
        LINKAGE SECTION.
        01 R PIC 9(4).
        PROCEDURE DIVISION RETURNING R.
-           MOVE 42 TO R
-           EXIT METHOD.
+           MOVE 42 TO R.
        END METHOD GETVAL.
        END OBJECT.
        END CLASS CNT.
