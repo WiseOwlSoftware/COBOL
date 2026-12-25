@@ -1,33 +1,41 @@
       *>--- conformance-case
       *> id: 2002-SR-A_2_5_2-1-2
       *> rules: [2002-SR-A.2.5.2-1]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: comm-receive-refusal-control
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:A.2.5.2 SR1 (RECEIVE statement). A refusal: the rule
-      *> forbids line 21 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL6170 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2002 w4 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A.2.5.2 SR1: "Cd-name-1 shall reference an input CD or
+      *> input-output CD." The marked line breaks it: COUT is an output
+      *> CD.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. RCVSR.
+       PROGRAM-ID. C4RC0.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  BUF PIC X(10).
+       01 MSG PIC X(10) VALUE "HELLO".
+       01 NI PIC 9(3) VALUE 1.
+       01 NE PIC ZZ9.
+       01 AE PIC X/X.
+       01 NA PIC N(5).
+       01 NN PIC NN/NN.
+       01 BO PIC 1(8).
+       01 IX USAGE INDEX.
        COMMUNICATION SECTION.
-       CD  CIN FOR INPUT
-           SYMBOLIC QUEUE IS IN-Q
-           STATUS KEY IS IN-STAT.
-       CD  COUT FOR OUTPUT
-           DESTINATION COUNT IS OUT-CNT
-           TEXT LENGTH IS OUT-LEN
-           STATUS KEY IS OUT-STAT
-           DESTINATION TABLE OCCURS 1 TIMES
-           ERROR KEY IS OUT-ERR
-           SYMBOLIC DESTINATION IS OUT-DEST.
+       CD CIN FOR INPUT SYMBOLIC QUEUE IS IN-Q STATUS KEY IS IST.
+       CD CIO FOR I-O SYMBOLIC TERMINAL IS IOT STATUS KEY IS IOS.
+       CD COUT FOR OUTPUT DESTINATION TABLE OCCURS 2 TIMES
+           ERROR KEY IS EK
+           SYMBOLIC DESTINATION IS SD1
+           STATUS KEY IS OS.
        PROCEDURE DIVISION.
-       P1.
-           MOVE "Q1" TO IN-Q.
-           RECEIVE CIN MESSAGE INTO BUF NO DATA DISPLAY "ND".
-           RECEIVE COUT MESSAGE INTO BUF NO DATA DISPLAY "ND".
+       MAIN-P.
+           GO TO DONE-P.
+       NEVER-P.
+           RECEIVE
+<<             COUT MESSAGE INTO MSG.
+           RECEIVE CIN MESSAGE INTO
+               MSG.
+       DONE-P.
+           DISPLAY "OK".
            STOP RUN.

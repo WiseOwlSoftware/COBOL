@@ -1,19 +1,45 @@
       *>--- conformance-case
       *> id: 2002-SR-A_1_2_2-5
       *> rules: [2002-SR-A.1.2.2-5]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: cd-entry-refusal-control
+      *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:A.1.2.2 SR5 (Communication description entry). A refusal:
-      *> the rule forbids line 6 of the program below, and WiseOwl
-      *> refuses it at 2002 with COBOL6169 there; a compiler that
-      *> accepts it fails. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:A.1.2.2 SR5: "Record description entries following an
+      *> input CD entry implicitly redefine the record area established
+      *> by the input CD entry and shall describe a record of exactly
+      *> 87 alphanumeric character positions. Multiple redefinitions of
+      *> this record are permitted; however, only the first
+      *> redefinition may contain VALUE clauses." The marked line
+      *> breaks it: the record has 86 positions.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. CDTEST.
+       PROGRAM-ID. C4A5S.
        DATA DIVISION.
        COMMUNICATION SECTION.
-       CD CDIN FOR INPUT.
-       01 CDIN-REC PIC X(86).
+       CD CIN FOR INPUT
+           SYMBOLIC QUEUE IS IN-Q
+           TEXT LENGTH IS IN-LEN.
+<<     01 IN-1 PIC X(86) VALUE SPACE.
+       01 IN-2 PIC X(87).
+       CD COUT FOR OUTPUT
+           DESTINATION COUNT IS D-CNT
+           DESTINATION TABLE OCCURS 2 TIMES
+           ERROR KEY IS EK
+           SYMBOLIC DESTINATION IS SD1
+           TEXT LENGTH IS O-LEN.
+       01 OUT-1 PIC X(40) VALUE SPACE.
+       01 OUT-2 PIC X(40).
+       CD CIO FOR I-O
+           SYMBOLIC TERMINAL IS IO-TERM
+           TEXT LENGTH IS IO-LEN.
+       01 IO-1 PIC X(33) VALUE SPACE.
+       01 IO-2 PIC X(33).
        PROCEDURE DIVISION.
+       MAIN-P.
+           MOVE "0" TO
+               EK (1).
+           MOVE "T1" TO
+               SD1 (1).
+           DISPLAY "OK".
            STOP RUN.
