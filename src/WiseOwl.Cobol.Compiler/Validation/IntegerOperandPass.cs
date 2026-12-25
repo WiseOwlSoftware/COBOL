@@ -118,9 +118,9 @@ internal static class IntegerOperandRules
 
     private static Classifier All(IntegerSlot slot) => (_, _) => slot;
     private static readonly Classifier Nonzero = All(IntegerSlot.Default);
-    private static readonly Classifier ScreenDeclined = All(IntegerSlot.Not(
-        "the SCREEN SECTION is a declined optional module (Annex A.4.2) refused whole by COBOL1560; its "
-        + "clauses never bind, and a color integer may be zero"));
+    private static readonly Classifier ScreenBinderScreens = All(IntegerSlot.Not(
+        "the operands of a screen description entry's clauses are screened by the screen section's binder "
+        + "(ScreenSectionBinder), and a color integer may be zero"));
 
     /// <summary>⛔ EVERY grammar rule that writes <c>integerLiteral</c>, classified. Enumerated from the generated
     /// parser by <c>IntegerOperandSlotDriftTests</c> in both directions — a rule missing here, or a row naming a
@@ -167,12 +167,12 @@ internal static class IntegerOperandRules
         [typeof(Core.ReportNextGroupClauseContext)] = Nonzero, // §2023:13.18.37 NEXT GROUP integer-1 / PLUS integer-2
         [typeof(Core.ReportColumnOperandContext)] = Nonzero,   // §2023:13.18.14 Format 1 COLUMN integer-1 / PLUS
 
-        // ── SCREEN SECTION (Annex A.4.2 — declined, refused whole by COBOL1560) ──────────────────────────
-        [typeof(Core.ScreenLineClauseContext)] = ScreenDeclined,
-        [typeof(Core.ScreenColumnClauseContext)] = ScreenDeclined,
-        [typeof(Core.ScreenForegroundColorClauseContext)] = ScreenDeclined,
-        [typeof(Core.ScreenBackgroundColorClauseContext)] = ScreenDeclined,
-        [typeof(Core.ScreenPositionLegContext)] = ScreenDeclined,
+        // ── SCREEN SECTION (Annex A.4.2): its binder screens the operands of its clauses ─────────────────
+        [typeof(Core.ScreenLineClauseContext)] = ScreenBinderScreens,
+        [typeof(Core.ScreenColumnClauseContext)] = ScreenBinderScreens,
+        [typeof(Core.ScreenForegroundColorClauseContext)] = ScreenBinderScreens,
+        [typeof(Core.ScreenBackgroundColorClauseContext)] = ScreenBinderScreens,
+        [typeof(Core.ScreenPositionLegContext)] = ScreenBinderScreens,
 
         // ── STATEMENTS ──────────────────────────────────────────────────────────────────────────────────────
         // §2023:14.9.28 PERFORM integer-1 TIMES: GR9's "equal to zero or is negative" speaks only of identifier-1's
@@ -240,11 +240,11 @@ internal static class IntegerOperandRules
             + "the next symbolic-character-1 and only the constant table tells them apart",
         [typeof(Core.SectionDefinitionContext)] = "the 1985 Segmentation module's priority-number, not an integer-n; deleted at 2002",
         [typeof(Core.DeclarativeSectionContext)] = "the 1985 Segmentation module's priority-number, not an integer-n; deleted at 2002",
-        [typeof(Core.ScreenLineClauseContext)] = ScreenDeclinedReason,
-        [typeof(Core.ScreenColumnClauseContext)] = ScreenDeclinedReason,
-        [typeof(Core.ScreenForegroundColorClauseContext)] = ScreenDeclinedReason,
-        [typeof(Core.ScreenBackgroundColorClauseContext)] = ScreenDeclinedReason,
-        [typeof(Core.ScreenPositionLegContext)] = ScreenDeclinedReason,
+        [typeof(Core.ScreenLineClauseContext)] = ScreenBinderScreensReason,
+        [typeof(Core.ScreenColumnClauseContext)] = ScreenBinderScreensReason,
+        [typeof(Core.ScreenForegroundColorClauseContext)] = ScreenBinderScreensReason,
+        [typeof(Core.ScreenBackgroundColorClauseContext)] = ScreenBinderScreensReason,
+        [typeof(Core.ScreenPositionLegContext)] = ScreenBinderScreensReason,
         [typeof(Core.LinageClauseContext)] = DataNameOrInteger,
         [typeof(Core.LinageFootingPhraseContext)] = DataNameOrInteger,
         [typeof(Core.LinageLinesAtTopPhraseContext)] = DataNameOrInteger,
@@ -257,8 +257,8 @@ internal static class IntegerOperandRules
         "an X3.23-1985 element ISO 2002 deleted; CONSTANT entries first exist at 2002 (constant-entry-2002), so no edition "
         + "holds both the clause and a constant-name to stand in it";
 
-    private const string ScreenDeclinedReason =
-        "the SCREEN SECTION is a declined optional module (Annex A.4.2) refused whole by COBOL1560; its clauses never bind";
+    private const string ScreenBinderScreensReason =
+        "the operands of a screen description entry's clauses are screened by the screen section's binder (ScreenSectionBinder)";
 
     private const string DataNameOrInteger =
         "the format prints 'data-name-1 or integer-1': a constant-name parses as the dataReference arm and the binder reads "
