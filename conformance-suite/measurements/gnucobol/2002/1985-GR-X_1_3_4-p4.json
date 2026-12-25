@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: 'N' is not defined", "cause": "gnucobol-nonconformance", "citation": "§2002:8.6.2 p6", "defects": ["PB8696"]}

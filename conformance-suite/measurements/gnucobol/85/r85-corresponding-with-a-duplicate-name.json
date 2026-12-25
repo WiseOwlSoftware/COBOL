@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: VI.6.4@1985-COMMON-OPTIONS-AND-RULES-FOR-STATEMENTS", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.4.3 GR5", "defects": ["PB8665"]}

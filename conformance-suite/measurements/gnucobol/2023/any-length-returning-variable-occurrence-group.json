@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: NESTED phrase for CALL statement is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.2.4 GR1", "defects": ["PB3877", "PB3878"]}
