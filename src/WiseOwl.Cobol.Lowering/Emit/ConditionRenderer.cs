@@ -176,8 +176,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         // width is known when the tested operand is a ref-mod slice with computed bounds. A ONE-CHARACTER seed would make `EVALUATE X WHEN LOW-VALUE THRU
         // "AA"` over PIC X(2) LOW-VALUES answer the OPPOSITE of the identical relation pair, whenever EC
         // checking or an IN phrase routes it here.
-        static bool IsFigSeed(BoundOperand o) => o is BoundFigurative or BoundAllLiteral;
-        bool loFig = IsFigSeed(n.Lo), hiFig = IsFigSeed(n.Hi);
+        bool loFig = IsFigurative(n.Lo), hiFig = IsFigurative(n.Hi);
         // ⛔ deSign, EXACTLY AS THE DIRECT STRING RELATION DOES IT. §2023:14.9.13.4 GR4a.5
         // lowers this node to "selection-subject >= left-part AND selection-subject <= right-part", i.e. to the
         // very relation pair <see cref="RelationalNode"/> builds, and that pair drops a signed numeric
@@ -341,14 +340,6 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
                 o is BoundFieldOperand f ? num.PlaceValue(f.Place) : K.MessageTagNull();
             return K.Identity(r.Op, K.SameParty(MtRead(r.Left), MtRead(r.Right)));
         }
-        // Boolean-EXPRESSION relations (ISO §2023:8.8.4.2.2 Format 2): when either side is a boolean expression
-        // (a B-op tier, BoundBoolOperand), build BOTH sides as '0'/'1' strings and compare by VALUE with
-        // right-zero-extension (§2023:8.8.4.2.8) via CobolBool.Equal. A bare boolean item/literal mixed with an
-        // expression reads the same '0'/'1' form. Equality-only + boolean purity are bind-enforced (1511).
-        // (Bare item↔item boolean compares — no expression — ride the CobolString.Compare(pad:'0') branch
-        // below, which is the identical zero-extension under D-B1.)
-        if (r.Left is BoundBoolOperand || r.Right is BoundBoolOperand)
-            return K.Identity(r.Op, K.BoolEqual(BoolRead(r.Left), BoolRead(r.Right)));
         // ⛔ A VARIABLE-LENGTH GROUP HAS NO IMAGE TO COMPARE. The pair's comparison is asked of the
         // ONE classifier the binder's screen asked (RelationPair — which also lowered every strongly-typed pair to
         // its elementary relations before this node was built), and §2023:8.8.4.2.17's compatible pair compares
@@ -357,8 +348,9 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         if (RelationPair.Classify(r.Left, r.Right, Editions.EditionInfo.Of(ctx.Data.DialectLevel)) is RelationPairShape.VariableLengthGroup)
             return VariableLengthGroupRelational(r);
         // A figurative operand (a single-character constant OR an ALL "literal") is materialized against the OTHER
-        // operand's width (ISO §2023:8.3.3.6.4 GR2), so it routes through the width-aware figurative path.
-        if (r.Left is BoundFigurative or BoundAllLiteral || r.Right is BoundFigurative or BoundAllLiteral)
+        // operand's width (ISO §2023:8.3.3.6.4 GR2), so it routes through the width-aware figurative path, whatever the other
+        // operand is: an item, a literal, a function's value or the result of a boolean expression.
+        if (IsFigurative(r.Left) || IsFigurative(r.Right))
             return FigurativeRelational(r);
         // ⛔ WHICH §2023:8.8.4.2 comparison rule this relation selects is asked ONCE, from BOTH operands' categories,
         // through the ONE comparison-class rule — the same call the figurative-relation, level-88-membership and
@@ -577,13 +569,12 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     internal EmitExpr FigurativeRelational(BoundRelational r)
     {
         using var scope = Scope();
-        static bool IsFig(BoundOperand o) => o is BoundFigurative or BoundAllLiteral;
         // A NON-NUMERIC figurative (SPACE/QUOTE/HIGH/LOW-VALUE — anything but ZERO) or an ALL "literal" makes the
         // comparison ALPHANUMERIC even against a numeric item (ISO §2023:8.8.4.2.1 — the figurative is alphanumeric
         // class, so the numeric operand participates via its character image, at its own width).
-        static bool NonNumericFig(BoundOperand o) => o is BoundFigurative { Kind: not 'Z' } or BoundAllLiteral;
-        BoundOperand anchor = IsFig(r.Left) ? r.Right : r.Left;
-        if (IsFig(anchor) || OperandCharacters.IsString(anchor) || NonNumericFig(r.Left) || NonNumericFig(r.Right))
+        static bool NonNumericFig(BoundOperand o) => IsFigurative(o) && o is not BoundFigurative { Kind: 'Z' };
+        BoundOperand anchor = IsFigurative(r.Left) ? r.Right : r.Left;
+        if (IsFigurative(anchor) || OperandCharacters.IsString(anchor) || NonNumericFig(r.Left) || NonNumericFig(r.Right))
         {
             // ⛔ ONE COMPARISON-CLASS DECISION, MADE FROM BOTH OPERANDS, SHARED WITH THE NON-FIGURATIVE LEG
             // (see RelationalNode's caller — the same call). Deriving the pair's class
@@ -611,7 +602,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
             // literal-1's length for ALL literal-1 (GR3 c). That is exactly each side's SEED, unrepeated.
             // Each side is seeded in ITS OWN category: §2023:8.3.3.6.3 SR2 gives ALL literal-1 its literal's class,
             // and a plain figurative word takes its context's, which RelationCategories resolved.
-            if (IsFig(r.Left) && IsFig(r.Right))
+            if (IsFigurative(r.Left) && IsFigurative(r.Right))
                 return K.Against0(r.Op, K.Compare(FigSeed(r.Left, leftCat), FigSeed(r.Right, rightCat), weights));
             // ⛔ A LITERAL IS NOT A DATA ITEM BEFORE 2002. §1985:IV.4.2.2.2.3 GRL2.1 repeats a figurative constant only to "the
             // number of character positions in the associated data item" and GRL2.2 and GRL2.3 give one that "is not associated with
@@ -622,7 +613,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
             if (!DialectBehaviors.IsActive(DialectBehavior.FigurativeAssociatesWithLiteral, ctx.Data.DialectLevel)
                 && anchor is BoundStringLiteral or BoundNumericLiteral { FunctionValue: false })
             {
-                bool figFirst = IsFig(r.Left);
+                bool figFirst = IsFigurative(r.Left);
                 EmitExpr seed = FigSeed(figFirst ? r.Left : r.Right, figFirst ? leftCat : rightCat),
                          literal = ComparisonText(anchor, deSign: true);
                 return K.Against0(r.Op, K.Compare(figFirst ? seed : literal, figFirst ? literal : seed, weights));
@@ -630,7 +621,7 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
             // Exactly one side figurative — GR2 repeats its seed to the ASSOCIATED operand's own character-position
             // count, which the runtime reads off that operand's own value (§2023:8.4.3.3.4 GR5: a ref-modified
             // operand's positions are the slice's, and with computed bounds they exist only at runtime).
-            bool figLeft = IsFig(r.Left);
+            bool figLeft = IsFigurative(r.Left);
             // ⛔ deSign, exactly as the direct string relation above does it — the SAME §2023:8.8.4.2.5 comparison,
             // and this arm was the one that never got it (the two-arm dispatch shape sweep).
             // §2023:8.8.4.2.5 moves the numeric integer operand to an item "of the same length in terms of character
@@ -735,21 +726,11 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
         return tree.Places.VarGroupOperand(group, variableContext, fixedContext);
     }
 
-    /// <summary>Read a relation operand as a '0'/'1' boolean string (for a boolean-expression relation): a
-    /// boolean expression via <see cref="BooleanRenderer"/>, a boolean field via its <c>Place.Read()</c>, a
-    /// boolean literal via its value, and figurative ZERO as "0" (CobolBool.Equal zero-extends it to the other
-    /// operand's width — §2023:8.3.3.6.4 GR4 boolean zeros).</summary>
-    private EmitExpr BoolRead(BoundOperand o) => o switch
-    {
-        BoundBoolOperand b => BooleanRenderer.Node(b.Expr, num),
-        // A bit GROUP's boolean value is its bit string (AsBits), not the struct.
-        BoundFieldOperand f => new OperandCharacters(num).BooleanItemRead(f.Place),
-        BoundStringLiteral { Category: PicCategory.Boolean } s => K.S(s.Value),
-        BoundFigurative { Kind: 'Z' } => K.S("0"),
-        // A boolean-result function reference — its '0'/'1' image through the ONE string channel.
-        BoundComputedOperand { Expr: BoundIntrinsicCall { ResultCategory: PicCategory.Boolean } } => new OperandCharacters(num).AsString(o),
-        _ => K.Loud(new PrimitiveType(Primitive.String), $"boolean relation operand '{o.GetType().Name}'"),
-    };
+    /// <summary>Whether a relation operand is a figurative constant, which has no length of its own beside another operand (§2023:8.3.3.6.4 GR2): a
+    /// figurative word, an <c>ALL literal</c>, or a boolean expression that is nothing but the negation of one (<c>B-NOT ALL B"10"</c>, the
+    /// <see cref="BoundBoolAll"/> the binder folds it to), which has the size of the operand it is compared with as it has that of the operand it is
+    /// combined with.</summary>
+    private static bool IsFigurative(BoundOperand o) => o is BoundFigurative or BoundAllLiteral or BoundBoolOperand { Expr: BoundBoolAll };
 
     /// <summary>A figurative operand's SEED — the string §2023:8.3.3.6.4 GR2 repeats to the associated operand's
     /// character-position count, and (unrepeated) the whole of its GR3 b/c value when nothing sizes it: ONE fill
@@ -761,7 +742,8 @@ internal sealed partial class ConditionRenderer(NumericRenderer num, EmitContext
     {
         BoundFigurative f => K.S(MoveClassifier.FillFor(f, anchorCat ?? PicCategory.Alphanumeric).ToString()),
         BoundAllLiteral a => K.S(a.Literal),
-        // Unreachable by construction — both call sites select an operand that already satisfied IsFig. Loud
+        BoundBoolOperand { Expr: BoundBoolAll all } => K.S(all.Bits),
+        // Unreachable by construction — both call sites select an operand that already satisfied IsFigurative. Loud
         // rather than a silent fall-through to the operand's own text, which would look like a working
         // comparison while sizing nothing (the failure shape this whole change exists to remove).
         _ => K.Loud(new PrimitiveType(Primitive.String), $"figurative seed for '{op.GetType().Name}'"),
