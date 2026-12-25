@@ -1,17 +1,20 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_11_3-6
-      *> rules: [2014-GR-14.9.11.3-6]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.11.3-6, 2002-GR-14.8.11.3-6,
+      *>    GR-14.9.12.4-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.11.3 GR6 (DIVIDE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r17 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.11.3 GR6 (§2002:14.8.11.3 GR6, §2023:14.9.12.4
+      *> GR6), FORMATS 4 AND 5: "The initial evaluation is determining
+      *> the divisor and determining the dividend." The quotient is
+      *> stored after that and the remainder calculated last, so the
+      *> remainder of 17 / 3 is 2 also where the quotient, 5, has been
+      *> stored in the divisor or in the dividend.
+      *> Fails if the divisor (17 - 5 * 5) or the dividend (5 - 5 * 3)
+      *> is read again after the quotient was stored in it.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PLIASING.
+       PROGRAM-ID. DIVGR6.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC 99 VALUE 3.

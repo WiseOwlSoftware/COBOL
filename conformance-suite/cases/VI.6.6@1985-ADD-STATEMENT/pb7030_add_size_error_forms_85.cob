@@ -1,11 +1,12 @@
       *>--- conformance-case
       *> id: pb7030_add_size_error_forms_85
-      *> rules: [1985-FMT-VI.6.6.2, 2014-FMT-14.9.2.1,
-      *>    2014-GR-14.7.5-p4]
-      *> accept: [85, 2014]
+      *> rules: [1985-FMT-VI.6.6.2, 2002-FMT-14.8.2.1, 2014-FMT-14.9.2.1,
+      *>    FMT-14.9.2.2, 2014-GR-14.7.5-p4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
-      *> §1985:VI.6.6.2 - in each of the three ADD formats the word ON
+      *> §1985:VI.6.6.2 (§2002:14.8.2.1, §2014:14.9.2.1,
+      *> §2023:14.9.2.2) - in each of the three ADD formats the word ON
       *> of ON SIZE ERROR and of NOT ON SIZE ERROR is optional, so both
       *> spellings are legal and mean the same (§1985:VI.6.4.2 p2, p4: on a
       *> size error the receiver keeps its value and the ON SIZE ERROR

@@ -182,8 +182,10 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 ## Proven by
 
 <!-- generated:proven-by -->
-49 conformance-suite test(s) name a rule of this entry in their header:
+53 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.7-Operators/arithmetic_operators_with_spaces_control`
+- `conformance-suite/cases/8.7-Operators/binary-operator-no-space-before`
 - `conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158-stacked-unary-identifier`
 - `conformance-suite/cases/8.8.1.2-Native-standard-binary-and-standard-decimal/pb158_arith_precedence_spine`
 - `conformance-suite/cases/8.8.1@2014-Arithmetic-expressions/2014-SR-8_8_1_1-4`
@@ -229,6 +231,8 @@ exponentiation, so - 2 ** 2 is (- 2) ** 2, 4. R is an unsigned numeric item, whi
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-left-parenthesis-unmatched-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-nonnumeric-literal`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-nonnumeric-literal-control`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-parentheses-in-the-wrong-order`
+- `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-parentheses-in-the-wrong-order-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-right-parenthesis-unmatched`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/r85-arithmetic-right-parenthesis-unmatched-control`
 - `conformance-suite/cases/VI.6.2@1985-ARITHMETIC-EXPRESSIONS/unary-operator-after-an-argument-without-parenthesis`

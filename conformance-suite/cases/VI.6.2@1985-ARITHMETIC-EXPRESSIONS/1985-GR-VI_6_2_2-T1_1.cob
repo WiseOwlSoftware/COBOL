@@ -19,6 +19,12 @@
       * operand (VI.6.2.1), parentheses. A = 7, B = 2. Expect:
       * +0009.00 +0005.00 +0014.00 +0003.50 +0049.00 +0007.00
       * -0007.00 +0007.00 +0045.00 +0009.00 +0004.00
+      * VI.6.2.1: "An arithmetic expression can be an identifier of a
+      * numeric elementary item, a numeric literal, the figurative
+      * constant ZERO (ZEROS, ZEROES)", and "Any arithmetic expression
+      * may be preceded by a unary operator." Each alone, the two other
+      * spellings of ZERO, and a sign before a parenthesis:
+      * +0007.00 +0005.00 +0000.00 +0007.00 +0007.00 -0009.00
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S09ARI.
        DATA DIVISION.
@@ -50,5 +56,17 @@
            COMPUTE R = A - ( - B ).
            MOVE R TO D. DISPLAY D.
            COMPUTE R = - B ** 2.
+           MOVE R TO D. DISPLAY D.
+           COMPUTE R = A.
+           MOVE R TO D. DISPLAY D.
+           COMPUTE R = 5.
+           MOVE R TO D. DISPLAY D.
+           COMPUTE R = ZERO.
+           MOVE R TO D. DISPLAY D.
+           COMPUTE R = ZEROS + A.
+           MOVE R TO D. DISPLAY D.
+           COMPUTE R = A - ZEROES.
+           MOVE R TO D. DISPLAY D.
+           COMPUTE R = - ( A + B ).
            MOVE R TO D. DISPLAY D.
            STOP RUN.
