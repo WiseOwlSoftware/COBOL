@@ -1,5 +1,7 @@
 {"rule-digest": "5b25dc3679382655",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "source", "text": "the source text may be written anywhere on a line", "observable": "yes", "restricts": "no"},
+  {"id": "library", "text": "the library text may be written anywhere on a line", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-6_3-p1", "test-digest": "1d07a364ca393ed7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-6_3-p1", "test-digest": "1d07a364ca393ed7", "shows": ["source"], "how": "read", "reader": "opus"},
+  {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": ["source", "library"], "how": "read", "reader": "opus"}]}

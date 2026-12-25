@@ -1,6 +1,7 @@
 {"rule-digest": "93e36cc9e85f1268",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "same-size", "text": "an alphanumeric character has the same number of bytes whichever it is", "observable": "yes", "restricts": "no"},
+  {"id": "compile-time", "text": "the number is determined at compile time", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_1_1-1", "test-digest": "a309ae62575a3231", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
-  {"test": "bytes_of_a_character", "test-digest": "141a0848ac97a24e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_1_1-1", "test-digest": "a309ae62575a3231", "shows": ["same-size"], "how": "read", "reader": "opus"},
+  {"test": "bytes_of_a_character", "test-digest": "141a0848ac97a24e", "shows": ["same-size", "compile-time"], "how": "read", "reader": "opus"}]}
