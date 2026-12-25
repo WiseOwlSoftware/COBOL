@@ -16,6 +16,8 @@
 *> With capacity 0 and length 0 only the fixed item is left: 4.
 *> The elements of a dynamic-capacity table hold a fixed character and a
 *> dynamic-length item each: 2 + (1 + 1) + (1 + 4) = 9.
+*> J has a national item of dynamic length, 3 characters long: "the current length of argument-1 in bytes" (RV6) is
+*> added to the 2 of the fixed item. A compiler that adds the number of its characters has 5.
 *> RV8: with PHYSICAL the value is that without it if the group is where it
 *> is defined, else "only the length of the implementor-defined pointer",
 *> which does not change with the contents. So the two values are those
@@ -41,6 +43,9 @@ WORKING-STORAGE SECTION.
    05 KT OCCURS DYNAMIC CAPACITY IN KC.
       10 KA PIC X.
       10 KD PIC X DYNAMIC LENGTH.
+01 J.
+   05 JF PIC X(2).
+   05 JN PIC N DYNAMIC LENGTH.
 01 L1 PIC 99.
 01 L2 PIC 99.
 01 P1 PIC 99.
@@ -83,4 +88,9 @@ MAIN-P.
     MOVE FUNCTION LENGTH(K) TO L1
     MOVE L1 TO E
     DISPLAY "ITEMS IN THE TABLE   " E
+    MOVE "F" TO JF
+    MOVE N"ABC" TO JN
+    IF FUNCTION LENGTH(J) = 2 + FUNCTION BYTE-LENGTH(N"ABC")
+        DISPLAY "NATIONAL MEMBER"
+    ELSE DISPLAY "NATIONAL MEMBER WRONG" END-IF
     STOP RUN.

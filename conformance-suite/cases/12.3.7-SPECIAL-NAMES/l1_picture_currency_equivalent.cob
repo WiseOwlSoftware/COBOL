@@ -65,6 +65,12 @@
       *>     literal-7 is the currency string and literal-8 is the
       *>     associated currency symbol."   -> OK  §2023:12.3.7.3 SR23
       *>
+      *> THE OTHER DIRECTION. "q" is declared in lower case and PIC QQ9
+      *> writes it in upper case: equivalent too. The currency string q
+      *> floats to the position before the 5: [ q5]. A compiler that
+      *> folds the character-string and not the declared symbol finds
+      *> no currency symbol in QQ9.
+      *>
       *> EDITIONS. CURRENCY SIGN ... WITH PICTURE SYMBOL enters at
       *> COBOL-2002, so 'w'/'W' equivalence is first exercisable there;
       *> the 2002 leg is tests/conformance/2002/
@@ -76,15 +82,19 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           CURRENCY SIGN IS "W" WITH PICTURE SYMBOL "W".
+           CURRENCY SIGN IS "W" WITH PICTURE SYMBOL "W"
+           CURRENCY SIGN IS "q" WITH PICTURE SYMBOL "q".
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-MIX PIC wwW9.
        01 WS-UPP PIC WWW9.
+       01 WS-LOW PIC QQ9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 12 TO WS-MIX.
            MOVE 12 TO WS-UPP.
            DISPLAY "MIX=[" WS-MIX "]".
            DISPLAY "UPP=[" WS-UPP "]".
+           MOVE 5 TO WS-LOW.
+           DISPLAY "LOW=[" WS-LOW "]".
            STOP RUN.

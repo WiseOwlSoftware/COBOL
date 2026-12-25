@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_content_validation_range_in_alphabet
-      *> rules: [SR-13.18.63.3-36]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.63.3-36, SR-13.18.63.3-38,
+      *>    2014-SR-13.18.63.2-31, 2002-SR-13.16.61.2-28]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---
@@ -11,7 +12,10 @@
       *> the range is those three whatever the native sequence is
       *> (§2023:12.3.7.4 GR7k3). B is allowed, D and Z are not.
       *> Fails if IN is refused, or the range is taken in another
-      *> sequence, where "C" is not less than "A".
+      *> sequence, where "C" is not less than "A": §2014:13.18.63.2
+      *> SR31 (§2002:13.16.61.2 SR28) asks that "the value of literal-5
+      *> shall be less than the value of literal-6", in the runtime
+      *> collating sequence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23VCRA.
        ENVIRONMENT DIVISION.

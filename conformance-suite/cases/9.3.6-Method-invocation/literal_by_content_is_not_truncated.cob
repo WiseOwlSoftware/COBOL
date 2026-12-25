@@ -12,6 +12,8 @@
 *> "ABCDEFG" would be truncated in PIC X(4), so its M does not match and the one of LITCB is bound: P holds the seven
 *> characters and a space. A compiler that leaves the
 *> truncation out of the match binds the M of LITCA and prints A ABCD.
+*> W7 has the same seven characters, and is a data item: the ban on truncation names a literal alone, so the M of LITCA
+*> matches in step 4 and P holds ABCD. A compiler that asks for no truncation of any argument prints B a second time.
 *> A class that inherits two methods of one name with different method resolution signatures is legal: §2023:11.3.3
 *> and §2014:11.3.2 have no rule against it, as §2002:11.2.2 SR7 is one, so the test begins at 2014.
 IDENTIFICATION DIVISION.
@@ -67,9 +69,11 @@ REPOSITORY.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 O USAGE OBJECT REFERENCE LITCC.
+01 W7 PIC X(7) VALUE "ABCDEFG".
 PROCEDURE DIVISION.
 MAIN-PARA.
     INVOKE LITCC "NEW" RETURNING O
     INVOKE O "M" USING BY CONTENT "ABCDEFG"
+    INVOKE O "M" USING BY CONTENT W7
     STOP RUN.
 END PROGRAM LITCP.

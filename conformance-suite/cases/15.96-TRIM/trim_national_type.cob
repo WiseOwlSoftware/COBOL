@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: trim_national_type
-      *> rules: [RV-15.96.1-T1.3, 2014-RV-15.89-T1.3]
+      *> rules: [RV-15.96.1-T1.3, 2014-RV-15.89-T1.3,
+      *>    2014-RV-15.89.3-3, RV-15.96.4-3]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

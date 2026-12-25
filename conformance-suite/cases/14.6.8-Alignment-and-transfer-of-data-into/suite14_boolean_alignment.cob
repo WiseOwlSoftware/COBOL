@@ -18,6 +18,8 @@
       *> six, 000101; to two, 01 (§2014:13.18.32.3 GR1, GR2). The usage
       *> bit item B6 and the usage display item D6 give the same, and a
       *> six-position sender of one usage is converted to the other.
+      *> N6 and N2 are of usage national: the fill is the boolean zero
+      *> there too, not a space.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14BOOAL.
        DATA DIVISION.
@@ -30,6 +32,8 @@
        01  B6 PIC 1(6) USAGE BIT.
        01  B2 PIC 1(2) USAGE BIT.
        01  C6 PIC 1(6) USAGE BIT.
+       01  N6 PIC 1(6) USAGE NATIONAL.
+       01  N2 PIC 1(2) USAGE NATIONAL.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE S3 TO D6 D2 J6 J2 B6 B2
@@ -69,5 +73,16 @@
                DISPLAY "CONVERSION OK"
            ELSE
                DISPLAY "CONVERSION ?"
+           END-IF
+           MOVE S3 TO N6 N2
+           IF N6 = B"101000"
+               DISPLAY "NATIONAL FILL OK"
+           ELSE
+               DISPLAY "NATIONAL FILL ?"
+           END-IF
+           IF N2 = B"10"
+               DISPLAY "NATIONAL TRUNCATION OK"
+           ELSE
+               DISPLAY "NATIONAL TRUNCATION ?"
            END-IF
            STOP RUN.

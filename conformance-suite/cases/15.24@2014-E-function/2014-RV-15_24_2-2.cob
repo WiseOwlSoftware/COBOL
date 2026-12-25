@@ -13,6 +13,11 @@
       *> times 1.0E+31 that is 26: the last two digits of the constant.
       *> The constant of standard-decimal arithmetic goes on after 352
       *> with 662, which is 353 in 32 digits: it gives 27.
+      *> MOD is an integer function, and its argument and its value are
+      *> standard intermediate data items too, "with a precision of 32
+      *> decimal digits" (§2014:8.8.1.3.1.1): 10 ** 32 + 9 has 33
+      *> digits, its last digit is lost, and the remainder of 10 is 0.
+      *> Integers of any size, or 34 digits, give 9.
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ESTD.
@@ -21,9 +26,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 D PIC -9(9).9.
+       01 B PIC 9(31) VALUE 1000000000000000000000000000000.
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE D = (FUNCTION E - 2.71828182845904523536028747135)
                * 1.0E+31
            DISPLAY "REST=" D
+           COMPUTE D = FUNCTION MOD (B * 100 + 9, 10)
+           DISPLAY "MOD=" D
            STOP RUN.

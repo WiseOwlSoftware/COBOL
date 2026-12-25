@@ -11,6 +11,8 @@
 *> picture of the literal 345 is 999, so step 2 binds neither. In step 4 LITVA is inspected first, but 345 would be
 *> truncated in PIC 99, so its M does not match and the one of LITVB is bound. A compiler that leaves the truncation
 *> out of the match prints A.
+*> N3 has the same value and is a data item: the ban on truncation names a literal alone, so the M of LITVA matches in
+*> step 4. A compiler that asks for no truncation of any argument prints B a second time.
 *> A class that inherits two methods of one name with different method resolution signatures is legal: §2023:11.3.3
 *> and §2014:11.3.2 have no rule against it, as §2002:11.2.2 SR7 is one, so the test begins at 2014.
 IDENTIFICATION DIVISION.
@@ -69,9 +71,11 @@ REPOSITORY.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 O USAGE OBJECT REFERENCE LITVC.
+01 N3 PIC 9(3) VALUE 345.
 PROCEDURE DIVISION.
 MAIN-PARA.
     INVOKE LITVC "NEW" RETURNING O
     INVOKE O "M" USING BY VALUE 345
+    INVOKE O "M" USING BY VALUE N3
     STOP RUN.
 END PROGRAM LITVP.
