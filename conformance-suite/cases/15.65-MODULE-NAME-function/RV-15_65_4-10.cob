@@ -10,6 +10,9 @@
       *> from written and run by the 2023 hand audit of the API drafts
       *> (checked against the 2023 text, §2023:15.65.4 RV10) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> TOPMAIN is itself the element that the operating environment
+      *> activated: TOP-LEVEL there is its own name. A compiler that
+      *> looks among the activating elements only finds none.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TOPMAIN.
        DATA DIVISION.
@@ -17,6 +20,11 @@
        01 WS-MAIN-NAME PIC X(60).
        PROCEDURE DIVISION.
            MOVE FUNCTION MODULE-NAME (CURRENT) TO WS-MAIN-NAME
+           IF FUNCTION MODULE-NAME (TOP-LEVEL) = WS-MAIN-NAME
+               DISPLAY "MAIN IS TOP-LEVEL"
+           ELSE
+               DISPLAY "MAIN IS NOT TOP-LEVEL"
+           END-IF
            CALL "TOPSUB" USING WS-MAIN-NAME
            STOP RUN.
        END PROGRAM TOPMAIN.

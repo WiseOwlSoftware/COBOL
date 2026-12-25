@@ -1,10 +1,13 @@
 LEVEL 1     =
 LEVEL 2     =
 LEVEL 3     <
+ACCENT 1    =
+ACCENT 2    <
 HYPHEN 3    =
 HYPHEN 4    <
 HYPHEN      <
 TRAILING    =
+NATIONAL    =
 SPACES      =
 NOTHING     >
 TABLE       =
