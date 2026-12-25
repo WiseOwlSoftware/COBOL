@@ -118,17 +118,12 @@ public sealed class ScreenPlacementTests
     }
 
     /// <summary>§2023:13.18.35.3 SR12 and §2023:13.18.14.3 SR12 admit an identifier: its value at the statement is the clause's
-    /// number. Each operand is read once in one placement, though the entry that writes it has three occurrences.</summary>
+    /// number, for each occurrence of an entry that writes it (§2023:13.18.38.4 GR6 a).</summary>
     [Fact]
-    public void IdentifierOperands_AreReadOnceAndUsed()
+    public void IdentifierOperands_GiveTheClausesNumber()
     {
         // 01 S.  05 A PIC X(4) LINE WS-L COLUMN WS-C.  05 B PIC X(2) COLUMN PLUS WS-GAP OCCURS 3.
-        var reads = new List<int>();
-        long Operand(int index)
-        {
-            reads.Add(index);
-            return index switch { 0 => 7, 1 => 11, _ => 4 };
-        }
+        static long Operand(int index) => index switch { 0 => 7, 1 => 11, 2 => 4, _ => throw new InvalidOperationException() };
         ScreenFieldSpec[] layout =
         [
             Group(-1),
@@ -141,7 +136,6 @@ public sealed class ScreenPlacementTests
 
         // A: line 7, columns 11 to 14. B(1): 14 + 4 = 18 to 19. B(2): 23 to 24. B(3): 28.
         Assert.Equal([(7, 11), (7, 18), (7, 23), (7, 28)], Positions(fields));
-        Assert.Equal([0, 1, 2], reads);
         Assert.False(ScreenPlacement.HasConstantPositions(layout));
         Assert.True(ScreenPlacement.HasConstantPositions([Group(-1), Item(0, 4, At(2), Plus(3))]));
     }
@@ -196,6 +190,46 @@ public sealed class ScreenPlacementTests
         Assert.Equal(ScreenConditions.StartingColumn, log.First);
     }
 
+    /// <summary>A number below 1 that a MINUS phrase gives is treated as the zero of the same rule (row U11): B's column is
+    /// 4 - 6, so EC-SCREEN-STARTING-COLUMN exists and B is in column 1 (§2023:13.18.14.4 GR18); D's line is 2 - 2, so
+    /// EC-SCREEN-LINE-NUMBER exists and D does not take part (§2023:13.18.35.4 GR14). An item that does not take part is still
+    /// the preceding item of the next: E is one line after D's line 0.</summary>
+    [Fact]
+    public void MinusBelowTheRecordsStart_IsTreatedAsZero()
+    {
+        // 01 S.  05 A PIC X(2) COLUMN 3.  05 B PIC X(2) COLUMN MINUS 6.  05 C PIC X(2) LINE 2.  05 D PIC X(2) LINE MINUS 2.
+        // 05 E PIC X(2) LINE PLUS 1.
+        PlacedField[] fields = Place(
+            [Group(-1), Item(0, 2, column: At(3)), Item(0, 2, column: Minus(6)), Item(0, 2, At(2)), Item(0, 2, Minus(2)),
+             Item(0, 2, Plus(1))],
+            out ScreenConditionLog log);
+
+        Assert.Equal((1, 1), (fields[1].Line, fields[1].Column));
+        Assert.Equal(ScreenConditions.StartingColumn, fields[1].Conditions);
+        Assert.True(fields[1].Participates);
+        Assert.Equal(ScreenConditions.LineNumber, fields[3].Conditions);
+        Assert.False(fields[3].Participates);
+        Assert.Equal((1, 1, true), (fields[4].Line, fields[4].Column, fields[4].Participates));
+        Assert.Equal(ScreenConditions.StartingColumn, log.First);
+        Assert.Equal(ScreenConditions.StartingColumn | ScreenConditions.LineNumber, log.All);
+    }
+
+    /// <summary>A record that the statement starts at line 0 or column 0 (row U11): the record's line 1 is line 0 of the
+    /// terminal, which is no line (§2023:13.18.35.4 GR14), and its line 2 is line 1; the record's column 1 is column 0 of the
+    /// terminal, which is taken as column 1 (§2023:13.18.14.4 GR18).</summary>
+    [Fact]
+    public void RecordStartedAtZero_IsTreatedAsZero()
+    {
+        // 01 S.  05 A PIC X(3).  05 B PIC X(3) LINE 2.      DISPLAY S AT LINE 0 COLUMN 0
+        PlacedField[] fields = Place([Group(-1), Item(0, 3), Item(0, 3, At(2))], out ScreenConditionLog log, line: 0, column: 0);
+
+        Assert.False(fields[0].Participates);
+        Assert.Equal(ScreenConditions.LineNumber | ScreenConditions.StartingColumn, fields[0].Conditions);
+        Assert.Equal((1, 1, true), (fields[1].Line, fields[1].Column, fields[1].Participates));
+        Assert.Equal(ScreenConditions.StartingColumn, fields[1].Conditions);
+        Assert.Equal(ScreenConditions.LineNumber, log.First);
+    }
+
     /// <summary>§2023:13.18.14.4 GR19: "If the explicit or implicit column number of the first character of the screen item
     /// exceeds the number of columns available for a terminal, the EC-SCREEN-STARTING-COLUMN exception condition is set to exist
     /// and that screen item does not take part". B's implicit column is 81: A ends in column 80.</summary>
@@ -211,6 +245,34 @@ public sealed class ScreenPlacementTests
             [ScreenConditions.None, ScreenConditions.StartingColumn, ScreenConditions.StartingColumn],
             fields.Select(f => f.Conditions));
         Assert.Equal(ScreenConditions.StartingColumn, log.All);
+    }
+
+    /// <summary>An identifier of 18 digits can hold a number far beyond the terminal; the sums of such numbers stay numbers
+    /// beyond the terminal (§2023:13.18.14.4 GR19, §2023:13.18.35.4 GR14) and never come back into it.</summary>
+    [Fact]
+    public void NumbersFarBeyondTheTerminal_StayBeyondIt()
+    {
+        // 01 S.  05 A PIC X COLUMN WS-HUGE.  05 B PIC X COLUMN PLUS WS-HUGE.  05 C PIC X LINE PLUS WS-HUGE.
+        // 05 D PIC X LINE PLUS WS-HUGE.  05 E PIC X LINE 2 COLUMN 2.
+        ScreenOperand Huge(ScreenPositionKind kind) => new(kind, 0, 0);
+        ScreenFieldSpec[] layout =
+        [
+            Group(-1),
+            Item(0, 1, column: Huge(ScreenPositionKind.Absolute)),
+            Item(0, 1, column: Huge(ScreenPositionKind.Plus)),
+            Item(0, 1, Huge(ScreenPositionKind.Plus)),
+            Item(0, 1, Huge(ScreenPositionKind.Plus)),
+            Item(0, 1, At(2), At(2)),
+        ];
+        ScreenConditionLog log = default;
+
+        PlacedField[] fields = ScreenPlacement.Place(layout, long.MaxValue, 1, _ => long.MaxValue, Size, ref log);
+
+        Assert.Equal([false, false, false, false, false], fields.Select(f => f.Participates));
+        Assert.Equal(
+            [ScreenConditions.LineNumber | ScreenConditions.StartingColumn, ScreenConditions.LineNumber | ScreenConditions.StartingColumn,
+             ScreenConditions.LineNumber, ScreenConditions.LineNumber, ScreenConditions.LineNumber],
+            fields.Select(f => f.Conditions));
     }
 
     /// <summary>§2023:13.18.14.4 GR19, second paragraph: "if the starting column and length of a screen item are such that the

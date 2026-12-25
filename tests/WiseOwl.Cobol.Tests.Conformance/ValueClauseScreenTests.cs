@@ -206,6 +206,49 @@ public sealed class ValueClauseScreenTests
         Rejects(Report("VCSR3", "        03  COLUMN 1 PIC 9(2) VALUE \"AB\"."), "COBOL1657");
     }
 
+    /// <summary>§2023:13.18.63.3 SR7 over a report item (format 4): the class of a character literal is the class the usage of the
+    /// numeric-edited item gives it, whether the entry or its group writes the usage (§2002:13.16.61.2 SR4 and SR5, §2014:13.18.63.2 SR4 and
+    /// SR5 state it by class), and SR5 sizes a national one. A literal of a repeating entry is asked like the first.</summary>
+    [Theory]
+    [InlineData("        03  COLUMN 1 PIC ZZ9 VALUE N\" 10\".", "COBOL5984")]
+    [InlineData("        03  COLUMN 1 PIC ZZ9 VALUE ALL N\"1\".", "COBOL5984")]
+    [InlineData("        03  COLUMN 1 PIC ZZ9 USAGE NATIONAL VALUE \" 10\".", "COBOL5984")]
+    [InlineData("        03  USAGE NATIONAL.\n            04  COLUMN 1 PIC ZZ9 VALUE \" 10\".", "COBOL5984")]
+    [InlineData("        03  COLUMNS 1 5 PIC ZZ9 VALUES \" 10\" N\" 20\".", "COBOL5984")]
+    [InlineData("        03  COLUMN 1 PIC ZZ9 USAGE NATIONAL VALUE N\" 100\".", "COBOL0898")]
+    public void ReportLiteral_OfTheOtherClass_OrTooLong_IsRejected(string entry, string code) =>
+        Rejects(Report("VCSR5", entry), code, Post85);
+
+    [Fact]
+    public void ReportLiteral_OfTheClassOfTheEditedItem_Compiles() =>
+        Accepts(Report("VCSR6",
+            "        03  COLUMN 1 PIC ZZ9 VALUE \" 10\".\n        03  COLUMN 5 PIC ZZ9 USAGE NATIONAL VALUE N\" 10\".\n"
+            + "        03  USAGE NATIONAL.\n            04  COLUMN 9 PIC ZZ9 VALUE ALL N\"1\"."), Post85);
+
+    /// <summary>§2023:13.18.63.3 SR4, SR5 and SR7 speak of the "literals in the VALUE clause", so literal-4 of the FALSE phrase is held to the
+    /// class of the conditional variable as literal-2 is: a numeric-edited item's by its usage, and an alphanumeric group's. The
+    /// diagnostic names the level-88 entry.</summary>
+    [Theory]
+    [InlineData("01 X PIC ZZ9.\n   88 C VALUE \" 10\" WHEN SET TO FALSE N\" 20\".", "COBOL5984")]
+    [InlineData("01 X PIC ZZ9 USAGE NATIONAL.\n   88 C VALUE N\" 10\" WHEN SET TO FALSE \" 20\".", "COBOL5984")]
+    [InlineData("01 T TYPEDEF PIC ZZ9.\n   88 C VALUE \" 10\" WHEN SET TO FALSE N\" 20\".", "COBOL5984")]
+    [InlineData("01 G.\n   88 C VALUE \"10\" WHEN SET TO FALSE 20.\n   05 X PIC X(2).", "COBOL1657")]
+    [InlineData("01 G.\n   88 C VALUE \"10\" WHEN SET TO FALSE N\"20\".\n   05 X PIC X(2).", "COBOL0898")]
+    public void FalseValue_OfTheOtherClass_IsRejected_AtItsEntry(string data, string code)
+    {
+        foreach (int ed in Post85)
+        {
+            var (ok, errors, _) = EditionHarness.CompileFull(Prog("VCSF1", data), ed);
+            Assert.False(ok, $"must be REJECTED at --std {ed}");
+            Assert.Contains("(6,4)", Assert.Single(errors, e => e.Contains(code)));
+        }
+    }
+
+    [Fact]
+    public void FalseValue_OfTheClassOfTheVariable_Compiles() =>
+        Accepts(Prog("VCSF2", "01 X PIC ZZ9.\n   88 C VALUE \" 10\" WHEN SET TO FALSE \" 20\".\n01 Y PIC ZZ9 USAGE NATIONAL.\n"
+            + "   88 D VALUE N\" 10\" WHEN SET TO FALSE N\" 20\".\n01 G.\n   88 E VALUE \"10\" WHEN SET TO FALSE \"20\".\n   05 Z PIC X(2)."), Post85);
+
     [Fact]
     public void ReportLiteral_InRange_Compiles() =>
         Accepts(Report("VCSR4",
