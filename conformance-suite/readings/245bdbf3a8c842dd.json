@@ -4,4 +4,4 @@
   {"id": "unsuccessful-read", "text": "sequential access: the immediately previous statement was a READ that was not successful: '43' and unsuccessful", "observable": "yes", "restricts": "no"},
   {"id": "replaces", "text": "a successful REWRITE replaces the record that was accessed by the READ statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "delete_rewrite_without_read_43", "test-digest": "e85236324401694d", "shows": ["not-read", "replaces"], "how": "read", "reader": "opus"}]}
+  {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["not-read", "unsuccessful-read", "replaces"], "how": "read", "reader": "opus"}]}

@@ -11,4 +11,6 @@
   {"id": "no-end", "text": "END-RETURN left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb348_from_into_move_rules_2023", "test-digest": "5bc55f8c6ea086d3", "shows": ["record-word", "into", "not-at-end", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb350_return_at_end_required", "test-digest": "5288661db4a03923", "shows": ["record-word", "no-into", "at-end", "not-at-end", "end"], "how": "read", "reader": "opus"}]}
+  {"test": "pb350_return_at_end_required", "test-digest": "5288661db4a03923", "shows": ["record-word", "no-into", "at-end", "not-at-end", "end"], "how": "read", "reader": "opus"},
+  {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": ["no-record-word", "into", "at-end", "no-end"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": ["no-at"], "how": "read", "reader": "opus"}]}

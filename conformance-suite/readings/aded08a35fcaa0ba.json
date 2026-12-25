@@ -7,5 +7,5 @@
   {"id": "separately", "text": "are separately determined", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_4_4_4-8", "test-digest": "0c1cdda8ea3a75ff", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "merge_second_ascending_key_and_alphabetic_key", "test-digest": "8d0f2d60400bdb15", "shows": ["phrase-alphabetic"], "how": "read", "reader": "opus"},
+  {"test": "merge_second_ascending_key_and_alphabetic_key", "test-digest": "875eb2c92bd47587", "shows": ["phrase-alphabetic"], "how": "read", "reader": "opus"},
   {"test": "sort_merge_collating_precedence", "test-digest": "e60d204c2d5f3d5d", "shows": ["phrase-alphanumeric", "phrase-national", "program", "separately"], "how": "read", "reader": "opus"}]}

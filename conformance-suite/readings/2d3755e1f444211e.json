@@ -30,10 +30,13 @@
   {"id": "alternatives", "text": "OUTPUT PROCEDURE and GIVING together are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_36_2-3", "test-digest": "ab5785025482615d", "shows": ["f-ascending", "f-collating", "input-one", "output-one"], "how": "read", "reader": "opus"},
+  {"test": "2014-FMT-14_9_36_1-legal", "test-digest": "555be0e2e3dffa07", "shows": ["f-ascending", "f-no-on", "f-duplicates-words", "using-several", "giving-one", "giving-several", "procedure-no-is", "t-ascending", "t-no-on", "collating-words"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_40_4-1", "test-digest": "5e4f998e1746cdf5", "shows": ["f-descending", "f-several-names"], "how": "read", "reader": "opus"},
   {"test": "l1c29_sort_through_thru_equivalent", "test-digest": "c61f2535944c3e9e", "shows": ["f-ascending", "f-descending", "input-through", "output-through"], "how": "read", "reader": "opus"},
   {"test": "pb1175_table_sort_shared_storage", "test-digest": "ffc93c7142380dff", "shows": ["t-ascending", "t-descending", "t-no-on", "t-no-name", "t-duplicates", "t-collating"], "how": "read", "reader": "opus"},
   {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["f-ascending", "f-descending", "input-one", "output-one"], "how": "read", "reader": "opus"},
   {"test": "pb5641_table_sort_nested_subject_all", "test-digest": "0299af79b0797bd0", "shows": ["t-ascending", "t-no-on", "t-no-name"], "how": "read", "reader": "opus"},
+  {"test": "pb704_sort_duplicates_in_order_2023", "test-digest": "96402f0844ea6165", "shows": ["f-duplicates"], "how": "read", "reader": "opus"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["t-ascending", "t-descending", "t-no-key-phrase", "t-repeated"], "how": "read", "reader": "opus"},
   {"test": "sort_merge_collating_precedence", "test-digest": "e60d204c2d5f3d5d", "shows": ["f-ascending", "f-collating", "f-collating-for", "using-several", "output-one"], "how": "read", "reader": "opus"},
   {"test": "sort_table_key_collating_by_class", "test-digest": "7c5995b6748aa1dc", "shows": ["t-ascending", "t-collating-for"], "how": "read", "reader": "opus"},

@@ -13,5 +13,6 @@
   {"test": "pb5386_set_receiver_identified_at_store", "test-digest": "44c3e9195a6700de", "shows": ["identified"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5421-set-up-by-index-amount-2002", "test-digest": "8a659e5a880fe73f", "shows": ["item"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["item"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_index_beyond_the_index_range", "test-digest": "07da9ccfe5bb7f5b", "shows": ["expression", "outside"], "how": "read", "reader": "opus"},
   {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["outside"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_set_index_expression_unsuccessful", "test-digest": "a062cbf77ece600d", "shows": ["expression"], "how": "read", "reader": "claude-opus-5-6"}]}

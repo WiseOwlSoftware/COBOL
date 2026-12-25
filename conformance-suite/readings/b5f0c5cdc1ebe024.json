@@ -26,7 +26,7 @@
   {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["national-conversion", "space-fill", "boolean-value", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "l1_move_numeric_sign_rules", "test-digest": "329329e780bde7c4", "shows": ["numeric-receiver", "signed-receiver", "unsigned-receiver"], "how": "read", "reader": "opus"},
   {"test": "move_dynamic_length_item_to_itself", "test-digest": "ba7dcd3cf635afa5", "shows": ["same-item"], "how": "read", "reader": "opus"},
-  {"test": "move_more_than_31_characters_to_numeric", "test-digest": "d96a43d58dd7567a", "shows": ["integer-sender", "item-over-31", "literal-over-31", "figurative"], "how": "read", "reader": "opus"},
+  {"test": "move_more_than_31_characters_to_numeric", "test-digest": "2ccb0de351903620", "shows": ["integer-sender", "item-over-31", "literal-over-31", "figurative"], "how": "read", "reader": "opus"},
   {"test": "pb3468_figurative_constant_receivers", "test-digest": "fe3e892534615fd1", "shows": ["space-fill"], "how": "read", "reader": "opus"},
   {"test": "pb3512_signed_sender_refmod_receiver", "test-digest": "3410348d0fee3cfc", "shows": ["space-fill", "sign-not-moved", "separate-sign", "usage-conversion"], "how": "read", "reader": "opus"},
   {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},

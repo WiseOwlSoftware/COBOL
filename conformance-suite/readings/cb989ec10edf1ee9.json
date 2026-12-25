@@ -28,6 +28,9 @@
   {"id": "archaic", "text": "NEXT SENTENCE is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_9_37_2", "test-digest": "727beb9a28fcbe36", "shows": ["varying-identifier", "no-varying", "serial-end", "several-when", "serial-end-search", "equal-sign", "when-literal"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_38_3-7", "test-digest": "b553db3a1750cb83", "shows": ["varying-index"], "how": "read", "reader": "opus"},
   {"test": "archaic-2002-next-sentence-search", "test-digest": "2385178d1a7acf92", "shows": ["serial-next", "archaic"], "how": "read", "reader": "opus"},
+  {"test": "archaic-2002-next-sentence-search-control", "test-digest": "85f1e779ff3e081b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_search_all_gr5_preconditions", "test-digest": "938bbade7cfa55aa", "shows": ["and-literal"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_search_forms_85", "test-digest": "5858ff0488a7bc23", "shows": ["no-varying", "serial-end", "serial-no-at", "serial-no-end", "several-when", "serial-next", "serial-end-search", "serial-no-end-search", "all-end", "all-no-end", "equal-words", "equal-sign", "when-identifier", "when-literal", "when-expression", "when-condition", "and-literal", "and-condition", "all-next", "all-end-search"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_search_forms_85", "test-digest": "81177519eb152711", "shows": ["no-varying", "serial-end", "serial-no-at", "serial-no-end", "several-when", "serial-next", "serial-end-search", "serial-no-end-search", "all-end", "all-no-end", "equal-words", "equal-sign", "when-identifier", "when-literal", "when-expression", "when-condition", "and-literal", "and-identifier", "and-expression", "and-condition", "all-next", "all-end-search"], "how": "read", "reader": "opus"},
+  {"test": "suite02_occurs_keys_and_indexes_repeated", "test-digest": "7ca4b8d6b418a19a", "shows": ["and-repeated"], "how": "read", "reader": "opus"}]}

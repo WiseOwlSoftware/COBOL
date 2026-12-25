@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "release-subordinate-item-of-sort-record", "test-digest": "d695fad96495c9a5", "shows": ["rule"], "how": "read", "reader": "opus"}]}

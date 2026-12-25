@@ -8,6 +8,8 @@
   {"test": "g2-search-nested-unsubscripted", "test-digest": "eca5af010724bccc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-no-indexed-phrase-control", "test-digest": "a21707e5bdbf1758", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-not-a-table", "test-digest": "79d91726855ae3ab", "shows": ["no-occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-not-a-table-control", "test-digest": "15065f74694a0754", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-reference-modified", "test-digest": "a7c8f10eda85fe81", "shows": ["reference-modified"], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-reference-modified-control", "test-digest": "c1f76591ba101441", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"},

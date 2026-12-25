@@ -9,6 +9,6 @@
  "pairs": [
   {"test": "GR-14_9_24_4-3", "test-digest": "4603546ea4717c9b", "shows": ["significance", "ascending", "descending", "transitive-descending"], "how": "read", "reader": "opus"},
   {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["significance", "ascending", "descending", "comparison", "transitive-descending"], "how": "read", "reader": "opus"},
-  {"test": "merge_second_ascending_key_and_alphabetic_key", "test-digest": "8d0f2d60400bdb15", "shows": ["significance", "descending", "transitive-ascending"], "how": "read", "reader": "opus"},
+  {"test": "merge_second_ascending_key_and_alphabetic_key", "test-digest": "875eb2c92bd47587", "shows": ["significance", "descending", "transitive-ascending"], "how": "read", "reader": "opus"},
   {"test": "pb8480_sort_merge_national_numeric_key", "test-digest": "65940e8875fc53a0", "shows": ["ascending", "descending", "comparison"], "how": "read", "reader": "opus"},
   {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "9f9d5721bb4a399c", "shows": ["significance", "ascending", "descending", "comparison", "transitive-descending"], "how": "read", "reader": "opus"}]}

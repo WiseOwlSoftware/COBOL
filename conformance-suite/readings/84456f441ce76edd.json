@@ -4,5 +4,5 @@
   {"id": "read-first", "text": "the last statement must have been a successful READ, else status 43", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "delete_removes_the_record_read", "test-digest": "b00e221f132221a8", "shows": ["removes"], "how": "read", "reader": "opus"},
-  {"test": "delete_rewrite_without_read_43", "test-digest": "e85236324401694d", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"},
+  {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"},
   {"test": "suite14_delete_after_rewrite_and_start", "test-digest": "6e32c0e2922d8f3d", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"}]}

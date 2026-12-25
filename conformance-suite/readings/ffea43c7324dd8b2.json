@@ -9,4 +9,5 @@
   {"test": "pb606_call_not_on_propagated", "test-digest": "df8d45d048d8629f", "shows": ["prop"], "how": "read", "reader": "sonnet"},
   {"test": "pb892_operand_activation_resume", "test-digest": "83b6dc72cff1577e", "shows": ["raised", "prop"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb892_performed_declarative_resume", "test-digest": "562ad47334c93c50", "shows": ["performed"], "how": "read", "reader": "sonnet"},
-  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["raised", "lowest"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["raised", "lowest"], "how": "read", "reader": "sonnet"},
+  {"test": "resume_after_a_condition_propagated_by_a_method", "test-digest": "cd926a78bbcc1b7e", "shows": ["prop"], "how": "read", "reader": "opus"}]}

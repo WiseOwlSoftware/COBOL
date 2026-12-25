@@ -8,8 +8,8 @@
       *> §2023:14.9.25.3 SR5: an ALL "literal" of digits may go to an
       *> integer numeric item; "In all other cases, the move of an
       *> alphanumeric figurative constant (SPACE, QUOTE, HIGH-VALUE,
-      *> LOW-VALUE, ALL "literal", or ALL symbolic-character) to either a
-      *> numeric item or a numeric-edited item is prohibited."
+      *> LOW-VALUE, ALL "literal", or ALL symbolic-character) to either
+      *> a numeric item or a numeric-edited item is prohibited."
       *> E is numeric-edited.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MVALLE.

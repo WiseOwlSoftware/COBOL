@@ -6,8 +6,9 @@
  "pairs": [
   {"test": "1985-GR-VIII_1_3_4-L2_5", "test-digest": "ad31fe334ec8646a", "shows": ["not-read"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_1_3_5-4", "test-digest": "d69556cf731766cc", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "delete_rewrite_without_read_43", "test-digest": "e85236324401694d", "shows": ["not-read", "replaces"], "how": "read", "reader": "opus"},
+  {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["not-read", "unsuccessful-read", "replaces"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_01-use-85", "test-digest": "a27bdd5ef4f8ec2c", "shows": ["not-read"], "how": "read", "reader": "opus"},
+  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c25_rewrite_position_unaffected", "test-digest": "eeb7d5dc0a07cba9", "shows": ["replaces"], "how": "read", "reader": "opus"},
   {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["not-read"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-max-indexed-use-85", "test-digest": "43e5aaf1fc3a78d9", "shows": [], "how": "read", "reader": "opus"},

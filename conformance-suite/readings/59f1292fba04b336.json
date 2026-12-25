@@ -37,4 +37,5 @@
   {"test": "set_content_in_arithmetic_range", "test-digest": "1b6626516e29d81d", "shows": ["content"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "set_nan_sign", "test-digest": "4a8328635a101df7", "shows": ["non-numeric"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "set_screen_attribute", "test-digest": "3b5c9c3afae2a3f7", "shows": ["attribute"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": ["size"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "set_size", "test-digest": "45c9b1a21070086f", "shows": ["size"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_switches_and_conditions_in_repeated_groups", "test-digest": "4d57b80f9a3f43df", "shows": ["switch"], "how": "read", "reader": "opus"}]}

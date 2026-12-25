@@ -8,4 +8,4 @@
   {"id": "no-match", "text": "no condition satisfied up to the last occurrence: unsuccessful, EC-RANGE-SEARCH-NO-MATCH, AT END", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": ["serial", "order"], "how": "read", "reader": "opus"},
-  {"test": "ec_range_search", "test-digest": "bb1edde51bd06788", "shows": ["zero", "too-high", "no-match"], "how": "read", "reader": "opus"}]}
+  {"test": "ec_range_search", "test-digest": "912d3660e2958584", "shows": ["zero", "negative", "too-high", "no-match"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,4 @@
   {"id": "seconds", "text": "FOR arithmetic-expression-2 SECONDS", "observable": "yes", "restricts": "no"},
   {"id": "forever", "text": "FOREVER", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1m8_rewrite_format_phrases", "test-digest": "af95edd0f1ccb6b4", "shows": ["times", "seconds", "forever"], "how": "read", "reader": "opus"}]}
+  {"test": "l1m8_rewrite_format_phrases", "test-digest": "7304ff9ad6e631ee", "shows": ["times", "seconds", "forever"], "how": "read", "reader": "opus"}]}

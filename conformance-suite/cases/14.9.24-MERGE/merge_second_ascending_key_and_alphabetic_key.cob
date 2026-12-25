@@ -15,10 +15,11 @@
       *> out in that order. Fails if N3 is taken as descending, by the
       *> word before, or not compared at all.
       *> GR5 a): "The collating sequence associated with alphabet-name-1
-      *> applies to key data items of class alphabetic and alphanumeric".
-      *> ALPHABETIC: AK is a PIC A key and the alphabet of the statement
-      *> is C, B, A, so C u, B w, A v come out in that order. Fails if
-      *> the key of class alphabetic is compared in another sequence.
+      *> applies to key data items of class alphabetic and
+      *> alphanumeric". ALPHABETIC: AK is a PIC A key and the alphabet
+      *> of the statement is C, B, A, so C u, B w, A v come out in that
+      *> order. Fails if the key of class alphabetic is compared in
+      *> another sequence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGKEYS2.
        ENVIRONMENT DIVISION.

@@ -6,4 +6,5 @@
   {"id": "moved-not-valid", "text": "also when the new occurrence is not valid in the table", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["moved"], "how": "read", "reader": "opus"},
+  {"test": "set_index_beyond_the_index_range", "test-digest": "07da9ccfe5bb7f5b", "shows": ["outside-up", "outside-down"], "how": "read", "reader": "opus"},
   {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["moved", "moved-not-valid"], "how": "read", "reader": "opus"}]}

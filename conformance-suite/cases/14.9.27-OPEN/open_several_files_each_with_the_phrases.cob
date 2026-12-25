@@ -14,16 +14,16 @@
       *> sharing-phrase, retry-phrase, and REWIND phrase as specified in
       *> the OPEN statement."
       *> REWIND: NO REWIND is written for the first file, then for the
-      *> second. On a medium with no reel the phrase is ignored and gives
-      *> 07 (GR11), so the 07 stands with the file that has it.
+      *> second. On a medium with no reel the phrase is ignored and
+      *> gives 07 (GR11), so the 07 stands with the file that has it.
       *> SHARING: HP and HQ are opened in one statement SHARING WITH NO
       *> OTHER, and P and Q, the other connectors, are both refused with
       *> 61.
       *> RETRY: the expression of the phrase is FREEONE, which closes HP
-      *> when it is activated first and HQ the second time. Each OPEN has
-      *> the phrase, so P gets its file, and then Q. Fails if the phrase
-      *> holds for the first file only, or if its expression is evaluated
-      *> once: Q stays refused.
+      *> when it is activated first and HQ the second time. Each OPEN
+      *> has the phrase, so P gets its file, and then Q. Fails if the
+      *> phrase holds for the first file only, or if its expression is
+      *> evaluated once: Q stays refused.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. FREEONE.
        ENVIRONMENT DIVISION.

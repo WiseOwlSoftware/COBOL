@@ -5,6 +5,10 @@
   {"id": "method", "text": "a procedure-name in the declaratives of a method is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_31_2-3", "test-digest": "a4a12d0e5f0eac27", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_31_2-3-2", "test-digest": "d9b3165f093cf78a", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_31_2-3-2-control", "test-digest": "aeadf5df3081e5ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_31_2-3-3", "test-digest": "3ed1660e688e1476", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_31_2-3-3-control", "test-digest": "022507b7303503ec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_33_3-3", "test-digest": "9e1514237a7945dc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c24-resume-at-declarative-paragraph", "test-digest": "8e9667d1f96b887e", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "l1c24-resume-at-declarative-paragraph-control", "test-digest": "42b9f11d01dc5721", "shows": [], "how": "read", "reader": "opus"},

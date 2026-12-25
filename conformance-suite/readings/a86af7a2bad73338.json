@@ -15,8 +15,8 @@
   {"id": "obsolete", "text": "the permitted move of an ALL literal of digits, or of an ALL symbolic-character of a digit, is an obsolete element, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_25_3-5", "test-digest": "1b6710e08e196551", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "move-all-digits-to-a-noninteger-item", "test-digest": "027cec4cf9d1570a", "shows": ["numeric", "all-literal", "all-digits-noninteger"], "how": "read", "reader": "opus"},
-  {"test": "move-all-digits-to-a-numeric-edited-item", "test-digest": "2132291e81b45324", "shows": ["numeric-edited", "all-literal", "all-digits-edited"], "how": "read", "reader": "opus"},
+  {"test": "move-all-digits-to-a-noninteger-item", "test-digest": "2cf7b522cd0a959c", "shows": ["numeric", "all-literal", "all-digits-noninteger"], "how": "read", "reader": "opus"},
+  {"test": "move-all-digits-to-a-numeric-edited-item", "test-digest": "5ca726ebbd900793", "shows": ["numeric-edited", "all-literal", "all-digits-edited"], "how": "read", "reader": "opus"},
   {"test": "move-all-letters-to-numeric", "test-digest": "d55a78ddca054df5", "shows": ["numeric", "all-literal"], "how": "read", "reader": "opus"},
   {"test": "move-all-letters-to-numeric-control", "test-digest": "f100f4cc621cfc8b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move-all-symbolic-character-to-numeric", "test-digest": "03c7c38db9126fa3", "shows": ["numeric", "all-symbolic"], "how": "read", "reader": "opus"},

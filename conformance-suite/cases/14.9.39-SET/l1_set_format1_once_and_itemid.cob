@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1_set_format1_once_and_itemid
       *> rules: [GR-14.9.39.4-2, 2014-GR-14.9.35.3-2,
-      *>    2002-GR-14.8.35.3-2]
+      *>    2002-GR-14.8.35.3-2, 2014-FMT-14.9.35.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
