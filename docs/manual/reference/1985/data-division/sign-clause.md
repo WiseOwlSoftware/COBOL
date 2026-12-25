@@ -226,6 +226,7 @@ last digit, and `LEADING-S` carries it on the first.
 ## Diagnostics
 
 <!-- generated:diagnostics -->
+- [COBOL1672](../../../../reference/diagnostics/cobol1672/) (error): An FD CODE-SET clause violates one of ISO §2023:13.18.13.3's syntax rules (the message names which): SR1/SR2…
 - [COBOL2422](../../../../reference/diagnostics/cobol2422/) (error): A SIGN clause is written on an entry it may not be written on.
 - [COBOL9742](../../../../reference/diagnostics/cobol9742/) (error): A repository entry was compiled with another --sign-encoding than this compilation, and both hold a signed item of…
 <!-- /generated:diagnostics -->

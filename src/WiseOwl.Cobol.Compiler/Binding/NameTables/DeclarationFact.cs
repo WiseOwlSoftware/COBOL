@@ -157,7 +157,7 @@ internal readonly record struct DeclarationFact(
             + edition.CiteRuleFrom2002("§2002:12.3.4.12; §2002:12.3.4.5", "§2023:12.4.5.12; §2023:12.4.5.6", "§2014:12.4.4.11; §2014:12.4.4.5") + ")",
         // COBOL-2014 removed the communication facility; COBOL-2002 still prints it, in its normative Annex A.
         DeclarationKind.CdName => "a cd-name (a communication description entry, "
-            + edition.Cite("§1985:XIV.2.2", "ISO/IEC 1989:2002 A.1.2", y2002: "ISO §2002:A.1.2", y2014: "ISO/IEC 1989:2002 A.1.2") + ")",
+            + edition.Cite("§1985:XIV.2.2", "ISO §2002:A.1.2", y2002: "ISO §2002:A.1.2", y2014: "ISO §2002:A.1.2") + ")",
         DeclarationKind.ReportName => "a report-name (a report description entry, "
             + edition.CiteRule("§1985:XIII.3.5", "§2023:13.14", y2002: "§2002:13.12", y2014: "§2014:13.14") + ")",
         DeclarationKind.ReportEntry => "the data-name of a report group description entry ("

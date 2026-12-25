@@ -15,7 +15,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  X PIC X(16).
-       01  O REDEFINES X PIC X(16).
+<<     01  O REDEFINES X PIC X(16).
        PROCEDURE DIVISION.
        MAIN-P.
            STOP RUN.

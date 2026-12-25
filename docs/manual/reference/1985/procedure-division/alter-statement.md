@@ -114,6 +114,7 @@ SECOND PATH
 
 <!-- generated:diagnostics -->
 - [COBOL0810](../../../../reference/diagnostics/cobol0810/) (error): the ALTER statement
+- [COBOL1757](../../../../reference/diagnostics/cobol1757/) (error): A statement operand is one the statement's own syntax rules or general format do not admit, so the statement has no…
 <!-- /generated:diagnostics -->
 
 ## Proven by

@@ -1,1 +1,1 @@
-{"verdict": "PASS", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.2-Procedure-division-structure", "cause": "gnucobol-nonconformance", "citation": "§2023:14.2.2 SR6", "defects": ["PB3878"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 14.2-Procedure-division-structure"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 14.2-Procedure-division-structure"}}}

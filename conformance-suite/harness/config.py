@@ -5,8 +5,9 @@ Three records per compiler, each named for the compiler:
   adapters/<compiler>.json   HOW the harness drives the compiler: the compile, run and flag-mode command templates,
                              the edition map, the names of its own that a test's placeholders stand for, how a diagnostic's line is
                              read, how an ASSIGN name reaches a file, any limit on the file names the harness chooses,
-                             the exit codes that mean the compiler crashed, the exit statuses by which a run unit tells the
-                             operating system how it ended, and optionally a Python hook that performs an operation itself.
+                             the exit codes and the report by which the compiler says it crashed, the lines in which it speaks
+                             of itself and not of the source, the exit statuses by which a run unit tells the operating system
+                             how it ended, and optionally a Python hook that performs an operation itself.
   profiles/<compiler>.json   WHAT the compiler claims: the editions it supports, the Annex A.4 optional modules and
                              Annex A.3 processor-dependent elements it claims (each with its evidence), its value of
                              every Annex A.1 item whose values the standard enumerates, and the words it reserves
@@ -91,7 +92,7 @@ ANNEX_NAME = re.compile(r"^(?:A\.4\.[0-9]+|A\.3-[0-9]+|A\.1-[0-9]+(?:-[a-z]+)?)$
 WORD = re.compile(r"^[A-Z0-9][A-Z0-9_-]*$")
 ADAPTER_FIELDS = frozenset({"$comment", "compiler", "profile", "editions", "source-formats", "implementor-names",
                             "variables", "source-extension", "name-limit", "compile", "run", "flag", "diagnostic",
-                            "crash-exit-codes", "environment", "assign", "hook", "compile-server", "edition-options",
+                            "crash-exit-codes", "crash-report", "compiler-remark", "environment", "assign", "hook", "compile-server", "edition-options",
                             "termination", "repository", "default-locales"})
 PROFILE_FIELDS = frozenset({"$comment", "compiler", "editions", "modules", "elements", "constructs", "implementor-defined",
                             "extra-reserved-words", "versions"})
@@ -127,6 +128,12 @@ class Adapter:
     diagnostic: re.Pattern[str]
     #: exit codes that mean the compiler crashed (a negative code, a POSIX signal, always does).
     crash_exit_codes: frozenset[int]
+    #: a line of a compile's output by which the compiler reports its own fault, whatever status it then exits with (a
+    #: caught signal, an internal error): a compile with one cannot be judged, as a crash cannot. None: it prints none.
+    crash_report: re.Pattern[str] | None
+    #: a diagnostic in which the compiler speaks of itself and not of the source (a facility it has not implemented or not
+    #: finished): it flags nothing, at the marked line or anywhere else (§3.2). None: it has none.
+    compiler_remark: re.Pattern[str] | None
     #: environment variables set for every operation (templates over the placeholders).
     environment: dict[str, str]
     #: per declared file: environment variable template -> value template ({name}, {path}). Empty: an ASSIGN name is a
@@ -279,6 +286,9 @@ class Step:
     #: the files under its test's working directory came to hold more than the harness allows (run.py FILE_LIMIT), and
     #: it was ended.
     filled: bool = False
+    #: it and the processes it started came to hold more memory than the harness allows (run.py MEMORY_LIMIT), and it was
+    #: ended.
+    outgrew: bool = False
     #: why it could not start, when it could not.
     error: str | None = None
     #: how a compile worker ended before it answered (its exit status), when it did: the compile crashed it (run.py:
@@ -436,6 +446,17 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
     if not isinstance(crash, list) or not all(isinstance(c, int) and not isinstance(c, bool) for c in crash):
         problems.append(f"{name}: crash-exit-codes lists integers")
         crash = []
+    reports: dict[str, re.Pattern[str] | None] = {"crash-report": None, "compiler-remark": None}
+    for member in [m for m in reports if m in raw]:
+        try:
+            pattern = re.compile(raw[member]) if isinstance(raw[member], str) else None
+        except re.error as e:
+            problems.append(f"{name}: {member} does not compile: {e}")
+            continue
+        if pattern is None or pattern.search(""):
+            problems.append(f"{name}: {member} is a regular expression that matches the lines it names, never an empty one")
+            continue
+        reports[member] = pattern
     termination = raw.get("termination", {})
     if "termination" in raw:
         listed = list(termination.values()) if isinstance(termination, dict) and set(termination) == set(TERMINATIONS) else []
@@ -474,7 +495,8 @@ def load_adapter(path: Path, editions: Iterable[str] | None = None) -> tuple[Ada
         return None, problems
     return Adapter(compiler=raw["compiler"], profile=raw["profile"], editions=dict(eds), source_formats={k: tuple(v) for k, v in formats.items()},
                    implementor_names=dict(names), variables=dict(variables), source_extension=extension, name_limit=limit, commands=commands,
-                   diagnostic=diagnostic, crash_exit_codes=frozenset(crash), environment=dict(environment),
+                   diagnostic=diagnostic, crash_exit_codes=frozenset(crash),
+                   crash_report=reports["crash-report"], compiler_remark=reports["compiler-remark"], environment=dict(environment),
                    assign_environment=assign_env, hook=hook, path=path, compile_server=server, repository=repository, default_locales=locales,
                    edition_options={e: tuple(v) for e, v in options.items()},
                    termination={how: frozenset(statuses) for how, statuses in termination.items()}), []

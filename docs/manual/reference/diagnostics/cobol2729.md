@@ -15,7 +15,7 @@ sidebar:
 
 - **Severity:** error
 - **Reported by:** the descriptor `report-counter-qualification`
-- **Rule:** ISO [§2023:8.4.2.2.3 SR9](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr9)/SR10; [§2023:8.4.3.15.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-15-3-sr2)
+- **Rule:** ISO [§2023:8.4.2.2.3 SR9](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr9)/SR10; [§2023:8.4.3.15.3 SR2](../../../standard/2023/clause-8-4/#8-4-3-15-3-sr2); [§2023:8.4.6.2.5](../../../standard/2023/clause-8-4/#8-4-6-2-5)
 - **At `--std 85`:** [§1985:IV.4.3.8.1 SRL2.9](../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-9) / [§1985:IV.4.3.8.1 SRL2.10](../../../standard/1985/section-iv/#iv-4-3-8-1-srl2-10) / [§1985:XIII.1.2.2](../../../standard/1985/section-xiii/#xiii-1-2-2) / [§1985:XIII.1.2.3](../../../standard/1985/section-xiii/#xiii-1-2-3) / [§1985:X.4.4.4 GR1](../../../standard/1985/section-x/#x-4-4-4-gr1)
 
 A LINE-COUNTER or PAGE-COUNTER reference breaks the qualification rules of ISO [§2023:8.4.2.2.3 SR9](../../../standard/2023/clause-8-4/#8-4-2-2-3-sr9)/SR10 — the qualifier shall name a report description entry, and a counter shall be qualified in the procedure division when the source element has more than one report description entry — or the source element describes no report at all ([§2023:8.4.3.15.1](../../../standard/2023/clause-8-4/#8-4-3-15-1)).

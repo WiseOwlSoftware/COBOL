@@ -401,6 +401,12 @@ the edition in force has no such rule, the message cites the edition where the r
   standard or its 1989 amendment fails, unless it is
   an edition gate (its words include "(targeting COBOL-85)", which a rule of a construct COBOL-2002 introduced that still fires
   at 85 says too) or its code's descriptors record `No1985Rule`. It is a plain rule with no allowance list.
+- **The net at every edition** (kb/Work PB9336). A diagnostic of a refusal cites a rule of the edition in force, in the edition form
+  (`§1985:` or `§1989:` at 85, `§<edition>:` from 2002 on), or it fails: one that cites no rule is as much an offence as one that
+  cites another edition's. An edition gate and, at 85, a code with `No1985Rule` pass, and so does a code with a reason in
+  `edition-citation-sweep.json`: `recorded`, per edition, where the message rightly names another edition (the communication section at 2014
+  and 2023), and `no-rule`, where no rule stands behind the message (the parser's report of an unexpected token, a form not implemented yet).
+  Each reason names one refusal that draws it.
 - **The net at 2002 and 2014** (the same decision's other directions). The same net asks every refusal the manifest
   compiles at `--std 2002` and `--std 2014`: a diagnostic that cites a rule of a LATER edition at all (`§2014:` or `§2023:` at
   2002, `§2023:` at 2014, or the prose form) fails, whether it cites its own edition's rule beside it or not, unless it is an

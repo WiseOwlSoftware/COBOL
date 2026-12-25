@@ -198,6 +198,7 @@ FLAG 2 OFF
 - [COBOL2646](../../../../reference/diagnostics/cobol2646/) (error): An OCCURS entry is subordinate to seven other OCCURS entries, so a reference to it requires eight subscripts.
 - [COBOL2776](../../../../reference/diagnostics/cobol2776/) (error): A subscript or a reference modifier is written before a qualifier of the same identifier.
 - [COBOL2972](../../../../reference/diagnostics/cobol2972/) (error): A file-name operand is written qualified (OF / IN), subscripted, reference-modified, or as a special register.
+- [COBOL7355](../../../../reference/diagnostics/cobol7355/) (error): An integer-literal subscript on a clause's data-name-n operand selects no occurrence of the table.
 <!-- /generated:diagnostics -->
 
 ## Proven by

@@ -57,10 +57,10 @@ public sealed partial class FrontendDiagnosticDescriptorTests
     public void BagReport_IsAnErrorComposedFromTheTemplate()
     {
         var bag = new DiagnosticBag();
-        bag.Report(DiagnosticDescriptors.COBOL3621, default, default, "BOOK");
+        bag.Report(DiagnosticDescriptors.COBOL3621, default, default, "BOOK", "ISO §2023:7.2.3.4 GR12");
         var only = Assert.Single(bag.Diagnostics);
         Assert.Equal(DiagnosticSeverity.Error, only.Severity);
         Assert.Equal("COBOL3621", only.Code);
-        Assert.Equal("Circular COPY: copybook 'BOOK' is already being included", only.Message);
+        Assert.Equal("Circular COPY: copybook 'BOOK' is already being included (ISO §2023:7.2.3.4 GR12)", only.Message);
     }
 }

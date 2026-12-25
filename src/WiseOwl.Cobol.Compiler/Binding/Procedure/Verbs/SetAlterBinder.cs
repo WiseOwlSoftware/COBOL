@@ -129,7 +129,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
         {
             if (entry.procedureName() is not { Length: >= 2 } names)
                 return BoundRejected.Report(ctx.Edition, DiagnosticCatalog.StatementFormatShape, $"ALTER '{WrittenSource.Of(entry)}': each ALTER entry is procedure-name-1 TO "
-                    + "[PROCEED TO] procedure-name-2 (X3.23-1985 ALTER statement)");
+                    + "[PROCEED TO] procedure-name-2 (§1985:VI.6.7.2)");
             // ⛔ BOTH ALTER OPERANDS ARE procedure-names AND GO THROUGH THE ONE RESOLUTION:
             // an unresolvable name is reported at COMPILE time, not staged to a run-time abort blaming a gap in
             // WiseOwl COBOL. proc-1 additionally has to be a PARAGRAPH: "Procedure-name-1 is the name of a paragraph
@@ -143,7 +143,7 @@ internal sealed class SetAlterBinder(BinderContext ctx)
             {
                 ctx.Validation.RejectStatementOperand($"ALTER '{ProcedureNameShape.AsWritten(names[0])}' — the procedure "
                     + "to be altered shall be a paragraph consisting of a single sentence that is one GO TO "
-                    + "statement (ANSI X3.23-1985 ALTER syntax rule)"
+                    + "statement without the DEPENDING phrase (§1985:VI.6.7.3 SR1)"
                     + (target.IsSection ? "; this name resolves to a SECTION" : ""));
                 bad = true;
                 continue;

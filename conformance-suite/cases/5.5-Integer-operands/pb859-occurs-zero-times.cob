@@ -11,6 +11,8 @@
       *> specified in the associated rules". The rules of the OCCURS
       *> clause of a fixed table do not allow zero. The literal on the
       *> marked line is zero.
+      *> No statement refers to E or to T, which have no occurrence to
+      *> refer to: the marked clause alone is wrong.
       *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INTEGERS.
@@ -23,10 +25,7 @@
        01 CNT PIC 99 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE "A" TO E (1).
-           MOVE "B" TO E (2).
            PERFORM COUNT-IT Y TIMES.
-           DISPLAY T.
            IF CNT = 3 DISPLAY "THREE".
            STOP RUN.
        COUNT-IT.
