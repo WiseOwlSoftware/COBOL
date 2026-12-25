@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: g2014-subclass-parameter-of-other-class
-      *> rules: [SR-9.3.9-p3, 2014-SR-9.3.9-p3]
+      *> rules: [SR-11.7.3-3, 2014-SR-11.7.2-3]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: g2014-subclass-parameter-of-other-class-control
       *> source-format: fixed
       *>---
-      *> §2023:9.3.9 p3 - "The interface of a subclass shall always
-      *> conform to the interface of the inherited classes": the method
-      *> M that OPCLASSB overrides has a parameter that is an object
-      *> reference of the class C1, and the parameter of its own M is a
-      *> universal one.
+      *> §2023:11.7.3 SR3 (§2014:11.7.2 SR3): "If the OVERRIDE phrase is
+      *> specified, there shall be a method with the same method
+      *> resolution signature as the method declared by this method
+      *> definition defined in a superclass." The signature has the
+      *> USAGE clause of each parameter. The parameter of the inherited
+      *> M is an object reference of the class C1B, that of the marked M
+      *> a universal one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPB.
        PROCEDURE DIVISION.

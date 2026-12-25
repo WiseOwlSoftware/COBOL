@@ -333,7 +333,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-126 conformance-suite test(s) name a rule of this entry in their header:
+127 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
@@ -365,6 +365,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-record-not-of-file`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-record-not-of-file-control`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-size-not-allowed`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-with-no-read`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf07_09`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf26_07`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/g85_bf26_07-use-85`

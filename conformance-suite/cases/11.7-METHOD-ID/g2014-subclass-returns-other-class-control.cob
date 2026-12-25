@@ -1,39 +1,39 @@
       *>--- conformance-case
-      *> id: g2014-subclass-parameter-of-other-class-control
-      *> rules: [SR-9.3.9-p3, 2014-SR-9.3.9-p3]
+      *> id: g2014-subclass-returns-other-class-control
+      *> rules: [SR-11.7.3-3, 2014-SR-11.7.2-3]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
-      *> The control of g2014-subclass-parameter-of-other-class:
+      *> The control of g2014-subclass-returns-other-class:
       *> the same program without the violation.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINPBK.
+       PROGRAM-ID. MAINPCK.
        PROCEDURE DIVISION.
            DISPLAY "OK"
            STOP RUN.
-       END PROGRAM MAINPBK.
+       END PROGRAM MAINPCK.
        IDENTIFICATION DIVISION.
-       INTERFACE-ID. IF1BK.
-       END INTERFACE IF1BK.
+       INTERFACE-ID. IF1CK.
+       END INTERFACE IF1CK.
        IDENTIFICATION DIVISION.
-       INTERFACE-ID. IF2BK.
-       END INTERFACE IF2BK.
+       INTERFACE-ID. IF2CK.
+       END INTERFACE IF2CK.
        IDENTIFICATION DIVISION.
-       CLASS-ID. C1BK INHERITS FROM BASE.
+       CLASS-ID. C1CK INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS BASE.
-       END CLASS C1BK.
+       END CLASS C1CK.
        IDENTIFICATION DIVISION.
-       CLASS-ID. OPCLASSABK INHERITS FROM BASE.
+       CLASS-ID. ORCLASSABK INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS BASE
-           INTERFACE IF1BK
-           INTERFACE IF2BK
-           CLASS C1BK
+           INTERFACE IF1CK
+           INTERFACE IF2CK
+           CLASS C1CK
            .
        IDENTIFICATION DIVISION.
        OBJECT.
@@ -42,21 +42,21 @@
        METHOD-ID. M.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L USAGE OBJECT REFERENCE C1BK.
-       PROCEDURE DIVISION USING L.
+       01 L USAGE OBJECT REFERENCE C1CK.
+       PROCEDURE DIVISION RETURNING L.
            CONTINUE.
        END METHOD M.
        END OBJECT.
-       END CLASS OPCLASSABK.
+       END CLASS ORCLASSABK.
        IDENTIFICATION DIVISION.
-       CLASS-ID. OPCLASSBBK INHERITS FROM OPCLASSABK.
+       CLASS-ID. ORCLASSBBK INHERITS FROM ORCLASSABK.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS OPCLASSABK
-           INTERFACE IF1BK
-           INTERFACE IF2BK
-           CLASS C1BK
+           CLASS ORCLASSABK
+           INTERFACE IF1CK
+           INTERFACE IF2CK
+           CLASS C1CK
            .
        IDENTIFICATION DIVISION.
        OBJECT.
@@ -64,9 +64,9 @@
        METHOD-ID. M OVERRIDE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L USAGE OBJECT REFERENCE C1BK.
-       PROCEDURE DIVISION USING L.
+       01 L USAGE OBJECT REFERENCE C1CK.
+       PROCEDURE DIVISION RETURNING L.
            CONTINUE.
        END METHOD M.
        END OBJECT.
-       END CLASS OPCLASSBBK.
+       END CLASS ORCLASSBBK.

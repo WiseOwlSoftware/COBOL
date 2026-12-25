@@ -10,10 +10,10 @@
       *> SR13): "none of the names of the intrinsic functions may be
       *> specified as a user-defined word within the scope of this
       *> REPOSITORY paragraph"
-      *> SQRT is the name of an intrinsic function in the three
-      *> editions and no reserved word, so its data description entry
-      *> violates this rule alone. A compiler that takes the word as
-      *> a data-name there does not enforce the rule.
+      *> ABS is the name of an intrinsic function in the three editions,
+      *> added by the 2002 edition, and no reserved word, so its data
+      *> description entry violates this rule alone.
+      *> Fails if only the names of the 1985 functions are looked for.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2REP02.
        ENVIRONMENT DIVISION.
@@ -22,7 +22,7 @@
            FUNCTION ALL INTRINSIC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-<<     01  SQRT PIC X VALUE "7".
+<<     01  ABS PIC X VALUE "7".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "RAN".

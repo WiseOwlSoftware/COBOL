@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: type-last-item-in-the-parameter-only
-      *> rules: [GR-8.5.3.1-p6, 2014-GR-8.5.3-p6, 2002-GR-8.5.3-p6]
+      *> rules: [GR-8.5.3.1-p6, 2014-GR-8.5.3-p6, 2002-GR-8.5.3-p6,
+      *>    SR-14.8.2.2-p2, 2014-SR-14.8.1.1-p2, 2002-SR-14.7.1.1-p2]
       *> flag: {kind: syntax, at: {from: 2002}, why: "Both type
       *>    declarations and the CALL are in the source text"}
       *> control: one_type_in_a_program_and_its_contained_program
