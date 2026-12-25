@@ -2,10 +2,12 @@
       *> id: pb5924-index-name-qualified-set-85
       *> rules: [1985-GR-X.1.3.8.3-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85], why: "the qualifier stands in
+      *>    the marked line"}
+      *> control: pb5924-index-name-qualified-set-85-control
       *>---
-      *> kb/Work PB5924. §1985:X.1.3.8.3 (cite.py: OK): "Index-names cannot be qualified"
-      *> SET IX OF TBL: a qualified index-name is refused at COBOL-85.
+      *> §1985:X.1.3.8.3 p1: "Index-names cannot be qualified."
+      *> The marked line qualifies the index-name IX.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. IXQUAL.
        DATA DIVISION.
@@ -15,6 +17,6 @@
        PROCEDURE DIVISION.
        P1.
            MOVE "ABC" TO GRP.
-           SET IX OF TBL TO 2.
+<<         SET IX OF TBL TO 2.
            DISPLAY TBL (IX).
            STOP RUN.
