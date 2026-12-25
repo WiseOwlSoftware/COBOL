@@ -3,6 +3,6 @@
  "rule-digest": "fd6799d48b98",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Values/Numeric/FloatResultant.cs#FloatResultant",
- "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_standard_float_underflow; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_float_underflow_by_edition",
+ "test-ref": "conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_standard_float_underflow; conformance:cases/14.7.5-SIZE-ERROR-phrase-and-size-error/pb7711_float_underflow_by_edition; conformance:cases/14.7.4@2014-SIZE-ERROR-phrase-and-size-error-condition/suite14_edited_float_underflow_without_the_phrase",
  "notes": "§2014:14.7.4 GRL3.5. With no phrase, underflow into a standard floating-point usage (standard_float B3, B4) or a float-edited item (by_edition E2) sets EC-SIZE-TRUNCATION; B3 and E2 would read NONE."
 }

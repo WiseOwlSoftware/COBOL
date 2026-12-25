@@ -3,7 +3,7 @@
  "rule-digest": "c426a30692b8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#Activate",
- "test-ref": "conformance:cases/12.3.8-REPOSITORY/SR-12_3_8_3-11; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_6-p5",
+ "test-ref": "conformance:cases/12.3.8-REPOSITORY/SR-12_3_8_3-11; conformance:cases/8.6-Scope-and-life-cycle-of-data/GR-8_6_6-p5; conformance:cases/14.6.2.3.2-Initial-state/automatic_data_initial_in_function_and_method",
  "editions": "2002,2014,2023",
  "notes": "§2023:8.6.6 p5: a function recurses with no RECURSIVE clause (SR-12_3_8_3-11) and a method recurses with static working-storage and local-storage per invocation (GR-8_6_6-p5)."
 }
