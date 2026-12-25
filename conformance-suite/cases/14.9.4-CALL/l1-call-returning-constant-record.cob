@@ -1,32 +1,36 @@
-*>--- conformance-case
-*> id: l1-call-returning-constant-record
-*> rules: [SR-14.9.4.3-9, 2014-SR-14.9.4.2-9]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.4.3 SR9 — "Identifier-3 is a receiving operand."
-      *> (cite.py --check 14.9.4.3 "Identifier-3 is a receiving operand." -> OK, §2023:14.9.4.3 Syntax rules 9.)
-      *>
-      *> DERIVED BEFORE MEASURING. SR9 classifies the CALL … RETURNING operand, and the classification is
-      *> not decorative: every "shall not be specified as a receiving operand" rule in the standard then
-      *> applies to it. §2023:13.18.15.3 SR2 is one of them — no part of a CONSTANT RECORD may be a receiving
-      *> operand — so `CALL "SUB" RETURNING <item of a CONSTANT RECORD>` shall be REJECTED, at every
-      *> edition where CALL … RETURNING exists (2002+).
-      *>
-      *> WHY THIS FIXTURE AND NOT THE BY REFERENCE ONE. `conformance:negative/pb128-call-constant-by-
-      *> reference` pins the SAME §2023:13.18.15.3 SR2 screen in the identifier-2 slot (§2023:14.9.4.3 SR5), and the two slots
-      *> are separate arms of one dispatch: identifier-2 rode ExpressionBinder.ResolveReceiving while
-      *> identifier-3 was resolved with the plain sending resolver, so the RETURNING position bound a
-      *> writable carrier over a structured constant and the callee's returned value overwrote it with no
-      *> diagnostic. Fixing one arm of a two-arm dispatch and testing only that arm is this repository's
-      *> most reproducible defect shape; this fixture is the second arm's witness.
+      *>--- conformance-case
+      *> id: l1-call-returning-constant-record
+      *> rules: [SR-14.9.4.3-9, 2014-SR-14.9.4.2-9]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: l1-call-returning-constant-record-ok
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.4.3 SR9 (§2014:14.9.4.2 SR9): "Identifier-3 is a
+      *> receiving operand." No part of a constant record may be one
+      *> (§2023:13.18.15.3 SR2, §2014:13.18.15.2 SR2). KA is an item of
+      *> a constant record. Fails if identifier-3 is not taken as a
+      *> receiving operand; the slot of identifier-2 is tested by
+      *> pb128-call-constant-by-reference.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1CRETK.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 K CONSTANT RECORD.
           05 KA PIC 9(4) VALUE 1234.
+       01 N PIC 9(4) VALUE 5678.
        PROCEDURE DIVISION.
-       MAIN.
-           CALL "SUB" RETURNING KA
+       MAIN-P.
+<<         CALL "L1CRETS" RETURNING KA
+           IF KA = 1234 AND N = 42 DISPLAY "OK" END-IF
            STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. L1CRETS.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L PIC 9(4).
+       PROCEDURE DIVISION RETURNING L.
+       S-P.
+           MOVE 42 TO L
+           GOBACK.
+       END PROGRAM L1CRETS.
+       END PROGRAM L1CRETK.
