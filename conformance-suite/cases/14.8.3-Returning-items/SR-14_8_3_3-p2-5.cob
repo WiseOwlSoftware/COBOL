@@ -1,14 +1,16 @@
       *>--- conformance-case
       *> id: SR-14_8_3_3-p2-5
-      *> rules: [SR-14.8.3.3-p2]
+      *> rules: [2002-SR-14.7.2.2-p2, 2014-SR-14.8.2.2-p2,
+      *>    SR-14.8.3.3-p2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: SR-14_8_3_3-p2-5-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.8.3.3 (Returning items). A refusal: the rule forbids
-      *> line 8 of the program below, and WiseOwl refuses it at 2023
-      *> with COBOL1736 there; a compiler that accepts it fails. Placed
-      *> from written and run by inventory-2023 new-09 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.8.3.3 (§2014:14.8.2.2, §2002:14.7.2.2), returning
+      *> items: the receiving operand shall have the same SIGN clause as
+      *> a sending operand that is no object reference. Only the
+      *> receiving item has it. The control removes it. Fails if the
+      *> marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RETSIGN.
        DATA DIVISION.
@@ -16,7 +18,8 @@
        01 W PIC S9(4) SIGN LEADING.
        PROCEDURE DIVISION.
        MAIN.
-           CALL "RETSIGNS" AS NESTED RETURNING W
+<<         CALL "RETSIGNS" AS NESTED RETURNING W
+           DISPLAY "DONE".
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RETSIGNS.

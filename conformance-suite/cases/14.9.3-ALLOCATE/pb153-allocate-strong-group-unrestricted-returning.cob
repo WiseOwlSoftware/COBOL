@@ -1,18 +1,15 @@
       *>--- conformance-case
       *> id: pb153-allocate-strong-group-unrestricted-returning
-      *> rules: [SR-14.9.3.3-5, 2014-SR-14.9.3.2-5]
+      *> rules: [2002-SR-14.8.3.2-5, 2014-SR-14.9.3.2-5, SR-14.9.3.3-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb153-allocate-strong-group-unrestricted-returning-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO 14.9.3.3 SR5: "If both data-name-1 and data-name-2 are
-      *> specified and data-name-1 references a strongly-typed group
-      *> item, the data item referenced by data-name-2 shall be
-      *> restricted to the type of data-name-1."
-      *> THIS COMPILED CLEAN before kb/Work PB153 - the Annex D.9.2.2
-      *> type-safety guarantee was silently defeated, because the
-      *> strong-type use-restriction network was built out across
-      *> MOVE/CALL/ACCEPT/STRING/REDEFINES/RENAMES/intrinsics and the
-      *> POINTER subsystem was never wired into it.
+      *> §2023:14.9.3.3 (§2014:14.9.3.2, §2002:14.8.3.2) SR5: where
+      *> data-name-1 is a strongly-typed group item, data-name-2 shall
+      *> be restricted to its type. P is an unrestricted pointer. The
+      *> control restricts it. Fails if the marked line is accepted in
+      *> silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB153N1.
        DATA DIVISION.
@@ -23,5 +20,5 @@
        01 P USAGE POINTER.
        PROCEDURE DIVISION.
        MAIN.
-           ALLOCATE V RETURNING P.
+<<         ALLOCATE V RETURNING P.
            STOP RUN.

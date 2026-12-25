@@ -1,14 +1,16 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_6_2-1
-      *> rules: [2014-SR-14.9.6.2-1, 2014-GR-9.1.9-p1]
+      *> rules: [2002-SR-14.8.6.2-1, 2014-SR-14.9.6.2-1, SR-14.9.6.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_6_2-1-ok
+      *> requires: [A.3-28]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.6.2 SR1 (CLOSE statement). A refusal: the rule
-      *> forbids line 16 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1693 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r16 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.6.3 (§2014:14.9.6.2, §2002:14.8.6.2) SR1: the NO
+      *> REWIND, REEL and UNIT phrases may be used only with files of
+      *> sequential organization. F is relative and the statement writes
+      *> UNIT. The control makes the file sequential. Fails if the
+      *> marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RCUN.
        ENVIRONMENT DIVISION.
@@ -24,6 +26,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT F
-           CLOSE F UNIT
+<<         CLOSE F UNIT
            DISPLAY "DONE"
            STOP RUN.
