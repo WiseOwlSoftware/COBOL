@@ -278,10 +278,11 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-89 conformance-suite test(s) name a rule of this entry in their header:
+90 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
 - `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
+- `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-1`
 - `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-1-control`
