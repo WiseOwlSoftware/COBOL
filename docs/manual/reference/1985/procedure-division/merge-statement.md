@@ -301,7 +301,7 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-70 conformance-suite test(s) name a rule of this entry in their header:
+72 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
@@ -313,6 +313,8 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-in-using-and-giving-control`
 - `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-repeated`
 - `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-repeated-control`
+- `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-in-declarative`
+- `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-in-declarative-control`
 - `conformance-suite/cases/14.9.24-MERGE/pb1173_sort_key_second_record`
 - `conformance-suite/cases/14.9.24-MERGE/pb994-merge-giving-indexed-first-key-descending`
 - `conformance-suite/cases/14.9.24-MERGE/pb994-merge-giving-indexed-first-key-descending-control`
