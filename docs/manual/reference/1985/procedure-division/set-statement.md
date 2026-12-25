@@ -222,7 +222,7 @@ TRACE OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-52 conformance-suite test(s) name a rule of this entry in their header:
+57 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited`
 - `conformance-suite/cases/14.9.39-SET/pb155-set-to-edited-control`
@@ -232,6 +232,7 @@ TRACE OFF
 - `conformance-suite/cases/14.9.39-SET/pb390-set-switch-status-condition-name-control`
 - `conformance-suite/cases/14.9.39-SET/pb6119-set-index-no-sending-operand`
 - `conformance-suite/cases/14.9.39-SET/pb8120_set_condition_name_order`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-FMT-VI_5_8_2`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-10`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-FMT-VI_6_23_2`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-2`
@@ -241,6 +242,7 @@ TRACE OFF
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-GR-VI_6_23_4-7`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-1`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-2`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-2-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-3`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/1985-SR-VI_6_23_3-4`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/g85_bf11_03`
@@ -271,6 +273,9 @@ TRACE OFF
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-negative-85-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-zero-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-index-to-zero-85-control`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-second-identifier-1-not-an-integer-85`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-second-index-name-3-a-data-item-85`
+- `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-second-receivers-85-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-alphanumeric-85`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-alphanumeric-85-control`
 - `conformance-suite/cases/VI.6.23@1985-SET-STATEMENT/set-up-by-non-integer-85`
