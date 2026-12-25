@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-167 conformance-suite test(s) name a rule of this entry in their header:
+168 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
@@ -546,6 +546,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-use-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6752-idx-write-rewrite-status`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6854-idx-key-in-non-global-record-85`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-extend-above-the-highest-existing-key-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-from-indexed-refusal-control-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-numeric-function-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-same-storage-85`

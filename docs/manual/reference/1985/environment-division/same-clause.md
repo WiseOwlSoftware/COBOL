@@ -187,7 +187,7 @@ COPIED: SHARED AREA
 ## Proven by
 
 <!-- generated:proven-by -->
-66 conformance-suite test(s) name a rule of this entry in their header:
+68 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.4.6.4-SAME/l1c28_same_area_mixed_org`
 - `conformance-suite/cases/12.4.6.4-SAME/pb1087_same_clauses_legal`
@@ -247,6 +247,8 @@ COPIED: SHARED AREA
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-same-sort-merge-area-no-sort-file-control`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-sort-file-in-two-same-sort-merge-areas`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/r85-sort-file-in-two-same-sort-merge-areas-control`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-area-partly-in-a-second-same-sort-area-85`
+- `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-area-partly-in-a-second-same-sort-area-85-control`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-area-global-file-of-the-container-85`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-area-global-file-of-the-container-85-ok`
 - `conformance-suite/cases/XI.2.5@1985-SAME-RECORD-SORT-SORT-MERGE-AREA/same-sort-merge-area-external-file-85`
