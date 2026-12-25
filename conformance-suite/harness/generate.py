@@ -168,7 +168,7 @@ ENVIRONMENT_NAME = re.compile(r"^WISEOWL_COBOL_[A-Z0-9_]+$")
 #: The two keys of an `output-file` map (§3.1): the file the program leaves in its run directory, and the file beside the
 #: test that holds what it must contain.
 OUTPUT_FILE_KEYS = ("name", "expected")
-FLAG_FIELDS = {"kind": "scalar", "at": "editions", "why": "scalar"}
+FLAG_FIELDS = {"kind": "scalar", "at": "editions", "why": "scalar", "conflict": "scalar"}
 #: §3.2: the kinds of standard-conformance diagnostic a flagged test requires.
 FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-dependent", "directive", "repository")
 #: §3.2: the kinds whose test is also accepted where it is flagged. The warning mechanism of a FLAG directive is enabled by the
@@ -207,6 +207,8 @@ class Flag:
     kind: str
     at: tuple[str, ...]
     why: str | None
+    #: For a violation that is a disagreement of two entries or more, each of them marked: which entries, and why each is one of them.
+    conflict: str | None = None
 
     @property
     def refused_at(self) -> tuple[str, ...]:
@@ -232,7 +234,8 @@ class Case:
     files: tuple[str, ...]
     constructs: tuple[str, ...]
     portable: bool
-    marked_line: int | None
+    #: The lines the test marks `<<` (§3.2): a flagged test's site, or the same place in its control.
+    marked_lines: tuple[int, ...]
     #: `(edition or None, ((item, value), ...)) -> .out path`: every expected-output file, parsed from its name.
     outputs: dict[tuple[str | None, tuple[tuple[int, str], ...]], Path] = field(default_factory=dict)
     #: The COBOL words of the program and of the library text it copies (upper case, each holding a letter), and the
@@ -246,6 +249,10 @@ class Case:
     written: str = ""
     #: How a runner compares its output (`requires.comparison`, of the statements a run can execute).
     comparison: str = requires.EXACT
+    #: How many entries and statements the marked lines are part of, and the archaic and obsolete elements those hold, by edition
+    #: (`marked_elements`).
+    marked_entries: int = 0
+    marked_elements: dict[str, list[str]] = field(default_factory=dict)
     #: A WiseOwl test's compilation steps (§3.1 `build`, DESIGN-external-repository §17.1): in order, each `(declared file,
     #: output base name)`, the test's own source as `(None, None)`; None for a test that is one compilation.
     build: tuple[tuple[str | None, str | None], ...] | None = None
@@ -713,7 +720,7 @@ class Reader:
             requires=tuple(self._shaped(rel, h, "requires", "list") or ()), implementor_defined=tuple(items),
             files=files, libraries=libraries,
             constructs=tuple(self._shaped(rel, h, "constructs", "list") or ()),
-            portable=portable_value is None, marked_line=None, withdrawn_at=frozenset(withdrawn_at),
+            portable=portable_value is None, marked_lines=(), withdrawn_at=frozenset(withdrawn_at),
             build=build, compilations=self._compilations(rel, h, test_id, files, (*accept, *(flag.at if flag else ()))), stdin=stdin, output_file=output_file, termination=self._termination(rel, h, accept),
             servers=self._servers(rel, h, tree, test_id, files, build),
             environment=self._environment(rel, h, tree, accept))
@@ -990,7 +997,7 @@ class Reader:
     def _flag(self, rel: Path, line: int, raw: dict[str, Any]) -> Flag | None:
         for key in raw:
             if key not in FLAG_FIELDS:
-                self.refuse(rel, line, f"flag has kind, at and why, not {key!r} (§3.2)")
+                self.refuse(rel, line, f"flag has kind, at, why and conflict, not {key!r} (§3.2)")
         kind = raw.get("kind")
         if kind not in FLAG_KINDS:
             self.refuse(rel, line, f"flag kind is one of {', '.join(FLAG_KINDS)}, not {kind!r} (§3.2)")
@@ -1004,7 +1011,11 @@ class Reader:
         if why is not None and not isinstance(why, str):
             self.refuse(rel, line, "flag why is a sentence")
             why = None
-        return Flag(kind, self._editions(rel, line, "flag at", at), why)
+        conflict = raw.get("conflict")
+        if conflict is not None and (not isinstance(conflict, str) or not conflict.strip()):
+            self.refuse(rel, line, "flag conflict is a sentence: which entries disagree")
+            conflict = None
+        return Flag(kind, self._editions(rel, line, "flag at", at), why, conflict)
 
     # ── the refusals that read the program text ──
 
@@ -1023,7 +1034,7 @@ class Reader:
         for path, line, message in r.refusals:
             self.refuse(path, line, message)
         case.written_out = r.written_out
-        case.marked_line = r.marked_line
+        case.marked_lines, case.marked_entries, case.marked_elements = r.marked_lines, r.marked_entries, r.marked_elements
         case.words, case.defined = frozenset(r.words), frozenset(r.defined)
         case.stream, case.written, case.comparison = r.stream, r.written, r.comparison
         case.observes_at, case.device_accept_at = r.observes_at, r.device_accept_at
@@ -1162,7 +1173,7 @@ def check_cases(reader: Reader) -> None:
         else:
             by_id[case.test_id] = case
     baseline_used: set[str] = set()
-    marked_controls = {c.control for c in reader.cases if c.flag is not None and c.flag.kind in ACCEPTED_KINDS}
+    marked_controls = {c.control for c in reader.cases if c.flag is not None}
     for case in reader.cases:
         rel = case.path
         has_diagnostic = case.test_id in inputs.diagnostics
@@ -1230,9 +1241,9 @@ def check_cases(reader: Reader) -> None:
         else:
             if case.control is not None:
                 reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
-            if case.marked_line is not None and case.test_id not in marked_controls:
-                reader.refuse(rel, case.marked_line, "a marked line `<<` in a test that is not flagged and is the control of no "
-                                                     f"test of kind {' or '.join(ACCEPTED_KINDS)} (§3.2)")
+            if case.marked_lines and case.test_id not in marked_controls:
+                reader.refuse(rel, case.marked_lines[0], "a marked line `<<` in a test that is not flagged and is the control of no "
+                                                         "flagged test (§3.2)")
         # The optional and processor-dependent elements (§3.1 `requires`, requires.py).
         placed = sorted({*case.accept, *(case.flag.at if case.flag is not None else ())}, key=int)
         for name in case.requires:
@@ -1477,12 +1488,52 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
             reader.refuse(rel, 1, f"flag {flag.kind} at 85, whose text has no such mechanism (§3.2)")
         if flag.kind == "repository" and not (case.compilations and case.compilations[-1][2]):
             reader.refuse(rel, 1, "flag repository on a test whose own compilation does not ask for the check (`compilations`, §3.1)")
-        if control.marked_line is None:
+        if not control.marked_lines:
             reader.refuse(rel, 1, f"control {case.control} marks no line: the control of a `{flag.kind}` test marks the place at "
                                   f"which it draws no flag (§3.2)")
+    _check_site(reader, case, control)
     if case.in_suite and not control.in_suite:
         reader.refuse(rel, 1, f"control {case.control} is not a cleared suite test, so the suites would carry this "
                               f"flagged test without its control")
+
+
+def _check_site(reader: Reader, case: Case, control: Case) -> None:
+    """The site of a flagged test, one line or the entries that disagree, and the place its control marks (§3.2)."""
+    flag = case.flag
+    assert flag is not None
+    if len(case.marked_lines) > 1 and (flag.conflict is None or flag.kind != "syntax"):
+        reader.refuse(case.path, 1, f"it marks {len(case.marked_lines)} lines: a site is one line, or, in a `syntax` test whose rule is "
+                                    f"about entries that disagree, each of those entries, which `flag` names in `conflict` (§3.2)")
+    elif flag.conflict is not None and (len(case.marked_lines) < 2 or case.marked_entries != len(case.marked_lines)):
+        reader.refuse(case.path, 1, f"flag states a conflict, whose entries are each marked at one line; {len(case.marked_lines)} "
+                                    f"line(s) are marked, of {case.marked_entries} entries (§3.2)")
+    if not control.marked_lines:
+        return
+    if len(control.marked_lines) != len(case.marked_lines):
+        reader.refuse(case.path, 1, f"it marks {len(case.marked_lines)} line(s) and its control {case.control} "
+                                    f"{len(control.marked_lines)}: a control marks the place its test marks (§3.2)")
+    if flag.kind in ACCEPTED_KINDS:
+        return   # the text a directive flags can be what its control lacks
+    for e in flag.at:
+        held, there = set(case.marked_elements.get(e, ())), set(control.marked_elements.get(e, ()))
+        if held != there:
+            reader.refuse(case.path, 1, f"at {e} the marked place holds {', '.join(sorted(held)) or 'no archaic or obsolete element'} and "
+                                        f"that of its control {case.control} {', '.join(sorted(there)) or 'none'}: what a compiler reports "
+                                        f"of the element must be drawn by both (§3.2)")
+
+
+def undecided_sites(cases: Iterable[Case]) -> list[tuple[Case, dict[str, list[str]]]]:
+    """The flagged tests that a compiler can pass by reporting an archaic or obsolete element and nothing of the violation: at an
+    edition of the flag their marked place holds such an element, and their control marks none (§3.2). Edition -> the elements."""
+    cases = list(cases)
+    by_id = {c.test_id: c for c in cases}
+    out = []
+    for c in cases:
+        if c.flag is None or c.flag.kind in ACCEPTED_KINDS or c.control not in by_id or by_id[c.control].marked_lines:
+            continue
+        if at := {e: c.marked_elements[e] for e in c.flag.at if e in c.marked_elements}:
+            out.append((c, at))
+    return out
 
 
 def _check_outputs(reader: Reader, case: Case) -> None:
@@ -1585,8 +1636,8 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
         entry["expect"] = "flag"
     if case.flag is not None and edition in case.flag.at:
         entry.update({"flag": case.flag.kind, "control": case.control})
-    if case.marked_line is not None:   # a flagged test's site, and that of a `directive` test's control
-        entry["line"] = case.marked_line
+    if case.marked_lines:   # a flagged test's site, and the same place in its control
+        entry["lines"] = list(case.marked_lines)
     return entry
 
 
@@ -2010,6 +2061,9 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
             completeness.print_report(counts)
     for line in measurements.below_ceiling(measured) if echo else ():
         print(f"  NOTE {line}")
+    for case, held in undecided_sites(reader.cases) if echo else ():
+        print(f"  NOTE {_posix(case.path)}: its marked place holds {'; '.join(f'{e} {', '.join(names)}' for e, names in held.items())}, and "
+              f"its control {case.control} marks no line, so a report of the element alone passes it (§3.2)")
     suites = sum(1 for c in reader.cases if c.in_suite)
     if reader.stale:
         print(f"{VERDICT}RED — {len(reader.stale)} record(s) are out of date (a test no longer held, a test with no "
@@ -2113,6 +2167,7 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
+            **{t: {"refuse-at": ["2023"], "expect": "X1"} for t in ("marked-flag", "unmarked-control", "conflict")},
             "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
             "directed": {"warn-at": ["2002", "2014", "2023"], "expect": "W2"},
             "apart": {"warn-at": ["2002", "2014", "2023"], "expect": "W3"},
@@ -2204,6 +2259,22 @@ def self_test() -> int:
             ["id: undirected", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "source-format: fixed"],
             _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
         "cases/1.1.1-Rule/undirected.out": "OK ABC  0\n",
+        # A site that holds an obsolete element, which the control marks too, and one whose control marks none (§3.2).
+        "cases/1.1.1-Rule/marked-ok.cob": _fixed(
+            ["id: marked-ok", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "source-format: fixed"],
+            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-A"] + _PROGRAM[9:]),
+        "cases/1.1.1-Rule/marked-ok.out": "OK 121  0\n",
+        "cases/1.1.1-Rule/marked-flag.cob": _fixed(
+            ["id: marked-flag", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}}", "control: marked-ok", "source-format: fixed"],
+            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-X"] + _PROGRAM[9:]),
+        "cases/1.1.1-Rule/unmarked-control.cob": _fixed(
+            ["id: unmarked-control", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}}", "control: accepted", "source-format: fixed"],
+            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-X"] + _PROGRAM[9:]),
+        # Two entries that disagree, each marked (§3.2).
+        "cases/1.1.1-Rule/conflict.cob": _fixed(
+            ["id: conflict", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}, conflict: \"W-B is described twice\"}",
+             "control: accepted", "source-format: fixed"],
+            _PROGRAM[:4] + ["<<     01 W-B PIC X.", "<<     01 W-B PIC 9."] + _PROGRAM[4:]),
         # Kind `repository` (§3.2) and `compilations` (§3.1): each step with what it asks for, and its files beside the test.
         "cases/1.1.1-Rule/apart.cob": _fixed(
             ["id: apart", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "flag: {kind: repository, at: {from: 2002}}", "control: together",
@@ -2322,21 +2393,27 @@ def self_test() -> int:
             check("arm: the compilations of a test reach its entry in order, with what each asks for",
                   steps == {"apart": ([("cases/1.1.1-Rule/UNIT1.cbl", True, False), (None, False, True)], "repository"),
                             "together": ([("cases/1.1.1-Rule/UNIT1.cbl", False, False), (None, False, False)], None)}, steps)
-            directed = {t: {k: pe[t].get(k) for k in ("expect", "expected-output", "flag", "line", "control")}
+            directed = {t: {k: pe[t].get(k) for k in ("expect", "expected-output", "flag", "lines", "control")}
                         for t in ("directed", "undirected")}
             check("arm: a `directive` test is an accepted entry with its flag, its marked line and its control, which carries its own line",
                   directed == {
                       "directed": {"expect": "accept", "expected-output": {"": "cases/1.1.1-Rule/directed.out"}, "flag": "directive",
-                                   "line": 19, "control": "undirected"},
+                                   "lines": [19], "control": "undirected"},
                       "undirected": {"expect": "accept", "expected-output": {"": "cases/1.1.1-Rule/undirected.out"}, "flag": None,
-                                     "line": 16, "control": None}}, directed)
+                                     "lines": [16], "control": None}}, directed)
+            check("arm: a test whose rule is about two entries carries the line of each, and a control its own marked line",
+                  (pe["conflict"]["lines"], pe["marked-flag"]["lines"], pe["marked-ok"]["lines"], "lines" in pe["accepted"])
+                  == ([12, 13], [17], [16], False), {k: pe[k] for k in ("conflict", "marked-flag", "marked-ok")})
+            check("arm: a flagged test whose marked place holds an obsolete element and whose control marks none is named, and no other",
+                  [(c.test_id, held) for c, held in undecided_sites(reader.cases)] == [("unmarked-control", {"2023": ["obsolete: F.2(2)"]})],
+                  [(c.test_id, held) for c, held in undecided_sites(reader.cases)])
             check("arm: a flagged test carries its kind, its marked line and its control",
-                  {k: pe["flagged"][k] for k in ("expect", "flag", "line", "control")}
-                  == {"expect": "flag", "flag": "syntax", "line": 17, "control": "accepted"}, pe["flagged"])
+                  {k: pe["flagged"][k] for k in ("expect", "flag", "lines", "control")}
+                  == {"expect": "flag", "flag": "syntax", "lines": [17], "control": "accepted"}, pe["flagged"])
             m2002 = {t["id"]: t for t in json.loads((root / "suites/2002/manifest.json").read_text(
                 encoding="utf-8"))["tests"]}
             check("arm: a free-form test marks its line with a closing `*> <<`",
-                  m2002["free-flag"]["line"] == 11 and m2002["free-flag"]["control"] == "free-test", m2002)
+                  m2002["free-flag"]["lines"] == [11] and m2002["free-flag"]["control"] == "free-test", m2002)
             check("arm: a test's declared files reach its entry",
                   m85["tests"][1]["files"] == ["cases/1.1.1-Rule/CPY1.cpy"], m85["tests"][1])
             libd = next(t for t in m85["tests"] if t["id"] == "libd")
@@ -2611,7 +2688,34 @@ def self_test() -> int:
                     "state why its violation is syntactically detectable"),
         "unmarked": ("cases/1.1.1-Rule/unmarked.cob",
                      _fixed(["id: unmarked", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85]}", "control: ok",
-                             "source-format: fixed"], _PROGRAM), "marks exactly one line"),
+                             "source-format: fixed"], _PROGRAM), "marks its violation, with `<<`"),
+        "two lines where one is meant": (
+            "cases/1.1.1-Rule/two-marks.cob",
+            _fixed(["id: two-marks", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85]}", "control: ok", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         MOVE 1 TO W-A", "<<         MOVE 2 TO W-A"] + _PROGRAM[9:]), "a site is one line, or"),
+        "a conflict of one line": (
+            "cases/1.1.1-Rule/one-mark.cob",
+            _fixed(["id: one-mark", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85], conflict: \"W-A twice\"}", "control: ok",
+                    "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]), "1 line(s) are marked, of 1 entries"),
+        "a conflict within one entry": (
+            "cases/1.1.1-Rule/one-entry.cob",
+            _fixed(["id: one-entry", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85], conflict: \"W-A twice\"}", "control: ok",
+                    "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1", "<<             TO W-A"] + _PROGRAM[9:]),
+            "2 line(s) are marked, of 1 entries"),
+        "a conflict with no words": (
+            "cases/1.1.1-Rule/no-words.cob",
+            _fixed(["id: no-words", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85], conflict: \" \"}", "control: ok",
+                    "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]), "conflict is a sentence"),
+        "a control that marks fewer lines": (
+            "cases/1.1.1-Rule/fewer.cob",
+            _fixed(["id: fewer", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85], conflict: \"W-A twice\"}", "control: marked-ok",
+                    "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A", "<<         MOVE 2 TO W-A"] + _PROGRAM[9:]),
+            "it marks 2 line(s) and its control marked-ok 1"),
+        "a control whose marked place lacks the element": (
+            "cases/1.1.1-Rule/element.cob",
+            _fixed(["id: element", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85]}", "control: marked-ok", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         MOVE ALL \"AB\" TO W-A"] + _PROGRAM[9:]),
+            "holds obsolete: C.1(2) and that of its control marked-ok none"),
         "stray mark": ("cases/1.1.1-Rule/stray.cob",
                        _fixed(["id: stray", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
                               _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]), "not flagged"),
@@ -3107,6 +3211,14 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/rough.cob"] = _fixed(["id: rough", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                  "portable: unverified", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1-Rule/rough.out"] = "x\n"
+    # A control of a `syntax` test that marks the same place (§3.2).
+    base["cases/1.1.1-Rule/marked-ok.cob"] = _fixed(
+        ["id: marked-ok", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
+        _PROGRAM[:9] + ["<<         MOVE \"ABC\" TO W-A"] + _PROGRAM[9:])
+    base["cases/1.1.1-Rule/marked-ok.out"] = "OK ABC  0\n"
+    base["cases/1.1.1-Rule/marked-flag.cob"] = _fixed(
+        ["id: marked-flag", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85]}", "control: marked-ok", "source-format: fixed"],
+        _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:])
     base["cases/VI.1.1@1985-Rule/two-editions.cob"] = _fixed(
         ["id: two-editions", "rules: [1985-GR-VI.1.1.4-1, GR-1.1.1-1]", "accept: [85, 2002]", "source-format: fixed"], _PROGRAM)
     base["cases/VI.1.1@1985-Rule/two-editions.out"] = "OK ABC  0\n"
