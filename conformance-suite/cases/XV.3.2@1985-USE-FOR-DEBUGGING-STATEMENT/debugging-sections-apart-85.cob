@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: debugging-sections-apart-85
       *> rules: [1985-SR-XV.3.2.3-1]
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85],
+      *>    conflict: "the second debugging section and the section
+      *>    that stands before it"}
       *> control: debugging-sections-apart-85-ok
       *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
@@ -33,7 +35,7 @@
        S1-P.
            EXIT.
 <<     D2 SECTION.
-           USE FOR DEBUGGING ON LAST-PARA.
+<<         USE FOR DEBUGGING ON LAST-PARA.
        D2-P.
            EXIT.
        END DECLARATIVES.
