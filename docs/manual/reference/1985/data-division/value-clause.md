@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-81 conformance-suite test(s) name a rule of this entry in their header:
+84 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -327,6 +327,7 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-2`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-3`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-4`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-SR-VI_5_15_3-4-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/c13n2-value-numeric-on-alphanumeric`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/c13n2-value-numeric-on-alphanumeric-ok`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/g85_bf08_03`
@@ -342,6 +343,8 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-level-88-without-value`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-level-88-without-value-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-alignment-and-blank-when-zero`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-redefinition-of-external`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-redefinition-of-external-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-file-section`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-file-section-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-in-the-linkage-section`

@@ -146,7 +146,7 @@ PAYROLL RUNS
 ## Proven by
 
 <!-- generated:proven-by -->
-24 conformance-suite test(s) name a rule of this entry in their header:
+25 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.6.1.3@1985-Structure/1985-FMT-IV_6_1_3_1`
 - `conformance-suite/cases/IV.6.1.3@1985-Structure/pb7198_comment_entry_repeated_85`
@@ -160,6 +160,7 @@ PAYROLL RUNS
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/1985-SR-VI_3_2_1_2-1`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5169-comment-entry-hyphen-continuation`
+- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5169-comment-entry-hyphen-continuation-control`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb7197-comment-entries-on-two-lines-85`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/suite02-id-comment-removed-flagged`
 - `conformance-suite/cases/VI.3@1985-IDENTIFICATION-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_3_1-p1`

@@ -137,7 +137,7 @@ BACK IN MAINPGM
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+34 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/10.7-End-markers/pb7806-contained-program-without-end-marker`
 - `conformance-suite/cases/10.7-End-markers/pb7806_contained_program_with_end_marker`
@@ -157,7 +157,11 @@ BACK IN MAINPGM
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-GR-VI_2_4_4-2-paragraph-85`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/pb7029-end-program-header-85`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-digits`
+- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-of-no-program`
+- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-of-no-program-control`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-reserved-word`
+- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-with-a-last-hyphen`
+- `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85-end-program-name-with-a-last-hyphen-control`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/r85_end_program_name_is_a_user_word`
 - `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-GR-X_2_5_4-1`
 - `conformance-suite/cases/X.2.5@1985-END-PROGRAM-HEADER/1985-GR-X_2_5_4-3`
