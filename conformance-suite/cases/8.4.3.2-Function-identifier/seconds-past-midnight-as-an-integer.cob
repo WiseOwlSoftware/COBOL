@@ -1,10 +1,7 @@
 *>--- conformance-case
 *> id: seconds-past-midnight-as-an-integer
 *> rules: [SR-8.4.3.2.3-11, 2014-SR-8.4.2.2.2-11]
-*> flag: {kind: syntax, at: {from: 2014},
-*>    why: "The argument rule states the number, class, category or
-*>    type of an argument, and SR8 of the function-identifier sends
-*>    to it"}
+*> flag: {kind: syntax, at: {from: 2014}}
 *> control: integer_functions_where_an_integer_is_required
 *> source-format: free
 *>---

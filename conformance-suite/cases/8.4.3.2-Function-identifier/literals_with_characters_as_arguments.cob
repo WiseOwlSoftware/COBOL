@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: literals_with_characters_as_arguments
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8]
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, AR-15.59.3-3,
+*>    2014-AR-15.55.2-3, AR-15.63.3-3, 2014-AR-15.59.2-3,
+*>    AR-15.71.3-2, 2014-AR-15.66.2-2, AR-15.72.3-2,
+*>    2014-AR-15.67.2-2, AR-15.66.3-3, 2014-AR-15.61.2-3]
 *> accept: {from: 2014}
-*> requires: [A.3-25, A.4.9]
 *> source-format: free
 *>---
 *> The control of max-zero-length-literal and the other tests that name
@@ -29,8 +31,4 @@ MAIN-P.
     DISPLAY "ORD-MIN            " E
     MOVE FUNCTION LENGTH (FUNCTION NATIONAL-OF ("A")) TO R MOVE R TO E
     DISPLAY "NATIONAL-OF        " E
-    MOVE FUNCTION STANDARD-COMPARE ("A" "A") TO E
-    DISPLAY "STANDARD-COMPARE 1 " E
-    MOVE FUNCTION STANDARD-COMPARE ("A" "A") TO E
-    DISPLAY "STANDARD-COMPARE 2 " E
     STOP RUN.

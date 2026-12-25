@@ -1,10 +1,7 @@
 *>--- conformance-case
 *> id: suite23-move-concat-alphabetic-to-boolean
 *> rules: [SR-14.9.25.3-10]
-*> flag: {kind: syntax, at: {from: 2023},
-*>    why: "The argument rule states the number, class, category or
-*>    type of an argument, and SR8 of the function-identifier sends
-*>    to it"}
+*> flag: {kind: syntax, at: {from: 2023}}
 *> control: suite23_move_concat_control
 *> source-format: free
 *>---

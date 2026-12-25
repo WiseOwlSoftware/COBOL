@@ -1,9 +1,12 @@
 *>--- conformance-case
 *> id: ord-min-zero-length-literal
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8]
-*> flag: {kind: syntax, at: {from: 2014}}
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, AR-15.72.3-2,
+*>    2014-AR-15.67.2-2]
+*> flag: {kind: syntax, at: {from: 2014},
+*>    why: "The rule excludes a zero-length literal, an element that
+*>    is syntactically distinguishable, and the warning mechanism
+*>    indicates its violation"}
 *> control: literals_with_characters_as_arguments
-*> requires: [A.3-25, A.4.9]
 *> source-format: free
 *>---
 *> An argument of ORD-MIN is no literal of zero length (§2023:15.72.3
@@ -29,8 +32,4 @@ MAIN-P.
     DISPLAY "ORD-MIN            " E
     MOVE FUNCTION LENGTH (FUNCTION NATIONAL-OF ("A")) TO R MOVE R TO E
     DISPLAY "NATIONAL-OF        " E
-    MOVE FUNCTION STANDARD-COMPARE ("A" "A") TO E
-    DISPLAY "STANDARD-COMPARE 1 " E
-    MOVE FUNCTION STANDARD-COMPARE ("A" "A") TO E
-    DISPLAY "STANDARD-COMPARE 2 " E
     STOP RUN.
