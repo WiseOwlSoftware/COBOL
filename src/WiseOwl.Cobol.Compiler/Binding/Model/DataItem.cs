@@ -429,7 +429,7 @@ public sealed class DataItem
 
     /// <summary>The file description entry this RECORD is a record description entry of (an FD's or an SD's), or null for a
     /// record of any other section and for every subordinate item. Set by <see cref="FileModel.AddRecord"/>, the one place a
-    /// record joins a file, so the record answers the FD half of the external and global attributes itself
+    /// record joins a file (and by <see cref="FileModel.RecordOfRepeatedEntry"/> for a record of a refused second description), so the record answers the FD half of the external and global attributes itself
     /// (<see cref="HasExternalAttribute"/>, <see cref="IsGlobalName"/>) and no reader scans the files for it.</summary>
     public FileModel? RecordOfFile { get; internal set; }
 
@@ -437,8 +437,7 @@ public sealed class DataItem
     /// the placement test of §2023:13.18.49.3 SR6, §2023:13.18.57.3 SR8 and §2023:13.18.60.3 SR15, and the section fact
     /// §2023:13.4.4 GR1 keys the initial state on. It is the one section fact, <see cref="Section"/> (the
     /// root's, so a subordinate answers its record's), which the I-O-CONTROL placement rules read too, never a second
-    /// answer off <see cref="RecordOfFile"/>: a record of a repeated file description entry is in the file section though
-    /// it joins no file.</summary>
+    /// answer off <see cref="RecordOfFile"/>.</summary>
     public bool IsInFileSectionRecord => Section is EntrySection.File;
 
     /// <summary>⛔ THE ONE TEST OF THE EXTERNAL ATTRIBUTE: whether the record this item belongs to is an

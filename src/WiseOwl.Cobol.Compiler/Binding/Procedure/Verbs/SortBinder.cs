@@ -84,6 +84,7 @@ internal sealed class SortBinder(BinderContext ctx, StatementBinder host)
         // SR4 is a SYNTAX RULE, so it is decided here and not by a run-time loud.
         if (!file.IsSortMerge)
         {
+            if (ctx.Edition.NoteCauseReportedAtEntry(file)) return BoundRejected.Reported(ctx.Edition);   // reported where the file is described
             ctx.Validation.RejectStatementOperand($"SORT file '{file.DisplayName}' is not described in a sort-merge "
                 + $"description entry ({ctx.Edition.Edition.CiteRuleByChain("§2023:14.9.40.3 SR4", y2002: "§2002:14.8.36.2 SR4", y2014: "§2014:14.9.36.2 SR4")} — file-name-1 shall be described in an SD)");
             return BoundRejected.Reported(ctx.Edition);
