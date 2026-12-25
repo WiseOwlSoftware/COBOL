@@ -17,9 +17,11 @@
 *> is of neither format and EUR 5 is 5.
 *> An argument with both signs, and one with the separators of the other
 *> program, set EC-ARGUMENT-FUNCTION to exist.
+*> In both formats the currency string stands before the digits, and a sign
+*> before the digits stands before it: 1234$ and $-123 are of neither.
 *> Fails if CR or DB counts in capitals only, if a national amount is not
 *> read, if the clause does not change the separators, or if
-*> the default currency sign is taken beside argument-2.
+*> the default currency sign is taken beside argument-2, or is taken at any place.
 >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NVCSEP.
@@ -52,6 +54,12 @@ MAIN-P.
     MOVE FUNCTION NUMVAL-C(A) TO E
     DISPLAY "OTHER SEPARATORS"
     MOVE "$1.234,50" TO A
+    MOVE FUNCTION NUMVAL-C(A) TO E
+    DISPLAY "CURRENCY AFTER THE DIGITS"
+    MOVE "1234$" TO A
+    MOVE FUNCTION NUMVAL-C(A) TO E
+    DISPLAY "CURRENCY BEFORE THE SIGN"
+    MOVE "$-123" TO A
     MOVE FUNCTION NUMVAL-C(A) TO E
     DISPLAY "ARGUMENT-2"
     MOVE "EUR 5" TO A
