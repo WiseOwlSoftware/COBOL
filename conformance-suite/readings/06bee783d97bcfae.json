@@ -8,5 +8,4 @@
   {"id": "raise", "text": "the RAISE statement", "observable": "yes", "restricts": "no"},
   {"id": "turn", "text": "the TURN directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ec_bound_names_every_position", "test-digest": "77c2e3d8f642d668", "shows": ["exit", "goback", "use", "when", "raise", "turn"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_flow_search_set_capacity", "test-digest": "eb2f231a7f25610e", "shows": ["use", "turn"], "how": "read", "reader": "sonnet"}]}
+  {"test": "ec_bound_names_every_position", "test-digest": "77c2e3d8f642d668", "shows": ["exit", "goback", "use", "when", "raise", "turn"], "how": "read", "reader": "sonnet"}]}

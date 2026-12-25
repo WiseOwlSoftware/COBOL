@@ -10,5 +10,4 @@
   {"test": "ec_range_search", "test-digest": "8f6eab98362428fb", "shows": ["no-match"], "how": "read", "reader": "opus"},
   {"test": "g85_bf15_05", "test-digest": "12b1df4daf9f2c2b", "shows": ["ignored", "success", "each-condition"], "how": "read", "reader": "opus"},
   {"test": "l1_search_all_index_and_others", "test-digest": "0f6643aa107da6f6", "shows": ["ignored", "success"], "how": "read", "reader": "opus"},
-  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": ["success", "each-condition"], "how": "read", "reader": "opus"},
-  {"test": "pb447_search_all_index_stays_in_table", "test-digest": "32b5a65f66e58c66", "shows": ["range", "success"], "how": "read", "reader": "opus"}]}
+  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": ["success", "each-condition"], "how": "read", "reader": "opus"}]}

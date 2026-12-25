@@ -3,5 +3,4 @@
   {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1989-GR-A_2_7_1-p1", "test-digest": "5c0ab672aa486af6", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f32_04", "test-digest": "0c0043d1802d730a", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f32_04", "test-digest": "0c0043d1802d730a", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

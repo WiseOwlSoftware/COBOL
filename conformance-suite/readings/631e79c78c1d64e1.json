@@ -5,5 +5,4 @@
   {"id": "branch", "text": "a branch in imperative-statement-2 transfers control", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf02_04", "test-digest": "ea2ef48aec4f7513", "shows": ["on-ignored", "imperative-2", "branch"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "phrase_order_overflow", "test-digest": "c220f9eb475ea637", "shows": ["on-ignored", "imperative-2"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_dynamic_length_receivers", "test-digest": "0e274c5f1c9aa90e", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

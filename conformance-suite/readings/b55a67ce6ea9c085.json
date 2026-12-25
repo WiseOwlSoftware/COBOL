@@ -15,5 +15,4 @@
   {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["not-read", "not-sequential"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-max-indexed-use-85", "test-digest": "43e5aaf1fc3a78d9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["replaces"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": [], "how": "read", "reader": "opus"}]}

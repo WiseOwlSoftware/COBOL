@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb189_dynamic_table_element_operand", "test-digest": "f79b7f6a539c044f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_dynamic_length_receivers", "test-digest": "0e274c5f1c9aa90e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

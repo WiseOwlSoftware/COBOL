@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "combination_of_infinities_in_sign_condition", "test-digest": "ff34df6b82a55875", "shows": ["combination"], "how": "read", "reader": "opus"},
   {"test": "infinite_operands_in_sign_conditions", "test-digest": "4e973ad067ff69da", "shows": ["combination"], "how": "read", "reader": "opus"},
-  {"test": "infinite_operands_of_arithmetic_statements", "test-digest": "ea525b79ce654108", "shows": [], "how": "read", "reader": "opus"},
   {"test": "signaling_nan_in_sign_condition", "test-digest": "3823eba2770b9f9d", "shows": ["operand", "no-signal"], "how": "read", "reader": "opus"}]}

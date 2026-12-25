@@ -13,7 +13,6 @@
   {"test": "g85-assign-to-numeric-literal", "test-digest": "c5790fe0f3fa98fd", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "g85-assign-to-numeric-literal-control", "test-digest": "7210b0541052dcd9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5587-sort-merge-assign-numeric-2002", "test-digest": "3e9df1ecf1c69164", "shows": ["type", "format-4"], "how": "read", "reader": "opus"},
-  {"test": "pb5683_assign_symbolic_character_word_85", "test-digest": "492228f466d0cdac", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-assign-literal-indexed-control", "test-digest": "85bdf218b1a8b4e0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-assign-literal-relative-control", "test-digest": "3c6ebaadfd2797ba", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_pb7175_assign_figurative_indexed", "test-digest": "b2b28024032dc27f", "shows": ["figurative", "format-1"], "how": "read", "reader": "opus"},

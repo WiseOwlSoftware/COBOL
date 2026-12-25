@@ -26,6 +26,5 @@
   {"test": "pb1425_predefined_object_operands", "test-digest": "52c78cde7053fc6b", "shows": ["inline", "exception", "self"], "how": "read", "reader": "opus"},
   {"test": "pb1425_qualified_super", "test-digest": "6858652c1f23da6c", "shows": ["inline", "super", "super-of"], "how": "read", "reader": "opus"},
   {"test": "pb1427_null_operand_model", "test-digest": "6ea938f5194da4db", "shows": ["null-object", "null-address", "address", "program-address"], "how": "read", "reader": "opus"},
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["page", "line"], "how": "read", "reader": "opus"},
   {"test": "pb549_program_address_identifier", "test-digest": "ecd9639dbf4de5cf", "shows": ["program-address"], "how": "read", "reader": "opus"},
   {"test": "property_of_a_class_and_of_an_object", "test-digest": "423d86b86c05ea5b", "shows": ["property"], "how": "read", "reader": "opus"}]}

@@ -12,5 +12,4 @@
   {"test": "g2opr06-instance-property-sender-no-get", "test-digest": "428669eeabd32302", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "g2opr06-instance-property-sender-no-get-control", "test-digest": "78d723ac00be6d9b", "shows": ["receiving-only"], "how": "read", "reader": "opus"},
   {"test": "pb1275_property_set_formats", "test-digest": "4117cef5524cff6a", "shows": ["exists", "receiving-only"], "how": "read", "reader": "opus"},
-  {"test": "property-with-no-get-added-to", "test-digest": "5606176e36276c1b", "shows": ["sending-and-receiving"], "how": "read", "reader": "opus"},
   {"test": "property-without-get-is-added-to", "test-digest": "c2478b6970888749", "shows": ["sending-and-receiving"], "how": "read", "reader": "opus"}]}

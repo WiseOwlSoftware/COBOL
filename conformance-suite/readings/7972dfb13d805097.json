@@ -4,7 +4,6 @@
   {"id": "omitted", "text": "computer-name-1 omitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-12_1_1", "test-digest": "49d1dc10f8b1dc09", "shows": ["omitted"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-12_2_4_2-1", "test-digest": "7698d5b488679bb0", "shows": ["omitted"], "how": "read", "reader": "opus"},
   {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": ["omitted"], "how": "read", "reader": "opus"},
   {"test": "pb78_object_computer_optional_name", "test-digest": "1c6684b07812b028", "shows": ["omitted"], "how": "read", "reader": "opus"},
   {"test": "suite02-memory-size-removed-control", "test-digest": "41f601a40c907b6c", "shows": ["name"], "how": "read", "reader": "opus"}]}

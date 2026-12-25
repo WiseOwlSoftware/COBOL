@@ -6,6 +6,5 @@
   {"id": "later-parameter", "text": "only a later actual parameter of the EXPANDS phrase has no specifier in the paragraph", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_3_7_2-7", "test-digest": "763258a845b549d2", "shows": ["class-name-4"], "how": "read", "reader": "opus"},
-  {"test": "expands-second-parameter-of-an-interface-not-in-repository", "test-digest": "01a071d16c316854", "shows": ["class-name-4", "later-parameter"], "how": "read", "reader": "opus"},
   {"test": "g2002-expanded-interface-interface-not-in-repository", "test-digest": "b1107278e17ec042", "shows": ["interface-name-4"], "how": "read", "reader": "opus"},
   {"test": "g2002-expanded-interface-not-in-repository", "test-digest": "a9699069e4c80bf7", "shows": ["interface-name-3"], "how": "read", "reader": "opus"}]}

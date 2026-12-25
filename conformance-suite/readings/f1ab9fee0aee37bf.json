@@ -91,7 +91,6 @@
   {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["class-inherits", "class-inherits-several", "final-no-is"], "how": "read", "reader": "opus"},
   {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["class-final", "method-override", "method-final"], "how": "read", "reader": "opus"},
   {"test": "pb1133_recursive_container_static_ws", "test-digest": "172c186ed1e0540a", "shows": ["header", "program", "contained", "end-program", "recursive"], "how": "read", "reader": "opus"},
-  {"test": "pb1507-function-without-end-marker", "test-digest": "df4721eafa97ae24", "shows": ["function-end-required"], "how": "read", "reader": "opus"},
   {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": ["class-as", "method-as", "no-from"], "how": "read", "reader": "opus"},
   {"test": "pb7690_prototype_signature_same", "test-digest": "c3eb8282c09bf102", "shows": ["environment-prototype"], "how": "read", "reader": "opus"},
   {"test": "pb7811_interface_return_covariance", "test-digest": "0474023251138866", "shows": ["method-no-procedure"], "how": "read", "reader": "opus"},

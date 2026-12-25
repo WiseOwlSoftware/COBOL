@@ -1,5 +1,4 @@
 {"rule-digest": "3f722f1d27815a24",
  "parts": [
   {"id": "corr", "text": "with no locale in effect the implementor defines the case correspondence", "observable": "implementor", "restricts": "no", "clause": "§2023:15.57.4", "quote": "the implementor defines the correspondence of uppercase letters to lowercase letters"}],
- "pairs": [
-  {"test": "case_functions_without_a_locale", "test-digest": "ce38caf70e58757d", "shows": [], "how": "read", "reader": "sonnet"}]}
+ "pairs": []}

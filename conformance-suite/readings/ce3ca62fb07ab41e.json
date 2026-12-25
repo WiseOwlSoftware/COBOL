@@ -20,7 +20,6 @@
   {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["controls-are", "several", "final-names"], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-not-unique", "test-digest": "4983553a91a51933", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb205-control-operand-not-unique-ok", "test-digest": "2f4d0520f021c5d2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5774_control_index_data_item_85", "test-digest": "6f61215e5a5b751d", "shows": ["control-is", "one"], "how": "read", "reader": "opus"},
   {"test": "pb7033_rd_forms_85", "test-digest": "d918a04d6f40f777", "shows": ["control-is", "controls-are", "is-left-out", "are-left-out", "one", "several", "final", "final-names"], "how": "read", "reader": "opus"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "pb9018_code_identifier_with_headings", "test-digest": "2a624a172c09e5b4", "shows": ["control-is", "final"], "how": "read", "reader": "opus"}]}

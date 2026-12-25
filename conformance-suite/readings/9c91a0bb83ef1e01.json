@@ -28,8 +28,6 @@
   {"test": "strongly_typed_by_type_and_by_subordination", "test-digest": "e7f764ef69a2df89", "shows": ["equivalent", "names"], "how": "read", "reader": "opus"},
   {"test": "type-item-position-differs", "test-digest": "8013f4a1078c8a9f", "shows": ["position-length"], "how": "read", "reader": "opus"},
   {"test": "type-last-item-in-the-argument-only", "test-digest": "85256230303f9b07", "shows": ["one-more-argument"], "how": "read", "reader": "opus"},
-  {"test": "type-last-item-in-the-called-program-only", "test-digest": "43a7f0b3dade012c", "shows": ["one-more-parameter"], "how": "read", "reader": "opus"},
-  {"test": "type-last-item-in-the-caller-only", "test-digest": "01bf3f21da8ad0b0", "shows": ["one-more-argument"], "how": "read", "reader": "opus"},
   {"test": "type-last-item-in-the-parameter-only", "test-digest": "1712e9bff5976cd7", "shows": ["one-more-parameter"], "how": "read", "reader": "opus"},
   {"test": "type-one-item-against-two", "test-digest": "63cce2fa26e71156", "shows": ["position-length"], "how": "read", "reader": "opus"},
   {"test": "type-synchronized-clause-differs", "test-digest": "33a1d7c36d6640d8", "shows": ["synchronized"], "how": "read", "reader": "opus"},

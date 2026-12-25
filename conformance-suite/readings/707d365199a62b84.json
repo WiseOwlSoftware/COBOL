@@ -6,5 +6,4 @@
   {"id": "invalid", "text": "INVALID KEY and NOT INVALID KEY, each alone, both and neither", "observable": "yes", "restricts": "no"},
   {"id": "end", "text": "END-DELETE written and left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["record", "retry", "invalid", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["key", "invalid"], "how": "read", "reader": "opus"}]}
+  {"test": "g2del01_record_format_phrases", "test-digest": "39a6af34244b6799", "shows": ["record", "retry", "invalid", "end"], "how": "read", "reader": "opus"}]}

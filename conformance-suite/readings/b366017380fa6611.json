@@ -4,6 +4,4 @@
  "pairs": [
   {"test": "2002-RV-15_3_1-1", "test-digest": "85159a2b83ca8d2b", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_3_1-1-2", "test-digest": "a4a52e809ca3cd73", "shows": ["equal"], "how": "read", "reader": "sonnet"},
-  {"test": "pb620_combined_datetime_eae", "test-digest": "085db2ce0010c773", "shows": ["equal"], "how": "read", "reader": "sonnet"},
-  {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["equal"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_exp_standard_decimal", "test-digest": "d1970e5b5b178615", "shows": ["equal"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb62_standard_decimal_summing_family", "test-digest": "10a8b4ef4f1bbb79", "shows": ["equal"], "how": "read", "reader": "sonnet"}]}

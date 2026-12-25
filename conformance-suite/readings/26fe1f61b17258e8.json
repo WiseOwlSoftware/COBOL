@@ -6,5 +6,4 @@
   {"id": "record-key-name", "text": "the value of record-key-name-1, the items of SOURCE together, is compared", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_4_5_6_4-6", "test-digest": "0d64a498bd3196a6", "shows": ["write", "not-equal", "record-key-name"], "how": "read", "reader": "opus"},
-  {"test": "pb695_alternate_suppress_no_when", "test-digest": "9ede4e617143dac3", "shows": ["write", "not-equal"], "how": "read", "reader": "opus"},
-  {"test": "suite23_suppress_when_literals", "test-digest": "2636428c08d254a7", "shows": ["write", "rewrite", "not-equal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb695_alternate_suppress_no_when", "test-digest": "9ede4e617143dac3", "shows": ["write", "not-equal"], "how": "read", "reader": "opus"}]}

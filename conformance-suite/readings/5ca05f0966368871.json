@@ -5,6 +5,5 @@
  "pairs": [
   {"test": "pb145_round_away", "test-digest": "649d3d0b42315737", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb145_round_even", "test-digest": "7d261ddfad8eafd6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb145_round_prohib", "test-digest": "77e59bd69584d96c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb145_round_trunc", "test-digest": "2451e9748ce856d8", "shows": ["by-clause"], "how": "read", "reader": "opus"},
   {"test": "pb7751_36_digit_literal_standard_decimal", "test-digest": "6f244bde62c15e5e", "shows": ["converted"], "how": "read", "reader": "opus"}]}

@@ -15,5 +15,4 @@
   {"test": "pb128_resultant_categories", "test-digest": "0221154a3b9dc1d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5185_add_corresponding_subscript_frozen", "test-digest": "143c8e251a87cfb0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5203_add_giving_two_addends", "test-digest": "30f45d24adeb67e4", "shows": ["giving"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_add_size_error_forms_85", "test-digest": "4d079829e95857bd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"}]}

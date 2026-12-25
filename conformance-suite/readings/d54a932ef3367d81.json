@@ -6,7 +6,6 @@
  "pairs": [
   {"test": "2002-SR-14_8_39_2-7", "test-digest": "ef9db3f9c23eac6c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_43_3-8", "test-digest": "fba2e2b630c49c88", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1181_string_unstring_screen_controls", "test-digest": "2dbc2717f3efa46e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1182-string-non-integer-sender", "test-digest": "4f1a0365847a6253", "shows": ["sender-integer"], "how": "read", "reader": "opus"},
   {"test": "pb1182-string-non-integer-sender-control", "test-digest": "a02cf5a3468fd3af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": [], "how": "read", "reader": "opus"},

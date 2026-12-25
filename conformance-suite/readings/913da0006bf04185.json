@@ -10,6 +10,5 @@
   {"test": "g2div04_cd_operand_categories", "test-digest": "36da1477dbcda023", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb128_resultant_categories", "test-digest": "0221154a3b9dc1d4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14-divide-giving-group", "test-digest": "3c0035582fb8effc", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
   {"test": "strong14-divide-operands-legal", "test-digest": "f73ade99474eda52", "shows": [], "how": "read", "reader": "opus"}]}

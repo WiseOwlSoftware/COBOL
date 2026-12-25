@@ -20,7 +20,6 @@
   {"test": "da7-string-into-binary-control", "test-digest": "5d0cbda3386373f7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2str01-operand-usage-class", "test-digest": "f3f37ef7042aa693", "shows": ["boolean-literal"], "how": "read", "reader": "opus"},
   {"test": "g2str02-usage-packed", "test-digest": "2169ab74bd27718e", "shows": ["usage"], "how": "read", "reader": "opus"},
-  {"test": "g2str02-usage-packed-control", "test-digest": "6035545d775773ee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2str03-numeric-literal", "test-digest": "31f0b8775333859b", "shows": ["literals", "literals-further"], "how": "read", "reader": "opus"},
   {"test": "g2str03-numeric-literal-control", "test-digest": "d174903afade4870", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2str04-national-with-alphanumeric", "test-digest": "c4306674461603d5", "shows": ["national"], "how": "read", "reader": "opus"},

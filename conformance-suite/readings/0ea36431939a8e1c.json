@@ -12,7 +12,6 @@
   {"test": "g2-global-cd-constant", "test-digest": "fbd0d4803c482c5e", "shows": ["constant", "file-report", "condition"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "global_screen_name", "test-digest": "cc7f9bf79d2fe79f", "shows": ["data", "screen"], "how": "read", "reader": "sonnet"},
   {"test": "pb1045_global_constant_beside_class", "test-digest": "f5586d0b18e055d6", "shows": ["constant"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1523_global_fd_records_and_redefiners", "test-digest": "c387f5f9d2d97a18", "shows": ["data", "subordinate"], "how": "read", "reader": "sonnet"},
   {"test": "pb369_global_report_use_selection", "test-digest": "ebb4574b95002414", "shows": ["data"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5150_global_subordinate_name_unique_beside_other_names", "test-digest": "78838d5be104058a", "shows": ["subordinate"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb5629_global_subordinate_names_told_apart_by_qualification", "test-digest": "5a4e653683472d1c", "shows": ["data", "subordinate"], "how": "read", "reader": "claude-opus-5-6"}]}

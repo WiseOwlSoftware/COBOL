@@ -11,5 +11,4 @@
   {"id": "before-page", "text": "g) BEFORE ADVANCING PAGE with LINAGE; and a zero in identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"},
-  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "3daf4ca1be864fbb", "shows": ["count", "order"], "how": "read", "reader": "opus"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["default", "count", "zero", "page-linage", "before-page"], "how": "read", "reader": "opus"}]}

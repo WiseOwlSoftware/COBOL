@@ -16,8 +16,6 @@
   {"test": "multiply-alphanumeric-literal-operand", "test-digest": "f9225e9f0f6ceaa1", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "multiply-by-alphanumeric-literal-giving", "test-digest": "24a57b53449a29ec", "shows": ["literal-2"], "how": "read", "reader": "opus"},
   {"test": "pb3962_figurative_zero_before_a_signed_literal", "test-digest": "f5e1c2abbab3f996", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8105-add-operand-literal", "test-digest": "f2b53fce293b1217", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "pb8105-divide-operand-literal", "test-digest": "93a2468af136a875", "shows": ["literal-1"], "how": "read", "reader": "opus"},
   {"test": "subtract-giving-literal1-nonnumeric", "test-digest": "c33337efa1605867", "shows": ["literal-1-format-2"], "how": "read", "reader": "opus"},
-  {"test": "subtract-later-literal-nonnumeric", "test-digest": "9b085af7a462c4bf", "shows": ["literal-1", "later-literal"], "how": "read", "reader": "opus"},
-  {"test": "subtract-operand-refusal-control", "test-digest": "949e8ad1e3b02766", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "subtract-later-literal-nonnumeric", "test-digest": "9b085af7a462c4bf", "shows": ["literal-1", "later-literal"], "how": "read", "reader": "opus"}]}

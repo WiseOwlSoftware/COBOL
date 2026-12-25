@@ -1,5 +1,4 @@
 {"rule-digest": "ae8f06db2c8f8990",
  "parts": [
   {"id": "refers", "text": "The values that may be contained in the common time format portion of a basic or extended offset time format are described in 15.3.1.2.1.3, Permissible values for data associated with common time formats.", "observable": "no", "restricts": "no", "clause": "§2014:15.3.1.2.5", "quote": "are described in 15.3.1.2.1.3, Permissible values for data associated with common time formats"}],
- "pairs": [
-  {"test": "2014-GR-15_3_1_2_1_3-p1", "test-digest": "24f0b59cd75bc32f", "shows": [], "how": "read", "reader": "sonnet"}]}
+ "pairs": []}

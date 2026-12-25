@@ -14,7 +14,6 @@
   {"test": "SR-14_9_20_3-3", "test-digest": "72d41d1da4bd39d8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_20_3-6", "test-digest": "dc18c99183b92e8f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["identifiers", "filler", "value", "replacing", "default", "names"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["default"], "how": "read", "reader": "opus"},
   {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["replacing", "no-then-data"], "how": "read", "reader": "opus"},
   {"test": "initialize_phrases", "test-digest": "909037372488c0f8", "shows": ["filler", "default"], "how": "read", "reader": "opus"},
   {"test": "initialize_program_pointer", "test-digest": "213392f2556fa392", "shows": [], "how": "read", "reader": "opus"},

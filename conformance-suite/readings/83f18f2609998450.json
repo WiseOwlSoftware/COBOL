@@ -23,7 +23,6 @@
   {"test": "s14-composite-add-ok", "test-digest": "9f7f25c190d75e9b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["beside"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-beside-binary-ok", "test-digest": "f96c746a8f88c974", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "s14-composite-divide", "test-digest": "2b6e3588c555feea", "shows": ["divide"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-divide-ok", "test-digest": "d33cebb20e6aa1e5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-composite-multiply", "test-digest": "c9739d7e1279cf7b", "shows": ["multiply"], "how": "read", "reader": "opus"},
   {"test": "s14-composite-multiply-ok", "test-digest": "e10313e79fb2f168", "shows": [], "how": "read", "reader": "opus"},

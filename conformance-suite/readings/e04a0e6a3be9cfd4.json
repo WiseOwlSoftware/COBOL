@@ -1,5 +1,4 @@
 {"rule-digest": "e04a0e6a3be9cfd4",
  "parts": [
   {"id": "status", "text": "the statement updates the I-O status of the file", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["status"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

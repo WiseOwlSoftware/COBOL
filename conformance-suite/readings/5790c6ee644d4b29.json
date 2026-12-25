@@ -3,5 +3,4 @@
   {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_38_4-17", "test-digest": "3332a1878e7925b9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "dyn_capacity_bounds", "test-digest": "2d3ebc90bf62fcd2", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_flow_search_set_capacity", "test-digest": "eb2f231a7f25610e", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "dyn_capacity_bounds", "test-digest": "2d3ebc90bf62fcd2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

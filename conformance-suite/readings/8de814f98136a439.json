@@ -2,6 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "concatenation_operand_classes", "test-digest": "94776943d5ffc482", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2_concat_cd_value", "test-digest": "87f2550d1593d1c7", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1078_assign_hex_and_concat_literal", "test-digest": "6a2fdddbe30116c2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

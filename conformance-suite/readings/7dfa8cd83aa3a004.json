@@ -8,9 +8,7 @@
  "pairs": [
   {"test": "2002-GR-8_6_2-p1", "test-digest": "090fcb3c065e4a88", "shows": ["item-external", "item-internal"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_6_2-p3", "test-digest": "246fc83ec4863a38", "shows": ["connector-external"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_6_2-p4", "test-digest": "46397f87fbd5952d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_22_4-5", "test-digest": "b885821c3fccd1ae", "shows": ["item-external"], "how": "read", "reader": "opus"},
   {"test": "file_connectors_of_one_name_are_internal", "test-digest": "45fd6cd001f983b8", "shows": ["connector-internal"], "how": "read", "reader": "opus"},
   {"test": "files_9_1_3-p3", "test-digest": "6160fadaff45fd07", "shows": ["connector-external"], "how": "read", "reader": "opus"},
-  {"test": "scope_8_6_2-p1", "test-digest": "ccb4ccc817876fb7", "shows": ["item-external", "item-internal"], "how": "read", "reader": "opus"},
-  {"test": "scope_8_6_2-p4", "test-digest": "9635966c99178701", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "scope_8_6_2-p1", "test-digest": "ccb4ccc817876fb7", "shows": ["item-external", "item-internal"], "how": "read", "reader": "opus"}]}

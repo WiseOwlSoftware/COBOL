@@ -59,5 +59,4 @@
   {"test": "suite14_move_table_control", "test-digest": "9fb6153181f0c364", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_move_table_type_control", "test-digest": "e80206253a1af8cb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23-move-concat-alphabetic-to-boolean", "test-digest": "65c5846ac1b8b72c", "shows": ["boolean"], "how": "read", "reader": "opus"},
-  {"test": "suite23-move-concat-alphabetic-to-numeric", "test-digest": "4ec2b86201013d29", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "suite23_move_concat_control", "test-digest": "8439b030234ff6a4", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite23-move-concat-alphabetic-to-numeric", "test-digest": "4ec2b86201013d29", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

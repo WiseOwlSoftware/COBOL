@@ -7,8 +7,4 @@
  "pairs": [
   {"test": "2014-SR-7_2_3_2-9-legal", "test-digest": "056a51979a0e6e41", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-7_2_4_3-9", "test-digest": "0c6fff2f1de47f04", "shows": ["shortest"], "how": "read", "reader": "opus"},
-  {"test": "g2014-replace-by-text-word-65536", "test-digest": "6a8b01f3d8cfbe66", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2014-replace-by-text-word-65536-control", "test-digest": "10049796cfc571d6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2014-replace-text-word-65536", "test-digest": "a26460a77bf04fbe", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2014-replace-text-word-65536-control", "test-digest": "252f2267a55f44ee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["shortest"], "how": "read", "reader": "opus"}]}

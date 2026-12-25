@@ -5,7 +5,6 @@
   {"id": "exception", "text": "not where the constant is a literal of the SPECIAL-NAMES paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_2_3-3", "test-digest": "649effdd988a3622", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g85_bf03_02", "test-digest": "0c1cfc880212d0d0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "high_value_of_shared_position_1985", "test-digest": "e79cdd587e2c3be0", "shows": ["highest", "last", "exception"], "how": "read", "reader": "opus"},
   {"test": "pb7655_char_standard1_positions", "test-digest": "6d523bb3aa3e7231", "shows": ["highest"], "how": "read", "reader": "opus"},
   {"test": "pb7655_char_standard1_positions_2002", "test-digest": "ed3efff1f48c380b", "shows": ["highest"], "how": "read", "reader": "opus"},

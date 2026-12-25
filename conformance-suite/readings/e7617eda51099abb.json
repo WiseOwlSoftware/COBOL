@@ -8,5 +8,4 @@
   {"id": "none", "text": "otherwise control goes to the end of the WRITE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb854_eop_perform_when", "test-digest": "334a212976d1d277", "shows": ["ec-eop", "phrase", "when", "none"], "how": "read", "reader": "opus"},
   {"test": "pb854_write_eop_exception_conditions", "test-digest": "20649e3150518d2a", "shows": ["ec-overflow", "ec-eop", "phrase", "declarative"], "how": "read", "reader": "opus"}]}

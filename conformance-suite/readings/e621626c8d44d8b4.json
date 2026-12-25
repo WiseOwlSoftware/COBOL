@@ -16,7 +16,6 @@
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": [], "how": "read", "reader": "opus"},
   {"test": "numval-f-numeric-argument", "test-digest": "ecb9c9a4d0d8660f", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "numval-f-of-a-numeric-item", "test-digest": "5b90cada51c10fb0", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "numval_f_letter_case_national_and_native_value", "test-digest": "436a7f0abcf040d4", "shows": ["significand", "point-first", "point-last", "exp-sign", "e-alnum", "e-national", "spaces"], "how": "read", "reader": "opus"},
   {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["significand"], "how": "read", "reader": "opus"},
   {"test": "pb3952_numval_f_exponent_sign_required", "test-digest": "a6e8ef481f54ef47", "shows": ["e-alnum"], "how": "read", "reader": "opus"},
   {"test": "suite14_numval_f_national_and_exponent_digits", "test-digest": "0fba83e6f913abd1", "shows": ["exp-digits", "e-national"], "how": "read", "reader": "opus"}]}

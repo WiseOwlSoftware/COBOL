@@ -4,7 +4,4 @@
   {"id": "negative", "text": "operand-1 is other than zero: a negative operand-1 gives 1 as well", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_1_3_6-1", "test-digest": "f45002513c3a5d91", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-8_8_1_3_6-1", "test-digest": "f721a5660316bac3", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-8_8_1_5_3-1", "test-digest": "341c0fe440758531", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "infinite_base_of_a_power", "test-digest": "4034002f4d6125d8", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1_sdidi_pow_zero_exponent", "test-digest": "742b172b55de2a34", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "infinite_base_of_a_power", "test-digest": "4034002f4d6125d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

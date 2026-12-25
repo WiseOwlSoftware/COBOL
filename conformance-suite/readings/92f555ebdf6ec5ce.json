@@ -6,5 +6,4 @@
   {"test": "2002-GR-14_5_12_1_3-1", "test-digest": "b5b025e97def3869", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_12_1_3-1-2", "test-digest": "7be81ff3b2b5a027", "shows": ["phrase", "order"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_13_1_4-1", "test-digest": "640c3191a8deed77", "shows": ["phrase"], "how": "read", "reader": "opus"},
-  {"test": "pb854_eop_perform_when", "test-digest": "334a212976d1d277", "shows": ["phrase", "order"], "how": "read", "reader": "opus"},
   {"test": "string_overflow_transfers", "test-digest": "b0af117c5c8d55eb", "shows": ["phrase", "order"], "how": "read", "reader": "opus"}]}

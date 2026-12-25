@@ -27,7 +27,6 @@
   {"test": "g2-report-clause-one-each", "test-digest": "1057dae74dedf995", "shows": ["line-counter"], "how": "read", "reader": "opus"},
   {"test": "g2-start-qualified-key", "test-digest": "3cc680a22d70e6fb", "shows": ["data", "record-key"], "how": "read", "reader": "opus"},
   {"test": "g2lct04_linage_counter_format_forms", "test-digest": "a8e0054ca72ada78", "shows": ["linage-bare", "linage"], "how": "read", "reader": "opus"},
-  {"test": "index_name_qualified_by_its_file", "test-digest": "d0d7c3196ea61689", "shows": ["data", "index", "file"], "how": "read", "reader": "opus"},
   {"test": "names_qualified_by_a_file_name", "test-digest": "bec6899fa1591aa2", "shows": ["data", "condition", "index", "file"], "how": "read", "reader": "opus"},
   {"test": "names_qualified_by_a_report_name", "test-digest": "e23615bea21728c9", "shows": ["report", "page-counter", "line-counter"], "how": "read", "reader": "opus"},
   {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["record-key-bare", "record-key"], "how": "read", "reader": "opus"},

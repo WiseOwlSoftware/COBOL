@@ -1,5 +1,4 @@
 {"rule-digest": "e4df3293fb9d2838",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": [
-  {"test": "pb451-classname-sender-factory-not-implements", "test-digest": "8b6fcd349b94d7b6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

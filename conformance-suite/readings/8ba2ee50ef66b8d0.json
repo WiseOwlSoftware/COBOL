@@ -5,5 +5,4 @@
   {"test": "2002-RV-15_58_3-3", "test-digest": "96abe52941af2f0f", "shows": ["leftmost"], "how": "read", "reader": "sonnet"},
   {"test": "classes_of_arguments_of_max_and_ord_functions", "test-digest": "75fb24b175191f03", "shows": ["leftmost"], "how": "read", "reader": "sonnet"},
   {"test": "g2-ord-max-class-and-position", "test-digest": "ef48a6239e232b83", "shows": ["leftmost"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-ord-max-strings-arithmetic-standard", "test-digest": "76dff85d234f1790", "shows": ["leftmost"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["leftmost"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2-ord-max-strings-arithmetic-standard", "test-digest": "76dff85d234f1790", "shows": ["leftmost"], "how": "read", "reader": "sonnet"}]}

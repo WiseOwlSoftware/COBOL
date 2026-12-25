@@ -6,6 +6,4 @@
   {"id": "four", "text": "operand-2 = 4 gives the product of two squares", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "for any other exponent the equivalent expression is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:8.8.1.5.4", "quote": "Otherwise, the equivalent arithmetic expression is defined by the implementor."}],
  "pairs": [
-  {"test": "2014-GR-8_8_1_5_3-2", "test-digest": "e2ba3d488cb06db5", "shows": ["one", "two", "three", "four"], "how": "read", "reader": "opus"},
-  {"test": "pb145_pow_range", "test-digest": "290728635910c491", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_exp_standard_decimal", "test-digest": "d1970e5b5b178615", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-8_8_1_5_3-2", "test-digest": "e2ba3d488cb06db5", "shows": ["one", "two", "three", "four"], "how": "read", "reader": "opus"}]}

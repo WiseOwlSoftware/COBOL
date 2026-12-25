@@ -6,7 +6,6 @@
   {"id": "type", "text": "the function is of type numeric: a value that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the arithmetic mean", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-GR-A_2_24_1-p1", "test-digest": "414fa6d84ac44bc7", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "AR-15_60_3-1", "test-digest": "9447cab9966e7b2a", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_bf40_02", "test-digest": "ec28b2be2dc3430c", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},
   {"test": "g85_f37_02", "test-digest": "af5e1af430a8e40d", "shows": ["num", "num-fraction", "many", "type", "value"], "how": "read", "reader": "opus"},

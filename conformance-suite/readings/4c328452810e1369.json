@@ -6,7 +6,6 @@
   {"id": "merge", "text": "a MERGE executed when a SORT or MERGE is active raises it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_107", "test-digest": "6163f938c5f0a70f", "shows": ["name", "fatality", "sort"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_23_3-8", "test-digest": "81519d56fa206155", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_23_3-8-4", "test-digest": "ecaf242caa41e234", "shows": ["name", "merge"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_36_3-10", "test-digest": "33fb52445f0701b5", "shows": ["name", "fatality", "merge"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_36_3-13", "test-digest": "29e3fa2c5a7c0b34", "shows": ["name", "fatality", "merge"], "how": "read", "reader": "opus"},

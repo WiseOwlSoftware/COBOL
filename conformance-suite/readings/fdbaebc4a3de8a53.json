@@ -9,5 +9,4 @@
   {"id": "sign-not-separate", "text": "a signed receiving item whose sign has no position of its own receives as many characters as its size", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c35_unstring_receiving_operands", "test-digest": "a962656aebd65ffc", "shows": ["move", "end"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["start", "size", "move", "next", "sign-not-separate"], "how": "read", "reader": "opus"},
-  {"test": "pb979_unstring_receiver_size", "test-digest": "890c3ecb6d9e35ef", "shows": ["sign"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["start", "size", "move", "next", "sign-not-separate"], "how": "read", "reader": "opus"}]}

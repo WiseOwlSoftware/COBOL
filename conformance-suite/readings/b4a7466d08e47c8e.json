@@ -7,7 +7,6 @@
  "pairs": [
   {"test": "pb204-nested-vlg-table-correspondence", "test-digest": "718caa21168846fb", "shows": ["other-position"], "how": "read", "reader": "opus"},
   {"test": "pb2689-dynamic-table-inside-shorter-group", "test-digest": "badca95361455289", "shows": ["inside"], "how": "read", "reader": "opus"},
-  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["position", "short"], "how": "read", "reader": "opus"},
   {"test": "strong14_tables_correspond_by_position_not_order", "test-digest": "f5c6e0aac0b18db5", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "tables_correspond_by_their_positions", "test-digest": "5ccb85f4cb7a85c8", "shows": ["position", "short"], "how": "read", "reader": "opus"},
   {"test": "variable_length_group_to_a_shorter_group", "test-digest": "4687303a507b9a0b", "shows": ["short"], "how": "read", "reader": "opus"}]}

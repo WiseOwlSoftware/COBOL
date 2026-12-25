@@ -4,6 +4,5 @@
   {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "alphabetic", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_45_2-1", "test-digest": "ff93fdb45dde64a3", "shows": ["value", "national", "alphabetic"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_5-T22_40", "test-digest": "f518683046b74866", "shows": ["value"], "how": "read", "reader": "sonnet"},
   {"test": "table_national_functions_from_2002", "test-digest": "6c87165a74c5ef28", "shows": ["value", "national", "alphabetic"], "how": "read", "reader": "sonnet"}]}

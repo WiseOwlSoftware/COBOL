@@ -12,7 +12,6 @@
   {"id": "format-4-backward", "text": "ALL FORMATS: with BACKWARD in format 4 the BEFORE and AFTER boundaries are established from the rightmost character position", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c14_inspect_backward_after", "test-digest": "95d718bbed8992c0", "shows": ["forward", "backward", "forward-boundaries", "backward-boundaries", "class-backward", "format-3", "format-3-backward"], "how": "read", "reader": "opus"},
-  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["forward", "backward", "forward-boundaries"], "how": "read", "reader": "opus"},
   {"test": "pb1125_inspect_printed_format_shapes", "test-digest": "c205087933651fb6", "shows": ["forward", "forward-boundaries", "format-4"], "how": "read", "reader": "opus"},
   {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["backward", "backward-boundaries", "format-4-backward"], "how": "read", "reader": "opus"},
   {"test": "suite14_inspect_operands_one_class", "test-digest": "03e1c174a20d5a36", "shows": ["class"], "how": "read", "reader": "opus"}]}

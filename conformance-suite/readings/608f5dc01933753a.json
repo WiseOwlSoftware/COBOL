@@ -2,7 +2,6 @@
  "parts": [
   {"id": "value", "text": "H * 3600 + M * 60 + S from the subfields of argument-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-15_3_1_2_1_2-p4", "test-digest": "dd1e983cebb82c77", "shows": ["value"], "how": "read", "reader": "sonnet"},
   {"test": "FMT-15_79_2", "test-digest": "b466f7f8761a5da1", "shows": ["value"], "how": "read", "reader": "sonnet"},
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["value"], "how": "read", "reader": "sonnet"},
   {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

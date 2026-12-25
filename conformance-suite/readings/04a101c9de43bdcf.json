@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "c13n2-sum-upon-qualified-by-file-name", "test-digest": "b38074e1d8e740bc", "shows": ["qualified"], "how": "read", "reader": "opus"},
   {"test": "pb482-sum-upon-not-detail", "test-digest": "05748db97c3afd1d", "shows": ["detail"], "how": "read", "reader": "opus"},
-  {"test": "sum-upon-second-name-not-a-detail", "test-digest": "237bd541d0c4c9d2", "shows": ["detail", "later-name"], "how": "read", "reader": "opus"},
-  {"test": "sum-upon-second-operand-not-a-detail", "test-digest": "7d34b8ceb97b419f", "shows": ["detail", "later-name"], "how": "read", "reader": "opus"}]}
+  {"test": "sum-upon-second-name-not-a-detail", "test-digest": "237bd541d0c4c9d2", "shows": ["detail", "later-name"], "how": "read", "reader": "opus"}]}

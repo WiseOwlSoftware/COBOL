@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "2002-RV-15_20-p1", "test-digest": "ed56b71c4927ff88", "shows": ["form", "argument-3"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_20_3-1", "test-digest": "98d6eae76317510b", "shows": ["form", "argument-2", "argument-3"], "how": "read", "reader": "opus"},
-  {"test": "AR-15_25_3-2", "test-digest": "aa74ac94f2f0ac3a", "shows": ["form", "argument-2", "argument-3"], "how": "read", "reader": "opus"},
-  {"test": "pb65_date_windowing", "test-digest": "5bc58bc5bb97c59c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "AR-15_25_3-2", "test-digest": "aa74ac94f2f0ac3a", "shows": ["form", "argument-2", "argument-3"], "how": "read", "reader": "opus"}]}

@@ -7,5 +7,4 @@
   {"id": "spaces", "text": "zero suppression and replacement with spaces", "observable": "yes", "restricts": "no"},
   {"id": "asterisks", "text": "zero suppression and replacement with asterisks", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb490_simple_insertion_strings_85", "test-digest": "afdcfb018f2f744d", "shows": ["simple", "floating", "spaces", "asterisks"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["simple", "special", "fixed", "floating", "spaces", "asterisks"], "how": "read", "reader": "opus"}]}

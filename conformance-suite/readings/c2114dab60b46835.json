@@ -45,7 +45,6 @@
   {"test": "function_argument_is_a_relation_control", "test-digest": "935e61656be44d92", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "function_arguments_of_the_four_forms", "test-digest": "060a4439789ac250", "shows": ["identifier", "literal", "boolean-expression", "arithmetic-expression"], "how": "read", "reader": "opus"},
   {"test": "function_arguments_of_the_number_and_description_asked_control", "test-digest": "39d7f4ff57315d39", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
-  {"test": "g2fni02_argument_forms_and_passing_manner", "test-digest": "603ea0e8a2e24719", "shows": ["identifier", "literal", "boolean-expression", "arithmetic-expression"], "how": "read", "reader": "opus"},
   {"test": "highest-algebraic-of-a-literal", "test-digest": "a41e7534abf97f37", "shows": ["nothing-else"], "how": "read", "reader": "sonnet"},
   {"test": "highest-algebraic-of-a-numeric-function", "test-digest": "3ce4c8afa3968432", "shows": ["nothing-else"], "how": "read", "reader": "sonnet"},
   {"test": "highest-algebraic-of-an-alphanumeric-item", "test-digest": "32ec99e890f58b08", "shows": ["category"], "how": "read", "reader": "opus"},

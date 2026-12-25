@@ -14,7 +14,6 @@
   {"test": "pb5579-rewrite-file-no-from", "test-digest": "fb76d3d6e55ff9bd", "shows": ["from"], "how": "read", "reader": "opus"},
   {"test": "pb5579-rewrite-file-no-from-control", "test-digest": "9529fcaa7b0f8345", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579-write-file-numeric-literal", "test-digest": "7207654db0949417", "shows": ["literal-class"], "how": "read", "reader": "opus"},
-  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
@@ -26,5 +25,4 @@
   {"test": "rewrite-file-from-numeric-literal", "test-digest": "d1b1f0d34cdc5124", "shows": ["literal-class"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-numeric-literal-control", "test-digest": "47f76582d7799040", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "rewrite_from_boolean_and_national", "test-digest": "79e04760ddf2f53b", "shows": ["boolean", "national"], "how": "read", "reader": "opus"},
-  {"test": "w-file-without-from", "test-digest": "7cc5df75d5f1e72a", "shows": ["from"], "how": "read", "reader": "opus"},
-  {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "w-file-without-from", "test-digest": "7cc5df75d5f1e72a", "shows": ["from"], "how": "read", "reader": "opus"}]}

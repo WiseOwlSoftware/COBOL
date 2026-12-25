@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "c13d-code-not-on-every-report", "test-digest": "14e19f167bd1d6e2", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-code-not-on-every-report-control", "test-digest": "8d6bcb743a7c65c2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7033_rd_forms_85", "test-digest": "d918a04d6f40f777", "shows": ["other-file"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_code_and_control_clauses_85", "test-digest": "cce99ae99f89860d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7033_rd_forms_85", "test-digest": "d918a04d6f40f777", "shows": ["other-file"], "how": "read", "reader": "opus"}]}

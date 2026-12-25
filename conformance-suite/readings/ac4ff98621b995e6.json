@@ -41,5 +41,4 @@
   {"test": "write-lock-phrase-refusal-control", "test-digest": "4c2c5776a77d17c8", "shows": ["f2-lock", "end-write-omitted"], "how": "read", "reader": "opus"},
   {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["integer", "identifier", "page", "end-write-omitted"], "how": "read", "reader": "opus"},
   {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": ["both", "eop"], "how": "read", "reader": "opus"},
-  {"test": "write_from_converts_as_a_move", "test-digest": "11f0d5471de86a65", "shows": ["from-identifier", "from-literal", "end-write-omitted"], "how": "read", "reader": "opus"},
-  {"test": "write_optional_words_and_single_phrases", "test-digest": "4b7415692cf037b4", "shows": ["integer", "identifier", "advancing-omitted", "line-omitted", "eop-order", "at-omitted", "f2-order", "f2-invalid-alone", "f2-not-invalid-alone", "f2-key-omitted", "f2-retry", "f2-lock"], "how": "read", "reader": "opus"}]}
+  {"test": "write_from_converts_as_a_move", "test-digest": "11f0d5471de86a65", "shows": ["from-identifier", "from-literal", "end-write-omitted"], "how": "read", "reader": "opus"}]}

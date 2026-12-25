@@ -5,5 +5,4 @@
   {"id": "dyn-table", "text": "dynamic-capacity tables at current capacity", "observable": "yes", "restricts": "no"},
   {"id": "dyn-table-each", "text": "the lengths of all dynamic-capacity tables of the group, each of several", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "length_of_a_group_with_a_dynamic_table", "test-digest": "0992f19e7dadf231", "shows": ["fixed", "dyn-item", "dyn-table", "dyn-table-each"], "how": "read", "reader": "opus"},
   {"test": "suite14_length_dynamic_item_in_table_and_group", "test-digest": "cc983dfd07dc9de1", "shows": ["fixed", "dyn-item"], "how": "read", "reader": "opus"}]}

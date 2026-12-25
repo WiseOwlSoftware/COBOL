@@ -4,5 +4,4 @@
   {"id": "dynamic", "text": "so may they with dynamic access", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_51_4-39", "test-digest": "838aa12765146658", "shows": ["dynamic"], "how": "read", "reader": "opus"},
-  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["random"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": ["dynamic"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["random"], "how": "read", "reader": "sonnet"}]}

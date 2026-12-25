@@ -21,7 +21,6 @@
   {"test": "c13r-line-paged-integer-1-beyond-limit-flagged", "test-digest": "c2fab8653165a128", "shows": ["region-integer-1"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-integer-2-beyond-limit-flagged", "test-digest": "d6946a1ea740ea89", "shows": ["region-integer-2"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-line-above-upper-limit-flagged", "test-digest": "c54b8ef06b58a8ba", "shows": ["region-above"], "how": "read", "reader": "opus"},
-  {"test": "c13r-line-paged-line-below-lower-limit-flagged", "test-digest": "919003ccd8fee97f", "shows": ["region-below"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-page-footing-region-flagged", "test-digest": "c51f12ae4e0a441b", "shows": ["region-pf"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-page-heading-region-flagged", "test-digest": "7c05a67c9b3229cf", "shows": ["region-ph"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-relative-line-past-lower-limit-flagged", "test-digest": "2488804dac4dccc9", "shows": ["region-integer-2"], "how": "read", "reader": "opus"},

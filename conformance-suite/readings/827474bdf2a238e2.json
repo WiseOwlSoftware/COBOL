@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-30", "test-digest": "389fb6ccde875011", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_flow_search_set_capacity", "test-digest": "eb2f231a7f25610e", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_9_39_4-30", "test-digest": "389fb6ccde875011", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

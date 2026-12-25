@@ -2,5 +2,4 @@
  "parts": [
   {"id": "size", "text": "the size of a data transfer for each device", "observable": "implementor", "restricts": "no", "clause": "§1985:VI.6.5.4", "quote": "The implementor will define, for each hardware device, the size of a data transfer."}],
  "pairs": [
-  {"test": "g85_z06", "test-digest": "dbd03121550de873", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w85_l1_display_transfer_size", "test-digest": "bc6a1dd7fa113dc3", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g85_z06", "test-digest": "dbd03121550de873", "shows": [], "how": "read", "reader": "opus"}]}

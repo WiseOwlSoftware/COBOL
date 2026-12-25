@@ -8,7 +8,6 @@
   {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
   {"id": "format-2-accepted", "text": "format 2: 31 digit positions are accepted with the LOCALE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_38_3-11", "test-digest": "7cb919fe06e26573", "shows": ["numeric-zero"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_2-9", "test-digest": "4763fc5d2d418f56", "shows": ["edited-zero"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_2-9-control", "test-digest": "ccb5b15253bcd16d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-32-digits-edited-flagged", "test-digest": "c1d15fde444249b0", "shows": ["edited"], "how": "read", "reader": "opus"},

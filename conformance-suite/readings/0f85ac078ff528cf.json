@@ -15,5 +15,4 @@
   {"test": "suite14-currency-symbol-numeric-literal", "test-digest": "a846373dd8f150e0", "shows": ["kind"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-symbol-two-characters", "test-digest": "1b3b07fa99cdfd65", "shows": ["single"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-symbol-zero-length", "test-digest": "306a87cf1aaffb14", "shows": ["single"], "how": "read", "reader": "opus"},
-  {"test": "suite14_currency_string_with_symbol", "test-digest": "06ec2263d25078f8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_currency_strings_and_symbols", "test-digest": "e58662ba815f9e7e", "shows": [], "how": "read", "reader": "opus"}]}

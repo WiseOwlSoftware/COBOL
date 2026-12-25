@@ -12,7 +12,6 @@
   {"id": "zero", "text": "0 when argument-1 conforms", "observable": "yes", "restricts": "no"},
   {"id": "error", "text": "otherwise the character position in error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_94_4-1", "test-digest": "dda8e0c57b952e84", "shows": ["anum1", "zero", "error"], "how": "read", "reader": "opus"},
   {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["anum1", "error"], "how": "read", "reader": "opus"},
   {"test": "suite14_test_numval_c_national_currency", "test-digest": "632d692eae6983a5", "shows": ["nat1", "nat2", "zero", "error"], "how": "read", "reader": "opus"},
   {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["anum1", "anum2", "t-int", "error"], "how": "read", "reader": "opus"},

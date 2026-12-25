@@ -16,6 +16,5 @@
   {"test": "use-exception-object-entered-by-go-to", "test-digest": "06b145fc1142d752", "shows": ["format-4"], "how": "read", "reader": "opus"},
   {"test": "use-goto-across-declarative-sections", "test-digest": "d099e0642b2811e2", "shows": ["other-declarative"], "how": "read", "reader": "opus"},
   {"test": "use-outside-declaratives-refusal-control", "test-digest": "27ebaacace422552", "shows": ["perform"], "how": "read", "reader": "opus"},
-  {"test": "use-references-each-format-control", "test-digest": "7920501a3b1f250c", "shows": ["perform"], "how": "read", "reader": "opus"},
   {"test": "use-reporting-entered-by-go-to", "test-digest": "06763f2b6aab4c0a", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "w85_pb362_declaratives_reference_boundary", "test-digest": "7dfd6d4a3040e466", "shows": ["perform"], "how": "read", "reader": "opus"}]}

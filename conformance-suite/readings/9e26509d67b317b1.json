@@ -8,7 +8,6 @@
   {"id": "usage-national", "text": "an elementary item of usage national is accepted", "observable": "yes", "restricts": "no"},
   {"id": "formats-2-3-4", "text": "ALL FORMATS; Identifier-1 shall reference (formats 2 3 4)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-VI_6_18_3-1", "test-digest": "58e9834c6fb163da", "shows": ["alphanumeric-group", "display"], "how": "read", "reader": "opus"},
   {"test": "inspect-binary-item", "test-digest": "c7c7db5f0da6a948", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "inspect-computational-item-converting", "test-digest": "cfc7ce0fd4588b7d", "shows": ["usage", "formats-2-3-4"], "how": "read", "reader": "opus"},
   {"test": "inspect-computational-item-replacing", "test-digest": "f49b4ca5b0a2043c", "shows": ["usage", "formats-2-3-4"], "how": "read", "reader": "opus"},

@@ -1,5 +1,4 @@
 {"rule-digest": "192ffcb56e9fb65d",
  "parts": [
   {"id": "rule", "text": "argument-1 - (argument-2 * FUNCTION INTEGER (argument-1 / argument-2))", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "g85_bf41_01", "test-digest": "6dd087cb92e19321", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

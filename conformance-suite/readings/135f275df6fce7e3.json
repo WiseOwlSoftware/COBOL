@@ -22,7 +22,6 @@
   {"id": "restart", "text": "f: after a match the comparison cycle starts again with the first operand of the REPLACING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-7_1_2_3-10", "test-digest": "8b20b861e3cb1e71", "shows": ["order", "case-equivalent"], "how": "read", "reader": "opus"},
-  {"test": "copy_replacing_matching_items", "test-digest": "74e42f8a47efb175", "shows": ["partial", "deleted", "separator-comma", "separator-semicolon", "concatenation", "case-equivalent", "case-of-literals", "quotation", "doubled", "national-literals", "directive", "case-of-national-literals", "separators-in-pseudo-text-1", "concatenation-operand-alone", "no-rescan", "restart"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-pseudo-text-mode", "test-digest": "1a96c82c2fcd8e95", "shows": ["order", "debugging"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-debugging-pseudo-text-no-mode", "test-digest": "c368a44f832a96b7", "shows": ["order", "debugging"], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-match-items", "test-digest": "846662f6594ad284", "shows": ["order", "partial", "separator-comma", "concatenation", "quotation", "doubled", "directive", "concatenation-operand-alone"], "how": "read", "reader": "opus"},

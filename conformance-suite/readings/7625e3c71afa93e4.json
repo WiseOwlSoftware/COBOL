@@ -4,5 +4,4 @@
   {"id": "not-invalid", "text": "with NOT INVALID KEY, to its imperative-statement and then to the end of the statement", "observable": "yes", "restricts": "no"},
   {"id": "transfer", "text": "an explicit transfer of control in it follows the rules of that statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "e85-not-phrase-branches-away", "test-digest": "801f406c347fc543", "shows": ["transfer"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["end", "not-invalid"], "how": "read", "reader": "opus"}]}
+  {"test": "e85-not-phrase-branches-away", "test-digest": "801f406c347fc543", "shows": ["transfer"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,4 @@
 {"rule-digest": "3d5701c0a8e7b666",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:8.4.2.14.2 SR2", "quote": "Qualification requirements for PAGE-COUNTER and LINE-COUNTER are defined by 8.4.1.1, Qualification."}],
- "pairs": [
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": [], "how": "read", "reader": "opus"}]}
+ "pairs": []}

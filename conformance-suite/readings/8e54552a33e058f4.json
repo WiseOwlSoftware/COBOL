@@ -7,7 +7,6 @@
   {"id": "implicit", "text": "an item implicitly alphanumeric, a group item, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5119_odo_object_changed_by_statement", "test-digest": "17eb52f7257fb27b", "shows": ["implicit"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": [], "how": "read", "reader": "opus"},
   {"test": "unstring-delimiter-in-numeric-85", "test-digest": "764b1a2793aa88c3", "shows": ["identifier-5"], "how": "read", "reader": "opus"},
   {"test": "unstring-delimiter-numeric-85", "test-digest": "07316debc9996609", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "unstring-operands-refusal-control-85", "test-digest": "bbfcfa26eee483f1", "shows": [], "how": "read", "reader": "opus"},

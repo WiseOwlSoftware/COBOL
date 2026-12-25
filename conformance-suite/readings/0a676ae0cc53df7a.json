@@ -12,7 +12,6 @@
   {"test": "figurative_constants_in_a_national_context", "test-digest": "38f72be9828b5d1d", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "figurative_in_national_context", "test-digest": "eef99ee196e3bec3", "shows": ["national", "alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "figuratives_of_special_names_are_native", "test-digest": "0e0085987d516db8", "shows": ["national", "alphanumeric", "format-4"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf02_03", "test-digest": "a5a2f5fb32f55075", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "high_value_of_the_program_sequence", "test-digest": "9c1d9a1241808c07", "shows": ["national", "alphanumeric", "format-3"], "how": "read", "reader": "opus"},
   {"test": "move_all_symbolic_character", "test-digest": "ac976f495623e90b", "shows": ["national", "alphanumeric", "format-7"], "how": "read", "reader": "opus"},

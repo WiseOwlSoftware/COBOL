@@ -6,7 +6,6 @@
   {"id": "divide", "text": "division is performed to 34 digits, rounded", "observable": "yes", "restricts": "no"},
   {"id": "unary", "text": "unary plus and minus keep and invert the sign", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "082c72cf922dc61e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c19_multiply_standard_decimal", "test-digest": "a4a18fbebe298387", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["add"], "how": "read", "reader": "opus"},
   {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["add"], "how": "read", "reader": "opus"},

@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "pb1402-not-an-annex-b-character", "test-digest": "2349ac2417761995", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1402_extended_letters_2023", "test-digest": "d9226e717e6af087", "shows": ["extended-letters"], "how": "read", "reader": "opus"},
-  {"test": "pb4234-underscore-inside-a-word", "test-digest": "a3f90aff8774d184", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "word_of_basic_letters", "test-digest": "ab5f172f2d8f51cd", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb4234-underscore-inside-a-word", "test-digest": "a3f90aff8774d184", "shows": [], "how": "read", "reader": "opus"}]}

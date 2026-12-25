@@ -10,7 +10,5 @@
   {"test": "g2opr04-factory-property-sender-no-get-control", "test-digest": "ce55d6846fce67eb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2opr06-instance-property-sender-no-get", "test-digest": "428669eeabd32302", "shows": ["instance"], "how": "read", "reader": "opus"},
   {"test": "g2opr06-instance-property-sender-no-get-control", "test-digest": "78d723ac00be6d9b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "property-with-no-get-added-to", "test-digest": "5606176e36276c1b", "shows": ["sending-and-receiving"], "how": "read", "reader": "opus"},
-  {"test": "property-with-no-get-added-to-control", "test-digest": "dfb841f80662f93f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "property-without-get-is-added-to", "test-digest": "c2478b6970888749", "shows": ["sending-and-receiving"], "how": "read", "reader": "opus"},
   {"test": "property-without-get-is-added-to-control", "test-digest": "f60ef1e95425eb4e", "shows": [], "how": "read", "reader": "opus"}]}

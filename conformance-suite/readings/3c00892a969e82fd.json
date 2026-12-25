@@ -27,7 +27,6 @@
   {"id": "all-end-search", "text": "format 2: END-SEARCH, and END-SEARCH left out", "observable": "yes", "restricts": "no"},
   {"id": "archaic", "text": "NEXT SENTENCE is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_34_3-4", "test-digest": "1852cfdb4b4ce13e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_34_2-7", "test-digest": "f3db11e5fd33214e", "shows": ["when-condition"], "how": "read", "reader": "opus"},
   {"test": "FMT-14_9_37_2", "test-digest": "727beb9a28fcbe36", "shows": ["varying-identifier", "no-varying", "serial-end", "several-when", "serial-end-search", "equal-sign", "when-literal"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_38_3-7", "test-digest": "b553db3a1750cb83", "shows": ["varying-index"], "how": "read", "reader": "opus"},
@@ -35,5 +34,4 @@
   {"test": "archaic-2002-next-sentence-search-control", "test-digest": "85f1e779ff3e081b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf15_07", "test-digest": "5cea9c404841a273", "shows": ["varying-identifier", "varying-index", "serial-end", "serial-end-search"], "how": "read", "reader": "opus"},
   {"test": "pb5723_search_next_sentence_archaic", "test-digest": "98017c07131f1f40", "shows": ["no-varying", "serial-end", "serial-next", "serial-no-end-search"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_search_forms_85", "test-digest": "81177519eb152711", "shows": ["no-varying", "serial-end", "serial-no-at", "serial-no-end", "several-when", "serial-next", "serial-end-search", "serial-no-end-search", "all-end", "all-no-end", "equal-words", "equal-sign", "when-identifier", "when-literal", "when-expression", "when-condition", "and-literal", "and-identifier", "and-expression", "and-condition", "all-next", "all-end-search"], "how": "read", "reader": "opus"},
-  {"test": "pb7198_search_all_conditions_85", "test-digest": "81bdcfde25b92af4", "shows": ["and-literal", "and-repeated"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7030_search_forms_85", "test-digest": "81177519eb152711", "shows": ["no-varying", "serial-end", "serial-no-at", "serial-no-end", "several-when", "serial-next", "serial-end-search", "serial-no-end-search", "all-end", "all-no-end", "equal-words", "equal-sign", "when-identifier", "when-literal", "when-expression", "when-condition", "and-literal", "and-identifier", "and-expression", "and-condition", "all-next", "all-end-search"], "how": "read", "reader": "opus"}]}

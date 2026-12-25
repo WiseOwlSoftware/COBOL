@@ -7,5 +7,4 @@
   {"test": "cd-entry-refusal-control-input-names", "test-digest": "a6b72fa1ebc1553a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-input-duplicate-name", "test-digest": "ce3abd9706671069", "shows": ["unique"], "how": "read", "reader": "opus"},
   {"test": "cd-same-data-names-in-two-entries", "test-digest": "31763003e9f8a4a7", "shows": ["other-entry"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "59f6f491c293427e", "shows": ["filler"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": [], "how": "read", "reader": "opus"}]}

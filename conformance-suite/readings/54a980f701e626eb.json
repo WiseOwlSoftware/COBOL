@@ -21,5 +21,4 @@
   {"test": "g2_write_sequential_lock_phrase_manual", "test-digest": "aa4e00e928c41641", "shows": ["eop", "lock", "lock-word"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_indexed_relative_2002", "test-digest": "585b64aafc195544", "shows": ["record", "invalid"], "how": "read", "reader": "opus"},
   {"test": "pb5620_write_eop_before_lock_2002", "test-digest": "72874e9c0bb914d3", "shows": ["record", "eop", "retry", "lock"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["record", "invalid", "invalid-word"], "how": "read", "reader": "opus"},
   {"test": "write_random_with_each_retry_phrase", "test-digest": "c588f5c85127f71a", "shows": ["retry"], "how": "read", "reader": "opus"}]}

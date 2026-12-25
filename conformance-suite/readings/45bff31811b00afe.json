@@ -9,7 +9,6 @@
  "pairs": [
   {"test": "2002-GR-8_4_2_2_3-5", "test-digest": "71d960f988ffa002", "shows": ["argument-values"], "how": "read", "reader": "opus"},
   {"test": "function_that_is_not_found", "test-digest": "9f183bdeefac4146", "shows": ["not-found"], "how": "read", "reader": "opus"},
-  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["declarative"], "how": "read", "reader": "opus"},
   {"test": "pb1422_function_argument_exception_no_activation", "test-digest": "f58b9b7ab3e3d8a0", "shows": ["argument-exception"], "how": "read", "reader": "opus"},
   {"test": "pb8330_no_function_is_activated", "test-digest": "df1c8d218198725c", "shows": ["argument-exception", "declarative"], "how": "read", "reader": "opus"},
   {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["argument-exception"], "how": "read", "reader": "opus"},

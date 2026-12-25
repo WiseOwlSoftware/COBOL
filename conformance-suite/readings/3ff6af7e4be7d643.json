@@ -5,7 +5,6 @@
  "pairs": [
   {"test": "2002-RV-15_5-T22_10", "test-digest": "2e1f4611758664e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_10_3-1", "test-digest": "204548ad5f22f346", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "AR-15_11_3-1", "test-digest": "94becbd67bfa9098", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_20_3-1", "test-digest": "c8c628fdf60998d2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_34_3-1", "test-digest": "98789621c73deaaa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_35_3-1", "test-digest": "2151ae2c9ea3cbb3", "shows": [], "how": "read", "reader": "opus"},
@@ -17,7 +16,6 @@
   {"test": "AR-15_75_3-1", "test-digest": "a814f3507a9f236e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_76_3-1", "test-digest": "b7d7fe28713bd669", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_7_3-1", "test-digest": "f03b34da88b76c89", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "AR-15_86_3-1", "test-digest": "bf487ba922ca83dc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_8_3-1", "test-digest": "94b3a3279bf81ea9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_98_3-1", "test-digest": "02ea864b5f45b408", "shows": [], "how": "read", "reader": "opus"},
   {"test": "AR-15_9_3-1", "test-digest": "dab14110c9879d8e", "shows": [], "how": "read", "reader": "opus"},

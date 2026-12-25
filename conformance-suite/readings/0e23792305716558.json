@@ -2,7 +2,6 @@
  "parts": [
   {"id": "value", "text": "the value is SQRT(VARIANCE(argument-list))", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_86_3-1", "test-digest": "e990a9f92a1753c2", "shows": ["value"], "how": "read", "reader": "sonnet"},
   {"test": "pb116_sqrt_standard_decimal", "test-digest": "06ca4739c6c5f436", "shows": ["value"], "how": "read", "reader": "sonnet"},
   {"test": "pb4111_variance_family_standard_decimal", "test-digest": "39691da97a13d88c", "shows": ["value"], "how": "read", "reader": "sonnet"},
   {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

@@ -3,5 +3,4 @@
   {"id": "value", "text": "the approximation of the arccosine", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "at least zero and at most pi", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "trig_log_arc_and_annuity_to_five_decimals", "test-digest": "5d025b5f97bc8462", "shows": ["value", "range"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["value", "range"], "how": "read", "reader": "opus"}]}
+  {"test": "trig_log_arc_and_annuity_to_five_decimals", "test-digest": "5d025b5f97bc8462", "shows": ["value", "range"], "how": "read", "reader": "opus"}]}

@@ -9,7 +9,6 @@
   {"test": "2002-SR-8_4_5_2-1", "test-digest": "e2fbc9456d2adc18", "shows": ["container"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_2-1-2", "test-digest": "028d1a43cd28e1b3", "shows": ["container"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_4_5_2-1", "test-digest": "87900ee5ee1b75fc", "shows": ["container", "itself-not-recursive"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-8_4_5_2-1-2", "test-digest": "41b4790ebd6a2797", "shows": ["container", "two-levels-up"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_3-1", "test-digest": "0fc30fdd50fde6e9", "shows": ["container"], "how": "read", "reader": "opus"},
   {"test": "contained-program-called-by-its-sibling", "test-digest": "a6aa750c68a486bb", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "contained-program-called-by-its-sibling-control", "test-digest": "74bef3e6035cc58a", "shows": ["container"], "how": "read", "reader": "opus"},

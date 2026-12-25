@@ -16,5 +16,4 @@
   {"test": "use-exception-condition-refers-to-nondeclarative", "test-digest": "fa75bf4179e7f40a", "shows": ["format-3"], "how": "read", "reader": "opus"},
   {"test": "use-exception-object-refers-to-nondeclarative", "test-digest": "95ccde3f2d474dee", "shows": ["format-4"], "how": "read", "reader": "opus"},
   {"test": "use-outside-declaratives-refusal-control", "test-digest": "27ebaacace422552", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "use-references-each-format-control", "test-digest": "7920501a3b1f250c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "use-reporting-refers-to-nondeclarative", "test-digest": "33da848cefb2dbc0", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

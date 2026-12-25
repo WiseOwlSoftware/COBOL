@@ -3,7 +3,6 @@
   {"id": "rule", "text": "the procedures may lie totally within non-independent segments", "observable": "yes", "restricts": "no"},
   {"id": "partly", "text": "a procedure partly in a non-independent and partly in an independent segment is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-XVI_3_3_3-1", "test-digest": "40f28080ec810a61", "shows": ["partly"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-1-control", "test-digest": "b1526c88681f3489", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-L2_1", "test-digest": "4f396bd63c2e4b2f", "shows": ["partly"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-L2_1-control", "test-digest": "1457784139215dd8", "shows": ["rule"], "how": "read", "reader": "opus"},

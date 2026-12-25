@@ -8,5 +8,4 @@
   {"test": "2002-AR-15_42_2-1", "test-digest": "7ea770d74732b3af", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "AR-15_53_3-1", "test-digest": "e839b2fc74e3f7de", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "locale-time-of-a-numeric-item", "test-digest": "5d88bb0fe3469794", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "locale_date_and_time_take_eight_and_six_characters", "test-digest": "f9cb36cc1ddf2771", "shows": ["alphanumeric", "national", "length"], "how": "read", "reader": "opus"},
   {"test": "locale_function_arguments_control", "test-digest": "a5f79681d471f730", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

@@ -8,7 +8,6 @@
   {"id": "each", "text": "those of each of several files are", "observable": "yes", "restricts": "no"},
   {"id": "size-occurs", "text": "the size, regardless of the DEPENDING ON item of an OCCURS clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XI_4_4_4-9", "test-digest": "2a0420ebef20f584", "shows": ["transferred", "closed"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-duplicates-order-of-using", "test-digest": "c716a026fa33a19d", "shows": ["transferred", "each"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-using-absent-file-use", "test-digest": "eeb68c3bd5e0f489", "shows": ["use"], "how": "read", "reader": "opus"},

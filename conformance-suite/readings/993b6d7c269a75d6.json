@@ -2,5 +2,4 @@
  "parts": [
   {"id": "comma", "text": "comma separator with DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-15_3_1_2_1_2-p4", "test-digest": "dd1e983cebb82c77", "shows": ["comma"], "how": "read", "reader": "sonnet"},
   {"test": "time_format_decimal_point_is_comma", "test-digest": "e48e7f1ef3e5989d", "shows": ["comma"], "how": "read", "reader": "sonnet"}]}

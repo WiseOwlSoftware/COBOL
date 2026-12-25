@@ -54,5 +54,4 @@
   {"test": "sharing_clause_each_mode", "test-digest": "12e4b977a6c6ab9c", "shows": ["lock-sharing", "sharing-bare"], "how": "read", "reader": "opus"},
   {"test": "suite14_file_control_optional_words", "test-digest": "80957424bc6039a1", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "suite23_assign_using_data_item", "test-digest": "4cb3409bcfc6a153", "shows": ["assign-using"], "how": "read", "reader": "opus"},
-  {"test": "suite23_suppress_when_literals", "test-digest": "2636428c08d254a7", "shows": ["indexed"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["to-omitted", "indexed"], "how": "read", "reader": "opus"}]}

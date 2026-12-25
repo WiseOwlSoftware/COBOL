@@ -6,5 +6,4 @@
   {"id": "order", "text": "more than one, in any order, DATA optional", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "format_roundtrip_bit", "test-digest": "02bdc8681bc615d8", "shows": ["bit"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2-format-any-order-data-omitted", "test-digest": "a44d9c622b0bee1f", "shows": ["character", "numeric", "order"], "how": "read", "reader": "sonnet"},
   {"test": "pb8241_format_restores_signed_values", "test-digest": "c42b2c13d3b8678d", "shows": ["character", "numeric", "order"], "how": "read", "reader": "sonnet"}]}

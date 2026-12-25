@@ -7,5 +7,4 @@
   {"id": "phrases", "text": "SIZE ERROR, NOT SIZE ERROR, END-SUBTRACT", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_26_2", "test-digest": "078ac78ae50bf747", "shows": ["from", "giving", "corresponding", "phrases"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_26_4-5", "test-digest": "0070b0e77dbe01d6", "shows": ["receivers"], "how": "read", "reader": "opus"},
   {"test": "pb7030_subtract_size_error_forms_85", "test-digest": "aa1f523551c27e59", "shows": ["from", "phrases"], "how": "read", "reader": "opus"}]}

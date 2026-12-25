@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "AR-15_40_3-6", "test-digest": "8acc25e8319bac51", "shows": ["offset"], "how": "read", "reader": "opus"},
   {"test": "formatted-datetime-with-an-offset-for-a-local-format", "test-digest": "c9a2130f3341d6ad", "shows": ["ref"], "how": "read", "reader": "opus"},
-  {"test": "formatted_date_and_time_arguments_control", "test-digest": "87cc4d8a394f1e52", "shows": ["utc"], "how": "read", "reader": "opus"},
-  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "1eb42a769e047776", "shows": ["utc", "offset"], "how": "read", "reader": "opus"}]}
+  {"test": "formatted_date_and_time_arguments_control", "test-digest": "87cc4d8a394f1e52", "shows": ["utc"], "how": "read", "reader": "opus"}]}

@@ -5,5 +5,4 @@
   {"id": "limits", "text": "too large and too small are the limits of decimal128 format", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-8_8_1_5_1-p2", "test-digest": "c8b7fd16f7ff0b9b", "shows": ["overflow", "underflow", "limits"], "how": "read", "reader": "opus"},
-  {"test": "pb145_pow_range", "test-digest": "afb137152730e248", "shows": ["overflow", "underflow"], "how": "read", "reader": "opus"},
-  {"test": "pb145_round_prohib", "test-digest": "77e59bd69584d96c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb145_pow_range", "test-digest": "afb137152730e248", "shows": ["overflow", "underflow"], "how": "read", "reader": "opus"}]}

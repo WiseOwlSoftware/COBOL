@@ -25,5 +25,4 @@
   {"test": "rewrite-file-bit-subscript-identifier", "test-digest": "a8425688092db453", "shows": ["subscript"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-bit-subscript-identifier-control", "test-digest": "1b9335ab7cb1dd71", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-bit-subscript-later-operand", "test-digest": "bb02385ca311b220", "shows": ["subscript", "all-operands-a-later-one-wrong"], "how": "read", "reader": "opus"},
-  {"test": "write-file-bit-subscript-later-operand", "test-digest": "9f4dfad4669abaa3", "shows": ["subscript", "all-operands-a-later-one-wrong"], "how": "read", "reader": "opus"},
-  {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "write-file-bit-subscript-later-operand", "test-digest": "9f4dfad4669abaa3", "shows": ["subscript", "all-operands-a-later-one-wrong"], "how": "read", "reader": "opus"}]}

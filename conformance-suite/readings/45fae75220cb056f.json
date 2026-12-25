@@ -4,5 +4,4 @@
   {"id": "extended", "text": "an extended offset time format: 23 accepted, 24 rejected", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "offset_hours_bounds", "test-digest": "f570dccc22194e42", "shows": ["basic", "extended"], "how": "read", "reader": "opus"},
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "b0fe58210900a1f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": [], "how": "read", "reader": "opus"}]}

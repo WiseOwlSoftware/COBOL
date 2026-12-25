@@ -14,7 +14,6 @@
   {"test": "pb354-start-operand-outside-record-control", "test-digest": "f61e5f7b347b8467", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-too-long", "test-digest": "d548562b185e9fe1", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "pb354-start-operand-too-long-control", "test-digest": "735ffb5adc8cf5ee", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "start-operand-alphanumeric-edited", "test-digest": "e1bb0231417d08a3", "shows": ["category"], "how": "read", "reader": "opus"},
   {"test": "start-operand-alphanumeric-edited-control", "test-digest": "ef075a2bc4faaade", "shows": [], "how": "read", "reader": "opus"},
   {"test": "start-operand-not-leftmost", "test-digest": "6c3e9b2bbbe54118", "shows": ["leftmost"], "how": "read", "reader": "opus"},

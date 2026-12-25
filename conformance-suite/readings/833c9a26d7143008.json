@@ -9,8 +9,6 @@
   {"id": "format-4-accepted", "text": "format 4: the KEY phrase for a data item of another class is accepted", "observable": "yes", "restricts": "no", "open-at": ["2002"], "clause": "§2002:13.16.36.3 GR7", "quote": "The value of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the entry.", "reason": "The dynamic-capacity table (format 4) is of 2014. At 2002 a table whose number of occurrences varies is of format 2, and rules 3 to 8 stand under FORMATS 1 AND 2."}],
  "pairs": [
   {"test": "2002-SR-13_16_36_2-8-legal", "test-digest": "21c2385e4d7871d7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2014-FMT-13_18_38_1-2", "test-digest": "a8429b27fb2e632a", "shows": ["format-4-accepted"], "how": "read", "reader": "opus"},
-  {"test": "SR-13_18_38_3-2", "test-digest": "3ba3efabd20dbc57", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-class-boolean", "test-digest": "984d4ff9e47ad2b5", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-class-boolean-control", "test-digest": "cf9fae7dd10be9ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-class-object", "test-digest": "a75dab9d79ccf394", "shows": ["object"], "how": "read", "reader": "opus"},

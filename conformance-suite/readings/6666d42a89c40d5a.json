@@ -23,7 +23,6 @@
  "pairs": [
   {"test": "cce-abbreviated-relation", "test-digest": "b201812defcddc91", "shows": ["abbreviated"], "how": "read", "reader": "opus"},
   {"test": "cce-alphanumeric-and-national-literal", "test-digest": "7ce6d135997be15a", "shows": ["category-national"], "how": "read", "reader": "opus"},
-  {"test": "cce-alphanumeric-literal-and-national-literal", "test-digest": "d5c9f9f743dfe80c", "shows": ["category-national"], "how": "read", "reader": "opus"},
   {"test": "cce-arithmetic-expression-and-alphanumeric-literal", "test-digest": "8ba22542fb367743", "shows": ["category-of-expression"], "how": "read", "reader": "opus"},
   {"test": "cce-boolean-expression-and-numeric-literal", "test-digest": "4b51e5a900c6ee54", "shows": ["category-of-expression"], "how": "read", "reader": "opus"},
   {"test": "cce-class-condition", "test-digest": "d8cfd1af19c9cc29", "shows": ["one-of"], "how": "read", "reader": "opus"},

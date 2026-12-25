@@ -4,6 +4,5 @@
   {"id": "group", "text": "a group item is accepted", "observable": "yes", "restricts": "no"},
   {"id": "display", "text": "an elementary item of USAGE DISPLAY of any category is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-VI_6_18_3-1", "test-digest": "58e9834c6fb163da", "shows": ["group", "display"], "how": "read", "reader": "opus"},
   {"test": "inspect-identifier-1-computational", "test-digest": "cf363db6a6ac72c2", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "inspect-identifier-1-computational-control", "test-digest": "03789e38788a81c6", "shows": ["display"], "how": "read", "reader": "opus"}]}
