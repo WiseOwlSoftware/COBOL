@@ -208,8 +208,9 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-30 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.43-STRING/pb88-string-into-refmod`
 - `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4`
 - `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4-control`
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`

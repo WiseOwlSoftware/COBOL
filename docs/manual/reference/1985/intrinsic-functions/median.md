@@ -96,7 +96,7 @@ No diagnostic's descriptor cites a rule of this entry.
 <!-- generated:proven-by -->
 5 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/median-alphanumeric-argument`
+- `conformance-suite/cases/15.61-MEDIAN-function/median-alphanumeric-argument`
 - `conformance-suite/cases/A.2.25@1985-MEDIAN-FUNCTION/1989-GR-A_2_25_1-p1`
 - `conformance-suite/cases/A.2.25@1985-MEDIAN-FUNCTION/g85_bf05_06`
 - `conformance-suite/cases/A.2.25@1985-MEDIAN-FUNCTION/g85_bf40_03`

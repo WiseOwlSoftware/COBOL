@@ -785,10 +785,10 @@ internal sealed partial class PlaceTree
     /// <summary>⛔ THE OPERANDS A STATEMENT REFERENCES BEFORE IT READS OR STORES ANYTHING THROUGH THEM. A statement's own read or store of an operand is the reference in every
     /// other case (<see cref="Read"/>'s sending accessor, <see cref="Write"/>'s receiving one). Two kinds of statement need the element first: an activation passes the storage
     /// on, which the activated element may never touch, while the operands are evaluated before control is transferred (§2023:14.9.4.4 GR3a, §2023:14.9.23.4 GR7a,
-    /// §2023:8.4.3.2.4 GR6a); and STRING keeps the positions of identifier-3 it does not write (§2023:14.9.43.4 GR7), so it reads an operand that is only received into
-    /// (§2023:14.9.43.3 SR10). Each statement of this list references the dynamic-capacity table element of one operand; an operand in no such table contributes nothing.
+    /// §2023:8.4.3.2.4 GR6a); and a statement may read an operand that is only received into: STRING keeps the positions of identifier-3 it does not write (§2023:14.9.43.4
+    /// GR7, §2023:14.9.43.3 SR10), and SET leaves a conditional variable of length zero unchanged (§2023:14.9.39.4 GR6, GR7). Each statement of this list references the dynamic-capacity table element of one operand; an operand in no such table contributes nothing.
     /// <list type="bullet">
-    ///   <item><see cref="AccessDir.Receiving"/>: identifier-3 of a STRING, and a BY REFERENCE argument and the returning item of a CALL or an INVOKE (§2023:14.9.4.3 SR5, SR9;
+    ///   <item><see cref="AccessDir.Receiving"/>: identifier-3 of a STRING, a dynamic-length conditional variable of a SET, and a BY REFERENCE argument and the returning item of a CALL or an INVOKE (§2023:14.9.4.3 SR5, SR9;
     ///     §2023:14.9.23.3 SR20, SR22). §2023:8.5.1.9.3 creates the element past the current capacity, and passing the expected capacity is EC-BOUND-OVERFLOW (§2023:8.5.1.9.6
     ///     GR1), raised under this statement's checking.</item>
     ///   <item><see cref="AccessDir.Sending"/>: the argument of a function (docs/conformance D-DYNREF): an element past the current capacity is EC-BOUND-SUBSCRIPT

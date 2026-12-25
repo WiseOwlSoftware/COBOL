@@ -150,7 +150,7 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 ## Proven by
 
 <!-- generated:proven-by -->
-45 conformance-suite test(s) name a rule of this entry in their header:
+47 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.9-Reserved-words/reserved-word-divide-as-data-name`
 - `conformance-suite/cases/8.9-Reserved-words/reserved-word-evaluate-as-data-name`
@@ -184,6 +184,8 @@ OVER LIMIT (SPECIAL CHARACTER WORD)
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-every-85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-function-85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-message-as-data-name`
+- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-page-counter-85`
+- `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-page-counter-85-control`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-position-85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-printing-85`
 - `conformance-suite/cases/IV.8@1985-COBOL-RESERVED-WORDS/reserved-word-purge-85`
