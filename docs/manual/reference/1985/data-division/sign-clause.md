@@ -234,7 +234,7 @@ last digit, and `LEADING-S` carries it on the first.
 ## Proven by
 
 <!-- generated:proven-by -->
-47 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.52-SIGN/c13r-sign-alphanumeric-item-flagged`
 - `conformance-suite/cases/13.18.52-SIGN/c13r-sign-binary-item-flagged`
@@ -262,6 +262,7 @@ last digit, and `LEADING-S` carries it on the first.
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/r85-code-set-with-overpunched-sign`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-and-usage-of-a-group-and-its-items-85`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-of-a-group-with-a-comp-item-85`
+- `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-of-a-group-with-an-unsigned-comp-item-85`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/sign-of-an-item-of-a-comp-group-85`
 - `conformance-suite/cases/VI.5.12@1985-SIGN-CLAUSE/w85_l1_sign_signed_item_conversion`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/1985-FMT-XIII_3_17_2`
