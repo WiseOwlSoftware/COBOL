@@ -503,9 +503,11 @@ public closed class CobolParserCoreBase : Parser
     /// even when the predicate is reached: a bare <c>LOCALE IS FOO</c> has no locale-name and is not this clause.
     /// </para>
     /// </summary>
-    protected bool localeClauseAhead()
+    protected bool localeClauseAhead() => LocaleClauseAt(1);
+
+    private bool LocaleClauseAt(int at)
     {
-        if (!Word(TokenStream.LT(1), "LOCALE")) return false;
+        if (!Word(TokenStream.LT(at), "LOCALE")) return false;
         // LOCALE <locale-name> [IS] <external-locale-name | literal> — the second token is the locale-name, a WORD,
         // so the '85 implementor-switch shapes `LOCALE IS x` / `LOCALE ON|OFF STATUS …` (IS/ON/OFF are tokens) are
         // excluded. ⚠ NOT edition-gated since T1 (it was, because "SPECIAL-NAMES. LOCALE IS FOO." is a
@@ -513,10 +515,71 @@ public closed class CobolParserCoreBase : Parser
         // no '85 reading at all): recognizing the clause at every edition is what lets the ONE construct gate
         // (special-names-locale-2002, VisitLocaleClause) answer below 2002 with the explanatory introduction
         // diagnostic instead of a parse error at the clause's own literal — the ORDER TABLE precedent.
-        return TokenStream.LT(2) is { } second
+        return TokenStream.LT(at + 1) is { } second
             && second.Type != CobolLexer.IS && second.Type != CobolLexer.ON && second.Type != CobolLexer.OFF
             && second.Type != CobolLexer.DOT && second.Type != TokenConstants.EOF
             && !Word(second, "IS");
+    }
+
+    /// <summary>⛔ A LOCALE CLAUSE OPENS HERE AND ENDS THE LIST BEFORE IT: the left-edge predicate of the SPECIAL-NAMES lists whose
+    /// items are words. LOCALE has no lexer token (<see cref="localeClauseAhead"/>) and IS is an optional word of the clause
+    /// (§2023:12.3.7.2), so nothing in the grammar keeps <c>LOCALE FR "fr-FR"</c> out of them. Where §2023:8.9 reserves LOCALE, the
+    /// word is no user-defined word (§2023:8.3.2.1 SR1) and so no item; at COBOL-85 it may be a symbolic-character.</summary>
+    protected bool localeClauseHere() => LocaleClauseOpensAt(1);
+
+    private bool LocaleClauseOpensAt(int at) => reservedHere("LOCALE") && LocaleClauseAt(at);
+
+    /// <summary>Is a LOCALE clause (<see cref="localeClauseHere"/>) ahead within the run of words that begins here? Then an IS or ARE
+    /// that ends the run is that clause's and not the one of a SYMBOLIC CHARACTERS group.</summary>
+    protected bool localeClauseWithinWords()
+    {
+        for (int i = 1; TokenStream.LT(i) is { } t && (t.Type == CobolLexer.IDENTIFIER || ParserGrammarFacts.IsKeywordNameToken(t.Type)); i++)
+            if (LocaleClauseOpensAt(i)) return true;
+        return false;
+    }
+
+    /// <summary>The left edge of a further operand of the ALPHABET clause's literal-phrase. A word is an operand as a constant-name
+    /// (§2023:13.10.3 SR2), but not where it opens the next SPECIAL-NAMES clause.</summary>
+    protected bool alphabetOperandHere() => !WordOpensNextClause(TokenStream.LA(1) == CobolLexer.COMMA ? 2 : 1, ConstantEntryNames);
+
+    /// <summary>The left edge of locale-name-2 in the ALPHABET clause's LOCALE phrase, which is optional (§2023:12.3.7.2).</summary>
+    protected bool alphabetLocaleNameHere() => !WordOpensNextClause(1, LocaleClauseNames);
+
+    /// <summary>Does the word at LT(<paramref name="at"/>) open a SPECIAL-NAMES clause that has no keyword token of its own: the LOCALE
+    /// clause, or the entry of a switch-name, feature-name or device-name this implementation makes available (§2023:12.3.7.3 SR8),
+    /// whose IS is an optional word? A word the program declares as the name the position takes
+    /// (<paramref name="declared"/>) is that name, whatever system-name it spells.</summary>
+    private bool WordOpensNextClause(int at, HashSet<string> declared)
+        => LocaleClauseOpensAt(at)
+           || TokenStream.LT(at) is { Type: CobolLexer.IDENTIFIER } word && ImplementorNames.Lookup(word.Text) is not null
+              && !declared.Contains(word.Text)
+              && TokenStream.LA(at + 1) is CobolLexer.IDENTIFIER or CobolLexer.IS or CobolLexer.ON or CobolLexer.OFF;
+
+    private HashSet<string>? _localeClauseNames;
+
+    /// <summary>The locale-names the LOCALE clauses declare, read off the whole token stream once: the word after a LOCALE that is not
+    /// the ALPHABET clause's LOCALE phrase, which follows the alphabet-name, its class or IS (§2023:12.3.7.2).</summary>
+    private HashSet<string> LocaleClauseNames
+    {
+        get
+        {
+            if (_localeClauseNames is not null) return _localeClauseNames;
+            var names = new HashSet<string>(CobolNames.Comparer);
+            var tokens = DefaultChannelTokens();
+            for (int i = 2; i < tokens.Count - 1; i++)
+                if (Word(tokens[i], "LOCALE") && tokens[i - 2].Type != CobolLexer.ALPHABET
+                    && tokens[i - 1].Type is not (CobolLexer.IS or CobolLexer.ALPHANUMERIC or CobolLexer.NATIONAL))
+                    names.Add(tokens[i + 1].Text);
+            return _localeClauseNames = names;
+        }
+    }
+
+    /// <summary>The tokens of the whole source the parser reads, without those off the default channel (comments).</summary>
+    private List<IToken> DefaultChannelTokens()
+    {
+        if (TokenStream is not BufferedTokenStream buffered) return [];
+        buffered.Fill();
+        return buffered.GetTokens().Where(t => t.Channel == TokenConstants.DefaultChannel).ToList();
     }
 
     /// <summary>True when <paramref name="keyword"/> is a §2023:8.9 reserved word at the compile edition — the
@@ -1360,16 +1423,12 @@ public closed class CobolParserCoreBase : Parser
         {
             if (_constantEntryNames is not null) return _constantEntryNames;
             var names = new HashSet<string>(CobolNames.Comparer);
-            if (TokenStream is BufferedTokenStream buffered)
-            {
-                buffered.Fill();
-                var tokens = buffered.GetTokens().Where(t => t.Channel == TokenConstants.DefaultChannel).ToList();
-                for (int i = 2; i < tokens.Count; i++)
-                    if (tokens[i].Type == CobolLexer.CONSTANT
-                        && (i + 1 >= tokens.Count || tokens[i + 1].Type != CobolLexer.RECORD)
-                        && tokens[i - 2] is { Type: CobolLexer.INTEGERLIT, Text: "1" or "01" })
-                        names.Add(tokens[i - 1].Text);
-            }
+            var tokens = DefaultChannelTokens();
+            for (int i = 2; i < tokens.Count; i++)
+                if (tokens[i].Type == CobolLexer.CONSTANT
+                    && (i + 1 >= tokens.Count || tokens[i + 1].Type != CobolLexer.RECORD)
+                    && tokens[i - 2] is { Type: CobolLexer.INTEGERLIT, Text: "1" or "01" })
+                    names.Add(tokens[i - 1].Text);
             return _constantEntryNames = names;
         }
     }
