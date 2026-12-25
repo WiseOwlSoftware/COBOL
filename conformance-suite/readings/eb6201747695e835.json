@@ -2,4 +2,8 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb212-set-receiver-noninteger", "test-digest": "93d0d68bf6919484", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_39_3-1", "test-digest": "0879cb130848325a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2set03-set-receiver-index-or-integer", "test-digest": "158b22d5f3e22b1b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb212-set-receiver-noninteger", "test-digest": "93d0d68bf6919484", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb212-set-receiver-noninteger-control", "test-digest": "d9bbecb63ee3cffa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb212_operand_class_screens", "test-digest": "3255da40e7143db8", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,12 @@
 {"rule-digest": "59b65806b21f9033",
  "parts": [
-  {"id": "legal", "text": "a data-name with qualifiers and subscripts refers to the item", "observable": "yes", "restricts": "no"},
-  {"id": "required", "text": "a reference that needs them and has none is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "qualifiers", "text": "a data-name with the qualifiers it needs refers to one item", "observable": "yes", "restricts": "no"},
+  {"id": "subscripts", "text": "with the subscripts it needs", "observable": "yes", "restricts": "no"},
+  {"id": "modifier", "text": "with a reference modifier", "observable": "yes", "restricts": "no"},
+  {"id": "no-qualifier", "text": "a name that needs a qualifier and has none is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "no-subscript", "text": "a name that needs a subscript and has none is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb5924-identifier-qual-subscript-85", "test-digest": "d4816cc45bd42149", "shows": ["legal"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-identifier-subscript-unqualified-85", "test-digest": "83ad4a45d1fb946e", "shows": ["required"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-identifier-qual-subscript-85", "test-digest": "d4816cc45bd42149", "shows": ["qualifiers", "subscripts", "modifier"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-identifier-subscript-unqualified-85", "test-digest": "83ad4a45d1fb946e", "shows": ["no-qualifier"], "how": "read", "reader": "opus"},
+  {"test": "pb5924-identifier-subscript-unqualified-85-control", "test-digest": "af7218d733a90231", "shows": ["qualifiers", "subscripts"], "how": "read", "reader": "opus"},
+  {"test": "table-element-named-without-a-subscript", "test-digest": "ca147ba2db43eaa1", "shows": ["no-subscript"], "how": "read", "reader": "opus"}]}

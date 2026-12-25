@@ -12,6 +12,9 @@
 [INITIATE                       ]
 [UNLOCK                         ]
 [INVOKE                         ]
+[FREE                           ]
+[VALIDATE                       ]
 [EXIT                           ]
+[GOBACK                         ]
 [STOP                           ]
 END

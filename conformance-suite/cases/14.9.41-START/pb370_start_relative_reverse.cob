@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_start_relative_reverse
       *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9,
-      *>     2014-DOC-A.3-33, 2014-GR-14.9.37.3-9]
+      *>     2014-DOC-A.3-33, 2014-GR-14.9.37.3-9, FMT-14.9.41.2]
       *> accept: {from: 2002}
       *> requires: [A.3-39]
       *> source-format: fixed
@@ -43,6 +43,10 @@
       *>   EQ3  KEY = 3: no record 3, so c): INVALID KEY and '23' (the
       *>        one §2023:9.1.13.5 invalid-key value a START can produce).
       *>   LT2  KEY < 2: no record numbered below 2 - c) again.
+      *>   EQ4  KEY = 4: the record 4 is there (a), NOT INVALID KEY alone.
+      *>   GE4  KEY >= 4: 4 itself satisfies it, INVALID and NOT INVALID
+      *>        without the optional word KEY.
+      *>   GE5  KEY >= 5: no record 5, the first number above it is 6.
       *>   NUM  RK is COMP: KEY > RK with RK = 4 compares the NUMBER 4,
       *>        never a character image - 6 again.
        IDENTIFICATION DIVISION.
@@ -133,6 +137,28 @@
                NOT INVALID KEY DISPLAY "LT2 FOUND"
            END-START
            DISPLAY "LT2 " ST
+           MOVE 4 TO RK
+           START FR KEY = RK
+               NOT INVALID KEY DISPLAY "EQ4 FOUND"
+           END-START
+           READ FR NEXT AT END DISPLAY "EQ4 AT END" END-READ
+           MOVE RK TO RK-E
+           DISPLAY "EQ4 " ST " " RK-E " " R-REC
+           MOVE 4 TO RK
+           START FR KEY >= RK
+               INVALID DISPLAY "GE4 INVALID"
+               NOT INVALID DISPLAY "GE4 FOUND"
+           END-START
+           READ FR NEXT AT END DISPLAY "GE4 AT END" END-READ
+           MOVE RK TO RK-E
+           DISPLAY "GE4 " ST " " RK-E " " R-REC
+           MOVE 5 TO RK
+           START FR KEY IS GREATER THAN OR EQUAL TO RK
+               INVALID KEY DISPLAY "GE5 INVALID"
+           END-START
+           READ FR NEXT AT END DISPLAY "GE5 AT END" END-READ
+           MOVE RK TO RK-E
+           DISPLAY "GE5 " ST " " RK-E " " R-REC
            CLOSE FR
            OPEN INPUT FB
            MOVE 4 TO BK

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: fn85-integer-of-day-argument-with-a-fraction
       *> rules: [1989-AR-A.2.17.3-1, 1989-AR-A.2.2-4,
-      *>    1985-SR-IV.4.3.8.3.3-1]
-      *> flag: {kind: syntax, at: [85],
+      *>    1985-SR-IV.4.3.8.3.3-1, 2002-AR-15.37.2-1,
+      *>    2014-AR-15.43.2-1, AR-15.47.3-1]
+      *> flag: {kind: syntax, at: {from: 85},
       *>    why: "the argument rule states that the argument is an
       *>    integer, and a literal with a fraction is visibly none"}
       *> control: fn85-integer-arguments-ok

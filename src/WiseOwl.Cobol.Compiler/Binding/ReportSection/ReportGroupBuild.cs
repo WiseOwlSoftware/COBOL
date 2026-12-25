@@ -51,15 +51,6 @@ internal sealed class ReportGroupBuild
     /// <summary>The <see cref="ReportSourceFamily"/> of each SOURCE / VALUE entry, found again by every replay
     /// — the twin of <see cref="SumFamilies"/> for the entries a rolled total may name.</summary>
     public readonly Dictionary<Core.ReportGroupEntryContext, ReportSourceFamily> SourceFamilies = [];
-    /// <summary>The bind-time EXPECTED vertical offset of the last relative line placed in the group under
-    /// construction, measured from the group's own start. It is the §2023:13.18.35.4 GR4c trial sum read
-    /// forwards: each line's <see cref="ReportLineModel.TrialInterval"/> is its expected offset minus this
-    /// cursor, so Σ intervals is exactly "the expected position of the last line of the report group" for an
-    /// all-relative group, whatever mixture of plain repetition and STEP displacement produced it.</summary>
-    public int VerticalCursor;
-    /// <summary>Each line anchor's expected offset at the moment it was seeded — the datum a Step line's
-    /// interval is computed from.</summary>
-    public readonly Dictionary<int, int> AnchorOffset = [];
 
     /// <summary>Σ ordinalⱼ × integer-3ⱼ over the enclosing repeating entries THAT REPEAT ON
     /// <paramref name="axis"/> — the displacement §2023:13.18.38.4 GR12 gives this repetition ("integer-3 columns

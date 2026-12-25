@@ -4,4 +4,7 @@
   {"id": "data-name-5", "text": "data-name-5 shall be message-tag data items", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "message-tag-refused-set-numeric-receiver", "test-digest": "169f6aff76594069", "shows": ["data-name-4"], "how": "read", "reader": "opus"},
-  {"test": "message-tag-refused-set-numeric-sender", "test-digest": "9b59b43e9d74c434", "shows": ["data-name-5"], "how": "read", "reader": "opus"}]}
+  {"test": "message-tag-refused-set-numeric-receiver-control", "test-digest": "399149375d71310b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "message-tag-refused-set-numeric-sender", "test-digest": "9b59b43e9d74c434", "shows": ["data-name-5"], "how": "read", "reader": "opus"},
+  {"test": "message-tag-refused-set-numeric-sender-control", "test-digest": "0618b3351cafa5a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-message-tag", "test-digest": "7b30cc8970ecfb9c", "shows": [], "how": "read", "reader": "opus"}]}

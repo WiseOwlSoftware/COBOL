@@ -8,6 +8,6 @@
  "pairs": [
   {"test": "2002-GR-14_8_22_3-2", "test-digest": "1daeebeb14d242a7", "shows": ["factory", "literal"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_23_3-8", "test-digest": "a292cb8ab1e9d568", "shows": ["content"], "how": "read", "reader": "opus"},
-  {"test": "g2inv08-activating-runtime-element", "test-digest": "39b261ad2b523c61", "shows": ["instance", "literal"], "how": "read", "reader": "opus"},
+  {"test": "g2inv08-activating-runtime-element", "test-digest": "ee7ded6f6a0b497b", "shows": ["instance", "literal"], "how": "read", "reader": "opus"},
   {"test": "g2inv42-cd-operand-reach", "test-digest": "5a81ced286b4f774", "shows": ["instance", "literal", "content"], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1405_universal_externalized_name", "test-digest": "f48fbb0628b97252", "shows": ["literal", "content"], "how": "read", "reader": "opus"}]}

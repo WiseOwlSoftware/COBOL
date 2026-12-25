@@ -1,8 +1,11 @@
 {"rule-digest": "0145ae4bfbd567f2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "records", "text": "a file: the records are ordered by the keys", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "a table: the elements are ordered by the keys", "observable": "yes", "restricts": "no"},
+  {"id": "significance", "text": "the keys count from left to right in decreasing significance, however they are divided into KEY phrases", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_40_4-8", "test-digest": "50d5af94e45ceaf4", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_f27_04", "test-digest": "c2d2081a53f4e175", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "sort-using-giving-record-with-managed-slots", "test-digest": "d55bb7a4d9fcf593", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_40_4-8", "test-digest": "50d5af94e45ceaf4", "shows": ["records", "significance"], "how": "read", "reader": "opus"},
+  {"test": "g85_f27_04", "test-digest": "c2d2081a53f4e175", "shows": ["records", "significance"], "how": "read", "reader": "opus"},
+  {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["table", "significance"], "how": "read", "reader": "opus"},
+  {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": ["records"], "how": "read", "reader": "opus"},
+  {"test": "sort-using-giving-record-with-managed-slots", "test-digest": "d55bb7a4d9fcf593", "shows": ["records"], "how": "read", "reader": "opus"}]}

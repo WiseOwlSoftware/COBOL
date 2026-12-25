@@ -1,5 +1,7 @@
 {"rule-digest": "faf98b3bd4415709",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "entry", "text": "DATE-COMPILED with a comment-entry", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "DATE-COMPILED without one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VI_3_4_2", "test-digest": "15a2bae85ec3ca1f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VI_3_4_2", "test-digest": "15a2bae85ec3ca1f", "shows": ["entry"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["empty"], "how": "read", "reader": "opus"}]}

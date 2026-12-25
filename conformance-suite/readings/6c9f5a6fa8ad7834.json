@@ -1,8 +1,10 @@
 {"rule-digest": "6c9f5a6fa8ad7834",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "literal-1 names no message server: EC-MCS-NO-SERVER, unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "message-server-name-1 names none: the same", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "send-group-holding-tag", "test-digest": "4aef8c3736653caf", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "send-var-group-holding-tag", "test-digest": "5b39bfcf4de3712d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "send_unsuccessful_without_phrase", "test-digest": "088c100b94462956", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "send-group-holding-tag", "test-digest": "4aef8c3736653caf", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "send-var-group-holding-tag", "test-digest": "5b39bfcf4de3712d", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "send_to_server_name_2023", "test-digest": "cbb719c0df997fcd", "shows": ["literal", "name"], "how": "read", "reader": "opus"},
+  {"test": "send_unsuccessful_without_phrase", "test-digest": "088c100b94462956", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,11 @@
 {"rule-digest": "3ad7ebead34dbb4b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "operands", "text": "the multiplier and the multiplicand are in the composite", "observable": "yes", "restricts": "yes"},
+  {"id": "receiver", "text": "the item after GIVING is in the composite too: all of the operands", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_25_2-4", "test-digest": "9d4302b9cdc42a00", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite02-composite-over-31-digits-flagged", "test-digest": "74c73c3887c68104", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "multiply-composite-of-32-digits", "test-digest": "9106204007c6d9c3", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "multiply-composite-with-the-giving-item", "test-digest": "6b9e674ab9c494e6", "shows": ["receiver"], "how": "read", "reader": "opus"},
+  {"test": "multiply-composite-with-the-giving-item-control", "test-digest": "5995c7bf382371de", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "multiply_composite_of_31_digits", "test-digest": "d26a179777b42198", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02-composite-over-31-digits-flagged", "test-digest": "74c73c3887c68104", "shows": ["operands"], "how": "read", "reader": "opus"}]}

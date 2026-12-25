@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb4511_test_numval_incomplete_cr_db
-*> rules: [RV-15.93.4-1]
+*> rules: [RV-15.93.4-1, FMT-15.94.2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -14,6 +14,9 @@
       *> 15.32.3 RV1): 10 to the power 23 is exact.
       *> E and PI are 2.718281828459045235360287471352662 and
       *> 3.141592653589793238462643383279503, truncated to 30 decimals.
+      *> E less its first 28 decimals is 52662 at the 33rd decimal, so
+      *> 10 ** 33 times the difference is 52662: its last three digits,
+      *> 662, are there (§2014:15.24.2 RV4).
       *> The value of a power whose exponent is not an integer is the
       *> implementor's (§2014:8.8.1.5.3 GR2), so for EXP10 (0.5) only its
       *> equality with 10 ** 0.5 is shown.
@@ -26,6 +29,7 @@
        01 E30  PIC 9V9(30).
        01 PI30 PIC 9V9(30).
        01 R25  PIC 9(25).
+       01 E5   PIC Z(8)9.99.
 01  R25-E PIC ZZZZZZZZZZZZZZZZZZZZZZZZ9.
 01  E30-E PIC 9.999999999999999999999999999999.
 01  PI30-E PIC 9.999999999999999999999999999999.
@@ -43,6 +47,9 @@
            COMPUTE E30 = FUNCTION E.
            MOVE E30 TO E30-E
            DISPLAY "E=" E30-E.
+           COMPUTE E5 =
+             (FUNCTION E - 2.7182818284590452353602874713) * 10 ** 33.
+           DISPLAY "E-LAST=" E5.
            COMPUTE PI30 = FUNCTION PI.
            MOVE PI30 TO PI30-E
            DISPLAY "PI=" PI30-E.

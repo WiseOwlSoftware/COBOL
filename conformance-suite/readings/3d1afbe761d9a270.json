@@ -4,4 +4,4 @@
   {"id": "page", "text": "its value at ADVANCING PAGE gives that of the next page", "observable": "yes", "restricts": "no"},
   {"id": "overflow", "text": "its value at a page overflow gives that of the next page", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["open", "page", "overflow"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "229e60201caeccab", "shows": ["open", "page", "overflow"], "how": "read", "reader": "opus"}]}

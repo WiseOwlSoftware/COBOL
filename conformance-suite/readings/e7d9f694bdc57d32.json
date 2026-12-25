@@ -1,10 +1,14 @@
 {"rule-digest": "e7d9f694bdc57d32",
  "parts": [
-  {"id": "records", "text": "the record descriptions of a file give its records", "observable": "yes", "restricts": "no"},
-  {"id": "report", "text": "the report descriptions stand in the Report Section", "observable": "yes", "restricts": "no"},
+  {"id": "records", "text": "one and several record descriptions give the records of a file", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "a report description gives a report file and stands in the Report Section", "observable": "yes", "restricts": "no"},
+  {"id": "reports", "text": "several report descriptions give one report file", "observable": "yes", "restricts": "no"},
   {"id": "none", "text": "a report file may have no record description", "observable": "yes", "restricts": "yes"},
   {"id": "following", "text": "the record descriptions follow their file description entry at once", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-FMT-IV_4_3_8_5_2", "test-digest": "b5f04cc1a01ac253", "shows": ["reports"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_6_3_2_1-p2", "test-digest": "a488114d9f1985c4", "shows": ["records", "report"], "how": "read", "reader": "opus"},
   {"test": "record-description-before-its-file-description-85", "test-digest": "c0dc2d196e0c2543", "shows": ["following"], "how": "read", "reader": "opus"},
-  {"test": "record-description-of-a-report-file-85", "test-digest": "cbb69835d1e1b030", "shows": ["none"], "how": "read", "reader": "opus"}]}
+  {"test": "record-description-before-its-file-description-85-control", "test-digest": "ebe8697a837b03e4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record-description-of-a-report-file-85", "test-digest": "cbb69835d1e1b030", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "record-description-of-a-report-file-85-control", "test-digest": "fc91c19ec74a3165", "shows": ["report"], "how": "read", "reader": "opus"}]}

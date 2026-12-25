@@ -1,5 +1,6 @@
 {"rule-digest": "35b56ca9412348cc",
  "parts": [
-  {"id": "exact", "text": "standard-decimal gives the exact value of the expression", "observable": "yes", "restricts": "no"}],
+  {"id": "leading", "text": "the value of the expression to its 30th decimal", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "the last three digits, 662: the value is exact", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_exp_standard_decimal", "test-digest": "7330fb67df6db0aa", "shows": ["exact"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_exp_standard_decimal", "test-digest": "d1970e5b5b178615", "shows": ["leading", "last"], "how": "read", "reader": "opus"}]}

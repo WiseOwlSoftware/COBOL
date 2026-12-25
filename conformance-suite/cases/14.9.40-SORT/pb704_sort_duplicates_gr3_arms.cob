@@ -15,9 +15,10 @@
       *> EXPECTED OUTPUT, DERIVED FROM THE SPEC AND NOT FROM A RUN:
       *>   GR3 a) - "The order of the associated input files as specified in the SORT statement.  Within a
       *>            given input file the order is that in which the records are accessed from that file."
-      *>            USING names I1 then I2; I1 holds B1 A1, I2 holds B2 A2.  ASCENDING on the one-character
-      *>            key (GR8 a): the A group first, and within it I1's A1 before I2's A2; then B1 then B2.
-      *>            => USE=A1 A2 B1 B2
+      *>            USING names I1 then I2; I1 holds B3 A3 B1 A1, I2 holds B2 A2.  ASCENDING on the
+      *>            one-character key (GR8 a): the A group first, and within it I1's A3 and A1 in the order of
+      *>            the file, before I2's A2; then B3, B1 and B2.
+      *>            => USE=A3 A1 A2 B3 B1 B2
       *>   GR3 c) - "The relative order of the contents of these table elements before sorting takes place."
       *>            The table holds B1 A1 B2 A2 in that order; ASCENDING on T-KEY gives the A group first,
       *>            each group keeping its pre-sort relative order.
@@ -70,6 +71,8 @@ SPECIAL-NAMES.
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT I1
+           MOVE "B3" TO I1-REC WRITE I1-REC
+           MOVE "A3" TO I1-REC WRITE I1-REC
            MOVE W-PAIR (1) TO I1-REC WRITE I1-REC
            MOVE W-PAIR (2) TO I1-REC WRITE I1-REC
            CLOSE I1

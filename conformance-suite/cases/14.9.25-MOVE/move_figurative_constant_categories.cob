@@ -8,6 +8,7 @@
 *> receiving operand as shown in Table 17". QUOTE, SPACE and ZERO are alphanumeric for an alphanumeric or alphanumeric-edited
 *> receiver, national for a national or national-edited one, and ZERO is boolean for a boolean one. ALL literal has the category
 *> of its literal. The table of 2002 and 2014 has the same lines.
+*> SPACE is alphanumeric for an alphabetic receiver.
 *> The value then goes to the receiver by the MOVE of its category: the edited items have their space between two zeros.
 *> Fails if a figurative constant has the characters of another category, or if the compiler refuses one of the pairs.
 IDENTIFICATION DIVISION.
@@ -21,6 +22,7 @@ WORKING-STORAGE SECTION.
 01 AE PIC XBX VALUE "a b".
 01 NE PIC NBN VALUE N"a b".
 01 NT PIC N(4).
+01 AL PIC A(3) VALUE "abc".
 01 BT PIC 1(3).
 01 NS PIC N(2) VALUE N"ab".
 PROCEDURE DIVISION.
@@ -35,6 +37,8 @@ MAIN-P.
     IF NE = N"0 0" DISPLAY "ZERO NBN" ELSE DISPLAY "ZERO NBN WRONG" END-IF
     MOVE SPACE TO NS NE
     IF NS = N"  " AND NE = N"   " DISPLAY "SPACE N" ELSE DISPLAY "SPACE N WRONG" END-IF
+    MOVE SPACE TO AL
+    IF AL = "   " DISPLAY "SPACE A" ELSE DISPLAY "SPACE A WRONG" END-IF
     MOVE ALL N"xy" TO NT
     IF NT = N"xyxy" DISPLAY "ALL N" ELSE DISPLAY "ALL N WRONG" END-IF
     MOVE ALL B"10" TO BT

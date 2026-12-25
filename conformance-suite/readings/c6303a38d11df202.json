@@ -8,4 +8,5 @@
   {"test": "2014-SR-14_9_4_2-17-2", "test-digest": "0aff71dcacc20336", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb238_call_sr20_object_property", "test-digest": "0578df052be60f10", "shows": ["identifier"], "how": "read", "reader": "opus"},
-  {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb46_call_format2_as_nested", "test-digest": "65c0ab50034ddbf7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb613_gr8_one_reduction", "test-digest": "b435b19611995a81", "shows": ["expression"], "how": "read", "reader": "opus"}]}

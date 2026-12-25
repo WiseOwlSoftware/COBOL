@@ -1,5 +1,10 @@
 {"rule-digest": "bb29573007cc3df5",
  "parts": [
-  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "t-int", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "-1 for a negative argument", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "0 for zero", "observable": "yes", "restricts": "no"},
+  {"id": "positive", "text": "+1 for a positive argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_61", "test-digest": "9cbd4f326faccc68", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_61", "test-digest": "9cbd4f326faccc68", "shows": ["num", "negative", "zero", "positive"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["num", "t-int", "positive"], "how": "read", "reader": "opus"}]}

@@ -1,10 +1,11 @@
 {"rule-digest": "ff41a905f3875e6d",
  "parts": [
-  {"id": "pos", "text": "a zero or positive argument-1 is returned as it is", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "an argument-1 of zero is returned as it is", "observable": "yes", "restricts": "no"},
+  {"id": "pos", "text": "a positive argument-1 is returned as it is", "observable": "yes", "restricts": "no"},
   {"id": "neg", "text": "a negative argument-1 is returned negated", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-FMT-15_6_1", "test-digest": "28720e210cdaf767", "shows": ["pos", "neg"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_6_3-1", "test-digest": "c7af9bdf0be8b365", "shows": ["pos", "neg"], "how": "read", "reader": "sonnet"},
-  {"test": "arc_functions_and_annuity_values", "test-digest": "ef18e373400222ef", "shows": ["pos", "neg"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["neg"], "how": "read", "reader": "sonnet"},
-  {"test": "pb4622_float_item_function_value_standard_decimal", "test-digest": "da4570040595a680", "shows": ["neg"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-FMT-15_6_1", "test-digest": "28720e210cdaf767", "shows": ["pos", "neg"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_6_3-1", "test-digest": "c7af9bdf0be8b365", "shows": ["zero", "pos", "neg"], "how": "read", "reader": "opus"},
+  {"test": "arc_functions_and_annuity_values", "test-digest": "11c9c2faf38a7644", "shows": ["zero", "pos", "neg"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["neg"], "how": "read", "reader": "opus"},
+  {"test": "pb4622_float_item_function_value_standard_decimal", "test-digest": "da4570040595a680", "shows": ["neg"], "how": "read", "reader": "opus"}]}

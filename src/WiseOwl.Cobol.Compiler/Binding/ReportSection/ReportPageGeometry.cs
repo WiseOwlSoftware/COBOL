@@ -133,9 +133,10 @@ internal static class ReportPageGeometry
         apart.First.Spec.Step is not null && apart.Second.Ordinal == apart.First.Ordinal + 1;
 
     /// <summary>True when the item stands in the first, the second or the last occurrence of every repeating entry around it.
-    /// Repetitions are evenly spaced and only descend, so these decide every line rule for all of them: the first against the
-    /// second for integer-3, and the last of an entry against the lines described after it. A repeating entry of thousands of
-    /// lines is then compared in the same time as one of three.</summary>
+    /// Repetitions are evenly spaced and only descend, so these decide the order of the lines for all of them: the first against the
+    /// second, and the last of an entry against the lines described after it. A repeating entry of thousands of
+    /// lines is then compared in the same time as one of three. Whether two lines share a line is not asked this way: any two
+    /// repetitions can.</summary>
     internal static bool InDecidingOccurrence(IReadOnlyList<ReportRepetition> repetitions)
     {
         foreach (var r in repetitions)

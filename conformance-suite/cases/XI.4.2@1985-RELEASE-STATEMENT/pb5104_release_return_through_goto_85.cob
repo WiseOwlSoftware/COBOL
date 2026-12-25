@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5104_release_return_through_goto_85
-      *> rules: [1985-SR-XI.4.2.3-2, 1985-SR-XI.4.3.3-3]
+      *> rules: [1985-SR-XI.4.2.3-2, 1985-SR-XI.4.3.3-3,
+      *>    1985-SR-B.2.1-97]
       *> accept: [85]
       *> source-format: fixed
       *>---

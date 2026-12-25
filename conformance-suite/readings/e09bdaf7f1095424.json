@@ -3,10 +3,13 @@
   {"id": "sum", "text": "All sum counters are set to zero", "observable": "yes", "restricts": "no"},
   {"id": "size-indicator", "text": "all size error indicators are set to zero", "observable": "yes", "restricts": "no"},
   {"id": "line", "text": "LINE-COUNTER is set to zero", "observable": "yes", "restricts": "no"},
-  {"id": "page", "text": "PAGE-COUNTER is set to 1", "observable": "yes", "restricts": "no"}],
+  {"id": "page", "text": "PAGE-COUNTER is set to 1", "observable": "yes", "restricts": "no"},
+  {"id": "all-sums", "text": "All sum counters: each of several sum counters of the report is set to zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_21_4-1", "test-digest": "fd0ffb6c8dc2893c", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2-initiate-file-mode", "test-digest": "779bbe74fef6af67", "shows": ["page"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2_initiate_active_state", "test-digest": "e6fed0df4ce184d9", "shows": ["line"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_f29_08", "test-digest": "e530a5f7804f009a", "shows": ["sum", "line", "page"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "initiate_unsets_the_size_error_indicator", "test-digest": "89c059370e3b7295", "shows": ["size-indicator"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_21_4-1", "test-digest": "fd0ffb6c8dc2893c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-initiate-file-mode", "test-digest": "779bbe74fef6af67", "shows": ["page"], "how": "read", "reader": "opus"},
+  {"test": "g2_initiate_active_state", "test-digest": "e6fed0df4ce184d9", "shows": ["line"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_08", "test-digest": "77cd30d91c577d28", "shows": ["sum", "line", "page", "all-sums"], "how": "read", "reader": "opus"},
+  {"test": "initiate_unsets_the_size_error_indicator", "test-digest": "89c059370e3b7295", "shows": ["size-indicator"], "how": "read", "reader": "opus"},
+  {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "abbea95bb6387c0f", "shows": ["sum"], "how": "read", "reader": "opus"},
+  {"test": "suite02_sum_size_error_and_line_overlap", "test-digest": "437aa0c1d3aa777b", "shows": ["sum", "size-indicator"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb390-move-corr-reference-modified
 *> rules: [SR-14.9.25.3-12, 2014-SR-14.9.24.2-12]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb390-move-corr-reference-modified-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB390 - ISO 14.9.25.3 SR12's SECOND half: "Identifier-3 and identifier-4 shall specify group
 *> data items AND SHALL NOT BE REFERENCE-MODIFIED." Only the first half was ever checked. The second was
@@ -24,5 +25,5 @@ WORKING-STORAGE SECTION.
    05 B PIC X(3) VALUE SPACES.
 PROCEDURE DIVISION.
 MAIN.
-    MOVE CORRESPONDING G1(1:3) TO G2.
+    MOVE CORRESPONDING G1(1:3) TO G2.  *> <<
     STOP RUN.

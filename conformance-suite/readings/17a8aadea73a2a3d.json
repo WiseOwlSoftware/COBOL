@@ -1,6 +1,9 @@
 {"rule-digest": "17a8aadea73a2a3d",
  "parts": [
-  {"id": "rule", "text": "AT END and NOT AT END", "observable": "yes", "restricts": "no"}],
+  {"id": "at-end", "text": "the AT END phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-at-end", "text": "the NOT AT END phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1_1-1", "test-digest": "8a8305b9ccd73418", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g85_x37", "test-digest": "45993b9f247c8a83", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1_1-1", "test-digest": "8a8305b9ccd73418", "shows": ["at-end", "not-at-end"], "how": "read", "reader": "opus"},
+  {"test": "g85_x08", "test-digest": "1fd27819bb2d3dbf", "shows": ["at-end"], "how": "read", "reader": "opus"},
+  {"test": "g85_x09", "test-digest": "bf594858f6f67424", "shows": ["not-at-end"], "how": "read", "reader": "opus"},
+  {"test": "g85_x37", "test-digest": "45993b9f247c8a83", "shows": ["at-end", "not-at-end"], "how": "read", "reader": "opus"}]}

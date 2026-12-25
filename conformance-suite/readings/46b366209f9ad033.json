@@ -1,10 +1,12 @@
 {"rule-digest": "46b366209f9ad033",
  "parts": [
   {"id": "nat", "text": "argument-1 is national and the result is its alphanumeric representation", "observable": "yes", "restricts": "no"},
-  {"id": "arg2", "text": "an alphabetic or alphanumeric argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "argument-2 may be left out", "observable": "yes", "restricts": "no"},
+  {"id": "alph2", "text": "an alphabetic argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "an alphanumeric argument-2 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "subst", "text": "argument-2 replaces a national character with no alphanumeric counterpart", "observable": "implementor", "restricts": "no", "clause": "§2023:15.26.4", "quote": "The implementor shall define the correspondence of characters between the alphanumeric character set and the national character set"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_16", "test-digest": "754f01e741411a83", "shows": ["nat"], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_26_4-2", "test-digest": "1d2ad4596cfb6f32", "shows": ["nat", "arg2"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-display-of-substitution-argument", "test-digest": "cf3b0bf1873394ed", "shows": ["nat", "arg2"], "how": "read", "reader": "sonnet"},
-  {"test": "table21_20_alpha_accepted", "test-digest": "bb085e9aebf82f3c", "shows": ["nat", "arg2"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_16", "test-digest": "754f01e741411a83", "shows": ["nat", "omitted"], "how": "read", "reader": "opus"},
+  {"test": "RV-15_26_4-2", "test-digest": "1d2ad4596cfb6f32", "shows": ["nat", "omitted", "anum2"], "how": "read", "reader": "opus"},
+  {"test": "g2-display-of-substitution-argument", "test-digest": "cf3b0bf1873394ed", "shows": ["nat", "alph2", "anum2"], "how": "read", "reader": "opus"},
+  {"test": "table21_20_alpha_accepted", "test-digest": "bb085e9aebf82f3c", "shows": ["nat", "alph2"], "how": "read", "reader": "opus"}]}

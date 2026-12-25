@@ -1,9 +1,9 @@
 {"rule-digest": "a8832e7df6e15aa0",
  "parts": [
-  {"id": "num", "text": "a numeric item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an integer item gives a result of type integer", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric item gives a result of type numeric", "observable": "yes", "restricts": "no"},
   {"id": "edited", "text": "an alphanumeric or national numeric-edited item is accepted", "observable": "no", "restricts": "no", "clause": "§2023:15.83.3", "quote": "Argument-1 shall be a data item of category numeric"},
-  {"id": "type", "text": "the result is integer or numeric", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the smallest positive number argument-1 can hold", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "intrinsics_smallest_algebraic", "test-digest": "0005adcc19e8146f", "shows": ["num", "value"], "how": "read", "reader": "opus"},
-  {"test": "table_integer_functions_of_2023", "test-digest": "999f8ebed664877b", "shows": ["num", "type", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "table_integer_functions_of_2023", "test-digest": "999f8ebed664877b", "shows": ["int", "value"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,10 @@
 {"rule-digest": "f4e19d470b8f6680",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "user-default", "text": "USER-DEFAULT in the TO phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "system-default", "text": "SYSTEM-DEFAULT in the TO phrase is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-14_9_35_2-25", "test-digest": "309b63c6c9b0e8e3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_35_2-24", "test-digest": "b600a844f9d4a60a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_35_2-25", "test-digest": "309b63c6c9b0e8e3", "shows": ["user-default"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_35_2-25-control", "test-digest": "315d512791cab1bf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_39_3-25", "test-digest": "5a3a17f5cfb91ce2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-user-default-locale-to-system-default", "test-digest": "180a454c4a6c8315", "shows": ["system-default"], "how": "read", "reader": "opus"}]}

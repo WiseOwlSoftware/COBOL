@@ -2,9 +2,22 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-12_2_5_2-1", "test-digest": "75ef706a46fd642d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-12_3_4_6_2-1", "test-digest": "ebe04f2f718c8830", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_23_2-5", "test-digest": "46e7f6aac693469f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_36_2-2", "test-digest": "832a71068753f52c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_3_5_2-1", "test-digest": "f0fac98248a30800", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_3_5_2-1-control", "test-digest": "0c236ea0ad6d7520", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_6_2-1", "test-digest": "38deb35a929bd302", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_6_2-1-control", "test-digest": "88fb7c965170e0af", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_6_3-1", "test-digest": "57707081a045103c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_7_3-1", "test-digest": "f5fb3360e1a7223e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_24_3-5", "test-digest": "88bcb0f5f687efa1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_40_3-1", "test-digest": "84e23919caf2df50", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c18-merge-collating-alnum-is-national", "test-digest": "5410c244068ef394", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c18-merge-collating-alnum-is-national-control", "test-digest": "8f0829c5589e0cf4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c29-sort-collating-for-alnum-national", "test-digest": "a6e8c07ec039e11f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-collating-for-alnum-national-control", "test-digest": "20a07fc3fa813eec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c29-sort-collating-slot1-national", "test-digest": "7cd5ea06c88ad1bd", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c29-sort-collating-slot1-national-control", "test-digest": "32fd3d1a90fd9a61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "object_computer_for_phrases_and_locale_forms", "test-digest": "c805a304885b9694", "shows": [], "how": "read", "reader": "opus"}]}

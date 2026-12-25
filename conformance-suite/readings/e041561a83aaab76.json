@@ -4,4 +4,4 @@
  "pairs": [
   {"test": "2002-GR-14_8_31_3-3", "test-digest": "0f7adfc6c7fc8b87", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1148_resume_at_paragraph_after_perform_exit", "test-digest": "59fe05cee6b6c759", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb4546_resume_next_statement", "test-digest": "b88bc8a8b664dff7", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -39,6 +39,12 @@
        01  G.
            88  G-ON        VALUE "AAAA" WHEN SET TO FALSE "BBBB".
            05  E           PIC X OCCURS 0 TO 4 TIMES DEPENDING ON N.
+       01  BG              GROUP-USAGE IS BIT.
+           88  B-ON        VALUE B"1111" WHEN SET TO FALSE B"0000".
+           05  BE          PIC 1 OCCURS 1 TO 4 TIMES DEPENDING ON N.
+       01  NG              GROUP-USAGE IS NATIONAL.
+           88  N-ON        VALUE N"AAAA" WHEN SET TO FALSE N"BBBB".
+           05  NE          PIC N OCCURS 1 TO 4 TIMES DEPENDING ON N.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 4 TO N
@@ -55,5 +61,12 @@
            MOVE 0 TO N
            SET G-ON TO FALSE
            DISPLAY "Z3=[" G "]"
+           MOVE 4 TO N
+           SET B-ON N-ON TO TRUE
+           IF BG = B"1111" AND NG = N"AAAA" DISPLAY "BIT, NATIONAL T4" END-IF
+           MOVE 2 TO N
+           SET B-ON N-ON TO FALSE
+           IF BG = B"00" DISPLAY "BIT F2" END-IF
+           IF NG = N"BB" DISPLAY "NATIONAL F2" END-IF
            DISPLAY "DONE"
            STOP RUN.

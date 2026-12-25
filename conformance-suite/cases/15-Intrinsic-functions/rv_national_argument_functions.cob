@@ -34,4 +34,7 @@
            MOVE FUNCTION DISPLAY-OF(
                FUNCTION BASECONVERT(N3 16 10)) TO X
            DISPLAY "BASECONVERT    [" X "]"
+           MOVE FUNCTION DISPLAY-OF(
+               FUNCTION BASECONVERT(N"FF" 16 10)) TO X
+           DISPLAY "BASECONVERT LIT[" X "]"
            STOP RUN.

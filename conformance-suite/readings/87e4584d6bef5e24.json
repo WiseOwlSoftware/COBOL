@@ -5,4 +5,5 @@
   {"id": "suppressing", "text": "the comparison with the SUPPRESS literal uses it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-31", "test-digest": "4b1c40c5b025ba9d", "shows": ["ordering"], "how": "read", "reader": "opus"},
+  {"test": "write_indexed_collating_and_suppress_2023", "test-digest": "3af8ec19c8d80ce7", "shows": ["uniqueness", "ordering", "suppressing"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["uniqueness", "suppressing"], "how": "read", "reader": "opus"}]}

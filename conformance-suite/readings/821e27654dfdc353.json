@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb712-write-before-after-page", "test-digest": "b7228df0365ea92b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb712-write-before-after-page", "test-digest": "b7228df0365ea92b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "write-before-after-refusal-control", "test-digest": "e3242a4121ab9dfa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "write_before_and_after", "test-digest": "e0d7aa3a96947a68", "shows": [], "how": "read", "reader": "opus"}]}

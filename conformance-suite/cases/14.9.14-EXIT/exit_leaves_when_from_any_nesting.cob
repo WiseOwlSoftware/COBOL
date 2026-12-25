@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: exit_leaves_when_from_any_nesting
-*> rules: [FMT-14.9.14.2, GR-14.9.14.4-6, GR-14.9.14.4-7, GR-14.9.14.4-4, GR-14.9.14.4-5]
+*> rules: [FMT-14.9.14.2, GR-14.9.14.4-6, GR-14.9.14.4-7, GR-14.9.14.4-4, GR-14.9.14.4-5,
+*>    FMT-14.9.28.2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

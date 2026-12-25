@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: write-lock-phrase-refusal-control
       *> rules: [SR-14.9.51.3-22, 2014-SR-14.9.47.2-21,
-      *>     2002-SR-14.8.47.2-21]
+      *>     2002-SR-14.8.47.2-21, FMT-14.9.51.2]
       *> accept: {from: 2002}
       *> requires: [A.4.7]
       *> source-format: fixed

@@ -1,5 +1,13 @@
 {"rule-digest": "0f205b9867440cd9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "overflow", "text": "the ON OVERFLOW phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-overflow", "text": "the NOT ON OVERFLOW phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "string", "text": "within the STRING statement", "observable": "yes", "restricts": "no"},
+  {"id": "unstring", "text": "within the UNSTRING statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_x41", "test-digest": "344f85a7849a2376", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1_1-6", "test-digest": "b50480d9691cd052", "shows": ["overflow", "not-overflow", "string"], "how": "read", "reader": "opus"},
+  {"test": "g85_x32", "test-digest": "d7f4d823b3319b08", "shows": ["overflow", "string"], "how": "read", "reader": "opus"},
+  {"test": "g85_x33", "test-digest": "5e45f8177cd08194", "shows": ["not-overflow", "string"], "how": "read", "reader": "opus"},
+  {"test": "g85_x34", "test-digest": "c2247a1843a1973b", "shows": ["overflow", "unstring"], "how": "read", "reader": "opus"},
+  {"test": "g85_x35", "test-digest": "e4c3c40c4fdb747e", "shows": ["not-overflow", "unstring"], "how": "read", "reader": "opus"},
+  {"test": "g85_x41", "test-digest": "344f85a7849a2376", "shows": ["overflow", "not-overflow", "string", "unstring"], "how": "read", "reader": "opus"}]}

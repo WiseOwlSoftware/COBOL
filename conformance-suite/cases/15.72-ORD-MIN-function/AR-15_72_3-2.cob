@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: AR-15_72_3-2
-      *> rules: [AR-15.72.3-2, RV-15.6-T21.66]
+      *> rules: [AR-15.72.3-2, RV-15.6-T21.66, FMT-15.72.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

@@ -8,4 +8,5 @@
   {"test": "2014-SR-14_9_45_2-7", "test-digest": "ae19d161fd41bd95", "shows": ["output"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-7-2", "test-digest": "efdd6ab8bcdcdf53", "shows": ["i-o"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_45_2-7-3", "test-digest": "88bad7a12d60dd68", "shows": ["extend"], "how": "read", "reader": "opus"},
-  {"test": "l1-use-input-phrase-twice", "test-digest": "14fc74f91357d0ef", "shows": ["input"], "how": "read", "reader": "opus"}]}
+  {"test": "l1-use-input-phrase-twice", "test-digest": "14fc74f91357d0ef", "shows": ["input"], "how": "read", "reader": "opus"},
+  {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": [], "how": "read", "reader": "opus"}]}

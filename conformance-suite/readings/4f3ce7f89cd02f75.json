@@ -1,10 +1,15 @@
 {"rule-digest": "4f3ce7f89cd02f75",
  "parts": [
-  {"id": "anum", "text": "alphabetic or alphanumeric argument-1 and argument-2 are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alph1", "text": "an alphabetic argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "an alphanumeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alph2", "text": "an alphabetic argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "an alphanumeric argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "a national argument-2 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "ord", "text": "argument-3, an ordering, is accepted", "observable": "yes", "restricts": "no"},
   {"id": "level", "text": "argument-4, a comparison level, is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the character indicating the result of the comparison", "observable": "yes", "restricts": "no"}],
+  {"id": "type", "text": "the function is of type alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the character that states the result of the comparison", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_64-legal", "test-digest": "34be1ab43954f94c", "shows": ["anum"], "how": "read", "reader": "sonnet"},
-  {"test": "standard_compare_by_class_table_and_level", "test-digest": "6828d4b5038a3147", "shows": ["anum", "nat", "ord", "level", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_64-legal", "test-digest": "34be1ab43954f94c", "shows": ["anum1", "anum2"], "how": "read", "reader": "opus"},
+  {"test": "standard_compare_by_class_table_and_level", "test-digest": "1bf9a141040d7904", "shows": ["alph1", "anum1", "nat1", "alph2", "anum2", "nat2", "ord", "level", "type", "value"], "how": "read", "reader": "opus"}]}

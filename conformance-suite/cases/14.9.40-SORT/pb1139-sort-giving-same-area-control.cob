@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb1139-sort-giving-same-area-control
       *> rules: [SR-14.9.40.3-10, 2014-SR-14.9.36.2-10,
-      *>    2002-SR-14.8.36.2-10, 1985-SR-XI.4.4.3-9]
+      *>    2002-SR-14.8.36.2-10, 1985-SR-XI.4.4.3-9, FMT-14.9.40.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

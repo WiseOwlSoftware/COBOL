@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: w85_ca3_figurative_display_pcs
-      *> rules: [1985-GR-VI.6.10.4-6, 1985-GR-VI.4.5.4-4]
+      *> rules: [1985-GR-VI.6.10.4-6, 1985-GR-VI.4.5.4-4,
+      *>    1985-FMT-VI.4.4.2]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

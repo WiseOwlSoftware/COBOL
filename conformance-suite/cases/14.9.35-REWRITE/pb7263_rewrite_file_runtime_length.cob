@@ -2,7 +2,7 @@
       *> id: pb7263_rewrite_file_runtime_length
       *> rules: [GR-14.9.35.4-9, GR-14.9.35.4-16, GR-14.9.35.4-14,
       *>    2014-GR-14.9.33.3-8, 2014-SR-14.9.33.2-7,
-      *>    2014-GR-14.9.33.3-16]
+      *>    2014-GR-14.9.33.3-16, 2002-GR-14.8.33.3-16]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35, A.4.13,
       *>    A.4.12]
@@ -98,6 +98,15 @@
            DISPLAY TREC
            REWRITE FILE TFILE FROM FUNCTION REVERSE(WS-SRC)
            DISPLAY "REVERSE " FS
+           CLOSE TFILE
+           OPEN INPUT TFILE
+           READ TFILE
+           DISPLAY TREC
+           CLOSE TFILE
+           OPEN I-O TFILE
+           READ TFILE
+           REWRITE FILE TFILE FROM "abcdefghijkl"
+           DISPLAY "LITERAL " FS
            CLOSE TFILE
            OPEN INPUT TFILE
            READ TFILE

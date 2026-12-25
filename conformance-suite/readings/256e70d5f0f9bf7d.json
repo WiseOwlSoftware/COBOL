@@ -1,7 +1,10 @@
 {"rule-digest": "256e70d5f0f9bf7d",
  "parts": [
+  {"id": "utc", "text": "a UTC format: argument-3 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "offset", "text": "an offset format: argument-3 is accepted", "observable": "yes", "restricts": "no"},
   {"id": "refuse", "text": "argument-3 refused where the format is neither UTC nor offset", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "AR-15_41_3-5", "test-digest": "0824fa679ed16b56", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "formatted-time-with-an-offset-for-a-local-format", "test-digest": "7ef6fb87f81f315f", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_41_3-5", "test-digest": "0824fa679ed16b56", "shows": ["offset"], "how": "read", "reader": "opus"},
+  {"test": "formatted-time-with-an-offset-for-a-local-format", "test-digest": "7ef6fb87f81f315f", "shows": ["refuse"], "how": "read", "reader": "opus"},
+  {"test": "formatted_date_and_time_arguments_control", "test-digest": "87cc4d8a394f1e52", "shows": ["offset"], "how": "read", "reader": "opus"},
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["utc", "offset"], "how": "read", "reader": "opus"}]}

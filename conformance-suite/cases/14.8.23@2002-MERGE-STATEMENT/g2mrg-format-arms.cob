@@ -3,7 +3,8 @@
       *> rules: [2002-FMT-14.8.23.1, 2002-SR-14.8.23.2-4,
       *>    2002-FMT-14.8.32.1, 2014-FMT-14.9.32.1, 2014-FMT-14.9.23.1,
       *>    FMT-14.9.24.2, 2014-GR-14.9.23.3-12, GR-14.9.24.4-12,
-      *>    2002-GR-14.8.23.3-12, 2014-SR-14.9.23.2-4, SR-14.9.24.3-4]
+      *>    2002-GR-14.8.23.3-12, 2014-SR-14.9.23.2-4, SR-14.9.24.3-4,
+      *>    2014-GR-14.9.32.3-3]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -14,7 +15,8 @@
       *> GIVING of several files, an OUTPUT PROCEDURE of one
       *> procedure-name or a THROUGH or THRU range. §2002:14.8.32.1:
       *> the RETURN format's phrases: RECORD optional, INTO, AT END,
-      *> NOT AT END and END-RETURN. §2002:14.8.23.2 SR4 b) and e): a
+      *> NOT AT END and END-RETURN,
+      *> with the word AT (OP-C) and without it (OP-A). §2002:14.8.23.2 SR4 b) and e): a
       *> key is qualified (M1), and the keys are described in the
       *> first of the two records of the file. The program collating
       *> sequence orders C before B before A, so the order of a merge
@@ -139,8 +141,8 @@
            MOVE "N" TO EOF
            PERFORM UNTIL EOF = "Y"
                RETURN SW RECORD INTO W
-                   AT END MOVE "Y" TO EOF
-                   NOT AT END DISPLAY "  " W
+                   END MOVE "Y" TO EOF
+                   NOT END DISPLAY "  " W
                END-RETURN
            END-PERFORM.
        OP-B.

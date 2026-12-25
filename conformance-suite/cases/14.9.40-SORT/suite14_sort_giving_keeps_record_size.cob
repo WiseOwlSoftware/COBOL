@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_sort_giving_keeps_record_size
       *> rules: [2002-GR-14.8.36.3-14, 2014-GR-14.9.36.3-15,
-      *>    GR-14.9.40.4-15]
+      *>    GR-14.9.40.4-15, 2002-GR-14.8.36.3-11]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -24,6 +24,7 @@
            SELECT I1 ASSIGN TO "w14v1.dat".
            SELECT I2 ASSIGN TO "w14v2.dat".
            SELECT OU ASSIGN TO "w14v3.dat".
+           SELECT OU2 ASSIGN TO "w14v5.dat".
            SELECT SW ASSIGN TO "w14v4.tmp".
        DATA DIVISION.
        FILE SECTION.
@@ -36,6 +37,9 @@
        FD  OU RECORD IS VARYING IN SIZE FROM 2 TO 8 CHARACTERS
            DEPENDING ON L3.
        01  OU-R PIC X(8).
+       FD  OU2 RECORD IS VARYING IN SIZE FROM 2 TO 8 CHARACTERS
+           DEPENDING ON L4.
+       01  OU2-R PIC X(8).
        SD  SW RECORD IS VARYING IN SIZE FROM 2 TO 8 CHARACTERS.
        01  SW-R.
            02  SW-K PIC 9.
@@ -44,6 +48,7 @@
        01  L1 PIC 99.
        01  L2 PIC 99.
        01  L3 PIC 99.
+       01  L4 PIC 99.
        01  L-E PIC Z9.
        01  AT-END PIC X VALUE "N".
        PROCEDURE DIVISION.
@@ -62,7 +67,7 @@
            MOVE 7 TO L3
            SORT SW ON ASCENDING KEY SW-K
                USING I1 I2
-               GIVING OU
+               GIVING OU OU2
            OPEN INPUT OU
            PERFORM UNTIL AT-END = "Y"
                READ OU
@@ -80,4 +85,15 @@
                END-READ
            END-PERFORM
            CLOSE OU
+           MOVE "N" TO AT-END
+           OPEN INPUT OU2
+           PERFORM UNTIL AT-END = "Y"
+               READ OU2
+                   AT END MOVE "Y" TO AT-END
+                   NOT AT END
+                       MOVE L4 TO L-E
+                       DISPLAY "SECOND FILE " L-E " " OU2-R (1:2)
+               END-READ
+           END-PERFORM
+           CLOSE OU2
            STOP RUN.

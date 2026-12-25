@@ -122,6 +122,8 @@
            DISPLAY "X-READ16 " XS
            WRITE X-REC
            DISPLAY "X-W16-PLAIN " XS
+           MOVE 16 TO X-KEY
+           MOVE ALL "A" TO X-DATA
            REWRITE X-REC WITH LOCK
            DISPLAY "X-RW-OK " XS
            MOVE 5 TO X-LEN

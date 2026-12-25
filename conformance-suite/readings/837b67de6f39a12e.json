@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-12_2_2-1", "test-digest": "267f762482b8a315", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-12_2_2-1", "test-digest": "267f762482b8a315", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "configuration-section-in-an-indirectly-contained-program", "test-digest": "8baecf009aae0afb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "configuration-section-in-an-indirectly-contained-program-control", "test-digest": "f63e61efa84397aa", "shows": [], "how": "read", "reader": "opus"}]}

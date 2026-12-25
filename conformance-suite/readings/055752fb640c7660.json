@@ -3,5 +3,10 @@
   {"id": "identifier-7", "text": "Identifier-7 shall reference a data item of category program-pointer", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-8", "text": "Identifier-8 shall be of category program-pointer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-14_9_39_3-21", "test-digest": "79111941e3b7df44", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb449-set-mixed-program-pointer-receivers", "test-digest": "5d169cadb43ee15d", "shows": ["identifier-7"], "how": "read", "reader": "opus"},
-  {"test": "set-program-pointer-from-data-pointer", "test-digest": "0d63498e54f871c4", "shows": ["identifier-8"], "how": "read", "reader": "opus"}]}
+  {"test": "pb449-set-mixed-program-pointer-receivers-control", "test-digest": "c8c4109efda17fd8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set-program-pointer-from-data-pointer", "test-digest": "0d63498e54f871c4", "shows": ["identifier-8"], "how": "read", "reader": "opus"},
+  {"test": "set-program-pointer-from-data-pointer-control", "test-digest": "e9961ca2a705a6b0", "shows": [], "how": "read", "reader": "opus"}]}

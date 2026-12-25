@@ -1,7 +1,19 @@
 {"rule-digest": "f374618fa49a301b",
  "parts": [
-  {"id": "identifier-1", "text": "the data item referenced by identifier-1", "observable": "yes", "restricts": "yes"},
-  {"id": "record-names", "text": "all record-names associated with file-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-1", "text": "several records and an identifier-1 of another category are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "record-names", "text": "a record of the file that is not alphanumeric or national is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "one-record", "text": "with only one record description any receiver is admitted", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "several records and an alphanumeric group", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "several records and an elementary alphanumeric item", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "several records and an elementary national item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-14_9_32_2-2", "test-digest": "66bace1bed0817bf", "shows": ["one-record", "national"], "how": "read", "reader": "opus"},
+  {"test": "g2ret01_return_into_cd_items_2002", "test-digest": "ff20380dd8d91461", "shows": ["one-record", "group", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "g2ret01_return_into_cd_items_2002-ws", "test-digest": "f0fa51e0388cf8f0", "shows": ["one-record", "group", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb337_into_receiver_admissible_2014", "test-digest": "134bf97bfcc68f59", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "pb337_into_receiver_admissible_2023", "test-digest": "a7d3933382dd1a39", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "return-into-numeric-item", "test-digest": "25fe92a78c0dc8d9", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
-  {"test": "return-into-record-not-all-alphanumeric", "test-digest": "8a8d69efc804ad29", "shows": ["record-names"], "how": "read", "reader": "opus"}]}
+  {"test": "return-into-numeric-item-control", "test-digest": "4db709345153b8bd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "return-into-record-not-all-alphanumeric", "test-digest": "8a8d69efc804ad29", "shows": ["record-names"], "how": "read", "reader": "opus"},
+  {"test": "return-into-record-not-all-alphanumeric-control", "test-digest": "323c914c7a4a6c4e", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "return_into_admitted_receivers", "test-digest": "2a31436b3f5794b7", "shows": ["one-record", "national"], "how": "read", "reader": "opus"}]}

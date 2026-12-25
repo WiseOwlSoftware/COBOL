@@ -110,7 +110,7 @@ def case_02_a_malformed_file_is_refused(expect):
             "an open-at with no quote": (
                 _file([_part(**{k: v for k, v in OPEN.items() if k != "quote"})], []), "`open-at` with no `clause` and `quote`"),
             "an open-at with no reason": (_file([_part(**{**OPEN, "reason": " "})], []), "takes a reason"),
-            "an open-at that names no edition": (_file([_part(**{**OPEN, "open-at": []})], []), "a list of one edition or more"),
+            "an open-at that names no edition": (_file([_part(**{**OPEN, "open-at": []})], []), "a list of one edition or row, or more"),
             "an open-at with the clause of another edition": (
                 _file([_part(**{**OPEN, "open-at": ["2002"]})], []), "of no edition of its open-at"),
             "an open-at of a part no program shows": (

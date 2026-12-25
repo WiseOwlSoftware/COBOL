@@ -1,10 +1,14 @@
       *>--- conformance-case
       *> id: sort-key-of-variable-length
-      *> rules: [2002-SR-14.8.36.2-6]
-      *> flag: {kind: syntax, at: [2002]}
+      *> rules: [2002-SR-14.8.36.2-6, 2014-SR-14.9.36.2-6,
+      *>    SR-14.9.40.3-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: sort_key_beside_a_variable_table
       *> source-format: fixed
       *>---
+      *> §2023:14.9.40.3 SR6 d) (§2014:14.9.36.2 SR6 d)): "A key data
+      *> item shall not be a variable-length group, an
+      *> occurs-depending-on data item".
       *> §2002:14.8.36.2 SR6 d): "The data items identified by key
       *> data-names shall not be variable-length data items."
       *> §2002:13.16.36.3 GR8: a group with an entry subordinate to it

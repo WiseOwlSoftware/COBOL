@@ -3,7 +3,7 @@
       *> rules: [FMT-14.9.30.2, FMT-14.9.51.2, FMT-14.9.35.2,
       *>    FMT-14.9.41.2, FMT-14.9.10.2, SR-14.9.34.3-4,
       *>    2014-FMT-12.4.4.1, 2014-FMT-14.9.47.1, 2014-SR-14.9.32.2-4,
-      *>    2014-FMT-14.9.33.1]
+      *>    2014-FMT-14.9.33.1, 2002-FMT-14.8.37.1, 2014-FMT-14.9.37.1]
       *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-32, A.3-35]
       *> source-format: fixed
@@ -98,6 +98,7 @@
            DELETE IX RECORD INVALID DISPLAY "DS INV"
                NOT INVALID DISPLAY "DS NOT" END-DELETE.
            WRITE IREC NOT INVALID KEY DISPLAY "W3 NOT" END-WRITE.
+           MOVE "K001" TO IK.
            DELETE IX RECORD INVALID DISPLAY "DS INV"
                NOT INVALID DISPLAY "DS NOT" END-DELETE.
            CLOSE IX.

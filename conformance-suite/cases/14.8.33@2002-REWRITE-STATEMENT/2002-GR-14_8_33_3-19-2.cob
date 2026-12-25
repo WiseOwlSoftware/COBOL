@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_33_3-19-2
-      *> rules: [2002-GR-14.8.33.3-19]
-      *> accept: [2002]
-      *> requires: [A.3-32, A.3-35]
+      *> rules: [2002-GR-14.8.33.3-19, 2014-GR-14.9.33.3-19,
+      *>    GR-14.9.35.4-20]
+      *> accept: {from: 2002}
+      *> requires: [A.3-32, A.3-35, A.4.12, A.4.13]
       *> source-format: fixed
       *>---
       *> §2002:14.8.33.3 GR19: the number of bytes "in the runtime

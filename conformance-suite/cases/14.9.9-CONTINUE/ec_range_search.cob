@@ -48,6 +48,13 @@
                WHEN WS-E (IX) = 9 CONTINUE
            END-SEARCH.
            DISPLAY "LOW[" FUNCTION EXCEPTION-STATUS "]".
+      *> serial, initial index -1, negative: SEARCH-INDEX + AT END. The range of an index over 3 occurrences includes
+      *> the occurrence numbers from 1 - 3 (§2023:13.18.38.4 GR2).
+           SET IX TO -1.
+           SEARCH WS-E AT END DISPLAY "ATEND-NEG"
+               WHEN WS-E (IX) = 5 CONTINUE
+           END-SEARCH.
+           DISPLAY "NEG[" FUNCTION EXCEPTION-STATUS "]".
       *> serial, initial index 4 (> max 3): SEARCH-INDEX + AT END.
            SET IX TO 4.
            SEARCH WS-E AT END DISPLAY "ATEND-HIGH"
@@ -61,6 +68,12 @@
            END-SEARCH.
            DISPLAY "NM[" FUNCTION EXCEPTION-STATUS "]".
       *> SEARCH ALL, no key match: NO-MATCH (GR9) + AT END (GR1 b).
+           SET IX TO 1.
+           SET IX DOWN BY 2.
+           SEARCH WS-E AT END DISPLAY "ATEND-NEGATIVE"
+               WHEN WS-E (IX) = 5 CONTINUE
+           END-SEARCH.
+           DISPLAY "NEGATIVE[" FUNCTION EXCEPTION-STATUS "]".
            SEARCH ALL WS-KE AT END DISPLAY "ATEND-ALL"
                WHEN WS-K (KX) = 9 CONTINUE
            END-SEARCH.

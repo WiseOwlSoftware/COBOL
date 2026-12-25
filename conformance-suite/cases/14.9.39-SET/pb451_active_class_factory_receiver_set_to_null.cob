@@ -1,11 +1,13 @@
 *>--- conformance-case
 *> id: pb451_active_class_factory_receiver_set_to_null
-*> rules: [SR-14.9.39.3-14, 2014-SR-14.9.35.2-14]
-*> accept: {from: 2014}
+*> rules: [SR-14.9.39.3-14, 2014-SR-14.9.35.2-14,
+*>    2002-SR-14.8.35.2-14]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> The legal program of pb451-active-class-factory-receiver-in-instance-method.
-*> §2023:14.9.39.3 SR14 c) (§2014:14.9.35.2 SR14 c)): "the predefined object reference NULL" is a
+*> §2023:14.9.39.3 SR14 c) (§2014:14.9.35.2 SR14 c),
+*> §2002:14.8.35.2 SR14 c)): "the predefined object reference NULL" is a
 *> sender for a receiver described with ACTIVE-CLASS, with FACTORY too and in any method.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB451P8.

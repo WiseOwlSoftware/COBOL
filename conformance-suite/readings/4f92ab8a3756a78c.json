@@ -1,5 +1,7 @@
 {"rule-digest": "4f92ab8a3756a78c",
  "parts": [
-  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "t-num", "text": "the function is of type numeric", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the square root of the argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_63", "test-digest": "553cdd04a861011c", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_63", "test-digest": "553cdd04a861011c", "shows": ["num", "t-num", "value"], "how": "read", "reader": "opus"}]}

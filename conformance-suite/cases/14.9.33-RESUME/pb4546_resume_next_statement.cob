@@ -22,6 +22,8 @@
 *> phrase is attempted on a file that is not described as optional and the physical file is not present."
 *> §2023:14.9.27.4 25) d): "Any applicable USE FOR EXCEPTION or USE AFTER EXCEPTION procedure is executed as specified for
 *> the rules for the USE statement." D1 runs and prints `DECL 35`.
+*> §2023:14.9.27.4 25) b): "If it is enabled, the level-3 EC-I-O exception condition associated with the I-O status value is
+*> set to exist." No TURN directive enables it, so the EXCEPTION-STATUS function returns spaces in D1.
 *> §2023:14.9.33.4 3): "If procedure-name-1 is specified, control is transferred to procedure-name-1 as if a GO TO
 *> procedure-name-1 were executed." M2 prints `RESUMED 35`.
 IDENTIFICATION DIVISION.
@@ -43,6 +45,7 @@ D1 SECTION.
     USE AFTER STANDARD EXCEPTION PROCEDURE ON F1.
 D1-P.
     DISPLAY "DECL " FS.
+    IF FUNCTION EXCEPTION-STATUS = SPACES DISPLAY "NO CONDITION" ELSE DISPLAY "CONDITION" END-IF.
     RESUME AT M2.
 END DECLARATIVES.
 MAIN-S SECTION.

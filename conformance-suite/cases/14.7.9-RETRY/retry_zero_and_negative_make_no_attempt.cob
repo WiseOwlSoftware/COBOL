@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: retry_zero_and_negative_make_no_attempt
-*> rules: [GR-14.7.9.3-4]
-*> accept: {from: 2023}
+*> rules: [GR-14.7.9.3-4, 2014-GR-14.7.8.2-4]
+*> accept: {from: 2014}
 *> requires: [A.4.7, A.4.12, A.3-32]
 *> source-format: free
 *>---

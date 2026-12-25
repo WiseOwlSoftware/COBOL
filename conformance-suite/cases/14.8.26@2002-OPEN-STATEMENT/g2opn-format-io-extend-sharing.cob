@@ -35,6 +35,7 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SQ ASSIGN TO "g2opnfm.dat"
+               LOCK MODE IS MANUAL
                ORGANIZATION IS SEQUENTIAL
                FILE STATUS IS FS1.
            SELECT IX ASSIGN TO "g2opnfmx.dat"
@@ -79,14 +80,14 @@
            REWRITE IX-R
            DISPLAY "O3 IX " FS2
            CLOSE SQ IX
-           OPEN I-O SQ
+           OPEN I-O SHARING NO SQ
            DISPLAY "O4 " FS1
            READ SQ
            MOVE "CCCC" TO SQ-R
            REWRITE SQ-R
            DISPLAY "O4 REWRITE " FS1
            CLOSE SQ
-           OPEN INPUT SQ IX
+           OPEN INPUT SHARING ALL SQ INPUT IX
            READ SQ INTO A1
            READ SQ INTO A2
            MOVE "1" TO IX-K

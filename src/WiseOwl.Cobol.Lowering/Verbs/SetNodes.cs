@@ -62,11 +62,21 @@ internal static class SetNodes
         {
             var value = data.ValueOf(variable.Item, SetEmitter.ConditionLiteral(condition, toTrue));
             var identified = debug.IdentifiedAtStore(variable);
-            stores.AddRange(brackets.Receive(variable, null, () =>
-                [SetEmitter.TakesGroupImage(variable.Item) ? tree.Places.WriteGroupImage(identified, value) : tree.Places.Write(identified, value)]));
+            stores.AddRange(brackets.Receive(variable, null, () => UnlessEmpty(tree.Builder, tree.Places, identified,
+                SetEmitter.TakesGroupImage(variable.Item) ? tree.Places.WriteGroupImage(identified, value) : tree.Places.Write(identified, value))));
         }
         return stores.ToImmutable();
     }
+
+    /// <summary>§2023:14.9.39.4 GR6 and GR7 (§2014:14.9.35.3 GR6 and GR7): "If the length of the conditional variable is zero, the SET statement leaves it unchanged." A
+    /// dynamic-length item is the one conditional variable whose <paramref name="store"/> would give it a length, so its store runs only when its current length is not zero; the
+    /// store into an occurs-depending group of no occurrences writes no position, and the other items whose length can be zero (an ANY LENGTH item, a variable-length group) are no
+    /// conditional variable (§2023:13.16.3 SR24). The item is referenced as the receiving operand it is before its length is read, so an occurrence past the capacity of a
+    /// dynamic-capacity table exists (§2023:8.5.1.9.3), with the length zero of its initial state.</summary>
+    private static ImmutableArray<EmitStmt> UnlessEmpty(EmitBuilder b, PlaceTree places, Place variable, EmitStmt store) => variable.Item.IsDynamicLength
+        ? [.. places.ReferenceElements([variable], AccessDir.Receiving),
+            b.If(b.Binary(BinaryOp.NotEqual, b.Call(RuntimeRefs.String.get_Length, places.Read(variable)), b.Constant(Int, 0)), b.Block(store))]
+        : [store];
 
     // ── Formats 1 and 2 ────────────────────────────────────────────────────────────────────────
 

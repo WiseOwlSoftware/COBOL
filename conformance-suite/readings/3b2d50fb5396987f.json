@@ -7,7 +7,7 @@
   {"id": "other", "text": "an argument of another class, a numeric item, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "AR-15_95_3-1", "test-digest": "265a3ff5c7e2489a", "shows": ["alphanumeric-literal", "alphanumeric-item"], "how": "read", "reader": "opus"},
-  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": ["alphanumeric-literal", "national-literal", "alphanumeric-item", "national-item"], "how": "read", "reader": "opus"},
+  {"test": "argument_classes_of_character_functions", "test-digest": "8c5b1ab202d955e1", "shows": ["alphanumeric-literal", "national-literal", "alphanumeric-item", "national-item"], "how": "read", "reader": "opus"},
   {"test": "character_arguments_of_the_numval_functions", "test-digest": "afbd5efd4451c003", "shows": ["alphanumeric-item"], "how": "read", "reader": "opus", "places": 2},
   {"test": "g2-testnumval-argument-classes", "test-digest": "98fa2f571e70b96e", "shows": ["alphanumeric-literal", "national-literal", "alphanumeric-item", "national-item"], "how": "read", "reader": "opus"},
   {"test": "g2-testnumvalf-argument-classes", "test-digest": "d8d04e47eedf2f67", "shows": ["alphanumeric-literal", "national-literal", "alphanumeric-item", "national-item"], "how": "read", "reader": "opus"},

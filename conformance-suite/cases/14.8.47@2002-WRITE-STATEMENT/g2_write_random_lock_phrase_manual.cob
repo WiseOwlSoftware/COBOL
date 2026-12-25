@@ -14,6 +14,8 @@
       *> Format 2). Both WRITEs succeed (status 00, NOT INVALID KEY) and
       *> both records read back. The AUTOMATIC twin is
       *> g2_write_random_lock_phrase_automatic_neg.
+      *> The third WRITE has a RETRY phrase before its lock phrase. No
+      *> other file connector holds a lock, so it succeeds at once.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2WR21R.
        ENVIRONMENT DIVISION.
@@ -49,6 +51,12 @@
            END-WRITE
            MOVE N TO N-E
            DISPLAY "W2 " FS " N=" N-E
+           MOVE 3 TO RK
+           MOVE "CCCC" TO R-REC
+           WRITE R-REC RETRY 2 TIMES WITH LOCK
+               INVALID KEY DISPLAY "W3 INVALID"
+               NOT INVALID KEY DISPLAY "W3 " FS
+           END-WRITE
            CLOSE RLF
            OPEN INPUT RLF
            MOVE 1 TO RK
@@ -57,5 +65,8 @@
            MOVE 2 TO RK
            READ RLF INVALID KEY DISPLAY "R2 INVALID" END-READ
            DISPLAY "R2 " FS " " R-REC
+           MOVE 3 TO RK
+           READ RLF INVALID KEY DISPLAY "R3 INVALID" END-READ
+           DISPLAY "R3 " FS " " R-REC
            CLOSE RLF
            STOP RUN.

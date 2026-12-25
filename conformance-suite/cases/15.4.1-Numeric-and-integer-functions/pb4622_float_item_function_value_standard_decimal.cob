@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb4622_float_item_function_value_standard_decimal
-*> rules: [RV-15.4.1-1, RV-15.7.4-1, RV-15.42.4-1, RV-15.59.4-1, RV-15.88.4-1, RV-15.60.4-1]
+*> rules: [RV-15.4.1-1, RV-15.7.4-1, RV-15.42.4-1, RV-15.59.4-1, RV-15.88.4-1, RV-15.60.4-1,
+*>    FMT-15.59.2]
 *> accept: {from: 2014}
 *> requires: [A.3-3, A.3-17]
 *> source-format: free

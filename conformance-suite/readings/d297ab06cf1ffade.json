@@ -4,5 +4,5 @@
   {"id": "raising", "text": "with the RAISING phrase the GOBACK statement specifies", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_17_3-4", "test-digest": "303eb45d11feaaa7", "shows": ["exit"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2_goback_in_method", "test-digest": "5fba9b54e449fce5", "shows": ["exit", "raising"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2_goback_in_method", "test-digest": "b1530e5b509e7a2d", "shows": ["exit", "raising"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb8101_goback_in_method_global_declarative_range", "test-digest": "9af1f9f3c0725607", "shows": ["exit"], "how": "read", "reader": "claude-opus-5-6"}]}

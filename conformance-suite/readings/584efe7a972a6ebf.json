@@ -1,7 +1,13 @@
 {"rule-digest": "584efe7a972a6ebf",
  "parts": [
+  {"id": "itself", "text": "the first data-name-2 may be the entry with the OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "under", "text": "or an entry subordinate to it", "observable": "yes", "restricts": "no"},
   {"id": "first", "text": "The first specification of data-name-2 must be the name of either the entry containing the OCCURS clause or an entry subordinate to the entry containing the OCCURS clause.", "observable": "yes", "restricts": "yes"},
   {"id": "subsequent", "text": "Subsequent specification of data-name-2 must be subordinate to the entry containing the OCCURS clause.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-occurs-key-first-outside", "test-digest": "e97a84be0b53ddaf", "shows": ["first"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-key-later-not-under", "test-digest": "109c0b15609960e0", "shows": ["subsequent"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-key-first-outside-control", "test-digest": "6d146bd4ff45d0e7", "shows": ["under"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-later-not-under", "test-digest": "109c0b15609960e0", "shows": ["subsequent"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-later-not-under-control", "test-digest": "2193627c6380dd47", "shows": ["under"], "how": "read", "reader": "opus"},
+  {"test": "pb1263_occurs_key_items_admitted", "test-digest": "0b7fc33a1822eef5", "shows": ["itself", "under"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb1018_occurs_key_qualified", "test-digest": "9f31b6af02c3e722", "shows": ["under"], "how": "read", "reader": "opus"}]}

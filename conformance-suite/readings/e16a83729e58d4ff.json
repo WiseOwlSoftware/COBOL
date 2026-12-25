@@ -1,9 +1,13 @@
 {"rule-digest": "e16a83729e58d4ff",
  "parts": [
   {"id": "procedure", "text": "LINE-COUNTER must be qualified each time it is referenced in the Procedure Division if more than one report description entry is specified in the source program.", "observable": "yes", "restricts": "yes"},
-  {"id": "report-section", "text": "In the Report Section, an unqualified reference to LINE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made. Whenever the LINE-COUNTER of a different report is referenced, LINE-COUNTER must be qualified explicitly by the report-name associated with the different report.", "observable": "yes", "restricts": "no"}],
+  {"id": "one-report", "text": "with one report description entry LINE-COUNTER need not be qualified in the Procedure Division", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "in the Report Section an unqualified reference to LINE-COUNTER is qualified implicitly by the report in whose entry it is made", "observable": "yes", "restricts": "no"},
+  {"id": "different", "text": "the LINE-COUNTER of a different report is referenced with its report-name", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["report-section"], "how": "read", "reader": "opus"},
-  {"test": "pb5800_line_counter_contained_report_85", "test-digest": "aa3cf299c2a720ef", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["implicit", "different"], "how": "read", "reader": "opus"},
+  {"test": "pb5800_line_counter_contained_report_85", "test-digest": "aa3cf299c2a720ef", "shows": ["one-report"], "how": "read", "reader": "opus"},
   {"test": "pb5800_line_counter_own_report_over_global_85", "test-digest": "a5e79e780f9f1d92", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-line-counter-of-two-reports-not-qualified", "test-digest": "70577204c258e1ec", "shows": ["procedure"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-line-counter-of-two-reports-not-qualified", "test-digest": "70577204c258e1ec", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "r85-line-counter-of-two-reports-not-qualified-control", "test-digest": "76cebf04995c1191", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "rw85-line-counter-of-no-report", "test-digest": "45ca56aa536037a8", "shows": ["procedure"], "how": "read", "reader": "opus"}]}

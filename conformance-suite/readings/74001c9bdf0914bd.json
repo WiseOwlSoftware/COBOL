@@ -1,7 +1,14 @@
 {"rule-digest": "74001c9bdf0914bd",
  "parts": [
-  {"id": "string", "text": "STRING", "observable": "yes", "restricts": "no"},
-  {"id": "unstring", "text": "UNSTRING", "observable": "yes", "restricts": "no"}],
+  {"id": "string", "text": "the STRING statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "unstring", "text": "the UNSTRING statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "overflow", "text": "a statement with the ON OVERFLOW phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "not-overflow", "text": "a statement with the NOT ON OVERFLOW phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1-7", "test-digest": "e2a58cdc1934fb25", "shows": ["string"], "how": "read", "reader": "opus"},
-  {"test": "g85_x41", "test-digest": "344f85a7849a2376", "shows": ["string", "unstring"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1-7", "test-digest": "e2a58cdc1934fb25", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_x32", "test-digest": "d7f4d823b3319b08", "shows": ["string", "overflow"], "how": "read", "reader": "opus"},
+  {"test": "g85_x33", "test-digest": "5e45f8177cd08194", "shows": ["string", "not-overflow"], "how": "read", "reader": "opus"},
+  {"test": "g85_x34", "test-digest": "c2247a1843a1973b", "shows": ["unstring", "overflow"], "how": "read", "reader": "opus"},
+  {"test": "g85_x35", "test-digest": "e4c3c40c4fdb747e", "shows": ["unstring", "not-overflow"], "how": "read", "reader": "opus"},
+  {"test": "g85_x41", "test-digest": "344f85a7849a2376", "shows": ["form"], "how": "read", "reader": "opus"}]}

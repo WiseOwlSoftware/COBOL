@@ -44,7 +44,7 @@
                AT END DISPLAY "EOF"
                NOT AT END DISPLAY F-REC(1:4)
            END-READ
-           READ F
+           READ F RETRY 1 SECONDS
                AT END DISPLAY "EOF"
                NOT AT END DISPLAY F-REC
            END-READ

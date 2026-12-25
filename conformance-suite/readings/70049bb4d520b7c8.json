@@ -3,5 +3,5 @@
   {"id": "successful", "text": "the phrase is ignored and the OPEN is successful", "observable": "yes", "restricts": "no"},
   {"id": "status-07", "text": "the I-O status is 07", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2002_open_norewind_input_output", "test-digest": "12bba945d59d0c06", "shows": ["successful", "status-07"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002_open_norewind_input_output", "test-digest": "689cebd5279b243c", "shows": ["successful", "status-07"], "how": "read", "reader": "sonnet"},
   {"test": "w85_pb7024_report_no_rewind", "test-digest": "c21c706f3f9015b1", "shows": ["successful"], "how": "read", "reader": "claude-opus-5-6"}]}

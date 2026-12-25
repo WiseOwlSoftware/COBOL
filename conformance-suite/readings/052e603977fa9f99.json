@@ -4,6 +4,9 @@
   {"id": "size", "text": "of sufficient size to contain a value equal to 1 plus the size of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
   {"id": "symbol-p", "text": "The symbol 'P' may not be used in the PICTURE character-string of identifier-4", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb5607-string-pointer-too-small", "test-digest": "49b911b6b786c797", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "pb5607-string-pointer-too-small", "test-digest": "b364304aab24989d", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "pb5607-string-pointer-too-small-control", "test-digest": "cad114697ca145e4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb88-string-pointer-not-integer", "test-digest": "7c8ff2918b598d85", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "string-pointer-a-group", "test-digest": "98dfb0baeb90a862", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "string-pointer-alphanumeric", "test-digest": "6ae420cb3b98aced", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "string-pointer-with-p-symbol", "test-digest": "96e0e649b30e5d44", "shows": ["symbol-p"], "how": "read", "reader": "opus"}]}

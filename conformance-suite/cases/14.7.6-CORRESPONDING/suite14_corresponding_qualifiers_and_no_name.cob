@@ -11,8 +11,9 @@
       *> Y and Z of GS correspond and are moved. X is qualified by G1 in
       *> one group and by G2 in the other, so it does not correspond;
       *> the entry without a data-name is implicitly FILLER and does not
-      *> correspond. A compiler that compares only the last name, or the
-      *> position, changes A or B.
+      *> correspond, and neither does the last item of each group, which
+      *> is FILLER explicitly. A compiler that compares only the last
+      *> name, or the position, changes A, B or E.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W8G4YVV.
        DATA DIVISION.
@@ -24,6 +25,7 @@
           05 Y PIC X VALUE "3".
           05 GS.
              10 Z PIC X VALUE "4".
+          05 FILLER PIC X VALUE "5".
        01 D2.
           05 G2.
              10 X PIC X VALUE "A".
@@ -31,6 +33,7 @@
           05 Y PIC X VALUE "C".
           05 GS.
              10 Z PIC X VALUE "D".
+          05 FILLER PIC X VALUE "E".
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE CORRESPONDING D1 TO D2
