@@ -1,11 +1,13 @@
       *>--- conformance-case
       *> id: release-from-boolean-function
-      *> rules: [2002-SR-14.8.30.2-2, 2014-SR-14.9.30.2-2]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> rules: [2002-SR-14.8.30.2-2, 2014-SR-14.9.30.2-2,
+      *>    SR-14.9.32.3-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: 2002-SR-14_8_30_2-2-legal
       *> source-format: fixed
       *>---
-      *> §2002:14.8.30.2 SR2 (§2014:14.9.30.2 SR2): "If identifier-1 is a
+      *> §2002:14.8.30.2 SR2 (§2014:14.9.30.2 SR2,
+      *> §2023:14.9.32.3 SR2): "If identifier-1 is a
       *> function-identifier, it shall reference an alphanumeric or
       *> national function." BOOLEAN-OF-INTEGER is a boolean function,
       *> whose value a MOVE statement may send to the record. A compiler
