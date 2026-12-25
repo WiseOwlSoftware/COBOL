@@ -393,16 +393,32 @@ public sealed class ScreenModelTests
         Assert.Empty(inner.Resolve("FL", []));
     }
 
-    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13: with every position an integer, two output items that
-    /// share a character position overlap at every DISPLAY (§2023:14.9.11.4 GR13). Items side by side do not, and a record with an
-    /// identifier operand has no layout the compiler knows.</summary>
+    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13. "If two or more of these elementary screen items
+    /// overlap, the EC-SCREEN-FIELD-OVERLAP exception condition is set to exist" speaks of the items a statement references, those
+    /// subordinate to its screen-name-1: the output items for DISPLAY (§2023:14.9.11.4 GR13), the input items for ACCEPT
+    /// (§2023:14.9.1.4 GR22). With every position an integer the statement that names an entry holding two such items draws the
+    /// warning; a record no statement names whole, a statement that names one of the two, items side by side, and a record with
+    /// an identifier operand draw none.</summary>
     [Theory]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", true)]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 6 PIC X(5) FROM WS-A.", false)]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 2 COLUMN 5 PIC X(5) FROM WS-A.", false)]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) TO WS-A.\n         02 A2 LINE 1 COLUMN 3 PIC 9(3) TO WS-N.", true)]
-    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE WS-LINE COLUMN 5 PIC X(5) FROM WS-A.", false)]
-    public void TwoItemsAtOnePosition_DrawTheOverlapWarning(string items, bool overlaps)
+    // Two output items at one position: the DISPLAY of the record, of the group that holds both, and no other statement.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY S1", "§2023:14.9.11.4 GR13")]
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY A1\n           DISPLAY A2", null)]
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", "CONTINUE", null)]
+    [InlineData("02 G1.\n           03 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n           03 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.\n         02 A3 LINE 3 COLUMN 1 PIC X(5) FROM WS-A.", "DISPLAY G1", "§2023:14.9.11.4 GR13")]
+    [InlineData("02 G1.\n           03 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY G1", null)]
+    // Two messages for one place, each shown by its own statement.
+    [InlineData("02 MSG-OK LINE 3 COLUMN 1 VALUE \"ALL IS WELL\".\n         02 MSG-BAD LINE 3 COLUMN 1 HIGHLIGHT VALUE \"FAILED     \".", "DISPLAY MSG-OK\n           DISPLAY MSG-BAD", null)]
+    // Items side by side, and on two lines.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 6 PIC X(5) FROM WS-A.", "DISPLAY S1", null)]
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 2 COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY S1", null)]
+    // Two input items: the ACCEPT references them, the DISPLAY does not.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) TO WS-A.\n         02 A2 LINE 1 COLUMN 3 PIC 9(3) TO WS-N.", "ACCEPT S1", "§2023:14.9.1.4 GR22")]
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) TO WS-A.\n         02 A2 LINE 1 COLUMN 3 PIC 9(3) TO WS-N.", "DISPLAY S1", null)]
+    // An output item over an input item: neither statement references both.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE 1 COLUMN 3 PIC 9(3) TO WS-N.", "DISPLAY S1\n           ACCEPT S1", null)]
+    // An identifier operand: the compiler knows no layout.
+    [InlineData("02 A1 LINE 1 COLUMN 1 PIC X(5) FROM WS-A.\n         02 A2 LINE WS-LINE COLUMN 5 PIC X(5) FROM WS-A.", "DISPLAY S1", null)]
+    public void AStatementThatReferencesTwoItemsAtOnePosition_DrawsTheOverlapWarning(string items, string statements, string? rule)
     {
         var (_, edition) = Bind($"""
                IDENTIFICATION DIVISION.
@@ -414,8 +430,11 @@ public sealed class ScreenModelTests
                01 S1.
                  {items}
                PROCEDURE DIVISION.
+                   {statements}
                    STOP RUN.
         """);
-        Assert.Equal(overlaps, edition.Warnings.Any(w => w.Contains("COBOL9795", StringComparison.Ordinal)));
+        var warnings = edition.Warnings.Where(w => w.Contains("COBOL9795", StringComparison.Ordinal)).ToList();
+        if (rule is null) Assert.Empty(warnings);
+        else Assert.Contains(rule, Assert.Single(warnings), StringComparison.Ordinal);
     }
 }

@@ -72,11 +72,36 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                 "Identifier-3 and identifier-4") is not { } position)
             return BoundRejected.Reported(ctx.Edition);
         var (line, column) = position;
+        OverlapWarning(item, ScreenBehavior.Input, "ACCEPT", accept.receivingIdentifier(),
+            ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.1.3 GR22", "§2023:14.9.1.4 GR22", "§2014:14.9.1.3 GR22"));
         var (onException, notOnException) = PhraseBlocks.Bind(accept.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
         return new BoundAcceptScreen(item.Record, item, line, column, onException, notOnException)
         {
             SpecialNames = SpecialNames(),
         };
+    }
+
+    /// <summary>docs/rearchitecture/DESIGN-screen-facility.md section 2.13. The statement references the elementary items
+    /// subordinate to screen-name-1 that it transfers (the input items for ACCEPT, the output items for DISPLAY), and "If two or
+    /// more of these elementary screen items overlap, the EC-SCREEN-FIELD-OVERLAP exception condition is set to exist"
+    /// (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). When every LINE and COLUMN operand of the record is an integer the positions
+    /// are the same at every execution, so the statement that names an entry holding two such items sets the condition each
+    /// time it runs; a record whose overlapping items are shown by statements of their own draws no warning. The positions are
+    /// the runtime's own (<see cref="ScreenPlacement"/>), on a screen without an edge; the AT phrase moves every item alike.</summary>
+    private void OverlapWarning(ScreenItemModel item, ScreenBehavior kind, string statement, ParserRuleContext operand, string rule)
+    {
+        var layout = item.Record.Items.Select(entry => entry.Spec).ToArray();
+        if (!ScreenPlacement.HasConstantPositions(layout)) return;
+        var log = new ScreenConditionLog();
+        var fields = ScreenPlacement.Place(layout, 1, 1, _ => 0, new TerminalSize(int.MaxValue, int.MaxValue), ref log);
+        var (earlier, later) = ScreenPlacement.FindOverlap(layout, fields, item.Index, kind);
+        if (earlier < 0) return;
+        using var _ = ctx.Edition.At(operand);
+        string Name(PlacedField field) => item.Record.Items[field.Item].Name ?? "FILLER";
+        ctx.Edition.Warning(DiagnosticCatalog.ScreenItemsOverlap, $"{statement} '{WrittenSource.Of(operand)}': the screen item "
+            + $"'{Name(fields[later])}' at line {fields[later].Line}, column {fields[later].Column} occupies a character position of "
+            + $"'{Name(fields[earlier])}' at line {fields[earlier].Line}, column {fields[earlier].Column}, and the statement references "
+            + $"both, so it sets EC-SCREEN-FIELD-OVERLAP each time it is executed ({rule})");
     }
 
     /// <summary>The CRT status item and the cursor locator as places of this unit: made when its first ACCEPT screen statement
@@ -117,6 +142,8 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                 "Identifier-2 and identifier-3") is not { } position)
             return BoundRejected.Reported(ctx.Edition);
         var (line, column) = position;
+        OverlapWarning(item, ScreenBehavior.Output, "DISPLAY", first!,
+            ctx.Edition.Edition.CiteRuleFrom2002("§2002:14.8.10.3 GR12", "§2023:14.9.11.4 GR13", "§2014:14.9.10.3 GR13"));
         var (onException, notOnException) = PhraseBlocks.Bind(display.conditionalPhrases(), ConditionalPhraseFamily.Exception, b => host.BindBlocks([b]));
         return new BoundDisplayScreen(item.Record, item, line, column, onException, notOnException);
     }
@@ -181,6 +208,10 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
             return Refuse("a screen-name takes no subscript and no reference modifier");
         var name = DataBinder.KeyReference(reference);
         var found = ctx.Data.State.Screens.Resolve(name.Name, name.Qualifiers);
+        // An entry of a SCREEN SECTION that was refused where it stands (in a method, §2023:13.9.3 SR1) is bound to no record: the
+        // statement is the consequence of that report.
+        if (found.Count == 0 && ctx.Data.Symbols.DataNames.RefusedScreenSectionOf(name.Name) is { } refused
+            && ctx.Edition.NoteCauseReportedAtEntry(refused)) return null;
         return found.Count switch
         {
             1 => found[0],

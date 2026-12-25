@@ -286,8 +286,12 @@ Found by comparing the sections of the three transcriptions rule by rule; every 
 
 These are new diagnostics of the facility, each a warning because the program is legal and its run-time result is the standard's:
 
-- **Overlap known at compile time.** When every LINE and COLUMN operand of a screen record is an integer, the record's layout is constant
-  and two items that overlap will raise EC-SCREEN-FIELD-OVERLAP at every execution.
+- **Overlap known at compile time.** The condition belongs to a statement: "If two or more of these elementary screen items overlap, the
+  EC-SCREEN-FIELD-OVERLAP exception condition is set to exist" speaks of the items the DISPLAY or ACCEPT references, those subordinate to
+  its screen-name-1 (§2023:14.9.11.4 GR13, §2023:14.9.1.4 GR22). Two messages at one position, each shown by a statement that names it, are
+  legal and common, so the record alone draws no warning. When every LINE and COLUMN operand of a screen record is an integer the layout
+  is constant, and a DISPLAY that names an entry holding two overlapping output items, or an ACCEPT that names one holding two
+  overlapping input items, sets the condition each time it runs: the warning (COBOL9795) is given at that statement.
 - **A numeric item whose field cannot show all its values.** The device form of a numeric item (row I4) writes the decimal separator and a
   minus sign, and the field has only the character positions of the PICTURE. An item whose PICTURE has decimal places after an assumed
   point, a `P`, or a sign without `SIGN … SEPARATE` therefore has values the field shows as asterisks. No value is lost (section 2.8); the
