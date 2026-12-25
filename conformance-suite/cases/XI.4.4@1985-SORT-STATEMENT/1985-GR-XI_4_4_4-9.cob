@@ -1,9 +1,15 @@
       *>--- conformance-case
       *> id: 1985-GR-XI_4_4_4-9
-      *> rules: [1985-GR-XI.4.4.4-9]
+      *> rules: [1985-GR-XI.4.4.4-9, 1985-GR-XI.4.4.4-6]
       *> accept: [85]
       *> source-format: fixed
       *>---
+      *> The second SORT has an output procedure, which opens the USING
+      *> file: status 00. GR9 c: the termination of the file "is
+      *> performed before the file referenced by file-name-1 is sequenced
+      *> by the SORT statement"; GR6 a: "When this phase terminates, the
+      *> file referenced by file-name-2 is not in the open mode." A file
+      *> that stays open until the SORT statement ends gives 41.
       *> §1985:XI.4.4.4 GR9 (THE SORT STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -21,7 +27,7 @@
            ALPHABET ISO-SEQ IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT IN-FILE ASSIGN TO "INFILE".
+           SELECT IN-FILE ASSIGN TO "INFILE" FILE STATUS IS IN-FS.
            SELECT OUT-FILE ASSIGN TO "OUTFILE".
            SELECT SRT-FILE ASSIGN TO "SRTWORK".
        DATA DIVISION.
@@ -33,6 +39,8 @@
        SD  SRT-FILE.
        01  SRT-REC.
            05 SRT-KEY PIC X(5).
+       WORKING-STORAGE SECTION.
+       01  IN-FS PIC XX.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT IN-FILE.
@@ -58,4 +66,13 @@
            READ IN-FILE AT END DISPLAY "NONE".
            DISPLAY IN-REC.
            CLOSE IN-FILE.
+           SORT SRT-FILE ON ASCENDING KEY SRT-KEY
+               USING IN-FILE OUTPUT PROCEDURE IS OUT-PARA.
            STOP RUN.
+       OUT-PARA.
+           MOVE "??" TO IN-FS.
+           OPEN INPUT IN-FILE.
+           DISPLAY "OPEN IN THE OUTPUT PROCEDURE " IN-FS.
+           CLOSE IN-FILE.
+           RETURN SRT-FILE AT END DISPLAY "END".
+           DISPLAY SRT-REC.
