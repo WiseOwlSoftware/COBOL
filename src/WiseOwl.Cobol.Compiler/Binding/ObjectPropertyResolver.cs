@@ -266,8 +266,8 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         // SR16 a)), so the accessors are looked up under THAT name. Without a specifier the reference is still
         // reported below (SR1), under the name as written.
         string known = data.Symbols.Properties.PropertyKnownAs(name);
-        var get = Accessor(receiver, NamingConvention.GetAccessorName(known));
-        var set = Accessor(receiver, NamingConvention.SetAccessorName(known));
+        var (get, getElsewhere) = Accessor(receiver, NamingConvention.GetAccessorName(known));
+        var (set, setElsewhere) = Accessor(receiver, NamingConvention.SetAccessorName(known));
         if (get is null && set is null)
         {
             // Not in a definition bound as itself whose superclass is a parameter-name: the accessor may be the actual's
@@ -278,7 +278,8 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
                 return (null, Refusal());
             }
             // Nor of a class or interface whose INHERITS clause was refused: the accessor may be the refused one's.
-            if (!refs.Probing && data.Edition.NoteCauseReportedAtEntry((object?)receiver.Class ?? receiver.Interface)) return (null, Refusal());
+            if (!refs.Probing && (data.Edition.NoteCauseReportedAtEntry((object?)receiver.Class ?? receiver.Interface)
+                || receiver.SuperFrom is { } from && data.Edition.NoteCauseReportedAtEntry(from.Superclasses))) return (null, Refusal());
             return default;      // not a property of the roster → generic diagnosis
         }
 
@@ -289,13 +290,14 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
             if (accessor is not null && (refs.Probing ? data.Edition.IsEntryRefusalReported(accessor)
                                                       : data.Edition.NoteCauseReportedAtEntry(accessor)))
                 return refs.Probing ? default : (null, Refusal());
-        var model = get?.Binding!.Returning ?? set!.Binding!.Formals[0].Item;
+        // The accessor the search finds describes the property before one that only another superclass has.
+        var model = get is not null && (getElsewhere is null || set is null || setElsewhere is not null) ? get.Binding!.Returning! : set!.Binding!.Formals[0].Item;
         // R30 PURITY: a PROBE gets the property's MODEL item — the accessor's own description, carrying
         // the category the sniff asks about — with NO temp, NO pending op and NO diagnostics. The committing resolution
         // that follows does all three exactly once.
         if (refs.Probing) return (model, null);
-        foreach (var accessor in new[] { get, set })
-            if (accessor is not null) receiver.SuperFrom?.RecordSuperSelection(accessor, unqualified: receiver.Form is InvokeForm.Super);
+        foreach (var (accessor, elsewhere) in new[] { (get, getElsewhere), (set, setElsewhere) })
+            if (accessor is not null && elsewhere is null) receiver.SuperFrom?.RecordSuperSelection(accessor, unqualified: receiver.Form is InvokeForm.Super);
 
         // A property reference invokes the get / set accessor METHOD (§2023:8.4.3.9.4 GR1/GR2): the source element
         // "invokes any method" for ISO §2023:7.3.14.4 GR4 b, though the text is a qualified data reference.
@@ -332,7 +334,10 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         var temp = data.Temps.ForProperty(model, name, $"{name} OF {objWritten}");
         data.Procedure.PropertyOps.Add(new OoPendingPropertyOp(
             temp, receiver.Form, receiver.Receiver, receiver.Interface?.ClrName ?? receiver.Class!.ClrName,
-            get, set, name, objWritten, prelude, receiver.Interface));
+            get, set, name, objWritten, prelude, receiver.Interface)
+        {
+            Searched = receiver.Class, GetOfOtherSuperclass = getElsewhere, SetOfOtherSuperclass = setElsewhere,
+        });
         return (temp, null);
     }
 
@@ -376,10 +381,18 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
         return table.Names.ClassOf(described) is { } cls ? receiver with { Class = cls, Factory = described.Factory } : null;
     }
 
-    private OoMethodSymbol? Accessor(PropertyReceiver receiver, string accessorName) =>
-        (receiver.Interface is { } iface && data.OoClasses is { } table
+    /// <summary>The accessor <paramref name="accessorName"/> of the object: <c>(accessor, null)</c> when the search finds it, <c>(accessor, class)</c> when the class
+    /// named before OF SUPER has none and another superclass has. §2023:8.4.3.9.3 SR3 and SR4 ask that it exist "in the object referenced by
+    /// identifier-1", which has the methods of every superclass, and §2023:8.4.3.8.4 GR4 limits only the search, as for an INVOKE
+    /// (<c>OoBinder.WarnMethodOfAnotherSuperclass</c>).</summary>
+    private (OoMethodSymbol? Method, OoClassSymbol? OfOtherSuperclass) Accessor(PropertyReceiver receiver, string accessorName)
+    {
+        var key = new ExternalizedMethodName(accessorName);
+        if ((receiver.Interface is { } iface && data.OoClasses is { } table
             ? MethodRoster.Of(iface, table.Names.AllPrototypes(iface))
-            : new MethodRoster(receiver.Class, null, null, receiver.Factory)).Find(new ExternalizedMethodName(accessorName));
+            : new MethodRoster(receiver.Class, null, null, receiver.Factory)).Find(key) is { } found) return (found, null);
+        return receiver.SuperFrom is { } containing && MethodRoster.InSuperclassOf(containing, receiver.Factory, key) is { } other ? (other.Method, other.Class) : default;
+    }
 
     /// <summary>Identifier-3 of a property reference written as a word chain: the written reference less its head word
     /// (the property-name) and its reference modifiers (§2023:8.4.3.1.4 GR1g applies them to the property's value, last),

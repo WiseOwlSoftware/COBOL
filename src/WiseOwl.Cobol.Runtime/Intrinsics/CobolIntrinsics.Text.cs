@@ -488,9 +488,9 @@ public static partial class CobolIntrinsics
     /// <remarks><para>⛔ EVERY CHARACTER IS ONE OF THE STRING, the space fill of a fixed-width item included: a PIC X(4) item
     /// holding "41" holds "41" and two spaces, which are no hexadecimal digits, and the rule makes no exception for them
     /// (FUNCTION TRIM passes the digits alone). A leading space is no digit either.</para>
-    /// <para>⛔ LOWERCASE a–f ARE NOT HEXADECIMAL DIGITS IN DATA: "The hexadecimal digits are the basic digits '0' through '9'
-    /// and the basic letters 'A' through 'F'" (§2023:8.3.3.1), and §2023:8.1.3.1 Table 1 makes the basic letters the capitals;
-    /// §2023:8.1.3.2 GR3a's case-folding covers compilation-group TEXT (X"4a" in source is legal), not run-time data.</para>
+    /// <para>⛔ THE LETTERS a–f ARE HEXADECIMAL DIGITS: AR4 uses the defined term, and a hexadecimal digit is of a set "where the
+    /// letters A-F are equivalent to the letters a-f" (§2023:3.98). BASECONVERT's argument-1 has another rule, which names "the
+    /// basic-letters A to F" (<see cref="BaseConvertDigitViolation"/>).</para>
     /// <para>"Representing complete bytes": two digits to the byte, so an odd count breaks the rule.</para></remarks>
     public static string? ConvertHexSourceViolation(string source)
     {
@@ -500,8 +500,14 @@ public static partial class CobolIntrinsics
         return (source.Length & 1) != 0 ? $"holds {source.Length} hexadecimal digits, which do not represent complete bytes" : null;
     }
 
-    private static int HexVal(char c) => c is >= '0' and <= '9' ? c - '0'
-        : c is >= 'A' and <= 'F' ? c - 'A' + 10 : -1;   // capitals only — §2023:8.3.3.1's hexadecimal-digit definition
+    /// <summary>The value of one hexadecimal digit (§2023:3.98: "the letters A-F are equivalent to the letters a-f"), or -1.</summary>
+    private static int HexVal(char c) => c switch
+    {
+        >= '0' and <= '9' => c - '0',
+        >= 'A' and <= 'F' => c - 'A' + 10,
+        >= 'a' and <= 'f' => c - 'a' + 10,
+        _ => -1,
+    };
 
     private static string ToHex(byte[] bytes)
     {

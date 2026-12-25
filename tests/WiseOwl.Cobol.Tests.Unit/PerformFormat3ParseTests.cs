@@ -135,16 +135,25 @@ public sealed class PerformFormat3ParseTests
         Assert.Single(Descendants<CobolParserCore.ExceptionSelectionOperandContext>(r.Tree!));
     }
 
-    // ── (4) The trailing WHEN OTHER / WHEN COMMON / FINALLY lines, with and without the optional 2nd EXCEPTION.
+    // ── (4) The trailing WHEN OTHER / WHEN COMMON / FINALLY lines, with and without the optional words: the 2nd EXCEPTION of both, and the WHEN
+    //        of WHEN COMMON, which the page prints without an underline where the WHEN of WHEN OTHER has one (§2023:14.9.28.2, PDF page 712).
     [Theory]
     [InlineData("WHEN OTHER DISPLAY \"o\"")]
     [InlineData("WHEN OTHER EXCEPTION DISPLAY \"o\"")]
     [InlineData("WHEN COMMON DISPLAY \"c\"")]
     [InlineData("WHEN COMMON EXCEPTION DISPLAY \"c\"")]
-    public void OtherCommon_OptionalSecondException_Parse(string phrase)
+    [InlineData("COMMON DISPLAY \"c\"")]
+    [InlineData("COMMON EXCEPTION DISPLAY \"c\"")]
+    [InlineData("WHEN OTHER DISPLAY \"o\" COMMON DISPLAY \"c\" FINALLY DISPLAY \"f\"")]
+    public void OtherCommon_OptionalWords_Parse(string phrase)
     {
         AssertParses(Parse(Prog("    PERFORM\n        ADD 1 TO N\n    WHEN EC-SIZE DISPLAY \"s\"\n    " + phrase + "\n    END-PERFORM.\n    STOP RUN."), 2023));
     }
+
+    /// <summary>The WHEN of WHEN OTHER is underlined, so it is required: OTHER alone introduces no phrase.</summary>
+    [Fact]
+    public void OtherWithoutWhen_IsRefused() =>
+        Assert.True(Parse(Prog("    PERFORM\n        ADD 1 TO N\n    WHEN EC-SIZE DISPLAY \"s\"\n    OTHER DISPLAY \"o\"\n    END-PERFORM.\n    STOP RUN."), 2023).Diags.HasErrors);
 
     [Fact]
     public void FullFormat3_WithHeadOtherCommonFinally_Parses()

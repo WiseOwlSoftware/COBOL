@@ -9395,6 +9395,15 @@
       "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. GOODASG.\n       ENVIRONMENT DIVISION.\n       INPUT-OUTPUT SECTION.\n       FILE-CONTROL.\n           SELECT NOTES-FILE ASSIGN TO \"SWITCH-1\".\n       DATA DIVISION.\n       FILE SECTION.\n       FD  NOTES-FILE.\n       01  NOTE-LINE      PIC X(10).\n       PROCEDURE DIVISION.\n       MAIN-PARAGRAPH.\n           OPEN OUTPUT NOTES-FILE\n           MOVE \"FIRST\" TO NOTE-LINE\n           WRITE NOTE-LINE\n           CLOSE NOTES-FILE\n           DISPLAY \"WRITTEN\"\n           STOP RUN.\n",
       "expected": "WRITTEN\n",
       "clean": true
+    },
+    {
+      "name": "reference_diagnostics_cobol9771_1",
+      "page": "docs/manual/reference/diagnostics/cobol9771.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       PROGRAM-ID. CONCERT.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS CHILD2.\n       DATA DIVISION.\n       WORKING-STORAGE SECTION.\n       01 OBJ USAGE OBJECT REFERENCE CHILD2.\n       PROCEDURE DIVISION.\n           INVOKE CHILD2 \"NEW\" RETURNING OBJ\n           INVOKE OBJ \"PERFORMANCE\"\n           STOP RUN.\n       END PROGRAM CONCERT.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. FATHER2.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. WALK.\n       PROCEDURE DIVISION.\n           DISPLAY \"WALK\".\n       END METHOD WALK.\n       END OBJECT.\n       END CLASS FATHER2.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. MOTHER2 INHERITS FROM BASE.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS BASE.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. SING.\n       PROCEDURE DIVISION.\n           DISPLAY \"SING\".\n       END METHOD SING.\n       END OBJECT.\n       END CLASS MOTHER2.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. CHILD2 INHERITS FROM FATHER2 MOTHER2.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS FATHER2\n           CLASS MOTHER2.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. PERFORMANCE.\n       PROCEDURE DIVISION.\n           INVOKE MOTHER2 OF SUPER \"SING\".\n       END METHOD PERFORMANCE.\n       END OBJECT.\n       END CLASS CHILD2.\n",
+      "expected": "SING\n",
+      "clean": true
     }
   ],
   "diagnostic_examples": [
@@ -20752,6 +20761,19 @@
         {
           "code": "COBOL9770",
           "severity": "error"
+        }
+      ]
+    },
+    {
+      "name": "reference_diagnostics_cobol9771_0",
+      "page": "docs/manual/reference/diagnostics/cobol9771.md",
+      "edition": 2023,
+      "format": "fixed",
+      "source": "       IDENTIFICATION DIVISION.\n       CLASS-ID. FATHER.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. WALK.\n       PROCEDURE DIVISION.\n           DISPLAY \"WALK\".\n       END METHOD WALK.\n       END OBJECT.\n       END CLASS FATHER.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. MOTHER.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. SING.\n       PROCEDURE DIVISION.\n           DISPLAY \"SING\".\n       END METHOD SING.\n       END OBJECT.\n       END CLASS MOTHER.\n\n       IDENTIFICATION DIVISION.\n       CLASS-ID. CHILD INHERITS FROM FATHER MOTHER.\n       ENVIRONMENT DIVISION.\n       CONFIGURATION SECTION.\n       REPOSITORY.\n           CLASS FATHER\n           CLASS MOTHER.\n       IDENTIFICATION DIVISION.\n       OBJECT.\n       PROCEDURE DIVISION.\n       METHOD-ID. PERFORMANCE.\n       PROCEDURE DIVISION.\n           INVOKE FATHER OF SUPER \"SING\".\n       END METHOD PERFORMANCE.\n       END OBJECT.\n       END CLASS CHILD.\n",
+      "diagnostics": [
+        {
+          "code": "COBOL9771",
+          "severity": "warning"
         }
       ]
     }
