@@ -3,4 +3,4 @@
   {"id": "omitted", "text": "the clause may be omitted when a condition a) to c) exists", "observable": "yes", "restricts": "no"},
   {"id": "required", "text": "the clause is required when none exists", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.10.4", "quote": "The number of records or characters contained in a block is specified in the operating environment"}],
  "pairs": [
-  {"test": "l1c02_block_contains_forms", "test-digest": "c198f058742d0736", "shows": ["omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c02_block_contains_forms", "test-digest": "91e9bbdefc37e221", "shows": ["omitted"], "how": "read", "reader": "opus"}]}

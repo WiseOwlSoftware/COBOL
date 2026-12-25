@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb854_write_eop_exception_conditions
 *> rules: [GR-14.9.51.4-27, 2014-GR-14.9.47.3-24,
-*>    2014-GR-14.6.12.1.5-T14.36, 2002-GR-14.8.47.3-23]
+*>    2014-GR-14.6.12.1.5-T14.36, 2002-GR-14.8.47.3-23, GR-9.1.12-p1]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.11]
 *> source-format: free

@@ -1,7 +1,13 @@
 {"rule-digest": "9af52c85972c9085",
  "parts": [
   {"id": "default", "text": "the applicable exception processing statements run when no phrase of the statement applies", "observable": "yes", "restricts": "no"},
-  {"id": "phrase", "text": "they do not run when such a phrase applies", "observable": "yes", "restricts": "no"}],
+  {"id": "at-end", "text": "they do not run when AT END applies", "observable": "yes", "restricts": "no"},
+  {"id": "eop", "text": "they do not run when AT EOP or AT END-OF-PAGE applies", "observable": "yes", "restricts": "no"},
+  {"id": "on-exception", "text": "they do not run when ON EXCEPTION applies", "observable": "yes", "restricts": "no"},
+  {"id": "invalid-key", "text": "they do not run when INVALID KEY applies", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["default", "phrase"], "how": "read", "reader": "opus"},
-  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["default"], "how": "read", "reader": "opus"}]}
+  {"test": "delete_file_on_exception_instead_of_use", "test-digest": "381489a037f88b71", "shows": ["default", "on-exception"], "how": "read", "reader": "opus"},
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["default", "invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["at-end"], "how": "read", "reader": "opus"},
+  {"test": "pb344_use_f3_perform_preempt", "test-digest": "34af174d2af530cc", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "pb854_write_eop_exception_conditions", "test-digest": "e4b436f789f58284", "shows": ["eop"], "how": "read", "reader": "opus"}]}

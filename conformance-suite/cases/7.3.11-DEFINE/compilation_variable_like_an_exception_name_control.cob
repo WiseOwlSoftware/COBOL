@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: compilation_variable_like_an_exception_name_control
       *> rules: [SR-7.3.11.3-1, SR-8.12-p2, 2014-SR-7.3.9.2-1,
-      *>    2014-SR-8.12-p2]
-      *> accept: {from: 2014}
+      *>    2014-SR-8.12-p2, 2002-SR-8.12-p2, 2002-SR-7.2.9.2-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.12: "all of the exception-names specified in

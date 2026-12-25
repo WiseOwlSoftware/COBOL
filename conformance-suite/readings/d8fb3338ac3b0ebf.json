@@ -2,11 +2,13 @@
  "parts": [
   {"id": "open", "text": "a successful OPEN puts the connector in an open mode and associates the physical file", "observable": "yes", "restricts": "no"},
   {"id": "close", "text": "CLOSE ends both", "observable": "yes", "restricts": "no"},
-  {"id": "initial", "text": "implicit CLOSE at GOBACK or EXIT PROGRAM for initial connectors", "observable": "yes", "restricts": "no"},
-  {"id": "cancel", "text": "implicit CLOSE at CANCEL", "observable": "yes", "restricts": "no"},
+  {"id": "initial-goback", "text": "an implicit CLOSE for an initial file connector at GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "initial-exit", "text": "an implicit CLOSE for an initial file connector at EXIT PROGRAM", "observable": "yes", "restricts": "no"},
+  {"id": "cancel", "text": "an implicit CLOSE for a file connector of the canceled program", "observable": "yes", "restricts": "no"},
+  {"id": "cancel-contained", "text": "an implicit CLOSE for a file connector of a program contained in the canceled one", "observable": "yes", "restricts": "no"},
   {"id": "run-unit", "text": "implicit CLOSE when the run unit terminates", "observable": "no", "restricts": "no", "clause": "§2014:9.1.4", "quote": "the COBOL runtime system executes an implicit CLOSE statement without any optional phrases for a file connector that is in the open mode"},
   {"id": "object", "text": "implicit CLOSE when an object is deleted", "observable": "no", "restricts": "no", "clause": "§2014:9.3.14.2", "quote": "when it is determined that the object cannot take part in the continued execution of the run unit"}],
  "pairs": [
   {"test": "2002-GR-9_1_4-p2", "test-digest": "7ed1461280cbd3a8", "shows": ["open", "close"], "how": "read", "reader": "opus"},
-  {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["cancel"], "how": "read", "reader": "opus"},
-  {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": ["initial"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["open", "cancel", "cancel-contained"], "how": "read", "reader": "opus"},
+  {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": ["open", "initial-goback", "initial-exit"], "how": "read", "reader": "opus"}]}
