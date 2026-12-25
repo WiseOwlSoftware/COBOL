@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: inspect-replacing-second-pair-sizes-control
       *> rules: [SR-14.9.22.3-6, 2014-SR-14.9.21.2-6,
-      *>    2002-SR-14.8.21.2-6]
-      *> accept: {from: 2002}
+      *>    2002-SR-14.8.21.2-6, 1985-SR-VI.6.18.3-7]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of inspect-replacing-second-pair-sizes: the same

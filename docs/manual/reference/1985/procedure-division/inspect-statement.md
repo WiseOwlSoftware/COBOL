@@ -370,7 +370,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-125 conformance-suite test(s) name a rule of this entry in their header:
+135 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb1123_inspect_item_identification_once`
 - `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-3`
@@ -399,6 +399,8 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-delimiter-and-converting-operands-control`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-alphanumeric-counter`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-characters-by-two-characters`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-numeric-literal`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-numeric-literal-ok`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-format-3-shorter-literal-3`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-group-counter`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-numeric-literal-converting-from`
@@ -409,6 +411,14 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-numeric-literal-replacing-operand`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-operand-usage-control`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect-replacing-by-longer-literal`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-replacing-second-pair-computational`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-replacing-second-pair-computational-ok`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-replacing-second-pair-sizes`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-replacing-second-pair-sizes-control`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-second-counter-alphanumeric`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-second-counter-alphanumeric-control`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-tallying-second-operand-computational`
+- `conformance-suite/cases/14.9.22-INSPECT/inspect-tallying-second-operand-computational-ok`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_formats_with_identifiers`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_replacing_keeps_the_sign`
 - `conformance-suite/cases/14.9.22-INSPECT/inspect_signed_and_edited_operands`

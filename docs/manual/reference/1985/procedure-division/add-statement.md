@@ -186,7 +186,7 @@ TOTAL= 47
 ## Proven by
 
 <!-- generated:proven-by -->
-46 conformance-suite test(s) name a rule of this entry in their header:
+51 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
 - `conformance-suite/cases/14.9.2-ADD/add-later-literal-nonnumeric`
@@ -203,10 +203,15 @@ TOTAL= 47
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-GR-VI_6_6_4-5`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-SR-VI_6_6_3-3`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/1985-SR-VI_6_6_3-3-ok`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-1-lists-ok`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-1-second-receiver`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-1-second-sender`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-2`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-2-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-3`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-3-ok`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-3-second-pair`
+- `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-composite-format-3-second-pair-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-receiving-edited`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-receiving-edited-ok`
 - `conformance-suite/cases/VI.6.6@1985-ADD-STATEMENT/add-1985-format-1-second-receiving-edited`

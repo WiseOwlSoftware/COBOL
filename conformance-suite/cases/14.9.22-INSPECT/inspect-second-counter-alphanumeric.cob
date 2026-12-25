@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: inspect-second-counter-alphanumeric
       *> rules: [SR-14.9.22.3-5, 2014-SR-14.9.21.2-5,
-      *>    2002-SR-14.8.21.2-5]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-14.8.21.2-5, 1985-SR-VI.6.18.3-6]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: inspect-second-counter-alphanumeric-control
       *> source-format: fixed
       *>---
       *> §2023:14.9.22.3 SR5: "Identifier-2 shall reference an
       *> elementary numeric data item." The rule is SR5 of
-      *> §2014:14.9.21.2 and §2002:14.8.21.2 too. The TALLYING phrase
+      *> §2014:14.9.21.2 and §2002:14.8.21.2 too, and SR6 of
+      *> §1985:VI.6.18.3. The TALLYING phrase
       *> has two counters. NC is numeric, CT is not.
       *> Fails if only the first identifier-2 of the phrase is checked.
        IDENTIFICATION DIVISION.
