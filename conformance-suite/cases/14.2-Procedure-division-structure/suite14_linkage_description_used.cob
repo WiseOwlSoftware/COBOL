@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_linkage_description_used
-      *> rules: [GR-14.2.3-11, 2014-GR-14.2.3-11, 2002-GR-14.1.3-11, 2002-SR-13.6.2-4]
+      *> rules: [GR-14.2.3-11, 2014-GR-14.2.3-11, 2002-GR-14.1.3-11, 2002-SR-13.6.2-4,
+      *>    2014-SR-13.7.2-4, SR-13.7.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

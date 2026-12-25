@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: strongly_typed_by_type_and_by_subordination
-      *> rules: [GR-8.5.3.1-p3, GR-8.5.3.1-p5]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.5.3.1-p3, GR-8.5.3.1-p5, 2002-GR-8.5.3-p6,
+      *>    2014-GR-8.5.3-p6, GR-8.5.3.1-p6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.5.3.1: a group is strongly typed when its TYPE clause

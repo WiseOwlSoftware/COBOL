@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: record_varying_minimum_of_a_table
-*> rules: [GR-13.18.43.4-8, 2014-GR-13.18.43.3-8, 2002-GR-13.16.41.3-8]
+*> rules: [GR-13.18.43.4-8, 2014-GR-13.18.43.3-8, 2002-GR-13.16.41.3-8,
+*>    2002-GR-13.16.41.3-13, 2014-GR-13.18.43.3-13, GR-13.18.43.4-13]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

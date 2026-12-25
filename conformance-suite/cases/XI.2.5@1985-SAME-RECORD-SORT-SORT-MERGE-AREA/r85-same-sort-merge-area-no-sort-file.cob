@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-same-sort-merge-area-no-sort-file
-      *> rules: [1985-GR-XI.2.5.4-2]
+      *> rules: [1985-GR-XI.2.5.4-2, 1985-SR-XI.2.5.3-3]
       *> flag: {kind: syntax, at: [85], why: "the description entries
       *>    of the files are in the program"}
       *> control: r85-same-sort-merge-area-no-sort-file-control

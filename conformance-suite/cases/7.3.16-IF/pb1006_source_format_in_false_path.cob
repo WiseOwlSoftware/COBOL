@@ -2,7 +2,7 @@
 *> id: pb1006_source_format_in_false_path
 *> rules: [GR-7.3.16.4-2, GR-7.3.16.4-3, GR-7.1-T2.17,
 *>    2014-GR-7.3.14.3-2, 2014-GR-7.3.14.3-3, 2014-GR-7.1-T1.16,
-*>    2014-FMT-7.3.19.1]
+*>    2014-FMT-7.3.19.1, 2002-GR-7-T2.10]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

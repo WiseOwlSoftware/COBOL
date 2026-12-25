@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_cyrillic_letters_in_user_words
-      *> rules: [GR-8.1.3.2-4, 2014-GR-8.1.2.1-4, 2014-GR-B.3.1-T1.3]
-      *> accept: {from: 2014}
+      *> rules: [GR-8.1.3.2-4, 2014-GR-8.1.2.1-4, 2014-GR-B.3.1-T1.3,
+      *>    2014-SR-8.3.1.1-p1, 2002-SR-8.3.1.1-p1]
+      *> accept: {from: 2002}
       *> requires: [A.4.6]
       *> source-format: fixed
       *>---

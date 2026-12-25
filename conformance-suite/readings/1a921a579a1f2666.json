@@ -1,6 +1,8 @@
 {"rule-digest": "1a921a579a1f2666",
  "parts": [
-  {"id": "shape", "text": "hh:mm:ss.s, at least ten characters", "observable": "yes", "restricts": "no"},
-  {"id": "appear", "text": "colons and decimal separator appear in the data", "observable": "yes", "restricts": "no"}],
+  {"id": "shape", "text": "hh:mm:ss.s with one s", "observable": "yes", "restricts": "no"},
+  {"id": "appear", "text": "colons and decimal separator appear in the data", "observable": "yes", "restricts": "no"},
+  {"id": "more-digits", "text": "more than one s, in the extended format", "observable": "yes", "restricts": "no"},
+  {"id": "fewer", "text": "a format of fewer than ten characters, without an s, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "suite14_time_format_fraction_shapes", "test-digest": "8bcfd3e612f55810", "shows": ["shape", "appear"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_time_format_fraction_shapes", "test-digest": "8bcfd3e612f55810", "shows": ["shape", "appear"], "how": "read", "reader": "opus"}]}

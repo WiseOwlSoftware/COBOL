@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb6374_compute_bool_all_refmod
-      *> rules: [GR-14.9.8.4-3, GR-8.3.3.6.4-2]
-      *> accept: [2002]
+      *> rules: [GR-14.9.8.4-3, GR-8.3.3.6.4-3,
+      *>    2014-GR-14.9.7.3-3, 2002-GR-14.8.7.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> portable: unverified
       *>---
@@ -17,7 +18,8 @@
       *> largest boolean item referenced in the expression", one here, and
       *> that value B"1" is moved to the receiver by the MOVE rules, where
       *> "any necessary alignment and zero filling takes place"
-      *> (§2002:14.8.24.3 GR4d). A reference-modified receiver is its own
+      *> (§2002:14.8.24.3 GR4d). §2023:8.3.3.6.4 GR3 b, §2023:14.9.8.4
+      *> GR3 and §2023:14.6.8.6 give the same. A reference-modified receiver is its own
       *> data item, so the fill stays inside the slice.
       *> W  - COMPUTE B = B-NOT ZERO            -> 10000000 (the control)
       *> S1 - COMPUTE B(1:8) = B-NOT ZERO       -> 10000000

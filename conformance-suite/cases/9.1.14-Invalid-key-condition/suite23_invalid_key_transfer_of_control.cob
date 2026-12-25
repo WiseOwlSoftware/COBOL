@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_invalid_key_transfer_of_control
-*> rules: [GR-9.1.14-2, GR-9.1.14-3]
+*> rules: [GR-9.1.14-2, GR-9.1.14-3, GR-9.1.13.5-3]
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.3-32, A.3-35]
 *> source-format: free

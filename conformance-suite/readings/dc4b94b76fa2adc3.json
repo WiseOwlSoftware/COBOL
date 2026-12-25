@@ -5,7 +5,7 @@
   {"id": "national-accepted", "text": "an unsigned integer of usage national is taken", "observable": "yes", "restricts": "no"},
   {"id": "int-1", "text": "a numeric argument-1 with decimal places is refused", "observable": "yes", "restricts": "yes"},
   {"id": "int-2", "text": "a numeric argument-2 with decimal places is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "unsigned", "text": "a signed numeric argument is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+  {"id": "unsigned", "text": "a signed numeric argument is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "argument_types_of_2023_functions_control", "test-digest": "0c5d8e267b6aed58", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "concat-of-an-item-with-decimals", "test-digest": "3cd3bc8c19156fc7", "shows": ["int-2"], "how": "read", "reader": "opus"},
