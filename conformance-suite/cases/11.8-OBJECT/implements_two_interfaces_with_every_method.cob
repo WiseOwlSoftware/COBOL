@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: implements_two_interfaces_with_every_method
-      *> rules: [SR-11.8.3-2, 2014-SR-11.8.2-2, 2002-SR-11.7.2-2]
+      *> rules: [SR-11.8.3-2, 2014-SR-11.8.2-2, 2002-SR-11.7.2-2,
+      *>    GR-11.3.4-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

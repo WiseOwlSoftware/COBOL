@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: group_usage_implied_for_subordinate_groups
       *> rules: [GR-13.16.4-1, GR-13.16.4-2, GR-8.5.2.10-3,
-      *>    GR-8.5.2.5-3, FMT-13.16.2, GR-13.18.60.4-1]
-      *> accept: {from: 2023}
+      *>    GR-8.5.2.5-3, FMT-13.16.2, GR-13.18.60.4-1,
+      *>    2014-GR-13.18.60.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2023:13.16.4 GR1, GR2: a group subordinate to a bit group or

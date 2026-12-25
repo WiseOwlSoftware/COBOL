@@ -333,7 +333,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-123 conformance-suite test(s) name a rule of this entry in their header:
+124 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c25_rewrite_length_differs`
@@ -359,6 +359,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-SR-IX_4_6_3-1`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/1985-SR-IX_4_6_3-3`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-position-kept-by-update`
+- `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-after-at-end`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-order-of-each-alternate-key`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-record-not-of-file`
 - `conformance-suite/cases/IX.4.6@1985-REWRITE-STATEMENT/e85-idx-rewrite-record-not-of-file-control`

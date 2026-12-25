@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-inspect-converting-before-an-identifier
-      *> rules: [1985-FMT-VI.6.18.2, 1985-SR-VI.6.18.3-10]
+      *> rules: [1985-FMT-VI.6.18.2, 1985-SR-VI.6.18.3-10,
+      *>    1985-GR-VI.6.18.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---
