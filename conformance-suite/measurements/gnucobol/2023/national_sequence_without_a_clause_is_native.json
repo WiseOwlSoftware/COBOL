@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: type does not match alphabet", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: type does not match alphabet", "cause": "gnucobol-nonconformance", "citation": "§2023:12.3.6.4 GR10", "defects": ["PB8633"]}

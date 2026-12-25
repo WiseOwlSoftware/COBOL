@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: VI.6.23@1985-SET-STATEMENT", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: VI.6.23@1985-SET-STATEMENT", "cause": "gnucobol-nonconformance", "citation": "§1985:VI.6.23.4 GR3", "defects": ["PB8905"]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "output: 9.1.13.8-Record-operation-conflict-condition-with-unsuccessful", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "output: 9.1.13.8-Record-operation-conflict-condition-with-unsuccessful", "cause": "gnucobol-nonconformance", "citation": "§2002:9.1.12.7 GR2", "defects": ["PB8552", "PB9005"]}

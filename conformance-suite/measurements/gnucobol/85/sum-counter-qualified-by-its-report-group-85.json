@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: no DETAIL line defined in report RPT-A [-Wothers]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: no DETAIL line defined in report RPT-A [-Wothers]", "cause": "gnucobol-nonconformance", "citation": "§1985:XIII.3.19.3 SR5", "defects": ["PB9671"]}

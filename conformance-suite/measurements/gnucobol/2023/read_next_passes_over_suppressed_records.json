@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: FILE COLLATING SEQUENCE is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: FILE COLLATING SEQUENCE is not implemented [-Wpending]", "cause": "gnucobol-edition-unclaimed", "citation": "§2023:14.9.30.4 GR21", "defects": ["PB8593"]}

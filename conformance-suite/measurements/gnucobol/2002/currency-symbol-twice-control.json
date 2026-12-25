@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: separate currency symbol and currency string is not implemented [-Wpending]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: separate currency symbol and currency string is not implemented [-Wpending]", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.6.2 SR22", "defects": ["PB8672"]}
