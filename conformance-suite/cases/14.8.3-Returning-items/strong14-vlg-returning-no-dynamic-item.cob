@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: strong14-vlg-returning-no-dynamic-item
-      *> rules: [SR-14.8.3.2-p3, 2014-SR-14.8.2.1-p3]
+      *> rules: [SR-14.8.3.2-p3, 2014-SR-14.8.2.1-p3,
+      *>    GR-8.5.1.12.1-3]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: strong14-vlg-returning-legal
       *> requires: [A.4.4, A.4.5]

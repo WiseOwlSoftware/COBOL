@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: type-aligned-clause-differs
-      *> rules: [GR-8.5.3.1-p6, SR-14.8.2.2-p2]
+      *> rules: [GR-8.5.3.1-p6, SR-14.8.2.2-p2, GR-8.5.3.1-p1]
       *> flag: {kind: syntax, at: {from: 2023}, why: "Both type
       *>    declarations and the CALL are in the source text"}
       *> control: type_aligned_in_both_declarations

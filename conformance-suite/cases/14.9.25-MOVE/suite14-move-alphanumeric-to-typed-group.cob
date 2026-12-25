@@ -3,7 +3,8 @@
       *> rules: [2002-SR-14.8.24.2-8, 2014-SR-14.9.24.2-10,
       *>    SR-14.9.25.3-10, 2002-SR-14.8.24.2-2, 2014-SR-14.9.24.2-2,
       *>    SR-14.9.25.3-2, GR-8.5.3.1-p3, GR-8.5.2.1-p2,
-      *>    2014-GR-8.5.3-p3, 2002-GR-8.5.3-p3]
+      *>    2014-GR-8.5.3-p3, 2002-GR-8.5.3-p3, 2002-GR-8.5.3.2-p1,
+      *>    2014-GR-8.5.3.2-p1, GR-8.5.3.3-p1]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The MOVE
       *>    violates syntax rule 2 of the statement"}
       *> control: suite14_move_table_type_control
