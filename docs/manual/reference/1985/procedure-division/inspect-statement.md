@@ -370,7 +370,7 @@ AC"XEYXFYZX#AB"D
 ## Proven by
 
 <!-- generated:proven-by -->
-86 conformance-suite test(s) name a rule of this entry in their header:
+88 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/2002-GR-14_8_21_3-3`
 - `conformance-suite/cases/14.8.21@2002-INSPECT-STATEMENT/r02-inspect-characters-by-two-characters`
@@ -438,6 +438,8 @@ AC"XEYXFYZX#AB"D
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-two-before-phrases`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect-two-before-phrases-control`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/inspect_linage_counter_85`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5119_format3_odo_forms_1985`
+- `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5119_format3_odo_length_1985`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5375-inspect-scaled-numeric-characters`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5425-characters-function-85`
 - `conformance-suite/cases/VI.6.18@1985-INSPECT-STATEMENT/pb5425-characters-refmod-no-length-85`
