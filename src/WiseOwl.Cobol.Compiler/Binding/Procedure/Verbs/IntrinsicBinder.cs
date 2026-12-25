@@ -688,7 +688,20 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
         // What the reference names and the value it has, for the reader that asks a parse node after binding (the migration flags).
         if (IntrinsicNamedBy(word, written) is { } intrinsic)
             ctx.Data.State.ResolvedOperands.RecordIntrinsic(reference, new(intrinsic, OperandOf(result, functionValue: true)));
+        RecordKeywordArguments(argCtxs);
         return result;
+    }
+
+    /// <summary>The arguments bound as operands (<see cref="BindArgOperand"/>).</summary>
+    private readonly HashSet<Core.FunctionArgumentContext> _operandArguments = new(ReferenceEqualityComparer.Instance);
+
+    /// <summary>A bare word among the arguments that was not bound as an operand is one of the function's keywords (or the name of
+    /// another class its format takes there), and no reference to a data item of the same spelling: recorded as one.</summary>
+    private void RecordKeywordArguments(IReadOnlyList<Core.FunctionArgumentContext> argCtxs)
+    {
+        foreach (var a in argCtxs)
+            if (!_operandArguments.Contains(a) && KeywordWordContext(a)?.Parent is Core.DataReferenceContext dref)
+                ctx.Data.State.ResolvedOperands.RecordNoReference(dref);
     }
 
     /// <summary>The intrinsic function <paramref name="written"/> names, in <see cref="BindFunctionResult"/>'s dispatch order: a user-defined
@@ -3346,6 +3359,7 @@ internal sealed class IntrinsicBinder(BinderContext ctx, StatementBinder host)
     /// </list></para></summary>
     internal BoundOperand BindArgOperand(Core.FunctionArgumentContext a, IntrinsicSig? function)
     {
+        _operandArguments.Add(a);
         var before = host.Window.Mark;
         using var _ = ctx.Edition.At(a);   // every refusal below is about this argument
         var operand = BindArgOperandCore(a, function).PlacedAt(a);
