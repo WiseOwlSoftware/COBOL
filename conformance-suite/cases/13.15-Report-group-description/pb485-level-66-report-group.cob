@@ -1,18 +1,19 @@
       *>--- conformance-case
       *> id: pb485-level-66-report-group
       *> rules: [SR-13.15.3-3, SR-13.18.33.3-4, 2014-SR-13.15.2-3,
-      *>    2014-SR-13.18.33.2-4]
+      *>    2014-SR-13.18.33.2-4, 2002-SR-13.16.31.2-4,
+      *>    1985-SR-XIII.3.14.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: level-77-in-a-report-group-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO 13.18.33.3 SR4: "Report group description entries that are
-      *> subordinate to an RD entry shall have level-numbers with the
-      *> values 1 through 49." The report arm admits NO special level at
-      *> all -- not 66, not 77, not 88 -- so a 66 entry that SR5 would
-      *> welcome in working-storage is illegal here. reportGroupEntry is
-      *> a distinct grammar rule from dataDescriptionEntry and reaches a
-      *> distinct binder, which is why the screen sits on the levelNumber
-      *> node all four arms share. kb/Work PB485.
+      *> §2023:13.18.33.3 SR4 (§2014:13.18.33.2 SR4, §2002:13.16.31.2
+      *> SR4): "Report group description entries that are subordinate to
+      *> an RD entry shall have level-numbers with the values 1 through
+      *> 49." Only the level-number of the marked entry is wrong. The
+      *> number 66 stands in other sections, so a compiler that uses
+      *> their list of level-numbers accepts it. kb/Work PB485.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB485N4.
        ENVIRONMENT DIVISION.
@@ -21,18 +22,12 @@
            SELECT RPT ASSIGN TO "pb485n4.rpt".
        DATA DIVISION.
        FILE SECTION.
-       FD  RPT REPORT IS R-BAD.
-       WORKING-STORAGE SECTION.
-       01  WS-AMT PIC 99 VALUE 7.
+       FD  RPT REPORT IS R-1.
        REPORT SECTION.
-       RD  R-BAD PAGE LIMIT IS 20 LINES.
+       RD  R-1.
        01  DET-A TYPE DE LINE PLUS 1.
-           02  COLUMN 1 PIC 99 SOURCE IS WS-AMT.
-       66  R-BAD-LEVEL.
+<<     66  COLUMN 1 PIC X VALUE "A".
        PROCEDURE DIVISION.
-           OPEN OUTPUT RPT
-           INITIATE R-BAD
-           GENERATE DET-A
-           TERMINATE R-BAD
-           CLOSE RPT
+       MAIN-PARA.
+           DISPLAY "OK"
            STOP RUN.

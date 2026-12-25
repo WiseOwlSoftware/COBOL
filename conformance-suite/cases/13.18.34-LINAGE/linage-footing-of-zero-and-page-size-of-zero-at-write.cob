@@ -21,7 +21,13 @@
       *> P2 has a page size of 3 when it is opened: the OPEN and the
       *> WRITE of A do not set it. The size becomes 0, which the WRITE
       *> of B with ADVANCING PAGE reads: it sets the condition, and so
-      *> does the WRITE of C.
+      *> does the WRITE of C. The size is 3 again before the WRITE of D
+      *> with ADVANCING PAGE, which sets the condition all the same, and
+      *> the counter remains 0: "all subsequent WRITE statements
+      *> referencing the file cause the EC-I-O-LINAGE exception
+      *> condition to continue to exist until the file is closed". A
+      *> compiler that takes the values anew at D displays no
+      *> condition and a counter of 1.
       *> A compiler that checks the page size only, or only at the OPEN,
       *> displays fewer lines.
        >>TURN EC-I-O-LINAGE CHECKING ON
@@ -79,6 +85,11 @@
            DISPLAY "WRITE P2 C".
            MOVE "C" TO R2.
            WRITE R2 AFTER ADVANCING 1 LINE.
+           PERFORM SHOW-2.
+           MOVE 3 TO W-SIZE.
+           DISPLAY "WRITE P2 D".
+           MOVE "D" TO R2.
+           WRITE R2 AFTER ADVANCING PAGE.
            PERFORM SHOW-2.
            STOP RUN.
        SHOW-1.
