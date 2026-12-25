@@ -1,9 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-8_4_2_2_2-8
-      *> rules: [2002-SR-8.4.2.2.2-8]
+      *> rules: [2002-SR-8.4.2.2.2-8, 2014-SR-8.4.2.2.2-10,
+      *>    SR-8.4.3.2.3-10]
       *> requires: [A.3-15]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: 2002-SR-8_4_2_2_2-8-control
       *>---
       *> §2002:8.4.2.2.2 SR8 (Function-identifier). A refusal: the rule

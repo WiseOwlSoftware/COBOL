@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_4_1_1_2-2
       *> rules: [2014-SR-8.8.4.1.1.2-2, 2014-SR-8.8.4.1.1.2-5,
-      *>    2002-SR-8.8.4.1.1.2-5]
+      *>    2002-SR-8.8.4.1.1.2-5, SR-8.8.4.2.3-2, SR-8.8.4.2.3-5]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: 2014-SR-8_8_4_1_1_2-2-control
       *>---
       *> §2014:8.8.4.1.1.2 SR2; §2014:8.8.4.1.1.2 SR5 (Relation

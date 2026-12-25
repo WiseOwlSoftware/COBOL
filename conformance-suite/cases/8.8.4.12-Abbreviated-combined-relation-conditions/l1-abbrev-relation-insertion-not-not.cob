@@ -3,7 +3,7 @@
 *> rules: [SR-8.8.4.12.3-2, 2002-SR-8.8.4.2.4.2-2,
 *>    2014-SR-8.8.4.2.4.2-2]
 *> source-format: free
-*> flag: {kind: syntax, at: [2002, 2014]}
+*> flag: {kind: syntax, at: {from: 2002}}
 *> control: l1-abbrev-relation-insertion-not-not-control
 *>---
       *> ISO §2023:8.8.4.12.3 SR2 — the RESULT OF IMPLIED INSERTION in an

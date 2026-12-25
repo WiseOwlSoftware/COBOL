@@ -2,7 +2,7 @@
       *> id: 2002-SR-8_4_5_3-p1-control
       *> rules: [2002-SR-8.4.5.3-p1, SR-8.4.6.4-p1, GR-8.3.2.2.17-p1,
       *>    2014-SR-8.4.5.3-p1]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

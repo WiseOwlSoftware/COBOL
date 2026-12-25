@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-8_3_2-5
-      *> rules: [2014-SR-8.3.2-5, 2002-SR-8.3.2-5, 1985-SR-IV.4.2.1-5]
+      *> rules: [2014-SR-8.3.2-5, 2002-SR-8.3.2-5, 1985-SR-IV.4.2.1-5,
+      *>    SR-8.3.5-5]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85, 2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: 2014-SR-8_3_2-5-control
       *>---
       *> §2014:8.3.2 SR5 (Lexical elements). A refusal: the rule forbids

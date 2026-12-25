@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-8_7_4-p1
-      *> rules: [2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1]
+      *> rules: [2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1, SR-8.7.4-p1]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: 2002-SR-8_7_4-p1-control
       *>---
       *> §2002:8.7.4 p1 (Operators). A refusal: the rule forbids line 24

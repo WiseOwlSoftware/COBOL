@@ -3,7 +3,7 @@
       *> rules: [SR-8.4.2.3.3-3, 2014-SR-8.4.1.2.2-3,
       *>    2002-SR-8.4.1.2.2-3, 1985-SR-IV.4.3.8.2.3-2]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85, 2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb877-subscript-count-mismatch-control
       *>---
       *> kb/Work PB877 - ISO 8.4.2.3.3 SR3, the COUNT half of the same rule.

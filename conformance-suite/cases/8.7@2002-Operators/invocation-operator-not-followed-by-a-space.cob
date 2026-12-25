@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: invocation-operator-not-followed-by-a-space
-      *> rules: [2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1]
+      *> rules: [SR-8.7.4-p1, 2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: invocation-operator-not-followed-by-a-space-control
       *>---
       *> §2002:8.7.4 p1: the invocation operator "shall be immediately

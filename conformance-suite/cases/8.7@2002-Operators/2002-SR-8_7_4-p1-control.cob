@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-8_7_4-p1-control
-      *> rules: [2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1, SR-8.7.4-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

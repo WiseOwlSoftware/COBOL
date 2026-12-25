@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb5705-address-of-strong-subgroup-no-type
-      *> rules: [2002-SR-8.4.2.11.2-4]
+      *> rules: [2002-SR-8.4.2.11.2-4, 2014-SR-8.4.2.11.2-5]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002]}
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: pb5705-address-of-strong-subgroup-no-type-control
       *>---
       *> kb/Work PB5705. §2002:8.4.2.11.2 SR4: "If identifier-1 references a

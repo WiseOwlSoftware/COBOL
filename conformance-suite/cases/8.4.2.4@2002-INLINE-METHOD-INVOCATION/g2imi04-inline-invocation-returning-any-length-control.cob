@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2imi04-inline-invocation-returning-any-length-control
-      *> rules: [2002-SR-8.4.2.4.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-8.4.2.4.2-4, 2014-SR-8.4.2.4.2-4,
+      *>    SR-8.4.3.4.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of

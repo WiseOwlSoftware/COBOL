@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: invocation-operator-not-followed-by-a-space-control
-      *> rules: [2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1]
-      *> accept: [2002, 2014]
+      *> rules: [SR-8.7.4-p1, 2002-SR-8.7.4-p1, 2014-SR-8.7.4-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of invocation-operator-not-followed-by-a-space: the

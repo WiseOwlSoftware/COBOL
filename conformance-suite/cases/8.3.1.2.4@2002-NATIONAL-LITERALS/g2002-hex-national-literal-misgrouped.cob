@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2002-hex-national-literal-misgrouped
-      *> rules: [2002-SR-8.3.1.2.4.2-5, 2014-SR-8.3.1.2.4.2-5]
+      *> rules: [2002-SR-8.3.1.2.4.2-5, 2014-SR-8.3.1.2.4.2-5,
+      *>    SR-8.3.3.5.3-5]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: g2002-hex-national-literal-misgrouped-control
       *>---
       *> §2002:8.3.1.2.4.2 SR5 - "Each hex-character-sequence-1 shall

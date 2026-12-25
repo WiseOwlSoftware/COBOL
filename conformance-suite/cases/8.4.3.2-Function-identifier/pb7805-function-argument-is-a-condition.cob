@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb7805-function-argument-is-a-condition
-      *> rules: [SR-8.4.3.2.3-8, 2002-SR-8.4.2.2.2-6]
+      *> rules: [SR-8.4.3.2.3-8, 2002-SR-8.4.2.2.2-6,
+      *>    2014-SR-8.4.2.2.2-8]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [2002]}
+      *> flag: {kind: syntax, at: [2002, 2014]}
       *> control: pb7805-function-argument-is-a-condition-control
       *>---
       *> ISO rule on argument-1 of a function-identifier (2002
