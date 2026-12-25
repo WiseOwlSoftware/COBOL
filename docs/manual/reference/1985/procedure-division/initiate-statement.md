@@ -143,4 +143,6 @@ INITIATE AGAIN:  0000000001 0000000000
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_bf37_03`
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_f29_08`
 - `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/g85_f31_02`
+- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/initiate-85-names-no-report`
+- `conformance-suite/cases/XIII.4.4@1985-INITIATE-STATEMENT/initiate-85-names-no-report-ok`
 <!-- /generated:proven-by -->

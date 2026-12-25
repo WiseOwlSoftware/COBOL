@@ -95,18 +95,36 @@ internal sealed class FileNames(ElementEntries entries, FileSlice files, Inherit
     }
 
     /// <summary>The file that holds <paramref name="record"/> (<see cref="FileModel.HoldsRecord"/>: reference identity, never its
-    /// spelling): this element's own files in the order declared, then the visible containers' GLOBAL ones (§2023:13.18.27.4
-    /// GR1 — the record-names of a GLOBAL FD are global names), so a contained program's WRITE or REWRITE of a container's
-    /// record resolves to the container's one connector. The one record-to-file question: the binder's record-name-1 rule
-    /// (<c>StatementValidation.ResolveRecordName</c>) and the flag pass's probe of the same WRITE both ask it here, in the
-    /// element's scope, a method's included (kb/Work PB5932).</summary>
+    /// spelling): this element's own files in the order declared, then every container's GLOBAL one, so a contained program's
+    /// WRITE or REWRITE of a container's record resolves to the container's one connector (§2023:13.18.27.4 GR1 and GR2: the
+    /// record-names of a GLOBAL FD are global names). A container's file whose FILE-NAME is declared again here, or in a
+    /// nearer container, stays the record's file: the record is the item the data-name lookup chose
+    /// (§2023:8.4.6.2.1 GR1-GR3; §1985:X.1.3.8.2), and the declaration of a file-name hides a file-name alone. The one
+    /// record-to-file question: the binder's record-name-1 rule (<c>StatementValidation.ResolveRecordName</c>) and the flag
+    /// pass's probe of the same WRITE both ask it here, in the element's scope, a method's included (kb/Work PB5932).</summary>
     internal FileModel? FileWhoseRecordIs(DataItem record)
     {
         foreach (var file in files.Declared)
             if (file.HoldsRecord(record)) return file;
-        foreach (var file in VisibleFiles)
+        foreach (var file in _inheritedGlobalFiles)
             if (file.HoldsRecord(record)) return file;
         return null;
+    }
+
+    /// <summary>The files whose LINAGE-COUNTER a reference here can name: of each file-name's files in the set of names
+    /// (<see cref="FilesInNameSet"/>), the nearest that has the register. A declaration of the file-name with no LINAGE
+    /// clause declares no LINAGE-COUNTER, so it hides none of a container's GLOBAL one (§2023:8.4.6.2.1 GR1-GR3, §2023:8.4.6.2.6;
+    /// §1985:X.1.3.8.2).</summary>
+    internal IEnumerable<FileModel> LinageCounterFiles =>
+        FilesInNameSet.Where(f => f.Linage is not null)
+            .GroupBy(f => NameKeys.Key(f.CobolName))
+            .Select(g => g.MinBy(inherited.FileDepth)!);
+
+    /// <summary>The file of <see cref="LinageCounterFiles"/> that the file-name <paramref name="qualifier"/> qualifies, or null.</summary>
+    internal FileModel? LinageCounterFileNamed(string qualifier)
+    {
+        var key = NameKeys.Key(qualifier);
+        return LinageCounterFiles.FirstOrDefault(f => NameKeys.Key(f.CobolName) == key);
     }
 
     /// <summary>Every file of this element and of each containing program, GLOBAL or not, shadowed or not: this element's own

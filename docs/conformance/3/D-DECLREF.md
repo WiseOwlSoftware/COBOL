@@ -20,7 +20,7 @@
   §1985:VII.4.6.4 GR2, §1985:VIII.4.8.4 GR2, §1985:IX.4.8.4 GR2 and §1985:XIII.4.8.4 GR2 ("Within a declarative
   procedure, there must be no reference to any nondeclarative procedures"), and the Debug module's §1985:XV.3.2.3 SR2
   ("Except in the USE FOR DEBUGGING statement itself, there must be no reference to any non-declarative procedure
-  within the debugging section"). WiseOwl reports each violation at `--std 85` as the same **WARNING, COBOL2375**, and
+  within the debugging section"), which the warning of a debugging section cites. WiseOwl reports each violation at `--std 85` as the same **WARNING, COBOL2375**, and
   compiles the program. The basis is §1985:I.1.6: "The results of violating the formats or rules of Standard COBOL are
   undefined unless otherwise specified in this standard", and none of the five specifies otherwise, so a 1985 compiler
   need not refuse the program. Witnessed by the accepted 85 tests `conformance:cases/VII.4.6@1985-USE-STATEMENT/1985-GR-VII_4_6_4-2`,

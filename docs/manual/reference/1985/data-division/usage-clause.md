@@ -108,6 +108,7 @@ clause is written ([§1985:XIII.3.21.4 GR4](../../../../standard/1985/section-xi
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-EXPLICIT-REFERENCE** (determination): where a pointer or index item may be named: the omitted-argument condition, and the RETURNING phrase of INVOKE (PB7882)
 - **DOC-A.1-208** (Annex A.1, implementor-defined): USAGE COMPUTATIONAL clause — alignment and representation of data
 - **DRV-1985-GR-XIII.3.21.4-1** (signed derivation): indistinguishable-consequent
 
@@ -249,7 +250,7 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 ## Proven by
 
 <!-- generated:proven-by -->
-59 conformance-suite test(s) name a rule of this entry in their header:
+61 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index`
 - `conformance-suite/cases/13.16-Data-description/dde-picture-on-index-ok`
@@ -294,10 +295,12 @@ arithmetic gives. The sizes of the three groups are WiseOwl COBOL's choices
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/synchronized-on-an-index-item-85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/synchronized-on-an-index-item-85-ok`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-all-subscript-argument`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-received-from-a-queue`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage-index-sent-to-a-queue`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_alphanumeric_item_received_from_a_queue`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_alphanumeric_item_sent_to_a_queue`
+- `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/usage_integer_all_subscript_argument`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_binary_capacity`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/w85_pb7024_computational_values`
 - `conformance-suite/cases/XIII.3.21@1985-USAGE-CLAUSE/1985-FMT-XIII_3_21_2`

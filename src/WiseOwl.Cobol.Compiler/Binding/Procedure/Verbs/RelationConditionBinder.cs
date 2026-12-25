@@ -23,6 +23,15 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
     private const string SignOperandWords = "a sign condition's operand shall be \"any single numeric data item described with a usage "
         + "other than a standard floating-point usage, or any form of arithmetic expression\"";
 
+    /// <summary>The data reference <paramref name="operand"/> consists of, or null.</summary>
+    private static Core.DataReferenceContext? SoleDataReference(Antlr4.Runtime.ParserRuleContext operand)
+    {
+        var node = operand;
+        while (node is not Core.DataReferenceContext && node.ChildCount == 1 && node.GetChild(0) is Antlr4.Runtime.ParserRuleContext child)
+            node = child;
+        return node as Core.DataReferenceContext;
+    }
+
     internal BoundCondition BindComparison(Core.ComparisonExpressionContext cmp, AbbrevCarry carry)
     {
         var operands = cmp.comparisonOperand();
@@ -42,7 +51,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
             // unit's; elsewhere the program/function formals are. Either way the test renders the formal's ONE
             // presence fact (OmittedProbe): spelled, trailing and GR1c-transitive omission all arrive there.
             string fname = operands.Length >= 1 ? WrittenSource.Of(operands[0]).Trim() : "";
-            OmittedProbe? formal = operands.Length >= 1 ? ctx.Symbols.FormalSpelled(operands[0], ctx.CurrentMethodScope?.Formals) : null;
+            DataItem? named = null;
+            OmittedProbe? formal = operands.Length >= 1 ? ctx.Symbols.FormalSpelled(operands[0], ctx.CurrentMethodScope?.Formals, out named) : null;
             if (formal is null)
             {
                 ctx.Edition.Error(DiagnosticCatalog.OmittedConditionOperand,
@@ -50,6 +60,8 @@ internal sealed class RelationConditionBinder(BinderContext ctx, StatementBinder
                     + "defined in the source element in which this condition is specified (ISO " + ctx.Edition.Edition.CiteFrom2002("§2002:8.8.4.1.7.2 SR1", "§2023:8.8.4.8.3 SR1", y2014: "§2014:8.8.4.1.7.2 SR1") + ")");
                 return BoundFailure.Refused<BoundConditionError>(ctx.Edition, $"omitted-argument condition '{fname}'");
             }
+            // The condition names the formal without reading it, so no identification records the reference.
+            if (named is not null && SoleDataReference(operands[0]) is { } written) ctx.Data.State.ResolvedOperands.RecordItem(written, named);
             return new BoundOmittedCondition(formal, not);
         }
 

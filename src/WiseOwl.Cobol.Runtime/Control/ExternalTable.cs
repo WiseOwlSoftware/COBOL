@@ -94,23 +94,27 @@ public sealed class ExternalTable
                 "EC-EXTERNAL-FORMAT-CONFLICT");
     }
 
-    /// <summary>§2023:14.8.4.2 and §2023:14.8.4.4 for two describers of one external file connector, each its descriptor's own
-    /// relation (<see cref="ExternalFileDescriptor.ControlItemsDisagree"/>, <see cref="ExternalFileDescriptor.EntriesDisagree"/>).</summary>
+    /// <summary>§2023:14.8.4.2 and §2023:14.8.4.4 for two describers of one external file connector: the conditions their descriptions' difference is
+    /// (<see cref="ExternalFileDescriptor.Violated"/>) of which checking is enabled. A difference can be both; the one raised is then
+    /// EC-EXTERNAL-DATA-MISMATCH, the first of the two in the table of §2023:14.9.4.4 GR3e.</summary>
     private static void CheckFile(string name, string other, string describer, ExternalFileDescriptor prior,
         ExternalFileDescriptor desc, ExternalChecks gate)
     {
-        if ((gate & ExternalChecks.DataMismatch) != 0 && prior.ControlItemsDisagree(desc))
+        var raised = prior.Violated(desc) & gate;
+        if ((raised & ExternalChecks.DataMismatch) != 0)
             throw new CobolCallException(
                 $"external file '{name}': the FILE STATUS / LINAGE / RELATIVE KEY data items of '{other}' and "
                 + $"'{describer}' are not external data items and/or do not refer to the same corresponding "
                 + "storage in each runtime element (ISO §2023:14.8.4.2 — EC-EXTERNAL-DATA-MISMATCH)",
                 "EC-EXTERNAL-DATA-MISMATCH");
-        if ((gate & ExternalChecks.FileMismatch) != 0 && prior.EntriesDisagree(desc))
+        if ((raised & ExternalChecks.FileMismatch) != 0)
             throw new CobolCallException(
                 $"external file '{name}': the file control entries of '{other}' and '{describer}' are not "
-                + $"consistent ('{prior.SelectFingerprint}|DELIM={prior.RecordDelimiter}' vs "
-                + $"'{desc.SelectFingerprint}|DELIM={desc.RecordDelimiter}') "
+                + $"consistent ('{Entry(prior)}' vs '{Entry(desc)}') "
                 + "(ISO §2023:14.8.4.4 / §2023:12.4.5.3 GR1 — EC-EXTERNAL-FILE-MISMATCH)",
                 "EC-EXTERNAL-FILE-MISMATCH");
+
+        static string Entry(ExternalFileDescriptor d) =>
+            $"{d.SelectFingerprint}|DELIM={d.RecordDelimiter}|RELKEY={d.RelativeKeyRef}|STATUS={d.FileStatusRef}";
     }
 }

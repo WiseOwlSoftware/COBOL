@@ -60,33 +60,29 @@ public sealed class OperandContextRulesTests
     /// the r7 windows, so the index-name screen must NOT fire there — and CallByValue is likewise exempt because
     /// SR22 screens the operand itself.
     /// </summary>
-    /// <para>⛔ AXIS 3 IS NOT A CONSEQUENCE OF AXIS 1, and this row set is where that was measured. §2023:13.18.60.3
-    /// SR10 admits a class-INDEX DATA item "in a SEARCH or SET statement, a relation condition, an intrinsic
-    /// function argument, an inline method invocation argument, the USING phrase of a procedure division header,
-    /// or the USING phrase of a CALL or INVOKE statement" — an enumeration of CONTEXTS, not a property of the
-    /// operand. Deriving it from "class index is not class numeric" rejected <c>SET IN1 TO IDN1</c> in eight NIST
-    /// programs, every one a SET statement SR10 names outright.</para>
+    /// <para>⛔ AXIS 3 IS A CLASS QUESTION: which screened positions take a class-index operand beside a numeric one. The
+    /// list of places a statement may name an index data item (§2023:13.18.60.3 SR10) is no axis here: it is asked at the
+    /// statement funnel (<c>ExplicitReferenceRules</c>).</para>
     /// <remarks>⛔ THE ROW SET IS DERIVED FROM <c>Enum.GetValues</c>, NOT HAND-LISTED. As four
     /// <c>InlineData</c> rows it was total over the members that HAPPENED to be written down: a fifth
     /// <c>OperandContext</c> member could take any axis values it liked and this fact stayed green, which is the
     /// transposition hazard the fact exists to catch, one member later. The expectations still have to be
     /// written by hand — they are the CLAUSES, and deriving them from the table under test would measure
     /// nothing — but MEMBERSHIP is now mechanical, so a new member fails here until someone reads §2023:8.8.1.1,
-    /// §2023:13.18.38.3 SR7 and §2023:13.18.60.3 SR10 for it.</remarks>
-    private static readonly Dictionary<string, (bool NumericClassScreen, bool IndexNameScreen, bool IndexDataItemAdmitted, bool BooleanOperandAdmitted)>
+    /// §2023:13.18.38.3 SR7 and §2023:8.8.2 for it.</remarks>
+    private static readonly Dictionary<string, (bool NumericClassScreen, bool IndexNameScreen, bool IndexOperandAdmitted, bool BooleanOperandAdmitted)>
         ExpectedAxes = new(StringComparer.Ordinal)
         {
             ["Arithmetic"] = (true, true, false, false),
-            ["FunctionArgument"] = (false, true, true, false),   // SR10: "an intrinsic function argument"
-            ["CallByValue"] = (false, false, true, false),       // SR10: "the USING phrase of a CALL"
-            // SET / SEARCH / a relation condition: on r7's list AND SR10's.
+            ["FunctionArgument"] = (false, true, false, false),   // no class screen: the function's own argument rules
+            ["CallByValue"] = (false, false, false, false),       // no class screen: §2023:14.9.4.3 SR22
+            // The sender of an index-assignment SET: r7's index-name and a class-index data item.
             ["ArithmeticIndexWindow"] = (true, false, true, false),
             // A subscript segment / PERFORM VARYING: on r7's list ("as a subscript; in the VARYING phrase of a
-            // PERFORM statement"), NOT on SR10's.
+            // PERFORM statement"), and numeric otherwise.
             ["ArithmeticIndexNameWindow"] = (true, false, false, false),
-            // A parenthesized sole intrinsic argument: Arithmetic's row (8.8.1.1 screens it; SR10 lists no
-            // "arithmetic expression", only the argument itself) plus 8.8.2's "a boolean expression enclosed in parentheses",
-            // the other alternative 8.4.3.2.3 SR8 lists for an argument.
+            // A parenthesized sole intrinsic argument: Arithmetic's row plus 8.8.2's "a boolean expression enclosed in
+            // parentheses", the other alternative 8.4.3.2.3 SR8 lists for an argument.
             ["GroupedFunctionArgument"] = (true, true, false, true),
         };
 
@@ -104,17 +100,15 @@ public sealed class OperandContextRulesTests
         Assert.True(ExpectedAxes.TryGetValue(member, out var want),
             $"OperandContext.{member} has no expected-axes row in this test. A new operand context must have its "
             + "FOUR axes read off the standard before it is trusted: does ISO §2023:8.8.1.1's class screen govern the "
-            + "slot, does §2023:13.18.38.3 r7 admit an index-NAME there, does §2023:13.18.60.3 SR10 admit an index DATA "
-            + "item there, and is the slot's written shape also a boolean expression (§2023:8.8.2), which admits a class-boolean "
-            + "operand beside the numeric ones. The two index lists are genuinely DIFFERENT (a subscript and PERFORM VARYING are r7's "
-            + "and not SR10's; an intrinsic argument and CALL USING are SR10's and not r7's), so a transposed row "
-            + "is a real and silent hazard — see kb/Work PB215.");
+            + "slot, does §2023:13.18.38.3 r7 admit an index-NAME there, does its class screen admit a class-index operand, "
+            + "and is the slot's written shape also a boolean expression (§2023:8.8.2), which admits a class-boolean "
+            + "operand beside the numeric ones.");
         object value = Enum.Parse(EnumType(), member);
         object row = RulesMethod().Invoke(null, [value])!;
         var t = row.GetType();
         Assert.Equal(want.NumericClassScreen, (bool)t.GetField("Item1")!.GetValue(row)!);
         Assert.Equal(want.IndexNameScreen, (bool)t.GetField("Item2")!.GetValue(row)!);
-        Assert.Equal(want.IndexDataItemAdmitted, (bool)t.GetField("Item3")!.GetValue(row)!);
+        Assert.Equal(want.IndexOperandAdmitted, (bool)t.GetField("Item3")!.GetValue(row)!);
         Assert.Equal(want.BooleanOperandAdmitted, (bool)t.GetField("Item4")!.GetValue(row)!);
     }
 

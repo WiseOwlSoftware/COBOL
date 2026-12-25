@@ -18,17 +18,18 @@ sidebar:
 - **Rule:** ISO [§2023:14.9.49.3 SR11](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr11)
 - **At `--std 85`:** [§1985:XIII.4.9.3 SR4](../../../standard/1985/section-xiii/#xiii-4-9-3-sr4)
 
-The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The rule "A USE BEFORE REPORTING procedure shall not alter the value of any control data item" (ISO [§2023:14.9.49.3 SR11](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr11)) is about the statements of the procedure itself, so the program is legal, but the store has the effect the rule guards against: "A control break occurs when a change of value is detected in a control data item during the execution of a GENERATE statement" ([§2023:13.8.6.3](../../../standard/2023/clause-13-8/#13-8-6-3)), and the changed value is the one the next GENERATE statement tests.
+The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. The standard forbids the procedure to alter the item (ISO [§2023:14.9.49.3 SR11](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr11): "A USE BEFORE REPORTING procedure shall not alter the value of any control data item.") and does not say whether a performed statement counts, so the program compiles. The store affects the control break: "A control break occurs when a change of value is detected in a control data item during the execution of a GENERATE statement" ([§2023:13.8.6.3](../../../standard/2023/clause-13-8/#13-8-6-3)), and the changed value is the one the next GENERATE statement tests.
 <!-- /generated:summary -->
 
 ## Cause and fix
 
 <!-- hand:cause -->
-A USE BEFORE REPORTING procedure performs a paragraph that changes a control data item of a report. The program is legal,
-and it compiles. [§2023:14.9.49.3 SR11](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr11): "A USE BEFORE REPORTING procedure shall not
-alter the value of any control data item." That rule is about the statements of the procedure itself; a statement that breaks it is
-refused with COBOL2378. For GENERATE, INITIATE and TERMINATE, the 1985 standard also forbids them in the range of a PERFORM of the
-procedure ([§1985:XIII.4.9.3 SR3](../../../standard/1985/section-xiii/#xiii-4-9-3-sr3)). No edition says so of a control data item.
+A USE BEFORE REPORTING procedure performs a paragraph that changes a control data item of a report. It compiles, with this
+warning. [§2023:14.9.49.3 SR11](../../../standard/2023/clause-14-9-49/#14-9-49-3-sr11): "A USE BEFORE REPORTING procedure shall not
+alter the value of any control data item." The standard forbids the procedure to alter the item and does not say whether a
+performed statement counts. For GENERATE, INITIATE and TERMINATE, the 1985 standard forbids them in the range of a PERFORM of the
+procedure too ([§1985:XIII.4.9.3 SR3](../../../standard/1985/section-xiii/#xiii-4-9-3-sr3)); no edition says that of a control data
+item. A statement of the procedure's own paragraphs that changes the item is refused with COBOL2378.
 
 The change still has its effect. The next GENERATE statement compares the control data item with the value it had before, finds the
 changed value, and prints control footings and headings that the data does not call for.
