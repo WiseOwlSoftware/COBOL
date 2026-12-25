@@ -334,6 +334,9 @@ public sealed class OriginWriter
     /// when the current piece is empty (just after a newline).</summary>
     public int LineCount => _lines.Count;
 
+    /// <summary>The number of characters written so far: the offset in the resultant text of the next one.</summary>
+    public int Length => _sb.Length;
+
     /// <summary>Append <paramref name="s"/>, text this stage writes itself: every character of it originates at
     /// <paramref name="at"/> (<see cref="MappedText.PointAt"/>), the position of the text it stands for. The written text is at no
     /// column of the source line, so a column counted along it would name a character the programmer did not write, or none.</summary>
