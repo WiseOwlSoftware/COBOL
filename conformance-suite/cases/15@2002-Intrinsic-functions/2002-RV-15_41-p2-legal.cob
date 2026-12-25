@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: 2002-RV-15_41-p2-legal
-      *> rules: [2002-RV-15.41-p2]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.16-p1, 2002-RV-15.16-p2, 2014-RV-15.18-p1,
+      *>    2014-RV-15.18-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.41 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> CURRENT-DATE returns a 21-character alphanumeric value
+      *> (§2002:15.16 p1 and p2): moved to 30 positions it is padded
+      *> with spaces from position 22, and it stands in a STRING beside
+      *> alphanumeric literals. Of another length the first or third
+      *> line differs; of type national it cannot stand in the STRING.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ANFUNC.
        DATA DIVISION.

@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: 2002-RV-15_61-p2
-      *> rules: [2002-RV-15.61-p2]
+      *> rules: [2002-RV-15.49.3-1, 2002-RV-15.50.3-1,
+      *>    2002-RV-15.63.3-1]
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:15.61 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Values of functions in arithmetic: MEDIAN of 5 1 3 is the
+      *> middle one in order, 3 (§2002:15.49.3 RV1); RANGE of 2 9 is 9
+      *> - 2 (§2002:15.63.3 RV1); MIDRANGE of 4 10 is (10 + 4) / 2
+      *> (§2002:15.50.3 RV1). The middle one as written gives 8 on line
+      *> 4, and the sum in place of its half 42 on line 5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NUMTYPE.
        DATA DIVISION.

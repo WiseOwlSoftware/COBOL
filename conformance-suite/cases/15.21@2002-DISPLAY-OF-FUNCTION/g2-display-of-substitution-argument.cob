@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-display-of-substitution-argument
       *> rules: [2002-AR-15.21.2-2, 2014-RV-15.6-T22.17,
-      *>    2014-RV-15.23.3-1, 2014-RV-15.23.3-4, 2014-FMT-15.23.1]
-      *> accept: [2002, 2014]
+      *>    2014-RV-15.23.3-1, 2014-RV-15.23.3-4, 2014-FMT-15.23.1,
+      *>    RV-15.26.4-1, 2002-RV-15.21.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.21.2 AR2 - "Argument-2 shall be of class alphabetic or

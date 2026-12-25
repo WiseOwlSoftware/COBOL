@@ -2,7 +2,7 @@
 *> id: l1_windowing_omitted_arg3
 *> rules: [AR-15.23.3-5, AR-15.25.3-5, 2002-AR-15.18.2-5, 2002-AR-15.20.2-5,
 *>    2014-AR-15.20.2-5, 2014-AR-15.22.2-5]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO §2023:15.23.3 AR5 / §2023:15.25.3 AR5 — an OMITTED argument-3 evaluates as though

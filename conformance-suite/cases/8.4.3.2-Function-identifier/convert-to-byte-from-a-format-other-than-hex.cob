@@ -1,0 +1,42 @@
+*>--- conformance-case
+*> id: convert-to-byte-from-a-format-other-than-hex
+*> rules: [SR-8.4.3.2.3-8]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: argument_types_of_2023_functions_control
+*> source-format: free
+*>---
+*> §2023:8.4.3.2.3 SR8, a syntax rule: "Specific rules governing the number,
+*> class, category, and type of argument-1 are given for intrinsic functions
+*> in the definition of that intrinsic function".
+*> §2023:15.19.3 AR9 is such a rule, for the keywords that are arguments:
+*> "When the destination-format is BYTE, the source-format shall be HEX."
+IDENTIFICATION DIVISION.
+PROGRAM-ID. ARGTYP23.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 AN PIC X(2) VALUE "AB".
+01 NA PIC N(2) VALUE N"AB".
+01 V PIC 9V9 VALUE 1.5.
+01 I PIC 99 VALUE 12.
+01 IX USAGE INDEX.
+01 X PIC X(4).
+01 N PIC N(2).
+01 E PIC Z9.
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE FUNCTION CONCAT(AN I) TO X
+    DISPLAY "CONCAT      " X
+    MOVE FUNCTION CONVERT("4142" ANUM BYTE) TO X *> <<
+    DISPLAY "CONVERT HEX " X
+    MOVE FUNCTION CONVERT(AN ANUM NAT) TO N
+    IF N = NA DISPLAY "CONVERT NAT" ELSE DISPLAY "WRONG" END-IF
+    COMPUTE E = FUNCTION MOD(FUNCTION LENGTH(FUNCTION CONVERT(AN ANY ANUM HEX)) 2)
+    DISPLAY "CONVERT ANY " E
+    COMPUTE E = FUNCTION FIND-STRING(AN "B")
+    DISPLAY "FIND-STRING " E
+    COMPUTE E = FUNCTION FIND-STRING(AN "B" 1)
+    DISPLAY "FIND-STRING " E
+    MOVE SPACES TO X
+    MOVE FUNCTION MODULE-NAME(CURRENT) TO X
+    IF X NOT = SPACES DISPLAY "MODULE-NAME" ELSE DISPLAY "WRONG" END-IF
+    STOP RUN.

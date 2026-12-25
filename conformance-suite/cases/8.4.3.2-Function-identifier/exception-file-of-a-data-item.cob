@@ -1,0 +1,36 @@
+*>--- conformance-case
+*> id: exception-file-of-a-data-item
+*> rules: [SR-8.4.3.2.3-8]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: exception_file_argument_control
+*> source-format: free
+*>---
+*> §2023:8.4.3.2.3 SR8, a syntax rule: "Specific rules governing the number,
+*> class, category, and type of argument-1 are given for intrinsic functions
+*> in the definition of that intrinsic function".
+*> §2023:15.28.3 AR1 is such a rule, for the type of the argument: it "shall
+*> be the name of a file connector that is specified in an FD statement." W
+*> is a data item.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXFARG23.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F1 ASSIGN TO "exfarg1.dat".
+    SELECT S1 ASSIGN TO "exfarg2.dat".
+DATA DIVISION.
+FILE SECTION.
+FD F1.
+01 F1-REC PIC X(5).
+SD S1.
+01 S1-REC PIC X(5).
+WORKING-STORAGE SECTION.
+01 W PIC X(5).
+01 N PIC N(5).
+PROCEDURE DIVISION.
+MAIN-P.
+    DISPLAY "[" FUNCTION EXCEPTION-FILE(W) "]" *> <<
+    MOVE ALL N"*" TO N
+    STRING FUNCTION EXCEPTION-FILE-N(F1) DELIMITED BY SIZE INTO N
+    IF N = N"  ***" DISPLAY "NATIONAL SPACES" ELSE DISPLAY "WRONG" END-IF
+    STOP RUN.
