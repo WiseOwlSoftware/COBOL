@@ -1,17 +1,13 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_42_2-5-legal-2
-      *> rules: [2014-SR-13.18.42.2-5]
-      *> accept: [2014]
+      *> rules: [2014-SR-13.18.42.2-5, SR-13.18.42.3-5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
-      *> §2014:13.18.42.2 SR5 (PROPERTY clause). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r42 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> §2014:13.18.42.2 SR5. The control: the same PROPERTY WITH NO
-      *> GET clause without the CONSTANT RECORD clause is accepted,
-      *> and the program after the class runs.
+      *> §2014:13.18.42.2 SR5 and §2023:13.18.42.3 SR5. The control of
+      *> 2014-SR-13_18_42_2-5-2: the same PROPERTY WITH NO GET clause
+      *> without the CONSTANT RECORD clause is accepted, and the
+      *> program after the class runs.
        IDENTIFICATION DIVISION.
        CLASS-ID. C1 INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
