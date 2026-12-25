@@ -1,19 +1,27 @@
       *>--- conformance-case
       *> id: 2014-GR-12_4_4_5_3-5
-      *> rules: [2014-GR-12.4.4.5.3-5]
-      *> accept: [2014]
+      *> rules: [2014-GR-12.4.4.5.3-5, 2002-GR-12.3.4.5.3-5,
+      *>    GR-12.4.5.6.4-5]
+      *> accept: {from: 2002}
       *> requires: [A.3-40]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:12.4.4.5.3 GR5 (ALTERNATE RECORD KEY clause). An output
-      *> test: the program must translate and run at 2014 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014 r9 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:12.4.5.6.4 GR5 (§2014:12.4.4.5.3 GR5 and §2002:12.3.4.5.3
+      *> GR5 the same): where a file has more than one record description
+      *> entry, the key items described in one of them hold for every
+      *> record: the character positions they name are "implicitly
+      *> referenced as keys for all other record description entries of
+      *> that file".
+      *> The alternate key AK is C then B of the record RA; the records
+      *> are written through RB, which has no items. The key of 01ZZ22 is
+      *> 22ZZ and that of 02AA11 is 11AA, so the second comes first.
+      *> Fails if a record written through RB has no key or another key.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A5G.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           ALPHABET STD1 IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "a5g.dat"
@@ -21,6 +29,7 @@
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS K
                ALTERNATE RECORD KEY IS AK SOURCE IS C B
+               COLLATING SEQUENCE IS STD1
                FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.

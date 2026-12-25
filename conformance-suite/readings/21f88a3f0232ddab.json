@@ -1,4 +1,8 @@
 {"rule-digest": "21f88a3f0232ddab",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "SR-10_6_2-3", "test-digest": "b02a8698f0c7bf4a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-sr-10-5-2-3-function-signatures-differ", "test-digest": "0dd0def722f3c921", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2002-sr-10-5-2-3-function-signatures-differ-control", "test-digest": "b8c3ac54691b2298", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-sr-10-5-2-3-function-signatures-same", "test-digest": "32d353d858a33175", "shows": [], "how": "read", "reader": "opus"}]}

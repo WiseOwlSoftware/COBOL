@@ -1,9 +1,11 @@
 {"rule-digest": "715f2948e83730dd",
  "parts": [
   {"id": "created", "text": "each formal parameter is replaced by its actual parameter", "observable": "yes", "restricts": "no"},
-  {"id": "number", "text": "as many parameters as the INTERFACE-ID paragraph has", "observable": "no", "restricts": "no", "clause": "§2023:4.2.2", "quote": "An implementation may, but is not required to, flag violations of such rules."}],
+  {"id": "number", "text": "as many parameters as the INTERFACE-ID paragraph has", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-12_3_8_4-8", "test-digest": "4171fb8d51bb7d46", "shows": ["created"], "how": "read", "reader": "opus"},
   {"test": "SR-11_3_3-9", "test-digest": "4891dc97f7834067", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "expands-parameter-count-of-an-interface", "test-digest": "dd29dbff7b4d9b79", "shows": ["number"], "how": "read", "reader": "opus"},
+  {"test": "expands-parameter-count-of-an-interface-control", "test-digest": "06cf1c2cac2a7596", "shows": [], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["created"], "how": "read", "reader": "opus"},
   {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["created"], "how": "read", "reader": "opus"}]}

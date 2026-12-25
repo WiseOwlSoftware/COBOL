@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2opr06-instance-property-sender-no-get
-      *> rules: [2002-SR-8.4.2.9.2-3, 2014-SR-8.4.2.9.2-3]
+      *> rules: [2002-SR-8.4.2.9.2-3, 2014-SR-8.4.2.9.2-3,
+      *>    SR-8.4.3.9.3-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2opr06-instance-property-sender-no-get-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.9.2 SR3 - "If the object property is used as a
       *> sending item, a get property method shall exist for
@@ -25,12 +27,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  O USAGE OBJECT REFERENCE G2OPR06C.
-       01  W PIC 9.
+       01  W PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE G2OPR06C "NEW" RETURNING O.
            MOVE 7 TO PV OF O.
-           MOVE PV OF O TO W.
+<<         MOVE PV OF O TO W.
            DISPLAY "W=" W.
            STOP RUN.
        END PROGRAM G2OPR06.

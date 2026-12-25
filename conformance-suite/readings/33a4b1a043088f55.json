@@ -12,8 +12,6 @@
   {"test": "2014-SR-13_18_34_2-2-2-ok", "test-digest": "e3bd59881b2e8a63", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_34_2-2-3", "test-digest": "f382599c4fbe19ff", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_34_2-2-3-ok", "test-digest": "a0fb61aaa0c27b99", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "linage-footing-at-a-signed-item", "test-digest": "5fe5e2097676d4df", "shows": ["footing-name"], "how": "read", "reader": "opus"},
-  {"test": "linage-footing-at-a-signed-item-control", "test-digest": "7fa71bcfaa6a13f0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "linage-footing-operand-not-unsigned-integer", "test-digest": "6c707b7daff338f4", "shows": ["unsigned", "footing-name"], "how": "read", "reader": "opus"},
   {"test": "linage-footing-operand-not-unsigned-integer-control", "test-digest": "9b09653c5af1a88a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": [], "how": "read", "reader": "sonnet"},

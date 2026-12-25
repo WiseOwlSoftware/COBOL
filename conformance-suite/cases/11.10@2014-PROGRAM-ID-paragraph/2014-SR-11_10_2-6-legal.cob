@@ -1,15 +1,12 @@
       *>--- conformance-case
       *> id: 2014-SR-11_10_2-6-legal
-      *> rules: [2014-SR-11.10.2-6]
-      *> accept: [2014]
+      *> rules: [2014-SR-11.10.2-6, 2002-SR-11.9.2-6, SR-11.10.3-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:11.10.2 SR6 (PROGRAM-ID paragraph). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r8 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The control of 2014-SR-11_10_2-6: the outermost program has no
+      *> INITIAL clause, so the RECURSIVE clause of the program two
+      *> levels down is allowed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S19IOUT.
        PROCEDURE DIVISION.

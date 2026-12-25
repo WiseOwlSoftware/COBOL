@@ -1,5 +1,4 @@
 {"rule-digest": "570490c4688d294d",
  "parts": [
   {"id": "rule", "text": "what level 1 of the module provides", "observable": "no", "restricts": "no", "clause": "§1985:VIII.1.2", "quote": "Relative I-O level 1 provides limited capabilities for the file control entry"}],
- "pairs": [
-  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "975463760be368ae", "shows": [], "how": "read", "reader": "opus"}]}
+ "pairs": []}

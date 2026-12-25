@@ -6,6 +6,8 @@
   {"id": "signature", "text": "another signature is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_39_3-20", "test-digest": "dd14fca787a1730d", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3817-initialize-replacing-restricted-function-pointer", "test-digest": "f7461b4217ecae1d", "shows": ["signature"], "how": "read", "reader": "opus"},
+  {"test": "pb3817-initialize-replacing-restricted-function-pointer-control", "test-digest": "4284148d52303cf6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "set-function-pointer-of-another-signature", "test-digest": "a701fa6da9db6424", "shows": ["signature"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "set_function_pointer_of_the_same_signature", "test-digest": "b766ff8ab0ba074b", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},

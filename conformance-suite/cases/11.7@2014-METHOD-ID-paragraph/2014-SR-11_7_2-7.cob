@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-SR-11_7_2-7
-      *> rules: [2014-SR-11.7.2-7, SR-11.7.3-7]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [2014-SR-11.7.2-7, SR-11.7.3-7, 2002-SR-11.6.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: 2014-SR-11_7_2-7-control
       *> source-format: fixed
       *>---

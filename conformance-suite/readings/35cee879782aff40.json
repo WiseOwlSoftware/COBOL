@@ -1,5 +1,12 @@
 {"rule-digest": "35cee879782aff40",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphanumeric", "text": "identifier-1 may be an alphanumeric data item", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "identifier-1 may be a national data item", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "identifier-1 shall not be a data item of another class", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_8_5_2-1", "test-digest": "8b9829efcd374db9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_5_2-1", "test-digest": "8b9829efcd374db9", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_5_2-1", "test-digest": "77ac128b7fce9c58", "shows": ["national"], "how": "read", "reader": "opus"},
+  {"test": "g2can02_alnum_national_targets", "test-digest": "c134e04639d0665b", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb3355_call_cancel_group_targets", "test-digest": "7606974f18841dbe", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb5240_call_cancel_function_identifier", "test-digest": "55a44e6b9538a0e5", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "strong14-cancel-identifier-legal", "test-digest": "12dcebe9a533d5b5", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

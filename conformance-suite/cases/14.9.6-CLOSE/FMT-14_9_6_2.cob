@@ -2,13 +2,20 @@
       *> id: FMT-14_9_6_2
       *> rules: [FMT-14.9.6.2, GR-14.9.6.1-p1]
       *> accept: {from: 2023}
+      *> requires: [A.3-28, A.3-29, A.3-30]
       *> source-format: fixed
       *>---
-      *> §2023:14.9.6.2 (CLOSE statement). An output test: the program
-      *> must translate and run at 2023 and DISPLAY exactly the lines
-      *> its .out holds, the outcome the rule requires. Placed from the
-      *> audit's draft, confirmed by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2023:14.9.6.2, the general format of the CLOSE statement: one
+      *> file and several files in one statement, without a phrase, and
+      *> with REEL, REMOVAL and NO REWIND, the optional words FOR and
+      *> WITH left out.
+      *> CLOSE F1 F2 closes both files (status 00), so that both open
+      *> again and give their records. CLOSE F1 REEL REMOVAL F2 NO
+      *> REWIND is successful: the first character of each status is 0
+      *> (the second one depends on the device). REEL does not close F1,
+      *> so the CLOSE statement after it is successful too, with status
+      *> 00. Fails if a phrase is refused without its optional word, or
+      *> if the statement is applied to one of the files only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CLOSEMUL.
        ENVIRONMENT DIVISION.
@@ -43,4 +50,9 @@
            DISPLAY R1 " " R2
            CLOSE F1 F2
            DISPLAY "CLOSE " S1 " " S2
+           OPEN OUTPUT F1 F2
+           CLOSE F1 REEL REMOVAL F2 NO REWIND
+           DISPLAY "PHRASES " S1(1:1) " " S2(1:1)
+           CLOSE F1
+           DISPLAY "CLOSE " S1
            STOP RUN.

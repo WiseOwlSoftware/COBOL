@@ -1,0 +1,59 @@
+*>--- conformance-case
+*> id: implements-raising-subclass-in-the-prototype
+*> rules: [GR-9.3.8.2.3-9, 2014-GR-9.3.8.1.2-9, 2002-GR-9.3.7.1.2-9]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the conformance rules
+*>    between interfaces are among those the warning mechanism checks
+*>    (§2023:4.2.2)"}
+*> control: implements-raising-subclass-in-the-prototype-control
+*> source-format: free
+*>---
+*> §2023:9.3.8.2.3 9) b): where the method of the class raises a class, the RAISING phrase of the interface specifies "the
+*> same object-class-name or the name of a superclass of the class identified by that object-class-name". The method
+*> raises IRSBA, and the prototype names IRSBB, which is a subclass of IRSBA.
+IDENTIFICATION DIVISION.
+CLASS-ID. IRSBA INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+END CLASS IRSBA.
+IDENTIFICATION DIVISION.
+CLASS-ID. IRSBB INHERITS FROM IRSBA.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS IRSBA.
+END CLASS IRSBB.
+IDENTIFICATION DIVISION.
+INTERFACE-ID. IRSBI.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS IRSBB.
+PROCEDURE DIVISION.
+METHOD-ID. WORK.
+PROCEDURE DIVISION RAISING IRSBB.
+END METHOD WORK.
+END INTERFACE IRSBI.
+IDENTIFICATION DIVISION.
+CLASS-ID. IRSBC INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE
+    CLASS IRSBA
+    INTERFACE IRSBI.
+IDENTIFICATION DIVISION.
+OBJECT. IMPLEMENTS IRSBI.
+PROCEDURE DIVISION.
+METHOD-ID. WORK. *> <<
+PROCEDURE DIVISION RAISING IRSBA.
+    DISPLAY "IN WORK".
+END METHOD WORK.
+END OBJECT.
+END CLASS IRSBC.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. IRSBM.
+PROCEDURE DIVISION.
+    STOP RUN.
+END PROGRAM IRSBM.

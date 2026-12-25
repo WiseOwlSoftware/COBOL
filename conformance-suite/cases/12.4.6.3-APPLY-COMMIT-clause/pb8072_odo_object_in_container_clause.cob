@@ -4,7 +4,6 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.4.6.3.3 SR8: "... or have been specified in identifiers already subject to the same or another APPLY COMMIT
 *> clause." G-N is specified in the clause of the containing program.

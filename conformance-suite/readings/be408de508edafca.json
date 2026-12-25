@@ -1,5 +1,12 @@
 {"rule-digest": "be408de508edafca",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric", "text": "a function that is not alphanumeric, boolean or national is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric function", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "a boolean function", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national function", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb8-refmod-numeric-function", "test-digest": "b17eea64c1cc6bec", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_3_2-2", "test-digest": "aa3e2741b2452b0c", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_4_2_3_2-2", "test-digest": "cf030e07b868ca0c", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "pb8-refmod-numeric-function", "test-digest": "b17eea64c1cc6bec", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "pb8-refmod-numeric-function-control", "test-digest": "f6db753c75fd5517", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb8_refmod_function_result", "test-digest": "f30fc5e34b10da00", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"}]}

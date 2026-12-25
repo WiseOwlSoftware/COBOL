@@ -1,5 +1,10 @@
 {"rule-digest": "ad346bfe4995793b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "a reference outside a procedure division statement is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "a reference in a procedure division statement is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1431-linage-counter-report-present-when", "test-digest": "fa5c76c59ed0f38e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_3_14_3-1", "test-digest": "a04809f28424b4e2", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "g2lct01_linage_counter_in_procedure_statements", "test-digest": "8a22bf03ee9ced67", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb1431-linage-counter-report-present-when", "test-digest": "fa5c76c59ed0f38e", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "pb1431-linage-counter-report-present-when-control", "test-digest": "4e9cec7721236958", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9180_counter_as_second_operand_of_a_subscript", "test-digest": "6c72f2ffa5e29397", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

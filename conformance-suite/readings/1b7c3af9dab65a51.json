@@ -5,6 +5,7 @@
   {"id": "record", "text": "a record description entry of the working-storage section is accepted", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "a file description entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_20_3-2", "test-digest": "eb32b8614791d011", "shows": ["file"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_20_2-1", "test-digest": "2d5b5cb69d13b9fc", "shows": ["record"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-5", "test-digest": "ceb008f1229db015", "shows": ["level"], "how": "read", "reader": "opus"},
   {"test": "suite14-external-level-77", "test-digest": "df300eb7f4415a69", "shows": ["level"], "how": "read", "reader": "opus"},

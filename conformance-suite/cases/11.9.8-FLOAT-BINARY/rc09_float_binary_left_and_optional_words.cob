@@ -1,16 +1,20 @@
 *>--- conformance-case
 *> id: rc09_float_binary_left_and_optional_words
 *> rules: [FMT-11.9.8.2, SR-11.9.8.3-2, SR-11.9.8.3-3,
-*>    2014-FMT-11.9.7.1]
+*>    2014-FMT-11.9.7.1, 2014-SR-11.9.7.2-2, 2014-SR-11.9.7.2-3]
 *> accept: {from: 2014}
 *> requires: [A.3-12, A.3-17, A.3-18]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:11.9.8.2 (§2014:11.9.7.1): FLOAT-BINARY DEFAULT IS and one of two alternatives;
-*> DEFAULT and IS are optional words. Both alternatives, DEFAULT and IS omitted, an item's
-*> own endianness-phrase, and a contained program without the clause. 1.0 in binary32 is
-*> 3F800000.
+*> DEFAULT and IS are optional words. The clause is written without DEFAULT IS and without
+*> IS.
+*> SR2 and SR3: the clause implies its phrase for an item "in which an endianness-phrase is
+*> not specified": F takes the order of the clause, G, which writes HIGH-ORDER-RIGHT, keeps
+*> its own. RC09FBN has no clause and is contained in RC09FBR, whose clause applies to it
+*> (§2023:11.9.4 GR1).
+*> 1.0 in binary32 is 3F800000. Fails if a form is refused or if G takes the order of the
+*> clause.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. RC09FB.
 OPTIONS.

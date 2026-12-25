@@ -1,1 +1,9 @@
-{"refuse-at": ["85"], "expect": "COBOL2995"}
+{
+  "refuse-at": [
+    "85",
+    "2002",
+    "2014",
+    "2023"
+  ],
+  "expect": "COBOL2995"
+}

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: 1985-SR-X_1_3_8_1-2
       *> rules: [1985-SR-X.1.3.8.1-2, 2014-SR-8.4.5.2-2,
-      *>    1985-SR-II.6.4.1.2-3]
-      *> accept: [85, 2014]
+      *>    1985-SR-II.6.4.1.2-3, 2002-SR-8.4.5.2-2, SR-8.4.6.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:X.1.3.8.1 SR2 (Scope of Names). An output test: the

@@ -13,6 +13,10 @@
       *> switches to L1. Each result stays in the order of the locale
       *> the SORT started in. An order taken at the end of the input
       *> procedure prints IN THE ORDER OF THE OTHER LOCALE.
+      *> MERGE-P does the same with a MERGE of two files that hold one
+      *> letter each. Its output procedure switches the locale before
+      *> the first RETURN statement, so a merge that compares the
+      *> records only when they are returned takes the other order.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14LSDS.
        ENVIRONMENT DIVISION.
@@ -24,10 +28,16 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT SW ASSIGN TO "S14LSDS".
+           SELECT F1 ASSIGN TO "S14LSD1".
+           SELECT F2 ASSIGN TO "S14LSD2".
        DATA DIVISION.
        FILE SECTION.
        SD SW.
        01 SW-R PIC X.
+       FD F1.
+       01 F1-R PIC X.
+       FD F2.
+       01 F2-R PIC X.
        WORKING-STORAGE SECTION.
        01 PASS PIC X VALUE "1".
        01 ORDER-1 PIC X.
@@ -52,12 +62,36 @@
            SET LOCALE LC_COLLATE TO L2
            MOVE FUNCTION LOCALE-COMPARE (A B) TO C
            PERFORM SHOW-P
+           OPEN OUTPUT F1 F2
+           MOVE "i" TO F1-R
+           WRITE F1-R
+           MOVE "I" TO F2-R
+           WRITE F2-R
+           CLOSE F1 F2
+           DISPLAY "MERGE"
+           MOVE "1" TO PASS
+           SET LOCALE LC_COLLATE TO L1
+           PERFORM MERGE-P
+           SET LOCALE LC_COLLATE TO L1
+           MOVE FUNCTION LOCALE-COMPARE (A B) TO C
+           PERFORM SHOW-P
+           MOVE "2" TO PASS
+           SET LOCALE LC_COLLATE TO L2
+           PERFORM MERGE-P
+           SET LOCALE LC_COLLATE TO L2
+           MOVE FUNCTION LOCALE-COMPARE (A B) TO C
+           PERFORM SHOW-P
            STOP RUN.
        SORT-P.
            SORT SW ON ASCENDING KEY SW-R
                COLLATING SEQUENCE IS LOC-SEQ
                INPUT PROCEDURE IS IN-P
                OUTPUT PROCEDURE IS OUT-P.
+       MERGE-P.
+           MERGE SW ON ASCENDING KEY SW-R
+               COLLATING SEQUENCE IS LOC-SEQ
+               USING F1 F2
+               OUTPUT PROCEDURE IS SWITCH-P THRU OUT-P.
        SHOW-P.
            IF C = "<"
                DISPLAY "IN THE ORDER OF THE LOCALE AT THE START"
@@ -74,6 +108,12 @@
            END-IF
            MOVE "I" TO SW-R
            RELEASE SW-R.
+       SWITCH-P.
+           IF PASS = "1"
+               SET LOCALE LC_COLLATE TO L2
+           ELSE
+               SET LOCALE LC_COLLATE TO L1
+           END-IF.
        OUT-P.
            MOVE SPACE TO A
            MOVE SPACE TO B

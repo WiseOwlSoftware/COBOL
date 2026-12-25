@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_4_1_1_2-1-2
-      *> rules: [2014-SR-8.8.4.1.1.2-1]
+      *> rules: [2014-SR-8.8.4.1.1.2-1, 2002-SR-8.8.4.1.1.2-1,
+      *>    SR-8.8.4.2.3-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-8_8_4_1_1_2-1-2-control
       *>---
       *> §2014:8.8.4.1.1.2 SR1 (Relation conditions). A refusal: the
       *> rule forbids line 12 of the program below, and WiseOwl refuses
@@ -20,7 +22,7 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE "ABC" TO PA OF S1 PA OF S2
-           IF S1 = "ABC"
+<<         IF S1 = "ABC"
                DISPLAY "EQ T"
            ELSE
                DISPLAY "EQ F"

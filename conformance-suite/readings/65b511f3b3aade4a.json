@@ -1,6 +1,16 @@
 {"rule-digest": "65b511f3b3aade4a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "refused", "text": "an identifier of another category is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an identifier of category alphanumeric is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "an identifier of category national is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb452-function-address-operand", "test-digest": "c3eaa75daa01e9bc", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "program-address-identifier-numeric-operand", "test-digest": "9db4cbbe984a2de2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_4_3_13_3-1", "test-digest": "f825c10e0dbfdd6f", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb1417_function_address_identifier_operands", "test-digest": "20966a7d4cdd44e5", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb1452_program_address_identifier_operands", "test-digest": "edb28b193d8139ec", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb452-function-address-operand", "test-digest": "c3eaa75daa01e9bc", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "pb452-function-address-operand-control", "test-digest": "e08e658d68ebe027", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb549_program_address_identifier", "test-digest": "ecd9639dbf4de5cf", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb5615-program-address-alphabetic-name-2002", "test-digest": "7a94e74d5ffcb3b2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "program-address-identifier-numeric-operand", "test-digest": "9db4cbbe984a2de2", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "program-address-identifier-numeric-operand-control", "test-digest": "9b6191edf0254fca", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

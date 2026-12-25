@@ -11,4 +11,4 @@
   {"test": "2002-GR-13_16_53_3-10", "test-digest": "363336bb4c3c6fff", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7874_sync_group_of_bit_items", "test-digest": "35a8c74cf5322680", "shows": ["own", "alphanumeric", "bit", "strong"], "how": "read", "reader": "opus"},
   {"test": "redefines-larger-than-synchronized-item", "test-digest": "881db3c5e9886c21", "shows": ["item"], "how": "read", "reader": "opus"},
-  {"test": "synchronized_bit_items_have_bytes_of_their_own", "test-digest": "6a7dbb0068569c83", "shows": ["own", "alphanumeric", "allocated"], "how": "read", "reader": "opus"}]}
+  {"test": "synchronized_bit_items_have_bytes_of_their_own", "test-digest": "3cc9ba6499a7a13b", "shows": ["own", "alphanumeric", "bit", "strong", "allocated"], "how": "read", "reader": "opus"}]}

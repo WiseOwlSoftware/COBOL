@@ -1,7 +1,11 @@
 {"rule-digest": "25707a8607cb0475",
  "parts": [
   {"id": "lock", "text": "the LOCK clause", "observable": "yes", "restricts": "yes"},
-  {"id": "unlock", "text": "the UNLOCK statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "unlock", "text": "the UNLOCK statement", "observable": "yes", "restricts": "yes"},
+  {"id": "implicit", "text": "an implicit LOCK MODE IS AUTOMATIC WITH LOCK ON MULTIPLE RECORDS is applied", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-9_1_16-p4", "test-digest": "6301dbc06c12b5ba", "shows": ["implicit"], "how": "read", "reader": "opus"},
+  {"test": "SR-9_1_16-p6", "test-digest": "f95adc5fc472b203", "shows": [], "how": "read", "reader": "opus"},
   {"test": "apply-commit-lock-mode", "test-digest": "3cd26c024db7d292", "shows": ["lock"], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-lock-mode-control", "test-digest": "0e455ce1183af026", "shows": [], "how": "read", "reader": "opus"},
   {"test": "apply-commit-unlock", "test-digest": "8502808a9eab5023", "shows": ["unlock"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: l1c29-sort-file-not-sd
-      *> rules: [SR-14.9.40.3-4, 2014-SR-14.9.36.2-4,
-      *>    2014-SR-9.1.16-p2, 2002-SR-14.8.36.2-4, 1985-SR-XI.4.4.3-2]
+      *> rules: [SR-14.9.40.3-4, 2014-SR-14.9.36.2-4, 2014-SR-9.1.16-p2,
+      *>    2002-SR-14.8.36.2-4, 1985-SR-XI.4.4.3-2, 2002-SR-9.1.16-p2,
+      *>    SR-9.1.19-p2]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: l1c29-sort-file-not-sd-control
       *> source-format: fixed

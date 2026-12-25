@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb9352_returned_function_pointer_argument
-*> rules: [SR-14.8.2.3.3-p2, 2014-SR-14.8.1.2.2-p2, GR-8.4.3.2.4-1]
+*> rules: [SR-14.8.2.3.3-p2, 2014-SR-14.8.1.2.2-p2, GR-8.4.3.2.4-1, 2014-SR-8.4.2.2.2-10,
+*>    SR-8.4.3.2.3-10]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

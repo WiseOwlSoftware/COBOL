@@ -1,9 +1,10 @@
 *>--- conformance-case
 *> id: pb399-pointer-relation-category-mix
 *> rules: [SR-8.8.4.2.3-5, 2014-SR-8.8.4.1.1-10,
-*>    2014-SR-8.8.4.1.1.2-5, 2002-SR-8.8.4.1.1.2-5, 2002-SR-8.8.4.1.1-10]
+*>    2014-SR-8.8.4.1.1.2-5, 2002-SR-8.8.4.1.1.2-5, 2002-SR-8.8.4.1.1-10,
+*>    GR-8.8.4.2.1-11]
 *> source-format: free
-*> flag: {kind: syntax, at: {from: 2002}}
+*> flag: {kind: syntax, at: {from: 2002}, why: "The two USAGE clauses show the categories"}
 *> control: pb399-pointer-relation-category-mix-control
 *>---
       *> ISO §2023:8.8.4.2.3 SR5 (FORMAT 3): "Identifier-3 and identifier-4 shall reference data items of class

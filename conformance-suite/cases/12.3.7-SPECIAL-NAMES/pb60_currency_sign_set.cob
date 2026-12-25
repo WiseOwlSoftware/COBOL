@@ -24,7 +24,7 @@
       *> FDL: the r25 implied '$' beside two declared symbols - PIC $$9.99 stays legal:  $1.50.
       *> FG:  the second clause's symbol edits with ITS string: GBP7.
       *> DEEDIT: 12.3.7.4 GR13 - the string is de-edited from a numeric-edited sender (5.25 -> 525 in 9V99;
-      *>      the zero image -> 000; USD123 -> 300 by MOVE truncation into 9V99).
+      *>      the zero image -> 000; USD5.25 -> 5.25 in a numeric-edited receiver; USD123 -> 300 by MOVE truncation into 9V99).
       *> GRP: a group image carries the physical width (USD5.25X). BW: BLANK WHEN ZERO blanks the physical width
       *>      (5 spaces for PIC UU9); 42 -> USD42. NG: a fixed '-' before a floating string: "- USD12".
       *> NVC: NUMVAL-C with an explicit multi-character argument-2 (15.68.3 r2) - 1234.56.
@@ -79,6 +79,8 @@
            MOVE FLU TO N.
            MOVE N TO NE.
            DISPLAY "DEEDIT-FLU123=" NE.
+           MOVE FU TO NE.
+           DISPLAY "DEEDIT-TO-NE=" NE.
            MOVE 5.25 TO GA.
            MOVE GRP TO X8.
            DISPLAY "GRP=[" X8 "]".

@@ -3,5 +3,5 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_39_4-19", "test-digest": "5cd546ad579d074e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb465_set_pointer_range_ec", "test-digest": "d9bc61fea72edd6e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb465_set_pointer_range_ec", "test-digest": "761b8bcd4301ce44", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "set-pointer-by-standard-sdidi-amount", "test-digest": "956f012210da8a01", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

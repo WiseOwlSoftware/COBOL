@@ -5,4 +5,4 @@
   {"test": "pb2076_universal_returning_move_match", "test-digest": "794a876cfe149283", "shows": ["raised"], "how": "read", "reader": "opus"},
   {"test": "pb7676_factory_new_no_match", "test-digest": "a7bfce8da8543ed5", "shows": ["raised"], "how": "read", "reader": "opus"},
   {"test": "pb7812_interface_method_of_other_kind", "test-digest": "4e79e496c8fdd7d0", "shows": ["raised"], "how": "read", "reader": "opus"},
-  {"test": "w67q_pb1500_universal_no_match", "test-digest": "42e38277f9a283a8", "shows": ["raised"], "how": "read", "reader": "opus"}]}
+  {"test": "w67q_pb1500_universal_no_match", "test-digest": "63c4e010750c9695", "shows": ["raised"], "how": "read", "reader": "opus"}]}

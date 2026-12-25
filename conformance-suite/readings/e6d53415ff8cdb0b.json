@@ -8,10 +8,18 @@
   {"id": "usage", "text": "the receiving operand shall have the same USAGE clause", "observable": "yes", "restricts": "yes"},
   {"id": "picture", "text": "the receiving operand shall have the same PICTURE clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "GR-14_8_3_3-L2_1", "test-digest": "5ad734db0fa2b2a7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2", "test-digest": "9b1d42024a42cf33", "shows": ["align"], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-2", "test-digest": "7bcc8e08cd671dc8", "shows": ["blank-when-zero"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-2-ok", "test-digest": "f93de5882588326f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-3", "test-digest": "5747d412706f78f8", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-3-ok", "test-digest": "1b3bc4d71039a19e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-4", "test-digest": "5dfbb381f1200bf7", "shows": ["justified"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-4-ok", "test-digest": "e558115cfbae941b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-5", "test-digest": "3a234cfe4ac8465c", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-5-ok", "test-digest": "d88298a32ce446f0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_8_3_3-p2-6", "test-digest": "d09384c83be77e3d", "shows": ["usage"], "how": "read", "reader": "opus"},
-  {"test": "SR-14_8_3_3-p2-7", "test-digest": "40906edd455da692", "shows": ["picture"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_8_3_3-p2-6-ok", "test-digest": "b428e3be66dd6c39", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-7", "test-digest": "40906edd455da692", "shows": ["picture"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-7-ok", "test-digest": "3bc8bd0ae8f3d748", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_8_3_3-p2-ok", "test-digest": "3937d2f5053cbad2", "shows": [], "how": "read", "reader": "opus"}]}

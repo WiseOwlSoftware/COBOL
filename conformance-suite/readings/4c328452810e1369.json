@@ -1,14 +1,16 @@
 {"rule-digest": "4c328452810e1369",
  "parts": [
-  {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
-  {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "name", "text": "EC-SORT-MERGE-ACTIVE is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "a file SORT executed when a SORT or MERGE is active raises it", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "a MERGE executed when a SORT or MERGE is active raises it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_107", "test-digest": "6163f938c5f0a70f", "shows": ["name", "category", "condition"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_23_3-8", "test-digest": "81519d56fa206155", "shows": ["name", "condition"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_23_3-8-4", "test-digest": "f23198cc8e7d69ba", "shows": ["name", "condition"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_36_3-10", "test-digest": "33fb52445f0701b5", "shows": ["name", "category", "condition"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_36_3-13", "test-digest": "29e3fa2c5a7c0b34", "shows": ["name", "category", "condition"], "how": "read", "reader": "opus"},
-  {"test": "suite23_ec_sort_merge_active_across_programs", "test-digest": "4215cdc3ac3e9014", "shows": ["condition"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_107", "test-digest": "6163f938c5f0a70f", "shows": ["name", "fatality", "sort"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-8", "test-digest": "81519d56fa206155", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_23_3-8-4", "test-digest": "f23198cc8e7d69ba", "shows": ["name", "merge"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_36_3-10", "test-digest": "33fb52445f0701b5", "shows": ["name", "fatality", "merge"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_36_3-13", "test-digest": "29e3fa2c5a7c0b34", "shows": ["name", "fatality", "merge"], "how": "read", "reader": "opus"},
+  {"test": "pb5612_merge_in_output_procedure_fatal_2002", "test-digest": "779c2bcfbadc0965", "shows": ["name", "merge"], "how": "read", "reader": "opus"},
+  {"test": "suite23_ec_sort_merge_active_across_programs", "test-digest": "4215cdc3ac3e9014", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,16 @@
 {"rule-digest": "a11d6f420f715471",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "left-without-right", "text": "one-to-one correspondence: a left parenthesis with no right parenthesis is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "right-without-left", "text": "one-to-one correspondence: a right parenthesis with no left parenthesis is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "order", "text": "each left parenthesis shall be to the left of its corresponding right parenthesis: a right one first is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "pairs", "text": "corresponding parentheses, also nested, are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_8_2-3", "test-digest": "48325b3dfa4d565b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_2-3", "test-digest": "48325b3dfa4d565b", "shows": ["left-without-right"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_8_2-3-control", "test-digest": "99a3d1b95ecfd3a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_2-3", "test-digest": "a6efda32d8d0b43f", "shows": ["right-without-left"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_2-3-2", "test-digest": "779501ccc820b0a6", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_2-3-2-control", "test-digest": "c3b58e1aeaf11611", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_8_2-3-control", "test-digest": "6a303d7b4b9a9b81", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_2-3", "test-digest": "e87a2ee2da13972c", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "boolean_expression_formation_2002", "test-digest": "f966852c84369e9c", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "pb1465_boolean_paren_after_operator", "test-digest": "0697288e0b5e86d1", "shows": ["pairs"], "how": "read", "reader": "opus"}]}

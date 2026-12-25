@@ -1,5 +1,7 @@
 {"rule-digest": "d136f6dc6713cb8d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "containing-class", "text": "the methods of the class containing the invocation are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "subclass", "text": "the methods of a subclass of that class are ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5580-super-on-second-arm", "test-digest": "901596768212c245", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c28_self_super_invoking_object", "test-digest": "d7ded813fe1dd4cb", "shows": ["containing-class", "subclass"], "how": "read", "reader": "opus"},
+  {"test": "pb5580-super-on-second-arm", "test-digest": "901596768212c245", "shows": ["containing-class"], "how": "read", "reader": "opus"}]}

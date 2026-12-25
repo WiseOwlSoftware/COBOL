@@ -7,5 +7,6 @@
   {"test": "pb7651-noninteger-numeric-to-group", "test-digest": "2c7de13165ad113d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb878_invoke_content_move_rules", "test-digest": "35e07500e33519f4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["as-move"], "how": "read", "reader": "opus"},
   {"test": "suite14-group-formal-pointer-by-content", "test-digest": "e6da552b1c4913e0", "shows": ["not-a-move"], "how": "read", "reader": "opus"},
   {"test": "suite14_group_formal_by_content", "test-digest": "12c86cc158abff63", "shows": ["as-move"], "how": "read", "reader": "opus"}]}

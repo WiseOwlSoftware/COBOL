@@ -6,4 +6,4 @@
  "pairs": [
   {"test": "record_delimiter_of_a_feature_name", "test-digest": "37ff1b3710962d4c", "shows": ["varying"], "how": "read", "reader": "opus"},
   {"test": "record_delimiter_standard_1_fixed", "test-digest": "14400d0ce87d9b89", "shows": ["fixed"], "how": "read", "reader": "opus"},
-  {"test": "record_delimiter_standard_1_varying", "test-digest": "e5ce8baffb3b1097", "shows": ["varying"], "how": "read", "reader": "opus"}]}
+  {"test": "record_delimiter_standard_1_varying", "test-digest": "7b5ddf1a7d925bbd", "shows": ["varying"], "how": "read", "reader": "opus"}]}

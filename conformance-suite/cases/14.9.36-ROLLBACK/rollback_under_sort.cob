@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: rollback_under_sort
-      *> rules: [GR-14.9.36.4-2]
+      *> rules: [GR-14.9.36.4-2, GR-9.1.18.7-p2]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.3-46, A.4.3]
       *> source-format: fixed

@@ -10,6 +10,10 @@
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by inventory-2014 repair-r2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> TQ and TP: DECIMAL-POINT IS COMMA is in effect for MXD alone, so
+      *> the comma of TQ and the period of TP match in MXC only. TL has a
+      *> LOCALE phrase with a locale-name and TN one without: L4, without
+      *> one, matches TN alone, and L1, with one, does not.
        >>TURN EC-OO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MX.
@@ -29,9 +33,11 @@
        01 C PIC $$9.
        01 Z PIC ZZ9.
        01 Q PIC ZZ9,99.
+       01 W PIC ZZ9.99.
        01 L1 PIC $Z9.99 LOCALE IS LA SIZE IS 8.
        01 L2 PIC $Z9.99 LOCALE IS LB SIZE IS 8.
        01 L3 PIC $Z9.99 LOCALE IS LA SIZE IS 9.
+       01 L4 PIC $Z9.99 LOCALE SIZE IS 8.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -50,10 +56,15 @@
            DISPLAY "DECIMAL-POINT"
            INVOKE U "TQ" USING Q
            INVOKE V "TQ" USING Q
+           INVOKE U "TP" USING W
+           INVOKE V "TP" USING W
            DISPLAY "LOCALE"
            INVOKE U "TL" USING L1
            INVOKE U "TL" USING L2
            INVOKE U "TL" USING L3
+           INVOKE U "TL" USING L4
+           INVOKE U "TN" USING L4
+           INVOKE U "TN" USING L1
            DISPLAY "END"
            STOP RUN.
        END PROGRAM MX.
@@ -83,6 +94,21 @@
        PROCEDURE DIVISION USING P.
            DISPLAY " bound TQ".
        END METHOD TQ.
+       METHOD-ID. TP.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC ZZ9.99.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TP".
+       END METHOD TP.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. TN.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC $Z9.99 LOCALE SIZE IS 8.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TN".
+       END METHOD TN.
        METHOD-ID. TL.
        DATA DIVISION.
        LINKAGE SECTION.
@@ -125,5 +151,13 @@
        PROCEDURE DIVISION USING P.
            DISPLAY " bound TQ OF D".
        END METHOD TQ.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. TP.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC ZZ9.99.
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TP OF D".
+       END METHOD TP.
        END OBJECT.
        END CLASS MXD.

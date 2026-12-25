@@ -1,8 +1,13 @@
 {"rule-digest": "69cc58a6aee2b87e",
  "parts": [
-  {"id": "status", "text": "a detected, checked exception sets the last exception status", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "a condition enabled and detected sets the last exception status", "observable": "yes", "restricts": "no"},
   {"id": "eonull", "text": "EXCEPTION-OBJECT is set to null", "observable": "yes", "restricts": "no"},
   {"id": "off", "text": "without checking no condition is raised", "observable": "yes", "restricts": "no"},
-  {"id": "funcs", "text": "the EXCEPTION functions identify it inside the declarative", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "no condition is raised when none is detected", "observable": "yes", "restricts": "no"},
+  {"id": "func-decl", "text": "the EXCEPTION functions identify the condition inside the declarative", "observable": "yes", "restricts": "no"},
+  {"id": "func-when", "text": "and inside the statements of a WHEN phrase", "observable": "yes", "restricts": "no"},
+  {"id": "clear", "text": "the indicators are cleared at the start of each statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["status", "eonull", "off", "funcs"], "how": "read", "reader": "sonnet"}]}
+  {"test": "checking_enabled_by_turn_or_when", "test-digest": "c0a87fe4d90e8118", "shows": ["status", "off", "func-decl", "func-when"], "how": "read", "reader": "opus"},
+  {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["status", "eonull", "off", "func-decl"], "how": "read", "reader": "opus"},
+  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["status", "none", "func-decl", "clear"], "how": "read", "reader": "opus"}]}

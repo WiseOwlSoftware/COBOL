@@ -1,5 +1,10 @@
 {"rule-digest": "ab8032edd71337bc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "a compilation group of no compilation unit", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "a group of one compilation unit", "observable": "yes", "restricts": "no"},
+  {"id": "more", "text": "a group of more than one compilation unit", "observable": "yes", "restricts": "no"},
+  {"id": "directives", "text": "compiler directives in the group", "observable": "yes", "restricts": "no"},
+  {"id": "text-manipulation", "text": "the text manipulation statements leave no effect of their own on the group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_group_of_units_with_directives", "test-digest": "0c7d7433ae241561", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "group_of_no_compilation_unit", "test-digest": "00768cba08f36b7e", "shows": ["zero", "one"], "how": "read", "reader": "opus"},
+  {"test": "suite23_group_of_units_with_directives", "test-digest": "0c7d7433ae241561", "shows": ["more", "directives", "text-manipulation"], "how": "read", "reader": "opus"}]}

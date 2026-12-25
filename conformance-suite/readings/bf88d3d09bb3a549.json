@@ -1,5 +1,9 @@
 {"rule-digest": "bf88d3d09bb3a549",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "boolean-quotation-mark", "text": "B\"...\"", "observable": "yes", "restricts": "no"},
+  {"id": "boolean-apostrophe", "text": "B'...'", "observable": "yes", "restricts": "no"},
+  {"id": "hexadecimal-quotation-mark", "text": "BX\"...\"", "observable": "yes", "restricts": "no"},
+  {"id": "hexadecimal-apostrophe", "text": "BX'...'", "observable": "yes", "restricts": "no"},
+  {"id": "no-character", "text": "each form without boolean-character-1 or hexadecimal-digit-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_boolean_literal_forms", "test-digest": "f30ad2ded23feeba", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_boolean_literal_forms", "test-digest": "f30ad2ded23feeba", "shows": ["boolean-quotation-mark", "boolean-apostrophe", "hexadecimal-quotation-mark", "hexadecimal-apostrophe", "no-character"], "how": "read", "reader": "opus"}]}

@@ -1,15 +1,15 @@
       *>--- conformance-case
       *> id: 1985-GR-XIII_4_5_4-18
-      *> rules: [1985-GR-XIII.4.5.4-18]
+      *> rules: [1985-GR-XIII.4.5.4-4]
       *> accept: [85, 2002, 2014]
       *> requires: [A.3-34, A.4.11]
       *> source-format: fixed
       *>---
-      *> §1985:XIII.4.5.4 GR18 (THE OPEN STATEMENT). An output test: the
-      *> program must translate and run at 85 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XIII.4.5.4 GR4: "A report file may be opened with the
+      *> OUTPUT and EXTEND phrases in the same run unit." The file is
+      *> opened with OUTPUT, closed without REEL, UNIT or LOCK, and
+      *> opened with EXTEND; each OPEN is successful, status 00, and
+      *> the report is generated a second time after the second OPEN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RSZ01.
        ENVIRONMENT DIVISION.

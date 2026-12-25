@@ -1,8 +1,10 @@
 {"rule-digest": "7e10fe8233913445",
  "parts": [
-  {"id": "data-gone", "text": "the association may cease because the actual data no longer exists", "observable": "yes", "restricts": "no"},
-  {"id": "pointer-changed", "text": "it may cease because the implicit pointer no longer references the actual data", "observable": "yes", "restricts": "no"}],
+  {"id": "data-gone", "text": "the association may cease because the actual data no longer exists (8.6.4)", "observable": "yes", "restricts": "no"},
+  {"id": "freed", "text": "or because the storage of an ALLOCATE statement is released", "observable": "yes", "restricts": "no"},
+  {"id": "pointer-changed", "text": "or because the implicit pointer no longer references the actual data", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1216_ls_and_cancel_pointer_lifetime", "test-digest": "945eb5332eb85c33", "shows": ["data-gone"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_6_12_1_5-T14_9", "test-digest": "0c337203168c8d09", "shows": ["freed"], "how": "read", "reader": "opus"},
+  {"test": "pb1216_ls_and_cancel_pointer_lifetime", "test-digest": "945eb5332eb85c33", "shows": ["data-gone", "pointer-changed"], "how": "read", "reader": "opus"},
   {"test": "scope_8_6_4-p2", "test-digest": "a816033f0e4969e9", "shows": ["pointer-changed"], "how": "read", "reader": "opus"},
   {"test": "scope_8_6_4-p3", "test-digest": "fa7d0e25fd8ceaa4", "shows": ["pointer-changed"], "how": "read", "reader": "opus"}]}

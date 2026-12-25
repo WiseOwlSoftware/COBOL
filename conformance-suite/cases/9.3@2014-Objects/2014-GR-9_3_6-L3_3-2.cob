@@ -11,6 +11,10 @@
       *> .out holds, the outcome the rule requires. Placed from written
       *> and run by inventory-2014 repair-r2 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> KD is a reference of MUD, a subclass of MUC, so its class-name is
+      *> not the same; KF has the FACTORY phrase and the parameter of TK
+      *> has not. N3 and N4 are numeric display items that differ in the
+      *> PICTURE clause alone.
        >>TURN EC-OO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MU.
@@ -19,6 +23,7 @@
        REPOSITORY.
            CLASS BASE
            CLASS MUC
+           CLASS MUD
            INTERFACE MUI.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
@@ -26,6 +31,8 @@
        01 U2 USAGE OBJECT REFERENCE.
        01 K  USAGE OBJECT REFERENCE MUC.
        01 KO USAGE OBJECT REFERENCE MUC ONLY.
+       01 KD USAGE OBJECT REFERENCE MUD.
+       01 KF USAGE OBJECT REFERENCE FACTORY OF MUC.
        01 IFR USAGE OBJECT REFERENCE MUI.
        01 A  PIC ZZ9.
        01 B  PIC ZZ9 BLANK WHEN ZERO.
@@ -33,6 +40,8 @@
        01 X4 PIC X(4).
        01 S  PIC S9(3) SIGN LEADING SEPARATE.
        01 S0 PIC S9(3).
+       01 N3 PIC 9(3).
+       01 N4 PIC 9(4).
        01 G  PIC S9(3) USAGE PACKED-DECIMAL.
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -55,6 +64,8 @@
            INVOKE U "TK" USING K
            INVOKE U "TK" USING KO
            INVOKE U "TK" USING U2
+           INVOKE U "TK" USING KD
+           INVOKE U "TK" USING KF
            DISPLAY "E BWZ"
            INVOKE U "TB" USING B
            INVOKE U "TB" USING A
@@ -67,6 +78,9 @@
            DISPLAY "E USAGE"
            INVOKE U "TG" USING G
            INVOKE U "TG" USING S0
+           DISPLAY "E PICTURE"
+           INVOKE U "TP" USING N3
+           INVOKE U "TP" USING N4
            DISPLAY "END"
            STOP RUN.
        END PROGRAM MU.
@@ -134,5 +148,20 @@
        PROCEDURE DIVISION USING P.
            DISPLAY " bound TG".
        END METHOD TG.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. TP.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC 9(3).
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TP".
+       END METHOD TP.
        END OBJECT.
        END CLASS MUC.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. MUD INHERITS FROM MUC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS MUC.
+       END CLASS MUD.

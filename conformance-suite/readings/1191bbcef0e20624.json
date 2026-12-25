@@ -1,8 +1,12 @@
 {"rule-digest": "1191bbcef0e20624",
  "parts": [
-  {"id": "kinds", "text": "may be moved as part of a variable-length group to or from another table, whether dynamic-capacity, occurs-depending, or fixed-capacity", "observable": "yes", "restricts": "no"},
-  {"id": "recreates", "text": "The operation recreates or overwrites the receiving table with a copy of the sending table", "observable": "yes", "restricts": "no"},
-  {"id": "frees", "text": "after freeing, if applicable, all the resources previously occupied by the receiving table", "observable": "no", "restricts": "no", "clause": "§2014:8.5.1.6.3.5.1", "quote": "after freeing, if applicable, all the resources previously occupied by the receiving table"}],
+  {"id": "dynamic", "text": "a dynamic-capacity table moved to a dynamic-capacity table", "observable": "yes", "restricts": "no"},
+  {"id": "to-depending", "text": "a dynamic-capacity table moved to an occurs-depending table", "observable": "yes", "restricts": "no"},
+  {"id": "from-depending", "text": "an occurs-depending table moved to a dynamic-capacity table", "observable": "yes", "restricts": "no"},
+  {"id": "to-fixed", "text": "a dynamic-capacity table moved to a fixed-capacity table", "observable": "yes", "restricts": "no"},
+  {"id": "from-fixed", "text": "a fixed-capacity table moved to a dynamic-capacity table", "observable": "yes", "restricts": "no"},
+  {"id": "recreates", "text": "the receiving table becomes a copy of the sending table, with its capacity", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-8_5_1_6_3_5_2-p1", "test-digest": "29c98ff914402f42", "shows": ["kinds"], "how": "read", "reader": "opus"},
-  {"test": "pb1144_dyn_move_recreate", "test-digest": "c5abca206a5aa3d6", "shows": ["recreates"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-8_5_1_6_3_5_2-p1", "test-digest": "29c98ff914402f42", "shows": ["to-depending", "from-depending", "from-fixed"], "how": "read", "reader": "opus"},
+  {"test": "pb1144_dyn_move_recreate", "test-digest": "c5abca206a5aa3d6", "shows": ["dynamic", "recreates"], "how": "read", "reader": "opus"},
+  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["dynamic", "to-fixed", "from-fixed", "recreates"], "how": "read", "reader": "opus"}]}

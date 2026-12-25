@@ -1,8 +1,12 @@
 {"rule-digest": "c5287adc21cc7d4b",
  "parts": [
-  {"id": "several", "text": "an element may be activated recursively: several instances at once", "observable": "yes", "restricts": "no"},
+  {"id": "several-program", "text": "a program may be activated recursively: several instances are active at once", "observable": "yes", "restricts": "no"},
+  {"id": "several-function", "text": "so may a function", "observable": "yes", "restricts": "no"},
+  {"id": "several-method", "text": "so may a method", "observable": "yes", "restricts": "no"},
   {"id": "any", "text": "the element counts as active if any instance is active", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_1_1-p1", "test-digest": "6d0f909d02ce7dd2", "shows": ["several"], "how": "read", "reader": "sonnet"},
-  {"test": "element_active_while_any_instance_is", "test-digest": "9076c609363ec186", "shows": ["any"], "how": "read", "reader": "sonnet"},
-  {"test": "pb133_instance_restore", "test-digest": "a8d0f9d53613c48d", "shows": ["several"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_2_1_1-p1", "test-digest": "6d0f909d02ce7dd2", "shows": ["several-program"], "how": "read", "reader": "opus"},
+  {"test": "element_active_while_any_instance_is", "test-digest": "9076c609363ec186", "shows": ["several-program", "any"], "how": "read", "reader": "opus"},
+  {"test": "function_active_until_goback_or_stop", "test-digest": "fe6b79913a6efd66", "shows": ["several-function"], "how": "read", "reader": "opus"},
+  {"test": "method_active_until_goback_or_stop", "test-digest": "325f4d2480fba5c1", "shows": ["several-method"], "how": "read", "reader": "opus"},
+  {"test": "pb133_instance_restore", "test-digest": "a8d0f9d53613c48d", "shows": ["several-program"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "459ae315e3d75cd6",
  "parts": [
-  {"id": "sequence", "text": "control passes statement to statement in written order unless overridden", "observable": "yes", "restricts": "no"}],
+  {"id": "sequence", "text": "control passes from statement to statement in written order", "observable": "yes", "restricts": "no"},
+  {"id": "override", "text": "an explicit transfer of control overrides it", "observable": "yes", "restricts": "no"},
+  {"id": "no-next", "text": "it ends where there is no next executable statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_3-p1", "test-digest": "b9069b9a03be70a0", "shows": ["sequence"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["sequence"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_3-p1", "test-digest": "b9069b9a03be70a0", "shows": ["sequence", "override"], "how": "read", "reader": "opus"},
+  {"test": "l1_transfer_of_control_implicit", "test-digest": "ee633291738e7ad0", "shows": ["sequence", "override", "no-next"], "how": "read", "reader": "opus"}]}

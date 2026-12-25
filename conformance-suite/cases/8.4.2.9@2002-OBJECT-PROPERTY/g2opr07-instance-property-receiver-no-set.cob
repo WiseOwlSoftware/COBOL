@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2opr07-instance-property-receiver-no-set
-      *> rules: [2002-SR-8.4.2.9.2-4, 2014-SR-8.4.2.9.2-4]
+      *> rules: [2002-SR-8.4.2.9.2-4, 2014-SR-8.4.2.9.2-4,
+      *>    SR-8.4.3.9.3-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2opr07-instance-property-receiver-no-set-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:8.4.2.9.2 SR4 - "If the object property is used as a
       *> receiving item, a set property method shall exist for
@@ -26,12 +28,12 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  O USAGE OBJECT REFERENCE G2OPR07C.
-       01  W PIC 9.
+       01  W PIC X.
        PROCEDURE DIVISION.
        MAIN-PARA.
            INVOKE G2OPR07C "NEW" RETURNING O.
            MOVE PV OF O TO W.
-           MOVE 7 TO PV OF O.
+<<         MOVE 7 TO PV OF O.
            DISPLAY "W=" W.
            STOP RUN.
        END PROGRAM G2OPR07.

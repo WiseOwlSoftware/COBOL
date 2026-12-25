@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb695_initialize_optional_words
-*> rules: [2014-FMT-14.9.19.1]
+*> rules: [2014-FMT-14.9.19.1, 2002-FMT-14.8.19.1]
 *> accept: [2002, 2014]
 *> source-format: free
-*> portable: unverified
 *>---
       *> !! THE INITIALIZE STATEMENT'S OPTIONAL WORDS, OMITTED (kb/Work PB695 family 2).
       *> ISO 14.9.20.2, read off the printed page (PDF p667 / folio 637). The statement's underlines fall
@@ -33,6 +32,7 @@
            05  FILLER      PIC X(2) VALUE "ZZ".
            05  G1-A        PIC X(2) VALUE "AB".
        01  N1              PIC 9(2).
+       01  N1-X REDEFINES N1 PIC X(2).
        01  X1              PIC X(3).
        PROCEDURE DIVISION.
        MAIN-P.
@@ -42,7 +42,7 @@
            INITIALIZE G1 FILLER ALL VALUE
            DISPLAY "G1=" G1
            INITIALIZE N1 DEFAULT
-           DISPLAY "N1=" N1
+           DISPLAY "N1=" N1-X
            INITIALIZE X1 THEN DEFAULT
            DISPLAY "X1=[" X1 "]"
            DISPLAY "DONE"

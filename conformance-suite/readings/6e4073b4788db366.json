@@ -1,8 +1,12 @@
 {"rule-digest": "6e4073b4788db366",
  "parts": [
-  {"id": "raised", "text": "with checking on, the condition is raised and EXCEPTION-STATUS names it", "observable": "yes", "restricts": "no"},
+  {"id": "raised", "text": "with checking on, the condition is raised", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the last exception status names it, in the declarative too", "observable": "yes", "restricts": "no"},
   {"id": "objnull", "text": "EXCEPTION-OBJECT is set to null", "observable": "yes", "restricts": "no"},
-  {"id": "disabled", "text": "with checking off no condition is raised", "observable": "yes", "restricts": "no"}],
+  {"id": "which-one", "text": "which of several exceptions of one statement is set to exist", "observable": "implementor", "restricts": "no", "clause": "§2002:14.5.12.1", "quote": "the one that is set to exist is undefined"},
+  {"id": "disabled", "text": "with checking off no condition is raised", "observable": "yes", "restricts": "no"},
+  {"id": "not-detected", "text": "with checking on and no exception detected no condition is raised", "observable": "yes", "restricts": "no"},
+  {"id": "cleared", "text": "the indicators are cleared when the next statement begins", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1-p4", "test-digest": "ee8dc7723e419808", "shows": ["raised"], "how": "read", "reader": "sonnet"},
-  {"test": "suite02_exception_object_null_and_unchecked", "test-digest": "99ba50442736c545", "shows": ["objnull", "disabled"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1-p4", "test-digest": "ee8dc7723e419808", "shows": ["raised", "status"], "how": "read", "reader": "opus"},
+  {"test": "suite02_exception_object_null_and_unchecked", "test-digest": "99ba50442736c545", "shows": ["raised", "objnull", "disabled", "not-detected", "cleared"], "how": "read", "reader": "opus"}]}

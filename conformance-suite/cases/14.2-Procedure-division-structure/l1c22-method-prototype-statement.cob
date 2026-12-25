@@ -2,7 +2,8 @@
       *> id: l1c22-method-prototype-statement
       *> rules: [SR-14.2.2-11, 2014-SR-14.2.2-11,
       *>    2002-SR-14.1.2-11, GR-9.3.7-p1, GR-14.1-p3,
-      *>    2014-SR-10.6.2-4, 2014-GR-9.3.7-p1]
+      *>    2014-SR-10.6.2-4, 2014-GR-9.3.7-p1, 2002-SR-10.5.2-5,
+      *>    SR-10.6.2-4]
       *> flag: {kind: syntax, at: {from: 2002}, why: "A statement in a method prototype shows in the source text."}
       *> control: strong14-pd-object-format-legal
       *> source-format: fixed

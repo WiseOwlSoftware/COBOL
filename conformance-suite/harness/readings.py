@@ -15,8 +15,10 @@
          forbids or requires a form of the source text, so that only a refused program shows it, `no` when it permits, defines or
          has an effect; `distinguishable: no`, only on a part that restricts, when the source text does not show the violation (a
          value at execution, another program, a limit the implementor sets), with the `clause` and `quote` that say so: 1985 asks
-         no compiler to flag it (EXTENSIONS_ONLY); `reason`, optional beside a `clause` and `quote`, why they leave the part
-         open: a person reads it, and no count does. A rule nobody divided has one part, WHOLE.
+         no compiler to flag it (EXTENSIONS_ONLY); `open-at`, only on an observable part, the editions where no program shows it,
+         though the same text at another edition is shown by one, with the `clause` and `quote` of such an edition and the
+         `reason`; `reason`, optional beside every other `clause` and `quote`, why they leave the part open: a person reads it,
+         and no count does. A rule nobody divided has one part, WHOLE.
   pair   one test's reading: `shows`, the parts it shows (none: it was read and shows nothing of the rule); `how`: `read`,
          `mutation` (a changed copy was run) or `screen:<name>@<version>` (a script's verdict, which may only say that nothing is
          shown); `reader`, who read it; `places`, only where one test claims several rows of this one text at an edition (the
@@ -49,6 +51,7 @@ from typing import Any
 
 HERE = Path(__file__).resolve().parent
 SUITE = HERE.parent
+_ID = re.compile(r"^\s*\*>\s*id:\s*(\S+)", re.M)
 sys.path.insert(0, str(HERE))
 sys.path.insert(0, str(SUITE.parent / "scripts" / "spec"))
 sys.path.append(str(SUITE.parent / "scripts"))  # scripts/, for standard_streams
@@ -69,7 +72,7 @@ READ_HOW = ("read", "mutation")
 SCREEN = re.compile(r"screen:[a-z][a-z0-9-]*@[0-9]+")
 PART_ID = re.compile(r"[a-z0-9][a-z0-9-]*")
 _FILE_KEYS = {"rule-digest", "parts", "pairs"}
-_PART_KEYS = ({"id", "text", "observable", "restricts"}, {"distinguishable", "clause", "quote", "reason"})
+_PART_KEYS = ({"id", "text", "observable", "restricts"}, {"distinguishable", "open-at", "clause", "quote", "reason"})
 _PAIR_KEYS = ({"test", "test-digest", "shows", "how", "reader"}, {"places"})
 _LINE_KEYS = ({"edition", "row"}, {"parts", "test", "shows", "how", "reader", "test-digest", "note"})
 #: The edition that asks for a flag of a violation only as an extension the compiler includes, "required to flag only extensions that
@@ -91,6 +94,8 @@ class Part:
     distinguishable: bool = True
     #: why the clause leaves the part open, for a person
     reason: str | None = None
+    #: of an observable part: the editions whose text leaves no program that shows it
+    open_at: tuple[str, ...] = ()
 
     def owes_refusal(self, edition: str) -> bool:
         """Does only a program `edition` refuses show the part (section 3.2)?"""
@@ -99,6 +104,7 @@ class Part:
     def as_json(self) -> dict[str, Any]:
         out = {"id": self.id, "text": self.text, "observable": self.observable, "restricts": "yes" if self.restricts else "no"}
         out |= {} if self.distinguishable else {"distinguishable": "no"}
+        out |= {"open-at": list(self.open_at)} if self.open_at else {}
         return out | {k: v for k, v in (("clause", self.clause), ("quote", self.quote), ("reason", self.reason)) if v is not None}
 
 
@@ -126,6 +132,10 @@ class Reading:
     def observable(self) -> tuple[Part, ...]:
         return tuple(p for p in self.parts if p.observable == "yes")
 
+    def owed_at(self, edition: str) -> tuple[Part, ...]:
+        """The parts the suite of `edition` owes a test: the observable ones the edition does not leave open."""
+        return tuple(p for p in self.observable if edition not in p.open_at)
+
     def as_json(self, digest: str) -> dict[str, Any]:
         return {"rule-digest": digest, "parts": [p.as_json() for p in self.parts],
                 "pairs": [p.as_json() for p in sorted(self.pairs, key=lambda p: p.test)]}
@@ -150,6 +160,20 @@ def _is_text(value: Any) -> bool:
     return isinstance(value, str) and bool(value.strip())
 
 
+def _open_at_problems(what: str, raw: dict[str, Any]) -> list[str]:
+    """Why the `open-at` of a part is refused; its clause and quote are judged with those of every part left open."""
+    bad, editions = [], raw["open-at"]
+    if raw["observable"] != "yes" or "distinguishable" in raw:
+        bad.append(f"{what}: open-at is stated only on an observable part, and not beside `distinguishable`")
+    if not isinstance(editions, list) or not editions or not all(_is_text(e) for e in editions):
+        bad.append(f"{what}: open-at is a list of one edition or more")
+    elif _is_text(raw.get("clause")) and not raw["clause"].startswith(tuple(f"§{e.replace('85', '1985')}:" for e in editions)):
+        bad.append(f"{what}: its clause is of no edition of its open-at")
+    if not _is_text(raw.get("reason")):
+        bad.append(f"{what}: open-at takes a reason")
+    return bad
+
+
 def parse_part(raw: Any) -> tuple[Part | None, list[str]]:
     """The part `raw` states, None beside the problems when it is malformed."""
     what = f"part {raw['id']!r}" if isinstance(raw, dict) and "id" in raw else "a part"
@@ -164,7 +188,10 @@ def parse_part(raw: Any) -> tuple[Part | None, list[str]]:
         bad.append(f"{what}: observable is {', '.join(OBSERVABLE)}, not {raw['observable']!r}")
     if "distinguishable" in raw and (raw["distinguishable"] != "no" or raw["restricts"] != "yes" or raw["observable"] != "yes"):
         bad.append(f"{what}: distinguishable is stated only as `no`, on an observable part that restricts")
-    opened = "distinguishable: no" if "distinguishable" in raw else f"observable: {raw['observable']}"
+    if "open-at" in raw:
+        bad += _open_at_problems(what, raw)
+    opened = ("distinguishable: no" if "distinguishable" in raw else "open-at" if "open-at" in raw
+              else f"observable: {raw['observable']}")
     if opened == "observable: yes":
         if "clause" in raw or "quote" in raw:
             bad.append(f"{what} is observable, so it cites no clause that leaves it open")
@@ -185,7 +212,7 @@ def parse_part(raw: Any) -> tuple[Part | None, list[str]]:
     if bad:
         return None, bad
     return Part(raw["id"], raw["text"], raw["observable"], raw["restricts"] == "yes", raw.get("clause"), raw.get("quote"),
-                "distinguishable" not in raw, raw.get("reason")), []
+                "distinguishable" not in raw, raw.get("reason"), tuple(raw.get("open-at", ()))), []
 
 
 def parse_parts(raw: Any) -> tuple[tuple[Part, ...], list[str]]:
@@ -467,6 +494,17 @@ def pruned(readings: dict[str, Reading], rule_digests: set[str], digests: dict[s
     return out
 
 
+def without_removed(readings: dict[str, Reading], tests: set[str]) -> dict[str, Reading | None]:
+    """The readings that name a test the suite does not hold, without those pairs. `prune` does this first: the generator refuses a
+    tree with such a pair, so nothing that reads the suite runs before it is gone."""
+    return {d: replace(r, pairs=tuple(p for p in r.pairs if p.test in tests)) for d, r in readings.items() if any(p.test not in tests for p in r.pairs)}
+
+
+def test_ids(root: Path) -> set[str]:
+    """The id of each case file, from its header alone."""
+    return {m[1] for path in (root / "cases").rglob("*.cob") if (m := _ID.search(path.read_text("utf-8", "replace")))}
+
+
 def spelled(entry: dict[str, Any]) -> str:
     """A file's text: each part and each pair on a line of its own, so two branches that read a text by different tests differ in
     whole lines."""
@@ -519,13 +557,14 @@ def main(argv: list[str]) -> int:
     if missing := [str(f) for f in getattr(args, "files", ()) if not f.is_file()]:   # before the suite is read
         ap.error(f"no file {', '.join(missing)}")
     lines = lines_of(args.files) if args.command == "record" else []
+    removed = write(SUITE, without_removed(load(SUITE)[0], test_ids(SUITE))) if args.command == "prune" else 0
     import strength  # noqa: PLC0415  (strength.py counts what this module stores, so it imports this one)
     repo = strength.repository()
     if args.command == "prune":
         texts = {d for c in repo.claims.values() for d in c.digest.values()}
         read = {p.test for r in repo.readings.values() for p in r.pairs}
         n = write(SUITE, pruned(repo.readings, texts, {c.test_id: repo.digest_of(c) for c in repo.cases if c.test_id in read}))
-        print(f"=== READINGS: {n} file(s) pruned ===")
+        print(f"=== READINGS: {removed + n} file(s) pruned ===")
         return 0
     recorder = Recorder(repo.readings, repo.claims, repo.restricts, repo.digest_of)
     recorder.record(lines)

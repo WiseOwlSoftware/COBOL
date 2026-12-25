@@ -12,6 +12,7 @@
   {"id": "on", "text": "the optional word ON of the RESET phrase left out", "observable": "yes", "restricts": "no"},
   {"id": "rounded", "text": "ROUNDED", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-FMT-13_18_54_1", "test-digest": "c15f10830c1b239b", "shows": ["identifier-1", "of", "on", "rounded"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-1", "test-digest": "5a3069e375108be8", "shows": ["identifier-1", "sums", "of"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-3", "test-digest": "0a3b64d5614863b5", "shows": ["identifier-1", "of", "rounded"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": ["expression"], "how": "read", "reader": "opus"},

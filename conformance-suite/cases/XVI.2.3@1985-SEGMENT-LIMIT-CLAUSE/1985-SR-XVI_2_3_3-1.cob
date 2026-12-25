@@ -1,25 +1,28 @@
       *>--- conformance-case
       *> id: 1985-SR-XVI_2_3_3-1
       *> rules: [1985-SR-XVI.2.3.3-1]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: w85_pb7035_segment_limit_49
+      *> requires: [segment-limit-removed-2002,
+      *>    segment-numbers-removed-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:XVI.2.3.3 SR1 (THE SEGMENT-LIMIT CLAUSE). A refusal: the
-      *> rule forbids line 7 of the program below, and WiseOwl refuses
-      *> it at 85 with COBOL6819 there; a compiler that accepts it
-      *> fails. Placed from written and run by the 1985 audit's drafts
-      *> pass (a draft that mismatched on an older build, re-run to
-      *> MATCH with its expectation unchanged, witnesses-85g) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XVI.2.3.3 SR1: "Segment-number must be an integer ranging
+      *> in value from 1 through 49." The marked line writes 50, the
+      *> first value above the range; its control writes 49, the last
+      *> one of it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SEGLIM.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. XYZ.
-       OBJECT-COMPUTER. XYZ
-           SEGMENT-LIMIT IS 50.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+<<         SEGMENT-LIMIT IS 50.
        PROCEDURE DIVISION.
-       MAIN-SECT SECTION.
-       P1.
-           DISPLAY "OK".
+       MAIN-SEC SECTION 0.
+       M-1.
+           DISPLAY "LIMIT TAKEN".
+           GO TO S60-1.
+       S60-SEC SECTION 60.
+       S60-1.
+           DISPLAY "SEGMENT 60".
            STOP RUN.

@@ -6,15 +6,19 @@
       *>    2002-FMT-12.3.4.8.1, FMT-12.4.5.12.2, 2014-FMT-12.4.4.11.1,
       *>    2002-FMT-12.3.4.12.1, FMT-12.4.5.13.2, 2014-FMT-12.4.4.12.1,
       *>    2002-FMT-12.3.4.13.1, FMT-12.4.5.14.2, 2014-FMT-12.4.4.13.1,
-      *>    2002-FMT-12.3.4.14.1, FMT-12.4.5.1]
+      *>    2002-FMT-12.3.4.14.1, FMT-12.4.5.1, 2002-FMT-12.3.4.1,
+      *>    2014-FMT-12.4.4.1, 2002-FMT-12.3.4.5.1, 2014-FMT-12.4.4.5.1,
+      *>    FMT-12.4.5.6.2, FMT-12.4.5.10.2]
       *> accept: {from: 2002}
       *> requires: [A.3-40, A.4.7]
       *> source-format: fixed
       *>---
       *> §2014:12.4.4.7.3 GR1: "None"
-      *> The optional words FILE, KEY, IS and MODE are left out: STATUS
+      *> The optional words FILE, KEY, IS, MODE, TO and WITH are left
+      *> out: ASSIGN "SUITRELF", STATUS
       *> FS, RELATIVE RK, RECORD XK, RECORD SKEY SOURCE S2 with one
-      *> data-name-2, ACCESS DYNAMIC and LOCK MANUAL. Each clause has
+      *> data-name-2, ALTERNATE RECORD AKEY SOURCE S1 DUPLICATES, ACCESS
+      *> DYNAMIC and LOCK MANUAL LOCK ON RECORD. Each clause has
       *> its effect: the relative key selects the record, the record
       *> keys find theirs and the status item receives 23 and 00. The
       *> control of the cases that break one of the formats.
@@ -23,12 +27,12 @@
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RELF ASSIGN TO "SUITRELF"
+           SELECT RELF ASSIGN "SUITRELF"
                ORGANIZATION RELATIVE
                ACCESS DYNAMIC
                RELATIVE RK
                RESERVE 2 AREA
-               LOCK MANUAL
+               LOCK MANUAL LOCK ON RECORD
                STATUS FS.
            SELECT XF ASSIGN TO "SUITIDXF"
                ORGANIZATION INDEXED
@@ -39,6 +43,7 @@
                ORGANIZATION INDEXED
                ACCESS DYNAMIC
                RECORD SKEY SOURCE S2
+               ALTERNATE RECORD AKEY SOURCE S1 DUPLICATES
                STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.
@@ -86,11 +91,23 @@
            OPEN OUTPUT SF
            MOVE "CCWW" TO SR
            WRITE SR
+           MOVE "CCVV" TO SR
+           WRITE SR
+           MOVE "DDUU" TO SR
+           WRITE SR
            CLOSE SF
            OPEN INPUT SF
            MOVE "WW" TO S2
            READ SF KEY IS SKEY INVALID KEY DISPLAY "NO KEY " FS
            END-READ
            DISPLAY SR FS
+           MOVE "DD" TO S1
+           READ SF KEY IS AKEY INVALID KEY DISPLAY "NO ALTERNATE " FS
+           END-READ
+           DISPLAY SR FS
+           MOVE "CC" TO S1
+           READ SF KEY IS AKEY INVALID KEY DISPLAY "NO ALTERNATE " FS
+           END-READ
+           DISPLAY SR
            CLOSE SF
            STOP RUN.

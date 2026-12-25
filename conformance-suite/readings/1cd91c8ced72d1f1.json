@@ -1,6 +1,14 @@
 {"rule-digest": "1cd91c8ced72d1f1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "a) the operands are considered in the order they are specified, left to right", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "a) 1 neither LEADING nor FIRST: an equal portion is a match", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "a) 2 LEADING: only a leading occurrence is a match", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "a) 3 FIRST: only the first occurrence is a match", "observable": "yes", "restricts": "no"},
+  {"id": "next-operand", "text": "b) no match: the comparison is repeated with each successive literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "advance", "text": "b) no operand matches: the next cycle begins one character position to the right", "observable": "yes", "restricts": "no"},
+  {"id": "match", "text": "c) after a match the next cycle begins to the right of the portion matched, with the first literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "end", "text": "d) the operation ends when the rightmost position has participated or been considered", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "e) CHARACTERS: an implied one character operand that always matches", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-7", "test-digest": "bd863ab16e2900d2", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_21_3-7", "test-digest": "bd863ab16e2900d2", "shows": ["order", "neither", "next-operand", "match", "end", "characters"], "how": "read", "reader": "opus"},
+  {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["order", "neither", "leading", "first", "next-operand", "advance", "match", "end", "characters"], "how": "read", "reader": "opus"}]}
