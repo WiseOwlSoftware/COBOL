@@ -5,4 +5,4 @@
   {"id": "group", "text": "in the last item of a report group that another group follows: at that group", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["item"], "how": "read", "reader": "opus"},
-  {"test": "strong02_generate_resumes_at_the_next_line_and_group", "test-digest": "cd4be9c3ab755d4f", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "strong02_generate_resumes_at_the_next_line_and_group", "test-digest": "cd4be9c3ab755d4f", "shows": ["line", "group"], "how": "read", "reader": "opus"}]}

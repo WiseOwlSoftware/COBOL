@@ -19,7 +19,7 @@
   {"test": "pb3817-initialize-replacing-restricted-function-pointer-control", "test-digest": "4284148d52303cf6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7920-initialize-replacing-address-view-self", "test-digest": "f825034593ddbec5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8104_initialize_replacing_by_address", "test-digest": "eb188a456544cbf6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong02-initialize-alphanumeric-by-noninteger-item", "test-digest": "ecc776a1b6ab33f1", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong02-initialize-object-reference-by-superclass", "test-digest": "edb13104f6c4c68b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong02-initialize-program-pointer-by-pointer", "test-digest": "1d38850db53b5287", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong02-initialize-alphanumeric-by-noninteger-item", "test-digest": "ecc776a1b6ab33f1", "shows": ["move-identifier"], "how": "read", "reader": "opus"},
+  {"test": "strong02-initialize-object-reference-by-superclass", "test-digest": "edb13104f6c4c68b", "shows": ["set-object-reference"], "how": "read", "reader": "opus"},
+  {"test": "strong02-initialize-program-pointer-by-pointer", "test-digest": "1d38850db53b5287", "shows": ["set-program-pointer"], "how": "read", "reader": "opus"},
   {"test": "strong02_initialize_replacing_by_valid_senders", "test-digest": "bafbab64201b1872", "shows": [], "how": "read", "reader": "opus"}]}

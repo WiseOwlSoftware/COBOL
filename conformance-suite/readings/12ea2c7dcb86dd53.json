@@ -23,5 +23,5 @@
   {"test": "pb3817_initialize_replacing_restricted_program_pointer", "test-digest": "d435978667c713ec", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["function-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["replacing"], "how": "read", "reader": "opus"},
-  {"test": "pb695_initialize_optional_words", "test-digest": "4e691e01e0d16d71", "shows": ["value", "replacing", "default"], "how": "read", "reader": "opus"},
+  {"test": "pb695_initialize_optional_words", "test-digest": "4e691e01e0d16d71", "shows": ["filler", "value", "default", "no-with", "no-to"], "how": "read", "reader": "opus"},
   {"test": "suite14_initialize_replacing_function_pointer_control", "test-digest": "2f5092f403ccaaac", "shows": ["function-pointer"], "how": "read", "reader": "opus"}]}
