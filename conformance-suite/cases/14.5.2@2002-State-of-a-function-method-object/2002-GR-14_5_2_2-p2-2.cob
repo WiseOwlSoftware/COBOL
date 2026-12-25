@@ -7,7 +7,9 @@
       *> §2002:14.5.2.2 p2: the collating sequence is determined before
       *> object data is placed in the initial state, so VALUE LOW-VALUE
       *> in object data takes the class's sequence's lowest character
-      *> (§2002:12.2.6.3 GR9), here "Z".
+      *> (§2002:12.2.6.3 GR9), here "Z", in the data of the factory
+      *> object (FACT) and in that of an instance object (OBJ). Fails
+      *> if either is initialized with the native sequence.
        IDENTIFICATION DIVISION.
        CLASS-ID. CSOBJ INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
@@ -20,7 +22,16 @@
            CLASS BASE.
        IDENTIFICATION DIVISION.
        FACTORY.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 F-LOW PIC X VALUE LOW-VALUE.
        PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. SHOWF.
+       PROCEDURE DIVISION.
+           DISPLAY "FACT[" F-LOW "]"
+           EXIT METHOD.
+       END METHOD SHOWF.
        END FACTORY.
        IDENTIFICATION DIVISION.
        OBJECT.
@@ -48,6 +59,7 @@
        01 OREF USAGE OBJECT REFERENCE CSOBJ.
        01 M-LOW PIC X VALUE LOW-VALUE.
        PROCEDURE DIVISION.
+           INVOKE CSOBJ "SHOWF"
            INVOKE CSOBJ "NEW" RETURNING OREF
            INVOKE OREF "SHOWIT"
            IF M-LOW = "Z"

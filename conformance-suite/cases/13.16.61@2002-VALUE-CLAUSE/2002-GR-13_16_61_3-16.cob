@@ -1,14 +1,16 @@
       *>--- conformance-case
       *> id: 2002-GR-13_16_61_3-16
-      *> rules: [2002-GR-13.16.61.3-16, 2014-GR-13.18.63.3-17]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-13.16.61.3-16, 2014-GR-13.18.63.3-17,
+      *>    GR-13.18.63.4-19]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:13.16.61.3 GR16 (VALUE clause). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:13.16.61.3 GR16 (§2014:13.18.63.3 GR17, §2023:13.18.63.4
+      *> GR19): "The characteristics of a condition-name are implicitly
+      *> those of its conditional variable." WS-NUM is numeric, so its
+      *> value 10 is compared with 5 and 20 as numbers and is in the
+      *> range. Fails if the values are compared as characters: "10" is
+      *> below "5" then, and the program displays OUT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CNDCHR.
        DATA DIVISION.
