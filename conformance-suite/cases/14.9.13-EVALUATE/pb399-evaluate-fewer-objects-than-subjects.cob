@@ -1,19 +1,16 @@
-*>--- conformance-case
-*> id: pb399-evaluate-fewer-objects-than-subjects
-*> rules: [SR-14.9.13.3-2, 2014-SR-14.9.12.2-2]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.13.3 SR2: "The number of selection objects within each set of selection objects shall be
-      *> equal to the number of selection subjects."  TWO selection subjects, ONE selection object.
-      *>
-      *> THE OTHER DIRECTION, AND THE ONE WITH NO DIAGNOSTIC AT ANY STAGE (kb/Work PB399).  The pairing loop
-      *> ran to the number of objects WRITTEN, so the surplus subjects were never paired with anything and
-      *> the WHEN phrase matched on the strict subset of pairs that happened to appear: illegal source
-      *> silently branching on part of its own selection set.  SR2 is an EQUALITY, so both directions are
-      *> violations; an index guard can only ever see one of them.
-      *> SR7 c) is the legal way to write "this position does not matter": "The word ANY may correspond to a
-      *> selection subject of any type."
+      *>--- conformance-case
+      *> id: pb399-evaluate-fewer-objects-than-subjects
+      *> rules: [1985-SR-VI.6.13.3-5, 2002-SR-14.8.12.2-2,
+      *>    2014-SR-14.9.12.2-2, SR-14.9.13.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb399-evaluate-fewer-objects-than-subjects-ok
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.13.3 (§2014:14.9.12.2, §2002:14.8.12.2) SR2
+      *> (§1985:VI.6.13.3 SR5): the number of selection objects in each
+      *> set shall be equal to the number of selection subjects. Two
+      *> subjects and one object. The control writes two. Fails if the
+      *> marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB399FEW.
        DATA DIVISION.
@@ -22,9 +19,8 @@
        01 WS-B PIC 9 VALUE 9.
        PROCEDURE DIVISION.
        MAIN.
-           EVALUATE WS-A ALSO WS-B
-               WHEN 1
-                   DISPLAY "MATCHED-ONE-OBJECT"
+<<         EVALUATE WS-A ALSO WS-B WHEN 1
+                   DISPLAY "MATCHED"
                WHEN OTHER
                    DISPLAY "OTHER"
            END-EVALUATE.

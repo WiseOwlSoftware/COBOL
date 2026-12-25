@@ -16706,6 +16706,70 @@
     "reached": false,
     "why": "LINAGE IS 20 LINES is a literal within the value rules, so no OPEN finds an invalid value."
    }
+  },
+  "evaluate-condition-object-against-identifier-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
+  },
+  "evaluate-true-object-against-identifier-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   },
+   "VCR-7.75": {
+    "reached": false,
+    "why": "The program has no literal selection subject; the subject is a condition over a data item."
+   }
+  },
+  "pb399-evaluate-fewer-objects-than-subjects-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
+  },
+  "pb399-evaluate-more-objects-than-subjects-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
+  },
+  "evaluate-range-of-two-classes-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
+  },
+  "evaluate-noninteger-subject-alphanumeric-object-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "The selection objects are literals, data items or conditions with no side effect or failure, so the time of their evaluation changes nothing."
+   }
+  },
+  "g2-generate-non-detail-group-ok": {
+   "R:1985-GR-XIII.4.3.4-6": {
+    "reached": false,
+    "why": "The report description has no CONTROL clause, so no page heading or footing can refer to a control data item."
+   },
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width and every printable item ends within a few columns."
+   },
+   "VCR-7.99": {
+    "reached": false,
+    "why": "The one heading group is a page heading on line 1 with HEADING 1 and FIRST DETAIL 3, inside the limits of both the 1985 rule and TYPE GR8."
+   }
+  },
+  "l1-generate-report-name-no-control-ok": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The PAGE clause writes no page width and every printable item ends within a few columns."
+   },
+   "VCR-7.92": {
+    "reached": false,
+    "why": "The CONTROL clause writes FINAL once."
+   }
   }
  }
 }

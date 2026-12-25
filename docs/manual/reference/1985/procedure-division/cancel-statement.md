@@ -157,13 +157,14 @@ COUNTER 1
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+17 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-FMT-X_5_3_2`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-1`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-5`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-GR-X_5_3_4-7`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-SR-X_5_3_3-1`
+- `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-SR-X_5_3_3-1-ok`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/1985-SR-X_5_3_3-2`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf06_03`
 - `conformance-suite/cases/X.5.3@1985-CANCEL-STATEMENT/g85_bf31_09`

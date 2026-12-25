@@ -1,32 +1,36 @@
       *>--- conformance-case
       *> id: 1985-SR-XV_3_2_3-10
       *> rules: [1985-SR-XV.3.2.3-10]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-XV_3_2_3-10-ok
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:XV.3.2.3 SR10 (THE USE FOR DEBUGGING STATEMENT). A
-      *> refusal: the rule forbids line 14 of the program below, and
-      *> WiseOwl refuses it at 85 with COBOL6334 there; a compiler that
-      *> accepts it fails. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XV.3.2.3 SR10: if identifier-1 has an OCCURS clause or is
+      *> subordinate to one, it shall be written without subscripts.
+      *> ELEM has OCCURS and is subscripted. The control omits the
+      *> subscript. Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DBGTST.
+       PROGRAM-ID. DBGSUB.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. XCOMP WITH DEBUGGING MODE.
-       OBJECT-COMPUTER. XCOMP.
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  TBL.
            05  ELEM PIC X OCCURS 3 TIMES.
+           05  ROW-G OCCURS 3 TIMES.
+               10  CELL PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
-       DBG SECTION.
-           USE FOR DEBUGGING ON ELEM (1).
-       DBG-PARA.
-           DISPLAY "D".
+       D1 SECTION.
+<<         USE FOR DEBUGGING ON ELEM (1).
+       D1-PARA.
+           CONTINUE.
        END DECLARATIVES.
-       MAIN-SEC SECTION.
+       MAIN-SECT SECTION.
        P1.
-           MOVE "A" TO ELEM (1).
+           CONTINUE.
+       P2.
+           DISPLAY "DONE".
            STOP RUN.

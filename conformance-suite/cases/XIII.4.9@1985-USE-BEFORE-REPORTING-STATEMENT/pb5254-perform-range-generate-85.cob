@@ -1,19 +1,24 @@
       *>--- conformance-case
       *> id: pb5254-perform-range-generate-85
       *> rules: [1985-SR-XIII.4.9.3-3]
+      *> flag: {kind: syntax, at: [85],
+      *>    conflict: "the PERFORM and the GENERATE statement in its
+      *>    range"}
+      *> control: pb5254-perform-range-generate-85-ok
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB5254 - §1985:XIII.4.9.3 SR3, second sentence: "A PERFORM statement in a USE BEFORE REPORTING procedure must
-      *> not have GENERATE, INITIATE, or TERMINATE statements in its range." (cite.py: OK). The PERFORM names a paragraph of another declarative section whose one statement is a GENERATE: the range holds it.
-      *> COBOL-2002 and later keep only the first sentence and make the executed case the run-time EC-FLOW-REPORT (§2023:14.9.49.4
-      *> GR10), so the program compiles there (conformance:pb326_flow_report_unconditional). Refused at 85 with COBOL7234 at the PERFORM.
+      *> §1985:XIII.4.9.3 SR3: GENERATE, INITIATE and TERMINATE shall
+      *> not appear in a paragraph of a USE BEFORE REPORTING procedure,
+      *> nor in the range of a PERFORM in one. GENERATE is in the range
+      *> of the PERFORM. Fails if the marked line is accepted in
+      *> silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWPERF1.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT RPT-FILE ASSIGN TO PRINTER.
+           SELECT RPT-FILE ASSIGN TO "RWPERFG.TXT".
        DATA DIVISION.
        FILE SECTION.
        FD  RPT-FILE
@@ -32,11 +37,11 @@
        PH-USE SECTION.
            USE BEFORE REPORTING PHG.
        PH-PARA.
-           PERFORM GEN-PARA.
+<<         PERFORM GEN-PARA.
        ERR-USE SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON RPT-FILE.
        GEN-PARA.
-           GENERATE DL.
+<<         GENERATE DL.
        END DECLARATIVES.
        MAIN-LOGIC SECTION.
        MAIN-PARA.
