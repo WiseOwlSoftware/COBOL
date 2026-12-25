@@ -1,5 +1,5 @@
       *>--- conformance-case
-      *> id: group_starts_with_its_first_bit_item
+      *> id: boolean_first_item_aligns_its_group
       *> rules: [2002-GR-8.5.1.5.1-p2, 2014-GR-8.5.1.5.1-p2]
       *> accept: [2002, 2014]
       *> source-format: fixed
