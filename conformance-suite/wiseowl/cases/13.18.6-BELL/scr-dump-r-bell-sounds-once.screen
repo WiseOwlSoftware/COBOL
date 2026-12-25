@@ -1,0 +1,25 @@
+=== screen 1: 4 lines, 20 columns, cursor 1,6 shown, bell 1 ===
+AB CD
+
+
+
+=== screen 2: 4 lines, 20 columns, cursor 2,3 shown ===
+AB CD
+EF
+
+
+=== screen 3: 4 lines, 20 columns, cursor 2,6 shown, bell 1 ===
+AB CD
+EF GH
+
+
+=== screen 4: 4 lines, 20 columns, cursor 3,3 shown ===
+AB CD
+EF GH
+IJ
+
+=== screen 5: 4 lines, 20 columns, cursor 4,2 shown ===
+AB CD
+EF GH
+IJ
+OK
