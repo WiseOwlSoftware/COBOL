@@ -9,6 +9,8 @@
   {"test": "1985-SR-IV_7_4-p6", "test-digest": "19e90e089ff4ebb9", "shows": ["values", "one-digit"], "how": "read", "reader": "opus"},
   {"test": "level-01-no-space-85", "test-digest": "5f3d8bab5c1a2a6a", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "level-01-no-space-85-control", "test-digest": "a35400e644951a73", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "level-number-00-85", "test-digest": "4afca3efc9e5f58f", "shows": ["below"], "how": "read", "reader": "opus"},
+  {"test": "level-number-00-85-control", "test-digest": "168025ea00cdd376", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-number-50-85", "test-digest": "bb0f47fdd6b30676", "shows": ["above"], "how": "read", "reader": "opus"},
   {"test": "level-number-50-85-control", "test-digest": "028303e02b84f344", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-level-number-no-space-85", "test-digest": "5c330b910986d353", "shows": ["space"], "how": "read", "reader": "opus"},

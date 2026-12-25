@@ -5,4 +5,4 @@
   {"id": "group", "text": "the condition arises in the last item of a report group: execution resumes at the next report group", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-14_9_42_3-5", "test-digest": "aef7f4a342431eb5", "shows": ["item", "line"], "how": "read", "reader": "opus"},
-  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["item"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "ce5e8ec8e7a095f0", "shows": ["item", "line", "group"], "how": "read", "reader": "opus"}]}

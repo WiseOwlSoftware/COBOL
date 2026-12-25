@@ -1,7 +1,14 @@
 {"rule-digest": "54347c3e404961dc",
  "parts": [
-  {"id": "key", "text": "INVALID KEY and NOT INVALID KEY", "observable": "yes", "restricts": "no"},
-  {"id": "page", "text": "END-OF-PAGE and NOT END-OF-PAGE", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid-key", "text": "a statement with the INVALID KEY phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid-key", "text": "a statement with the NOT INVALID KEY phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "end-of-page", "text": "a statement with the END-OF-PAGE phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "not-end-of-page", "text": "a statement with the NOT END-OF-PAGE phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1-3", "test-digest": "9d218002674d4a64", "shows": ["key"], "how": "read", "reader": "opus"},
-  {"test": "g85_x38", "test-digest": "d01179bd42a50a26", "shows": ["key", "page"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1-3", "test-digest": "9d218002674d4a64", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_x12", "test-digest": "b250fe0f62f5bfd4", "shows": ["invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_x13", "test-digest": "763db18998533d9b", "shows": ["not-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_x14", "test-digest": "5b230441caa61463", "shows": ["end-of-page"], "how": "read", "reader": "opus"},
+  {"test": "g85_x15", "test-digest": "721adf1a9a749923", "shows": ["not-end-of-page"], "how": "read", "reader": "opus"},
+  {"test": "g85_x38", "test-digest": "d01179bd42a50a26", "shows": ["form"], "how": "read", "reader": "opus"}]}

@@ -6,4 +6,6 @@
   {"id": "sort", "text": "and after that of a procedure of SORT", "observable": "yes", "restricts": "no"},
   {"id": "merge", "text": "and after that of a procedure of MERGE", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-IV_4_4_2-3", "test-digest": "497941aaa7cbc2ee", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "l1c09_sort_merge_procedure_transfer", "test-digest": "65a598f469da783b", "shows": ["sort", "merge"], "how": "read", "reader": "opus"},
   {"test": "pb7028_next_executable_statement_85", "test-digest": "1842ddeb1dfc8c30", "shows": ["end", "iteration"], "how": "read", "reader": "opus"}]}

@@ -10,6 +10,8 @@
   {"test": "level-77-after-a-cd-record-ok", "test-digest": "97449606c46afe60", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-sort-record", "test-digest": "12ca3f3545f234ae", "shows": ["sd"], "how": "read", "reader": "opus"},
   {"test": "level-77-after-a-sort-record-ok", "test-digest": "aca33878682841b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "level-number-50-in-a-file-record-85", "test-digest": "3325a8667f61baa9", "shows": ["above"], "how": "read", "reader": "opus"},
+  {"test": "level-number-50-in-a-file-record-85-control", "test-digest": "937fec5d3702a317", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb485-level-77-file-section", "test-digest": "26fa3267ce7ed87a", "shows": ["fd"], "how": "read", "reader": "opus"},
   {"test": "pb485-level-77-file-section-ok", "test-digest": "ff8ce22a46b29b80", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7029-level-numbers-85", "test-digest": "254aff790b7b7203", "shows": ["values"], "how": "read", "reader": "opus"}]}

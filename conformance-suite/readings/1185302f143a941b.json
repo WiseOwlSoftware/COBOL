@@ -18,6 +18,7 @@
   {"test": "1985-GR-VI_4_5_4-11-no-clause-85", "test-digest": "bcaa882612097e4a", "shows": ["absent"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-11-no-clause-control-85", "test-digest": "f9c49d9e518f87e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-11-numeric-85", "test-digest": "695ab14628df4fd2", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_5_4-11-space-85", "test-digest": "282402f6f280fee4", "shows": ["space"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-11-special-85", "test-digest": "8d1b70d6161e399a", "shows": ["special"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-11-two-characters-85", "test-digest": "a27e648242553536", "shows": ["one-character"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_4_5_4-11-uppercase-85", "test-digest": "1154d44672f825d9", "shows": ["uppercase"], "how": "read", "reader": "opus"},

@@ -8,4 +8,6 @@
   {"test": "1985-SR-VI_5_3_3-1-level-50-85", "test-digest": "db2bd80bb2f9ec8e", "shows": ["above"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_14_2-1", "test-digest": "7a9ee6f62cf6e2eb", "shows": ["above"], "how": "read", "reader": "opus"},
   {"test": "g85_bf08_02", "test-digest": "8e15ab52a1eaa549", "shows": ["numbers"], "how": "read", "reader": "opus"},
+  {"test": "level-number-00-85", "test-digest": "4afca3efc9e5f58f", "shows": ["below"], "how": "read", "reader": "opus"},
+  {"test": "level-number-00-85-control", "test-digest": "168025ea00cdd376", "shows": [], "how": "read", "reader": "opus"},
   {"test": "level_number_49_of_an_elementary_item", "test-digest": "f6c67549d2b08b5c", "shows": ["numbers"], "how": "read", "reader": "opus"}]}

@@ -8,6 +8,8 @@
   {"id": "withdrawn", "text": "a word of the list that a later edition withdrew is refused as a user-defined word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7028_reserved_words_in_formats_85", "test-digest": "9824fc57e8865c15", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-page-counter-85", "test-digest": "5d7b0034edf655de", "shows": ["register"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-page-counter-85-control", "test-digest": "912bf9ebbc225753", "shows": [], "how": "read", "reader": "opus"},
   {"test": "reserved-word-position-85", "test-digest": "39ee9376492999d2", "shows": ["clause-word"], "how": "read", "reader": "opus"},
   {"test": "reserved-word-printing-85", "test-digest": "69fa1f996a785f67", "shows": ["clause-word"], "how": "read", "reader": "opus"},
   {"test": "reserved-word-purge-85", "test-digest": "9d1bcbfd5569a982", "shows": ["verb", "new", "withdrawn"], "how": "read", "reader": "opus"},

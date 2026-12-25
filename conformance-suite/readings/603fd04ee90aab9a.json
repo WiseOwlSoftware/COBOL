@@ -6,4 +6,6 @@
  "pairs": [
   {"test": "level-indicator-in-area-b-85", "test-digest": "9401c7c6152f2991", "shows": ["area"], "how": "read", "reader": "opus"},
   {"test": "level-indicator-in-area-b-85-control", "test-digest": "631155ccd278679f", "shows": ["legal"], "how": "read", "reader": "opus"},
+  {"test": "level-indicator-without-a-space-85", "test-digest": "e47c233361cfc54d", "shows": ["space"], "how": "read", "reader": "opus"},
+  {"test": "level-indicator-without-a-space-85-control", "test-digest": "91df8b9332dff9a0", "shows": ["legal"], "how": "read", "reader": "opus"},
   {"test": "pb7028_level_indicators_area_a_85", "test-digest": "3a177fe17ff5c784", "shows": ["legal"], "how": "read", "reader": "opus"}]}

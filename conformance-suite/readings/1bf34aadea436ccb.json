@@ -14,4 +14,5 @@
  "pairs": [
   {"test": "1985-FMT-IV_6_2_3_1", "test-digest": "33a545d29e9cad0d", "shows": ["computers", "no-paragraph", "no-input-output"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IV_6_2_1-p1", "test-digest": "19361964e02d5840", "shows": ["entries", "names-entry", "files", "control-entry"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_6_3_2_1-p2", "test-digest": "a488114d9f1985c4", "shows": ["files", "no-configuration", "no-control"], "how": "read", "reader": "opus"},
   {"test": "environment-paragraphs-without-entries-85", "test-digest": "ee57e0ae9d4457c2", "shows": ["names-empty", "files", "control-empty", "no-paragraph"], "how": "read", "reader": "opus"}]}

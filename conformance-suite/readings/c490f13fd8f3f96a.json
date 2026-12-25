@@ -5,5 +5,7 @@
   {"id": "header-alone", "text": "each paragraph header without a comment-entry", "observable": "yes", "restricts": "no"},
   {"id": "left-out", "text": "each optional paragraph left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-FMT-IV_5_3_1", "test-digest": "a68ba15e46de9cb9", "shows": ["left-out"], "how": "read", "reader": "opus"},
   {"test": "1985-FMT-IV_6_1_3_1", "test-digest": "c557479ecab946b8", "shows": ["entry"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p212", "test-digest": "df43eb30ecef8e06", "shows": ["header-alone"], "how": "read", "reader": "opus"},
   {"test": "pb7198_comment_entry_repeated_85", "test-digest": "b8ff77f83a1f04b7", "shows": ["entry", "repeated"], "how": "read", "reader": "opus"}]}

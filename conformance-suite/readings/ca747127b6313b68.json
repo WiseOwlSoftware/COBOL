@@ -5,6 +5,8 @@
   {"id": "environment", "text": "the Environment Division after the Data Division is refused", "observable": "yes", "restricts": "yes"},
   {"id": "data", "text": "the Data Division after the Procedure Division is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-GR-VI_3_1-p1-division-85", "test-digest": "07ad6aa8cd93182d", "shows": ["identification"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_2_2-p1", "test-digest": "87e6a7e836b30fa0", "shows": ["environment"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_2_2-p1-control", "test-digest": "d659e3ed470e0734", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "data-division-after-procedure-division-85", "test-digest": "200f4bdf4e58adea", "shows": ["data"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_reference_format", "test-digest": "4b185b17d115b803", "shows": ["legal"], "how": "read", "reader": "opus"}]}

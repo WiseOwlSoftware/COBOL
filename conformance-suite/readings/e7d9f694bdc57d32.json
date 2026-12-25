@@ -6,6 +6,7 @@
   {"id": "none", "text": "a report file may have no record description", "observable": "yes", "restricts": "yes"},
   {"id": "following", "text": "the record descriptions follow their file description entry at once", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-FMT-IV_4_3_8_5_2", "test-digest": "b5f04cc1a01ac253", "shows": ["reports"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_6_3_2_1-p2", "test-digest": "a488114d9f1985c4", "shows": ["records", "report"], "how": "read", "reader": "opus"},
   {"test": "record-description-before-its-file-description-85", "test-digest": "c0dc2d196e0c2543", "shows": ["following"], "how": "read", "reader": "opus"},
   {"test": "record-description-before-its-file-description-85-control", "test-digest": "ebe8697a837b03e4", "shows": [], "how": "read", "reader": "opus"},

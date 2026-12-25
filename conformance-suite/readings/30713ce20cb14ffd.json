@@ -6,6 +6,6 @@
   {"id": "sections", "text": "a group of successive sections is one", "observable": "yes", "restricts": "no"},
   {"id": "all", "text": "with one paragraph in a section all must be in sections", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-IV_6_4_1_2-p1", "test-digest": "67457cc71746d26c", "shows": ["paragraph", "paragraphs", "section"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_6_4_1_2-p1", "test-digest": "93bc135fefbf2515", "shows": ["paragraph", "paragraphs", "section", "sections"], "how": "read", "reader": "opus"},
   {"test": "pb5924-paragraph-outside-section-85", "test-digest": "819949c275f46ce7", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "pb5924-paragraph-outside-section-85-control", "test-digest": "136d949cd6659f14", "shows": [], "how": "read", "reader": "opus"}]}

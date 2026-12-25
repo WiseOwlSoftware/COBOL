@@ -1,7 +1,22 @@
 {"rule-digest": "da86851a66194fe9",
  "parts": [
-  {"id": "read", "text": "READ", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "DELETE, REWRITE, START, WRITE", "observable": "yes", "restricts": "no"}],
+  {"id": "invalid-key", "text": "the INVALID KEY phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid-key", "text": "the NOT INVALID KEY phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "delete", "text": "within the DELETE statement", "observable": "yes", "restricts": "no"},
+  {"id": "read", "text": "within the READ statement", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "within the REWRITE statement", "observable": "yes", "restricts": "no"},
+  {"id": "start", "text": "within the START statement", "observable": "yes", "restricts": "no"},
+  {"id": "write", "text": "within the WRITE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1_1-2", "test-digest": "23603feeb532c91c", "shows": ["read"], "how": "read", "reader": "opus"},
-  {"test": "g85_x39", "test-digest": "74df64accaa27bb5", "shows": ["read", "others"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1_1-2", "test-digest": "23603feeb532c91c", "shows": ["invalid-key", "not-invalid-key", "read"], "how": "read", "reader": "opus"},
+  {"test": "g85_x10", "test-digest": "60434a71d2e629e4", "shows": ["invalid-key", "read"], "how": "read", "reader": "opus"},
+  {"test": "g85_x11", "test-digest": "2516a6aa09ff7b33", "shows": ["not-invalid-key", "read"], "how": "read", "reader": "opus"},
+  {"test": "g85_x12", "test-digest": "b250fe0f62f5bfd4", "shows": ["invalid-key", "write"], "how": "read", "reader": "opus"},
+  {"test": "g85_x13", "test-digest": "763db18998533d9b", "shows": ["not-invalid-key", "write"], "how": "read", "reader": "opus"},
+  {"test": "g85_x16", "test-digest": "bfd1cfae4829e50d", "shows": ["invalid-key", "delete"], "how": "read", "reader": "opus"},
+  {"test": "g85_x17", "test-digest": "72982a081136d373", "shows": ["not-invalid-key", "delete"], "how": "read", "reader": "opus"},
+  {"test": "g85_x18", "test-digest": "52551b9e4add4ba9", "shows": ["invalid-key", "rewrite"], "how": "read", "reader": "opus"},
+  {"test": "g85_x19", "test-digest": "18e650dde7e49727", "shows": ["not-invalid-key", "rewrite"], "how": "read", "reader": "opus"},
+  {"test": "g85_x20", "test-digest": "eb3377c57083ded8", "shows": ["invalid-key", "start"], "how": "read", "reader": "opus"},
+  {"test": "g85_x21", "test-digest": "1cebfc570aed8fcf", "shows": ["not-invalid-key", "start"], "how": "read", "reader": "opus"},
+  {"test": "g85_x39", "test-digest": "74df64accaa27bb5", "shows": ["invalid-key", "not-invalid-key", "delete", "read", "rewrite", "start", "write"], "how": "read", "reader": "opus"}]}

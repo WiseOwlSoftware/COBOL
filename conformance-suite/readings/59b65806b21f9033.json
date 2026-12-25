@@ -8,4 +8,5 @@
  "pairs": [
   {"test": "pb5924-identifier-qual-subscript-85", "test-digest": "d4816cc45bd42149", "shows": ["qualifiers", "subscripts", "modifier"], "how": "read", "reader": "opus"},
   {"test": "pb5924-identifier-subscript-unqualified-85", "test-digest": "83ad4a45d1fb946e", "shows": ["no-qualifier"], "how": "read", "reader": "opus"},
-  {"test": "pb5924-identifier-subscript-unqualified-85-control", "test-digest": "af7218d733a90231", "shows": ["qualifiers", "subscripts"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-identifier-subscript-unqualified-85-control", "test-digest": "af7218d733a90231", "shows": ["qualifiers", "subscripts"], "how": "read", "reader": "opus"},
+  {"test": "table-element-named-without-a-subscript", "test-digest": "ca147ba2db43eaa1", "shows": ["no-subscript"], "how": "read", "reader": "opus"}]}
