@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2rep02-all-intrinsic-2002-name-as-user-word
       *> rules: [2002-SR-12.2.7.2-13, 2014-SR-12.3.7.2-13,
-      *>    SR-12.3.8.3-13]
+      *>    SR-12.3.8.3-13, SR-8.3.2.1-5]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: g2rep02-all-intrinsic-2002-name-as-user-word-control
       *> source-format: fixed

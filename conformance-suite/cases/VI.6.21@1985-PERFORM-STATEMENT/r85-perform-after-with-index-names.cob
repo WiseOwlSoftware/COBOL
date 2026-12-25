@@ -21,6 +21,9 @@
       *> range "will be taken into consideration". S3 shows A and sets
       *> IX from 1 to 2, so the PERFORM goes on with 3, C. Fails if a
       *> counter of its own drives the loop: A, B, C.
+      *> And "the AFTER variable (the data item referenced by
+      *> identifier-5 and index-name-3)": the last PERFORM varies IX by
+      *> AFTER, and S3 sets it from 1 to 2 again: A, C.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85PFAX.
        DATA DIVISION.
@@ -39,6 +42,8 @@
            PERFORM S2 VARYING IX FROM 1 BY 1 UNTIL IX > 2
                AFTER J FROM IX BY K UNTIL J > 4.
            PERFORM S3 VARYING IX FROM 1 BY 1 UNTIL IX > 3.
+           PERFORM S3 VARYING I FROM 1 BY 1 UNTIL I > 1
+               AFTER IX FROM 1 BY 1 UNTIL IX > 3.
            STOP RUN.
        S1.
            SET J TO IX.

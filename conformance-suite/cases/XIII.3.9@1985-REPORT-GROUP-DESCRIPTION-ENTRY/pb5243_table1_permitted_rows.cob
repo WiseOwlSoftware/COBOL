@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5243_table1_permitted_rows
-      *> rules: [1985-SR-XIII.3.9.3-11]
+      *> rules: [1985-SR-XIII.3.9.3-11, 1985-SR-XIII.3.9.3-10]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

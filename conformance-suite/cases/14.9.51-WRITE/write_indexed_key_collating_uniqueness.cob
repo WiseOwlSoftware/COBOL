@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: write_indexed_key_collating_uniqueness
 *> rules: [GR-14.9.51.4-35, GR-12.4.5.6.4-4, GR-14.9.51.4-42, FMT-12.4.5.1,
-*>    FMT-12.4.5.7.2]
+*>    FMT-12.4.5.7.2, FMT-12.4.5.6.2]
 *> accept: {from: 2023}
 *> requires: [A.3-34, A.3-41]
 *> source-format: free

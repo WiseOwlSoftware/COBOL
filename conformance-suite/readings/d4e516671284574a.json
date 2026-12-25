@@ -1,5 +1,7 @@
 {"rule-digest": "d4e516671284574a",
  "parts": [
-  {"id": "position", "text": "EXTEND positions after the record with the highest prime key", "observable": "yes", "restricts": "no"}],
+  {"id": "position", "text": "EXTEND positions after the record with the highest prime key", "observable": "yes", "restricts": "no"},
+  {"id": "not-written-last", "text": "the record with the highest prime key is taken, not the one written last", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf21_06", "test-digest": "6823cf294cdda8cd", "shows": ["position"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf21_06", "test-digest": "6823cf294cdda8cd", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "open_extend_indexed_after_the_highest_key", "test-digest": "51eb92ba0e636cfa", "shows": ["position", "not-written-last"], "how": "read", "reader": "opus"}]}

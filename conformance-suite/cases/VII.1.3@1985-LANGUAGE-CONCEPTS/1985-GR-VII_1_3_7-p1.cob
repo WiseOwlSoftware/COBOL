@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VII_1_3_7-p1
-      *> rules: [1985-GR-VII.1.3.7-p1, 1985-GR-VII.3.7.4-9]
+      *> rules: [1985-GR-VII.1.3.7-p1, 1985-GR-VII.3.7.4-9,
+      *>    1985-SR-IV.4.2.2.1.3.3.1-p1]
       *> flag: {kind: syntax, at: [85], why: "the receiving item of the MOVE is named in the program"}
       *> control: 1985-GR-VII_1_3_7-p1-control
       *> requires: [A.3-37]

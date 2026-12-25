@@ -13,6 +13,10 @@
       *> the VALUE clause": AB in five positions is AB and three
       *> spaces. A compiler that stores only the characters of the
       *> literal leaves the asterisks.
+      *> J is JUSTIFIED RIGHT: "Initialization is not affected by any
+      *> BLANK WHEN ZERO or JUSTIFIED clause that may be specified"
+      *> (§1985:VI.5.15.4 GR1c), so AB stands at the left. Fails if the
+      *> literal is moved by the rules of the MOVE statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETTRUE.
        ENVIRONMENT DIVISION.
@@ -23,6 +27,8 @@
        01  WS-CODE-E PIC X.
        01  W PIC X(5) VALUE "*****".
            88  W-AB VALUE "AB" "CDE".
+       01  J PIC X(5) JUSTIFIED RIGHT.
+           88  J-AB VALUE "AB".
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET CODE-OK TO TRUE.
@@ -30,4 +36,6 @@
            DISPLAY "CODE=" WS-CODE-E.
            SET W-AB TO TRUE.
            DISPLAY "[" W "]".
+           SET J-AB TO TRUE.
+           DISPLAY "[" J "]".
            STOP RUN.

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: filler_record_of_a_local_file
       *> rules: [2002-SR-13.14.2-7, 2014-SR-13.16.2-7,
-      *>    SR-13.16.3-7]
-      *> accept: {from: 2002}
+      *>    SR-13.16.3-7, 1985-SR-X.4.3.3-5]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:13.16.3 SR7 (§2014:13.16.2 SR7, §2002:13.14.2 SR7): a

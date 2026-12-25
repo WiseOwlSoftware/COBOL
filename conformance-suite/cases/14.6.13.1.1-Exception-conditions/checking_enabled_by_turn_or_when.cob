@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: checking_enabled_by_turn_or_when
       *> rules: [GR-14.6.13.1.1-p9, GR-14.6.13.1.1-p2,
-      *>    GR-14.6.13.1.4-2, GR-14.6.13.1.1-p5, GR-14.6.13.1.1-p6]
+      *>    GR-14.6.13.1.4-2, GR-14.6.13.1.1-p5, GR-14.6.13.1.1-p6,
+      *>    GR-14.6.13.1.4-3]
       *> accept: {from: 2023}
       *> requires: [A.3-46]
       *> source-format: fixed

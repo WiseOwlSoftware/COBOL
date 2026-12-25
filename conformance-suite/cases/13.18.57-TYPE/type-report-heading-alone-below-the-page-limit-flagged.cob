@@ -2,7 +2,8 @@
       *> id: type-report-heading-alone-below-the-page-limit-flagged
       *> rules: [GR-13.18.57.4-8, 2014-GR-13.18.57.3-8,
       *>    2002-GR-13.16.55.3-8, SR-13.18.35.3-6, 2014-SR-13.18.35.2-6,
-      *>    2002-SR-13.16.33.2-6]
+      *>    2002-SR-13.16.33.2-6, GR-13.18.39.4-4,
+      *>    2014-GR-13.18.39.3-4, 2002-GR-13.16.37.3-4]
       *> flag: {kind: syntax, at: {from: 2002}, why: "a syntax rule
       *>    of the LINE clause forbids relative lines that exceed the
       *>    lower limit, and the integers of the source give both"}

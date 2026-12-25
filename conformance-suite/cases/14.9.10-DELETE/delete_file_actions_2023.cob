@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: delete_file_actions_2023
-*> rules: [GR-14.9.10.4-13, GR-14.9.10.4-20]
+*> rules: [GR-14.9.10.4-13, GR-14.9.10.4-20, DOC-A.3-31]
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.4.12]
 *> source-format: free

@@ -2,7 +2,7 @@
       *> id: pb7034_code_and_control_clauses_85
       *> rules: [1985-SR-XIII.3.6.3-2, 1985-SR-XIII.3.7.3-3,
       *>    1985-GR-XIII.3.7.4-4, 1985-FMT-XIII.3.5.2,
-      *>    1985-SR-XIII.3.5.3-2]
+      *>    1985-SR-XIII.3.5.3-2, 1985-GR-XIII.3.6.4-1]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

@@ -244,7 +244,7 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 ## Proven by
 
 <!-- generated:proven-by -->
-67 conformance-suite test(s) name a rule of this entry in their header:
+69 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-heading-region-legal`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-clause-paged-legal`
@@ -280,8 +280,10 @@ its page footing and starts a new page with its page heading. TERMINATE prints t
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-first-detail`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-on-its-own-page-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-report-heading-past-the-page`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/rw85-second-lines-of-heading-and-footing-ok`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-page-footing-below-the-page`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85-report-heading-above-the-heading-line`
+- `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/suite85_page_footing_on_the_last_line`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-FMT-XIII_3_8_2`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/1985-GR-XIII_3_8_4-1`

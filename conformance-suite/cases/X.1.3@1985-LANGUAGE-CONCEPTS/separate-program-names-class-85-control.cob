@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: separate-program-names-class-85-control
-      *> rules: [1985-SR-X.1.3.8-p5]
+      *> rules: [1985-SR-X.1.3.8-p5, 1985-SR-VI.4.2-p3]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -15,6 +15,6 @@
   {"test": "rewrite-file-boolean-function", "test-digest": "1cd47d1851630d6b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "rewrite_file_from_function", "test-digest": "704a1fa0107218e7", "shows": ["alphanumeric", "national"], "how": "read", "reader": "opus"},
   {"test": "rewrite_file_from_user_numeric_function", "test-digest": "548360e856e4a586", "shows": ["user-function"], "how": "read", "reader": "opus"},
-  {"test": "rewrite_from_boolean_and_national", "test-digest": "b7c2e0921e3d0775", "shows": ["without-file"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "rewrite_from_boolean_and_national", "test-digest": "b7c2e0921e3d0775", "shows": ["without-file"], "how": "read", "reader": "opus"},
   {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "write_file_from_a_national_function", "test-digest": "2a844789dcc4aaf2", "shows": ["national"], "how": "read", "reader": "opus"}]}

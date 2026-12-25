@@ -12,7 +12,9 @@
       *> D is of usage DISPLAY, B2 and B8 of usage BIT, V of usage
       *> NATIONAL. 1100 B-AND 10101010 is 10000000; 11 B-OR 0110 is
       *> 1110; 0110 B-XOR 1100 is 1010; 0110 B-AND 10101010 is
-      *> 00100000.
+      *> 00100000. The shorter operand on the right: 10101010 B-XOR 11
+      *> is 01101010. Fails there if the left operand alone is
+      *> extended, or the shorter one on the left.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WCE84DB4.
        DATA DIVISION.
@@ -37,6 +39,9 @@
            MOVE R4 TO X4
            DISPLAY X4
            COMPUTE R8 = V B-AND B8
+           MOVE R8 TO X8
+           DISPLAY X8
+           COMPUTE R8 = B8 B-XOR B2
            MOVE R8 TO X8
            DISPLAY X8
            STOP RUN.

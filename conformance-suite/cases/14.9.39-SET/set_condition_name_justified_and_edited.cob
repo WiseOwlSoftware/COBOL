@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: set_condition_name_justified_and_edited
       *> rules: [GR-14.9.39.4-6, GR-14.9.39.4-7, 2014-GR-14.9.35.3-6,
-      *>    2014-GR-14.9.35.3-7]
+      *>    2014-GR-14.9.35.3-7, SR-13.16.3-24]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

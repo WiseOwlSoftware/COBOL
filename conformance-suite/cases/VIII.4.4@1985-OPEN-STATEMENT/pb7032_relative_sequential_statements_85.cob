@@ -4,7 +4,8 @@
       *>    1985-GR-VIII.4.4.4-8, 1985-GR-VIII.4.4.4-16,
       *>    1985-SR-VIII.4.5.3-1, 1985-SR-VIII.4.6.3-1,
       *>    1985-SR-VIII.4.6.3-3, 1985-SR-VIII.4.9.3-1,
-      *>    1985-SR-VIII.4.3.3-2, 1985-FMT-VIII.4.2.2]
+      *>    1985-SR-VIII.4.3.3-2, 1985-FMT-VIII.4.2.2,
+      *>    1985-GR-VIII.1.3.4-L2.1]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-34, A.3-35, intrinsic-function-module]
       *> source-format: fixed

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: perform-inline-index-varying-negative-from
-      *> rules: [2002-SR-14.8.27.2-5, 2014-SR-14.9.27.2-5,
+      *> rules: [1985-SR-VI.6.21.3-7, 2002-SR-14.8.27.2-5, 2014-SR-14.9.27.2-5,
       *>    SR-14.9.28.3-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: perform-inline-index-varying-negative-from-control
       *> source-format: fixed
       *>---
@@ -10,6 +10,7 @@
       *> VARYING phrase: "The literal in the associated FROM phrase
       *> shall be a positive integer." -1 is an integer and not zero.
       *> Fails if only zero is refused.
+      *> §1985:VI.6.21.3 SR7b says the same of the index-name.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PFINF.
        DATA DIVISION.

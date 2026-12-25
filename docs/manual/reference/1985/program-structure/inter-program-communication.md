@@ -250,8 +250,9 @@ SCOPEDEMO SEES HELPER OUTER
 ## Proven by
 
 <!-- generated:proven-by -->
-130 conformance-suite test(s) name a rule of this entry in their header:
+133 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/11.10-PROGRAM-ID/pb660-duplicate-contained-program-name`
 - `conformance-suite/cases/14.6.3-Explicit-and-implicit-transfers-of-control/l1c09_sort_merge_procedure_transfer`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
 - `conformance-suite/cases/8.4.5@2002-Scope-of-names/2002-SR-8_4_5_2-2-2`
@@ -377,9 +378,11 @@ SCOPEDEMO SEES HELPER OUTER
 - `conformance-suite/cases/X.1@1985-INTRODUCTION-TO-THE-INTER-PROGRAM-COMMUNICATION/1985-GR-X_1_1-p1`
 - `conformance-suite/cases/X.4.3@1985-DATA-DESCRIPTION-ENTRY-IN-THE-INTER/global-record-of-a-file-that-is-not-global-85`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/external-names-are-not-global-85`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-GR-X_5_2_4-14`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-first-qualifying-declarative-85`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5310_nested_global_sum_counter_odo_object`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb5310_nested_sum_counter_hides_global`
+- `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-16`
 - `conformance-suite/wiseowl/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-L2_1`
 - `conformance-suite/wiseowl/cases/X.1.3@1985-LANGUAGE-CONCEPTS/w85_pb7024_pin_library_name`
 <!-- /generated:proven-by -->

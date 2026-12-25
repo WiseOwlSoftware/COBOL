@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: data-description-entry-unnamed-and-two-keys-85
-      *> rules: [1985-FMT-X.4.3.2]
+      *> rules: [1985-FMT-X.4.3.2, 1985-SR-X.4.3.3-5]
       *> accept: [85]
       *> source-format: fixed
       *>---

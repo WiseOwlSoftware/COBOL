@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g85_x08
-      *> rules: [1985-GR-IV.6.4.2.1.1-2, 1985-GR-IV.6.4.2.1.1.1-1]
+      *> rules: [1985-GR-IV.6.4.2.1.1-2, 1985-GR-IV.6.4.2.1.1.1-1,
+      *>    1985-SR-IV.6.4.2.3.1-p2]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the source text shows the statement and its place"}
       *> control: g85_x37

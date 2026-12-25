@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: redefines_a_level_77_item_not_larger
       *> rules: [SR-13.18.44.3-8, 2014-SR-13.18.44.2-8,
-      *>    2002-SR-13.16.42.2-9]
+      *>    2002-SR-13.16.42.2-9, SR-13.18.44.3-2,
+      *>    2014-SR-13.18.44.2-2, 2002-SR-13.16.42.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

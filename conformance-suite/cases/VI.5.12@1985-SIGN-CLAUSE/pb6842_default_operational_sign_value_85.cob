@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb6842_default_operational_sign_value_85
-      *> rules: [1985-GR-VI.5.12.4-4]
+      *> rules: [1985-GR-VI.5.12.4-4, 1985-GR-VI.5.12.4-7]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

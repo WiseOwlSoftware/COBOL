@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: picture_follows_the_current_locale
       *> rules: [GR-13.18.40.5-11, 2014-GR-13.18.40.4-11,
-      *>    2002-GR-13.16.38.4-11]
+      *>    2002-GR-13.16.38.4-11, GR-13.18.40.5-9,
+      *>    2014-GR-13.18.40.4-9, 2002-GR-13.16.38.4-9,
+      *>    GR-13.18.40.5-12, 2014-GR-13.18.40.4-12,
+      *>    2002-GR-13.16.38.4-12]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

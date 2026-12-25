@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-pseudo-delimiter-split-85
-      *> rules: [1985-SR-IV.7.2.2-p4]
+      *> rules: [1985-SR-IV.7.2.2-p4, 1985-SR-III.2-p230]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: pb5924-pseudo-delimiter-split-85-control

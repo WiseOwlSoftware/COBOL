@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: GR-14_9_43_4-4
-      *> rules: [GR-14.9.43.4-4, 2014-GR-14.9.39.3-4, GR-14.9.43.4-8]
-      *> accept: {from: 2014}
+      *> rules: [GR-14.9.43.4-4, 2014-GR-14.9.39.3-4, GR-14.9.43.4-8,
+      *>    GR-14.9.43.4-6, 2014-GR-14.9.39.3-6, 2002-GR-14.8.39.3-6,
+      *>    1985-GR-VI.6.25.4-7]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2023:14.9.43.4 GR4 (STRING statement). An output test: the
@@ -18,6 +20,7 @@
        01 WS-PTR PIC 99 VALUE 1.
        01  WS-PTR-E PIC Z9.
        PROCEDURE DIVISION.
+       MAIN-P.
            STRING "XY" DELIMITED BY SIZE
                INTO WS-OUT WITH POINTER WS-PTR
                ON OVERFLOW DISPLAY "OVERFLOW"

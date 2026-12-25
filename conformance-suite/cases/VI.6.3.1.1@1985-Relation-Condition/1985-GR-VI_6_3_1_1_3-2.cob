@@ -10,6 +10,10 @@
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> The index-name stands as the subject and as the object.
+      *> WIDE: "The occurrence number that corresponds to the value of
+      *> the index-name is compared to the data item or literal." The
+      *> elements of TW have four characters, so the third begins at the
+      *> ninth position. Fails if a position is compared.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELIDX.
        DATA DIVISION.
@@ -17,6 +21,8 @@
        01  TBL.
            05  ELEM PIC X OCCURS 5 TIMES INDEXED BY IX.
        01  NUM PIC 9 VALUE 3.
+       01  TW.
+           05  EW PIC X(4) OCCURS 5 TIMES INDEXED BY IW.
        PROCEDURE DIVISION.
        P1.
            SET IX TO 3.
@@ -44,4 +50,17 @@
                DISPLAY "ITEM FIRST EQUAL"
            ELSE
                DISPLAY "ITEM FIRST NOT EQUAL".
+           SET IW TO 3.
+           IF IW = 3
+               DISPLAY "WIDE LIT EQUAL"
+           ELSE
+               DISPLAY "WIDE LIT NOT EQUAL".
+           IF IW = NUM
+               DISPLAY "WIDE ITEM EQUAL"
+           ELSE
+               DISPLAY "WIDE ITEM NOT EQUAL".
+           IF IW < 4
+               DISPLAY "WIDE LESS 4"
+           ELSE
+               DISPLAY "WIDE NOT LESS 4".
            STOP RUN.

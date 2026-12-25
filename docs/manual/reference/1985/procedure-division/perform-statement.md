@@ -345,7 +345,7 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-109 conformance-suite test(s) name a rule of this entry in their header:
+115 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by-control`
@@ -379,6 +379,8 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/14.9.28-PERFORM/pb433_perform_range_one_declarative_section`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_range_composition`
+- `conformance-suite/cases/14.9.28-PERFORM/perform-inline-index-varying-negative-from`
+- `conformance-suite/cases/14.9.28-PERFORM/perform-inline-index-varying-negative-from-control`
 - `conformance-suite/cases/14.9.28-PERFORM/perform-range-across-declarative-sections`
 - `conformance-suite/cases/14.9.28-PERFORM/perform-range-across-declarative-sections-control`
 - `conformance-suite/cases/14.9.28-PERFORM/perform-thru-paragraph-of-contained-program`
@@ -417,6 +419,8 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-by-alphanumeric-85`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-from-a-group`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-from-a-group-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-after-with-index-names`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-in-line-without-statement`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-into-another-independent-segment`
@@ -456,4 +460,6 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_1-control`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p1-use-85`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p2-use-85`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s1`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s3`
 <!-- /generated:proven-by -->

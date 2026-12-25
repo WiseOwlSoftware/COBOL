@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c22_pd_exec_order_nosections
-      *> rules: [GR-14.2.3-1, 2014-GR-14.2.3-1]
+      *> rules: [GR-14.2.3-1, 2014-GR-14.2.3-1, 1985-GR-IV.6.4.1.3-p1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

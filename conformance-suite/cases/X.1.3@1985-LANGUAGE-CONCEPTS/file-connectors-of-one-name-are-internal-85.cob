@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: file-connectors-of-one-name-are-internal-85
-      *> rules: [1985-GR-X.1.3.4-p6, 1985-GR-X.4.2.1-p1]
+      *> rules: [1985-GR-X.1.3.4-p6, 1985-GR-X.4.2.1-p1,
+      *>    1985-GR-X.4.5.4-4]
       *> accept: [85]
       *> source-format: fixed
       *>---

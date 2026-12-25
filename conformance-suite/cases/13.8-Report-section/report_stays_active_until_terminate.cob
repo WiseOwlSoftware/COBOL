@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: report_stays_active_until_terminate
-      *> rules: [SR-13.8.4-p2]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.8.4-p2, 2014-SR-13.8.3-p2, 2002-SR-13.7.3-p2]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
       *>---

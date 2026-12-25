@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 2002-GR-7_1-1
-      *> rules: [2002-GR-7.1-1, 2002-GR-6-1]
+      *> rules: [2002-GR-7.1-1, 2002-GR-6-1, 2002-GR-7.1.2.3-8]
       *> accept: [2002]
       *> files: [CPYTXT.cpy]
       *> source-format: fixed

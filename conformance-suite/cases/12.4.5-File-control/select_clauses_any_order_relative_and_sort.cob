@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: select_clauses_any_order_relative_and_sort
       *> rules: [SR-12.4.5.2-1, 2014-SR-12.4.4.2-1,
-      *>    2002-SR-12.3.4.2-1]
+      *>    2002-SR-12.3.4.2-1, SR-12.4.5.2-9, 2014-SR-12.4.4.2-9,
+      *>    2002-SR-12.3.4.2-10]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

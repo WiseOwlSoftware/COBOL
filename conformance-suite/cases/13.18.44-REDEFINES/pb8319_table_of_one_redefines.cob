@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb8319_table_of_one_redefines
-      *> rules: [1985-GR-VI.5.10.4-1, 1985-GR-VI.5.10.4-2, GR-13.18.44.4-1, GR-13.18.44.4-2]
+      *> rules: [1985-GR-VI.5.10.4-1, 1985-GR-VI.5.10.4-2, GR-13.18.44.4-1, GR-13.18.44.4-2,
+      *>    2014-GR-13.18.44.3-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: address-of-bit-item-subscripted-by-a-power-control
       *> rules: [2002-SR-8.4.2.11.2-3, 2014-SR-8.4.2.11.2-4,
-      *>    SR-8.4.3.11.3-4]
+      *>    SR-8.4.3.11.3-4, SR-8.4.3.11.3-6, 2014-SR-8.4.2.11.2-7]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

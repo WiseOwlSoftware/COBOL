@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85-sort-file-without-record
-      *> rules: [1985-SR-XI.3.2.3-3]
+      *> rules: [1985-SR-XI.3.2.3-3, 1985-FMT-IV.6.3.2.2.1]
       *> flag: {kind: syntax, at: [85]}
       *> control: g85-sort-file-without-record-control
       *> source-format: fixed

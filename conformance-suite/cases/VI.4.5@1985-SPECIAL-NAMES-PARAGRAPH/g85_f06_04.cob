@@ -24,6 +24,11 @@
       *>   CLASS= CLASS HEXDIG
       *>   SYM=   SYMBOLIC CHARACTERS STAR IS 1 IN PUNCT (the first
       *>          character of the alphabet PUNCT, "*")
+      *>   SEP=   the program G85F0604S behind END PROGRAM is not
+      *>          contained in the first one: the comma, the period
+      *>          and the currency sign $ have their own meaning there.
+      *>          Fails if a clause stays in force for the rest of the
+      *>          source.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F0604.
        ENVIRONMENT DIVISION.
@@ -42,6 +47,7 @@
        PROCEDURE DIVISION.
        P-MAIN.
            CALL "G85F0604I".
+           CALL "G85F0604S".
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F0604I.
@@ -66,3 +72,14 @@
            EXIT PROGRAM.
        END PROGRAM G85F0604I.
        END PROGRAM G85F0604.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G85F0604S.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  WS-SE  PIC $$,$$9.99.
+       PROCEDURE DIVISION.
+       P-SEP.
+           MOVE 1234.5 TO WS-SE.
+           DISPLAY "SEP=" WS-SE.
+           EXIT PROGRAM.
+       END PROGRAM G85F0604S.

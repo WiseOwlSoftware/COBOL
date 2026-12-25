@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-FMT-IV_4_3_8_4_2
-      *> rules: [1985-FMT-IV.4.3.8.4.2]
+      *> rules: [1985-FMT-IV.4.3.8.4.2, 1985-SR-IV.4.3.8.4.3-2]
       *> accept: [85]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

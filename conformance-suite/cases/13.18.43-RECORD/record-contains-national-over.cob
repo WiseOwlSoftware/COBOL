@@ -2,7 +2,9 @@
       *> id: record-contains-national-over
       *> rules: [GR-13.18.43.4-1, GR-13.18.43.4-3,
       *>    2014-GR-13.18.43.3-1, 2014-GR-13.18.43.3-3,
-      *>    2002-GR-13.16.41.3-1, 2002-GR-13.16.41.3-3]
+      *>    2002-GR-13.16.41.3-1, 2002-GR-13.16.41.3-3,
+      *>    SR-13.18.43.3-3, 2014-SR-13.18.43.2-2,
+      *>    2002-SR-13.16.41.2-2]
       *> flag: {kind: syntax, at: {from: 2002}, why: "a record
       *>     description larger than integer-1 breaks a syntax rule of
       *>     the clause (§2023:13.18.43.3 SR3)", conflict: "the RECORD

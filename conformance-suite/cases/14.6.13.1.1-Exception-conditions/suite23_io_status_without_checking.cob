@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite23_io_status_without_checking
-      *> rules: [GR-14.6.13.1.1-p4]
+      *> rules: [GR-14.6.13.1.1-p4, GR-9.1.13.1-p4]
       *> accept: {from: 2023}
       *> requires: [A.3-46]
       *> source-format: fixed

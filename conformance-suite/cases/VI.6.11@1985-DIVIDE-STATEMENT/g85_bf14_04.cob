@@ -21,6 +21,12 @@
       *> if T (I) is resolved with I = 1 rather than the new quotient 5.
       *> §1985:VI.6.11.4 GR5 - format 5 (BY) continues as format 4: L9,
       *> L10 and L11 as L6, L7 and L8 (new quotient 3 selects T (3)).
+      *> GR1, the order: L12 divides 2 into I, 4, and then into T (I).
+      *> "These statements are considered to be written in the same
+      *> left-to-right sequence that the multiple results are specified"
+      *> (§1985:VI.6.4.6), so I is 2 when T (I) is identified: T (2), 10,
+      *> becomes 5, and T (4) stays 40. Fails if the receivers are
+      *> served from right to left, or identified before the first store.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF1404.
        DATA DIVISION.
@@ -94,4 +100,11 @@
            DIVIDE 20 BY 6 GIVING I REMAINDER T (I).
            MOVE I TO I-E
            DISPLAY "L11 " I-E " " TBL.
+           MOVE ZEROS TO TBL.
+           MOVE 4 TO I.
+           MOVE 10 TO T (2).
+           MOVE 40 TO T (4).
+           DIVIDE 2 INTO I T (I).
+           MOVE I TO I-E.
+           DISPLAY "L12 " I-E " " TBL.
            STOP RUN.

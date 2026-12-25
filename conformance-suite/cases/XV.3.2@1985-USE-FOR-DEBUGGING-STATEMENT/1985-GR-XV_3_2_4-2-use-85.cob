@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-XV_3_2_4-2-use-85
-      *> rules: [1985-GR-XV.3.2.4-2, 1985-GR-XV.2.1.3-2]
+      *> rules: [1985-GR-XV.3.2.4-2, 1985-GR-XV.2.1.3-2,
+      *>    1985-GR-XV.1.3.4-p2]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-35, use-for-debugging-removed-2002]
       *> source-format: fixed
@@ -17,6 +18,12 @@
       *> DELETE and START; the READ that takes AT END runs none. The
       *> READ that ends the file with no AT END phrase is 10 here, so
       *> no critical status arises.
+      *> The section runs after the statement, not before it: "??" is
+      *> moved to the FILE STATUS item before each such statement, and
+      *> the section shows the first character of the I-O status that
+      *> the statement gave it (0, 1 for the end of the file, 2 for no
+      *> such record). A section that runs before OPEN, CLOSE, READ,
+      *> START or DELETE shows a question mark.
       *> Sibling of the withdrawn 1985-GR-XV_3_2_4-2
       *> (kb/Work PB6880, PB6883, PB6888), with no critical I-O
       *> status: every I-O statement it runs is successful or an
@@ -35,7 +42,8 @@
            SELECT RFILE ASSIGN TO "RFILE"
                ORGANIZATION IS RELATIVE
                ACCESS MODE IS DYNAMIC
-               RELATIVE KEY IS R-KEY.
+               RELATIVE KEY IS R-KEY
+               FILE STATUS IS T-STAT.
        DATA DIVISION.
        FILE SECTION.
        FD  TFILE.
@@ -51,7 +59,7 @@
        DBG-SEC SECTION.
            USE FOR DEBUGGING ON TFILE RFILE.
        DBG-PAR.
-           DISPLAY "    DEBUG " DEBUG-NAME (1:5).
+           DISPLAY "    DEBUG " DEBUG-NAME (1:5) " " T-STAT (1:1).
        ERR-SEC SECTION.
            USE AFTER STANDARD ERROR PROCEDURE ON TFILE.
        ERR-PAR.
@@ -60,46 +68,62 @@
        MAIN-SEC SECTION.
        P1.
            DISPLAY "OPEN OUTPUT".
+           MOVE "??" TO T-STAT.
            OPEN OUTPUT TFILE.
            DISPLAY "WRITE".
            MOVE "RECORD1" TO TREC.
            WRITE TREC.
            DISPLAY "CLOSE".
+           MOVE "??" TO T-STAT.
            CLOSE TFILE.
            DISPLAY "OPEN INPUT".
+           MOVE "??" TO T-STAT.
            OPEN INPUT TFILE.
            DISPLAY "READ A RECORD".
+           MOVE "??" TO T-STAT.
            READ TFILE AT END DISPLAY "    AT END".
            DISPLAY "READ AT END".
+           MOVE "??" TO T-STAT.
            READ TFILE AT END DISPLAY "    AT END".
            DISPLAY "CLOSE".
+           MOVE "??" TO T-STAT.
            CLOSE TFILE.
            DISPLAY "OPEN INPUT".
+           MOVE "??" TO T-STAT.
            OPEN INPUT TFILE.
            DISPLAY "READ A RECORD".
+           MOVE "??" TO T-STAT.
            READ TFILE AT END DISPLAY "    AT END".
            DISPLAY "READ AT END, NO AT END PHRASE".
+           MOVE "??" TO T-STAT.
            READ TFILE.
            DISPLAY "CLOSE".
+           MOVE "??" TO T-STAT.
            CLOSE TFILE.
        P2.
            DISPLAY "RELATIVE: OPEN OUTPUT, WRITE, CLOSE, OPEN I-O".
+           MOVE "??" TO T-STAT.
            OPEN OUTPUT RFILE.
            MOVE 1 TO R-KEY.
            MOVE "RELATIVE1" TO RREC.
            WRITE RREC INVALID KEY MOVE "Y" TO INV.
+           MOVE "??" TO T-STAT.
            CLOSE RFILE.
+           MOVE "??" TO T-STAT.
            OPEN I-O RFILE.
            DISPLAY "START".
+           MOVE "??" TO T-STAT.
            START RFILE KEY IS EQUAL TO R-KEY
                INVALID KEY MOVE "Y" TO INV.
            PERFORM SHOW-INV.
            DISPLAY "START, NO SUCH RECORD".
            MOVE 5 TO R-KEY.
+           MOVE "??" TO T-STAT.
            START RFILE KEY IS EQUAL TO R-KEY
                INVALID KEY MOVE "Y" TO INV.
            PERFORM SHOW-INV.
            DISPLAY "READ, NO SUCH RECORD".
+           MOVE "??" TO T-STAT.
            READ RFILE INVALID KEY MOVE "Y" TO INV.
            PERFORM SHOW-INV.
            DISPLAY "REWRITE".
@@ -107,12 +131,15 @@
            REWRITE RREC INVALID KEY MOVE "Y" TO INV.
            PERFORM SHOW-INV.
            DISPLAY "DELETE".
+           MOVE "??" TO T-STAT.
            DELETE RFILE INVALID KEY MOVE "Y" TO INV.
            PERFORM SHOW-INV.
            DISPLAY "DELETE, NO SUCH RECORD".
+           MOVE "??" TO T-STAT.
            DELETE RFILE INVALID KEY MOVE "Y" TO INV.
            PERFORM SHOW-INV.
            DISPLAY "CLOSE".
+           MOVE "??" TO T-STAT.
            CLOSE RFILE.
            STOP RUN.
        SHOW-INV.

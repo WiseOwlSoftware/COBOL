@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite85_page_footing_on_the_last_line
-      *> rules: [1985-GR-XIII.3.10.9-2]
+      *> rules: [1985-GR-XIII.3.10.9-2, 1985-SR-XIII.3.8.3-8]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

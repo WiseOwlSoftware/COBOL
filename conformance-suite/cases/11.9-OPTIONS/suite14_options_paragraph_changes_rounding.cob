@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_options_paragraph_changes_rounding
-      *> rules: [GR-11.9.1-p1, 2014-GR-11.9-p1]
+      *> rules: [GR-11.9.1-p1, 2014-GR-11.9-p1, GR-11.9.4-1,
+      *>    2014-GR-11.9.3-1]
       *> accept: {from: 2014}
       *> requires: [A.3-9]
       *> source-format: fixed

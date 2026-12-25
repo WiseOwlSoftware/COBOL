@@ -11,6 +11,9 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> W-UPPER holds uppercase letters and spaces alone, W-LOWER
       *> lowercase ones, each with both ends of the alphabet.
+      *> W-BRACKET holds a left bracket, no letter; its code lies between
+      *> those of Z and a in ASCII. Fails if one range of codes, from A
+      *> to z, is taken for the letters.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ALPHTST.
        DATA DIVISION.
@@ -19,6 +22,7 @@
        01  W-DIGIT  PIC X(10) VALUE "Ab1".
        01  W-UPPER  PIC X(10) VALUE "AMZ".
        01  W-LOWER  PIC X(10) VALUE "amz".
+       01  W-BRACKET PIC X(3) VALUE "A[z".
        PROCEDURE DIVISION.
        P1.
            IF W-MIXED IS ALPHABETIC
@@ -37,4 +41,8 @@
                DISPLAY "LOWER ALPHABETIC"
            ELSE
                DISPLAY "LOWER NOT ALPHABETIC".
+           IF W-BRACKET IS ALPHABETIC
+               DISPLAY "BRACKET ALPHABETIC"
+           ELSE
+               DISPLAY "BRACKET NOT ALPHABETIC".
            STOP RUN.

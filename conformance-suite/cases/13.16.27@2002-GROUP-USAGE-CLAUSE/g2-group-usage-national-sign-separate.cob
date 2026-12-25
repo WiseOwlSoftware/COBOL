@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-group-usage-national-sign-separate
       *> rules: [SR-13.18.29.3-3, 2002-SR-13.16.27.2-3,
-      *>    2014-SR-13.18.29.2-3]
+      *>    2014-SR-13.18.29.2-3, GR-13.18.40.4-14]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

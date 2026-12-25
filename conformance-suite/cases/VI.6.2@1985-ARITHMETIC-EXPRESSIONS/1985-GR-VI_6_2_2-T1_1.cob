@@ -25,6 +25,9 @@
       * may be preceded by a unary operator." Each alone, the two other
       * spellings of ZERO, and a sign before a parenthesis:
       * +0007.00 +0005.00 +0000.00 +0007.00 +0007.00 -0009.00
+      * Unary + is a multiplication by +1 (Table 2 row 1), so it keeps
+      * the sign of the negative operand B - A:
+      * -0005.00
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S09ARI.
        DATA DIVISION.
@@ -68,5 +71,7 @@
            COMPUTE R = A - ZEROES.
            MOVE R TO D. DISPLAY D.
            COMPUTE R = - ( A + B ).
+           MOVE R TO D. DISPLAY D.
+           COMPUTE R = + ( B - A ).
            MOVE R TO D. DISPLAY D.
            STOP RUN.

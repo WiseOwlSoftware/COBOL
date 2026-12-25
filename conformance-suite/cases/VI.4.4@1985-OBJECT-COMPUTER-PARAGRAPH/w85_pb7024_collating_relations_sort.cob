@@ -26,7 +26,8 @@
       *>       characters", §1985:VI.6.3.1.1.2);
       *>   (b) the condition-name AC-RANGE VALUE "A" THRU "C"
       *>       (A at 3 lies below C): B (2) and Z (1) are outside,
-      *>       K (4) and C are inside;
+      *>       K (4) and C are inside; the condition-name IS-K, whose
+      *>       one value is "K", is true for Q (one place);
       *>   (c) the CONTROL clause's comparison: WS-CTL from K to Q
       *>       is no control break (K = Q), Q to Z is one, and
       *>       TERMINATE presents the control footing once more.
@@ -81,6 +82,8 @@
        01  WS-Z PIC X VALUE "Z".
        01  WS-L PIC X VALUE "Z".
            88  AC-RANGE VALUE "A" THRU "C".
+       01  WS-E PIC X VALUE "Q".
+           88  IS-K VALUE "K".
        01  WS-CTL PIC X VALUE SPACE.
        01  RESULT-LINE PIC X(4) VALUE SPACES.
        01  IX PIC 9 VALUE 0.
@@ -138,6 +141,10 @@
            PERFORM P-RANGE.
            MOVE "C" TO WS-L.
            PERFORM P-RANGE.
+           IF IS-K
+               DISPLAY "COND Q IS K YES"
+           ELSE
+               DISPLAY "COND Q IS K NO".
            SORT SFILE ON ASCENDING KEY SKEY
                INPUT PROCEDURE IS IN-PROC
                OUTPUT PROCEDURE IS OUT-PROC.

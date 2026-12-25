@@ -3,6 +3,6 @@
  "rule-digest": "c426a30692b8",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/ProgramTable.cs#ProgramTable.Activate",
- "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_5-p5; conformance:cases/9.3@2002-Objects/2002-GR-9_3_4-p1; conformance:cases/13.5-Working-storage-section/recursive_ws; conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-1; conformance:cases/13.5@2002-LOCAL-STORAGE-SECTION/g2-ls-value-every-activation",
+ "test-ref": "conformance:cases/8.6@2002-Scope-and-life-cycle-of-data/2002-GR-8_6_5-p5; conformance:cases/9.3@2002-Objects/2002-GR-9_3_4-p1; conformance:cases/13.5-Working-storage-section/recursive_ws; conformance:cases/14.5.2.1.2@2002-Initial-and-last-used-states-of/2002-GR-14_5_2_1_2_1-1; conformance:cases/13.5@2002-LOCAL-STORAGE-SECTION/g2-ls-value-every-activation; conformance:cases/14.6.2.3.2-Initial-state/automatic_data_initial_in_function_and_method",
  "notes": "§2014:8.6.5 p5. Functions and methods are recursive: function recursion (p5 FACT 120), method recursion through SELF (9_3_4-p1 120). Their data is initialized as in a recursive program: a function's working-storage keeps its value across activations (recursive_ws U1 1, U2 2, U3 13; 2002-GR-14_5_2_1_2_1-1 F 5, F 6) and local VALUE items are set at each activation of a function and of a method (g2-ls-value-every-activation CALL1, CALL2, M1 L1). A method has no working-storage at 2014."
 }

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-merge-using-absent-file-use
-      *> rules: [1985-GR-XI.4.1.4-7]
+      *> rules: [1985-GR-XI.4.1.4-7, 1985-SR-XI.4.1.3-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

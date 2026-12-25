@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: oo_universal
 *> rules: [GR-14.9.39.4-9, 2014-GR-14.9.22.3-8, GR-14.9.23.4-2,
-*>    GR-14.9.23.4-8]
+*>    GR-14.9.23.4-8, SR-14.9.39.3-12]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

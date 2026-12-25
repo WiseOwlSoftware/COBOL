@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: perform_controls_initial_in_function_and_method
-      *> rules: [GR-14.6.2.2-p5]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.2.2-p5, 2014-GR-14.6.2.1.1-p5,
+      *>    2002-GR-14.5.2.1.1-p5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:14.6.2.2 p5 (GR-14.6.2.2-p5): "Whenever

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb3563_options_initialize_redefined_numeric_leaf
-*> rules: [GR-14.6.2.3.2-L2.1, GR-11.9.10.4-5]
+*> rules: [GR-14.6.2.3.2-L2.1, GR-11.9.10.4-5, GR-11.9.10.4-4]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

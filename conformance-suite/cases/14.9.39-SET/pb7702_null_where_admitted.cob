@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7702_null_where_admitted
-*> rules: [SR-14.9.39.3-19, 2014-SR-14.9.35.2-19, 2002-SR-14.8.35.2-19]
+*> rules: [SR-14.9.39.3-19, 2014-SR-14.9.35.2-19, 2002-SR-14.8.35.2-19,
+*>    GR-8.4.3.11.4-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

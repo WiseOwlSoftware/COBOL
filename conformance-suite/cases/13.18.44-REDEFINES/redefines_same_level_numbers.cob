@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: redefines_same_level_numbers
       *> rules: [SR-13.18.44.3-2, 2014-SR-13.18.44.2-2,
-      *>    2002-SR-13.16.42.2-2]
+      *>    2002-SR-13.16.42.2-2, SR-13.18.44.3-3,
+      *>    2014-SR-13.18.44.2-3, 2002-SR-13.16.42.2-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

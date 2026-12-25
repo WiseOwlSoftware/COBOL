@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-value-in-external-entry
-      *> rules: [1985-SR-X.4.5.3-3]
+      *> rules: [1985-SR-X.4.5.3-3, 1985-SR-VI.5.15.3-4]
       *> flag: {kind: syntax, at: [85]}
       *> control: r85-value-in-external-entry-control
       *> source-format: fixed

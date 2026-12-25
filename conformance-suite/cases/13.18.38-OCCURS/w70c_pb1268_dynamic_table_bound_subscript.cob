@@ -24,7 +24,9 @@
       *>   2  DISPLAY R(I), current capacity 2 (sending)     -> RAISED EC-BOUND-SUBSCRIPT
       *>   3  MOVE "Q" TO R(Z), Z = 0 (receiving, below one) -> RAISED EC-BOUND-SUBSCRIPT
       *>   4  MOVE "W" TO R(3) (receiving, past capacity)    -> no condition; the table grows to 3: [W], RCAP 3
-      *>   5  CNT = 03.
+      *>   6  DISPLAY R(I), I = 4, current capacity 3 (sending, one more than the capacity)
+      *>                                                  -> RAISED EC-BOUND-SUBSCRIPT
+      *>   5  CNT = 4.
        >>TURN EC-BOUND-SUBSCRIPT CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W70CDYNSUB.
@@ -56,6 +58,8 @@
            MOVE "W" TO R(3)
            MOVE RCAP TO RCAP-E
            DISPLAY "4 [" R(3) "] " RCAP-E
+           MOVE 4 TO I
+           DISPLAY "6 [" R(I) "]"
            MOVE CNT TO CNT-E
            DISPLAY "5 CNT=" CNT-E
            STOP RUN.

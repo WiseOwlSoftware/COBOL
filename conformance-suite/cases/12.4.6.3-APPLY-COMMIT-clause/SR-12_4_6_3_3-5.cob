@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: SR-12_4_6_3_3-5
-      *> rules: [SR-12.4.6.3.3-5]
+      *> rules: [SR-12.4.6.3.3-5, FMT-12.4.6.3.2]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.4.3]
       *> source-format: fixed

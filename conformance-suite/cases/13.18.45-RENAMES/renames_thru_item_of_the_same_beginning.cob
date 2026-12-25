@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: renames_thru_item_of_the_same_beginning
       *> rules: [SR-13.18.45.3-11, 2014-SR-13.18.45.2-11,
-      *>    2002-SR-13.16.43.2-10, 1985-SR-VI.5.11.3-8]
+      *>    2002-SR-13.16.43.2-10, 1985-SR-VI.5.11.3-8,
+      *>    1985-GR-VI.5.11.4-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: boolean-expression-ends-with-numeric-item
-      *> rules: [SR-8.8.2-2, 2014-SR-8.8.2-2, 2002-SR-8.8.2-2]
+      *> rules: [SR-8.8.2-2, 2014-SR-8.8.2-2, 2002-SR-8.8.2-2,
+      *>    SR-8.8.2-p1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: boolean_expression_first_and_last_control
       *> source-format: fixed

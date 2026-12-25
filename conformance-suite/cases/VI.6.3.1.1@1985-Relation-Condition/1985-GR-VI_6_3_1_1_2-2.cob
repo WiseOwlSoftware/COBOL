@@ -11,6 +11,13 @@
       *> WEAK or WRONG record, whose filed defect was fixed; re-run to
       *> MATCH with its expectation unchanged, witnesses-85g) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> SCALED: the size of PP, 99PP, is two characters, since "the
+      *> digit positions specified with the symbol 'P' are ignored and
+      *> are not counted in the size of the operand" (§1985:VI.5.9.4
+      *> GR8d) in
+      *> this comparison, which is not one of two numeric operands. So
+      *> 12 is compared with 12 and two spaces: equal. Fails if the
+      *> positions P are filled with zeros, 1200.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELGRP.
        ENVIRONMENT DIVISION.
@@ -24,6 +31,9 @@
                VALUE -5.
        01  H.
            05  H1  PIC X(3) VALUE "-05".
+       01  PP  PIC 99PP VALUE 1200.
+       01  GP.
+           05  GP1  PIC X(4) VALUE "12".
        PROCEDURE DIVISION.
        P1.
            IF N = G DISPLAY "EQUAL" ELSE DISPLAY "NOT EQUAL".
@@ -34,4 +44,6 @@
            MOVE "05" TO H.
            IF SN = H DISPLAY "SIGNED EQUAL"
                ELSE DISPLAY "SIGNED NOT EQUAL".
+           IF PP = GP DISPLAY "SCALED EQUAL"
+               ELSE DISPLAY "SCALED NOT EQUAL".
            STOP RUN.

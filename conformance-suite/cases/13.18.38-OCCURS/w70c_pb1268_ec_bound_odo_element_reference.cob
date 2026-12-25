@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: w70c_pb1268_ec_bound_odo_element_reference
-*> rules: [GR-13.18.38.4-7, 2014-GR-13.18.38.3-7]
+*> rules: [GR-13.18.38.4-7, 2014-GR-13.18.38.3-7,
+*>    2014-GR-14.6.12.1.5-T14.7, 2002-GR-14.5.12.1.5-T14.7]
 *> accept: [2002, 2014]
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

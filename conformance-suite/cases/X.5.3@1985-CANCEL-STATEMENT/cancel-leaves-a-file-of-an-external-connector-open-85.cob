@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: cancel-leaves-a-file-of-an-external-connector-open-85
-      *> rules: [1985-GR-X.5.3.4-10]
+      *> rules: [1985-GR-X.5.3.4-10, 1985-GR-X.2.4.1-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

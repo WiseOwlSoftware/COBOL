@@ -27,7 +27,7 @@
   {"id": "repeated-category", "text": "format 11: several locale categories", "observable": "yes", "restricts": "no"},
   {"id": "infinity-positive", "text": "format 15: FLOAT-INFINITY SIGN POSITIVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-10", "test-digest": "6a46b4f5da48cd11", "shows": ["object"], "how": "read", "reader": "opus-screen-5"},
+  {"test": "GR-14_9_39_4-10", "test-digest": "6a46b4f5da48cd11", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-26", "test-digest": "c4506c95df1a7dbe", "shows": ["save-locale"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-27", "test-digest": "ac40a00bd02c4f89", "shows": ["save-user-default"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-28", "test-digest": "f2724419a8f17265", "shows": ["exception"], "how": "read", "reader": "opus"},

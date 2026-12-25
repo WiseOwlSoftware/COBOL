@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: renames_qualified_by_file_sort_file_and_record
       *> rules: [SR-13.18.45.3-3, 2014-SR-13.18.45.2-3,
-      *>    2002-SR-13.16.43.2-3]
+      *>    2002-SR-13.16.43.2-3, SR-13.18.45.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

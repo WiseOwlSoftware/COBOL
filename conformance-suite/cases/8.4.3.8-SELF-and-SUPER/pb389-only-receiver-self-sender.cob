@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb389-only-receiver-self-sender
       *> rules: [SR-8.4.3.8.3-7, SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
-      *>    2002-SR-14.8.35.2-12]
+      *>    2002-SR-14.8.35.2-12, 2014-SR-8.4.2.8.2-7,
+      *>    2002-SR-8.4.2.8.2-7]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: pb389-only-receiver-self-sender-control
       *> source-format: fixed

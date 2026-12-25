@@ -8,7 +8,9 @@
       *>---
       *> §2023:14.9.43.3 SR2. Literal-2 of the marked STRING statement,
       *> the delimiter, is a figurative constant that begins with the
-      *> word ALL.
+      *> word ALL. It stands in the second group of
+      *> sending operands; the first complies. Fails if only the first
+      *> DELIMITED phrase is examined.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. STRDAL.
        DATA DIVISION.
@@ -17,7 +19,8 @@
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE SPACES TO WS-A
-<<         STRING "AB" DELIMITED BY ALL "B" INTO WS-A
+<<         STRING "CD" DELIMITED BY SIZE "AB" DELIMITED BY ALL "B"
+               INTO WS-A
            END-STRING
            DISPLAY WS-A
            STOP RUN.

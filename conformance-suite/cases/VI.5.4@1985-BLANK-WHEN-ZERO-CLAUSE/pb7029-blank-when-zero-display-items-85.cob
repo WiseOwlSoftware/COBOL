@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb7029-blank-when-zero-display-items-85
-      *> rules: [1985-SR-VI.5.4.3-2, 1985-SR-VI.5.4.3-1]
+      *> rules: [1985-SR-VI.5.4.3-2, 1985-SR-VI.5.4.3-1,
+      *>    1985-GR-VI.5.9.5-5]
       *> accept: [85]
       *> source-format: fixed
       *>---

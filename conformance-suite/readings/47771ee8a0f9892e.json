@@ -6,5 +6,4 @@
   {"id": "d-fmt", "text": "d_fmt is the date representation", "observable": "yes", "restricts": "no"},
   {"id": "t-fmt", "text": "t_fmt is the time representation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "international_currency_of_two_locales", "test-digest": "0be746a91b569f0a", "shows": ["international-money"], "how": "read", "reader": "opus"},
   {"test": "locale_fields_in_use", "test-digest": "accb9c73ab87b7ed", "shows": ["local-money", "d-fmt", "t-fmt"], "how": "read", "reader": "opus"}]}

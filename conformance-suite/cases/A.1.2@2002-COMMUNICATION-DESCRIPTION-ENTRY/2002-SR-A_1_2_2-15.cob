@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-A_1_2_2-15
-      *> rules: [2002-SR-A.1.2.2-15, 1985-SR-XIV.2.2.3-15]
+      *> rules: [2002-SR-A.1.2.2-15, 1985-SR-XIV.2.2.3-15,
+      *>    1985-GR-III.2-p39]
       *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

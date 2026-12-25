@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: return_into_admitted_receivers
-*> rules: [SR-14.9.34.3-2, 2014-SR-14.9.32.2-2, 2002-SR-14.8.32.2-3]
+*> rules: [SR-14.9.34.3-2, 2014-SR-14.9.32.2-2, 2002-SR-14.8.32.2-3,
+*>    SR-14.9.34.3-3, 2002-SR-14.8.32.2-4]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

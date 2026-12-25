@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: dde-constant-record-typedef-ok
-      *> rules: [2014-SR-13.16.2-13, SR-13.16.3-13]
+      *> rules: [2014-SR-13.16.2-13, SR-13.16.3-13, SR-13.18.40.3-32,
+      *>    2014-SR-13.18.40.2-29]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

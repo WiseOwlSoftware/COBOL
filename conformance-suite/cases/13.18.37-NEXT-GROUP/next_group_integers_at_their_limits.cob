@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: next_group_integers_at_their_limits
       *> rules: [2002-SR-13.16.35.2-1, 2014-SR-13.18.37.2-1,
-      *>    SR-13.18.37.3-1]
+      *>    SR-13.18.37.3-1, SR-13.18.37.3-7, 2014-SR-13.18.37.2-7,
+      *>    2002-SR-13.16.35.2-7]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

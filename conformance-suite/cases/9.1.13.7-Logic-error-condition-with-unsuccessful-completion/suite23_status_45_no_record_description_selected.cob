@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: suite23_status_45_no_record_description_selected
-*> rules: [GR-9.1.13.7-5, 2002-GR-9.1.12.6-5]
+*> rules: [GR-9.1.13.7-5, 2002-GR-9.1.12.6-5, SR-13.18.51.3-6,
+*>    2014-SR-13.18.51.2-6, 2002-SR-13.16.49.2-6]
 *> accept: {from: 2002}
 *> requires: [A.4.8]
 *> source-format: free

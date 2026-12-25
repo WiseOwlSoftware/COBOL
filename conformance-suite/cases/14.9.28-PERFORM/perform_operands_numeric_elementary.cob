@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: perform_operands_numeric_elementary
       *> rules: [SR-14.9.28.3-2, 1985-SR-VI.6.21.3-4,
-      *>    2002-SR-14.8.27.2-2, 2014-SR-14.9.27.2-2, 1985-SR-VI.6.21.3-7, 1985-SR-VI.6.21.3-8]
+      *>    2002-SR-14.8.27.2-2, 2014-SR-14.9.27.2-2, 1985-SR-VI.6.21.3-7, 1985-SR-VI.6.21.3-8,
+      *>    SR-14.9.28.3-4, 2014-SR-14.9.27.2-5, 2002-SR-14.8.27.2-5,
+      *>    SR-14.9.28.3-5, 2014-SR-14.9.27.2-6, 2002-SR-14.8.27.2-6]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
@@ -16,6 +18,11 @@
       *> TIMES: CNT (2) is 3, so P-ADD runs 3 times. V takes 0.5, 1.0
       *> and 1.5 while it is not greater than 1.5, and is 2.0 when the
       *> loop ends.
+      *> LIT: the rules that ask for integer literals after FROM and BY
+      *> apply where an index-name is specified (§1985:VI.6.21.3 SR7 and
+      *> SR8). V is none and no index-name stands after FROM, so 0.5 is
+      *> legal in both phrases: V takes 0.5 and 1.0. Fails if a literal
+      *> that is no integer is refused there or loses its fraction.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C14E02.
        ENVIRONMENT DIVISION.
@@ -42,6 +49,9 @@
            PERFORM P-SHOW VARYING V FROM F BY B UNTIL V > 1.5.
            MOVE V TO V-E.
            DISPLAY "END " V-E.
+           PERFORM P-SHOW VARYING V FROM 0.5 BY 0.5 UNTIL V > 1.0.
+           MOVE V TO V-E.
+           DISPLAY "LIT END " V-E.
            STOP RUN.
        P-ADD.
            ADD 1 TO C.

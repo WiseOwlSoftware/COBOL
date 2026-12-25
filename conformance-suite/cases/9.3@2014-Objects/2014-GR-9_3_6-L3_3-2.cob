@@ -21,6 +21,9 @@
       *> inherits from MUI: a SET statement could store it in the parameter
       *> of TI, but the interface-name is not the same, so TI does not
       *> match.
+      *> TX takes PIC X(4) without the JUSTIFIED clause: J, which has it,
+      *> does not match. A clause that only the argument has counts as
+      *> one that only the parameter has (TJ and X4).
        >>TURN EC-OO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MU.
@@ -87,6 +90,9 @@
            DISPLAY "E JUST"
            INVOKE U "TJ" USING J
            INVOKE U "TJ" USING X4
+           DISPLAY "E JUST ADDED"
+           INVOKE U "TX" USING X4
+           INVOKE U "TX" USING J
            DISPLAY "E SIGN"
            INVOKE U "TS" USING S
            INVOKE U "TS" USING S0
@@ -170,6 +176,13 @@
        PROCEDURE DIVISION USING P.
            DISPLAY " bound TJ".
        END METHOD TJ.
+       METHOD-ID. TX.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC X(4).
+       PROCEDURE DIVISION USING P.
+           DISPLAY " bound TX".
+       END METHOD TX.
        METHOD-ID. TS.
        DATA DIVISION.
        LINKAGE SECTION.

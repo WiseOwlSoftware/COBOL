@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_type_excludes_alignment
       *> rules: [GR-13.18.57.4-1, 2014-GR-13.18.57.3-1,
-      *>    2002-GR-13.16.55.3-1]
+      *>    2002-GR-13.16.55.3-1, GR-13.18.57.4-2,
+      *>    2014-GR-13.18.57.3-2, 2002-GR-13.16.55.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

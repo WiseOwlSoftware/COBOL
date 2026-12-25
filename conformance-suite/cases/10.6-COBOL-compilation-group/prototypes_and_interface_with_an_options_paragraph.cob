@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: prototypes_and_interface_with_an_options_paragraph
-*> rules: [FMT-10.6.1, 2014-FMT-10.6.1]
+*> rules: [FMT-10.6.1, 2014-FMT-10.6.1, FMT-11.2.1]
 *> accept: {from: 2014}
 *> requires: [A.3-9]
 *> source-format: free

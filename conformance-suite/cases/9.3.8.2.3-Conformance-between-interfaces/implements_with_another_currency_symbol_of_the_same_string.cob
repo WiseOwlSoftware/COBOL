@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: implements_with_another_currency_symbol_of_the_same_string
 *> rules: [GR-9.3.8.2.3-3, GR-9.3.8.2.3-6, 2014-GR-9.3.8.1.2-3,
-*>    2014-GR-9.3.8.1.2-6, 2002-GR-9.3.7.1.2-3, 2002-GR-9.3.7.1.2-6]
+*>    2014-GR-9.3.8.1.2-6, 2002-GR-9.3.7.1.2-3, 2002-GR-9.3.7.1.2-6,
+*>    2014-GR-12.3.6.3-1, 2002-GR-12.2.6.3-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -136,7 +136,7 @@ BACK IN MAINPGM
 ## Proven by
 
 <!-- generated:proven-by -->
-39 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/10.7-End-markers/end-program-name-of-a-later-program`
 - `conformance-suite/cases/10.7-End-markers/end-program-name-of-a-later-program-control`
@@ -153,6 +153,7 @@ BACK IN MAINPGM
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-area-b-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-area-b-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb5924-end-program-column-9-85`
+- `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-FMT-VI_2_3_1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/1985-GR-VI_2_3_3-2-control-85`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-FMT-VI_2_4_2`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/1985-GR-VI_2_4_4-2`
