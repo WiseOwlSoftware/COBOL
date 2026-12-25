@@ -1862,6 +1862,7 @@ const WiseOwl.Cobol.Runtime.DebugItem.MinContentsWidth = 30 -> int
 const WiseOwl.Cobol.Runtime.ElementReturn.Returned = -2147483648 -> int
 const WiseOwl.Cobol.Runtime.Exceptions.DispatchResult.NoValue = -6 -> int
 const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.ModelIntroducedIn = 2002 -> int
+const WiseOwl.Cobol.Runtime.Exceptions.ExceptionCatalog.ScreenImplementor = "EC-SCREEN-IMP" -> string!
 const WiseOwl.Cobol.Runtime.ExternalFileDescriptor.NotExternal = "!" -> string!
 const WiseOwl.Cobol.Runtime.IO.CobolReport.NoPageWidth = 2147483647 -> int
 const WiseOwl.Cobol.Runtime.IO.FileRegistryKey.ExternalFileBand = "::EXT::" -> string!

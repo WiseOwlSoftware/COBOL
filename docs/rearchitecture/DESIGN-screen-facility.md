@@ -244,8 +244,10 @@ completion, the execution of the DISPLAY statement is considered unsuccessful" (
 
 ### 2.10 Exception conditions
 
-EC-SCREEN-FIELD-OVERLAP, EC-SCREEN-ITEM-TRUNCATED, EC-SCREEN-LINE-NUMBER and EC-SCREEN-STARTING-COLUMN are nonfatal; EC-SCREEN-IMP is the
-implementor's (§2023:14.6.13.1.6). Two facts fix the lowering:
+EC-SCREEN-FIELD-OVERLAP, EC-SCREEN-ITEM-TRUNCATED, EC-SCREEN-LINE-NUMBER and EC-SCREEN-STARTING-COLUMN are nonfatal; the fatality of
+EC-SCREEN-IMP is the implementor's (§2023:14.6.13.1.6), and it is nonfatal too (`ExceptionCatalog.ScreenImplementor`, DOC-A.1-100): the
+statements' own rules continue at the end of the statement when no phrase and no procedure takes an EC-SCREEN condition (§2023:14.9.1.4
+GR25 c 2, §2023:14.9.11.4 GR18 c), which a fatal condition would not. Two facts fix the lowering:
 
 - A condition exists only under checking: "it is raised only if checking for that exception condition is enabled"
   (§2023:14.6.13.1.1). With checking off, "execution continues as if the exception did not occur unless there are one or more specific rules

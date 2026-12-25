@@ -660,6 +660,91 @@ public sealed class ScreenProgramTests
         Assert.Equal("8001", plain.Last.Line(7));
     }
 
+    /// <summary>An ACCEPT whose input ends before a terminator key has CRT status 9001 and, under checking, EC-SCREEN-IMP (docs/conformance, DOC-A.1-41 and
+    /// DOC-A.1-100). The condition is nonfatal: with no ON EXCEPTION phrase and no exception processing procedure, "If the EC-DATA-INCOMPATIBLE exception condition
+    /// does not exist, control is transferred to the end of the ACCEPT statement and the NOT ON EXCEPTION phrase, if specified, is ignored" (§2023:14.9.1.4
+    /// GR25 c 2). The program goes on: EXCEPTION-STATUS names the condition, the CRT status item holds 9001, and neither phrase ran.</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task AnAcceptWhoseInputEnds_SetsEcScreenImp_AndGoesOnWhenNothingTakesIt(string backend)
+    {
+        ScriptedTerminal terminal = await Run(backend, "SIMP", ">>TURN EC-SCREEN-IMP CHECKING ON\n" + Head + """
+            01 A PIC X(2) VALUE "AB".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC X(2) USING A.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC X(31) FROM EC-NAME.
+               05 LINE 7 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            P1.
+                ACCEPT S1
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+                MOVE FUNCTION EXCEPTION-STATUS TO EC-NAME.
+                DISPLAY R1.
+                GOBACK.
+            """);
+        Assert.Equal("???", terminal.Last.Line(5));
+        Assert.Equal("EC-SCREEN-IMP", terminal.Last.Line(6));
+        Assert.Equal("9001", terminal.Last.Line(7));
+    }
+
+    /// <summary>EC-SCREEN-IMP with an exception processing procedure and no ON EXCEPTION phrase: "control is transferred to that declarative. If control is returned
+    /// from the declarative, control is transferred to the end of the ACCEPT statement" (§2023:14.9.1.4 GR25 b 2). The condition is nonfatal, so control is
+    /// returned: the statement after the ACCEPT runs, and the NOT ON EXCEPTION phrase, which follows only a successful completion (GR24), does not. With the ON EXCEPTION phrase, the phrase takes the condition and the procedure does not
+    /// run (GR25 a).</summary>
+    [Theory]
+    [MemberData(nameof(BackEnds))]
+    public async Task EcScreenImp_RunsTheDeclarativeAndGoesOn_OrTakesOnException(string backend)
+    {
+        const string data = """
+            01 USED PIC X(3) VALUE "NO ".
+            01 AFTER-IT PIC X(3) VALUE "NO ".
+            01 A PIC X(2) VALUE "AB".
+            SCREEN SECTION.
+            01 S1.
+               05 LINE 1 COLUMN 1 PIC X(2) USING A.
+            01 R1.
+               05 LINE 5 COLUMN 1 PIC X(3) FROM WHICH.
+               05 LINE 6 COLUMN 1 PIC X(3) FROM USED.
+               05 LINE 7 COLUMN 1 PIC X(3) FROM AFTER-IT.
+               05 LINE 8 COLUMN 1 PIC X(4) FROM CRT-ST.
+            PROCEDURE DIVISION.
+            DECLARATIVES.
+            D1 SECTION.
+                USE AFTER EXCEPTION CONDITION EC-SCREEN-IMP.
+            D1P.
+                MOVE "YES" TO USED.
+            END DECLARATIVES.
+            M1 SECTION.
+            P1.
+
+            """;
+        const string end = """
+                MOVE "YES" TO AFTER-IT.
+                DISPLAY R1.
+                GOBACK.
+            """;
+        ScriptedTerminal procedure = await Run(backend, "SIMD", ">>TURN EC-SCREEN-IMP CHECKING ON\n" + Head + data + """
+                ACCEPT S1
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+
+            """ + end);
+        Assert.Equal(["???", "YES", "YES", "9001"], [procedure.Last.Line(5), procedure.Last.Line(6), procedure.Last.Line(7), procedure.Last.Line(8)]);
+
+        ScriptedTerminal phrase = await Run(backend, "SIMX", ">>TURN EC-SCREEN-IMP CHECKING ON\n" + Head + data + """
+                ACCEPT S1
+                    ON EXCEPTION MOVE "EXC" TO WHICH
+                    NOT ON EXCEPTION MOVE "NOT" TO WHICH
+                END-ACCEPT.
+
+            """ + end);
+        Assert.Equal(["EXC", "NO", "YES", "9001"], [phrase.Last.Line(5), phrase.Last.Line(6), phrase.Last.Line(7), phrase.Last.Line(8)]);
+    }
+
     /// <summary>The cursor locator as a group of two three-digit items: "The first three characters represent a three-digit number giving the line number" and
     /// "The second three characters represent a three-digit number giving the column number" (§2023:9.2.5). It places the cursor in the second field
     /// (§2023:14.9.1.4 GR18 b) and receives the position the cursor has when the enter key ends the statement (GR23).</summary>
