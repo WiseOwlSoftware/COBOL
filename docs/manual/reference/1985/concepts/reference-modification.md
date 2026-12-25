@@ -208,8 +208,10 @@ JIH
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4`
+- `conformance-suite/cases/8.4.2.3@2014-Reference-modification/2014-SR-8_4_2_3_2-4-control`
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/w85_pb7024_function_reference`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/1985-FMT-IV_4_3_8_4_2`

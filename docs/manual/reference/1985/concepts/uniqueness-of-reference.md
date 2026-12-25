@@ -278,10 +278,18 @@ SECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-61 conformance-suite test(s) name a rule of this entry in their header:
+69 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated`
+- `conformance-suite/cases/13.18.27-GLOBAL/pb5073-global-data-name-duplicated-control`
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
+- `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-1`
+- `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-1-control`
+- `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-4`
+- `conformance-suite/cases/8.4.1.1@2002-Qualification/2002-SR-8_4_1_1_2-4-control`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
+- `conformance-suite/cases/8.4.2.2-Qualification/pb466-paragraph-name-duplicated-in-section`
+- `conformance-suite/cases/8.4.2.2-Qualification/pb466-paragraph-name-duplicated-in-section-control`
 - `conformance-suite/cases/8.4.2.2-Qualification/pb567_condition_name_qualification`
 - `conformance-suite/cases/8.4.2.2-Qualification/qualified_unique_match`
 - `conformance-suite/cases/IV.4.3.8.1@1985-Uniqueness-of-Reference/r85-page-counter-of-two-reports-not-qualified`

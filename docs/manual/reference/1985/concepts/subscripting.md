@@ -203,9 +203,13 @@ FLAG 2 OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-15 conformance-suite test(s) name a rule of this entry in their header:
+19 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2`
+- `conformance-suite/cases/8.4.1.2@2002-Subscripts/2002-SR-8_4_1_2_2-2-control`
 - `conformance-suite/cases/8.4.2.3-Subscripts/index_name_r7_windows`
+- `conformance-suite/cases/8.4.2.3-Subscripts/pb877-subscript-count-mismatch`
+- `conformance-suite/cases/8.4.2.3-Subscripts/pb877-subscript-count-mismatch-control`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-FMT-IV_4_3_8_2_2`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-GR-IV_4_3_8_2_4-1`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/1985-SR-IV_4_3_8_2_3-4`
