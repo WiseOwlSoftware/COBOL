@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5078-generate-report-two-details
-      *> rules: [1985-SR-XIII.4.3.3-2, SR-14.9.16.3-2]
+      *> rules: [1985-SR-XIII.4.3.3-2, SR-14.9.16.3-2,
+      *>    1985-SR-XIII.3.20.3-6]
       *> flag: {kind: syntax, at: [85]}
       *> control: pb5078-generate-report-two-details-ok
       *> requires: [A.4.11]

@@ -11,13 +11,15 @@
        PROGRAM-ID. S51G1-C.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 S PIC X(3) VALUE "BBB".
+       01 S.
+          05 SA PIC X(3) VALUE "BBB".
+          05 SB PIC X OCCURS 2 VALUE "B".
        01 V.
           05 VA PIC X(3) VALUE "AAA".
-          05 VD PIC X VALUE "A".
-       01 F PIC X(3) VALUE "ZZZ".
-       01 T.
-          05 TE PIC X OCCURS DYNAMIC.
+          05 VB PIC X OCCURS 2 VALUE "A".
+       01 F.
+          05 FA PIC X(3) VALUE "ZZZ".
+          05 FB PIC X OCCURS 2 VALUE "Z".
        PROCEDURE DIVISION.
        MAIN.
            EVALUATE S WHEN V THRU F DISPLAY "IN"
