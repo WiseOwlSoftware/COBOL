@@ -3,6 +3,7 @@
 *> rules: [SR-14.9.23.3-5, 2014-GR-9.3.6-L3.5, 2014-SR-14.9.22.2-5,
 *>    GR-9.3.6-L3.5]
 *> accept: {from: 2014}
+*> requires: [A.3-15]
 *> source-format: free
 *>---
 *> The control of pb1051-by-value-argument-by-reference-formal:

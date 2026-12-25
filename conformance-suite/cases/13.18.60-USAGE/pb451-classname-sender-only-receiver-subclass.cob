@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb451-classname-sender-only-receiver-subclass
 *> rules: [GR-13.18.60.4-22, SR-14.9.39.3-13, 2014-SR-14.9.35.2-13,
-*>    2014-GR-13.18.60.3-21]
+*>    2014-GR-13.18.60.3-21, 2002-GR-13.16.58.3-14]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the description and the
+*>    SET statement stand in the source text"}
+*> control: pb451-classname-sender-only-receiver-subclass-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 13 a): "if the data item referenced by identifier-3 is
       *> described with the ONLY phrase, object-class-name-1 shall be the object-class-name
@@ -27,7 +29,7 @@
        01 F USAGE OBJECT REFERENCE FACTORY OF PB451N2C ONLY.
        PROCEDURE DIVISION.
        MAIN.
-           SET F TO PB451N2D.
+           SET F TO PB451N2D. *> <<
            STOP RUN.
        END PROGRAM PB451N2.
 

@@ -3,7 +3,7 @@
 *> rules: [GR-9.3.6-L2.1, GR-9.3.6-L2.2, 2014-GR-9.3.6-L3.3,
 *>    GR-9.3.6-L3.3]
 *> accept: {from: 2014}
-*> requires: [A.3-46, A.4.12]
+*> requires: [A.3-15, A.3-46, A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB1051 -- a BY VALUE method formal and a UNIVERSAL object reference.

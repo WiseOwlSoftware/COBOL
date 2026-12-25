@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite14_contained_program_with_end_marker
-      *> rules: [SR-10.7.3-1, 2014-SR-10.7.2-1, 2002-SR-10.6.2-1]
-      *> accept: {from: 2002}
+      *> rules: [SR-10.7.3-1, 2014-SR-10.7.2-1, 2002-SR-10.6.2-1,
+      *>    1985-GR-X.2.5.4-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §2014:10.7.2 SR1: "An end marker shall be present in every

@@ -5,6 +5,7 @@
 *>    between interfaces are among those the warning mechanism checks
 *>    (§2023:4.2.2)"}
 *> control: implements-returning-item-usage-differs-control
+*> requires: [A.3-15]
 *> source-format: free
 *>---
 *> §2023:9.3.8.2.3 6): "the corresponding returning item has the same ... ANY LENGTH, BLANK WHEN ZERO, DYNAMIC LENGTH,

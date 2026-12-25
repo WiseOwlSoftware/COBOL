@@ -1,0 +1,60 @@
+*>--- conformance-case
+*> id: pb451-classname-sender-only-receiver-subclass-control
+*> rules: [GR-13.18.60.4-22, SR-14.9.39.3-13, 2014-SR-14.9.35.2-13,
+*>    2014-GR-13.18.60.3-21, 2002-GR-13.16.58.3-14]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> The control of pb451-classname-sender-only-receiver-subclass:
+*> the same program without the violation.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB451N2K.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS PB451N2CK
+           CLASS PB451N2DK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 F USAGE OBJECT REFERENCE FACTORY OF PB451N2CK ONLY.
+       PROCEDURE DIVISION.
+       MAIN.
+           SET F TO PB451N2CK.
+           STOP RUN.
+       END PROGRAM PB451N2K.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. PB451N2CK.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. TAG.
+       PROCEDURE DIVISION.
+       MAIN.
+           DISPLAY "FTAG-C".
+       END METHOD TAG.
+       END FACTORY.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS PB451N2CK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. PB451N2DK INHERITS FROM PB451N2CK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS PB451N2CK.
+       IDENTIFICATION DIVISION.
+       FACTORY.
+       PROCEDURE DIVISION.
+       METHOD-ID. TAG OVERRIDE.
+       PROCEDURE DIVISION.
+       MAIN.
+           DISPLAY "FTAG-D".
+       END METHOD TAG.
+       END FACTORY.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       END OBJECT.
+       END CLASS PB451N2DK.

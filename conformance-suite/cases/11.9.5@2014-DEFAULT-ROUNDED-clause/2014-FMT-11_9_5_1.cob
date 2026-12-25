@@ -1,10 +1,9 @@
       *>--- conformance-case
       *> id: 2014-FMT-11_9_5_1
-      *> rules: [2014-FMT-11.9.5.1]
-      *> accept: [2014]
+      *> rules: [2014-FMT-11.9.5.1, FMT-11.9.6.2]
+      *> accept: {from: 2014}
       *> requires: [A.3-9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:11.9.5.1 (DEFAULT ROUNDED clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -19,6 +18,9 @@
            CALL "RFNT"
            CALL "RFTL"
            CALL "RFPR"
+           CALL "RFNA"
+           CALL "RFTG"
+           CALL "RFTR"
            STOP RUN.
        END PROGRAM RFMODES.
        IDENTIFICATION DIVISION.
@@ -91,3 +93,57 @@
            END-COMPUTE
            GOBACK.
        END PROGRAM RFPR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RFNA.
+       OPTIONS.
+           DEFAULT ROUNDED MODE IS NEAREST-AWAY-FROM-ZERO.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A PIC S9(3).
+       01 E PIC -999.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           COMPUTE A ROUNDED = 2.5
+           MOVE A TO E
+           DISPLAY "NA " E
+           COMPUTE A ROUNDED = -2.5
+           MOVE A TO E
+           DISPLAY "NA " E
+           GOBACK.
+       END PROGRAM RFNA.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RFTG.
+       OPTIONS.
+           DEFAULT ROUNDED MODE IS TOWARD-GREATER.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A PIC S9(3).
+       01 E PIC -999.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           COMPUTE A ROUNDED = 2.2
+           MOVE A TO E
+           DISPLAY "TG " E
+           COMPUTE A ROUNDED = -2.2
+           MOVE A TO E
+           DISPLAY "TG " E
+           GOBACK.
+       END PROGRAM RFTG.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. RFTR.
+       OPTIONS.
+           DEFAULT ROUNDED MODE IS TRUNCATION.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 A PIC S9(3).
+       01 E PIC -999.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           COMPUTE A ROUNDED = 2.9
+           MOVE A TO E
+           DISPLAY "TR " E
+           COMPUTE A ROUNDED = -2.9
+           MOVE A TO E
+           DISPLAY "TR " E
+           GOBACK.
+       END PROGRAM RFTR.

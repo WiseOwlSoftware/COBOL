@@ -5,6 +5,7 @@
 *>    between interfaces are among those the warning mechanism checks
 *>    (§2023:4.2.2)"}
 *> control: implements-parameter-usage-differs-control
+*> requires: [A.3-15]
 *> source-format: free
 *>---
 *> §2023:9.3.8.2.3 3): "the corresponding formal parameter in interface-1 has the same ... ANY LENGTH, BLANK WHEN

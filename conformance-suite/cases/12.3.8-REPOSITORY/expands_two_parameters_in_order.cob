@@ -2,11 +2,11 @@
 *> id: expands_two_parameters_in_order
 *> rules: [GR-12.3.8.4-3, GR-12.3.8.4-4, GR-12.3.8.4-5, GR-12.3.8.4-8, 2002-GR-12.2.7.3-3, 2002-GR-12.2.7.3-4,
 *>    2002-GR-12.2.7.3-5, 2002-GR-12.2.7.3-8, 2014-GR-12.3.7.3-3, 2014-GR-12.3.7.3-4, 2014-GR-12.3.7.3-5,
-*>    2014-GR-12.3.7.3-8]
+*>    2014-GR-12.3.7.3-8, GR-9.3.12-p1, GR-9.3.13-p1, FMT-11.3.2,
+*>    FMT-11.6.2]
 *> accept: {from: 2002}
 *> requires: [A.4.10]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2023:12.3.8.4 GR3 and GR4 (§2014:12.3.7.3, §2002:12.2.7.3): the USING operands are the actual parameters; GR5 and
 *> GR8: each formal parameter is replaced "by the corresponding actual parameter". Two formals and both orders of the

@@ -1,6 +1,13 @@
       *>--- conformance-case
       *> id: pb7958-one-externalized-class-two-actuals
       *> rules: [GR-9.3.12-p4, 2002-GR-9.3.12-p4, 2014-GR-9.3.12-p4]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the general rule
+      *>    is a requirement on the source text: the two externalized
+      *>    names are written in it", conflict: "the two expansions of
+      *>    one parameterized class with different actual parameters,
+      *>    which have one externalized name"}
+      *> control: pb7958-one-externalized-class-two-actuals-control
+      *> requires: [A.4.10]
       *> source-format: fixed
       *>---
       *> kb/Work PB7958. "If two classes expand a parameterized class
@@ -58,9 +65,9 @@
            CLASS Elem
            CLASS Elem2
            CLASS Box
-           CLASS FirstBox AS "Shared" EXPANDS Box
+<<         CLASS FirstBox AS "Shared" EXPANDS Box
                USING Elem
-           CLASS OtherBox AS "Shared" EXPANDS Box
+<<         CLASS OtherBox AS "Shared" EXPANDS Box
                USING Elem2.
        DATA DIVISION.
        WORKING-STORAGE SECTION.

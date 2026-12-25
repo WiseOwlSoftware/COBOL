@@ -5,6 +5,7 @@
 *> flag: {kind: syntax, at: {from: 2014}, why: "the argument and the
 *>    formal parameter are written so in the source text"}
 *> control: pb1051-by-value-argument-by-reference-formal-control
+*> requires: [A.3-15]
 *> source-format: free
 *>---
       *> kb/Work PB1051 -- ISO 14.9.23.3 SR5 b) (cite.py --check 14.9.23.3 "If a BY VALUE phrase is

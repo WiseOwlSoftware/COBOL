@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb451-self-sender-factory-method-instance-receiver
-*> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12]
+*> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
+*>    2002-GR-13.16.58.3-14, 2014-GR-13.18.60.3-21, GR-13.18.60.4-22]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the description and the
+*>    SET statement stand in the source text"}
+*> control: pb451-self-sender-factory-method-instance-receiver-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 12 c)3.: "if the data item referenced by identifier-3 is
       *> described without a FACTORY phrase, the method containing the SET statement shall be
@@ -45,7 +48,7 @@
        01 R USAGE OBJECT REFERENCE PB451N5C.
        PROCEDURE DIVISION.
        MAIN.
-           SET R TO SELF.
+           SET R TO SELF. *> <<
        END METHOD MK.
        END FACTORY.
        IDENTIFICATION DIVISION.

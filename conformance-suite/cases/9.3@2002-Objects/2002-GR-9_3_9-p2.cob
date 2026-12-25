@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-9_3_9-p2
       *> rules: [2002-GR-9.3.9-p2, 2014-GR-9.3.9-p2, 2014-SR-9.3.9-p5,
-      *>    GR-9.3.9-p2]
+      *>    GR-9.3.9-p2, SR-9.3.9-p5, 2002-SR-9.3.9-p5]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the statement
       *>    refers to a name that the class does not see"}
       *> control: 2002-GR-9_3_9-p2-control

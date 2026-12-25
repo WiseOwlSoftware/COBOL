@@ -2,6 +2,7 @@
 *> id: implements-returning-item-usage-differs-control
 *> rules: [GR-9.3.8.2.3-6, 2014-GR-9.3.8.1.2-6, 2002-GR-9.3.7.1.2-6]
 *> accept: {from: 2002}
+*> requires: [A.3-15]
 *> source-format: free
 *>---
 *> The control of implements-returning-item-usage-differs: the same program without the violation.

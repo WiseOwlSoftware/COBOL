@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb389-factory-presence-mismatch
-*> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12, 2014-GR-13.18.60.3-21]
+*> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
+*>    2014-GR-13.18.60.3-21, 2002-GR-13.16.58.3-14, GR-13.18.60.4-22]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the description and the
+*>    SET statement stand in the source text"}
+*> control: pb389-factory-presence-mismatch-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO §2023:14.9.39.3 syntax rule 12 a)3.: "the presence or absence of the FACTORY phrase
       *> shall be the same as in the description of the data item referenced by
@@ -25,7 +28,7 @@
        PROCEDURE DIVISION.
        MAIN.
            INVOKE PB389N5C "NEW" RETURNING I.
-           SET F TO I.
+           SET F TO I. *> <<
            STOP RUN.
        END PROGRAM PB389N5.
 
