@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: stop_run_with_error
-*> rules: [2002-GR-14.8.38.3-2, 2014-GR-14.9.38.3-2, GR-14.9.42.4-2]
+*> rules: [2002-GR-14.8.38.3-2, 2014-GR-14.9.38.3-2, GR-14.9.42.4-2,
+*>    FMT-14.9.42.2]
 *> accept: {from: 2002}
 *> requires: [A.3-44]
 *> termination: error

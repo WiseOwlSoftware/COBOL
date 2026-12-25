@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_bf02_03
-      *> rules: [1985-GR-VI.6.25.4-2, 1985-GR-VI.6.25.4-3, 1985-GR-VI.6.25.4-4, 1985-GR-VI.6.25.4-8]
-      *> accept: [85, 2002, 2014]
+      *> rules: [1985-GR-VI.6.25.4-2, 1985-GR-VI.6.25.4-3, 1985-GR-VI.6.25.4-4, 1985-GR-VI.6.25.4-8,
+      *>    FMT-14.9.43.2, 2002-FMT-14.8.39.1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:VI.6.25.4 GR2 - SIZE moves the complete sending item (S1);

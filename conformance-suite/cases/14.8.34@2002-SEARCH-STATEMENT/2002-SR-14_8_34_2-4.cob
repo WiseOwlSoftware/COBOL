@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_34_2-4
-      *> rules: [2002-SR-14.8.34.2-4]
-      *> accept: [2002]
+      *> rules: [2002-SR-14.8.34.2-4, SR-14.9.37.3-6,
+      *>    2014-SR-14.9.34.2-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.34.2 SR4: "Condition-1 may be any conditional

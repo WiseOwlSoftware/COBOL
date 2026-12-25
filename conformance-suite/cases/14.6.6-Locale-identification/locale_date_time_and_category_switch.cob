@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: locale_date_time_and_category_switch
-      *> rules: [GR-14.6.6-8, GR-14.6.6-3]
+      *> rules: [GR-14.6.6-8, GR-14.6.6-3, GR-14.9.39.4-25]
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed

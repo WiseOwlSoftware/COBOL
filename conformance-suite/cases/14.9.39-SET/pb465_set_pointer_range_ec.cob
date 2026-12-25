@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb465_set_pointer_range_ec
 *> rules: [GR-14.9.39.4-19, GR-14.9.39.4-20, DOC-A.1-216,
-*>    2014-DOC-A.1-198, 2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20]
-*> accept: [2002, 2014]
+*>    2014-DOC-A.1-198, 2014-GR-14.9.35.3-19, 2014-GR-14.9.35.3-20,
+*>    2002-GR-14.8.35.3-17]
+*> accept: {from: 2002}
 *> requires: [A.3-22, A.3-46, A.4.12]
 *> source-format: free
 *>---

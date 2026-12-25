@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb450_set_condition_mixed_groups
 *> rules: [GR-14.9.39.4-8, FMT-14.9.39.2, 2014-FMT-14.9.35.1,
-*>    2014-GR-14.9.35.3-8]
-*> accept: [2002, 2014]
+*>    2014-GR-14.9.35.3-8, GR-14.9.39.1-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> !! THE GROUPS OF ONE FORMAT-4 STATEMENT NEED NOT AGREE. kb/Work PB450.

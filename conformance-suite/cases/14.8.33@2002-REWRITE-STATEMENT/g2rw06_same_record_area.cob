@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2rw06_same_record_area
-      *> rules: [2002-GR-14.8.33.3-5, 2014-GR-14.9.33.3-5]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-14.8.33.3-5, 2014-GR-14.9.33.3-5,
+      *>    GR-14.9.35.4-6]
+      *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
       *>---

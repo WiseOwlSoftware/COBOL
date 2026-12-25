@@ -3,7 +3,7 @@
       *> rules: [GR-14.9.41.4-18, GR-14.9.41.4-19, 2002-GR-14.8.37.3-18,
       *>    2002-GR-14.8.37.3-19, 2014-GR-14.9.37.3-18,
       *>    2014-GR-14.9.37.3-19]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> constructs: [start-first-last-2002]
       *> source-format: fixed
       *>---
