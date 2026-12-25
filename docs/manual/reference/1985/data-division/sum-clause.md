@@ -359,7 +359,7 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control`
 - `conformance-suite/cases/13.18.54-SUM/c13n2-sum-reset-final-not-a-control-ok`
@@ -411,6 +411,7 @@ total adds the two SALE-LINE amounts and the returns column adds the one RETURN-
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/pb7034_sum_counters_roll_forward_85`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-subtotal-before-the-detail`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/rw85-sum-counter-sign-and-edited-size`
+- `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/sum-in-a-second-report-of-its-own-addend-85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-reset-at-a-control-with-no-footing`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/rw85-suppressed-footing-is-reset`
 - `conformance-suite/cases/XIII.3.9@1985-REPORT-GROUP-DESCRIPTION-ENTRY/pb7034_report_group_clause_forms_85`
