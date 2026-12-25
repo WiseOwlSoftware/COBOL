@@ -33,11 +33,10 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
     /// </summary>
     private readonly Dictionary<CobolName, List<DataItem>> _dataNames = [];
 
-    /// <summary>The names DECLARED in the SCREEN SECTION, which is refused as the declined Annex A.4.2 module (COBOL1560;
-    /// <see cref="ScreenFacility"/>). Two questions still need them after the refusal: a reference to such a name is exempt from
-    /// the §2023:8.4.2.1 UNDEFINED diagnostic (kb/Work R32: "declared in a refused section" is the true verdict, not "not
-    /// defined"), and <c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c> are told from their token-identical DEVICE formats
-    /// only by the operand's declaration (<see cref="DeclaresScreenName"/>). The section itself is a refusal.</summary>
+    /// <summary>The screen-names the SCREEN SECTION declares, also at an edition whose gate refuses the section
+    /// (screen-section-2002). Two questions need them: a reference to such a name is no §2023:8.4.2.1 UNDEFINED name
+    /// (kb/Work R32), and <c>ACCEPT screen-name-1</c> / <c>DISPLAY screen-name-1</c> are told from their token-identical device
+    /// formats only by the operand's declaration (<see cref="DeclaresScreenName"/>).</summary>
     private readonly HashSet<CobolName> _screenNames = [];
 
     /// <summary>The data-name table of the source element <paramref name="method"/> names: the method's own, else this element's.</summary>
@@ -81,11 +80,12 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         : throw new InvalidOperationException($"SymbolTable identified a data-name or condition-name candidate ({candidate}) whose "
             + "declaration entered no entry (DESIGN-listing.md section 6.7.1, \"Step 6b, remainder slice 5\")");
 
-    /// <summary>The refused SCREEN SECTION that declares this element's screen-names (null when it has none): the entry a reference
+    /// <summary>The SCREEN SECTION the edition's gate refused, which declares this element's screen-names (null when the section
+    /// is bound or absent): the entry a reference
     /// to one of them answers through on the refusal ledger (<see cref="EditionContext.NoteCauseReportedAtEntry(object)"/>).</summary>
     internal object? DeclinedScreenSection { get; private set; }
 
-    /// <summary>Record the screen-names the refused SCREEN SECTION <paramref name="section"/> declared, as written in source order, and
+    /// <summary>Record the screen-names of the SCREEN SECTION (<paramref name="section"/> when the edition's gate refused it, else null), as written in source order, and
     /// answer each distinct name once, as first written, for the declaration funnel (§2023:8.3.2.2).</summary>
     internal List<string> DeclareScreenNames(object? section, IEnumerable<string> names)
     {
@@ -96,7 +96,7 @@ internal sealed class DataNames(ElementEntries entries, MethodTiers tiers, Fores
         return declared;
     }
 
-    /// <summary>Whether the refused SCREEN SECTION declares <paramref name="word"/> (a declaration question: no symbol answers).</summary>
+    /// <summary>Whether the SCREEN SECTION declares <paramref name="word"/> (a declaration question: no symbol answers).</summary>
     internal bool DeclaresScreenName(string word) => _screenNames.Count != 0 && _screenNames.Contains(NameKeys.Key(word));
 
     /// <summary>Whether the SCREEN SECTION declared any name (so a caller asks nothing of an element that has none).</summary>

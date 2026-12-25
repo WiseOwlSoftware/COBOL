@@ -1,0 +1,14 @@
+{
+ "id": "set-screen-attribute-2002",
+ "status": "active",
+ "description": "The attribute format of the SET statement (ISO §2023:14.9.39 format 6: SET screen-name-1 ATTRIBUTE with BELL, BLINK, HIGHLIGHT, LOWLIGHT, REVERSE-VIDEO or UNDERLINE, each ON or OFF), which COBOL-2002 introduces (§2002:14.8.35). The ANSI X3.23-1985 SET has the index formats, the mnemonic-name format and the condition-name format (§1985:VI.6.23.1). The gate fires where the SET binder meets the format; below 2002 it binds no screen statement.",
+ "display": "SET screen-name ATTRIBUTE",
+ "diagnosticCode": "COBOL0900",
+ "citation": "§2002:14.8.35; §2014:14.9.35; §2023:14.9.39",
+ "citation2002": "§2002:14.8.35",
+ "introducedIn": 2002,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL0900",
+ "vcr": "2002 introduction (§2002:14.8.35)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMSA.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC X(4) VALUE \"ABCD\".\nSCREEN SECTION.\n01 SG.\n   05 SI LINE 1 COLUMN 1 PIC X(4) USING W.\nPROCEDURE DIVISION.\nMAIN.\n    SET SI ATTRIBUTE HIGHLIGHT ON.\n    STOP RUN.\n"
+}

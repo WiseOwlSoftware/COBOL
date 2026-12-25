@@ -2377,6 +2377,29 @@ internal sealed class VersionConformancePass
             return base.VisitChildren(ctx);
         }
 
+        /// <summary>The SCREEN SECTION (ISO §2023:13.9; §2002:13.8), a COBOL-2002 introduction. A screen description entry has no
+        /// other context, so this one gate answers for every entry and clause of the section: below 2002 the binder binds none of
+        /// them and this pass does not enter them.</summary>
+        public override object? VisitScreenSection(CobolParserCore.ScreenSectionContext ctx)
+        {
+            Check(Constructs.ScreenSection2002, "the SCREEN SECTION");
+            return ConstructRegistry.GateErrorCodeAt(_p._edition, Constructs.ScreenSection2002) is not null ? null : base.VisitChildren(ctx);
+        }
+
+        /// <summary>The CURSOR clause of SPECIAL-NAMES (ISO §2023:12.3.7; §2002:12.2.6), a COBOL-2002 introduction.</summary>
+        public override object? VisitCursorClause(CobolParserCore.CursorClauseContext ctx)
+        {
+            Check(Constructs.SpecialNamesCursor2002, "the CURSOR clause of the SPECIAL-NAMES paragraph");
+            return base.VisitChildren(ctx);
+        }
+
+        /// <summary>The CRT STATUS clause of SPECIAL-NAMES (ISO §2023:12.3.7; §2002:12.2.6), a COBOL-2002 introduction.</summary>
+        public override object? VisitCrtStatusClause(CobolParserCore.CrtStatusClauseContext ctx)
+        {
+            Check(Constructs.SpecialNamesCrtStatus2002, "the CRT STATUS clause of the SPECIAL-NAMES paragraph");
+            return base.VisitChildren(ctx);
+        }
+
         // ── Step 14g.5: the REPOSITORY specifier gates ────────────────────────────────────────────────────────
         /// <summary>A REPOSITORY CLASS / INTERFACE / PROPERTY / PROGRAM specifier (ISO §2023:12.3.8) — each a COBOL-2002
         /// introduction. Parse-arm (recognition): the entry is one <c>repositoryEntry</c> node, mirroring the binder's
