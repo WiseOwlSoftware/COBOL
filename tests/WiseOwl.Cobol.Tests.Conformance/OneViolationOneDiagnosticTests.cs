@@ -485,13 +485,12 @@ public sealed partial class OneViolationOneDiagnosticTests
             STOP RUN.
         """, 2023));
 
-    /// <summary>The SCREEN SECTION (§2023:13.9) is the optional screen handling module, which WiseOwl COBOL declines
-    /// (docs/CONFORMANCE.md §5): the section and the clause kinds it holds are COBOL1560. A screen-name in a data-item
-    /// position is that refusal's consequence and adds nothing.</summary>
+    /// <summary>A screen-name is no data item: each reference to one where a statement needs a data item identifies no
+    /// resource (§2023:8.4.2.1, COBOL1639), once per reference, and its statement adds nothing.</summary>
     [Theory]
     [InlineData(2002)]
     [InlineData(2023)]
-    public void ReferencesToAScreenNameOutsideAScreenStatement_AddNothing(int edition) => AssertAll("""
+    public void AReferenceToAScreenNameOutsideAScreenStatement_IsOneDiagnostic(int edition) => Assert.Equal(["COBOL1639", "COBOL1639"], ErrorCodes("""
         IDENTIFICATION DIVISION.
         PROGRAM-ID. SCRREF.
         DATA DIVISION.
@@ -505,5 +504,5 @@ public sealed partial class OneViolationOneDiagnosticTests
             MOVE S1 TO W
             MOVE W TO S1
             STOP RUN.
-        """, edition, "COBOL1560");
+        """, edition));
 }

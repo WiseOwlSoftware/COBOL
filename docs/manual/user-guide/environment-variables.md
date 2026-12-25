@@ -76,10 +76,9 @@ it checks the tables that an ORDER TABLE clause names.
 | `WISEOWL_COBOL_DEBUG` | the object-time debug switch of COBOL-85, for a program compiled at `--std 85` with the WITH DEBUGGING MODE clause | `ON` (default) or `OFF`, which keeps every USE FOR DEBUGGING section from running |
 | `COBOL_<SWITCH-NAME>` | the state an external switch of the SPECIAL-NAMES paragraph has when the run unit starts: `SWITCH-1` is `COBOL_SWITCH_1`, and `UPSI-0` is `COBOL_UPSI_0` | `ON`, `1` or `TRUE`; the switch is off for any other value and when the variable is unset |
 
-## The terminal
+## Screens
 
-A program that is run as a process shows its screens (the SCREEN SECTION) on the console when standard output is a console. When standard
-output is a file or a pipe the program draws nothing, and it reads its keys from standard input: a line end is the Enter key.
+A program that shows a screen reads these when it executes its first ACCEPT or DISPLAY of a screen; see [Screens](../screens/#running-without-a-terminal).
 
 | Variable | What it sets | Values |
 |---|---|---|

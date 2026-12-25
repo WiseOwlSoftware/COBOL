@@ -339,7 +339,7 @@ internal static class OptionsBinder
                 first = ChoiceIndicators.AtMostOnce(edition, occurrences, "the INITIALIZE clause of the OPTIONS paragraph",
                     alternative.Key, "11.9.10.2", clause2014: null, clause2002: null, clause1985: null, ConstructRegistry.Row(Constructs.OptionsInitialize2023))!;
             }
-            sections |= SectionOf(first, edition);
+            sections |= SectionOf(first);
         }
         return sections;
     }
@@ -348,20 +348,11 @@ internal static class OptionsBinder
     private static string SectionWord(Core.OptionsInitializeSectionContext s)
         => s.LOCAL_STORAGE() is not null ? "LOCAL-STORAGE" : s.SCREEN() is not null ? "SCREEN" : "WORKING-STORAGE";
 
-    /// <summary>One target of the OPTIONS INITIALIZE clause (ISO §2023:11.9.10.2).
-    /// <para>⛔ THE EXPLICIT <c>SCREEN</c> LEG IS REFUSED; THE <c>ALL</c> LEG IS NOT — and the standard itself
-    /// split them, which is what makes the distinction legitimate rather than convenient. §2023:11.9.10.4 GR3 ("If
-    /// SCREEN is specified, all data items in the screen section are initialized…") is solely conditioned on
-    /// the declined Annex A.4.2 module and is refused by name; GR1 ("If ALL is specified, LOCAL-STORAGE, SCREEN,
-    /// and WORKING-STORAGE apply") names three targets of which TWO are supported, so <c>INITIALIZE ALL SECTION
-    /// TO SPACES</c> stays fully legal — refusing it would reject legal source over a section the program does
-    /// not have. A SCREEN leg that parsed, set a flag, and was read by nothing would be a declined
-    /// facility a program could write and get a clean compile out of.</para></summary>
-    private static OptionsSections SectionOf(Core.OptionsInitializeSectionContext s, EditionContext? edition)
+    /// <summary>One target of the OPTIONS INITIALIZE clause (ISO §2023:11.9.10.2): LOCAL-STORAGE, SCREEN or WORKING-STORAGE.</summary>
+    private static OptionsSections SectionOf(Core.OptionsInitializeSectionContext s)
     {
         if (s.LOCAL_STORAGE() is not null) return OptionsSections.LocalStorage;
         if (s.SCREEN() is null) return OptionsSections.WorkingStorage;
-        if (edition is not null) ScreenFacility.ReportOptionsInitializeScreen(edition, s);
         return OptionsSections.Screen;
     }
 }
