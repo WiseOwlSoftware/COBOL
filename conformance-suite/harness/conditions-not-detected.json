@@ -84,6 +84,8 @@
   "pb8101_goback_in_method_global_range_returns",
   "pb9174_result_count_within_bounds",
   "pb9610_line_above_the_line_before_it",
+  "perform-exception-name-alone-and-with-file-control",
+  "perform-exception-name-twice-in-one-when-control",
   "raise-level-2-exception-name-control",
   "resume_in_the_when_phrase_only",
   "rv_method_resolution_returning_between",

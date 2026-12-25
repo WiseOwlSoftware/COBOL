@@ -17,6 +17,12 @@
       *> STRING statement that overflows runs no USE procedure, and
       *> on again after END-PERFORM, where it runs one. The condition
       *> is not fatal.
+      *> The last leg: a WHEN phrase names EC-OVERFLOW-STRING itself.
+      *> The implicit TURN directive with OFF at the end is for the
+      *> conditions "that were implicitly turned on before the first
+      *> statement in imperative-statement-1". Checking for this one
+      *> was on, so it stays on (GR22), and the STRING statement after
+      *> END-PERFORM runs the USE procedure.
        >>TURN EC-OVERFLOW-STRING CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PRFTRNOF.
@@ -48,5 +54,12 @@
            END-PERFORM
            DISPLAY "3 AFTER"
            STRING "ABCD" DELIMITED BY SIZE INTO X2 END-STRING
-           DISPLAY "4 END"
+           DISPLAY "4 GOES ON"
+           PERFORM
+               DISPLAY "5 BODY"
+           WHEN EC-OVERFLOW-STRING
+               DISPLAY "5 WHEN: WRONG"
+           END-PERFORM
+           STRING "ABCD" DELIMITED BY SIZE INTO X2 END-STRING
+           DISPLAY "6 END"
            STOP RUN.

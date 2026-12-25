@@ -2,7 +2,8 @@
       *> id: l1-perform-f3-sr14-file-repeat-same-phrase
       *> rules: [SR-14.9.28.3-14]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: l1-perform-f3-sr14-file-repeat-same-phrase-control
       *>---
       *> ISO §2023:14.9.28.3 SR14 — one phrase against ITSELF. The counting
       *> domain the rule states is "in any of the WHEN phrases within
@@ -22,15 +23,19 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F1 ASSIGN TO "l1pfn14c.txt".
+           SELECT F2 ASSIGN TO "l1pfn14d.txt".
        DATA DIVISION.
        FILE SECTION.
        FD F1.
        01 R-F1 PIC X(5).
+       FD F2.
+       01 R-F2 PIC X(5).
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM
                CONTINUE
-           WHEN EXCEPTION F1 F1
+<<         WHEN EXCEPTION F1 F1
                CONTINUE
            END-PERFORM.
+           DISPLAY "DONE".
            STOP RUN.
