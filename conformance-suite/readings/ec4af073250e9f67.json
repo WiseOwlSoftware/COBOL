@@ -1,7 +1,8 @@
 {"rule-digest": "ec4af073250e9f67",
  "parts": [
   {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"},
+  {"id": "not-in-report-section", "text": "if defined in the report section, shall reference elementary report items [not in report section]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_10_3-11", "test-digest": "3f746c65c49c1269", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-byte-length-report-group", "test-digest": "04519306d8a48850", "shows": ["data-name-1"], "how": "read", "reader": "opus"},

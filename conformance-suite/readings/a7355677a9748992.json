@@ -3,7 +3,8 @@
   {"id": "neither", "text": "two record description entries, neither with a SELECT WHEN clause: refused", "observable": "yes", "restricts": "yes"},
   {"id": "one-only", "text": "two entries, one of them without the clause: refused", "observable": "yes", "restricts": "yes"},
   {"id": "each", "text": "two entries, each with the clause: accepted", "observable": "yes", "restricts": "no"},
-  {"id": "one-record", "text": "one entry alone needs no clause", "observable": "yes", "restricts": "no"}],
+  {"id": "one-record", "text": "one entry alone needs no clause", "observable": "yes", "restricts": "no"},
+  {"id": "without-format", "text": "two entries without the clause in a file without FORMAT: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_22_2-1", "test-digest": "fb5d659fad0dd1f2", "shows": ["each"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_24_3-1", "test-digest": "7ff193795930ceea", "shows": ["one-record"], "how": "read", "reader": "opus"},

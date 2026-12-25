@@ -1,6 +1,7 @@
 {"rule-digest": "276ac1600957c999",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "each-entry", "text": "A COLUMN clause shall be specified in each elementary entry that has a VALUE clause [each]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_13_2-13", "test-digest": "88d356cf20c24443", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_15_3-13", "test-digest": "7ebe6d8f00225544", "shows": [], "how": "read", "reader": "opus"},

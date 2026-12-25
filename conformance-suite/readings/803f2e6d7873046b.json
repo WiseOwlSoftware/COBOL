@@ -1,6 +1,7 @@
 {"rule-digest": "803f2e6d7873046b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "other-levels", "text": "shall be specified if level-number is 77 [other levels]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_14_2-2", "test-digest": "59f6f1175fe85889", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1246_level_hierarchy_legal", "test-digest": "e7037f455d224753", "shows": [], "how": "read", "reader": "opus"},

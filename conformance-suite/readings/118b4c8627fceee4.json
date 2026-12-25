@@ -4,7 +4,8 @@
   {"id": "quotient-size-error", "text": "a size error of the quotient: no remainder is stored", "observable": "yes", "restricts": "no"},
   {"id": "subsidiary", "text": "the subsidiary quotient is truncated and signed, like identifier-3", "observable": "yes", "restricts": "no"},
   {"id": "remainder-size-error", "text": "a remainder that does not fit leaves identifier-4 unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "identified-after", "text": "identifier-4 is identified after the quotient is stored", "observable": "yes", "restricts": "no"}],
+  {"id": "identified-after", "text": "identifier-4 is identified after the quotient is stored", "observable": "yes", "restricts": "no"},
+  {"id": "initial", "text": "the divisor and the dividend are determined before the quotient is stored in the same item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "divide_remainder_size_error", "test-digest": "32524ace0354de72", "shows": ["stored", "remainder-size-error"], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["quotient-size-error", "subsidiary"], "how": "read", "reader": "opus"},

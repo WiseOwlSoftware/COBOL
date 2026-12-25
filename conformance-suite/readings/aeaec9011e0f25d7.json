@@ -3,9 +3,10 @@
   {"id": "alnum", "text": "PICTURE may be omitted with an alphanumeric literal; X(length) is implied", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "with a boolean literal; 1(length) is implied", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "with a national literal; N(length) is implied", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "a zero-length literal does not permit the omission", "observable": "yes", "restricts": "yes"}],
+  {"id": "zero", "text": "a zero-length literal does not permit the omission", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-literal-refused", "text": "may be omitted for an elementary item when an alphanumeric, boolean, or national literal that is not a zero-length literal is specified [numeric literal refused]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb6679-flag14-national-no-picture", "test-digest": "a3e19cb14c00ef24", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "suite14-value-zero-length-literal-without-picture", "test-digest": "ff43c149c3d36e2e", "shows": ["zero"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_value_literal_without_picture", "test-digest": "f4f71d2b3320f223", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
-  {"test": "value_literal_implies_picture", "test-digest": "387973cd22e89afd", "shows": ["alnum", "boolean", "national"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb6679-flag14-national-no-picture", "test-digest": "a3e19cb14c00ef24", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-value-zero-length-literal-without-picture", "test-digest": "ff43c149c3d36e2e", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "suite14_value_literal_without_picture", "test-digest": "f4f71d2b3320f223", "shows": ["alnum"], "how": "read", "reader": "opus"},
+  {"test": "value_literal_implies_picture", "test-digest": "387973cd22e89afd", "shows": ["alnum", "boolean", "national"], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,8 @@
   {"id": "initialized", "text": "with the INITIALIZED phrase", "observable": "yes", "restricts": "no"},
   {"id": "initialized-omitted", "text": "without it", "observable": "yes", "restricts": "no"},
   {"id": "returning", "text": "with the RETURNING phrase", "observable": "yes", "restricts": "no"},
-  {"id": "returning-omitted", "text": "without it", "observable": "yes", "restricts": "no"}],
+  {"id": "returning-omitted", "text": "without it", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "arithmetic-expression-1 written as an expression with an operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-14_9_3_2", "test-digest": "5791d9b62fb4519e", "shows": ["name", "initialized", "returning"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_3_4-7", "test-digest": "34bfc0007bd75c55", "shows": ["name", "initialized", "returning-omitted"], "how": "read", "reader": "opus"},

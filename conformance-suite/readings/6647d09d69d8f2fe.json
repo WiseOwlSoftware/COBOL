@@ -1,7 +1,8 @@
 {"rule-digest": "6647d09d69d8f2fe",
  "parts": [
-  {"id": "steps", "text": "records are created in the sort file by RELEASE, processed by SORT and made available by RETURN", "observable": "yes", "restricts": "no"},
+  {"id": "release-return", "text": "records are created in the sort file by RELEASE and made available by RETURN", "observable": "yes", "restricts": "no"},
+  {"id": "sorting", "text": "the SORT statement processes them", "observable": "yes", "restricts": "no"},
   {"id": "buffers", "text": "RELEASE and RETURN imply nothing about buffers, blocks or reels", "observable": "no", "restricts": "no", "clause": "§2023:9.1.19", "quote": "The RELEASE and RETURN statements imply nothing with respect to buffer areas, blocks, or reels"}],
  "pairs": [
-  {"test": "2002-GR-9_1_16-p1", "test-digest": "03f21b51e1ad76c0", "shows": ["steps"], "how": "read", "reader": "opus"},
-  {"test": "GR-13_4_6_4-1", "test-digest": "185854978a57b4d3", "shows": ["steps"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_16-p1", "test-digest": "03f21b51e1ad76c0", "shows": ["release-return"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_4_6_4-1", "test-digest": "185854978a57b4d3", "shows": ["release-return", "sorting"], "how": "read", "reader": "opus"}]}

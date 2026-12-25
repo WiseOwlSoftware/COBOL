@@ -1,5 +1,9 @@
 {"rule-digest": "5b1c54dc9a2048f8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "program", "text": "a program with the recursive attribute", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "a function, which is always recursive", "observable": "yes", "restricts": "yes"},
+  {"id": "not-recursive", "text": "a program that is not recursive has the clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb3338_apply_commit_sr5_recursive_program", "test-digest": "e685b183da954c08", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-12_4_6_3_3-5", "test-digest": "8da9307afb0a4d70", "shows": ["not-recursive"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_sr5_recursive_program", "test-digest": "e685b183da954c08", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_sr5_recursive_program-control", "test-digest": "82a28f4e00f95154", "shows": ["not-recursive"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,9 @@
 {"rule-digest": "a6a022d8976d13b4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a strongly-typed group item with a data-pointer not restricted to its type is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "typed-not-strong", "text": "a typed group item that is not strongly typed may return into an unrestricted data-pointer", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb153-allocate-strong-group-unrestricted-returning", "test-digest": "99964fa97077a727", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_3_2-5", "test-digest": "bb09b436f16db16f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb153-allocate-strong-group-unrestricted-returning", "test-digest": "99964fa97077a727", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb153-allocate-strong-group-unrestricted-returning-ok", "test-digest": "0e94641e2e59c2dd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb153_restricted_pointer", "test-digest": "89dc99df5e617d35", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,10 @@
 {"rule-digest": "c0af35eb563f1860",
  "parts": [
   {"id": "elementary", "text": "If both an argument and its corresponding formal parameters are elementary items, the rules for elementary items apply", "observable": "yes", "restricts": "no"},
-  {"id": "group", "text": "otherwise, the rules for group items apply", "observable": "yes", "restricts": "no"}],
+  {"id": "group-formal", "text": "only the formal parameter is a group: the rules for group items apply", "observable": "yes", "restricts": "no"},
+  {"id": "group-argument", "text": "only the argument is a group: the rules for group items apply", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_7_1-p2", "test-digest": "2acb62e77472964f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb165_dynamic_call_description_check", "test-digest": "eed1d89bde141315", "shows": ["elementary", "group"], "how": "read", "reader": "opus"},
-  {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "a766a7e89d7286c4", "shows": ["group"], "how": "read", "reader": "sonnet"},
-  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["elementary"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb165_dynamic_call_description_check", "test-digest": "eed1d89bde141315", "shows": ["elementary", "group-formal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_formal_shorter_than_argument", "test-digest": "a766a7e89d7286c4", "shows": ["group-formal"], "how": "read", "reader": "opus"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

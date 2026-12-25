@@ -3,7 +3,8 @@
   {"id": "name", "text": "report-name-1 is global", "observable": "yes", "restricts": "no"},
   {"id": "groups", "text": "its report groups are global", "observable": "yes", "restricts": "no"},
   {"id": "counters", "text": "its PAGE-COUNTER and LINE-COUNTER are global", "observable": "yes", "restricts": "no"},
-  {"id": "sums", "text": "the sum counters defined in it are global", "observable": "yes", "restricts": "no"}],
+  {"id": "sums", "text": "the sum counters defined in it are global", "observable": "yes", "restricts": "no"},
+  {"id": "without-global", "text": "If GLOBAL is specified, report-name-1 and all its constituent report groups, its PAGE-COUNTER and LINE-COUNTER, and any sum counters defined in report-name-1 are global [without global]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_14_4-1", "test-digest": "6c68c7b10bbf9f23", "shows": ["name", "groups", "counters"], "how": "read", "reader": "opus"},
   {"test": "l1c27_global_report_counters", "test-digest": "56dfa573b1a7b979", "shows": ["name", "groups", "counters", "sums"], "how": "read", "reader": "opus"},

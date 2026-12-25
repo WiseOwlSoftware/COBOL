@@ -1,8 +1,10 @@
 {"rule-digest": "1bb83de7f83c2c27",
  "parts": [
   {"id": "completed", "text": "the CLOSE of the report file completes", "observable": "yes", "restricts": "no"},
-  {"id": "exception", "text": "EC-REPORT-NOT-TERMINATED exists for a report not terminated", "observable": "yes", "restricts": "no"}],
+  {"id": "exception", "text": "EC-REPORT-NOT-TERMINATED exists for a report not terminated", "observable": "yes", "restricts": "no"},
+  {"id": "any-of-several", "text": "the condition exists when any one of several reports of the file is active, not only the first", "observable": "yes", "restricts": "no"},
+  {"id": "none-active", "text": "the condition does not exist when no report of the file is active", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_6_3-5", "test-digest": "334e93c3aa448e9a", "shows": ["exception"], "how": "read", "reader": "opus"},
   {"test": "pb141_report_not_terminated", "test-digest": "0647d60cfef8c283", "shows": ["exception"], "how": "read", "reader": "opus"},
-  {"test": "pb893_close_report_completes", "test-digest": "6a52cc3c7ed516dc", "shows": ["completed", "exception"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb893_close_report_completes", "test-digest": "6a52cc3c7ed516dc", "shows": ["completed", "exception"], "how": "read", "reader": "opus"}]}

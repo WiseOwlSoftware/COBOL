@@ -2,7 +2,9 @@
  "parts": [
   {"id": "a", "text": "ON phrase not specified: when the associated internal indicator is not set to its initial valid value", "observable": "yes", "restricts": "no"},
   {"id": "b", "text": "ON phrase with one stage: when the indicator is set to the value of that stage, not of another", "observable": "yes", "restricts": "no"},
-  {"id": "b-several", "text": "ON phrase with more than one stage: when the indicator is set to one of their values", "observable": "yes", "restricts": "no"}],
+  {"id": "b-several", "text": "ON phrase with more than one stage: when the indicator is set to one of their values", "observable": "yes", "restricts": "no"},
+  {"id": "a-error-without-on-when-the-item-is-invalid-on-c", "text": "a) ERROR without ON when the item is invalid on content", "observable": "yes", "restricts": "no"},
+  {"id": "b-error-on-relation", "text": "b) ERROR ON RELATION", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_60_3-2", "test-digest": "78934a9a2000a5ac", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_60_3-3", "test-digest": "39caa54cfcad3823", "shows": [], "how": "read", "reader": "opus"},

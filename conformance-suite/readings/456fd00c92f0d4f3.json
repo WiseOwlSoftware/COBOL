@@ -4,7 +4,8 @@
   {"id": "alphabet-name", "text": "alphabet-name-1", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "BOOLEAN", "observable": "yes", "restricts": "no"},
   {"id": "extremes", "text": "FARTHEST-FROM-ZERO, NEAREST-TO-ZERO, IN-ARITHMETIC-RANGE", "observable": "yes", "restricts": "no"},
-  {"id": "float", "text": "FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, FLOAT-NOT-A-NUMBER-SIGNALING", "observable": "yes", "restricts": "no"}],
+  {"id": "float", "text": "FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, FLOAT-NOT-A-NUMBER-SIGNALING", "observable": "yes", "restricts": "no"},
+  {"id": "is-left-out", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-8_8_4_4_2", "test-digest": "8439439a7d47d5fb", "shows": ["words"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["words", "alphabet-name", "boolean"], "how": "read", "reader": "opus"},

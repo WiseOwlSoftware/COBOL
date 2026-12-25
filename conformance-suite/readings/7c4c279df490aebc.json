@@ -1,5 +1,6 @@
 {"rule-digest": "7c4c279df490aebc",
  "parts": [
-  {"id": "default", "text": "without MODE the rounding is that of the DEFAULT ROUNDED clause", "observable": "yes", "restricts": "no"}],
+  {"id": "default", "text": "without MODE the rounding is that of the DEFAULT ROUNDED clause", "observable": "yes", "restricts": "no"},
+  {"id": "mode", "text": "with MODE it is that of the phrase, whatever the clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_7_4_3-1", "test-digest": "953657603edaff48", "shows": ["default"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_7_4_3-1", "test-digest": "953657603edaff48", "shows": ["default"], "how": "read", "reader": "opus"}]}

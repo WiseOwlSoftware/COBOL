@@ -1,7 +1,8 @@
 {"rule-digest": "3bf643d94782cbe9",
  "parts": [
   {"id": "sections", "text": "identifier-3 may reference a data item of the file, working-storage, local-storage, linkage, or communication section", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "identifier-3 shall reference no other item", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "identifier-3 shall reference no other item", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2call08_operand_sections", "test-digest": "b741583212e28d98", "shows": ["sections"], "how": "read", "reader": "opus"},
   {"test": "s14-call-returning-report-item", "test-digest": "e4ad9c7acb818f27", "shows": ["other"], "how": "read", "reader": "opus"},

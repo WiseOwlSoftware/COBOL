@@ -2,7 +2,8 @@
  "parts": [
   {"id": "permitted", "text": "operands of class alphabetic, alphanumeric, index, national and numeric are accepted", "observable": "yes", "restricts": "no"},
   {"id": "strongly-typed", "text": "strongly-typed groups are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "other-class", "text": "an operand of another class is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-class", "text": "identifier-1 of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "second-identifier", "text": "identifier-2 of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-8_8_4_1_1_2-2", "test-digest": "dcb475570dc3324b", "shows": ["other-class"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_8_4_1_1_2-2-control", "test-digest": "32b479d3dbc5b259", "shows": [], "how": "read", "reader": "opus"},

@@ -5,7 +5,8 @@
   {"id": "expression", "text": "an arithmetic expression is added as by the COMPUTE statement", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "Any algebraic sign of the addend is taken into account", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "as with the ON SIZE ERROR phrase: an addition that has a size error leaves the counter unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "if a size error occurs, the EC-REPORT-SUM-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "if a size error occurs, the EC-REPORT-SUM-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "expression-size-error", "text": "a size error of an arithmetic expression addend", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_54_3-6", "test-digest": "f565663d5cedb8d0", "shows": ["generate", "expression"], "how": "read", "reader": "opus"},
   {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "abbea95bb6387c0f", "shows": ["generate", "size", "condition"], "how": "read", "reader": "opus"},

@@ -4,7 +4,8 @@
   {"id": "national", "text": "literal-1 is a national literal", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "Literal-1 shall be an alphanumeric literal or a national literal", "observable": "yes", "restricts": "yes"},
   {"id": "figurative", "text": "a figurative constant", "observable": "yes", "restricts": "yes"},
-  {"id": "zero-length", "text": "a zero-length literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "zero-length", "text": "a zero-length literal", "observable": "yes", "restricts": "yes"},
+  {"id": "prototype-format", "text": "the rule in the prototype format of the paragraph: a literal-1 it refuses", "observable": "yes", "restricts": "yes", "open-at": ["2014-SR-11.6.2-1", "2014-SR-11.7.2-1", "SR-11.6.3-1", "SR-11.7.3-1"], "clause": "§2023:11.6.2", "quote": "INTERFACE-ID. interface-name-1 [ AS literal-1 ]", "reason": "The INTERFACE-ID and METHOD-ID paragraphs have no prototype format; PROGRAM-ID and FUNCTION-ID have one with literal-1."}],
  "pairs": [
   {"test": "2014-SR-11_10_2-1", "test-digest": "4aa6a23c2947d496", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-11_5_2-1", "test-digest": "55d8e7cab8450153", "shows": ["national"], "how": "read", "reader": "opus"},

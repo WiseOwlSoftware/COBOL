@@ -1,11 +1,23 @@
 {"rule-digest": "a86d2a05deaffa04",
  "parts": [
   {"id": "data-name-1", "text": "Data-name-1", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-2", "text": "data-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "data-name-2 with a subscript is refused, in an occurs-depending table (format 2)", "observable": "yes", "restricts": "yes", "open-at": ["2014-SR-12.4.4.5.2-1", "2014-SR-12.4.4.11.2-1"], "clause": "§2014:12.4.4.11.2 SR1", "quote": "Data-name-1 and data-name-2 shall not be subscripted.", "reason": "The RECORD KEY and ALTERNATE RECORD KEY clauses have the same words, and no OCCURS clause of format 2, 3 or 4 is a form of them."},
+  {"id": "format-4", "text": "data-name-2 with a subscript is refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes", "open-at": ["2014-SR-12.4.4.5.2-1", "2014-SR-12.4.4.11.2-1"], "clause": "§2014:12.4.4.11.2 SR1", "quote": "Data-name-1 and data-name-2 shall not be subscripted.", "reason": "The RECORD KEY and ALTERNATE RECORD KEY clauses have the same words, and no OCCURS clause of format 2, 3 or 4 is a form of them."},
+  {"id": "format-3", "text": "data-name-1 with a subscript is refused, in a report group description entry (format 3)", "observable": "yes", "restricts": "yes", "open-at": ["2014-SR-12.4.4.5.2-1", "2014-SR-12.4.4.11.2-1"], "clause": "§2014:12.4.4.11.2 SR1", "quote": "Data-name-1 and data-name-2 shall not be subscripted.", "reason": "The RECORD KEY and ALTERNATE RECORD KEY clauses have the same words, and no OCCURS clause of format 2, 3 or 4 is a form of them."}],
  "pairs": [
   {"test": "2014-SR-12_4_4_11_2-1", "test-digest": "450ca0567359918a", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_11_2-1-2", "test-digest": "a2821fabbb1c6ead", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_11_2-1-2-control", "test-digest": "d80ea089db8e5430", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_11_2-1-control", "test-digest": "74809b5de91126e8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_5_2-1", "test-digest": "ed80cb07853831e6", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_5_2-1-2", "test-digest": "a26f21764db41a8c", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_5_2-1-2-control", "test-digest": "0c22403a2ee2912f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_5_2-1-control", "test-digest": "bc67e78dfff033c5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_12_3-1", "test-digest": "0bb90a2d02367312", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_6_3-1", "test-digest": "86bbca2084f33a90", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_38_3-2", "test-digest": "3ba3efabd20dbc57", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-subscripted", "test-digest": "f2e7c9a43cdcd51d", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-key-subscripted", "test-digest": "7041b9512774fdef", "shows": ["data-name-2"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-depending-subscripted-control", "test-digest": "6bfb1d1b4de2feb6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-subscripted", "test-digest": "7041b9512774fdef", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-subscripted-control", "test-digest": "18041320c731daf6", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,8 @@
   {"id": "entry-global", "text": "any entry containing the clause GLOBAL", "observable": "yes", "restricts": "yes"},
   {"id": "entry-external", "text": "any entry containing the clause EXTERNAL", "observable": "yes", "restricts": "yes"},
   {"id": "file-external", "text": "record descriptions associated with a file description entry that contains the clause EXTERNAL", "observable": "yes", "restricts": "yes"},
-  {"id": "file-global", "text": "record descriptions associated with a file description entry that contains the clause GLOBAL", "observable": "yes", "restricts": "yes"}],
+  {"id": "file-global", "text": "record descriptions associated with a file description entry that contains the clause GLOBAL", "observable": "yes", "restricts": "yes"},
+  {"id": "file-without-the-clause", "text": "for record descriptions associated with a file description entry that contains the EXTERNAL or GLOBAL clause [file without the clause]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_14_2-7-legal", "test-digest": "2e4744802b75ebd0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_16_3-7", "test-digest": "5f4951a9c498eb55", "shows": [], "how": "read", "reader": "opus"},

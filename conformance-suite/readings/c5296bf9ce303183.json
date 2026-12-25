@@ -1,7 +1,11 @@
 {"rule-digest": "c5296bf9ce303183",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_2_2-8", "test-digest": "bd82d445b19ffc61", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb365_use_eo_interface_two_pass", "test-digest": "33bd73b3bdebd7a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14-pd-raising-class-legal", "test-digest": "45bafea472b9ceb6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "use-eo-class-not-in-repository", "test-digest": "b1db75dce5815f8f", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "use-eo-class-not-in-repository", "test-digest": "b1db75dce5815f8f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "use-exception-object-refusal-control", "test-digest": "ab3f1c15b6d8183a", "shows": [], "how": "read", "reader": "opus"}]}

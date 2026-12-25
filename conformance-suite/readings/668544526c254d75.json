@@ -1,5 +1,6 @@
 {"rule-digest": "668544526c254d75",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "cobol-words", "text": "the names that a COBOL-WORDS directive changes", "observable": "yes", "restricts": "no"},
+  {"id": "every-name", "text": "each intrinsic-function-name without a directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1083_repository_all_cobol_words", "test-digest": "ba9fcc805adc03f8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1083_repository_all_cobol_words", "test-digest": "ba9fcc805adc03f8", "shows": ["cobol-words"], "how": "read", "reader": "opus"}]}

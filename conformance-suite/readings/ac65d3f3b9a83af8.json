@@ -1,7 +1,14 @@
 {"rule-digest": "ac65d3f3b9a83af8",
  "parts": [
   {"id": "literal-2", "text": "If literal-2 is specified", "observable": "yes", "restricts": "yes"},
-  {"id": "interface-name-2", "text": "If literal-2 is not specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "interface-name-2", "text": "If literal-2 is not specified", "observable": "yes", "restricts": "yes"},
+  {"id": "name-accepted", "text": "an interface-name-2 with information is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "literal-accepted", "text": "a literal-2 that names an interface with information is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "expands", "text": "with EXPANDS no information for the name is needed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-12_2_7_2-9", "test-digest": "38030c873e746474", "shows": ["name-accepted"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_3_8_3-9", "test-digest": "abb6e4da48c7b823", "shows": ["name-accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb7686_base_interfaces", "test-digest": "771af4828ad850c6", "shows": ["name-accepted", "literal-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb7833-interface-literal-names-nothing", "test-digest": "cd59ba1b8db41bdf", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "pb7833-interface-literal-names-nothing-control", "test-digest": "cc567e21c56ef380", "shows": ["name-accepted"], "how": "read", "reader": "opus"},
   {"test": "pb7833-interface-name-names-nothing", "test-digest": "21e4438f50209b82", "shows": ["interface-name-2"], "how": "read", "reader": "opus"}]}

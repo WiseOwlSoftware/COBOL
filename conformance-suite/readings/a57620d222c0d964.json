@@ -19,7 +19,10 @@
   {"id": "message-tag", "text": "MESSAGE-TAG", "observable": "yes", "restricts": "no"},
   {"id": "no-sign", "text": "PACKED-DECIMAL WITH NO SIGN", "observable": "yes", "restricts": "no"},
   {"id": "with-omitted", "text": "NO SIGN without the optional word WITH", "observable": "yes", "restricts": "no"},
-  {"id": "processor", "text": "FLOAT-BINARY-128, FLOAT-DECIMAL-16, FLOAT-DECIMAL-34 and encoding-phrase", "observable": "no", "restricts": "no", "clause": "§2023:A.3", "quote": "The usages FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are dependent on the capabilities of the processor"}],
+  {"id": "endianness-64", "text": "FLOAT-BINARY-64 with HIGH-ORDER-LEFT and with HIGH-ORDER-RIGHT", "observable": "yes", "restricts": "no"},
+  {"id": "binary-128", "text": "FLOAT-BINARY-128, alone and with an endianness-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "decimal", "text": "FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34, alone, with an encoding-phrase, with an endianness-phrase and with both in either order", "observable": "yes", "restricts": "no"},
+  {"id": "of-omitted-active", "text": "FACTORY ACTIVE-CLASS without the optional word OF", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_60_4-21", "test-digest": "8ac6a04712de1883", "shows": ["signed", "unsigned"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": ["function"], "how": "read", "reader": "opus"},

@@ -18,7 +18,8 @@
   {"id": "on-exception", "text": "not called, ON EXCEPTION written: imperative-statement-1, then the end of the CALL; NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"},
   {"id": "declarative", "text": "not called, no phrase, checking enabled: the declarative; NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"},
   {"id": "success", "text": "called: ON EXCEPTION is ignored; the end of the CALL, or imperative-statement-2 of NOT ON EXCEPTION", "observable": "yes", "restricts": "no"},
-  {"id": "propagated", "text": "an exception condition is propagated from the called program: NOT ON EXCEPTION is not executed", "observable": "yes", "restricts": "no"}],
+  {"id": "propagated", "text": "an exception condition is propagated from the called program: NOT ON EXCEPTION is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "external-declarative", "text": "h) an EC-EXTERNAL condition without ON EXCEPTION, checking enabled: the declarative", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_66", "test-digest": "6bf68bf21e073709", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_4_3-3", "test-digest": "1b08c00547e43b02", "shows": ["zero-length", "on-exception"], "how": "read", "reader": "opus"},

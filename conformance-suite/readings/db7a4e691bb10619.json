@@ -1,6 +1,8 @@
 {"rule-digest": "db7a4e691bb10619",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "the formats with ON EXCEPTION and with a prototype: identifier-3 receives the result", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_4_3-9", "test-digest": "0d68f566c25ea796", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2002-call-on-overflow-operands", "test-digest": "5c57149cf780bd63", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-call-on-overflow-operands", "test-digest": "5c57149cf780bd63", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8040_call_overflow", "test-digest": "94854ceba6607520", "shows": ["prototype"], "how": "read", "reader": "opus"}]}

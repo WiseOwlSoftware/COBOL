@@ -1,7 +1,17 @@
 {"rule-digest": "f1ae355001ee55cc",
  "parts": [
   {"id": "template", "text": "A type is a template that contains all the characteristics of a data item and its subordinates, declared by the TYPEDEF clause and referenced by the TYPE clause", "observable": "yes", "restricts": "no"},
-  {"id": "essential", "text": "The essential characteristics of a type", "observable": "no", "restricts": "no", "clause": "§2023:8.5.3.1", "quote": "The essential characteristics of a type, which is identified by its type-name, are the relative positions and lengths of the elementary items defined in the type declaration"}],
+  {"id": "position-length", "text": "the relative positions and lengths of the elementary items", "observable": "yes", "restricts": "no"},
+  {"id": "aligned", "text": "the ALIGNED clause of an elementary item is characteristic of the type", "observable": "yes", "restricts": "no"},
+  {"id": "blank", "text": "the BLANK WHEN ZERO clause of an elementary item is characteristic of the type", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "the DYNAMIC LENGTH clause of an elementary item is characteristic of the type", "observable": "yes", "restricts": "no"},
+  {"id": "justified", "text": "the JUSTIFIED clause of an elementary item is characteristic of the type", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "the PICTURE clause of an elementary item is characteristic of the type", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "the SIGN clause of an elementary item is characteristic of the type", "observable": "yes", "restricts": "no"},
+  {"id": "synchronized", "text": "the SYNCHRONIZED clause of an elementary item is characteristic of the type", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "the USAGE clause of an elementary item is characteristic of the type", "observable": "yes", "restricts": "no"},
+  {"id": "strong", "text": "the presence or absence of the STRONG phrase is characteristic of the type", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "the presence or absence of the EXTERNAL clause at level 1 is characteristic of the type", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_5_3_1-2", "test-digest": "fd11a144d754d001", "shows": ["template"], "how": "read", "reader": "opus"},
-  {"test": "type_declaration_template_2023", "test-digest": "04627fb38ea4989e", "shows": ["template"], "how": "read", "reader": "opus"}]}
+  {"test": "type_declaration_template_2023", "test-digest": "04627fb38ea4989e", "shows": ["template", "position-length", "blank", "justified", "picture", "sign"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
 {"rule-digest": "36f3703560ca9b95",
  "parts": [
   {"id": "content", "text": "the new value becomes the content and its length the length", "observable": "yes", "restricts": "no"},
+  {"id": "refmod-receiver", "text": "not so where the receiving item is reference-modified", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a sender of length zero sets the length to zero", "observable": "yes", "restricts": "no"},
   {"id": "figurative", "text": "a figurative constant has the length of 8.3.3.6", "observable": "yes", "restricts": "no"}],
  "pairs": [

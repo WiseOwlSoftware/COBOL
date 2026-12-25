@@ -1,6 +1,10 @@
 {"rule-digest": "40e04b36a5339648",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "member", "text": "a subordinate item of the type, at any depth, described with OBJECT REFERENCE is refused in the file section", "observable": "yes", "restricts": "yes"},
+  {"id": "itself", "text": "type-name-1 whose own description has the OBJECT REFERENCE phrase is refused in the file section", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-type-file-section-object-flagged", "test-digest": "1676daa7d552f17f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13r-type-file-section-object-nested-flagged", "test-digest": "67376869502f701a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_55_2-8", "test-digest": "b54dfd416baf3f66", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_57_3-8", "test-digest": "7642af67466f9007", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-file-section-legal", "test-digest": "8dc377eb8c776527", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-file-section-object-flagged", "test-digest": "1676daa7d552f17f", "shows": ["member"], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-file-section-object-nested-flagged", "test-digest": "67376869502f701a", "shows": ["member"], "how": "read", "reader": "opus"}]}

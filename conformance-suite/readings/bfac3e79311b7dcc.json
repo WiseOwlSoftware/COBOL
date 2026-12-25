@@ -14,7 +14,8 @@
   {"id": "any-length", "text": "f) A data item described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "strong-type", "text": "g) A type declaration described with the STRONG phrase", "observable": "yes", "restricts": "yes"},
   {"id": "strong-group", "text": "g) or a group item subordinate to such a type declaration", "observable": "yes", "restricts": "yes"},
-  {"id": "variable-length-group", "text": "h) A variable-length group", "observable": "yes", "restricts": "yes"}],
+  {"id": "variable-length-group", "text": "h) A variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "FORMATS 3 AND 4: the exceptions bind a condition-name of format 4 too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "message-tag-refused-condition-name", "test-digest": "af2a5f04e35904b0", "shows": ["class-message-tag"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-condition-name-ok", "test-digest": "2e2847376a2145b9", "shows": [], "how": "read", "reader": "opus"},

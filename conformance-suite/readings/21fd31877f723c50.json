@@ -1,6 +1,7 @@
 {"rule-digest": "21fd31877f723c50",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "parameters", "text": "the conformance rules for parameters apply at runtime", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "the conformance rules for returning items apply at runtime", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": ["parameters"], "how": "read", "reader": "opus"},
   {"test": "w68r_pb1138_method_external_check", "test-digest": "5f9e65a2cc9fb674", "shows": [], "how": "read", "reader": "opus"}]}

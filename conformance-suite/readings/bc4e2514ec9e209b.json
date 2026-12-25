@@ -1,5 +1,6 @@
 {"rule-digest": "bc4e2514ec9e209b",
  "parts": [
-  {"id": "rule", "text": "Two operands of class alphanumeric", "observable": "yes", "restricts": "no"}],
+  {"id": "equal", "text": "Two operands of class alphanumeric: two that are equal", "observable": "yes", "restricts": "no"},
+  {"id": "unequal", "text": "Two operands of class alphanumeric: two that are not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_8_4_2_1-3", "test-digest": "f69426b68643d0c8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_8_4_2_1-3", "test-digest": "f69426b68643d0c8", "shows": ["equal"], "how": "read", "reader": "opus"}]}

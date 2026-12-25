@@ -1,6 +1,9 @@
 {"rule-digest": "8ba56277378b5c28",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a bit group item, sending, matches an elementary bit data item of the same number of boolean positions", "observable": "yes", "restricts": "no"},
+  {"id": "bit-group-receives", "text": "the bit group item is the receiving operand and the elementary item the sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "another-number", "text": "another number of boolean positions does not match", "observable": "yes", "restricts": "yes"},
+  {"id": "another-usage", "text": "an elementary boolean item that is not of usage bit does not match", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"}]}

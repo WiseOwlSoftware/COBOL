@@ -7,7 +7,9 @@
   {"id": "function-prototype", "text": "accepted in a function prototype definition", "observable": "yes", "restricts": "no"},
   {"id": "method", "text": "accepted in a method definition", "observable": "yes", "restricts": "no"},
   {"id": "program", "text": "accepted in a program definition", "observable": "yes", "restricts": "no"},
-  {"id": "program-prototype", "text": "accepted in a program prototype definition", "observable": "yes", "restricts": "no"}],
+  {"id": "program-prototype", "text": "accepted in a program prototype definition", "observable": "yes", "restricts": "no"},
+  {"id": "format1-refused", "text": "Format 1 (sections, declaratives) in a factory, instance or interface definition is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format1-accepted", "text": "Format 1 is accepted in the listed source elements", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_1_2-10-2", "test-digest": "64ea9c36f386fb2c", "shows": ["function-prototype", "program-prototype"], "how": "read", "reader": "opus"},
   {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": ["function-prototype"], "how": "read", "reader": "opus"},

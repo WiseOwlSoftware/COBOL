@@ -1,10 +1,13 @@
 {"rule-digest": "7f164712476610b4",
  "parts": [
-  {"id": "object", "text": "index, object, pointer: by SET", "observable": "yes", "restricts": "no"},
-  {"id": "tag", "text": "message-tag: by SET", "observable": "yes", "restricts": "no"},
-  {"id": "edited", "text": "edited items: by MOVE of the whole of the item, without editing again", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "other items: by MOVE", "observable": "yes", "restricts": "no"}],
+  {"id": "object", "text": "class index, object, pointer: by SET", "observable": "yes", "restricts": "no"},
+  {"id": "tag", "text": "class message-tag: by SET", "observable": "yes", "restricts": "no"},
+  {"id": "edited", "text": "edited items: by MOVE to the whole of the item, without editing again", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "otherwise: by MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "get-specified", "text": "If the GET phrase is not specified: with NO GET no method is defined", "observable": "yes", "restricts": "no"},
+  {"id": "redefines", "text": "LS-data-name has the data description of the subject without its REDEFINES clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["object", "edited", "other"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "message-tag-property", "test-digest": "1bdb9ecb415d3ec9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["object", "edited", "other"], "how": "read", "reader": "opus"},
+  {"test": "message-tag-property", "test-digest": "1bdb9ecb415d3ec9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1275_property_set_formats", "test-digest": "4117cef5524cff6a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "property_of_a_message_tag", "test-digest": "34094d8588f710d5", "shows": ["tag"], "how": "read", "reader": "opus"}]}

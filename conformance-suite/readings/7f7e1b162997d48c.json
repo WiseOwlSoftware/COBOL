@@ -7,8 +7,10 @@
   {"id": "last", "text": "e, f) LAST CONTROL HEADING and LAST DETAIL", "observable": "yes", "restricts": "no"},
   {"id": "footing", "text": "g) FOOTING is the last line of a control footing; the page footing begins after it", "observable": "yes", "restricts": "no"},
   {"id": "above-heading", "text": "c) a line above HEADING is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "heading-ends", "text": "d) a report or page heading that does not end before FIRST DETAIL is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "footing-begins", "text": "g) a page or report footing that does not begin after FOOTING is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "heading-ends", "text": "d) a page heading that does not end before FIRST DETAIL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "footing-begins", "text": "g) a page footing that does not begin after FOOTING is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "report-heading-before-first-detail", "text": "d) a report heading, not on a page by itself, that does not end before FIRST DETAIL is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "report-footing-after-footing", "text": "g) a report footing, not on a page by itself, that does not begin after FOOTING is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "control_footing_ends_at_the_footing_line", "test-digest": "fcfd7ed8bd8f729e", "shows": ["footing"], "how": "read", "reader": "opus"},
   {"test": "g2-type-group-lower-limits", "test-digest": "93e7e7779e9a6621", "shows": [], "how": "read", "reader": "opus"},

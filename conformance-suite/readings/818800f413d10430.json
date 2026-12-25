@@ -9,9 +9,9 @@
   {"id": "goback-called", "text": "GOBACK in a called program ends it", "observable": "yes", "restricts": "no"},
   {"id": "goback-main", "text": "so does GOBACK in a program not under a calling element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_2_1_1-p4", "test-digest": "195bedf3bb241edd", "shows": ["exit"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_2_1_1-p4", "test-digest": "195bedf3bb241edd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_5_3-p7", "test-digest": "92c6da44d0eefbbc", "shows": ["stop"], "how": "read", "reader": "opus"},
-  {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": ["exit"], "how": "read", "reader": "opus"},
+  {"test": "FMT-10_6_1", "test-digest": "826d928a3c62925b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2_exit_program_main_is_continue", "test-digest": "9d1e3845950bfd18", "shows": ["exit-main"], "how": "read", "reader": "opus"},
   {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": ["called", "goback-called"], "how": "read", "reader": "opus"},
   {"test": "pb3511_implicit_goback_called_program", "test-digest": "174df70e3d03b3fd", "shows": ["exit-implicit"], "how": "read", "reader": "opus"},

@@ -1,7 +1,8 @@
 {"rule-digest": "ba33f08f620a2541",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "as-name", "text": "the name given by AS literal-1 is the externalized name that shall not be repeated", "observable": "yes", "restricts": "yes"}],
+  {"id": "as-name", "text": "the name given by AS literal-1 is the externalized name that shall not be repeated", "observable": "yes", "restricts": "yes"},
+  {"id": "other-source-element", "text": "In the same source element: another source element may repeat the name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_20_2-2", "test-digest": "ea531c67813d3f58", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_22_3-2", "test-digest": "b317421222413e09", "shows": [], "how": "read", "reader": "opus"},

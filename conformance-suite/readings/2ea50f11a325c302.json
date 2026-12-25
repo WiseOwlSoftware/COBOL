@@ -1,6 +1,6 @@
 {"rule-digest": "2ea50f11a325c302",
  "parts": [
-  {"id": "float", "text": "GR1: the value of a float item is an approximation", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.63.4 GR1", "quote": "the actual value given to the item is an approximation of the arithmetic value of the literal"},
+  {"id": "float", "text": "GR1: the value of a float item approximates the literal", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "GR2: file section, at INITIALIZE", "observable": "yes", "restricts": "no"},
   {"id": "linkage", "text": "GR3: linkage section, only at INITIALIZE", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "GR4 a) external items, at INITIALIZE", "observable": "yes", "restricts": "no"},

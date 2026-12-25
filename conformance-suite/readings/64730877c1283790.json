@@ -1,7 +1,8 @@
 {"rule-digest": "64730877c1283790",
  "parts": [
-  {"id": "file-name-1", "text": "file-name-1 not specified in the FILE-CONTROL paragraph is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "file-name-2", "text": "file-name-2 not specified in the FILE-CONTROL paragraph is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "file-name-1", "text": "file-name-1 not specified in a FILE-CONTROL paragraph is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "file-name-2", "text": "file-name-2 not specified in a FILE-CONTROL paragraph is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-element", "text": "a file specified in the FILE-CONTROL paragraph of another source element, the containing program, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_6_4_3-2", "test-digest": "73a242ecce73e517", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1087-same-file-not-in-file-control", "test-digest": "6aae745d5f5566b0", "shows": ["file-name-2"], "how": "read", "reader": "opus"},

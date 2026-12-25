@@ -2,13 +2,14 @@
  "parts": [
   {"id": "reference", "text": "a) 1 a BY REFERENCE formal and an argument that Syntax rule 3 admits: BY REFERENCE", "observable": "yes", "restricts": "no"},
   {"id": "content", "text": "a) 2 a BY REFERENCE formal and another argument: BY CONTENT", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "b) a BY VALUE formal: BY VALUE", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "b) a BY VALUE formal: BY VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "identifier-content", "text": "a) 2 a BY REFERENCE formal and an identifier that does not meet Syntax rule 3: BY CONTENT", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "call_argument_of_a_by_value_parameter", "test-digest": "5c0641e57bfe8bce", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "call_argument_of_a_by_value_parameter", "test-digest": "5c0641e57bfe8bce", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "pb130_call_format2_bare", "test-digest": "25f26a18e99ff4d3", "shows": ["reference", "content"], "how": "read", "reader": "opus"},
-  {"test": "pb131_gr9_formal_mode", "test-digest": "f7d4a51c3f4a309b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3227_contained_own_name_shares_storage", "test-digest": "0d955d23337b1b90", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb3227_format2_keywordless_shares_storage", "test-digest": "dd15d87655820c30", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb131_gr9_formal_mode", "test-digest": "f7d4a51c3f4a309b", "shows": ["reference"], "how": "read", "reader": "opus"},
+  {"test": "pb238_call_format2_operands", "test-digest": "88b4d08d71d5669a", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb3227_contained_own_name_shares_storage", "test-digest": "0d955d23337b1b90", "shows": ["reference"], "how": "read", "reader": "opus"},
+  {"test": "pb3227_format2_keywordless_shares_storage", "test-digest": "dd15d87655820c30", "shows": ["reference"], "how": "read", "reader": "opus"},
   {"test": "pb3760_grouped_argument_before_boolean_argument", "test-digest": "815aaf149ca6d0d6", "shows": ["reference", "content"], "how": "read", "reader": "opus"},
-  {"test": "pb3760_literal_and_expression_arguments", "test-digest": "dcf1d41de507ec91", "shows": ["content", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb3760_literal_and_expression_arguments", "test-digest": "dcf1d41de507ec91", "shows": ["content", "value"], "how": "read", "reader": "opus"}]}

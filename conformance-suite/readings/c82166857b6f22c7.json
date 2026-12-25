@@ -1,5 +1,10 @@
 {"rule-digest": "c82166857b6f22c7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "yes"},
+  {"id": "format-5", "text": "the rule in format 5", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb184-group-value-strong-subject", "test-digest": "e9ea81a380e8981d", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-13_16_61_2-1-legal", "test-digest": "e08e91d5d1071015", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-strong-subject", "test-digest": "e9ea81a380e8981d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb184-group-value-strong-subject-ok", "test-digest": "29d3ca472260283d", "shows": [], "how": "read", "reader": "opus"}]}

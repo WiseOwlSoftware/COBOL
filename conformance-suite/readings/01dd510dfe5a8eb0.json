@@ -2,10 +2,13 @@
  "parts": [
   {"id": "class", "text": "Alphabet-name-1 may be specified only when the literals or identifiers specified in the THROUGH phrase are of class alphabetic, alphanumeric, or national", "observable": "yes", "restricts": "yes"},
   {"id": "national", "text": "If literal-3 or identifier-3 is of class national, alphabet-name-1 shall reference an alphabet that defines a national collating sequence", "observable": "yes", "restricts": "yes"},
-  {"id": "alphanumeric", "text": "otherwise, alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphanumeric", "text": "otherwise, alphabet-name-1 shall reference an alphabet that defines an alphanumeric collating sequence", "observable": "yes", "restricts": "yes"},
+  {"id": "alphabetic-identifier", "text": "identifiers of class alphabetic may stand with alphabet-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "national-identifier", "text": "identifier-3 of class national: an alphanumeric alphabet is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-literal", "text": "numeric literals with alphabet-name-1 are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_12_2-3", "test-digest": "32c7a92b618f16dc", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_9_12_2-3-legal", "test-digest": "c6ccb63975f414b3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_12_2-3-legal", "test-digest": "c6ccb63975f414b3", "shows": ["alphabetic-identifier"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_12_2-3-ok", "test-digest": "a433ff7f0c88f16c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_13_3-3", "test-digest": "7a50b6e69b33eac5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "evaluate_range_in_alphabet", "test-digest": "fdd8fc8897bf6a6b", "shows": [], "how": "read", "reader": "opus"},

@@ -1,7 +1,8 @@
 {"rule-digest": "9efe409dd8d0d0d2",
  "parts": [
   {"id": "return", "text": "the method terminates and control returns to the invoking statement", "observable": "yes", "restricts": "no"},
-  {"id": "returning", "text": "the RETURNING item is the result of the invocation", "observable": "yes", "restricts": "no"}],
+  {"id": "returning", "text": "the RETURNING item is the result of the invocation", "observable": "yes", "restricts": "no"},
+  {"id": "no-returning", "text": "a method without the RETURNING phrase returns to the invoking statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_18_4-4", "test-digest": "5f843a199471bc66", "shows": ["return", "returning"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8101_goback_in_method_global_range_returns", "test-digest": "811933d6506c1e27", "shows": ["return", "returning"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_18_4-4", "test-digest": "5f843a199471bc66", "shows": ["return", "returning"], "how": "read", "reader": "opus"},
+  {"test": "pb8101_goback_in_method_global_range_returns", "test-digest": "811933d6506c1e27", "shows": ["return", "returning"], "how": "read", "reader": "opus"}]}

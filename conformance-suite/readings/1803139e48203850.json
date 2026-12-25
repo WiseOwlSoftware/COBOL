@@ -4,7 +4,8 @@
   {"id": "index", "text": "nor a data item of class index", "observable": "yes", "restricts": "yes"},
   {"id": "message-tag", "text": "message-tag", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"}],
+  {"id": "pointer", "text": "or pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "group-not-strong", "text": "a typed group item that is not strongly typed may be referenced", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-14_9_1_3-1", "test-digest": "eead7af3c1b88eee", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr1-object", "test-digest": "8c59aef0199173cf", "shows": ["object"], "how": "read", "reader": "opus"},

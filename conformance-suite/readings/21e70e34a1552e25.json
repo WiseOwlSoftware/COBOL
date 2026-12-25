@@ -1,7 +1,8 @@
 {"rule-digest": "21e70e34a1552e25",
  "parts": [
   {"id": "data-name-1", "text": "data-name-1 (BYTE-LENGTH)", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name-2", "text": "data-name-2 (LENGTH)", "observable": "yes", "restricts": "yes"},
+  {"id": "later-subscript", "text": "a subscript after the first shall be a literal too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_10_3-3", "test-digest": "304d5a87e5adbf2a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-byte-length-data-name-subscript", "test-digest": "38e79e455bc40192", "shows": ["data-name-1"], "how": "read", "reader": "opus"},

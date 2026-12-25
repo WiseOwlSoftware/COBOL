@@ -1,7 +1,8 @@
 {"rule-digest": "ba18bc314ad9edef",
  "parts": [
-  {"id": "hides", "text": "a name defined in the method hides the one of the object definition", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "another method still refers to the object definition", "observable": "yes", "restricts": "no"}],
+  {"id": "hides", "text": "a name defined in the method refers there to the declaration in the method", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "another method still refers to the object definition", "observable": "yes", "restricts": "no"},
+  {"id": "inaccessible", "text": "the declaration in the containing object definition is inaccessible to this method", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-11_7_4-5", "test-digest": "db3707bd72152549", "shows": ["hides", "other"], "how": "read", "reader": "opus"},
   {"test": "g2002-gr-11-6-3-5-method-name-shadows-object", "test-digest": "17c9176c36f4660f", "shows": ["hides", "other"], "how": "read", "reader": "opus"}]}

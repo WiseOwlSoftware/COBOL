@@ -1,6 +1,7 @@
 {"rule-digest": "84d658abc19c09b1",
  "parts": [
   {"id": "same-name", "text": "equal if they reference the same message requestor or message server of the same name", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other."},
-  {"id": "null", "text": "equal if one is NULL and the other is NULL", "observable": "yes", "restricts": "no"}],
+  {"id": "null", "text": "equal if one is NULL and the other is NULL", "observable": "yes", "restricts": "no"},
+  {"id": "one-null", "text": "one is NULL and the other is not: not equal by that", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "message-tag-relation", "test-digest": "392c60318ce161b6", "shows": ["null"], "how": "read", "reader": "opus"}]}

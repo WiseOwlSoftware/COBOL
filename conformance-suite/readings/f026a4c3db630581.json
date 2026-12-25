@@ -1,5 +1,6 @@
 {"rule-digest": "f026a4c3db630581",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-display", "text": "a numeric item of usage display is not selected", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "format_presents_the_sign_ahead", "test-digest": "1de55d9f29e85d4f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

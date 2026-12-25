@@ -1,14 +1,16 @@
 {"rule-digest": "f28cd16ff37c6e49",
  "parts": [
-  {"id": "next", "text": "10 at the end of the file", "observable": "yes", "restricts": "no"},
+  {"id": "next-implied", "text": "10 at the end of the file, NEXT implied", "observable": "yes", "restricts": "no"},
+  {"id": "next-specified", "text": "10 at the end of the file, NEXT specified", "observable": "yes", "restricts": "no"},
   {"id": "previous", "text": "10 at the beginning of the file, for READ PREVIOUS", "observable": "yes", "restricts": "no"},
   {"id": "absent", "text": "10 for the first READ of an optional file that is absent", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_1_12_3-1", "test-digest": "ca18bdec38465e19", "shows": ["next"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["next"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12_3-1", "test-digest": "ca18bdec38465e19", "shows": ["next-implied"], "how": "read", "reader": "opus"},
+  {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["next-implied", "next-specified", "absent"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["next-implied"], "how": "read", "reader": "opus"},
   {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["absent"], "how": "read", "reader": "opus"},
-  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["next"], "how": "read", "reader": "opus"},
-  {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["next", "absent"], "how": "read", "reader": "opus"},
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["next-implied"], "how": "read", "reader": "opus"},
+  {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["next-implied", "absent"], "how": "read", "reader": "opus"},
   {"test": "pb344_read_previous_indexed_2023", "test-digest": "71cd07eaa77c2c0f", "shows": ["previous"], "how": "read", "reader": "opus"},
   {"test": "read_previous_at_the_beginning_10", "test-digest": "6d4410991210196a", "shows": ["previous"], "how": "read", "reader": "opus"},
   {"test": "w85_l1_open_optional_input_absent", "test-digest": "a8dd6b4cdf0fab79", "shows": ["absent"], "how": "read", "reader": "opus"}]}

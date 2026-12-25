@@ -3,6 +3,7 @@
   {"id": "states", "text": "a data item has an initial state and a last-used state", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "with a VALUE clause the initial state of a data item is that value", "observable": "yes", "restricts": "no"},
   {"id": "description", "text": "without a VALUE clause the initial state depends on the description of the item, as the initial capacity of a dynamic table does", "observable": "yes", "restricts": "no"},
+  {"id": "value-absent", "text": "without a VALUE clause an item of a class with an initial state of its own (a pointer: NULL) has that state", "observable": "yes", "restricts": "no"},
   {"id": "section", "text": "the section in which the data item is described: outside the working-storage and local-storage sections the initial value is not defined by the VALUE clause", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR2", "quote": "The initial value of the data items in the file section is undefined."},
   {"id": "connector", "text": "a file connector is not in an open mode in its initial state, and has a last-used state", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "the initial state of a screen item attribute depends on the description of the screen item", "observable": "implementor", "restricts": "no", "clause": "§2023:A.4.1", "quote": "This list identifies features, statements, formats (or parts of formats), clauses, or phrases that are optional."}],

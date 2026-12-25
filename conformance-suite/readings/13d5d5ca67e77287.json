@@ -1,7 +1,8 @@
 {"rule-digest": "13d5d5ca67e77287",
  "parts": [
   {"id": "data-name-1", "text": "the description of data-name-1 shall not contain a data item described with a USAGE OBJECT REFERENCE clause", "observable": "yes", "restricts": "yes"},
-  {"id": "subordinate", "text": "including its subordinate data items", "observable": "yes", "restricts": "yes"}],
+  {"id": "subordinate", "text": "including its subordinate data items", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "When the SAME AS clause is specified in the file section: in another section the object reference is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c27-same-as-file-objref-elementary", "test-digest": "0653771c3817ea3c", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "l1c27-same-as-file-objref-group", "test-digest": "a2fa76d1d744042c", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

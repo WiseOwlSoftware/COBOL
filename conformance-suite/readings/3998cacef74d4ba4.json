@@ -1,5 +1,10 @@
 {"rule-digest": "3998cacef74d4ba4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "own-record", "text": "an item of the record of the associated file is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-file", "text": "an item of the record of another file is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "an item outside the file section is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb699-relative-key-in-record-entry-only", "test-digest": "89a29556ac2877ef", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-12_4_5_13_3-3", "test-digest": "78503b0472933ac0", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "pb5602-relative-key-file-status-subscripted-2002", "test-digest": "73ffdc0277a2e6d1", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "pb699-relative-key-in-record-entry-only", "test-digest": "89a29556ac2877ef", "shows": ["own-record"], "how": "read", "reader": "opus"},
+  {"test": "pb699-relative-key-in-record-entry-only-control", "test-digest": "7f14f50044df402a", "shows": ["outside"], "how": "read", "reader": "opus"}]}

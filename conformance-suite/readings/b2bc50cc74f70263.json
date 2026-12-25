@@ -1,7 +1,9 @@
 {"rule-digest": "b2bc50cc74f70263",
  "parts": [
   {"id": "seven", "text": "an OCCURS clause may be subordinate to another one as long as at most seven subscripts are required", "observable": "yes", "restricts": "no"},
-  {"id": "eight", "text": "one that makes eight subscripts necessary is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "eight", "text": "one that makes eight subscripts necessary is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "report-seven", "text": "format 3: seven levels are accepted in a report group", "observable": "yes", "restricts": "no"},
+  {"id": "report-eight", "text": "format 3: eight levels are refused in a report group", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_36_2-9", "test-digest": "bfd0ae2759d55de3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["seven"], "how": "read", "reader": "opus"},

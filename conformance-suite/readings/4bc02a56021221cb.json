@@ -4,7 +4,8 @@
   {"id": "linkage", "text": "it is in the linkage section", "observable": "yes", "restricts": "yes"},
   {"id": "based", "text": "no BASED clause", "observable": "yes", "restricts": "yes"},
   {"id": "redefines", "text": "no REDEFINES clause in its own entry", "observable": "yes", "restricts": "yes"},
-  {"id": "77", "text": "a level 77 entry is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "77", "text": "a level 77 entry is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_1_2-5", "test-digest": "535729e371254b13", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_2_2-5", "test-digest": "c1d779816d6d9c99", "shows": ["77"], "how": "read", "reader": "opus"},

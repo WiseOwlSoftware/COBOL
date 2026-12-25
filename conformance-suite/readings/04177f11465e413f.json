@@ -1,5 +1,6 @@
 {"rule-digest": "04177f11465e413f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "in a main program the phrase decides between error and normal termination", "observable": "yes", "restricts": "no"},
+  {"id": "called", "text": "in a called program the ERROR phrase gives no error termination", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "goback_with_error", "test-digest": "158eb4bccd6be50a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "goback_with_error", "test-digest": "158eb4bccd6be50a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

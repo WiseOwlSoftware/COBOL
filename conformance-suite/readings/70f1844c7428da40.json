@@ -3,7 +3,8 @@
   {"id": "not-elsewhere", "text": "Data-name-1 shall not be defined elsewhere in the source element", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "not as data-name-1 of another VARYING clause of a subordinate entry", "observable": "yes", "restricts": "yes"},
   {"id": "reuse", "text": "it may be data-name-1 of another VARYING clause of an entry that is not subordinate", "observable": "yes", "restricts": "no"},
-  {"id": "reference-within", "text": "a reference to data-name-1 outside the current entry and its subordinate entries is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "reference-within", "text": "a reference to data-name-1 outside the current entry and its subordinate entries is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-subordinate", "text": "a reference in an entry subordinate to the current entry is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_62_2-2", "test-digest": "acd45d69c77ae176", "shows": ["reuse"], "how": "read", "reader": "opus"},
   {"test": "pb1306-varying-counter-referenced-outside-its-entry", "test-digest": "c30203fc49c5415d", "shows": ["reference-within"], "how": "read", "reader": "opus"},

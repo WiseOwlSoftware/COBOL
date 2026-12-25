@@ -2,8 +2,14 @@
  "parts": [
   {"id": "boolean", "text": "The KEY phrase shall not be specified for a data item of class boolean.", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "The KEY phrase shall not be specified for a data item of class object.", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer", "text": "The KEY phrase shall not be specified for a data item of class pointer.", "observable": "yes", "restricts": "yes"}],
+  {"id": "pointer", "text": "The KEY phrase shall not be specified for a data item of class pointer.", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_16_36_2-8-legal", "test-digest": "21c2385e4d7871d7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-class-boolean", "test-digest": "984d4ff9e47ad2b5", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-class-boolean-control", "test-digest": "cf9fae7dd10be9ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-class-object", "test-digest": "a75dab9d79ccf394", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-key-class-pointer", "test-digest": "53a1e7e89e3ca96f", "shows": ["pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-key-class-object-control", "test-digest": "37b7d240247d0300", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-class-pointer", "test-digest": "53a1e7e89e3ca96f", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-class-pointer-control", "test-digest": "85dfa688a96e1160", "shows": [], "how": "read", "reader": "opus"}]}

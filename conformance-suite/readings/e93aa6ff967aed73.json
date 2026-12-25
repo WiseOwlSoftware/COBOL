@@ -12,7 +12,9 @@
   {"id": "f4-no-to", "text": "the TO phrase left out", "observable": "yes", "restricts": "no"},
   {"id": "f4-no-initialized", "text": "INITIALIZED left out", "observable": "yes", "restricts": "no"},
   {"id": "f4-no-keys", "text": "no KEY and no INDEXED phrase in format 4", "observable": "yes", "restricts": "no"},
-  {"id": "words-left-out", "text": "the optional words TIMES, ON, KEY, IS, BY and IN left out", "observable": "yes", "restricts": "no"}],
+  {"id": "words-left-out", "text": "the optional words TIMES, ON, KEY, IS, BY and IN left out", "observable": "yes", "restricts": "no"},
+  {"id": "f2-by", "text": "format 2: BY written after INDEXED", "observable": "yes", "restricts": "no"},
+  {"id": "f3-no-on", "text": "format 3: ON left out after DEPENDING", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-FMT-13_18_38_1-2", "test-digest": "a8429b27fb2e632a", "shows": ["keys", "indexed", "dynamic", "words-left-out"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_38_2", "test-digest": "199bb3e2ff56f138", "shows": ["fixed", "depending"], "how": "read", "reader": "opus"},

@@ -2,13 +2,15 @@
  "parts": [
   {"id": "call", "text": "after a CALL the result is in the RETURNING item", "observable": "yes", "restricts": "no"},
   {"id": "invoke", "text": "after an INVOKE likewise", "observable": "yes", "restricts": "no"},
-  {"id": "function", "text": "a function-identifier's result is in the temporary it references", "observable": "yes", "restricts": "no"},
-  {"id": "inline", "text": "so is an inline invocation's", "observable": "yes", "restricts": "no"}],
+  {"id": "function", "text": "the result of a function-identifier is in the temporary it references", "observable": "yes", "restricts": "no"},
+  {"id": "inline", "text": "so is that of an inline invocation", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "the result becomes available after the activated element returns, not before", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_4-3", "test-digest": "4dc213147131da78", "shows": ["inline"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_4-p1", "test-digest": "4ba1b9a18497a43b", "shows": ["function"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_5_5-p2", "test-digest": "91a63af661f6d1a2", "shows": ["call"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_6_4-3", "test-digest": "84cce72afc0f6ab0", "shows": ["inline"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["call", "invoke"], "how": "read", "reader": "sonnet"},
-  {"test": "pb9174_result_count_of_another_description", "test-digest": "100b380ca9c1f7cb", "shows": ["inline"], "how": "read", "reader": "sonnet"},
-  {"test": "pb9207_function_pointer_result_content", "test-digest": "6a866c660eb0c681", "shows": ["function"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_4-3", "test-digest": "4dc213147131da78", "shows": ["inline"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_4-5", "test-digest": "2ec10e14b4adaf00", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_4-p1", "test-digest": "4ba1b9a18497a43b", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_5-p2", "test-digest": "91a63af661f6d1a2", "shows": ["call"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_4-3", "test-digest": "84cce72afc0f6ab0", "shows": ["inline"], "how": "read", "reader": "opus"},
+  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["call", "invoke", "inline"], "how": "read", "reader": "opus"},
+  {"test": "pb9174_result_count_of_another_description", "test-digest": "100b380ca9c1f7cb", "shows": ["inline"], "how": "read", "reader": "opus"},
+  {"test": "pb9207_function_pointer_result_content", "test-digest": "6a866c660eb0c681", "shows": ["function"], "how": "read", "reader": "opus"}]}

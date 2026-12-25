@@ -1,7 +1,8 @@
 {"rule-digest": "8de249e8b146ff14",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "last-byte", "text": "a counter in the last byte of the record of the table is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a counter within the bytes of the table is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "last-byte", "text": "a counter in the last byte of the record of the table is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "after-the-record", "text": "a counter past the last byte of the record of the table is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_38_3-20", "test-digest": "2fc9b9078da7ecf7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-inside-range", "test-digest": "80f3c115b162b9b6", "shows": ["rule"], "how": "read", "reader": "opus"},

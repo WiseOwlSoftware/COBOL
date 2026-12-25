@@ -4,7 +4,11 @@
   {"id": "function", "text": "a second SELECT clause of the file-name in the same function", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "a second SELECT clause of the file-name in the same object", "observable": "yes", "restricts": "yes"},
   {"id": "program", "text": "a second SELECT clause of the file-name in the same program", "observable": "yes", "restricts": "yes"},
-  {"id": "other-element", "text": "the same file-name in the SELECT clauses of two source elements is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "other-element", "text": "the same file-name in the SELECT clauses of two source elements is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "two SELECT clauses of format 1", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "two SELECT clauses of format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "two SELECT clauses of format 4", "observable": "yes", "restricts": "yes"},
+  {"id": "class-halves", "text": "the same file-name in the factory and in the object of one class is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-SR-12_4_4_2-2", "test-digest": "61cbfb470c65b0e9", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-12_4_4_2-2-2", "test-digest": "188777bb59d57672", "shows": ["object"], "how": "read", "reader": "opus"},

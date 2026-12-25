@@ -12,7 +12,8 @@
   {"id": "class-pointer", "text": "e) A data item of the class pointer", "observable": "yes", "restricts": "yes"},
   {"id": "any-length", "text": "f) A data item described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "strong-type", "text": "g) A type declaration described with the STRONG phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "strong-group", "text": "g) or a group item subordinate to such a type declaration", "observable": "yes", "restricts": "yes"}],
+  {"id": "strong-group", "text": "g) or a group item subordinate to such a type declaration", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-dde-cd-condition-name-associations", "test-digest": "4c51e3c368bd7ebf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-dde-cd-condition-name-associations-ws", "test-digest": "8aaa6f430edc1351", "shows": ["any-entry"], "how": "read", "reader": "opus"},

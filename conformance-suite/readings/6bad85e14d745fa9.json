@@ -1,8 +1,9 @@
 {"rule-digest": "6bad85e14d745fa9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "own", "text": "Data-name-1 shall not be subject to any OCCURS clauses: one in its own entry, named without a subscript", "observable": "yes", "restricts": "yes", "open-at": ["SR-13.18.49.3-1"], "clause": "§2023:13.18.49.3 SR5", "quote": "The description of data-name-1 shall not contain an OCCURS clause", "reason": "for SAME AS that form breaks SR5 as well, whose row shows it"},
+  {"id": "superior", "text": "Data-name-1 shall not be subject to any OCCURS clauses: one in the entry of a group that holds it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2023-file-status-occurs", "test-digest": "f0625f51135fa662", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb205-control-operand-subscripted", "test-digest": "abd08044c6f24cc8", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb354-relative-key-occurs", "test-digest": "9299e60e2875a44b", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "same-as-data-name-1-subject-to-occurs", "test-digest": "ce7464fa17b13f22", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2023-file-status-occurs", "test-digest": "f0625f51135fa662", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb205-control-operand-subscripted", "test-digest": "abd08044c6f24cc8", "shows": ["superior"], "how": "read", "reader": "opus"},
+  {"test": "pb354-relative-key-occurs", "test-digest": "9299e60e2875a44b", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "same-as-data-name-1-subject-to-occurs", "test-digest": "ce7464fa17b13f22", "shows": ["superior"], "how": "read", "reader": "opus"}]}

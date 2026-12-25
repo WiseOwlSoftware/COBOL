@@ -10,4 +10,4 @@
   {"test": "pb344_use_mode_invalid_key_2023", "test-digest": "dd8fa4aa1a627692", "shows": ["absent-file"], "how": "read", "reader": "opus"},
   {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["absent-file", "sequential"], "how": "read", "reader": "opus"},
   {"test": "pb357_start_length_not_integer", "test-digest": "0e1dafdd22cb7522", "shows": ["length"], "how": "read", "reader": "opus"},
-  {"test": "pb4597_relative_key_zero_23", "test-digest": "b32a718e6da9c9bd", "shows": ["absent-record"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4597_relative_key_zero_23", "test-digest": "b32a718e6da9c9bd", "shows": [], "how": "read", "reader": "opus"}]}

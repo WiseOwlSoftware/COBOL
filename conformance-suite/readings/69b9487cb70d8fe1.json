@@ -2,7 +2,8 @@
  "parts": [
   {"id": "identifier-2", "text": "Identifier-2 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "identifier-3", "text": "Identifier-3 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-4", "text": "Identifier-4 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-4", "text": "Identifier-4 shall not be described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_4_2-10", "test-digest": "bc8daa743d95b4b9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14anycon", "test-digest": "85f252e731950342", "shows": ["identifier-4"], "how": "read", "reader": "opus"},

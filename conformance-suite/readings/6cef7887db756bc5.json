@@ -1,7 +1,8 @@
 {"rule-digest": "6cef7887db756bc5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "to-user", "text": "the number is communicated from the mass storage control system to the program in data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "from-user", "text": "the number the program sets in data-name-1 reaches the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_read_relative_key_moved", "test-digest": "e0073fddd57dfeea", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb4454_global_file_operand_under_unnamed_root", "test-digest": "c388ddeac9b427fc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_read_relative_key_moved", "test-digest": "e0073fddd57dfeea", "shows": ["to-user"], "how": "read", "reader": "opus"},
+  {"test": "pb4454_global_file_operand_beside_intermediate_same_name", "test-digest": "d4d8363dcd7b1637", "shows": ["to-user"], "how": "read", "reader": "opus"},
+  {"test": "pb4454_global_file_operand_under_unnamed_root", "test-digest": "c388ddeac9b427fc", "shows": [], "how": "read", "reader": "opus"}]}

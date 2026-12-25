@@ -13,7 +13,8 @@
   {"id": "any-length", "text": "f) A data item described with the ANY LENGTH clause", "observable": "yes", "restricts": "yes"},
   {"id": "strong-type", "text": "g) A type declaration described with the STRONG phrase", "observable": "yes", "restricts": "yes"},
   {"id": "strong-group", "text": "g) or a group item subordinate to such a type declaration", "observable": "yes", "restricts": "yes"},
-  {"id": "variable-length-group", "text": "h) A variable-length group", "observable": "yes", "restricts": "yes"}],
+  {"id": "variable-length-group", "text": "h) A variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb488-cond-var-alphanumeric-group-usage", "test-digest": "202f599d77823a93", "shows": ["group-usage"], "how": "read", "reader": "opus"},
   {"test": "pb488-cond-var-alphanumeric-group-usage-ok", "test-digest": "b99781cae0c0c301", "shows": [], "how": "read", "reader": "opus"},

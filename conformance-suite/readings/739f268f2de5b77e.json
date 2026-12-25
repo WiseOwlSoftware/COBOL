@@ -1,10 +1,10 @@
 {"rule-digest": "739f268f2de5b77e",
  "parts": [
   {"id": "a", "text": "If data-name-1 is specified, by the content of the data item referenced by data-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "b", "text": "If data-name-1 is not specified, by the value that would have been moved into the data item referenced by data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "If data-name-1 is not specified, by the value that would have been moved into it", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "If the number of bytes determined as above is zero, the record is a zero-length item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb339_into_current_record_2002", "test-digest": "c91a4bc17ff47662", "shows": ["a", "b"], "how": "read", "reader": "opus"},
   {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["a", "b"], "how": "read", "reader": "opus"},
-  {"test": "pb5785_read_into_varying_depending_larger_2023", "test-digest": "f11cbbba08f31249", "shows": ["a"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb721_zero_length_record", "test-digest": "0330d44ed52415c2", "shows": ["zero"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5785_read_into_varying_depending_larger_2023", "test-digest": "f11cbbba08f31249", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "pb721_zero_length_record", "test-digest": "0330d44ed52415c2", "shows": [], "how": "read", "reader": "opus"}]}

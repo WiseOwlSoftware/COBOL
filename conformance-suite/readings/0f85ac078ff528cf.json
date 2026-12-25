@@ -3,10 +3,11 @@
   {"id": "kind", "text": "an alphanumeric or national literal", "observable": "yes", "restricts": "yes"},
   {"id": "single", "text": "of a single character", "observable": "yes", "restricts": "yes"},
   {"id": "figurative", "text": "not a figurative constant", "observable": "yes", "restricts": "yes"},
-  {"id": "hexadecimal", "text": "not a hexadecimal literal", "observable": "yes", "restricts": "yes"}],
+  {"id": "hexadecimal", "text": "not a hexadecimal literal", "observable": "yes", "restricts": "yes"},
+  {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "currency-symbol-figurative-constant", "test-digest": "b59de8de2e31ffbb", "shows": ["figurative"], "how": "read", "reader": "opus"},
-  {"test": "pb5707-currency-picture-symbol-national-literal-8", "test-digest": "baeda53e1e17fbbe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5707-currency-picture-symbol-national-literal-8", "test-digest": "baeda53e1e17fbbe", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "pb60_currency_sign_set", "test-digest": "f3a09e3f99576ed9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7726-picture-symbol-of-two-characters", "test-digest": "0db7a5bbc9f82993", "shows": ["single"], "how": "read", "reader": "opus"},
   {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": [], "how": "read", "reader": "opus"},

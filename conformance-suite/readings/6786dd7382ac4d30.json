@@ -4,7 +4,9 @@
   {"id": "b", "text": "no other asked while it is open elsewhere", "observable": "yes", "restricts": "no"},
   {"id": "c", "text": "I-O or EXTEND asked while it is open elsewhere with read only", "observable": "yes", "restricts": "no"},
   {"id": "d", "text": "read only asked while it is open elsewhere for I-O or EXTEND", "observable": "yes", "restricts": "no"},
-  {"id": "e", "text": "OUTPUT asked while it is open elsewhere", "observable": "yes", "restricts": "no"}],
+  {"id": "e", "text": "OUTPUT asked while it is open elsewhere", "observable": "yes", "restricts": "no"},
+  {"id": "no-conflict", "text": "no 61 when the file is open elsewhere in a manner that does not conflict", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_8-1", "test-digest": "9d576795d7cfbb49", "shows": ["a", "b", "c", "d", "e"], "how": "read", "reader": "opus"},
-  {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["a"], "how": "read", "reader": "opus"}]}
+  {"test": "pb321_table19_open_arbitration", "test-digest": "3dd4686176ca71f9", "shows": ["a", "b", "e", "no-conflict"], "how": "read", "reader": "opus"},
+  {"test": "pb771_keyed_file_lock_2002", "test-digest": "0e727ac0383866b6", "shows": ["a", "no-conflict"], "how": "read", "reader": "opus"}]}

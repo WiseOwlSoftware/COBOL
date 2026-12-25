@@ -1,5 +1,7 @@
 {"rule-digest": "d98764813300d7ff",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "clause", "text": "a program that has the ENTRY-CONVENTION clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2call04_default_entry_convention", "test-digest": "c5af916ef18bb635", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2call04_default_entry_convention", "test-digest": "c5af916ef18bb635", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb232_entry_convention_cobol", "test-digest": "04b1728a8b5283e9", "shows": ["clause"], "how": "read", "reader": "opus"}]}

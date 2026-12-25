@@ -6,7 +6,7 @@
  "pairs": [
   {"test": "2002-GR-13_4_3-1", "test-digest": "f5659db05c95723a", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "SR-13_5_3-1", "test-digest": "67e27efa2bbfbc7f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "c13d-working-storage-in-interface", "test-digest": "dfa20ca079e3bfb3", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "c13d-working-storage-in-interface", "test-digest": "dfa20ca079e3bfb3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-working-storage-in-interface-control", "test-digest": "f79c80db9a787f79", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-working-storage-in-method", "test-digest": "2426fa507387ada9", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "c13d-working-storage-in-method-control", "test-digest": "086d1f9cbd903309", "shows": [], "how": "read", "reader": "opus"},

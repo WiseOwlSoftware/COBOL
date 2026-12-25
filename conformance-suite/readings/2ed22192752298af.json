@@ -1,13 +1,14 @@
 {"rule-digest": "2ed22192752298af",
  "parts": [
-  {"id": "permitted", "text": "a plain file may stand in a file-area, a record-area and one or more sort-merge-area format SAME clauses", "observable": "yes", "restricts": "no"},
+  {"id": "permitted", "text": "a plain file may stand in one file-area, in one record-area and in one sort-merge-area format SAME clause", "observable": "yes", "restricts": "no"},
+  {"id": "several-sort-areas", "text": "it may stand in more than one sort-merge-area format SAME clause", "observable": "yes", "restricts": "no"},
   {"id": "file-area", "text": "it may not stand in two file-area format clauses", "observable": "yes", "restricts": "yes"},
   {"id": "record-area", "text": "it may not stand in two record-area format clauses", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-12_4_6_4_3-7", "test-digest": "c01dfc70f472858c", "shows": ["permitted"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1087-same-plain-file-two-file-areas", "test-digest": "85f60940b5e2589d", "shows": ["file-area"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1087-same-plain-file-two-file-areas-control", "test-digest": "d49e9bf2e03d54a2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1087-same-plain-file-two-record-areas", "test-digest": "0ee205b69a9684b0", "shows": ["record-area"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1087-same-plain-file-two-record-areas-control", "test-digest": "495f64619fce1a03", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1087_same_clauses_legal", "test-digest": "ffc1d4cc03339c79", "shows": ["permitted"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "SR-12_4_6_4_3-7", "test-digest": "c01dfc70f472858c", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-plain-file-two-file-areas", "test-digest": "85f60940b5e2589d", "shows": ["file-area"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-plain-file-two-file-areas-control", "test-digest": "d49e9bf2e03d54a2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-plain-file-two-record-areas", "test-digest": "0ee205b69a9684b0", "shows": ["record-area"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-plain-file-two-record-areas-control", "test-digest": "495f64619fce1a03", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1087_same_clauses_legal", "test-digest": "ffc1d4cc03339c79", "shows": ["permitted", "several-sort-areas"], "how": "read", "reader": "opus"}]}

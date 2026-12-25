@@ -3,7 +3,8 @@
   {"id": "format-2", "text": "a clause of format 1 alone is refused for a relative file", "observable": "yes", "restricts": "yes"},
   {"id": "indexed-record", "text": "For an indexed file, one or more record description entries shall be associated with the file description entry", "observable": "yes", "restricts": "yes"},
   {"id": "format-2-indexed", "text": "and for an indexed file", "observable": "yes", "restricts": "yes"},
-  {"id": "accepted", "text": "a relative and an indexed file with the clauses of format 2", "observable": "yes", "restricts": "no"}],
+  {"id": "accepted", "text": "a relative and an indexed file with the clauses of format 2", "observable": "yes", "restricts": "no"},
+  {"id": "relative-no-record", "text": "a relative file may have no record description entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "fd-indexed-without-a-record", "test-digest": "40d08e0427db86be", "shows": ["indexed-record"], "how": "read", "reader": "opus"},
   {"test": "fd-indexed-without-a-record-ok", "test-digest": "896d8bae1d5be137", "shows": ["accepted"], "how": "read", "reader": "opus"},
@@ -14,5 +15,5 @@
   {"test": "g85_f17_08", "test-digest": "cd8698384b05e286", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "pb1238-fd-linage-relative", "test-digest": "fb7949fdf2958504", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "pb1238-fd-linage-relative-ok", "test-digest": "b7a3dd2ae6b7648d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["relative-no-record"], "how": "read", "reader": "opus"},
   {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

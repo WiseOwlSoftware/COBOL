@@ -23,7 +23,10 @@
   {"id": "bit-group", "text": "b) a bit group item matches an elementary bit data item of the same number of boolean positions", "observable": "yes", "restricts": "no"},
   {"id": "national-group", "text": "c) a national group item matches an elementary national data item of the same number of character positions", "observable": "yes", "restricts": "no"},
   {"id": "any-length-formal", "text": "d) the length of a formal parameter with ANY LENGTH matches the length of the argument", "observable": "yes", "restricts": "no"},
-  {"id": "any-length-argument", "text": "e) If the argument is described with ANY LENGTH, the formal parameter shall be so described", "observable": "yes", "restricts": "yes"}],
+  {"id": "any-length-argument", "text": "e) If the argument is described with ANY LENGTH, the formal parameter shall be so described", "observable": "yes", "restricts": "yes"},
+  {"id": "bit-group-other-number", "text": "b) a bit group item and an elementary bit data item of another number of boolean positions do not match", "observable": "yes", "restricts": "yes"},
+  {"id": "national-group-other-number", "text": "c) a national group item and an elementary national data item of another number of character positions do not match", "observable": "yes", "restricts": "yes"},
+  {"id": "group-against-another-usage", "text": "b) and c) a bit or national group item does not match an elementary item of another usage", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_8_1_2_1-L2_2-3", "test-digest": "888a655c3c3c3af6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_8_1_2_1-L2_2-3-control", "test-digest": "d0222fd80769abe6", "shows": [], "how": "read", "reader": "opus"},

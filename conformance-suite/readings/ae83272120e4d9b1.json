@@ -1,7 +1,9 @@
 {"rule-digest": "ae83272120e4d9b1",
  "parts": [
   {"id": "all-operands", "text": "the composite is determined by using all of the operands, the quotient of the REMAINDER phrase too", "observable": "yes", "restricts": "yes"},
-  {"id": "remainder-excluded", "text": "the data item that follows the word REMAINDER is not in the composite", "observable": "yes", "restricts": "no"}],
+  {"id": "remainder-excluded", "text": "the data item that follows the word REMAINDER is not in the composite", "observable": "yes", "restricts": "no"},
+  {"id": "divisor", "text": "the divisor is one of the operands of the composite", "observable": "yes", "restricts": "yes"},
+  {"id": "native-only", "text": "when native arithmetic is not in effect this rule sets no composite", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "divide-composite-with-the-quotient", "test-digest": "781383b40a9e526a", "shows": ["all-operands"], "how": "read", "reader": "opus"},
   {"test": "divide_composite_without_remainder", "test-digest": "9d58b8be92c6d3e8", "shows": ["remainder-excluded"], "how": "read", "reader": "opus"},

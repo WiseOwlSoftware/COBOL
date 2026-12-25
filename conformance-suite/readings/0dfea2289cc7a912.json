@@ -2,7 +2,8 @@
  "parts": [
   {"id": "record-clause", "text": "a) a RECORD clause shall be specified in the file description entry", "observable": "yes", "restricts": "yes"},
   {"id": "file-from", "text": "b) a FILE phrase specifying file-name-1 and the FROM phrase shall be specified on all WRITE and REWRITE statements associated with the file", "observable": "yes", "restricts": "yes"},
-  {"id": "into", "text": "c) an INTO phrase shall be specified on all READ statements associated with the file", "observable": "yes", "restricts": "yes"}],
+  {"id": "into", "text": "c) an INTO phrase shall be specified on all READ statements associated with the file", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "the rule holds for a relative file (FORMATS 1 AND 2)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_3_4_2-3", "test-digest": "29f2ee04f72d01aa", "shows": [], "how": "read", "reader": "opus"},
   {"test": "fd-rewrite-file-without-from", "test-digest": "e1557da4fff476d2", "shows": ["file-from"], "how": "read", "reader": "opus"},

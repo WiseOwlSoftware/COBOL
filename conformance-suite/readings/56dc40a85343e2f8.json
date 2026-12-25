@@ -1,6 +1,7 @@
 {"rule-digest": "56dc40a85343e2f8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "computation", "text": "conversion for purposes of computation takes place automatically", "observable": "yes", "restricts": "no"},
+  {"id": "comparison", "text": "the conversion in a comparison", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_50_3-7", "test-digest": "c1214505aad4c9aa", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1_sign_signed_item_conversion", "test-digest": "9240e26be6324ac8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_50_3-7", "test-digest": "c1214505aad4c9aa", "shows": ["computation"], "how": "read", "reader": "opus"},
+  {"test": "l1_sign_signed_item_conversion", "test-digest": "9240e26be6324ac8", "shows": ["computation", "comparison"], "how": "read", "reader": "opus"}]}

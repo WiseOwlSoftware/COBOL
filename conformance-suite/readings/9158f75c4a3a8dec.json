@@ -3,7 +3,8 @@
   {"id": "literal", "text": "If literal-4 is specified", "observable": "yes", "restricts": "yes"},
   {"id": "name", "text": "If literal-4 is not specified", "observable": "yes", "restricts": "yes"},
   {"id": "class", "text": "the property of a class that the paragraph declares", "observable": "yes", "restricts": "no"},
-  {"id": "interface", "text": "the property of an interface that the paragraph declares", "observable": "yes", "restricts": "no"}],
+  {"id": "interface", "text": "the property of an interface that the paragraph declares", "observable": "yes", "restricts": "no"},
+  {"id": "not-declared", "text": "the property of a class that this paragraph does not declare is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_3_8_3-16", "test-digest": "77722963da7bf8d8", "shows": ["class"], "how": "read", "reader": "opus"},
   {"test": "g2023-repository-property-literal-names-nothing", "test-digest": "ad14c67c5b0d7b68", "shows": ["literal"], "how": "read", "reader": "opus"},

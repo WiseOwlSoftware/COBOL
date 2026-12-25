@@ -1,5 +1,7 @@
 {"rule-digest": "1e50911839b5eccd",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "implied", "text": "a group whose GROUP-USAGE is implied is no alphanumeric group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_27_3-3", "test-digest": "498797f0a559998c", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_27_3-3", "test-digest": "498797f0a559998c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2-gu-bit-group-ws-and-cd", "test-digest": "fdd72e70a93e64e3", "shows": ["implied"], "how": "read", "reader": "opus"}]}

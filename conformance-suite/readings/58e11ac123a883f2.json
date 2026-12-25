@@ -4,8 +4,11 @@
   {"id": "index-from", "text": "class index in the entry of the FROM identifier", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "class object", "observable": "yes", "restricts": "yes"},
   {"id": "pointer", "text": "class pointer", "observable": "yes", "restricts": "yes"},
-  {"id": "message-tag", "text": "class message-tag", "observable": "yes", "restricts": "yes"}],
+  {"id": "message-tag", "text": "class message-tag", "observable": "yes", "restricts": "yes"},
+  {"id": "without-format", "text": "an item of these classes in the record of a file without FORMAT: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_24_3-3", "test-digest": "cf8670f60c22de30", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-format-clause-legal", "test-digest": "4254cb9d04da3fb8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-format-index-item-in-record-flagged", "test-digest": "d01f7d6f458eb222", "shows": ["index-record"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-index-item-in-rewrite-from-flagged", "test-digest": "924a5b9a15bcb978", "shows": ["index-from"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-index-item-in-write-from-flagged", "test-digest": "d22e58a04eb248d3", "shows": ["index-from"], "how": "read", "reader": "opus"},

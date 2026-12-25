@@ -3,7 +3,10 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "bit", "text": "the group is a bit group item", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.38.3", "quote": "The KEY phrase shall not be specified for a data item of class boolean, message-tag, object, or pointer."},
   {"id": "national", "text": "the group is a national group item", "observable": "yes", "restricts": "yes"},
-  {"id": "strong", "text": "the group is a strongly-typed group item", "observable": "yes", "restricts": "yes"}],
+  {"id": "strong", "text": "the group is a strongly-typed group item", "observable": "yes", "restricts": "yes"},
+  {"id": "outer-table", "text": "an OCCURS group above the entry does not matter", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "a key under a group with an OCCURS clause is refused, in an occurs-depending table (format 2)", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "a key under a group with an OCCURS clause is refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes", "open-at": ["2002"], "clause": "§2002:13.16.36.3 GR7", "quote": "The value of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the entry.", "reason": "The dynamic-capacity table (format 4) is of 2014. At 2002 a table whose number of occurrences varies is of format 2, and rules 3 to 8 stand under FORMATS 1 AND 2."}],
  "pairs": [
   {"test": "c13d-occurs-key-under-occurs-group", "test-digest": "f84b5d27566b2706", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-key-under-occurs-group-control", "test-digest": "4f715e36be7ad4a4", "shows": [], "how": "read", "reader": "opus"},

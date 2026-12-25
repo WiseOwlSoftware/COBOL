@@ -3,7 +3,9 @@
   {"id": "heading", "text": "Following CONTROL HEADING, may be omitted only if the CONTROL clause contains exactly one operand", "observable": "yes", "restricts": "yes"},
   {"id": "footing", "text": "Following CONTROL FOOTING, may be omitted only if the CONTROL clause contains exactly one operand", "observable": "yes", "restricts": "yes"},
   {"id": "heading-ok", "text": "with one operand it may be omitted after CONTROL HEADING", "observable": "yes", "restricts": "no"},
-  {"id": "footing-ok", "text": "with one operand it may be omitted after CONTROL FOOTING", "observable": "yes", "restricts": "no"}],
+  {"id": "footing-ok", "text": "with one operand it may be omitted after CONTROL FOOTING", "observable": "yes", "restricts": "no"},
+  {"id": "final-ok", "text": "FINAL may be omitted when it is the one operand of the CONTROL clause", "observable": "yes", "restricts": "no"},
+  {"id": "no-operand", "text": "without a CONTROL clause, no operand, it may not be omitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13r-type-report-operand-footing-omitted-flagged", "test-digest": "c4a6e840ef56becf", "shows": ["footing"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operand-heading-omitted-flagged", "test-digest": "3f1db2db02dc7423", "shows": ["heading"], "how": "read", "reader": "opus"},

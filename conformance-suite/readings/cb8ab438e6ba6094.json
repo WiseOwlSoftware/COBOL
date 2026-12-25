@@ -1,7 +1,8 @@
 {"rule-digest": "cb8ab438e6ba6094",
  "parts": [
   {"id": "places", "text": "the section stands in a program definition, a function definition and a method definition of a class", "observable": "yes", "restricts": "no"},
-  {"id": "elsewhere", "text": "and in no other definition: not in a factory or an instance definition", "observable": "yes", "restricts": "yes"}],
+  {"id": "elsewhere", "text": "and in no other definition: not in a factory or an instance definition", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "not in a method definition that an interface definition contains", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_6_3-1", "test-digest": "0bb7fad3f649101f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "factory-definition-data-section-control", "test-digest": "16e3052b40d4f385", "shows": [], "how": "read", "reader": "opus"},

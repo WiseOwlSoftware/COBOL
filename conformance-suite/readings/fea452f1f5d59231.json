@@ -1,9 +1,11 @@
 {"rule-digest": "fea452f1f5d59231",
  "parts": [
-  {"id": "impl", "text": "whether and how execution continues with checking off is the implementor's", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.3", "quote": "the implementor defines whether or not execution will continue, how it will continue, and how any receiving operands are affected"},
-  {"id": "rollback", "text": "a fatal condition for a file under APPLY COMMIT executes ROLLBACK unconditionally when checking is not enabled", "observable": "yes", "restricts": "no"}],
+  {"id": "impl", "text": "whether and how execution continues with checking off", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.13.1.3", "quote": "the implementor defines whether or not execution will continue, how it will continue, and how any receiving operands are affected"},
+  {"id": "rollback", "text": "a fatal condition for a file of an active APPLY COMMIT clause executes a ROLLBACK", "observable": "yes", "restricts": "no"},
+  {"id": "enabled", "text": "not when checking is enabled", "observable": "yes", "restricts": "no"},
+  {"id": "other-file", "text": "not for a file outside the clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb3542_item8_before_resume_at_procedure", "test-digest": "2bdd3818a9ae95ee", "shows": ["rollback"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3543_item8_not_with_checking_enabled", "test-digest": "6cbac7c6a865e361", "shows": ["rollback"], "how": "read", "reader": "sonnet"},
-  {"test": "pb6298_raise_fatal_unchecked_raises_no_condition", "test-digest": "72b40bdd277f70fb", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb77_move_past_the_carrier", "test-digest": "63fd965af7dfaec9", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb3542_item8_before_resume_at_procedure", "test-digest": "2bdd3818a9ae95ee", "shows": ["rollback"], "how": "read", "reader": "opus"},
+  {"test": "pb3543_item8_not_with_checking_enabled", "test-digest": "6cbac7c6a865e361", "shows": ["enabled"], "how": "read", "reader": "opus"},
+  {"test": "pb6298_raise_fatal_unchecked_raises_no_condition", "test-digest": "72b40bdd277f70fb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb77_move_past_the_carrier", "test-digest": "63fd965af7dfaec9", "shows": [], "how": "read", "reader": "opus"}]}

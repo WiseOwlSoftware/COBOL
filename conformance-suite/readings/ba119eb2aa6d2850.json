@@ -1,6 +1,7 @@
 {"rule-digest": "ba119eb2aa6d2850",
  "parts": [
-  {"id": "subordinate", "text": "a condition-name is subordinate to the data-name with which it is associated, so that this name qualifies it", "observable": "yes", "restricts": "no"}],
+  {"id": "subordinate", "text": "a condition-name is subordinate to the data-name with which it is associated, so that this name qualifies it", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "FORMATS 3 AND 4: so is a condition-name of format 4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_14_2-21", "test-digest": "d5b1017b02bdff69", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "SR-13_16_3-23", "test-digest": "02df752c9aae2b5f", "shows": ["subordinate"], "how": "read", "reader": "opus"},

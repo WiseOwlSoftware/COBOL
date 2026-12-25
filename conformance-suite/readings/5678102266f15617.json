@@ -1,7 +1,16 @@
 {"rule-digest": "5678102266f15617",
  "parts": [
   {"id": "alphanumeric", "text": "Data-name-1 shall reference an alphanumeric data item", "observable": "yes", "restricts": "yes"},
-  {"id": "not-subordinate", "text": "shall not be subordinate to the file description entry for file-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-subordinate", "text": "shall not be subordinate to the file description entry for file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "an alphanumeric data item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "other-file", "text": "an item of the record of another file is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-12_4_4_2-7-2", "test-digest": "55e7c2207db50224", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-12_4_4_2-7-3", "test-digest": "d2553f8e662638eb", "shows": ["not-subordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-12_4_4_2-7-2-control", "test-digest": "3e9467993c56f0b2", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_2-7-3", "test-digest": "d2553f8e662638eb", "shows": ["not-subordinate"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-12_4_4_2-7-3-control", "test-digest": "2a5f4a462111e36d", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb746_assign_using_2002", "test-digest": "3ccae8d174f2aadc", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "suite23_assign_using_data_item", "test-digest": "852563e4df0e225e", "shows": ["accepted", "other-file"], "how": "read", "reader": "opus"}]}

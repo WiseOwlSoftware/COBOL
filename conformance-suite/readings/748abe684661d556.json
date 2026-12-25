@@ -1,6 +1,7 @@
 {"rule-digest": "748abe684661d556",
  "parts": [
-  {"id": "implements", "text": "the factory object is used through the interfaces that IMPLEMENTS names", "observable": "yes", "restricts": "no"}],
+  {"id": "implements", "text": "the factory object is used through an interface that IMPLEMENTS names", "observable": "yes", "restricts": "no"},
+  {"id": "several-interfaces", "text": "the names of the interfaces: each of several", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_4_4-1", "test-digest": "b62925a658b753f5", "shows": ["implements"], "how": "read", "reader": "opus"},
   {"test": "g2fac01_factory_conforms", "test-digest": "db4ff4edb0a32be3", "shows": ["implements"], "how": "read", "reader": "opus"},

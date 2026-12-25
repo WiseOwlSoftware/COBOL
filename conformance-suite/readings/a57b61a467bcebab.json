@@ -3,9 +3,12 @@
   {"id": "transfer", "text": "control goes to the procedure-name whose position is the value 1 to n", "observable": "yes", "restricts": "no"},
   {"id": "ec", "text": "not numeric and checking enabled: EC-DATA-INCOMPATIBLE is set to exist and processed as specified", "observable": "yes", "restricts": "no"},
   {"id": "not-numeric", "text": "not numeric and checking not enabled: no transfer", "observable": "yes", "restricts": "no"},
-  {"id": "out-of-range", "text": "any other value: no transfer, control passes to the next statement", "observable": "yes", "restricts": "no"}],
+  {"id": "first", "text": "the value 1 transfers to the first procedure-name", "observable": "yes", "restricts": "no"},
+  {"id": "next", "text": "the value n+1 makes no transfer", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "the value 0 makes no transfer", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "a negative value makes no transfer", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_17_4-2", "test-digest": "ef2db975ee5315f1", "shows": ["transfer", "out-of-range"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1033_integer_operand_full_value", "test-digest": "aa9d8c8a7cc77a4b", "shows": ["transfer", "out-of-range"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb395_goto_depending_incompatible", "test-digest": "6faae7287d422158", "shows": ["transfer", "ec", "out-of-range"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8100_go_to_depending_not_numeric", "test-digest": "6aad807691728c63", "shows": ["transfer", "not-numeric"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_17_4-2", "test-digest": "ef2db975ee5315f1", "shows": ["transfer", "first", "next", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb1033_integer_operand_full_value", "test-digest": "aa9d8c8a7cc77a4b", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "pb395_goto_depending_incompatible", "test-digest": "6faae7287d422158", "shows": ["transfer", "ec", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb8100_go_to_depending_not_numeric", "test-digest": "6aad807691728c63", "shows": ["transfer", "not-numeric"], "how": "read", "reader": "opus"}]}

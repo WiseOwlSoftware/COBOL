@@ -1,13 +1,15 @@
 {"rule-digest": "0e62422ae77a1e14",
  "parts": [
   {"id": "last", "text": "a last comma or period with the separator period at once is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "clause", "text": "a clause after it is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "space", "text": "a space between it and the separator period is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "clause", "text": "a clause after a last period is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "space", "text": "a space between it and the separator period is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "clause-after-comma", "text": "a clause after a last comma is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-13_18_40_3-7", "test-digest": "a9aae54775c6c9bf", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb569_picture_trailing_symbol_last", "test-digest": "09e1bc30a46e67e2", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8166-comma-mode-periods-not-last", "test-digest": "f26cdeaed7db1d56", "shows": ["clause"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8166-comma-mode-spaced-period", "test-digest": "843e9c329722e13a", "shows": ["space"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8166_comma_mode_periods_last", "test-digest": "85f645ebc688ef68", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8166_comma_mode_trailing_periods", "test-digest": "6011e9d66d92b731", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8166_decimal_point_last", "test-digest": "e38137d1ca897663", "shows": ["last"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "SR-13_18_40_3-7", "test-digest": "a9aae54775c6c9bf", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "pb569_picture_trailing_symbol_last", "test-digest": "09e1bc30a46e67e2", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "pb8166-comma-mode-periods-not-last", "test-digest": "f26cdeaed7db1d56", "shows": ["clause"], "how": "read", "reader": "opus"},
+  {"test": "pb8166-comma-mode-spaced-period", "test-digest": "843e9c329722e13a", "shows": ["space"], "how": "read", "reader": "opus"},
+  {"test": "pb8166_comma_mode_periods_last", "test-digest": "85f645ebc688ef68", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "pb8166_comma_mode_trailing_periods", "test-digest": "6011e9d66d92b731", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "pb8166_decimal_point_last", "test-digest": "e38137d1ca897663", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "suite02-picture-period-separator-control", "test-digest": "d8bcf7a94ab92acf", "shows": [], "how": "read", "reader": "opus"}]}
