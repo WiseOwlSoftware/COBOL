@@ -24,7 +24,10 @@
       *> formal parameter shall be described with the same number or a
       *> smaller number of bytes as the corresponding argument"; BY
       *> CONTENT, 14.8.2.2 2) gives the rules of a MOVE, which relate
-      *> no lengths. Cases 1-9 below; each prints EXC or OK.
+      *> no lengths. Cases 1-9 below; each prints EXC or OK. Case 12, a
+      *> numeric argument BY REFERENCE for an alphanumeric group, rests
+      *> on our reading of 14.8.2.2 1) and is the WiseOwl test
+      *> pb165_numeric_argument_for_a_group_formal.
       *> A user-defined function and a CALL ... AS NESTED take rule 2
       *> (a conversion by MOVE or COMPUTE, not a length equality), so
       *> a longer or shorter formal is LEGAL for a BY CONTENT argument
@@ -51,7 +54,6 @@
        01 A4 PIC X(4) VALUE "ABCD".
        01 A8 PIC X(8) VALUE "ABCDEFGH".
        01 N4 PIC 9(4) VALUE 1234.
-       01 N8 PIC 9(8) VALUE 12345678.
        01 G8.
           05 G8A PIC X(4) VALUE "WXYZ".
           05 G8B PIC X(4) VALUE "WXYZ".
@@ -99,10 +101,6 @@
            MOVE FUNCTION PB165UF("ABCD") TO UFR
            DISPLAY "10 UDF X4->X6 [" UFR "]"
            CALL "PB165OUT" USING BY CONTENT N4
-           CALL "PB165G8" USING BY REFERENCE N8
-               ON EXCEPTION DISPLAY "12 N8->G8 REF EXC"
-               NOT ON EXCEPTION DISPLAY "12 N8->G8 REF OK"
-           END-CALL
            CALL "PB165G8" USING BY REFERENCE A8
                ON EXCEPTION DISPLAY "13 X8->G8 REF EXC"
                NOT ON EXCEPTION DISPLAY "13 X8->G8 REF OK"
