@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: buffer overrun - too many continuation lines", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: buffer overrun - too many continuation lines", "cause": "gnucobol-nonconformance", "citation": "§2023:7.2.3.3 SR9", "defects": ["PB9628"]}

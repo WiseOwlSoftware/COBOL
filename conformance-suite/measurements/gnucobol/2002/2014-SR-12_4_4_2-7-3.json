@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.4@2014-File-control-entry", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.4@2014-File-control-entry", "cause": "gnucobol-nonconformance", "citation": "§2002:12.3.4.2 SR7", "defects": ["PB9634"]}

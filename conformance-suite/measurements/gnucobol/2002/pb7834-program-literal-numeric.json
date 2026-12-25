@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.2.7@2002-REPOSITORY-PARAGRAPH", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.2.7@2002-REPOSITORY-PARAGRAPH", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.7.2 SR2", "defects": ["PB9620"]}

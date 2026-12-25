@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.3.4.10@2002-PADDING-CHARACTER-CLAUSE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.3.4.10@2002-PADDING-CHARACTER-CLAUSE", "cause": "gnucobol-nonconformance", "citation": "§2002:12.3.4.10.2 SR3", "defects": ["PB9639"]}

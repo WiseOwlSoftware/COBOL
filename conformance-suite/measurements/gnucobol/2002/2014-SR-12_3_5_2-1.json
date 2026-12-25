@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.3.5@2014-OBJECT-COMPUTER-paragraph", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.3.5@2014-OBJECT-COMPUTER-paragraph", "cause": "gnucobol-nonconformance", "citation": "§2002:12.2.5.2 SR1", "defects": ["PB9624"]}

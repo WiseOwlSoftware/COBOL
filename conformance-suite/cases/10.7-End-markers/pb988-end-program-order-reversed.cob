@@ -2,7 +2,8 @@
       *> id: pb988-end-program-order-reversed
       *> rules: [SR-10.7.3-3, 2014-SR-10.7.2-1, 2014-SR-10.7.2-3,
       *>    2002-SR-10.6.2-3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the
+      *>    two end markers, each of which stands where the other belongs"}
       *> control: pb988-end-program-order-reversed-control
       *> source-format: fixed
       *>---
@@ -26,4 +27,4 @@
            DISPLAY "NESTED".
            EXIT PROGRAM.
 <<     END PROGRAM PB988B.
-       END PROGRAM PB988BN.
+<<     END PROGRAM PB988BN.

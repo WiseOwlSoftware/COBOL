@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "compile: handling of PROGRAM PROTOTYPE is unfinished; implementation is likely to be changed [-Wunfinished]", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "compile: handling of PROGRAM PROTOTYPE is unfinished; implementation is likely to be changed [-Wunfinished]", "cause": "gnucobol-nonconformance", "citation": "§2023:11.3", "defects": ["PB8532", "PB8533"]}

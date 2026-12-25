@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 10.6@2014-COBOL-compilation-group", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 10.6@2014-COBOL-compilation-group", "cause": "gnucobol-nonconformance", "citation": "§2023:10.6.2 SR1", "defects": ["PB9622"]}

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.9@2002-DEFINE-DIRECTIVE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 7.2.9@2002-DEFINE-DIRECTIVE", "cause": "gnucobol-nonconformance", "citation": "§2002:7.2.9.2 SR1", "defects": ["PB9436"]}

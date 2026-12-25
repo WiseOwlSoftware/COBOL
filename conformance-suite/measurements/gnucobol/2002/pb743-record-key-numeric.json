@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.5.12-RECORD-KEY", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.5.12-RECORD-KEY", "cause": "gnucobol-nonconformance", "citation": "§2002:12.3.4.12.2 SR2", "defects": ["PB9635"]}
