@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2mid04-as-numeric-literal
-      *> rules: [2002-SR-11.6.2-1, 2014-SR-11.7.2-1]
+      *> rules: [2002-SR-11.6.2-1, 2014-SR-11.7.2-1, SR-11.7.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2mid04-as-numeric-literal-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.2 SR1 - refused: 123 is a numeric literal, neither
       *> an alphanumeric literal nor a national literal.
@@ -32,7 +33,7 @@
        OBJECT.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
-       METHOD-ID. ALPHM AS 123.
+<<     METHOD-ID. ALPHM AS 123.
        PROCEDURE DIVISION.
            DISPLAY "ALPHANUMERIC AS".
        END METHOD ALPHM.

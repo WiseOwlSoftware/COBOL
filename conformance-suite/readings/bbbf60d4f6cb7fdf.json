@@ -1,0 +1,5 @@
+{"rule-digest": "bbbf60d4f6cb7fdf",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "copy-within-a-copy-statement", "test-digest": "5e34e05c0a9297d4", "shows": ["rule"], "how": "read", "reader": "opus"}]}

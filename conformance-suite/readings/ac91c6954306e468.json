@@ -1,0 +1,15 @@
+{"rule-digest": "ac91c6954306e468",
+ "parts": [
+  {"id": "single-character", "text": "It shall consist of a single character", "observable": "yes", "restricts": "yes"},
+  {"id": "digits", "text": "digits 0 through 9", "observable": "yes", "restricts": "yes"},
+  {"id": "letters", "text": "alphabetic characters A, B, C, D, E, N, P, R, S, V, X, Z", "observable": "yes", "restricts": "yes"},
+  {"id": "lowercase", "text": "or their lowercase equivalents", "observable": "yes", "restricts": "yes"},
+  {"id": "space", "text": "or the space", "observable": "yes", "restricts": "yes"},
+  {"id": "special-characters", "text": "characters '+' '-' ',' '.' '\\*' '/' ';' '(' ')' '\"' '='", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2023-currency-bare-digit", "test-digest": "d9764c962b0f89b5", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "g2023-currency-bare-letter", "test-digest": "93a182898a23629b", "shows": ["letters"], "how": "read", "reader": "opus"},
+  {"test": "g2023-currency-bare-lowercase-letter", "test-digest": "e44b9fc352ec6769", "shows": ["lowercase"], "how": "read", "reader": "opus"},
+  {"test": "g2023-currency-bare-space", "test-digest": "45b7e9ab55956669", "shows": ["space"], "how": "read", "reader": "opus"},
+  {"test": "g2023-currency-bare-special", "test-digest": "3c1cfc435187fda5", "shows": ["special-characters"], "how": "read", "reader": "opus"},
+  {"test": "g2023-currency-bare-two-characters", "test-digest": "e205eb7d61f17e62", "shows": ["single-character"], "how": "read", "reader": "opus"}]}

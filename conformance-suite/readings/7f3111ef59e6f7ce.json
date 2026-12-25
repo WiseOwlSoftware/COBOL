@@ -1,0 +1,5 @@
+{"rule-digest": "7f3111ef59e6f7ce",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1359-literal-two-continuation-forms", "test-digest": "82bb65a139d06569", "shows": ["rule"], "how": "read", "reader": "opus"}]}

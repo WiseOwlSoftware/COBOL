@@ -1,14 +1,13 @@
       *>--- conformance-case
       *> id: 2002-RV-15_27-p2-legal
-      *> rules: [2002-RV-15.27-p2]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.28-p2, 2014-RV-15.30-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.27 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Type alphanumeric of EXCEPTION-STATUS (§2002:15.28 p2): it is
+      *> a sending operand of MOVE and of STRING beside alphanumeric
+      *> operands, and equals SPACES when no exception was raised. Of
+      *> type national it cannot stand beside them in the STRING.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. T27.
        DATA DIVISION.

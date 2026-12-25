@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-RV-15_59_3-3
-      *> rules: [2002-RV-15.59.3-3]
-      *> accept: [2002, 2014]
+      *> rules: [2002-RV-15.59.3-3,
+      *>    RV-15.72.4-3, 2014-RV-15.67.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.59.3 RV3 (ORD-MIN function). An output test: the

@@ -1,0 +1,9 @@
+{"rule-digest": "6d49a708d5e0e556",
+ "parts": [
+  {"id": "smallest", "text": "must not be less than the smallest record", "observable": "yes", "restricts": "yes"},
+  {"id": "largest", "text": "nor larger than the largest record described for file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed", "text": "must not be larger than the largest record described for the file referenced by file-name-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "sort-using-record-above-fixed", "test-digest": "066917889df7958e", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "sort-using-record-above-largest", "test-digest": "3af186a595a01c86", "shows": ["largest"], "how": "read", "reader": "opus"},
+  {"test": "sort-using-record-below-smallest", "test-digest": "40e4a47335d7d6c1", "shows": ["smallest"], "how": "read", "reader": "opus"}]}

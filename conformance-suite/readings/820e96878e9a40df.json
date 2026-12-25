@@ -1,0 +1,6 @@
+{"rule-digest": "820e96878e9a40df",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-object-lacks-interface-method", "test-digest": "aa2ac7299f70986b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1051-implements-by-reference-vs-prototype-by-value", "test-digest": "5d57bc9c3a876caf", "shows": [], "how": "read", "reader": "opus"}]}

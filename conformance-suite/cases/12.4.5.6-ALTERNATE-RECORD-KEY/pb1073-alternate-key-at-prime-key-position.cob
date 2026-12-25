@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1073-alternate-key-at-prime-key-position
-*> rules: [SR-12.4.5.6.3-4, 2014-SR-12.4.4.5.2-4]
+*> rules: [SR-12.4.5.6.3-4, 2014-SR-12.4.4.5.2-4, 2002-SR-12.3.4.5.2-4]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1073-alternate-key-at-prime-key-position-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.6.3 SR4 - "Data-name-1 shall not reference an item whose leftmost byte
 *> position corresponds to the leftmost byte position of the prime record key, or of another
@@ -21,7 +22,7 @@ FILE-CONTROL.
         ORGANIZATION IS INDEXED
         ACCESS MODE IS DYNAMIC
         RECORD KEY IS IX-KEY
-        ALTERNATE RECORD KEY IS IX-G1 WITH DUPLICATES
+        ALTERNATE RECORD KEY IS IX-G1 WITH DUPLICATES *> <<
         ALTERNATE RECORD KEY IS IX-A2 WITH DUPLICATES.
 DATA DIVISION.
 FILE SECTION.

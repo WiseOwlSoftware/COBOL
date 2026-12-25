@@ -1,32 +1,52 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_47_2-18
-      *> rules: [2014-SR-14.9.47.2-18]
+      *> rules: [SR-14.9.51.3-19, 2014-SR-14.9.47.2-18,
+      *>     2002-SR-14.8.47.2-18, 1985-SR-VII.4.7.3-8]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: write-advancing-refusal-control
+      *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.47.2 SR18 (WRITE statement). A refusal: the rule
-      *> forbids line 17 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0860 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r23 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> ISO 14.9.51.3: "If the END-OF-PAGE or the NOT END-OF-PAGE
+      *> phrase is specified, the LINAGE clause shall be specified in
+      *> the file description entry associated with the write file."
+      *> The marked line breaks it: END-OF-PAGE is specified and P has
+      *> no LINAGE clause.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WEOPNL.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       SPECIAL-NAMES.
+           SUITE-FEATURE IS TOF.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F ASSIGN TO "d066sq.dat"
-               ORGANIZATION IS SEQUENTIAL.
+           SELECT P ASSIGN TO "WEOPNLP.dat".
+           SELECT L ASSIGN TO "WEOPNLL.dat".
        DATA DIVISION.
        FILE SECTION.
-       FD  F.
-       01  R PIC X(10).
+       FD P.
+       01 P-REC PIC X(4).
+       FD L LINAGE IS 20 LINES.
+       01 L-REC PIC X(4).
        WORKING-STORAGE SECTION.
-       01  NW PIC X(4) VALUE "abcd".
+       01 NI PIC 9 VALUE 1.
+       01 NV PIC 9V9 VALUE 1.5.
+       01 XN PIC X VALUE "2".
        PROCEDURE DIVISION.
        M1.
-           OPEN OUTPUT F
-           WRITE R FROM NW AFTER ADVANCING 1 LINE
-               AT END-OF-PAGE DISPLAY "E"
-           END-WRITE
-           CLOSE F
+           OPEN OUTPUT P L.
+           MOVE "AAAA" TO P-REC L-REC.
+           WRITE P-REC AFTER ADVANCING TOF.
+           WRITE P-REC AFTER ADVANCING NI LINES.
+           WRITE P-REC AFTER ADVANCING 1 LINES.
+           WRITE L-REC AFTER ADVANCING PAGE
+           END-WRITE.
+<<         WRITE P-REC AFTER ADVANCING 1 LINE
+               AT END-OF-PAGE CONTINUE
+           END-WRITE.
+           WRITE L-REC AFTER ADVANCING 1 LINE
+               NOT AT END-OF-PAGE CONTINUE
+           END-WRITE.
+           CLOSE P L.
+           DISPLAY "OK".
            STOP RUN.

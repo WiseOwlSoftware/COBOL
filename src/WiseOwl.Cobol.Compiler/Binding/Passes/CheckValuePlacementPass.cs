@@ -87,24 +87,19 @@ internal sealed class CheckValuePlacementPass : IBindPass
     private static void ScreenConditions(DataBinder binder, DataItem variable)
     {
         var contentEntries = variable.Validation?.ContentEntries;
-        if (variable.Own88s.Count == 0 && contentEntries is not { Count: > 0 }) return;
+        if (!variable.Level88Entries.Any()) return;
         if (EntryWithClause(variable, static n => n.IsConstantRecord) is not { } constantRecord
             || constantRecord.IsCopiedUnder(variable.ReferenceSite)) return;
 
-        // A content-validation entry that writes a condition-name is in both lists.
-        foreach (var condition in variable.Own88s)
+        foreach (var condition in variable.Level88Entries)
             Refuse(condition, contentEntries is not null && contentEntries.Any(e => ReferenceEquals(e.Values, condition)));
-        foreach (var entry in contentEntries ?? [])
-            if (entry.Values.Name.Length == 0) Refuse(entry.Values, format5: true);
 
         void Refuse(Condition88 condition, bool format5)
         {
             var sink = binder.Edition;
             bool copied = condition.ClonedFrom is not null;
             using var _ = copied ? sink.At(variable.ReferenceSite) : sink.At(condition.DeclaredAt);
-            string subject = condition.Name.Length == 0 ? $"the content-validation entry of '{variable.DisplayName}'"
-                : $"condition-name '{condition.Name}'";
-            sink.Error(DiagnosticCatalog.ValueClausePlacement, $"{subject}: a format {(format5 ? 5 : 3)} VALUE "
+            sink.Error(DiagnosticCatalog.ValueClausePlacement, $"{condition.Subject}: a format {(format5 ? 5 : 3)} VALUE "
                 + "clause shall not be specified in any data description entry subordinate to '"
                 + $"{constantRecord.DisplayName}', which contains the CONSTANT RECORD clause ("
                 + sink.Edition.CiteRuleFrom2014("§2014:13.18.63.2 SR9", "§2023:13.18.63.3 SR25") + $"){Via(variable, copied)}");

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb781-reserve-on-line-sequential
 *> rules: [SR-12.4.5.2-12]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb781-reserve-on-line-sequential-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> A RESERVE CLAUSE ON A LINE SEQUENTIAL FILE (kb/Work PB781).
       *> ISO/IEC 1989:2023 §2023:12.4.5.2 SR12: "If the LINE SEQUENTIAL phrase of the
@@ -17,7 +18,7 @@
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT F ASSIGN TO "pb781rl.txt"
-               RESERVE 2 AREAS
+               RESERVE 2 AREAS *> <<
                ORGANIZATION LINE SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.

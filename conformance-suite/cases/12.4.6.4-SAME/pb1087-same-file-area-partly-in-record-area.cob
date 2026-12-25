@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1087-same-file-area-partly-in-record-area
-*> rules: [SR-12.4.6.4.3-9, 2014-SR-12.4.6.2-9]
+*> rules: [SR-12.4.6.4.3-9, 2014-SR-12.4.6.2-9, 2002-SR-12.3.6.2-9]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1087-same-file-area-partly-in-record-area-control
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1087 - F1 is in a file-area clause with F2 and in a record-area clause WITHOUT F2.
       *>   cite.py --check 12.4.6.4.3 "If one or more file-names specified in a file-area format SAME clause are also specified in a record-area format SAME clause" -> OK
@@ -19,7 +21,7 @@
            SELECT R1 ASSIGN TO "PB1087N10r.dat".
        I-O-CONTROL.
            SAME AREA FOR F1 F2
-           SAME RECORD AREA FOR F1 F3.
+           SAME RECORD AREA FOR F1 F3. *> <<
        DATA DIVISION.
        FILE SECTION.
        FD F1.

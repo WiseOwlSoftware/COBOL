@@ -1,19 +1,14 @@
       *>--- conformance-case
       *> id: l1c33-terminate-multi-in-exc-perform
       *> rules: [SR-14.9.46.3-3]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: terminate-exc-perform-refusal-control
+      *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:14.9.46.3 SR3 — multi-name TERMINATE in exception PERFORM
-      *> "A TERMINATE statement that specifies more than one report-name
-      *> shall not be specified in an exception checking PERFORM
-      *> statement."
-      *>   cite.py: OK  §2023:14.9.46.3 SR3  (Syntax rules)
-      *> The TERMINATE R-A R-B in imperative-statement-1 names two
-      *> reports; everything else is legal (the single-name companion
-      *> conformance:cases/14.9.46-TERMINATE/l1c33_terminate_single_in_exc_perform compiles
-      *> and runs with the same PERFORM shape). Expected: COBOL1606.
-      *> EDITION: the exception-checking PERFORM is COBOL-2023.
+      *> ISO 14.9.46.3 SR3: "A TERMINATE statement that specifies more
+      *> than one report-name shall not be specified in an exception
+      *> checking PERFORM statement." The marked line breaks it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1C33N.
        ENVIRONMENT DIVISION.
@@ -38,9 +33,10 @@
            INITIATE R-A.
            INITIATE R-B.
            PERFORM
-               TERMINATE R-A R-B
+<<             TERMINATE R-A R-B
              WHEN EC-REPORT
                DISPLAY "EX"
            END-PERFORM.
            CLOSE RPTA RPTB.
+           DISPLAY "OK".
            STOP RUN.

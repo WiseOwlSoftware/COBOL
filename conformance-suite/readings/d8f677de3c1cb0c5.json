@@ -1,0 +1,5 @@
+{"rule-digest": "d8f677de3c1cb0c5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb212-set-numeric-from-literal", "test-digest": "bcf3e49efa55710e", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: syntax error, unexpected Word or Literal, expecting BY", "cause": "gnucobol-nonconformance", "citation": "§2002:7.1.2.2 SR9", "defects": ["PB8659"]}

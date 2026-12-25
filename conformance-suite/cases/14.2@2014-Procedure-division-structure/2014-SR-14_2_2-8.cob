@@ -1,22 +1,42 @@
       *>--- conformance-case
       *> id: 2014-SR-14_2_2-8
-      *> rules: [2014-SR-14.2.2-8]
+      *> rules: [2014-SR-14.2.2-8, SR-14.2.2-8, 2002-SR-14.1.2-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: strong14-pd-raising-class-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.2.2 SR8 (Procedure division structure). A refusal: the
-      *> rule forbids line 8 of the program below, and WiseOwl refuses
-      *> it at 2014 with COBOL0858 there; a compiler that accepts it
-      *> fails. Placed from written and run by inventory-2014 r15 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> draft 2014-SR-14.2.2-8: RAISING a class the REPOSITORY
-      *> paragraph does not specify is refused
+      *> §2023:14.2.2 SR8: "Object-class-name-1 shall be the name of a
+      *> class specified in the REPOSITORY paragraph." (§2014:14.2.2
+      *> and §2002:14.1.2 likewise.) S14RCB is a class that the
+      *> REPOSITORY paragraph does not specify. 8.4.6.4, the scope of
+      *> the name, forbids this text too, since only the containing
+      *> definition may be named without a REPOSITORY entry. Fails if
+      *> the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       CLASS-ID. S44C.
-       END CLASS S44C.
+       PROGRAM-ID. S14RCM.
+       PROCEDURE DIVISION.
+           DISPLAY "RAISING CLASS-NAME"
+           GOBACK.
+       END PROGRAM S14RCM.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S44SR8.
-       PROCEDURE DIVISION RAISING S44C.
-           DISPLAY "OK"
-           STOP RUN.
-       END PROGRAM S44SR8.
+       INTERFACE-ID. S14RIA.
+       END INTERFACE S14RIA.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. S14RIB.
+       END INTERFACE S14RIB.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14RCA.
+       END CLASS S14RCA.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14RCB.
+       END CLASS S14RCB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RCS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS S14RCA
+           INTERFACE S14RIA.
+<<     PROCEDURE DIVISION RAISING S14RCB S14RIA.
+           GOBACK.
+       END PROGRAM S14RCS.

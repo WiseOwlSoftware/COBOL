@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb451-classname-sender-receiver-without-factory
-*> rules: [SR-14.9.39.3-13, 2014-SR-14.9.35.2-13]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb451-classname-sender-receiver-without-factory
+      *> rules: [SR-14.9.39.3-13, 2014-SR-14.9.35.2-13,
+      *>    2002-SR-14.8.35.2-13]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb451-classname-sender-receiver-without-factory-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 13, the LEADING requirement: "If object-class-name-1 is
       *> specified and the data item referenced by identifier-3 is described with an
       *> object-class-name, the data item shall be described with the FACTORY phrase."
@@ -27,7 +29,8 @@
        01 O USAGE OBJECT REFERENCE PB451N3C.
        PROCEDURE DIVISION.
        MAIN.
-           SET O TO PB451N3C.
+<<         SET O TO PB451N3C.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB451N3.
 

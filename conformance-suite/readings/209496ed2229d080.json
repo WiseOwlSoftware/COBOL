@@ -1,0 +1,7 @@
+{"rule-digest": "209496ed2229d080",
+ "parts": [
+  {"id": "no-using", "text": "the method shall have no USING phrase parameters", "observable": "yes", "restricts": "yes"},
+  {"id": "returning", "text": "shall have a single RETURNING phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2mid29-get-property-using", "test-digest": "bbcd7b5454ad27fb", "shows": ["no-using"], "how": "read", "reader": "opus"},
+  {"test": "g2mid30-get-property-no-returning", "test-digest": "3d1a566ac64a092c", "shows": ["returning"], "how": "read", "reader": "opus"}]}

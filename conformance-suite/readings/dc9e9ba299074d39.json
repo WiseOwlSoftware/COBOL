@@ -1,0 +1,17 @@
+{"rule-digest": "dc9e9ba299074d39",
+ "parts": [
+  {"id": "source-computer", "text": "SOURCE-COMPUTER", "observable": "yes", "restricts": "yes"},
+  {"id": "object-computer", "text": "OBJECT-COMPUTER", "observable": "yes", "restricts": "yes"},
+  {"id": "repository", "text": "REPOSITORY", "observable": "yes", "restricts": "yes"},
+  {"id": "instance", "text": "an instance definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-12_2_2-3", "test-digest": "9ac2d84ab1374265", "shows": ["source-computer"], "how": "read", "reader": "opus"},
+  {"test": "g2002-object-computer-in-factory", "test-digest": "bad27dc2aee02a58", "shows": ["object-computer"], "how": "read", "reader": "opus"},
+  {"test": "g2002-repository-in-factory", "test-digest": "97db57995f506e28", "shows": ["repository"], "how": "read", "reader": "opus"},
+  {"test": "g2002-source-computer-in-instance", "test-digest": "5ab70f216fdf0e6d", "shows": ["source-computer", "instance"], "how": "read", "reader": "opus"},
+  {"test": "suite23-factory-with-object-computer", "test-digest": "68a5ef66bef0c889", "shows": ["object-computer"], "how": "read", "reader": "opus"},
+  {"test": "suite23-factory-with-repository", "test-digest": "56229f909c5ceae7", "shows": ["repository"], "how": "read", "reader": "opus"},
+  {"test": "suite23-factory-with-source-computer", "test-digest": "e46679ea35fcff7e", "shows": ["source-computer"], "how": "read", "reader": "opus"},
+  {"test": "suite23-object-with-object-computer", "test-digest": "6bcbe444d688dc75", "shows": ["object-computer", "instance"], "how": "read", "reader": "opus"},
+  {"test": "suite23-object-with-repository", "test-digest": "a2d2c89f01a4d00a", "shows": ["repository", "instance"], "how": "read", "reader": "opus"},
+  {"test": "suite23-object-with-source-computer", "test-digest": "54aff869754f7b35", "shows": ["source-computer", "instance"], "how": "read", "reader": "opus"}]}

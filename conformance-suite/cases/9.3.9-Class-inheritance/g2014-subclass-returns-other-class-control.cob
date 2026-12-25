@@ -1,0 +1,72 @@
+      *>--- conformance-case
+      *> id: g2014-subclass-returns-other-class-control
+      *> rules: [SR-9.3.9-p3, 2014-SR-9.3.9-p3]
+      *> accept: {from: 2014}
+      *> source-format: fixed
+      *>---
+      *> The control of g2014-subclass-returns-other-class:
+      *> the same program without the violation.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPCK.
+       PROCEDURE DIVISION.
+           DISPLAY "OK"
+           STOP RUN.
+       END PROGRAM MAINPCK.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IF1CK.
+       END INTERFACE IF1CK.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IF2CK.
+       END INTERFACE IF2CK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. C1CK INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS C1CK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ORCLASSABK INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE IF1CK
+           INTERFACE IF2CK
+           CLASS C1CK
+           .
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L USAGE OBJECT REFERENCE C1CK.
+       PROCEDURE DIVISION RETURNING L.
+           CONTINUE.
+       END METHOD M.
+       END OBJECT.
+       END CLASS ORCLASSABK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. ORCLASSBBK INHERITS FROM ORCLASSABK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS ORCLASSABK
+           INTERFACE IF1CK
+           INTERFACE IF2CK
+           CLASS C1CK
+           .
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. M OVERRIDE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L USAGE OBJECT REFERENCE C1CK.
+       PROCEDURE DIVISION RETURNING L.
+           CONTINUE.
+       END METHOD M.
+       END OBJECT.
+       END CLASS ORCLASSBBK.

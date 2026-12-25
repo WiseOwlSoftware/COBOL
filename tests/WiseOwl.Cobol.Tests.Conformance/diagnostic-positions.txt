@@ -9,6 +9,7 @@ COBOL0719 >>_: file-name _
 COBOL0817 _
 COBOL0818 _ receiver _
 COBOL0821 class _
+COBOL0821 parameterized class _
 COBOL0823 _
 COBOL0824 _
 COBOL0825 _
@@ -82,6 +83,7 @@ COBOL1651 _ sender _
 COBOL1651 _ sending operand _
 COBOL1651 _: the delimiter _
 COBOL1664 _
+COBOL1664 _ LC_ALL _
 COBOL1664 _ LC_COLLATE _
 COBOL1666 _
 COBOL1669 _: the alphabet _
@@ -248,7 +250,6 @@ COBOL5989 _/_
 COBOL5993 _ on file _
 COBOL5994 _ of file _
 COBOL5999 _
-COBOL6000 the class-name-_ class condition over _
 COBOL6814 _
 COBOL6815 _ files _
 COBOL6816 _

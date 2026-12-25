@@ -1,17 +1,15 @@
-*>--- conformance-case
-*> id: pb443-search-all-condition-name-skips-preceding-key
-*> rules: [SR-14.9.37.3-11, 2014-SR-14.9.34.2-9]
-*> source-format: free
-*> portable: unverified
-*>---
-*> kb/Work PB443 - ISO 14.9.37.3 SR11: "When a data-name in the KEY phrase ... is referenced or when a
-*> condition-name associated with a data-name in the KEY phrase ... is referenced, all preceding
-*> data-names in that KEY phrase or their associated condition-names shall also be referenced." The KEY
-*> phrase is ASCENDING K1 K2, so K1 is the more significant key (13.18.38.4 GR3) and a WHEN that names
-*> only K2's condition-name skips it. The screen used to pick a level-88 by BASE WORD with the tie broken
-*> by declaration order, ignoring the OF qualifier the condition BINDER honours, so it credited this WHEN
-*> with referencing K1 and reported nothing; 8.4.2.2 Format 2 decides which 88 a reference names, and it
-*> is now decided in the one place (ConditionBinder.ConditionOf).
+      *>--- conformance-case
+      *> id: pb443-search-all-condition-name-skips-preceding-key
+      *> rules: [SR-14.9.37.3-11, 2014-SR-14.9.34.2-9,
+      *>    2002-SR-14.8.34.2-9, 1985-SR-VI.6.22.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb443-search-all-condition-name-skips-preceding-key-control
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.37.3 SR11. The WHEN phrase refers to a condition-
+      *> name of the second key, K2, and to neither the first key, K1,
+      *> nor a condition-name of it. The condition-names of both keys
+      *> are written CN, so the qualifier decides which key is meant.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB443CN11.
        DATA DIVISION.
@@ -25,8 +23,9 @@
                    88  CN VALUE 07.
        PROCEDURE DIVISION.
        MAIN-P.
-           SEARCH ALL E
-               AT END CONTINUE
-               WHEN CN OF K2 (IX) CONTINUE
+           MOVE ALL "0" TO T.
+<<         SEARCH ALL E WHEN CN OF K2 (IX)
+               CONTINUE
            END-SEARCH.
+           DISPLAY "DONE".
            STOP RUN.

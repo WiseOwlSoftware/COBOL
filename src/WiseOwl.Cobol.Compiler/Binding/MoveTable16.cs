@@ -529,11 +529,7 @@ public static class MoveTable16
             + edition.Choose("data-pointer and program-pointer", "data-pointer, function-pointer and program-pointer", y2002: "data-pointer and program-pointer")
             + " categories (" + Sr1Rule(edition) + "; "
             + EditionInfo.Designated(edition.CiteFrom2002("§2002:13.16.58.2 SR8", "§2023:13.18.60.3 SR9", y2014: "§2014:13.18.60.2 SR9"))
-            + " — a data-pointer data item \"may be referenced explicitly only in a CALL "
-            + "statement, an INITIALIZE statement, an INVOKE statement, a SET statement, a relation condition, "
-            + "a procedure division header, the argument list of an inline invocation of a method, as an "
-            + "argument in a function-identifier, in the RETURNING phrase of an ALLOCATE statement, or in a "
-            + "FREE statement\", and "
+            + " — \"" + ExplicitReferenceLists.DataPointer + "\", and "
             + edition.CiteFrom2002("§2002:13.16.58.2 SR7", "§2023:13.18.60.3 SR8", y2014: "§2014:13.18.60.2 SR8")
             + " says the same of a program-pointer). Use SET to assign a pointer",
         CobolClass.MessageTag => "a MOVE operand shall not be of class message-tag — §2023:8.5.2.1 Table 2 gives usage "
@@ -556,18 +552,6 @@ public static class MoveTable16
     /// <summary>The rule that closes the set of contexts an index data item may be referenced in, with the contexts that edition names:
     /// §1985:VI.5.14.3 SR5, §2002:13.16.58.2 SR9 and §2014:13.18.60.2 SR10 (an intrinsic function argument and an inline method
     /// invocation argument join the list at 2002) and §2023:13.18.60.3 SR10.</summary>
-    internal static string IndexExplicitReferenceRule(EditionInfo edition, bool procedureDivisionStatement) => edition.Cite(
-        procedureDivisionStatement
-            ? "§1985:VI.5.14.3 SR5 — only a SEARCH or SET statement, a relation condition, the USING phrase of a "
-                + "Procedure Division header or the USING phrase of a CALL statement may reference an index data item"
-            : "",
-        "§2023:13.18.60.3 SR10 — only a SEARCH or SET statement, a relation condition, an "
-            + "intrinsic-function or inline-method argument, or a procedure-division / CALL / INVOKE "
-            + "USING phrase may reference an index data item",
-        "§2002:13.16.58.2 SR9 — only a SEARCH or SET statement, a relation condition, an "
-            + "intrinsic-function or inline-method argument, or a procedure-division / CALL / INVOKE "
-            + "USING phrase may reference an index data item",
-        "§2014:13.18.60.2 SR10 — only a SEARCH or SET statement, a relation condition, an "
-            + "intrinsic-function or inline-method argument, or a procedure-division / CALL / INVOKE "
-            + "USING phrase may reference an index data item");
+    internal static string IndexExplicitReferenceRule(EditionInfo edition, bool procedureDivisionStatement) =>
+        edition.Choose(procedureDivisionStatement ? edition.IndexDataItemRule() : "", edition.IndexDataItemRule());
 }

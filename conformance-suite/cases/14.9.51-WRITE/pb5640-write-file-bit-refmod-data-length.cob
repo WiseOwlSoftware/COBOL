@@ -1,28 +1,62 @@
       *>--- conformance-case
       *> id: pb5640-write-file-bit-refmod-data-length
-      *> rules: [SR-14.9.51.3-9, 2002-SR-14.8.47.2-9,
-      *>    2014-SR-14.9.47.2-9]
+      *> rules: [SR-14.9.51.3-9, 2014-SR-14.9.47.2-9,
+      *>     2002-SR-14.8.47.2-9]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: write-from-operand-refusal-control
+      *> requires: [A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB5640 review R1-1. §2023:14.9.51.3 SR9a (and the 2002/2014 forms): a bit identifier-1 with the FILE phrase has subscripting and reference modification of only fixed-point numeric literals, the length included, at every edition, so B8(1:L) with the data-name L is refused. Expected: COBOL7353.
+      *> ISO 14.9.51.3: "If identifier-1 references a bit data item
+      *> other than a function and the FILE phrase is specified,
+      *> identifier-1 shall be described such that: a) subscripting and
+      *> reference modification in identifier-1 consist of only
+      *> fixed-point numeric literals or arithmetic expressions in
+      *> which all operands are fixed-point numeric literals and the
+      *> exponentiation operator is not specified; and b) it is aligned
+      *> on a byte boundary." The marked line breaks it: the length of
+      *> the reference modification is a data item.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P5640W01.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT F ASSIGN TO "P5640W01.dat" ORGANIZATION IS SEQUENTIAL.
+           SELECT F ASSIGN TO "P5640W01F.dat".
        DATA DIVISION.
        FILE SECTION.
        FD F.
-       01 R PIC X(1).
+       01 F-REC PIC X(10).
        WORKING-STORAGE SECTION.
-       01 L PIC 9(2) VALUE 8.
+       01 W10 PIC X(10) VALUE "EXACT-TEN!".
+       01 IXD USAGE INDEX.
+       01 NV PIC 9V9 VALUE 1.5.
+       01 IV PIC 9 VALUE 2.
+       01 LEN PIC 99 VALUE 8.
+       01 BT.
+          05 B1 PIC 1(3) USAGE BIT VALUE B"101".
+          05 B2 PIC 1(8) USAGE BIT VALUE B"11110000".
        01 BG.
-          05 B8 PIC 1(16) BIT VALUE B"1111111100000000".
+          05 B8 PIC 1(16) USAGE BIT VALUE B"1111111100000000".
+       01 TBL.
+          05 E PIC 1(8) USAGE BIT OCCURS 3 VALUE B"00001111".
+       01 OT TYPEDEF STRONG.
+          05 OT-X PIC X(4).
+          05 OT-O USAGE OBJECT REFERENCE.
+       01 OG TYPE OT.
+       01 PT TYPEDEF STRONG.
+          05 PT-X PIC X(4).
+       01 PG TYPE PT.
        PROCEDURE DIVISION.
-       MAIN.
+       M1.
            OPEN OUTPUT F.
-           WRITE FILE F FROM B8(1:L).
+           MOVE "ABCD" TO PT-X OF PG.
+           WRITE F-REC FROM W10.
+           WRITE FILE F FROM W10.
+           WRITE FILE F FROM "ABC".
+           WRITE FILE F FROM PG.
+           WRITE FILE F FROM E (2).
+<<         WRITE FILE F FROM B8 (1:LEN).
+           WRITE FILE F FROM B1.
            CLOSE F.
+           DISPLAY "OK".
            STOP RUN.

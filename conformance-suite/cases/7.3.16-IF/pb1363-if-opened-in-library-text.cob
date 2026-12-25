@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb1363-if-opened-in-library-text
-*> rules: [SR-7.3.16.3-7, FMT-7.3.16.2, 2014-SR-7.3.14.2-7]
+*> rules: [SR-7.3.16.3-7, FMT-7.3.16.2, 2014-SR-7.3.14.2-7,
+*>    2002-SR-7.2.13.2-7]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1363-if-opened-in-library-text-control
 *> files: [PB1363IF.cpy]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO/IEC 1989:2023 7.3.16.2 general format: >> IF, an optional >> ELSE, then >> END-IF
 *> (cite.py --check 7.3.16.2 ">> END-IF" -> OK). Fixed form. kb/Work PB1363.
@@ -15,5 +17,5 @@
        >>DEFINE V AS 1
            COPY PB1363IF.
            DISPLAY "MID".
-       >>END-IF
+       >>END-IF *> <<
            STOP RUN.

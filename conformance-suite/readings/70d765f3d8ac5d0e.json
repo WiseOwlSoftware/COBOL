@@ -1,0 +1,5 @@
+{"rule-digest": "70d765f3d8ac5d0e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb397-stop-not-last", "test-digest": "075b0558d96206cb", "shows": ["rule"], "how": "read", "reader": "opus"}]}

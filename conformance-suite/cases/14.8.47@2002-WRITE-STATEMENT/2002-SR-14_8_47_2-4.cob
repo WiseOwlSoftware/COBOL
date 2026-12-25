@@ -1,28 +1,56 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_47_2-4
       *> rules: [2002-SR-14.8.47.2-4]
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: write-from-operand-refusal-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.47.2 SR4 (WRITE statement). A refusal: the rule
-      *> forbids line 15 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL6827 there; a compiler that accepts it fails.
-      *> Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> ISO 14.9.51.3: "If identifier-1 is a function-identifier, it
+      *> shall reference an alphanumeric or national function." (2002
+      *> adds: "Record-name-1 and identifier-1 shall not reference the
+      *> same storage area.") The marked line breaks it: record-name-1
+      *> and identifier-1 are the same storage.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WRTSR4.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT OUT-FILE ASSIGN TO "WRTSR4.DAT".
+           SELECT F ASSIGN TO "WRTSR4F.dat".
        DATA DIVISION.
        FILE SECTION.
-       FD  OUT-FILE.
-       01  OUT-REC PIC X(10).
+       FD F.
+       01 F-REC PIC X(10).
        WORKING-STORAGE SECTION.
-       01  WS-X PIC X(10) VALUE "HELLO".
+       01 W10 PIC X(10) VALUE "EXACT-TEN!".
+       01 IXD USAGE INDEX.
+       01 NV PIC 9V9 VALUE 1.5.
+       01 IV PIC 9 VALUE 2.
+       01 LEN PIC 99 VALUE 8.
+       01 BT.
+          05 B1 PIC 1(3) USAGE BIT VALUE B"101".
+          05 B2 PIC 1(8) USAGE BIT VALUE B"11110000".
+       01 BG.
+          05 B8 PIC 1(16) USAGE BIT VALUE B"1111111100000000".
+       01 TBL.
+          05 E PIC 1(8) USAGE BIT OCCURS 3 VALUE B"00001111".
+       01 OT TYPEDEF STRONG.
+          05 OT-X PIC X(4).
+          05 OT-O USAGE OBJECT REFERENCE.
+       01 OG TYPE OT.
+       01 PT TYPEDEF STRONG.
+          05 PT-X PIC X(4).
+       01 PG TYPE PT.
        PROCEDURE DIVISION.
-           OPEN OUTPUT OUT-FILE
-           WRITE OUT-REC FROM OUT-REC
-           CLOSE OUT-FILE
+       M1.
+           OPEN OUTPUT F.
+           MOVE "ABCD" TO PT-X OF PG.
+<<         WRITE F-REC FROM F-REC.
+           WRITE FILE F FROM W10.
+           WRITE FILE F FROM "ABC".
+           WRITE FILE F FROM PG.
+           WRITE FILE F FROM E (2).
+           WRITE FILE F FROM B8 (1:8).
+           WRITE FILE F FROM B1.
+           CLOSE F.
+           DISPLAY "OK".
            STOP RUN.

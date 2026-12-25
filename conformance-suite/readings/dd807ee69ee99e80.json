@@ -1,0 +1,6 @@
+{"rule-digest": "dd807ee69ee99e80",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2014-subclass-parameter-of-other-class", "test-digest": "c6226b1bae376889", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2014-subclass-returns-other-class", "test-digest": "9f0b92e0dbc7ab5c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

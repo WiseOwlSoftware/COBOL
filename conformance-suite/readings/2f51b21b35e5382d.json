@@ -1,0 +1,7 @@
+{"rule-digest": "2f51b21b35e5382d",
+ "parts": [
+  {"id": "literal-1", "text": "Literal-1", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2", "text": "literal-2 must not be a figurative constant that begins with the word ALL", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1029-string-all-literal", "test-digest": "b10a3aa49097ceed", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "string-delimiter-all-literal", "test-digest": "06af81c7314575b0", "shows": ["literal-2"], "how": "read", "reader": "opus"}]}

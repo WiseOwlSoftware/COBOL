@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb5607-string-pointer-too-small
-      *> rules: [SR-14.9.43.3-7, 2014-SR-14.9.39.2-7]
+      *> rules: [SR-14.9.43.3-7, 2014-SR-14.9.39.2-7,
+      *>    2002-SR-14.8.39.2-6, 1985-SR-VI.6.25.3-5]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb5607-string-pointer-too-small-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.43.3 SR7 (X3.23-1985 VI 6.25.3 SR5 is the same rule):
       *> "Identifier-4 shall be described as an elementary numeric
@@ -20,8 +22,9 @@
        01 P1 PIC 9 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           STRING S1 DELIMITED BY SIZE INTO R WITH POINTER P1
+           MOVE SPACES TO R
+<<         STRING S1 DELIMITED BY SIZE INTO R WITH POINTER P1
              ON OVERFLOW DISPLAY "OVF"
              NOT ON OVERFLOW DISPLAY "NO-OVF" END-STRING.
-           DISPLAY "[" R "] P1=" P1.
+           DISPLAY "[" R "]".
            STOP RUN.

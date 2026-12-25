@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb1086-inherits-class-not-in-repository
-      *> rules: [SR-11.3.3-2, 2014-SR-11.3.2-2]
+      *> rules: [SR-11.3.3-2, 2014-SR-11.3.2-2, 2002-SR-11.2.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb1086-inherits-class-not-in-repository-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB1086. ISO 1989:2023 11.3.3 syntax rule 2: "Object-
       *> class-name-2 shall be the name of a class specified in the
@@ -23,5 +24,5 @@
        END CLASS PB1086BA.
 
        IDENTIFICATION DIVISION.
-       CLASS-ID. PB1086BD INHERITS FROM PB1086BA.
+<<     CLASS-ID. PB1086BD INHERITS FROM PB1086BA.
        END CLASS PB1086BD.

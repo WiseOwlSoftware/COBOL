@@ -2,7 +2,7 @@
       *> id: pb5577-destination-global-subscript
       *> rules: [SR-13.18.18.3-3, 2014-SR-13.18.18.2-3,
       *>    2002-SR-13.16.17.2-3]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: destination_subscript_is_global
       *> requires: [A.4.14]
       *> source-format: fixed
@@ -17,7 +17,8 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 G-REC IS GLOBAL.
-<<        05 G-A      PIC 9 DESTINATION G-OUT(L-IX).
+          05 G-A      PIC 9 DESTINATION
+<<            G-OUT(L-IX).
        01 G-T IS GLOBAL.
           05 G-OUT    PIC 9 OCCURS 3.
        01 L-IX        PIC 9 VALUE 2.

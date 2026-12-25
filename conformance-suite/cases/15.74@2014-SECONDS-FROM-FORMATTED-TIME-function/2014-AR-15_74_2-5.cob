@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-AR-15_74_2-5
       *> rules: [2014-AR-15.74.2-5, 2014-AR-15.74.2-2,
-      *>    2014-AR-15.74.2-4]
-      *> accept: [2014]
+      *>    2014-AR-15.74.2-4,
+      *>    AR-15.79.3-5]
+      *> accept: {from: 2014}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
       *>---

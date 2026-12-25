@@ -1,0 +1,7 @@
+{"rule-digest": "267232a6cda68ac7",
+ "parts": [
+  {"id": "file-name-2", "text": "File-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "file-name-3", "text": "file-name-3 must be described in a file description entry, not in a sort-merge file description entry, in the Data Division", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "sort-giving-sort-merge-file", "test-digest": "95b065f6dee7ae77", "shows": ["file-name-3"], "how": "read", "reader": "opus"},
+  {"test": "sort-using-sort-merge-file", "test-digest": "524deb5e6fbea2c2", "shows": ["file-name-2"], "how": "read", "reader": "opus"}]}

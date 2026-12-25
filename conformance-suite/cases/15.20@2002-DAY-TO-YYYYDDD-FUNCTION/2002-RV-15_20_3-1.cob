@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_20_3-1
-      *> rules: [2002-RV-15.20.3-1]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.20.3-1, RV-15.25.4-1, 2014-RV-15.22.3-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.20.3 RV1 (DAY-TO-YYYYDDD function). An output test:

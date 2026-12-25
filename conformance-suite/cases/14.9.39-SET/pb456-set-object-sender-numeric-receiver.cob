@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb456-set-object-sender-numeric-receiver
-*> rules: [SR-14.9.39.3-8, 2014-SR-14.9.35.2-8]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb456-set-object-sender-numeric-receiver
+      *> rules: [SR-14.9.39.3-8, 2014-SR-14.9.35.2-8,
+      *>    2002-SR-14.8.35.2-8]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb456-set-object-sender-numeric-receiver-control
+      *> source-format: fixed
+      *>---
       *> ISO 14.9.39.3 SR8 - "Identifier-3 shall be any item of class object that is permitted as a receiving
       *> item." SET N4 TO U writes an item of class object as the SENDER, and no other general format can hold
       *> that sender: Format 1's sending brace is { arithmetic-expression-1 | index-name-2 | identifier-2 },
@@ -21,7 +23,9 @@
        WORKING-STORAGE SECTION.
        01 U USAGE OBJECT REFERENCE.
        01 N4 PIC 9(4).
+       01 U2 USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET N4 TO U
+<<         SET N4 TO U
+           DISPLAY "DONE"
            STOP RUN.

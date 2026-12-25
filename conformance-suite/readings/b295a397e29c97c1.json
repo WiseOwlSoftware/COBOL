@@ -1,0 +1,5 @@
+{"rule-digest": "b295a397e29c97c1",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1083-alphabet-name-intrinsic", "test-digest": "c3781943c09901f8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,47 +1,51 @@
-*>--- conformance-case
-*> id: l1-use-format1-names-sort-file
-*> rules: [SR-14.9.49.3-2, 2014-SR-14.9.45.2-2, 2014-SR-9.1.16-p2,
-*>    2014-SR-9.1.17-p2]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO §2023:14.9.49.3 SR2 — "File-name-1 or file-name-2 shall not be a sort or a merge file."
-      *> This is the FILE-NAME-1 arm: a Format 1 USE (§2023:14.9.49.2 Format 1, whose operand brace
-      *> holds "{ file-name-1 } …") names SRTF, which §2023:13.4.6 describes with a sort-merge file
-      *> description entry (SD). SR2 is an ALL FORMATS rule, so every edition that has Format 1
-      *> — 1985 onwards — shall reject it.
+      *>--- conformance-case
+      *> id: l1-use-format1-names-sort-file
+      *> rules: [SR-14.9.49.3-2, 2014-SR-14.9.45.2-2,
+      *>     2002-SR-14.8.45.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: use-sort-merge-file-refusal-control
+      *> source-format: fixed
+      *>---
+      *> ISO 14.9.49.3 SR2: "File-name-1 or file-name-2 shall not be a
+      *> sort or a merge file." The marked line breaks it: file-name-1
+      *> is a sort file.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1USE2A.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT SRTF ASSIGN TO "l1use2a-sort.dat".
+           SELECT F1 ASSIGN TO "L1USE2AF1.dat".
+           SELECT F2 ASSIGN TO "L1USE2AF2.dat".
+           SELECT F3 ASSIGN TO "L1USE2AF3.dat".
+           SELECT SW ASSIGN TO "L1USE2ASW.dat".
+           SELECT MW ASSIGN TO "L1USE2AMW.dat".
        DATA DIVISION.
        FILE SECTION.
-       SD SRTF.
-       01 SRT-REC.
-          05 SRT-KEY PIC X(3).
-       WORKING-STORAGE SECTION.
-       01 EOF-FLAG PIC X VALUE "N".
+       FD F1.
+       01 F1-R PIC X(4).
+       FD F2.
+       01 F2-R PIC X(4).
+       FD F3.
+       01 F3-R PIC X(4).
+       SD SW.
+       01 SW-R PIC X(4).
+       SD MW.
+       01 MW-R PIC X(4).
        PROCEDURE DIVISION.
        DECLARATIVES.
-       BAD-SECT SECTION.
-           USE AFTER STANDARD ERROR PROCEDURE ON SRTF.
-       BAD-PARA.
+<<     E1 SECTION. USE AFTER STANDARD ERROR PROCEDURE ON SW.
+       E1P.
+           CONTINUE.
+       E2 SECTION. USE AFTER EXCEPTION CONDITION EC-I-O FILE F3.
+       E2P.
            CONTINUE.
        END DECLARATIVES.
-       MAIN-SECT SECTION.
-       MAIN.
-           SORT SRTF ON ASCENDING KEY SRT-KEY
-               INPUT PROCEDURE IS FEED
-               OUTPUT PROCEDURE IS DRAIN
+       MAIN SECTION.
+       M1.
+           OPEN OUTPUT F1.
+           WRITE F1-R FROM "AAAA".
+           CLOSE F1.
+           SORT SW ON ASCENDING KEY SW-R USING F1 GIVING F2.
+           MERGE MW ON ASCENDING KEY MW-R USING F1 F2 GIVING F3.
+           DISPLAY "OK".
            STOP RUN.
-       FEED.
-           MOVE "AAA" TO SRT-KEY
-           RELEASE SRT-REC.
-       DRAIN.
-           PERFORM UNTIL EOF-FLAG = "Y"
-               RETURN SRTF RECORD
-                   AT END MOVE "Y" TO EOF-FLAG
-               END-RETURN
-           END-PERFORM.

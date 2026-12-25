@@ -17,7 +17,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC X(6) VALUE "ABC"-
-<<         'DEF'.
+<<         'DEF".
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY A

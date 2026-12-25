@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: rv_national_argument_functions
-      *> rules: [RV-15.12.1-T1.2, RV-15.6-T21.61, RV-15.6-T21.63]
+      *> rules: [RV-15.12.1-T1.2, RV-15.6-T21.61, RV-15.6-T21.63,
+      *>    RV-15.6-T21.6]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

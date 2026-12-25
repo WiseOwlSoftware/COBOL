@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb238_call_sr20_object_property
 *> rules: [SR-14.9.4.3-17, SR-14.9.4.3-20, 2014-SR-14.9.4.2-17,
-*>    2014-SR-14.9.4.2-20, 2014-GR-14.9.4.3-9]
+*>    2014-SR-14.9.4.2-20, 2014-GR-14.9.4.3-9,
+*>    2002-SR-14.8.4.2-17]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

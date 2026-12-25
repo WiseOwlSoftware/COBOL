@@ -1,0 +1,9 @@
+{"rule-digest": "01a3ebbf5058754c",
+ "parts": [
+  {"id": "numeric", "text": "identifier-14 shall reference a numeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "unsigned", "text": "If identifier-14 describes an unsigned numeric item, the SIGN phrase shall not be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "farthest", "text": "for which the absolute value of the positive value farthest from zero is different from the absolute value of the negative value farthest from zero, the SIGN phrase shall be specified", "observable": "implementor", "restricts": "yes", "clause": "§2014:13.18.60.3", "quote": "The size and permitted range of values for these fields is defined by the implementor"},
+  {"id": "nearest", "text": "for which the absolute value of the positive nonzero value nearest to zero is different from the absolute value of the corresponding negative nonzero value nearest to zero, the SIGN phrase shall be specified", "observable": "implementor", "restricts": "yes", "clause": "§2014:13.18.60.3", "quote": "The size and permitted range of values for these fields is defined by the implementor"}],
+ "pairs": [
+  {"test": "pb452-set-content-numeric-edited", "test-digest": "7bde00b24b696e6d", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "set-content-sign-of-unsigned-item", "test-digest": "c6422691d1badfde", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}

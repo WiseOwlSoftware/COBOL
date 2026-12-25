@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.5-File-control", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.40.3 SR12", "defects": ["PB9493"]}

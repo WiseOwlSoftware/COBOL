@@ -1,13 +1,14 @@
       *>--- conformance-case
       *> id: g2-value-sr22-f5-report-ok
-      *> rules: [SR-13.18.63.3-30, 2014-SR-13.18.63.2-25,
-      *>    2002-SR-13.16.61.2-22]
+      *> rules: [SR-13.18.63.3-30, SR-13.18.63.3-36,
+      *>    2014-SR-13.18.63.2-25, 2002-SR-13.16.61.2-22]
       *> accept: {from: 2002}
       *> requires: [A.4.11, A.4.14]
       *> source-format: fixed
       *>---
       *> The control of g2-value-sr22-f5-report: the same program without
       *> the violation, accepted.
+      *> The marked line: the same entry stands in working storage, where the rule allows it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C2575A29D4.
        ENVIRONMENT DIVISION.
@@ -19,6 +20,7 @@
        FD  PRT REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  W PIC 9 VALUE 3.
+<<         88 W-OK VALUES 1 THRU 5 ARE VALID.
        REPORT SECTION.
        RD  R1 PAGE LIMIT 20 LINES.
        01  DT TYPE DETAIL.

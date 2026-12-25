@@ -1,0 +1,9 @@
+{"rule-digest": "2b73489d8b80f5a9",
+ "parts": [
+  {"id": "class", "text": "class", "observable": "yes", "restricts": "yes"},
+  {"id": "factory", "text": "factory", "observable": "yes", "restricts": "yes"},
+  {"id": "interface", "text": "or interface definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2023-apply-commit-in-instance-definition", "test-digest": "c09b8ddadaa74f7c", "shows": ["class"], "how": "read", "reader": "opus"},
+  {"test": "g2023-apply-commit-in-interface", "test-digest": "34b9338403fcc8f9", "shows": ["interface"], "how": "read", "reader": "opus"},
+  {"test": "pb3338_apply_commit_sr6_factory", "test-digest": "c5b51b2625b2557a", "shows": ["factory"], "how": "read", "reader": "opus"}]}

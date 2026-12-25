@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb988-end-program-order-reversed
-      *> rules: [SR-10.7.3-3, 2014-SR-10.7.2-1, 2014-SR-10.7.2-3]
+      *> rules: [SR-10.7.3-3, 2014-SR-10.7.2-1, 2014-SR-10.7.2-3,
+      *>    2002-SR-10.6.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the
+      *>    two end markers, each of which stands where the other belongs"}
+      *> control: pb988-end-program-order-reversed-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB988 - ISO/IEC 1989:2023 section 10.7.3 SR3:
       *>   "If a PROGRAM-ID paragraph declaring a specific program-name
@@ -23,5 +26,5 @@
        NMAIN.
            DISPLAY "NESTED".
            EXIT PROGRAM.
-       END PROGRAM PB988B.
-       END PROGRAM PB988BN.
+<<     END PROGRAM PB988B.
+<<     END PROGRAM PB988BN.

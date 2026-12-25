@@ -1,0 +1,9 @@
+{"rule-digest": "316bbdc08ce99d59",
+ "parts": [
+  {"id": "not-report", "text": "shall be described in a file description entry that is not for a report file", "observable": "yes", "restricts": "yes"},
+  {"id": "file-name-2", "text": "File-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "file-name-3", "text": "file-name-3 shall be described in a file description entry that is not for a report file and is not a sort-merge file description entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1171-sort-merge-report-file", "test-digest": "1e55f5aeb345120b", "shows": ["not-report"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-sort-merge-file", "test-digest": "95b065f6dee7ae77", "shows": ["file-name-3"], "how": "read", "reader": "opus"},
+  {"test": "sort-using-sort-merge-file", "test-digest": "524deb5e6fbea2c2", "shows": ["file-name-2"], "how": "read", "reader": "opus"}]}

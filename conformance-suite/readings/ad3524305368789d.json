@@ -1,0 +1,6 @@
+{"rule-digest": "ad3524305368789d",
+ "parts": [
+  {"id": "switch", "text": "Mnemonic-name-1 shall be associated with an external switch, the status of which may be altered", "observable": "yes", "restricts": "yes"},
+  {"id": "which-switches", "text": "The implementor defines which external switches may be referenced by the SET statement", "observable": "implementor", "restricts": "yes", "clause": "§2023:14.9.39.3", "quote": "The implementor defines which external switches may be referenced by the SET statement"}],
+ "pairs": [
+  {"test": "pb454-set-option2-switch-name", "test-digest": "ebecba2c2d08ba31", "shows": ["switch"], "how": "read", "reader": "opus"}]}

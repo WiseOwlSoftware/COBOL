@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_16_2-1
-      *> rules: [2014-SR-14.9.16.2-1]
+      *> rules: [2002-SR-14.8.16.2-1, 2014-SR-14.9.16.2-1,
+      *>    SR-14.9.17.3-1, 1985-SR-VI.6.15.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: 2014-SR-14_9_16_2-1-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.16.2 SR1 (GO TO statement). A refusal: the rule
       *> forbids line 8 of the program below, and WiseOwl refuses it at
@@ -14,9 +16,10 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 SEL PIC X VALUE "2".
+       01 NSEL PIC 9 VALUE 2.
        PROCEDURE DIVISION.
        MAIN-P.
-           GO TO P1 P2 DEPENDING ON SEL.
+<<         GO TO P1 P2 DEPENDING ON SEL.
            DISPLAY "FELL".
            STOP RUN.
        P1.

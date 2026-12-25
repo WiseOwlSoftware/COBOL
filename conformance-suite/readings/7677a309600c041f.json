@@ -1,0 +1,10 @@
+{"rule-digest": "7677a309600c041f",
+ "parts": [
+  {"id": "single-using", "text": "the method shall have a single USING parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "no-returning", "text": "no RETURNING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "active-class", "text": "The USING parameter shall not be an object reference described with the ACTIVE-CLASS phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-11_7_2-7", "test-digest": "44d7b52a0667f65e", "shows": ["single-using"], "how": "read", "reader": "opus"},
+  {"test": "g2mid08-set-property-returning", "test-digest": "f34ebaed8d515d10", "shows": ["no-returning"], "how": "read", "reader": "opus"},
+  {"test": "pb1503-set-property-active-class", "test-digest": "899b7d1e7e51ded5", "shows": ["active-class"], "how": "read", "reader": "opus"},
+  {"test": "pb1503-set-property-two-using", "test-digest": "5f085dc3d972b751", "shows": ["single-using"], "how": "read", "reader": "opus"}]}

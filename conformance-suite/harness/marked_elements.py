@@ -96,7 +96,8 @@ _PATTERNS = {e: {name: re.compile(rf"(?<!\S)(?:{p})(?!\S)" if not p.endswith(("<
                  for name, p in of.items()} for e, of in ELEMENTS.items()}
 #: The elements that are a MOVE "to numeric items": an entry of an alphanumeric receiver alone holds none.
 _TO_NUMERIC = {("2002", "archaic: G.1(2)"), ("2014", "archaic: F.1(2)"), ("2014", "obsolete: F.2(3)"), ("2023", "obsolete: F.2(2)")}
-_FLOATING_DEBUGGING = re.compile(r"\s*>>D(?:\s|$)", re.I)
+#: The indicator wherever it stands outside a literal: a line that breaks the rule of its place holds it after other text.
+_FLOATING_DEBUGGING = re.compile(r"""(?:[^"']|"[^"]*"|'[^']*')*?(?<!\S)>>D(?:\s|$)""", re.I)
 #: The clauses that only a validation entry has (§2023:13.16, format 4), in a data description of any section, and those a report
 #: description has too.
 _VALIDATION_CLAUSES = frozenset({"CLASS", "DEFAULT", "DESTINATION", "INVALID", "VALID"})

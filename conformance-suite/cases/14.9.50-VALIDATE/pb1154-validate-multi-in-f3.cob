@@ -1,17 +1,15 @@
       *>--- conformance-case
       *> id: pb1154-validate-multi-in-f3
       *> rules: [SR-14.9.50.3-6]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: validate-in-exception-perform-refusal-control
+      *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> ISO §2023:14.9.50.3 SR6 — "A VALIDATE statement that specifies more than one
-      *> identifier shall not be specified in an exception-checking PERFORM
-      *> statement." VALIDATE N M names two identifiers.
-      *>   cite.py: OK  §2023:14.9.50.3 SR6  (Syntax rules)
-      *> The statement is the only violation; the program is otherwise legal.
-      *> Expected: COBOL1607, positioned at the offending statement (kb/Work PB1154).
-      *> ONLY 2023 is named: the exception-checking PERFORM is new in
-      *> COBOL-2023 (Annex E.3.3 item 36).
+      *> ISO 14.9.50.3 SR6: "A VALIDATE statement that specifies more
+      *> than one identifier shall not be specified in an
+      *> exception-checking PERFORM statement." The marked statement
+      *> names two inside one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1154D.
        DATA DIVISION.
@@ -21,8 +19,9 @@
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM
-               VALIDATE N M
-           WHEN EC-SIZE
+<<             VALIDATE N M
+           WHEN EXCEPTION INPUT
                DISPLAY "A"
            END-PERFORM.
+           DISPLAY "OK".
            STOP RUN.

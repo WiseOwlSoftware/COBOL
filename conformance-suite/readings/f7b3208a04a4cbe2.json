@@ -1,0 +1,13 @@
+{"rule-digest": "f7b3208a04a4cbe2",
+ "parts": [
+  {"id": "two-character", "text": "two-character data item", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "category alphanumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "file-section", "text": "File Section", "observable": "yes", "restricts": "yes"},
+  {"id": "report-section", "text": "Report Section", "observable": "yes", "restricts": "yes"},
+  {"id": "communication-section", "text": "Communication Section", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2fst02-status-item-in-cd-record", "test-digest": "1c1861007ff78c29", "shows": ["communication-section"], "how": "read", "reader": "opus"},
+  {"test": "g85-file-status-in-file-section", "test-digest": "b0be920313fc41c7", "shows": ["file-section"], "how": "read", "reader": "opus"},
+  {"test": "g85-file-status-in-report-section", "test-digest": "9d90eb4e161fb8d8", "shows": ["report-section"], "how": "read", "reader": "opus"},
+  {"test": "g85-file-status-numeric", "test-digest": "06fd82a3557d3eb9", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "g85-file-status-three-characters", "test-digest": "22d7bbeb21c3f87e", "shows": ["two-character"], "how": "read", "reader": "opus"}]}

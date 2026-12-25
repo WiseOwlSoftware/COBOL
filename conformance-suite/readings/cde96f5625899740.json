@@ -1,0 +1,7 @@
+{"rule-digest": "cde96f5625899740",
+ "parts": [
+  {"id": "new-line", "text": "shall begin on a new line", "observable": "yes", "restricts": "yes"},
+  {"id": "one-line", "text": "shall be specified entirely on that line", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2023-display-directive-after-text", "test-digest": "79fd52fecab3eb7c", "shows": ["new-line"], "how": "read", "reader": "opus"},
+  {"test": "pb1360-display-directive-continued-fixed", "test-digest": "fe6163866012f412", "shows": ["one-line"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: l1-delete-record-sequential-organization
-      *> rules: [SR-14.9.10.3-1, 2014-SR-14.9.9.2-1]
+      *> rules: [2002-SR-14.8.9.2-1, 2014-SR-14.9.9.2-1,
+      *>    SR-14.9.10.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1-delete-record-sequential-organization-ok
+      *> requires: [A.3-31, A.3-32]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.10.3 SR1 - "The DELETE RECORD statement shall not be
       *> specified for a file with sequential organization." F is
@@ -25,7 +28,13 @@
        01 WS-ST PIC XX.
        PROCEDURE DIVISION.
        MAIN.
-           OPEN I-O F
-           DELETE F RECORD
+           OPEN OUTPUT F
+           MOVE "AAAA" TO F-REC
+           WRITE F-REC
            CLOSE F
+           OPEN I-O F
+           READ F
+<<         DELETE F RECORD
+           CLOSE F
+           IF WS-ST = "00" DISPLAY "DELETED" END-IF
            STOP RUN.

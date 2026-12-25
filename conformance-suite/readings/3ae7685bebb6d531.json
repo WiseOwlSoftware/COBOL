@@ -1,0 +1,11 @@
+{"rule-digest": "3ae7685bebb6d531",
+ "parts": [
+  {"id": "subscripted", "text": "identifier-1 must not be subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modified", "text": "or reference modified", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed", "text": "its description must contain an OCCURS clause including an INDEXED BY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "key", "text": "The description of identifier-1 in format 2 must also contain the KEY IS phrase in its OCCURS clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-reference-modified", "test-digest": "a7c8f10eda85fe81", "shows": ["reference-modified"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "pb445-search-all-no-key-phrase", "test-digest": "33ea71797e2f3b73", "shows": ["key"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "1c4b1a1e03ce004e",
+ "parts": [
+  {"id": "type", "text": "Literal-7 shall be an alphanumeric or national literal", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative", "text": "is not a figurative constant", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb791-currency-boolean-literal-7", "test-digest": "712f837a0377ab82", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "pb791-currency-figurative-literal-7-bare", "test-digest": "48704c666d62f9c1", "shows": ["figurative"], "how": "read", "reader": "opus"}]}

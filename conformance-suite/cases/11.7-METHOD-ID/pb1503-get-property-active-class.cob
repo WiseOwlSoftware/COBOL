@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1503-get-property-active-class
 *> rules: [SR-11.7.3-6, 2014-SR-11.7.2-6]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb1503-get-property-active-class-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1503 - ISO/IEC 1989:2023 section 11.7.3 SR6: "If the GET phrase is specified, ... The returning item
       *> shall not be an object reference described with the ACTIVE-CLASS phrase."
@@ -17,7 +18,7 @@
        IDENTIFICATION DIVISION.
        FACTORY.
        PROCEDURE DIVISION.
-       METHOD-ID. GET PROPERTY ME.
+       METHOD-ID. GET PROPERTY ME. *> <<
        DATA DIVISION.
        LINKAGE SECTION.
        01 LK-R USAGE OBJECT REFERENCE ACTIVE-CLASS.

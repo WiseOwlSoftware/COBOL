@@ -1,1 +1,1 @@
-{"refuse-at": ["2002", "2014", "2023"], "expect": "an alphanumeric literal is not a numeric operand: literal-1 and literal-2 shall be numeric literals ("}
+{"refuse-at": ["85", "2002", "2014", "2023"], "expect": "an alphanumeric literal is not a numeric operand: "}

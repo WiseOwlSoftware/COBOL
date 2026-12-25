@@ -1,0 +1,17 @@
+{"rule-digest": "a03b66267d41e117",
+ "parts": [
+  {"id": "in-record", "text": "The data items identified by key data-names must be described in records associated with file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "Key data-names may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "variable-occurrence", "text": "The data items identified by key data-names must not be group items that contain variable occurrence data items", "observable": "yes", "restricts": "yes"},
+  {"id": "one-description", "text": "need be described in only one of the record descriptions", "observable": "yes", "restricts": "no"},
+  {"id": "occurs", "text": "can be described by an entry which either contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "under-occurs", "text": "or is subordinate to an entry which contains an OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "minimum-size", "text": "all the data items identified by key data-names must be contained within the first x character positions of the record", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb6682_sort_key_past_record_contains_minimum", "test-digest": "579f237fc233d653", "shows": ["minimum-size"], "how": "read", "reader": "opus"},
+  {"test": "pb6682_sort_key_past_record_contains_minimum-control", "test-digest": "da43b7a5de4831cf", "shows": ["one-description"], "how": "read", "reader": "opus"},
+  {"test": "sort-key-outside-record-85", "test-digest": "b3f3abc4f71a1904", "shows": ["in-record"], "how": "read", "reader": "opus"},
+  {"test": "sort-key-under-occurs-85", "test-digest": "a84354272ace6698", "shows": ["under-occurs"], "how": "read", "reader": "opus"},
+  {"test": "sort-key-variable-occurrence-85", "test-digest": "cccf8d16070d8c04", "shows": ["variable-occurrence"], "how": "read", "reader": "opus"},
+  {"test": "sort-key-with-occurs-85", "test-digest": "d2de99edcd389c84", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "sort-key-with-occurs-85-control", "test-digest": "45908b34e4b60da4", "shows": ["qualified"], "how": "read", "reader": "opus"}]}

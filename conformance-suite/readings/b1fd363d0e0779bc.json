@@ -1,0 +1,9 @@
+{"rule-digest": "b1fd363d0e0779bc",
+ "parts": [
+  {"id": "subscripted", "text": "Identifier-1 shall not be subscripted", "observable": "yes", "restricts": "yes"},
+  {"id": "reference-modified", "text": "or reference modified", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed", "text": "its data description entry shall contain an OCCURS clause including an INDEXED phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-reference-modified", "test-digest": "a7c8f10eda85fe81", "shows": ["reference-modified"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"}]}

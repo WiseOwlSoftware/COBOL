@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-12_3_7_2-16
-      *> rules: [2014-SR-12.3.7.2-16]
+      *> rules: [2014-SR-12.3.7.2-16, 2002-SR-12.2.7.2-16]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-12_3_7_2-16-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:12.3.7.2 SR16 (REPOSITORY paragraph). A refusal: the rule
       *> forbids line 23 of the program below, and WiseOwl refuses it at
@@ -31,7 +32,7 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS REALC
-           PROPERTY CNT AS "NOSUCH".
+<<         PROPERTY CNT AS "NOSUCH".
        PROCEDURE DIVISION.
            DISPLAY "OK"
            STOP RUN.

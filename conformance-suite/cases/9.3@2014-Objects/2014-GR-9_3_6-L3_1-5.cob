@@ -1,32 +1,45 @@
       *>--- conformance-case
       *> id: 2014-GR-9_3_6-L3_1-5
-      *> rules: [2014-GR-9.3.6-L3.1, 2014-SR-14.8.2-p1]
+      *> rules: [SR-14.8.3.1-p1, 2014-SR-14.8.2-p1,
+      *>    2002-SR-14.7.2-p1, 2014-GR-9.3.6-L3.1]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The object reference names its class, so the method that the statement binds to is known when the program is compiled."}
+      *> control: strong14-returning-invoke-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:9.3.6 GRL3.1 (Objects). A refusal: the rule forbids line
-      *> 14 of the program below, and WiseOwl refuses it at 2014 with
-      *> COBOL0828 there; a compiler that accepts it fails. Placed from
-      *> written and run by inventory-2014 r8 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.8.3.1: "A returning item shall be specified in the
+      *> activating statement if and only if a returning item is
+      *> specified in the procedure division header of the activated
+      *> element. A returning item is implicitly specified in the
+      *> activating element when a function or inline method invocation
+      *> is referenced." (The 2014 and 2002 texts are the same.) The
+      *> INVOKE statement has a returning item and the header of the
+      *> method has none. Fails if the marked line is accepted in
+      *> silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S6P8.
+       PROGRAM-ID. S14RIM.
+       PROCEDURE DIVISION.
+           DISPLAY "RETURNING INVOKE"
+           GOBACK.
+       END PROGRAM S14RIM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RIC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS S6A.
+           CLASS S14RCL.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 O USAGE OBJECT REFERENCE S6A.
-       01 X PIC X VALUE "X".
+       01 O USAGE OBJECT REFERENCE S14RCL.
+       01 R PIC 9(3).
        PROCEDURE DIVISION.
-       MAIN-P.
-           INVOKE S6A "NEW" RETURNING O.
-           INVOKE O "N" RETURNING X.
-           STOP RUN.
-       END PROGRAM S6P8.
+       P1.
+           INVOKE S14RCL "NEW" RETURNING O.
+           INVOKE O "R" RETURNING R.
+<<         INVOKE O "N" RETURNING R.
+           MOVE O :: "R" TO R.
+       END PROGRAM S14RIC.
        IDENTIFICATION DIVISION.
-       CLASS-ID. S6A INHERITS FROM BASE.
+       CLASS-ID. S14RCL INHERITS FROM BASE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
@@ -34,34 +47,18 @@
        IDENTIFICATION DIVISION.
        OBJECT.
        PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
        METHOD-ID. R.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 RV PIC X.
+       01 RV PIC 9(3).
        PROCEDURE DIVISION RETURNING RV.
-           MOVE "R" TO RV.
+           MOVE 1 TO RV.
        END METHOD R.
+       IDENTIFICATION DIVISION.
        METHOD-ID. N.
        PROCEDURE DIVISION.
-           DISPLAY "N RAN".
+           CONTINUE.
        END METHOD N.
-       METHOD-ID. O.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 A PIC X.
-       01 B PIC X.
-       01 C PIC X.
-       PROCEDURE DIVISION USING A OPTIONAL B C.
-           DISPLAY "O RAN".
-       END METHOD O.
-       METHOD-ID. Q.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 A PIC X.
-       01 B PIC X.
-       01 C PIC X.
-       PROCEDURE DIVISION USING A OPTIONAL B OPTIONAL C.
-           DISPLAY "Q RAN".
-       END METHOD Q.
        END OBJECT.
-       END CLASS S6A.
+       END CLASS S14RCL.

@@ -1,0 +1,5 @@
+{"rule-digest": "eb6201747695e835",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb212-set-receiver-noninteger", "test-digest": "93d0d68bf6919484", "shows": ["rule"], "how": "read", "reader": "opus"}]}

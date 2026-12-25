@@ -2,8 +2,8 @@
       *> id: suite14-present-when-strong-subordinate
       *> rules: [SR-13.18.41.3-1, 2014-SR-13.18.41.2-1,
       *>    2002-SR-13.16.39.2-1]
-      *> flag: {kind: syntax, at: [2002, 2014]}
-      *> control: suite14_strong_type_no_present_when
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: present_when_on_an_item_of_a_weak_type
       *> requires: [A.4.14]
       *> source-format: fixed
       *>---

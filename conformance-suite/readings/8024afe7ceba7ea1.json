@@ -1,0 +1,7 @@
+{"rule-digest": "8024afe7ceba7ea1",
+ "parts": [
+  {"id": "nonnegative", "text": "Integer-2 shall be non-negative", "observable": "yes", "restricts": "yes"},
+  {"id": "maximum", "text": "shall be equal to or less than the maximum size of data-name-3", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb458-set-size-literal-over-limit", "test-digest": "a47ba898eeff567f", "shows": ["maximum"], "how": "read", "reader": "opus"},
+  {"test": "set-size-literal-negative", "test-digest": "b5c64fecd6ffab39", "shows": ["nonnegative"], "how": "read", "reader": "opus"}]}

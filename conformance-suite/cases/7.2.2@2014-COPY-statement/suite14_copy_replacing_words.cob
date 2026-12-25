@@ -20,5 +20,5 @@
        PROCEDURE DIVISION.
        MAIN-P.
            COPY W14WRD REPLACING WA BY WB
-               SHOW BY DISPLAY.
+<<             SHOW BY DISPLAY.
            STOP RUN.

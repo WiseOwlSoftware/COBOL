@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb485-level-77-file-section-ok
       *> rules: [2002-SR-13.16.31.2-2, 2014-SR-13.18.33.2-2, SR-13.18.33.3-2,
-      *>    GR-8.5.1.3.2-2, 2014-FMT-13.2.1, 2014-FMT-13.4.1]
-      *> accept: {from: 2002}
+      *>    GR-8.5.1.3.2-2, 2014-FMT-13.2.1, 2014-FMT-13.4.1,
+      *>    1985-SR-VI.5.7.3-2]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of pb485-level-77-file-section:

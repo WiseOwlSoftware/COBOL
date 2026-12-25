@@ -1,0 +1,5 @@
+{"rule-digest": "9742c294e70eba56",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5700-replace-pseudo-text-word-323-refused", "test-digest": "85cad2dbb5e6fa57", "shows": ["rule"], "how": "read", "reader": "opus"}]}

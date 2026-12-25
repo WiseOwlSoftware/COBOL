@@ -1,0 +1,6 @@
+{"rule-digest": "2a11176d5d959ba6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-6_2_4-p6", "test-digest": "4cf1a3938bc1bb34", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1492-national-literal-fixed-continuation", "test-digest": "f7ace28e0b1b8923", "shows": ["rule"], "how": "read", "reader": "opus"}]}

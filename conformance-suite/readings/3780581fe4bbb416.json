@@ -1,0 +1,5 @@
+{"rule-digest": "3780581fe4bbb416",
+ "parts": [
+  {"id": "floating-continued", "text": "ends with a floating literal continuation indicator", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "literal-not-closed-and-not-continued", "test-digest": "f52c7b6f60393de9", "shows": ["floating-continued"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,7 @@
       *> rules: [SR-6.3.5-p6, 2002-SR-6.2.4-p7, 2014-SR-6.3.4-p7]
       *> flag: {kind: syntax, at: {from: 2002}, why: "where a
       *>     separator is broken is read in the text"}
-      *> control: pb7946_opening_delimiter_on_one_line
+      *> control: pb7946_opening_delimiter_split-control
       *> source-format: fixed
       *>---
       *> kb/Work PB7946 - 6.3.5: "All characters composing any

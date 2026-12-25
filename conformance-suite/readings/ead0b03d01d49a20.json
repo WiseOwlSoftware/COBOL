@@ -1,0 +1,10 @@
+{"rule-digest": "ead0b03d01d49a20",
+ "parts": [
+  {"id": "separator", "text": "All characters composing any multiple-character separator", "observable": "yes", "restricts": "yes"},
+  {"id": "indicator", "text": "or multiple-character indicator", "observable": "yes", "restricts": "yes"},
+  {"id": "invocation-operator", "text": "All characters forming an invocation operator shall be specified on the same line.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "floating-comment-indicator-on-two-lines", "test-digest": "e51c81b942aa5022", "shows": ["indicator"], "how": "read", "reader": "opus"},
+  {"test": "g2002-invocation-operator-on-two-lines", "test-digest": "d94df6c192a60976", "shows": ["invocation-operator"], "how": "read", "reader": "opus"},
+  {"test": "pb7946_opening_delimiter_split", "test-digest": "fe5e59ac89b5777b", "shows": ["separator"], "how": "read", "reader": "opus"},
+  {"test": "pseudo-text-delimiter-on-two-lines", "test-digest": "f9a5e87048197ae0", "shows": ["separator"], "how": "read", "reader": "opus"}]}

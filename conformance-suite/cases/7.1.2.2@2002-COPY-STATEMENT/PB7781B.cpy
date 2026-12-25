@@ -1,1 +1,0 @@
-           DISPLAY FUNCTION LENGTH (G).

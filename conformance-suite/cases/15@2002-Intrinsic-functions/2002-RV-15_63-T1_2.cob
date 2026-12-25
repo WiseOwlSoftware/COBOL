@@ -1,14 +1,14 @@
       *>--- conformance-case
       *> id: 2002-RV-15_63-T1_2
-      *> rules: [2002-RV-15.63-T1.2]
+      *> rules: [2002-RV-15.47-T1.6, 2002-RV-15.51-T1.6,
+      *>    2014-RV-15.55-T1.6, 2014-RV-15.59-T1.6]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.63 Table 1 row 2 (Intrinsic functions). An output
-      *> test: the program must translate and run at 2002 and DISPLAY
-      *> exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Type numeric of MAX and MIN for an integer and a numeric
+      *> argument (§2002:15.47 Table 1 row 6, §2002:15.51 Table 1 row
+      *> 6): the least of 3 and 2.5 is 2.5. Of type integer that line
+      *> is 2.0.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. MIXARG.
 000300 DATA DIVISION.

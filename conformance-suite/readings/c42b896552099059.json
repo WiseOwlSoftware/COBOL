@@ -1,0 +1,9 @@
+{"rule-digest": "c42b896552099059",
+ "parts": [
+  {"id": "nonnegative", "text": "Integer-1 shall be nonnegative", "observable": "yes", "restricts": "yes"},
+  {"id": "minimum", "text": "integer-1 shall be not less than the minimum capacity defined in the corresponding OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "expected", "text": "not greater than the expected capacity, if specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb458-set-capacity-literal-below-minimum", "test-digest": "08687987de9c68fb", "shows": ["minimum"], "how": "read", "reader": "opus"},
+  {"test": "pb9186-negative-constant-as-set-capacity-up-by", "test-digest": "97d276e454f7adf0", "shows": ["nonnegative"], "how": "read", "reader": "opus"},
+  {"test": "set-capacity-literal-above-expected", "test-digest": "63526817a9256c84", "shows": ["expected"], "how": "read", "reader": "opus"}]}

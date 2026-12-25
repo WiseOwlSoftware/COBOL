@@ -1,0 +1,6 @@
+{"rule-digest": "058f7accf7135529",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1360-define-directive-continued-fixed", "test-digest": "ccf81a2e96e922f9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1360-display-directive-continued-fixed", "test-digest": "fe6163866012f412", "shows": ["rule"], "how": "read", "reader": "opus"}]}

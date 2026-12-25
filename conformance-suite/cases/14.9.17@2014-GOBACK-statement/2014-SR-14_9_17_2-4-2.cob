@@ -1,38 +1,85 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_17_2-4-2
-      *> rules: [2014-SR-14.9.17.2-4]
+      *> rules: [2014-SR-14.9.17.2-4, SR-14.9.18.3-4]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: strong14-goback-object-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.17.2 SR4 (GOBACK statement). A refusal: the rule
-      *> forbids line 12 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL4211 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r17 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.18.3 SR4: "Identifier-1 shall be an object
+      *> reference, subject to the following constraints:" a) requires
+      *> a class the header specifies, or a subclass of one: the class
+      *> of XOTHER is neither. (§2014:14.9.17.2 SR4 likewise.) Fails if
+      *> the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SR4A.
+       PROGRAM-ID. S14GOM.
+       PROCEDURE DIVISION.
+           DISPLAY "GOBACK RAISING OBJECT"
+           GOBACK.
+       END PROGRAM S14GOM.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14GCA.
+       END CLASS S14GCA.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14GCF.
+       END CLASS S14GCF.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14GCC.
+       END CLASS S14GCC.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. S14GIA.
+       PROCEDURE DIVISION.
+       METHOD-ID. PING.
+       PROCEDURE DIVISION.
+       END METHOD PING.
+       END INTERFACE S14GIA.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. S14GIX.
+       END INTERFACE S14GIX.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14GCB INHERITS FROM S14GCA.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS BASE CLASS CA CLASS CB.
+           CLASS S14GCA
+           CLASS S14GCC.
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LOCAL-STORAGE SECTION.
+       01 A USAGE OBJECT REFERENCE ACTIVE-CLASS.
+       PROCEDURE DIVISION RAISING S14GCA. GOBACK RAISING A.
+       END METHOD M.
+       END OBJECT.
+       END CLASS S14GCB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14GOS.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS S14GCA
+           CLASS S14GCB
+           CLASS S14GCC
+           CLASS S14GCF
+           INTERFACE S14GIA
+           INTERFACE S14GIX.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 X USAGE OBJECT REFERENCE CB.
-       PROCEDURE DIVISION RAISING CA.
-       MAIN-P.
-           GOBACK RAISING X.
-       END PROGRAM SR4A.
-       IDENTIFICATION DIVISION.
-       CLASS-ID. CA INHERITS FROM BASE.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS BASE.
-       END CLASS CA.
-       IDENTIFICATION DIVISION.
-       CLASS-ID. CB INHERITS FROM BASE.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS BASE.
-       END CLASS CB.
+       01 XSUB USAGE OBJECT REFERENCE S14GCB.
+       01 XOTHER USAGE OBJECT REFERENCE S14GCC.
+       01 XFCA USAGE OBJECT REFERENCE FACTORY OF S14GCA.
+       01 XCF USAGE OBJECT REFERENCE S14GCF.
+       01 XFCF USAGE OBJECT REFERENCE FACTORY OF S14GCF.
+       01 XIA USAGE OBJECT REFERENCE S14GIA.
+       01 XIX USAGE OBJECT REFERENCE S14GIX.
+       01 XU USAGE OBJECT REFERENCE.
+       01 XN PIC X(4).
+       PROCEDURE DIVISION RAISING S14GCA FACTORY OF S14GCF S14GIA.
+       P1.
+<<         GOBACK RAISING XOTHER.
+       P2.
+           GOBACK RAISING XFCF.
+       P3.
+           GOBACK RAISING XIA.
+       END PROGRAM S14GOS.

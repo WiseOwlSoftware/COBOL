@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: pb488-cond-var-class-index
       *> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24,
-      *>    SR-13.18.60.3-11, 2014-SR-13.18.60.2-11]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-13.18.60.3-11, 2014-SR-13.18.60.2-11,
+      *>    1985-GR-VI.5.3.4-2]
+      *> flag: {kind: syntax, at: {from: 85},
+      *>    why: "the USAGE INDEX clause of the conditional variable is
+      *>    in the source text"}
       *> control: pb488-cond-var-class-index-ok
       *> source-format: fixed
       *>---

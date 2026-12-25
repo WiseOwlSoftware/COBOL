@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb451-classname-sender-superclass-name
-*> rules: [SR-14.9.39.3-13, 2014-SR-14.9.35.2-13]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb451-classname-sender-superclass-name
+      *> rules: [SR-14.9.39.3-13, 2014-SR-14.9.35.2-13,
+      *>    2002-SR-14.8.35.2-13]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb451-classname-sender-superclass-name-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 13 b): with object-class-name-1 as the sender and
       *> identifier-3 described with an object-class-name but WITHOUT the ONLY phrase,
       *> "otherwise, object-class-name-1 shall reference the same class or a subclass of the
@@ -26,7 +28,8 @@
        01 F USAGE OBJECT REFERENCE FACTORY OF PB451NBD.
        PROCEDURE DIVISION.
        MAIN.
-           SET F TO PB451NBC.
+<<         SET F TO PB451NBC.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB451NB.
 

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_4_2-11
-      *> rules: [2002-SR-14.8.4.2-11]
+      *> rules: [2002-SR-14.8.4.2-11, 2014-SR-14.9.4.2-10,
+      *>    SR-14.9.4.3-10]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-14_8_4_2-11-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR11 (CALL statement). A refusal: the rule
       *> forbids line 12 of the program below, and WiseOwl refuses it at
@@ -20,7 +22,7 @@
        01 X PIC X(4) VALUE "ABCD".
        PROCEDURE DIVISION.
            SET P TO ADDRESS OF X
-           CALL "SR11S" USING BY REFERENCE P
+<<         CALL "SR11S" USING BY REFERENCE P
            IF P = ADDRESS OF X DISPLAY "P KEPT" END-IF
            STOP RUN.
        IDENTIFICATION DIVISION.
