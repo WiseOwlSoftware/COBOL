@@ -483,7 +483,7 @@ title alone and the headings start on page 2.
 ## Proven by
 
 <!-- generated:proven-by -->
-107 conformance-suite test(s) name a rule of this entry in their header:
+108 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-control-footing-region-flagged`
 - `conformance-suite/cases/13.18.35-LINE/c13r-line-paged-line-above-upper-limit-flagged`
@@ -581,6 +581,7 @@ title alone and the headings start on page 2.
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981-report-heading-past-first-detail-85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/pb5981_report_heading_lower_limit_first_detail_85`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-footing-above-the-first-detail`
+- `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-footing-on-the-footing-line`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-above-the-first-detail`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-above-the-first-detail-control`
 - `conformance-suite/cases/XIII.3.8@1985-PAGE-CLAUSE/r85-control-heading-below-the-last-detail`

@@ -547,6 +547,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb1190_varying_advancing_bounds-use-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6752-idx-write-rewrite-status`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/pb6854-idx-key-in-non-global-record-85`
+- `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-extend-above-the-highest-existing-key-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-from-indexed-refusal-control-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-numeric-function-85`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/write-indexed-from-same-storage-85`
