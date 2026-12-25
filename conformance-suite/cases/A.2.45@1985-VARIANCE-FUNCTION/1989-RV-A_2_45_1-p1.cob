@@ -11,6 +11,8 @@
       *> from written and run by the PB5453 reader of
       *> lineage-reads-1985/s-21.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> The function returns an approximation (§1989:A.2.45.4 RV1), so
+      *> R is ROUNDED: 3.9999999999 stored without it is 3.999999.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S21VAR.
        DATA DIVISION.
@@ -24,10 +26,10 @@
        01 E PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        P-1.
-           COMPUTE R = FUNCTION VARIANCE(2 4 4 4 5 5 7 9).
+           COMPUTE R ROUNDED = FUNCTION VARIANCE(2 4 4 4 5 5 7 9).
            IF NOT (R = 4)
                DISPLAY "BAD VAR1" MOVE 1 TO E.
-           COMPUTE R = FUNCTION VARIANCE(1 2).
+           COMPUTE R ROUNDED = FUNCTION VARIANCE(1 2).
            IF NOT (R = 0.25)
                DISPLAY "BAD VAR2" MOVE 1 TO E.
            COMPUTE W = FUNCTION VARIANCE(1 3) + 0.

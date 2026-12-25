@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_open_against_other_connectors
-*> rules: [GR-9.1.15-p5, GR-9.1.13.9-1]
-*> accept: {from: 2023}
+*> rules: [GR-9.1.15-p5, GR-9.1.13.9-1, 2014-GR-9.1.14-p5, 2002-GR-9.1.14-p5]
+*> accept: {from: 2002}
 *> requires: [A.3-32, A.4.7]
 *> source-format: free
 *>---
@@ -10,8 +10,9 @@
 *> associated with the physical file, as described in 9.1.13, I-O status; 14.9.27, OPEN statement; and Table 19,
 *> Opening available shared files that are currently open by another file connector."
 *> FA opens the file in the mode at the left, then FB in the mode at the right, and the line shows what Table 19
-*> gives for FB: 00 for a normal open, 61 for an unsuccessful one (§2023:9.1.13.9 item 1). In the last line FA
-*> would allow FB and FC does not: all the other connectors decide, not the first one or the last one.
+*> gives for FB: 00 for a normal open, 61 for an unsuccessful one (§2023:9.1.13.9 item 1). In the last two
+*> lines FA would allow FB and FC does not, FC opened after FA and then before it: all the other connectors decide,
+*> not the first one or the last one. Table 20 of COBOL 2002 and 2014 gives the same results.
 *> Fails if a conflict of the sharing modes, of a sharing mode with an open mode, or with one of several
 *> connectors is not found, or if one is found where the table has none.
 IDENTIFICATION DIVISION.
@@ -87,6 +88,12 @@ MAIN-P.
     MOVE "ALL OTHER + READ ONLY, ALL OTHER I-O" TO WHAT
     OPEN INPUT SHARING WITH ALL OTHER FA
     OPEN INPUT SHARING WITH READ ONLY FC
+    OPEN I-O SHARING WITH ALL OTHER FB
+    PERFORM SHOW-ST
+    CLOSE FC
+    MOVE "READ ONLY + ALL OTHER, ALL OTHER I-O" TO WHAT
+    OPEN INPUT SHARING WITH READ ONLY FC
+    OPEN INPUT SHARING WITH ALL OTHER FA
     OPEN I-O SHARING WITH ALL OTHER FB
     PERFORM SHOW-ST
     CLOSE FC

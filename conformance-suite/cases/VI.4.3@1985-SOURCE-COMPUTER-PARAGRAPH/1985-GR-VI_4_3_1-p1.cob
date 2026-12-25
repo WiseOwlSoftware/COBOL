@@ -12,8 +12,9 @@
       *> (§1985:VI.4.5.4 GR10), so only those two end characters are
       *> in the class for certain and no character is outside it for
       *> certain. The class tests here read only end characters.
-      *> The 66th character of STANDARD-1, the set STD-ALPHA names, is
-      *> A; which one it is in the native set is not known.
+      *> LETTER-A is the 66th character of STANDARD-1, which is A: with
+      *> the IN phrase integer-1 is an ordinal position in the character
+      *> set of STD-ALPHA (§1985:VI.4.5.4 GR8).
       *> §1985:VI.4.3.1 p1; §1985:VI.4.4.1 p1; §1985:VI.4.5.1 p1 (THE
       *> SOURCE-COMPUTER PARAGRAPH). An output test: the program must
       *> translate and run at 85 and DISPLAY exactly the lines its .out

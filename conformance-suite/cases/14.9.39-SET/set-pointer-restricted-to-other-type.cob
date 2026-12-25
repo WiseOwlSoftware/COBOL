@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: set-pointer-restricted-to-other-type
       *> rules: [SR-14.9.39.3-19, 2014-SR-14.9.35.2-19,
-      *>    2002-SR-14.8.35.2-19]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-14.8.35.2-19,
+      *>    GR-13.18.60.4-23, 2014-GR-13.18.60.3-22, 2002-GR-13.16.58.3-15]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "Syntax rule 19 of the SET statement refuses the address that this rule keeps out of the pointer."}
       *> control: set-pointer-restricted-to-other-type-control
       *> source-format: fixed
       *>---

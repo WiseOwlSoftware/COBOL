@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c20-options-clause-no-period-control
-      *> rules: [SR-11.9.3-1]
-      *> accept: {from: 2023}
+      *> rules: [SR-11.9.3-1, 2014-SR-11.9.2-1, 2002-SR-11.8.2-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of l1c20-options-clause-no-period:

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb451-classname-sender-superclass-name
       *> rules: [SR-14.9.39.3-13, 2014-SR-14.9.35.2-13,
-      *>    2002-SR-14.8.35.2-13]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-14.8.35.2-13,
+      *>    GR-13.18.60.4-22, 2014-GR-13.18.60.3-21, 2002-GR-13.16.58.3-14]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "Syntax rule 13 b) of the SET statement refuses the object that this rule keeps out of the reference."}
       *> control: pb451-classname-sender-superclass-name-control
       *> source-format: fixed
       *>---
