@@ -259,7 +259,21 @@ The names are also written in TURN, USE, RAISE, the RAISING phrases and (2023) P
 ### 2.11 Initial state and the INITIALIZE clause of OPTIONS
 
 "The attributes of screen items are set as specified in the screen description entry" when a runtime element enters its initial state
-(§2023:14.6.2.3.2); that undoes every SET ATTRIBUTE. A screen item's content is given anew by every statement (section 2.8 step 2,
+(§2023:14.6.2.3.2); that undoes every SET ATTRIBUTE. Between two initial states the attributes are in the last-used state: "screen item
+attributes in a source element that is not an initial program are treated as static items", and "screen item attributes in an initial
+program are treated as initial items" (§2023:8.6.4). The settings of a record therefore live exactly as long as the static data items
+of the source element that declares it, by the mechanism that holds those items (section 3.4):
+
+| Source element | Its static data items | The record's attribute settings | Initial state |
+|---|---|---|---|
+| program, neither recursive nor initial | fields of the one instance the run unit keeps | the engine's own, in that instance | a new instance: the first CALL, the first CALL after CANCEL or after an activation of an initial container |
+| initial program | fields of the instance of one activation | the engine's own, in that instance | every activation |
+| recursive program, function | static fields, one copy for every activation | the static field `__SCR_n_Attributes`, which the engine of each activation reads | `__ResetStatics`: the start of the run unit, CANCEL |
+| factory, object | fields of the object | the engine's own, in the object | a new object (§2023:14.6.2.4) |
+
+A GLOBAL record is one engine of the program that declares it, so the program and the programs it contains set and show one set of
+attributes. A recursive program is not contained in an initial one (§2023:11.10.3 SR6), so the third row has no initial container.
+A screen item's content is given anew by every statement (section 2.8 step 2,
 section 2.9), so no rule can observe a content that outlives a statement, and `INITIALIZE SCREEN SECTION TO …` ("all data items in the
 screen section are initialized as indicated in the rules for initial state", §2023:11.9.10.4 GR3; implied by ALL, GR1) has no observable
 effect. The design accepts the clause and stores nothing for it (row U3). The clause is COBOL-2023's.
@@ -416,25 +430,33 @@ The report writer is the precedent, and its emit family `EmitFamily.ReportScreen
 calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSectionEmitter.cs` and `ScreenStatementEmitter.cs`:
 
 - per screen record an engine field `__SCR_n` of the runtime type `CobolScreen`, constructed once for an instance of the class: in
-  `__Activate` under the instance's guard `__screensConstructed`, or in an OO half's constructor. Its layout table is one
+  `__Activate` under the instance's guard `__screensConstructed`, or in an OO half's constructor. An engine belongs to an instance
+  because its callbacks read that instance's data. Its layout table is one
   `ScreenFieldSpec` per entry of the record, groups included (parent, size, category, attribute flags, behavior flags, the LINE, COLUMN
   and color operands, the OCCURS integer, and for a number `FullDigits`: how many digit characters its PICTURE shows when
-  no zero is suppressed, which the FULL clause is tested with, section 4.4). A new engine holds every attribute as its entry describes it (§2023:14.6.2.3.2);
-- per screen record two generated methods, the only screen code that touches COBOL data:
+  no zero is suppressed, which the FULL clause is tested with, section 4.4);
+- per screen record its attribute settings, a `ScreenAttributeSettings` the engine is constructed over (section 2.11). Where the
+  instance holds the unit's static data, the construction passes a new one, and a new instance is the initial state. In a unit whose
+  static data are static fields (`DataBindResult.UnitStaticWs`: a function, a recursive program) the settings are the static field
+  `__SCR_n_Attributes`, the engine of each activation reads it, and `__ResetStatics` assigns it a new one beside the unit's other
+  static data (`ScreenSectionEmitter.AttributeResets`, called by `RecordStructEmitter`; a unit that has such a field emits and
+  registers `__ResetStatics`, `DataBindResult.EmitsStaticReset`);
+- per screen record five generated methods, which the engine receives as delegates. Two of them are the only screen code that touches
+  the program's data:
   `string __SCR_n_Load(int item, int occurrence1, int occurrence2)` stores the occurrence numbers in the item's occurrence temporaries,
   runs the item's bound load and returns the characters of the item's device form (row I4) whole, before the engine fits them to the
   field; `bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)` puts the field's characters in the store's
   temporary and runs the bound store, answering false, with nothing transferred, when the argument rule of NUMVAL or NUMVAL-C refuses
   them. Each is a `Switch` over the item number whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;
-- per screen record `string __SCR_n_Unchanged(int item)`, which the engine asks right after `Load` of an input field: the characters
+- the third, `string __SCR_n_Unchanged(int item)`, which the engine asks right after `Load` of an input field: the characters
   `Store` receives when the operator does not change the field. They are the item's whole device form, which for a numeric-edited item
   is the numeric form of its value (`ScreenLoad.NumericForm`, row I4), so an unchanged `**9.99` field returns the value it shows;
-- per screen record `bool __SCR_n_Consistent(int item, string text)`, the consistency rule of §2023:14.9.1.4 GR20 for the editor. It
+- the fourth, `bool __SCR_n_Consistent(int item, string text)`, the consistency rule of §2023:14.9.1.4 GR20 for the editor. It
   holds no rule: the lowering takes the NUMVAL or NUMVAL-C reference of the item's own store and renders the TEST-NUMVAL or
   TEST-NUMVAL-C function over it (`IntrinsicRenderer.ArgumentTestOf`), so the editor, the store and the function a program writes ask
   one runtime rule with one set of arguments (edition, arithmetic, decimal point, currency string). `Store` asks the same test before it
   transfers;
-- per screen record one method `long __SCR_n_Operand(int index)` for the identifier operands of LINE, COLUMN and the color clauses, read
+- the fifth, `long __SCR_n_Operand(int index)`, for the identifier operands of LINE, COLUMN and the color clauses, read
   when the engine asks;
 - per statement: evaluate the AT operands; `__SCR_n.Display(item, line, column)` or `.Accept(item, line, column, cursor)`, where `item` is the entry the statement names;
   store the CRT status and, when the outcome has a cursor position, the cursor locator through `PlaceTree`; then raise the first
@@ -532,8 +554,12 @@ on standard error like any other (section 5.4).
 
 ### 4.3 `CobolScreen`: the engine
 
-State: the layout (immutable), the attribute settings SET ATTRIBUTE changed (one setting for each entry, absent until the first SET), the
-five callbacks (load, store, consistent, operand, unchanged). `item` is the index in the layout of the entry the statement names; its fields are those
+State: the layout (immutable), the five callbacks (load, store, consistent, operand, unchanged), and a reference to the record's
+`ScreenAttributeSettings`: what SET ATTRIBUTE changed, one setting for each entry, none until the first SET. The settings are an object
+apart from the engine because "screen item attributes in a source element that is not an initial program are treated as static items"
+(§2023:8.6.4), one copy in the run unit, while an engine and its callbacks belong to one activation of a function or of a recursive
+program. The generated code keeps the settings where the source element's static items are and builds every engine of the record over
+them. `item` is the index in the layout of the entry the statement names; its fields are those
 of the entry and of its subordinates.
 
 Every statement begins alike. The engine asks the current run unit for its terminal's screen (`RunUnit.Screen`, a `RunUnitScreen`): the
@@ -862,9 +888,13 @@ no partial claim in either text, so phase 7 claims everything of section 2 or no
 `EcNameResolution`'s declined-family table (the names resolve like any standard name); `ScreenFacilityConstructDriftTests`. No shim keeps
 the codes.
 
-**Diagnostics that stay.** At `--std 85` every screen construct is still refused, by the version gate of the construct catalogue (one row
-per construct, accepted at its edition and refused below it) and no longer by a facility code. The §2023:8.10 context-sensitive words and the
-words reserved from 2002 stay legal user words where they are today (`pb301_screen_words_*`). `INITIALIZE … SCREEN` stays gated below 2023.
+**Diagnostics at `--std 85`.** The section and the three statement formats are refused by the version gate of the construct catalogue,
+COBOL0900: the rows `screen-section-2002`, `accept-screen-2002`, `display-screen-2002` and `set-screen-attribute-2002`, each accepted at
+2002 and refused below it. The binders stand down where a gate refuses (`EditionContext.GateRefuses`), so the section's one report answers
+for its entries and for every reference to a screen-name. The CURSOR and CRT STATUS clauses have no row: COBOL-85 reserves neither word,
+so `CURSOR IS name` is an implementor-name entry there and `CRT STATUS` is no clause of the paragraph (COBOL1970). The §2023:8.10
+context-sensitive words and the words reserved from 2002 are legal user words where the edition leaves them free
+(`pb301_screen_words_*`). `INITIALIZE … SCREEN` is gated below 2023 with its clause (`options-initialize-2023`).
 
 **Diagnostics that appear.** One per syntax rule of sections 2.2, 2.3, 2.6, 2.7, 2.8 and SET format 6, each citing the edition's own rule;
 the three warnings of section 2.13. The grammar's screen rules lose the over-admissions the declined status excused (the comments in
@@ -892,12 +922,8 @@ witnesses arrive with phase 4, one per syntax rule and edition.
 
 ## 8. Implementation phases
 
-Every phase lands alone with its tests, on its own chunk branch, and the module stays declined until phase 7. Phases 1 to 3 are runtime
-code no compiled program can reach. From phase 4 the compiler holds one **construction switch**: an internal member beside
-`CompilerDriver.Options`, reachable only through `InternalsVisibleTo` by the test projects, read in exactly one place, the funnel
-`ScreenFacility`. Off (every shipped build, the CLI, the conformance profile) the funnel refuses as today, before any new binder code
-runs. On, the funnel steps aside. Phase 7 deletes the switch with the funnel; it is never an option, an environment variable or a
-directive, because a user-reachable switch would be accepting the syntax of an unclaimed module.
+The module was built in these phases. Through phase 6 the compiler held one construction switch, an internal member read by the funnel
+that refused the module; phase 7 deleted both, and the compiler has no switch for the module.
 
 | Phase | Content | Lands with |
 |---|---|---|
@@ -922,7 +948,6 @@ The phases are built side by side against the types in `src/WiseOwl.Cobol.Runtim
 | `System.Console`'s key reading differs between .NET releases or platforms | phase 3, every .NET upgrade | Test 2 and 3 of 6.4 run on each platform at each upgrade; `ITerminal` confines the dependency to one class. |
 | The device form of a numeric item (row I4) differs from another compiler's, or its asterisks surprise users (section 11, L2) | phase 0, phase 5, user reports | The form is one row of the implementor-defined table and one derived PICTURE; changing it changes no other layer. The compile-time warning of 2.13; the manual. |
 | Row U1 (a group's LINE and COLUMN) is read differently by existing programs | phase 0, phase 1 | Measured before `ScreenPlacement` is written; the choice is one function. |
-| The construction switch leaks into a shipped surface | phases 4 to 6 | It is internal, has one reader, and a test asserts the CLI and the options section expose no member for it; phase 7 deletes it. |
 | The suite's implementor-only screen tests assert our choices as if they were rules | phase 6 | Each such case cites its row of 2.14 and is filed as implementor-only, never as a conformance rule's test. |
 
 ## 9. Decisions that are the owner's

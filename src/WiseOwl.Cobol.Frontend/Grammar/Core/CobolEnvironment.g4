@@ -298,11 +298,10 @@ specialNameEntry
     | classDefinitionClause
     | symbolicCharactersClause
     | alphabetClause
-    // CRT STATUS / CURSOR (§2023:12.3.7; Annex A.4.2 item 25 — the DECLINED screen module, refused by name at bind
-    // with COBOL1560). ⚠ RESERVATION-GATED. §2023:8.9 reserves CRT and CURSOR from 2002 ONLY, so at COBOL-85 they
+    // CRT STATUS / CURSOR (§2023:12.3.7; Annex A.4.2 item 25; bound by ScreenSpecialNameClauses).
+    // ⚠ RESERVATION-GATED. §2023:8.9 reserves CRT and CURSOR from 2002 ONLY, so at COBOL-85 they
     // are ordinary user words and `SPECIAL-NAMES. CURSOR IS FOO.` is a legal '85 implementor-switch entry that
-    // must keep parsing as one — the localeClause precedent exactly. Without the gate the '85 program drew a
-    // screen-facility refusal for a switch entry that has nothing to do with screens (kb/Work PB301).
+    // must keep parsing as one — the localeClause precedent exactly (kb/Work PB301).
     | {reservedHere("CRT")}?    crtStatusClause
     | {reservedHere("CURSOR")}? cursorClause
     // MUST precede implementorSwitchEntry: `LOCALE FR IS "fr_FR"` otherwise matches `cobolWord (IS cobolWord)?`
@@ -637,9 +636,7 @@ alphabetEntry
       (ALSO (refCobolWord3=cobolWord | literal))*
     ;
 
-// [ CRT STATUS IS data-name-2 ] — folio 290 rules CRT and STATUS, not IS (kb/Work PB695). The clause is still
-// refused by name at bind (COBOL1560, the DECLINED screen module); an optional word omitted must reach that
-// documented refusal, not a parse error.
+// [ CRT STATUS IS data-name-2 ] — folio 290 rules CRT and STATUS, not IS, so IS is an optional word (kb/Work PB695).
 crtStatusClause
     : CRT STATUS IS? refDataReference1=dataReference
     ;
