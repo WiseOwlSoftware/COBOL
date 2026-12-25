@@ -182,8 +182,8 @@ public sealed class EditionContext(int dialectLevel, bool permissive = false) : 
     internal bool VerifiesStorePairing { get; init; }
 
     /// <summary>Where the statement funnel lists each data reference a statement writes that its bind recorded as nothing
-    /// (<see cref="ResolvedOperands.Records"/>): a rule asked of the record would pass over it in silence. Null except for the
-    /// completeness test (<c>ReferenceRecordDriftTests</c>), which binds the conformance suite with it.</summary>
+    /// (<see cref="ResolvedOperands.Records"/>): a rule asked of the record would pass over it in silence. Null except in the
+    /// conformance tests, whose every compile asks it (<c>CompiledProgramCache.CompileCold</c>).</summary>
     internal ICollection<string>? UnrecordedReferences { get; init; }
 
     /// <summary>The compilation's §2023:4.2.10 warning mechanism is ON — the CLI's <c>--flag-extensions</c>: "An implementation shall provide a warning mechanism that optionally may be invoked by the user at

@@ -732,7 +732,9 @@ public sealed partial class StatementBinder(DataBinder data) : IStatementSite
             switch (node)
             {
                 case Core.DataReferenceContext dref:
-                    if (Ctx.Refs.NamedItem(dref) is { } named
+                    // A data name is looked up without identifying the reference, so this screen records nothing: what the statement's
+                    // own binder records is what ExplicitReferenceRules reads at every edition.
+                    if ((Ctx.Refs.ProbeDeclaration(dref) ?? Ctx.Refs.NamedItem(dref)) is { } named
                         ? IsGatedMessageTag(named)
                         : dref.cobolWord() is { } word && Intrinsic.SignatureOf(word.Start) is { } keywordOmitted && NamesGatedMessageTag(keywordOmitted))
                         return true;
