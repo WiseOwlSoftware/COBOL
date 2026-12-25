@@ -1,0 +1,92 @@
+*>--- conformance-case
+*> id: exception_file_after_raising_last_exception
+*> rules: [2014-RV-15.25.2-1, 2014-RV-15.26.2-1, RV-15.28.4-1, RV-15.29.4-1,
+*>    2002-RV-15.23.2-1, 2002-RV-15.24.2-1]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> §2014:15.25.2 RV1 and §2023:15.28.4 RV1: b) two spaces are the value where
+*> the condition comes from "a GOBACK statement with a RAISING phrase that
+*> specifies an EC-I-O exception-name", or such an EXIT statement; "c)
+*> Otherwise" it is the I-O status and the file-name. RAISING LAST EXCEPTION
+*> specifies no exception-name, so c) holds, in the program that called as
+*> well: the condition of the READ at the end of the called program's file,
+*> status 10. EXCEPTION-FILE-N has the same rule (§2014:15.26.2, §2023:15.29.4).
+*> The condition is not fatal, so the run goes on after the CALL statement.
+*> Fails if every RAISING phrase gives two spaces.
+>>TURN EC-I-O CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXFRLAST.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 X PIC X(12).
+PROCEDURE DIVISION.
+DECLARATIVES.
+D-S SECTION.
+    USE AFTER EXCEPTION CONDITION EC-I-O.
+D-P.
+    DISPLAY "FILE   [" FUNCTION EXCEPTION-FILE "]"
+    MOVE FUNCTION DISPLAY-OF(FUNCTION EXCEPTION-FILE-N) TO X
+    DISPLAY "FILE-N [" X "]".
+END DECLARATIVES.
+MAIN-S SECTION.
+MAIN-P.
+    DISPLAY "GOBACK"
+    CALL "EXFRGOB"
+    DISPLAY "EXIT"
+    CALL "EXFREXI"
+    DISPLAY "END"
+    STOP RUN.
+END PROGRAM EXFRLAST.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXFRGOB.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT First-F ASSIGN TO "exfrlst1.dat".
+DATA DIVISION.
+FILE SECTION.
+FD First-F.
+01 R PIC X(5).
+PROCEDURE DIVISION.
+DECLARATIVES.
+D-S SECTION.
+    USE AFTER EXCEPTION CONDITION EC-I-O.
+D-P.
+    GOBACK RAISING LAST EXCEPTION.
+END DECLARATIVES.
+MAIN-S SECTION.
+MAIN-P.
+    OPEN OUTPUT First-F
+    CLOSE First-F
+    OPEN INPUT First-F
+    READ First-F
+    DISPLAY "NO END OF FILE"
+    GOBACK.
+END PROGRAM EXFRGOB.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EXFREXI.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT Second-F ASSIGN TO "exfrlst2.dat".
+DATA DIVISION.
+FILE SECTION.
+FD Second-F.
+01 R PIC X(5).
+PROCEDURE DIVISION.
+DECLARATIVES.
+D-S SECTION.
+    USE AFTER EXCEPTION CONDITION EC-I-O.
+D-P.
+    EXIT PROGRAM RAISING LAST EXCEPTION.
+END DECLARATIVES.
+MAIN-S SECTION.
+MAIN-P.
+    OPEN OUTPUT Second-F
+    CLOSE Second-F
+    OPEN INPUT Second-F
+    READ Second-F
+    DISPLAY "NO END OF FILE"
+    GOBACK.
+END PROGRAM EXFREXI.

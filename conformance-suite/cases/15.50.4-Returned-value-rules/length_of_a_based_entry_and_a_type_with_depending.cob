@@ -11,7 +11,10 @@
 *> has the largest number of occurrences, 1 + 5 = 6, and a sending group
 *> has as many as K says, 1 + 2 = 3 (the rules of the OCCURS clause).
 *> The based item is asked before an ALLOCATE statement and after it.
-*> Fails if the length is taken from K where there is no K, or if the
+*> G has its table two levels down ("any data description entry subordinate"):
+*> with 2 in GK it is 1 + 2 = 3 long.
+*> Fails if only the entries directly below the group are searched for the
+*> DEPENDING phrase, if the length is taken from K where there is no K, or if the
 *> length of the item with data is the largest one.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. LENBASED.
@@ -24,6 +27,10 @@ WORKING-STORAGE SECTION.
    05 BK PIC 9.
    05 BT PIC X OCCURS 1 TO 5 DEPENDING ON BK.
 01 I TYPE T-G.
+01 G.
+   05 GK PIC 9.
+   05 GI.
+      10 GT PIC X OCCURS 1 TO 5 DEPENDING ON GK.
 01 E PIC 9.
 01 X REDEFINES E PIC X.
 PROCEDURE DIVISION.
@@ -39,4 +46,7 @@ MAIN-P.
     MOVE 2 TO K OF I
     COMPUTE E = FUNCTION LENGTH(I)
     DISPLAY "ITEM OF THE TYPE    " X
+    MOVE 2 TO GK
+    COMPUTE E = FUNCTION LENGTH(G)
+    DISPLAY "INNER TABLE         " X
     STOP RUN.

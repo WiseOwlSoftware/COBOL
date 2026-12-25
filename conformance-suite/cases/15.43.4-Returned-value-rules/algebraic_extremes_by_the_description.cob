@@ -15,6 +15,9 @@
 *> below 256 without a sign, so those are written as limits.
 *> Fails if an item with no sign has a negative lowest value, if the size
 *> of a binary item is that of its storage, or if BINARY-CHAR is short.
+*> S99PP holds -9900 to 9900 and SP9 holds -0.09 to 0.09: each P is a digit
+*> position that holds zero. Fails if the positions P are left out (99, 0.9)
+*> or counted twice (999900, 0.009).
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ALGEXT.
 DATA DIVISION.
@@ -27,6 +30,8 @@ WORKING-STORAGE SECTION.
 01 N PIC -9.99 USAGE NATIONAL.
 01 CS USAGE BINARY-CHAR SIGNED.
 01 CU USAGE BINARY-CHAR UNSIGNED.
+01 P PIC S99PP.
+01 Q PIC SP9.
 01 H PIC -(6)9.999.
 01 L PIC -(6)9.999.
 PROCEDURE DIVISION.
@@ -49,6 +54,12 @@ MAIN-P.
     COMPUTE H = FUNCTION HIGHEST-ALGEBRAIC(N)
     COMPUTE L = FUNCTION LOWEST-ALGEBRAIC(N)
     DISPLAY "NATIONAL   " H L
+    COMPUTE H = FUNCTION HIGHEST-ALGEBRAIC(P)
+    COMPUTE L = FUNCTION LOWEST-ALGEBRAIC(P)
+    DISPLAY "SCALED UP  " H L
+    COMPUTE H = FUNCTION HIGHEST-ALGEBRAIC(Q)
+    COMPUTE L = FUNCTION LOWEST-ALGEBRAIC(Q)
+    DISPLAY "SCALED DOWN" H L
     IF FUNCTION HIGHEST-ALGEBRAIC(CS) >= 127
         AND FUNCTION LOWEST-ALGEBRAIC(CS) <= -127
         DISPLAY "SIGNED CHAR"

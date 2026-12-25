@@ -33,6 +33,12 @@
            COMPUTE R = FUNCTION DAY-TO-YYYYDDD(N 50 2000)
            MOVE R TO R-E
            DISPLAY R-E
+      *> The least value allowed: day 001 of year 00, which the years
+      *> 1951 to 2050 make 2000. Fails if 1 is refused.
+           MOVE 1 TO N
+           COMPUTE R = FUNCTION DAY-TO-YYYYDDD(N 50 2000)
+           MOVE R TO R-E
+           DISPLAY R-E
            DISPLAY "OVER"
            MOVE 100000 TO N
            COMPUTE R = FUNCTION DAY-TO-YYYYDDD(N 50 2000)
