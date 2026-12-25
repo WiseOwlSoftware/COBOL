@@ -11,12 +11,14 @@
       *> shall each be a positive nonzero integer; for a noninteger
       *> value or one outside the item, "the EC-BOUND-REF-MOD exception
       *> condition is set to exist".
-      *> Four MOVE statements in turn have a leftmost position of zero,
-      *> one of 1.5, a length of 1.5 and a leftmost position past the
-      *> item. The declarative takes the condition each time and
-      *> resumes at the next statement. With position 2 and length 3
-      *> the fifth MOVE is successful, and so is the last, whose
-      *> leftmost position is equal to the number of positions.
+      *> Six MOVE statements in turn have a leftmost position of zero,
+      *> one of 1.5, a length of 1.5, a leftmost position past the
+      *> item, one of -1 and a length of -1. The declarative takes the
+      *> condition each time and resumes at the next statement. With
+      *> position 2 and length 3 the next MOVE is successful, and so is
+      *> the last, whose leftmost position is equal to the number of
+      *> positions. A compiler that tests for zero alone, or reads the
+      *> value without its sign, passes a -1.
        >>TURN EC-BOUND-REF-MOD CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WC5DDE9F.
@@ -28,6 +30,7 @@
        01  H PIC 9V9 VALUE 1.5.
        01  S PIC 9 VALUE 7.
        01  T PIC 9 VALUE 2.
+       01  M PIC S9 VALUE -1.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D-S SECTION.
@@ -46,6 +49,10 @@
            MOVE X (1:H) TO R
            DISPLAY "LEFTMOST 7"
            MOVE X (S:1) TO R
+           DISPLAY "LEFTMOST -1"
+           MOVE X (M:1) TO R
+           DISPLAY "LENGTH -1"
+           MOVE X (1:M) TO R
            DISPLAY "LEFTMOST 2"
            MOVE X (T:3) TO R
            DISPLAY R

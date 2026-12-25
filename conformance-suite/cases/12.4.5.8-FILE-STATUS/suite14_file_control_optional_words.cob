@@ -18,7 +18,8 @@
       *> out: ASSIGN "SUITRELF", STATUS
       *> FS, RELATIVE RK, RECORD XK, RECORD SKEY SOURCE S2 with one
       *> data-name-2, ALTERNATE RECORD AKEY SOURCE S1 DUPLICATES, ACCESS
-      *> DYNAMIC and LOCK MANUAL LOCK ON RECORD. Each clause has
+      *> DYNAMIC and LOCK MANUAL LOCK ON RECORD. XF has LOCK ON RECORDS
+      *> without MULTIPLE, SF LOCK ON MULTIPLE RECORD. Each clause has
       *> its effect: the relative key selects the record, the record
       *> keys find theirs and the status item receives 23 and 00. The
       *> control of the cases that break one of the formats.
@@ -38,12 +39,14 @@
                ORGANIZATION INDEXED
                ACCESS DYNAMIC
                RECORD XK
+               LOCK MANUAL LOCK ON RECORDS
                STATUS FS.
            SELECT SF ASSIGN TO "SUITIDXS"
                ORGANIZATION INDEXED
                ACCESS DYNAMIC
                RECORD SKEY SOURCE S2
                ALTERNATE RECORD AKEY SOURCE S1 DUPLICATES
+               LOCK AUTOMATIC LOCK ON MULTIPLE RECORD
                STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.

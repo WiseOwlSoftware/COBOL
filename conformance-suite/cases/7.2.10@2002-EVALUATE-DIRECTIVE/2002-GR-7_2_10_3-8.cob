@@ -9,6 +9,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Each text has two lines: "all lines of text-1" of the true
+      *> phrase are included and all lines of the others omitted.
+      *> Fails if only the line after a WHEN phrase is taken or left.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EVALDIR.
        >>DEFINE VAL AS 2
@@ -16,10 +19,13 @@
        >>EVALUATE TRUE
        >>WHEN VAL = 1
            DISPLAY "ONE"
+           DISPLAY "ONE-B"
        >>WHEN VAL = 2
            DISPLAY "TWO"
+           DISPLAY "TWO-B"
        >>WHEN OTHER
            DISPLAY "OTHER"
+           DISPLAY "OTHER-B"
        >>END-EVALUATE
            DISPLAY "END"
            STOP RUN.

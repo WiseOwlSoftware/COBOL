@@ -19,7 +19,9 @@
       *> footing. R2 has no page footing: 9 + 2 = 11. The footing
       *> of R3 has NEXT PAGE: page 2, line 5. R4 is not divided
       *> into pages: 0 + 2 and 2 + 2. The footing of R5 is LINE 11
-      *> without NEXT PAGE: it stays on page 1 (GR5 a).
+      *> without NEXT PAGE: it stays on page 1 (GR5 a). DP of R6 is
+      *> LINE NEXT PAGE without the optional words NUMBER, IS and
+      *> ON: it starts page 2.
       *> Each line prints its group, PAGE-COUNTER and LINE-COUNTER.
       *> A compiler with another formula for one of the groups
       *> prints another number, and one without the form ON NEXT
@@ -33,7 +35,7 @@
            SELECT CHK ASSIGN TO "S02LRGR".
        DATA DIVISION.
        FILE SECTION.
-       FD  PRT REPORTS ARE R1 R2 R3 R4 R5.
+       FD  PRT REPORTS ARE R1 R2 R3 R4 R5 R6.
        FD  CHK.
        01  CHK-REC PIC X.
        WORKING-STORAGE SECTION.
@@ -113,6 +115,16 @@
                05  COLUMN 1 PIC X(2) VALUE "RF".
                05  COLUMN 4 PIC 9 SOURCE PAGE-COUNTER.
                05  COLUMN 6 PIC Z9 SOURCE LINE-COUNTER.
+       RD  R6 PAGE LIMIT IS 12 LINES HEADING 1 FIRST DETAIL 3
+           LAST DETAIL 8 FOOTING 9.
+       01  D6 TYPE DETAIL.
+           03  LINE PLUS 1.
+               05  COLUMN 1 PIC X(2) VALUE "D6".
+               05  COLUMN 4 PIC 9 SOURCE PAGE-COUNTER.
+               05  COLUMN 6 PIC Z9 SOURCE LINE-COUNTER.
+       01  DP TYPE DETAIL LINE NEXT PAGE.
+               05  COLUMN 1 PIC X(2) VALUE "DP".
+               05  COLUMN 4 PIC 9 SOURCE PAGE-COUNTER.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRT
@@ -135,6 +147,10 @@
            INITIATE R5
            GENERATE D5
            TERMINATE R5
+           INITIATE R6
+           GENERATE D6
+           GENERATE DP
+           TERMINATE R6
            CLOSE PRT
            OPEN INPUT CHK
            PERFORM UNTIL W-END = "Y"

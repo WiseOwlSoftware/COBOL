@@ -13,8 +13,16 @@
       *> (kb/Work PB4995).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S10CN.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS A1.
+       SPECIAL-NAMES.
+           ALPHABET A1 IS STANDARD-1.
       * 1985 VI.6.3.1.3: condition-name condition; ranges include
       * end values; comparison follows the relation-condition rules.
+      * BD is an alphanumeric range in the sequence STANDARD-1: C lies
+      * in it, E above it.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  V        PIC 99.
@@ -26,6 +34,8 @@
        01  S        PIC S99.
            88  SZ   VALUE ZERO.
            88  NEG  VALUE -9 THRU -1.
+       01  X        PIC X.
+           88  BD   VALUE "B" THRU "D".
        PROCEDURE DIVISION.
        P0.
            MOVE 10 TO V. IF LOWR DISPLAY "R1 T" ELSE DISPLAY "R1 F".
@@ -44,4 +54,6 @@
            MOVE -1 TO S. IF NEG DISPLAY "Z3 T" ELSE DISPLAY "Z3 F".
            MOVE 1 TO S. IF NEG DISPLAY "Z4 T" ELSE DISPLAY "Z4 F".
            IF NOT NEG DISPLAY "Z5 T" ELSE DISPLAY "Z5 F".
+           MOVE "C" TO X. IF BD DISPLAY "X1 T" ELSE DISPLAY "X1 F".
+           MOVE "E" TO X. IF BD DISPLAY "X2 T" ELSE DISPLAY "X2 F".
            STOP RUN.
