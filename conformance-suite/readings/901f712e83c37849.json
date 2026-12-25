@@ -1,0 +1,6 @@
+{"rule-digest": "901f712e83c37849",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_43_2-1", "test-digest": "2b146111b5531573", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1_renames_through_thru", "test-digest": "e24d88e3a33aff47", "shows": ["rule"], "how": "read", "reader": "opus"}]}

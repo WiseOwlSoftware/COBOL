@@ -1,0 +1,8 @@
+{"rule-digest": "5cc73889d586b62b",
+ "parts": [
+  {"id": "definition", "text": "the write file is file-name-1, or the file of record-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb347_record_name_identity", "test-digest": "a6f503fd9c14be42", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb5579_indexed_write_rewrite_keys_2002", "test-digest": "79b98cb06eeed84c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "write_file_of_the_record_and_of_the_file_name", "test-digest": "cc2cc8351e9e15eb", "shows": ["definition"], "how": "read", "reader": "sonnet"}]}

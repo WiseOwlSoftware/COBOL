@@ -1,0 +1,10 @@
+{"rule-digest": "ec7e1b2991057683",
+ "parts": [
+  {"id": "fixed", "text": "a) Z, *, two floating symbols, or 9 with an insertion symbol", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "b) a significand and E and an exponent", "observable": "yes", "restricts": "no"},
+  {"id": "exponent", "text": "the exponent +9 to +9999 and +9(n)", "observable": "yes", "restricts": "no"},
+  {"id": "significand", "text": "no floating insertion and no suppression in the significand, no other exponent", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb528_picture_composition_legal_85", "test-digest": "121f37dadde6f63a", "shows": ["fixed"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_picture_floating_exponent_forms", "test-digest": "0bd3f7ab3f816185", "shows": ["float", "exponent"], "how": "read", "reader": "claude-opus-5-6"}]}

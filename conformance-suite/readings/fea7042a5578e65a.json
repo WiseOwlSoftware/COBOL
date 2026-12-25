@@ -1,0 +1,6 @@
+{"rule-digest": "fea7042a5578e65a",
+ "parts": [
+  {"id": "a", "text": "the external media hold the data in the character set of alphabet-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "input and output convert from and to the native character set", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VII_3_4_4-1", "test-digest": "0133fc7170d1862f", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "55e63309a8d8a7ba",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-SR-XV_3_2_3-5", "test-digest": "6cd3ddba75f15229", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-on-debugging-section-name", "test-digest": "112604205b299e99", "shows": ["rule"], "how": "read", "reader": "opus"}]}

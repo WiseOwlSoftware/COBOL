@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_43_3-19-2
-      *> rules: [2014-GR-13.18.43.3-19]
-      *> accept: [2014]
-      *> requires: [A.4.12]
+      *> rules: [2014-GR-13.18.43.3-19, 2002-GR-13.16.41.3-19,
+      *>    GR-13.18.43.4-19]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.43.3 GR19 (RECORD clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -22,7 +22,7 @@
        FILE SECTION.
        SD S RECORD CONTAINS 3 TO 5 CHARACTERS.
        01 R4.
-          05 K PIC X.
+          05 K PIC 9.
           05 FILLER PIC X(3).
        01 R2 PIC X(2).
        01 R6 PIC X(6).
@@ -42,7 +42,7 @@
            STOP RUN.
        FEED SECTION.
        F-P.
-           MOVE "AAAA" TO R4
+           MOVE "1AAA" TO R4
            RELEASE R4
            DISPLAY "IN RANGE"
            MOVE "BB" TO R2

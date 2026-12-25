@@ -1,0 +1,6 @@
+{"rule-digest": "349cbd08b4dd424b",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "need not be documented in the implementor's user documentation"}],
+ "pairs": [
+  {"test": "pb1522_replace_before_parameterized_expansion", "test-digest": "e8c37b5612b960d2", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

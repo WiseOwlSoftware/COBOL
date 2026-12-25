@@ -1,0 +1,9 @@
+{"rule-digest": "d65746af3874c270",
+ "parts": [
+  {"id": "read", "text": "evaluated for READ statements", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "for REWRITE statements with the FILE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "write", "text": "for WRITE statements with the FILE phrase", "observable": "yes", "restricts": "no"},
+  {"id": "format", "text": "if the associated file description entry also contains a FORMAT clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-9_1_12_6-5", "test-digest": "82c83fc9728fa10d", "shows": ["read", "write", "format"], "how": "read", "reader": "opus"},
+  {"test": "select_when_evaluated_by_each_statement", "test-digest": "4d780a126a938750", "shows": ["read", "rewrite", "write"], "how": "read", "reader": "opus"}]}

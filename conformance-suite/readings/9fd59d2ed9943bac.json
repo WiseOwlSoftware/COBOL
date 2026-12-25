@@ -1,0 +1,4 @@
+{"rule-digest": "9fd59d2ed9943bac",
+ "parts": [
+  {"id": "any", "text": "in random and dynamic access records are released in any order", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

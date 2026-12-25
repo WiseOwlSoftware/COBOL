@@ -1,0 +1,9 @@
+{"rule-digest": "201501e98d80c87a",
+ "parts": [
+  {"id": "aligned", "text": "the literal is aligned in the associated data item", "observable": "yes", "restricts": "no"},
+  {"id": "justified", "text": "not affected by a JUSTIFIED clause", "observable": "yes", "restricts": "no"},
+  {"id": "no-editing", "text": "no editing takes place", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_61_3-7", "test-digest": "28dea8f1a96fc4e8", "shows": ["aligned", "justified"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_61_2-4-legal", "test-digest": "2968cdf496a55d87", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_61_2-5-legal", "test-digest": "08b28b32391bc4ad", "shows": ["aligned"], "how": "read", "reader": "opus"}]}

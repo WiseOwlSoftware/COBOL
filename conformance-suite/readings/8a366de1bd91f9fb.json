@@ -1,0 +1,10 @@
+{"rule-digest": "8a366de1bd91f9fb",
+ "parts": [
+  {"id": "sequence", "text": "a) sequential access, a prime key not greater than the last one written: status 21", "observable": "yes", "restricts": "no"},
+  {"id": "prime", "text": "b) a prime key equal to one in the file: status 22", "observable": "yes", "restricts": "no"},
+  {"id": "alternate", "text": "c) an alternate key without DUPLICATES equal to one in the file: status 22", "observable": "yes", "restricts": "no"},
+  {"id": "boundary", "text": "d) beyond the externally defined boundaries: status 24", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.47.3", "quote": "would reside beyond the externally defined boundaries of the physical file"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_47_3-37", "test-digest": "02f43ddb22f22456", "shows": ["alternate"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_47_3-37-2", "test-digest": "791a7f92df9636b1", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "g2_write_indexed_keys", "test-digest": "0d1b96d5f321130e", "shows": ["prime"], "how": "read", "reader": "sonnet"}]}

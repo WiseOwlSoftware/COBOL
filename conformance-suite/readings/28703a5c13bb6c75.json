@@ -1,0 +1,6 @@
+{"rule-digest": "28703a5c13bb6c75",
+ "parts": [
+  {"id": "common", "text": "imperative-statement-4 is executed after the selected WHEN", "observable": "yes", "restricts": "no"},
+  {"id": "then", "text": "control then passes as rule 20 says", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb438_f3_when_other_nonfatal_resumes_in_place", "test-digest": "46d406b1005e55ba", "shows": ["common", "then"], "how": "read", "reader": "opus"}]}

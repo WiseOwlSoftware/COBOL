@@ -1,0 +1,5 @@
+{"rule-digest": "0d107c1dc0ecacbb",
+ "parts": [
+  {"id": "rule", "text": "of equal least values the leftmost position is returned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["rule"], "how": "read", "reader": "opus"}]}

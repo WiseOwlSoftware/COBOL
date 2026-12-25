@@ -1,0 +1,8 @@
+{"rule-digest": "2e2e53bac85bf197",
+ "parts": [
+  {"id": "fixed", "text": "a fixed-capacity table is a dynamic table whose capacity is its number of elements", "observable": "yes", "restricts": "no"},
+  {"id": "odo", "text": "an occurs-depending table has the capacity of the DEPENDING value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_6_9_2-2", "test-digest": "14290a2a2ae77009", "shows": ["fixed"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c20_move_dyn_table_superfluous", "test-digest": "9cbba25d85c0ec46", "shows": ["fixed", "odo"], "how": "read", "reader": "sonnet"},
+  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["fixed"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "94ab318a84efd52e",
+ "parts": [
+  {"id": "free", "text": "after the last statement of a fatal declarative not under another statement's control the run unit terminates abnormally", "observable": "yes", "restricts": "no"},
+  {"id": "in-perform", "text": "also in the range of an active PERFORM executed in another section whose exit it is not", "observable": "yes", "restricts": "no"},
+  {"id": "io", "text": "MERGE, SORT and I-O statements the implementor specifies otherwise", "observable": "implementor", "restricts": "no", "clause": "§2023:14.6.3", "quote": "or an I-O statement for which the implementor specifies otherwise"}],
+ "pairs": [
+  {"test": "fatal_declarative_has_no_next_statement", "test-digest": "1cbb723372113dde", "shows": ["free"], "how": "read", "reader": "sonnet"},
+  {"test": "fatal_declarative_inside_active_perform", "test-digest": "50cca2f911f916bc", "shows": ["in-perform"], "how": "read", "reader": "sonnet"}]}

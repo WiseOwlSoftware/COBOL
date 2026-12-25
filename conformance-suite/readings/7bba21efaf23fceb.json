@@ -1,0 +1,9 @@
+{"rule-digest": "7bba21efaf23fceb",
+ "parts": [
+  {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "strong14_ec_data_not_finite_from_a_move", "test-digest": "98cafa280a8812db", "shows": ["condition"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_ec_data_not_finite_is_fatal", "test-digest": "8898cf16456258ca", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"}]}

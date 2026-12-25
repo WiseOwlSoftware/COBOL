@@ -1,0 +1,11 @@
+{"rule-digest": "f656d837ea175252",
+ "parts": [
+  {"id": "accepted", "text": "literal-1: any picture; FOR: 9, the point, currency, P, V, Z", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "c) spaces for the phrase that is not written", "observable": "yes", "restricts": "no"},
+  {"id": "width", "text": "a) literal-2 and literal-3 of different lengths are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "for-only", "text": "b) another symbol beside a FOR character-1, or a floating-point item, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "point", "text": "a second point is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "once", "text": "a second CR, DB, E, S or V, and a string without a digit symbol, are refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "db14050433847e1b", "shows": ["accepted", "default"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8166-decimal-point-twice-last", "test-digest": "4613c033e01ffe00", "shows": ["point"], "how": "read", "reader": "claude-opus-5-6"}]}

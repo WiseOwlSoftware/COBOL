@@ -1,0 +1,5 @@
+{"rule-digest": "3abd861447098da9",
+ "parts": [
+  {"id": "rule", "text": "date of argument-2 combined with time of argument-3 per the format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_fdt_returned_value_combination", "test-digest": "1481fe12a94ace90", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

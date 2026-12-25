@@ -1,0 +1,4 @@
+{"rule-digest": "78d1ee710fa7f4e9",
+ "parts": [
+  {"id": "keys", "text": "a record that was written can be reached through each of its keys", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

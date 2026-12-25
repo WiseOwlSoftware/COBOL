@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5128_terminate_footing_control_values
-      *> rules: [GR-13.18.16.4-5, GR-14.9.46.4-3, 2014-GR-13.18.16.3-5]
+      *> rules: [GR-13.18.16.4-5, GR-14.9.46.4-3, 2014-GR-13.18.16.3-5,
+      *>    2014-GR-14.9.42.3-3, 2002-GR-14.8.42.3-3]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

@@ -1,0 +1,4 @@
+{"rule-digest": "3d677be3abd0446a",
+ "parts": [
+  {"id": "released", "text": "a successful WRITE releases the logical record", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

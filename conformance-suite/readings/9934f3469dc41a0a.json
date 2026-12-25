@@ -1,0 +1,16 @@
+{"rule-digest": "9934f3469dc41a0a",
+ "parts": [
+  {"id": "written", "text": "the records are written on the file, opened as by OPEN OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "b, with variable length records each record keeps the size it had in the sort-merge file", "observable": "yes", "restricts": "no"},
+  {"id": "relative-key", "text": "the relative key item is 1, 2, ... and at the end the number of the last record", "observable": "yes", "restricts": "no"},
+  {"id": "closed", "text": "c, the file is closed as by CLOSE", "observable": "yes", "restricts": "no"},
+  {"id": "series", "text": "each of the files referenced by GIVING gets all the records", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "an associated USE procedure is executed", "observable": "yes", "restricts": "no"},
+  {"id": "not-open", "text": "the file must not be open when the statement starts", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XI.4.1.4", "quote": "must not be in the open mode"},
+  {"id": "boundaries", "text": "what happens beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.1.3.4", "quote": "The implementor specifies the manner in which these boundaries are defined."},
+  {"id": "depending", "text": "the DEPENDING ON item of the sort-merge file is undefined afterwards", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.1.4", "quote": "is undefined upon completion of the"}],
+ "pairs": [
+  {"test": "1985-GR-XI_4_1_4-11", "test-digest": "c6172743f01d614b", "shows": ["written", "relative-key", "closed", "not-open"], "how": "read", "reader": "opus"},
+  {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["size"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6755-merge-giving-failed-write-use-85", "test-digest": "7849f59756dd0f5c", "shows": ["written", "closed", "use", "not-open"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": ["series"], "how": "read", "reader": "sonnet"}]}

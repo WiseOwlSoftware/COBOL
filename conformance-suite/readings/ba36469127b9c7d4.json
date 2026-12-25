@@ -1,0 +1,7 @@
+{"rule-digest": "ba36469127b9c7d4",
+ "parts": [
+  {"id": "subtracted", "text": "items in identifier-4 are subtracted from the corresponding items in identifier-5", "observable": "yes", "restricts": "no"},
+  {"id": "stored", "text": "and stored in the items of identifier-5", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_40_3-3-2", "test-digest": "7ef826af0fc9d918", "shows": ["stored"], "how": "read", "reader": "opus"},
+  {"test": "subtract_corresponding_signed_items", "test-digest": "ce41690e28b3ea86", "shows": ["subtracted", "stored"], "how": "read", "reader": "sonnet"}]}

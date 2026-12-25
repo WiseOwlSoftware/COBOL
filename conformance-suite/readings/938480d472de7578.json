@@ -1,0 +1,9 @@
+{"rule-digest": "938480d472de7578",
+ "parts": [
+  {"id": "inspected", "text": "Sum counters may be inspected in the procedure division", "observable": "yes", "restricts": "no"},
+  {"id": "altered", "text": "or altered", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_12_4-1", "test-digest": "0b328a530e14bd5a", "shows": ["inspected"], "how": "read", "reader": "opus"},
+  {"test": "pb1046_report_sum_counter_in_contained_program", "test-digest": "96d216c58c17478e", "shows": ["inspected", "altered"], "how": "read", "reader": "opus"},
+  {"test": "pb4196-contained-data-item-nearer-than-global-report-entry", "test-digest": "219982b8b31f9224", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb882_report_sum_counter_identity", "test-digest": "dfb287b76948f23d", "shows": ["altered"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "9b4e89f00ab2942c",
+ "parts": [
+  {"id": "rule", "text": "the first GENERATE processes report heading, page heading, control headings and the detail group in order", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f29_05", "test-digest": "63db294bb8e0e681", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "e9ce8d24d2158efd",
+ "parts": [
+  {"id": "quotation-mark", "text": "\"character-1 ...\"", "observable": "yes", "restricts": "no"},
+  {"id": "apostrophe", "text": "'character-1 ...'", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "no character-1, with both symbols", "observable": "yes", "restricts": "no"},
+  {"id": "hex-quotation-mark", "text": "X\"hex-character-sequence-1 ...\"", "observable": "yes", "restricts": "no"},
+  {"id": "hex-apostrophe", "text": "X'hex-character-sequence-1 ...'", "observable": "yes", "restricts": "no"},
+  {"id": "hex-empty", "text": "no hex-character-sequence-1, with both symbols", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "alphanumeric_literal_forms_compared", "test-digest": "6f54cfebc9794991", "shows": ["quotation-mark", "apostrophe", "empty", "hex-quotation-mark", "hex-apostrophe", "hex-empty"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1545_hex_alphanumeric_literal_2023", "test-digest": "ecba70cbf54b3516", "shows": ["quotation-mark", "hex-quotation-mark", "hex-apostrophe"], "how": "read", "reader": "sonnet"}]}

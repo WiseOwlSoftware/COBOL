@@ -1,0 +1,10 @@
+{"rule-digest": "244cc9e90f1c5504",
+ "parts": [
+  {"id": "self", "text": "the method invoked with SELF, and a SET valid with the argument as the sending operand and an ACTIVE-CLASS object reference as the receiving operand", "observable": "yes", "restricts": "no"},
+  {"id": "super", "text": "the method invoked with SUPER", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "the method invoked with an object reference described with the ACTIVE-CLASS phrase", "observable": "yes", "restricts": "no"},
+  {"id": "otherwise", "text": "the invocation and the SET statement shall be so, FACTORY the same", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "GR-14_8_2_3_3-1", "test-digest": "3508eb44b531e9d3", "shows": ["self"], "how": "read", "reader": "opus"},
+  {"test": "argument_of_active_class_each_invocation", "test-digest": "b318357582fc857d", "shows": ["super", "reference"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1112_active_class_invocation", "test-digest": "370c47af3b46b7c5", "shows": ["self"], "how": "read", "reader": "sonnet"}]}

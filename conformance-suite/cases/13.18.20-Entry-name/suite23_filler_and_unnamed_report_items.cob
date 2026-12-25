@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: suite23_filler_and_unnamed_report_items
       *> rules: [FMT-13.18.20.2, SR-13.18.20.3-2, SR-13.18.20.3-3,
-      *>    GR-13.18.20.4-1]
-      *> accept: {from: 2023}
+      *>    GR-13.18.20.4-1, 2014-GR-13.18.20.3-1,
+      *>    2002-GR-13.16.18.3-1]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
       *>---

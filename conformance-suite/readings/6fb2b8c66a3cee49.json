@@ -1,0 +1,10 @@
+{"rule-digest": "6fb2b8c66a3cee49",
+ "parts": [
+  {"id": "int", "text": "integer item argument", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "numeric item argument", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "alphanumeric(-edited) item argument", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "national item argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_41", "test-digest": "f223379d6bd41bad", "shows": ["int", "num"], "how": "read", "reader": "sonnet"},
+  {"test": "algebraic_functions_of_edited_items", "test-digest": "688a87ff2ed68e91", "shows": ["num", "anum", "nat"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int"], "how": "read", "reader": "sonnet"}]}

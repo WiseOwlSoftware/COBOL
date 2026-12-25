@@ -1,0 +1,10 @@
+{"rule-digest": "907e81639697f309",
+ "parts": [
+  {"id": "digits", "text": "the string is of hexadecimal digits", "observable": "yes", "restricts": "no"},
+  {"id": "bytes", "text": "the digits make complete bytes", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "display and national digit strings are taken", "observable": "yes", "restricts": "no"},
+  {"id": "nonchar", "text": "a digit string of another usage is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["usage"], "how": "read", "reader": "opus"},
+  {"test": "convert_incorrect_arguments", "test-digest": "22fcc5f5000b0457", "shows": ["digits", "bytes"], "how": "read", "reader": "opus"},
+  {"test": "pb7330_convert_hex_source_trimmed", "test-digest": "3cb35d0380791cb2", "shows": [], "how": "read", "reader": "opus"}]}

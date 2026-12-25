@@ -1,0 +1,6 @@
+{"rule-digest": "dd02ef9fc7b056d6",
+ "parts": [
+  {"id": "rule", "text": "without PAGE the report is one page of indefinite length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85_report_without_page_clause_is_one_page", "test-digest": "435f6e96aca2955a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "f67b80d552f11a52",
+ "parts": [
+  {"id": "rule", "text": "one CD entry FOR I-O serves input and output", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-B_2_1-48", "test-digest": "f4bfd7a1d4bff4d6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

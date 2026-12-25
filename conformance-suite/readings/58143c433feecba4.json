@@ -1,0 +1,5 @@
+{"rule-digest": "58143c433feecba4",
+ "parts": [
+  {"id": "creates", "text": "EXTEND and I-O create an absent optional file", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "OUTPUT creates a file with no records", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

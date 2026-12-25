@@ -1,0 +1,12 @@
+{"rule-digest": "ea4aec4bfa3c9618",
+ "parts": [
+  {"id": "f1", "text": "format 1 with its phrases", "observable": "yes", "restricts": "no"},
+  {"id": "f1-no-lock", "text": "format 1 with the ADVANCING, IGNORING or NO LOCK alternatives", "observable": "yes", "restricts": "no"},
+  {"id": "f2", "text": "format 2 with KEY, INVALID and NOT INVALID KEY", "observable": "yes", "restricts": "no"},
+  {"id": "f2-lock", "text": "format 2 with the IGNORING, RETRY and LOCK alternatives", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-14_8_29_1", "test-digest": "db1dd8537de72d02", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["f1", "f2"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb331_read_lock_brackets", "test-digest": "498a65b2a8866808", "shows": ["f1-no-lock", "f2-lock"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

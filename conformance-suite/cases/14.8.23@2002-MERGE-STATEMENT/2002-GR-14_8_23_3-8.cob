@@ -2,8 +2,8 @@
       *> id: 2002-GR-14_8_23_3-8
       *> rules: [2002-GR-14.8.23.3-8, 2014-GR-14.9.23.3-8]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.23.3 GR8: "The range of the output procedure
       *> shall not cause the execution of any MERGE, RELEASE, or the

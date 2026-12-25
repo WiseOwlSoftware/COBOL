@@ -1,0 +1,5 @@
+{"rule-digest": "8e1bfcad556c2b0e",
+ "parts": [
+  {"id": "rule", "text": "a numeric value that approximates the sine of an angle in radians", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-RV-A_2_39_1-p1", "test-digest": "64e12ba1b6fd4864", "shows": ["rule"], "how": "read", "reader": "opus"}]}

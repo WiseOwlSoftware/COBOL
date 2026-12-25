@@ -1,0 +1,13 @@
+{"rule-digest": "4d4f6c8ab27b88ae",
+ "parts": [
+  {"id": "absolute", "text": "integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "plus", "text": "PLUS integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "+ integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "next-page", "text": "NEXT PAGE", "observable": "yes", "restricts": "no"},
+  {"id": "reset", "text": "NEXT PAGE WITH RESET", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_13_1", "test-digest": "a060d6f1db3d4833", "shows": ["plus"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-FMT-13_16_35_1", "test-digest": "b9c7b665303c1e86", "shows": ["sign"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "2002-GR-13_16_35_3-6", "test-digest": "ec43b81a4345a4c6", "shows": ["next-page", "reset"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-rgd-next-group-level-1", "test-digest": "fce310f11c5a966d", "shows": ["absolute", "plus"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "plus_synonyms_by_line_counter", "test-digest": "64886eb19c271bbb", "shows": ["plus", "sign"], "how": "read", "reader": "sonnet"}]}

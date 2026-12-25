@@ -1,0 +1,9 @@
+{"rule-digest": "5330b46bf96ea48c",
+ "parts": [
+  {"id": "final", "text": "LINE-COUNTER is the line of the last line of the group", "observable": "yes", "restricts": "no"},
+  {"id": "altered", "text": "a NEXT GROUP clause may alter it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_8-6", "test-digest": "a9e102c0e44de0d1", "shows": ["altered"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["final", "altered"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": ["final", "altered"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5853_unpaged_first_line_zero_85", "test-digest": "e74002221a12aae3", "shows": ["final"], "how": "read", "reader": "claude-opus-5-6"}]}

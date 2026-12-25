@@ -1,0 +1,9 @@
+{"rule-digest": "a15acd9541e07018",
+ "parts": [
+  {"id": "characters", "text": "integer-2 CHARACTERS, and without the word", "observable": "yes", "restricts": "no"},
+  {"id": "records", "text": "integer-2 RECORDS", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "integer-1 TO integer-2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["records", "range"], "how": "read", "reader": "opus"},
+  {"test": "g85_f17_08", "test-digest": "cd8698384b05e286", "shows": ["records", "range"], "how": "read", "reader": "opus"},
+  {"test": "l1c02_block_contains_forms", "test-digest": "c198f058742d0736", "shows": ["characters"], "how": "read", "reader": "sonnet"}]}

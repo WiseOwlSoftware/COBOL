@@ -1,0 +1,7 @@
+{"rule-digest": "dafead8b54137b10",
+ "parts": [
+  {"id": "block", "text": "neither the BLOCK CONTAINS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "record", "text": "nor the RECORD CONTAINS clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "fd-line-sequential-with-block-contains", "test-digest": "9792913b6ab823d3", "shows": ["block"], "how": "read", "reader": "opus"},
+  {"test": "pb1238-line-sequential-record-contains", "test-digest": "78f47f2afe4770b4", "shows": ["record"], "how": "read", "reader": "opus"}]}

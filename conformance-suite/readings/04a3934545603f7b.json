@@ -1,0 +1,4 @@
+{"rule-digest": "04a3934545603f7b",
+ "parts": [
+  {"id": "position", "text": "EXTEND positions after the last record written", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

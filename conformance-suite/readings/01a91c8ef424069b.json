@@ -1,0 +1,5 @@
+{"rule-digest": "01a91c8ef424069b",
+ "parts": [
+  {"id": "success", "text": "a successful SEND ignores ON EXCEPTION and goes to NOT ON EXCEPTION or the end", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other"}],
+ "pairs": [
+  {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

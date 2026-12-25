@@ -1,0 +1,14 @@
+{"rule-digest": "79c6fc445df122d2",
+ "parts": [
+  {"id": "simple", "text": "EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "EXIT PROGRAM", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "EXIT METHOD", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "EXIT FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "EXIT PERFORM and CYCLE, EXIT PARAGRAPH, EXIT SECTION", "observable": "yes", "restricts": "no"},
+  {"id": "raising", "text": "the RAISING phrase with each alternative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2exi01_exit_simple_perform_procedure", "test-digest": "697b096041162cc0", "shows": ["simple", "perform"], "how": "read", "reader": "opus"},
+  {"test": "g2exi02_exit_program_called", "test-digest": "c43529a0e6b71499", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "g2exi03_exit_method_returning", "test-digest": "f563b8495cf61cf4", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["program", "method", "function", "raising"], "how": "read", "reader": "opus"},
+  {"test": "g2exo01_exception_object_after_exit_method_and_function_raising", "test-digest": "336e5e4e3cbb0a65", "shows": ["method", "function"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "a7d73a36e283836f",
+ "parts": [
+  {"id": "exists", "text": "a, random or dynamic access and the record already exists", "observable": "yes", "restricts": "no"},
+  {"id": "bounds", "text": "b, beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.1.3.4", "quote": "The implementor specifies the manner in which these boundaries are defined."},
+  {"id": "digits", "text": "c, the relative record number has more digits than the relative key data item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_4_9_4-14", "test-digest": "e9571bdc34c58456", "shows": ["exists", "digits"], "how": "read", "reader": "opus"}]}

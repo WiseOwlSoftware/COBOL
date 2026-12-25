@@ -1,0 +1,7 @@
+{"rule-digest": "f7683c67ff8136e1",
+ "parts": [
+  {"id": "format-2", "text": "Format 2 is the file description entry for a relative file or an indexed file", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed-record", "text": "For an indexed file, one or more record description entries shall be associated with the file description entry", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "fd-indexed-without-a-record", "test-digest": "40d08e0427db86be", "shows": ["indexed-record"], "how": "read", "reader": "opus"},
+  {"test": "pb1238-fd-linage-relative", "test-digest": "fb7949fdf2958504", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

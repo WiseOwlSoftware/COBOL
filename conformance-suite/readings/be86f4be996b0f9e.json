@@ -1,0 +1,14 @@
+{"rule-digest": "be86f4be996b0f9e",
+ "parts": [
+  {"id": "prior-values", "text": "the control data items hold their prior values while the control footings are produced", "observable": "yes", "restricts": "no"},
+  {"id": "footings-order", "text": "each control footing is printed, from the minor to the major level", "observable": "yes", "restricts": "no"},
+  {"id": "report-footing", "text": "the report footing, if there is one, is printed", "observable": "yes", "restricts": "no"},
+  {"id": "restore", "text": "the control data items get back the values they had at the start of TERMINATE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f01_02", "test-digest": "7bf3b3c7961f7560", "shows": ["footings-order", "report-footing"], "how": "read", "reader": "opus"},
+  {"test": "g85_f01_03", "test-digest": "9d79913dfd47d3f3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["footings-order", "report-footing"], "how": "read", "reader": "opus"},
+  {"test": "pb5128_terminate_footing_control_values", "test-digest": "e4c1d52b5a410350", "shows": ["prior-values", "report-footing"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5128_terminate_page_footing_control_values", "test-digest": "be0176a8502703b2", "shows": ["prior-values", "report-footing"], "how": "read", "reader": "opus"},
+  {"test": "pb6349_ec_argument_function_report_operands", "test-digest": "73a9bdab2cf39c68", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "terminate_restores_the_control_items", "test-digest": "cff8180cc9eecf45", "shows": ["prior-values", "footings-order", "report-footing", "restore"], "how": "read", "reader": "sonnet"}]}

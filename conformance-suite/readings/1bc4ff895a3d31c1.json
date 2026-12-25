@@ -1,0 +1,11 @@
+{"rule-digest": "1bc4ff895a3d31c1",
+ "parts": [
+  {"id": "heading", "text": "a) HEADING 1", "observable": "yes", "restricts": "no"},
+  {"id": "first-detail", "text": "b) FIRST DETAIL as HEADING", "observable": "yes", "restricts": "no"},
+  {"id": "control", "text": "c) LAST CONTROL HEADING as LAST DETAIL, FOOTING, the page limit", "observable": "yes", "restricts": "no"},
+  {"id": "last-detail", "text": "d) LAST DETAIL as FOOTING, the page limit", "observable": "yes", "restricts": "no"},
+  {"id": "footing", "text": "e) FOOTING as LAST DETAIL, the page limit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_39_4-3", "test-digest": "613fcbe7aee6d3b6", "shows": ["first-detail"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c20_page_clause_defaults", "test-digest": "2f94831e8be13bb9", "shows": ["heading", "first-detail", "control", "last-detail", "footing"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "w85_l1c20_page_clause_defaults", "test-digest": "fffe9448afff0867", "shows": ["heading", "first-detail", "control", "last-detail", "footing"], "how": "read", "reader": "claude-opus-5-6"}]}

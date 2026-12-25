@@ -1,0 +1,15 @@
+{"rule-digest": "009fad05d18ee65f",
+ "parts": [
+  {"id": "zero", "text": "conforming content gives 0", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "otherwise the position of the first character in error", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "embedded space: the first non-space after it", "observable": "yes", "restricts": "no"},
+  {"id": "native-cap", "text": "native arithmetic: the 32nd digit", "observable": "yes", "restricts": "no"},
+  {"id": "std-cap", "text": "standard-binary/decimal: the 36th/35th digit", "observable": "yes", "restricts": "no"},
+  {"id": "incomplete", "text": "otherwise LENGTH + 1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_94_4-1", "test-digest": "dda8e0c57b952e84", "shows": ["zero", "position", "spaces", "incomplete"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_family_35_digits_standard_decimal", "test-digest": "adaf889448a828bf", "shows": ["zero", "std-cap"], "how": "read", "reader": "sonnet"},
+  {"test": "pb33_numval_family_digit_cap", "test-digest": "7258c67dce3647ec", "shows": ["native-cap"], "how": "read", "reader": "sonnet"},
+  {"test": "pb9181_test_numval_c_partly_matching_currency", "test-digest": "f902a9ea84a14ab6", "shows": ["position", "incomplete"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_has_the_argument_rules_of_numval_c", "test-digest": "d4b4d0d4a1ce72f9", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_of_national_arguments", "test-digest": "bda3f8f1a1390956", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"}]}

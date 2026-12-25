@@ -1,0 +1,8 @@
+{"rule-digest": "23ec897e3a749ef1",
+ "parts": [
+  {"id": "raise", "text": "EXCEPTION-OBJECT is the object of the RAISE statement", "observable": "yes", "restricts": "no"},
+  {"id": "raising", "text": "or of the RAISING phrase of EXIT or GOBACK", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_4-1-2", "test-digest": "6008a52952e675e9", "shows": ["raising"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_13_1_5-1", "test-digest": "9c0bb4b50d6be4ee", "shows": ["raise"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_exit_raising_object_sending", "test-digest": "452b088627cb00ed", "shows": [], "how": "read", "reader": "sonnet"}]}

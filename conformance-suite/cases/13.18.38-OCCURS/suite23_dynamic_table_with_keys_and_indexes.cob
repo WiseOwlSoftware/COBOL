@@ -1,0 +1,40 @@
+      *>--- conformance-case
+      *> id: suite23_dynamic_table_with_keys_and_indexes
+      *> rules: [FMT-13.18.38.2]
+      *> accept: {from: 2023}
+      *> requires: [A.4.4]
+      *> source-format: fixed
+      *>---
+      *> §2023:13.18.38.2 format 4: a dynamic-capacity table with
+      *> the CAPACITY, FROM, TO, KEY and INDEXED BY phrases. Its
+      *> third element gives it the capacity three, SORT orders it
+      *> by its key, and SEARCH ALL finds the value 5 with the
+      *> index. A compiler that drops the KEY phrase refuses the
+      *> SORT or leaves the order 5, 7, 3.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S23DKI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  G.
+           05  E PIC 9 OCCURS DYNAMIC CAPACITY IN CAP
+                 FROM 1 TO 9 ASCENDING KEY IS E INDEXED BY X.
+       01  I-N PIC 9.
+       01  I-X PIC X.
+       PROCEDURE DIVISION.
+       MAIN-P.
+           MOVE 5 TO E (1)
+           MOVE 7 TO E (2)
+           MOVE 3 TO E (3)
+           SORT E
+           PERFORM VARYING X FROM 1 BY 1 UNTIL X > CAP
+               MOVE E (X) TO I-X
+               DISPLAY I-X
+           END-PERFORM
+           SEARCH ALL E
+               AT END DISPLAY "NOT FOUND"
+               WHEN E (X) = 5
+                   SET I-N TO X
+                   MOVE I-N TO I-X
+                   DISPLAY "FOUND AT " I-X
+           END-SEARCH
+           STOP RUN.

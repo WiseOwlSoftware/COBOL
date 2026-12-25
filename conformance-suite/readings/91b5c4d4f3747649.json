@@ -1,0 +1,9 @@
+{"rule-digest": "91b5c4d4f3747649",
+ "parts": [
+  {"id": "group-usage", "text": "no group item to which the subject is subordinate shall contain a GROUP-USAGE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "nor a SIGN clause", "observable": "yes", "restricts": "yes"},
+  {"id": "usage", "text": "nor a USAGE clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_55_2-5-legal", "test-digest": "3aa3852572f55bd6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_3_2-p1-override", "test-digest": "4ed8d5216a01eae4", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "sign_of_a_type_below_plain_groups_control", "test-digest": "a39785b6dcfdb24b", "shows": [], "how": "read", "reader": "opus"}]}

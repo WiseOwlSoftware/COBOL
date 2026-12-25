@@ -1,0 +1,8 @@
+{"rule-digest": "038e78e7669fa534",
+ "parts": [
+  {"id": "numeric", "text": "ADD and SUBTRACT pair two items only when both are numeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_7_6-3", "test-digest": "b990625d601c83cb", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c04_corr_arith_numeric_pairs", "test-digest": "b2769460c5766f81", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "pb391_corresponding_rule2_table16_85", "test-digest": "f199316e75d79add", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_corresponding_elementary_to_group", "test-digest": "fa36bb8763d8dd3b", "shows": [], "how": "read", "reader": "sonnet"}]}

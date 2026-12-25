@@ -1,0 +1,5 @@
+{"rule-digest": "fe1e6de0acc9d506",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb721_record_bytes_synonym", "test-digest": "1e8123a226de7f35", "shows": ["rule"], "how": "read", "reader": "opus"}]}

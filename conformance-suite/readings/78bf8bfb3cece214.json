@@ -1,0 +1,6 @@
+{"rule-digest": "78bf8bfb3cece214",
+ "parts": [
+  {"id": "own", "text": "the literal of the VALUE clause of the subject of the entry is used for its initial value", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "an implicit PICTURE clause derived from a VALUE clause of type-name-1 becomes part of the description of the subject", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_57_4-3", "test-digest": "ed9e1f75ac3a9bfa", "shows": ["own"], "how": "read", "reader": "opus"}]}

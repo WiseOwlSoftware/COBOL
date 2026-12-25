@@ -1,0 +1,5 @@
+{"rule-digest": "30aad0731797fb5e",
+ "parts": [
+  {"id": "rule", "text": "a body group that does not fit is presented after a page advance", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_page_advance_and_fit_test_85", "test-digest": "731721f9d6da2e65", "shows": ["rule"], "how": "read", "reader": "opus"}]}

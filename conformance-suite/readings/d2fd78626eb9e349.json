@@ -1,0 +1,8 @@
+{"rule-digest": "d2fd78626eb9e349",
+ "parts": [
+  {"id": "status", "text": "a value that indicates the condition is placed in the I-O status, before the USE procedure", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "any applicable USE procedure is executed", "observable": "yes", "restricts": "no"},
+  {"id": "not-affected", "text": "the physical file is not affected", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_4_4_4-19-use-85", "test-digest": "bd125a1a5fca4ca2", "shows": ["status", "use"], "how": "read", "reader": "opus"},
+  {"test": "e85-rel-open-of-open-file", "test-digest": "8e75eb9ff405dcbf", "shows": ["not-affected"], "how": "read", "reader": "sonnet"}]}

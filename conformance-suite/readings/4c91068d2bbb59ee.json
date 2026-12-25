@@ -1,0 +1,9 @@
+{"rule-digest": "4c91068d2bbb59ee",
+ "parts": [
+  {"id": "exception", "text": "a last column past the page width sets EC-REPORT-PAGE-WIDTH to exist", "observable": "yes", "restricts": "no"},
+  {"id": "truncated", "text": "the line is truncated", "observable": "yes", "restricts": "no"},
+  {"id": "printed", "text": "and printed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-13_18_14_3-5", "test-digest": "9da32b426430856e", "shows": ["exception"], "how": "read", "reader": "opus"},
+  {"test": "column_overlap_page_width_and_national_columns", "test-digest": "134d74fa59d0e062", "shows": ["exception", "printed"], "how": "read", "reader": "opus"},
+  {"test": "suite23_page_width_line_truncated", "test-digest": "38bb34012a02e05b", "shows": ["exception", "truncated", "printed"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "f1cab813e3cc1f8c",
+ "parts": [
+  {"id": "accept", "text": "a locale-name declared in SPECIAL-NAMES is accepted and its locale used", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "a locale-name not so declared is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "missing", "text": "an unavailable locale sets EC-LOCALE-MISSING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "56eed3288dc36386", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "test-numval-c-of-an-undeclared-locale-name", "test-digest": "8775596c2a33a6a7", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_of_a_declared_locale_name_control", "test-digest": "532235cbc1404362", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "test_numval_c_of_a_missing_locale", "test-digest": "eb830b6f18078a2a", "shows": ["accept", "missing"], "how": "read", "reader": "sonnet"}]}

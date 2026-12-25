@@ -1,0 +1,6 @@
+{"rule-digest": "d7eb8d1c51c6d850",
+ "parts": [
+  {"id": "int", "text": "integer argument", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "numeric (non-integer) argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_1", "test-digest": "cf0a2788f03d3587", "shows": ["int", "num"], "how": "read", "reader": "sonnet"}]}

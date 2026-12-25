@@ -1,0 +1,4 @@
+{"rule-digest": "17a7509ec433dae4",
+ "parts": [
+  {"id": "relative", "text": "the pointer value is a character position relative to the start of identifier-1", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

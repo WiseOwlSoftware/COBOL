@@ -1,0 +1,10 @@
+{"rule-digest": "f19207b14f271f35",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-test-formatted-datetime-one-argument", "test-digest": "0fb710305caa5d66", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-test-formatted-datetime-three-arguments", "test-digest": "7fbcdf855529e314", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_format_argument_counts", "test-digest": "3f18af12b1ae5e74", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_test_formatted_datetime_same_type", "test-digest": "f5a64b61f3631636", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

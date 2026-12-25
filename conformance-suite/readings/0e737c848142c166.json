@@ -1,0 +1,11 @@
+{"rule-digest": "0e737c848142c166",
+ "parts": [
+  {"id": "numeric", "text": "integer and numeric arguments: the value of the extreme argument", "observable": "yes", "restricts": "no"},
+  {"id": "chars", "text": "alphabetic, alphanumeric and national arguments: the extreme argument by collating sequence", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "index arguments", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the returned type depends on the arguments", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_46", "test-digest": "0f53b0af5c435728", "shows": ["numeric", "chars"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-arg-index-pointer", "test-digest": "0a7e9b8282f675d1", "shows": ["index"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3839_max_min_round_once", "test-digest": "3ac015add7f140ed", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7024_max_min_alpha", "test-digest": "cdc0d7801b065f61", "shows": ["chars", "type"], "how": "read", "reader": "sonnet"}]}

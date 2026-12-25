@@ -1,0 +1,4 @@
+{"rule-digest": "88e7362beca90c5a",
+ "parts": [
+  {"id": "status-71", "text": "a character outside the set for line sequential files makes the WRITE unsuccessful with status 71", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

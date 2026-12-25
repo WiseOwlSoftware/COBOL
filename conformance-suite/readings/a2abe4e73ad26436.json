@@ -1,0 +1,10 @@
+{"rule-digest": "a2abe4e73ad26436",
+ "parts": [
+  {"id": "one", "text": "a) the only record description entry is selected", "observable": "yes", "restricts": "no"},
+  {"id": "select-when", "text": "b) the entry identified by SELECT WHEN is selected", "observable": "yes", "restricts": "no"},
+  {"id": "into", "text": "c1) READ: the description of the INTO identifier", "observable": "yes", "restricts": "no"},
+  {"id": "from-item", "text": "c2) WRITE: the description of the FROM identifier", "observable": "yes", "restricts": "no"},
+  {"id": "from-literal", "text": "c3) an implicit entry describes the literal in FROM", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": ["select-when"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["one"], "how": "read", "reader": "sonnet"}]}

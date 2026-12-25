@@ -1,0 +1,13 @@
+{"rule-digest": "38391e96995840ac",
+ "parts": [
+  {"id": "abs-current", "text": "3a: LINE-COUNTER less than the absolute line: the current page", "observable": "yes", "restricts": "no"},
+  {"id": "abs-advance", "text": "3a: otherwise a page advance, and the saved next group integer is applied", "observable": "yes", "restricts": "no"},
+  {"id": "rel-sum", "text": "3b: the trial sum against the lower limit", "observable": "yes", "restricts": "no"},
+  {"id": "rel-saved", "text": "3b: the saved next group integer and its trial sum", "observable": "yes", "restricts": "no"},
+  {"id": "next-page", "text": "3c: LINE NEXT PAGE after a body group, or on a page without one", "observable": "yes", "restricts": "no"},
+  {"id": "next-page-saved", "text": "3c: LINE NEXT PAGE with a saved next group integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_10_8-3", "test-digest": "7e958cdeb68603ee", "shows": ["rel-sum"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6025_relative_next_group_past_page_limit_85", "test-digest": "1f16364707c60c47", "shows": ["rel-sum"], "how": "read", "reader": "opus"},
+  {"test": "pb6778_next_page_detail_after_suppressed_85", "test-digest": "828ccb081603a440", "shows": ["next-page"], "how": "read", "reader": "opus"},
+  {"test": "pb9112_saved_next_group_line_counter_85", "test-digest": "c9963d289a1c1de1", "shows": ["abs-advance", "rel-sum", "rel-saved"], "how": "read", "reader": "opus"}]}

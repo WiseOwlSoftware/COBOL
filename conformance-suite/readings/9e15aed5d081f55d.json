@@ -1,0 +1,8 @@
+{"rule-digest": "9e15aed5d081f55d",
+ "parts": [
+  {"id": "rule", "text": "(MAX + MIN) / 2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_61-p2", "test-digest": "05e098d25311d067", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_62_3-1", "test-digest": "dcb89a14c5b9bd69", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f37_04", "test-digest": "b2cbacce45d565dd", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

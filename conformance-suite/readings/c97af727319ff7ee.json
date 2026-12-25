@@ -1,0 +1,7 @@
+{"rule-digest": "c97af727319ff7ee",
+ "parts": [
+  {"id": "ends", "text": "normal termination: no later statement of the run unit runs and no USE procedure of an open file", "observable": "yes", "restricts": "no"},
+  {"id": "operations", "text": "files closed, storage freed, objects destroyed: nothing of the run unit is left to show it", "observable": "no", "restricts": "no", "clause": "§2023:14.6.11", "quote": "An implicit CLOSE statement without any phrases is executed for each file that is in the open mode."}],
+ "pairs": [
+  {"test": "GR-14_9_42_4-1", "test-digest": "639ae513b1b5ee6a", "shows": ["ends"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "stop_run_in_called_program_ends_run_unit", "test-digest": "577aaacf97c61439", "shows": ["ends"], "how": "read", "reader": "claude-opus-5-6"}]}

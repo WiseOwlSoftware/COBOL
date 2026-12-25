@@ -1,0 +1,6 @@
+{"rule-digest": "899c3258b66019f1",
+ "parts": [
+  {"id": "null", "text": "items of class object and pointer are null", "observable": "yes", "restricts": "no"},
+  {"id": "undefined", "text": "the other items", "observable": "no", "restricts": "no", "clause": "§2014:14.9.3.3", "quote": "the content of the other data items in the allocated storage is undefined"}],
+ "pairs": [
+  {"test": "g2alloc01_data_name_null_init", "test-digest": "158f1fa21672cd5d", "shows": ["null"], "how": "read", "reader": "opus"}]}

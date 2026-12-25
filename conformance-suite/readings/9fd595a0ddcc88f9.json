@@ -1,0 +1,5 @@
+{"rule-digest": "9fd595a0ddcc88f9",
+ "parts": [
+  {"id": "rule", "text": "the LOCK MODE clause, or its absence, decides whether record locks are in effect", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

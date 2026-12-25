@@ -2,8 +2,9 @@
       *> id: l1c37_write_eop_spelling
       *> rules: [SR-14.9.51.3-20, 1985-SR-VII.4.7.3-9,
       *>    2014-FMT-14.9.47.1, 2014-SR-14.9.47.2-19,
-      *>    2014-GR-14.9.47.3-25]
-      *> accept: [85, 2002, 2014]
+      *>    2014-GR-14.9.47.3-25, 1985-FMT-VII.4.7.2,
+      *>    1985-GR-VII.4.7.4-11, FMT-14.9.51.2]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

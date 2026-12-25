@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_45_3-10
-      *> rules: [2014-GR-14.9.45.3-10]
-      *> accept: [2014]
-      *> requires: [A.4.11, A.4.12]
+      *> rules: [2014-GR-14.9.45.3-10, GR-14.9.49.4-10,
+      *>    2002-GR-14.8.45.3-10]
+      *> accept: {from: 2002}
+      *> requires: [A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.45.3 GR10 (USE statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -50,12 +50,12 @@
        FLW SECTION.
            USE AFTER EXCEPTION CONDITION EC-FLOW-REPORT.
        FLW-P.
-           DISPLAY "  " FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)
+           DISPLAY "  " FUNCTION EXCEPTION-STATUS
            RESUME AT NEXT STATEMENT.
        INAC SECTION.
            USE AFTER EXCEPTION CONDITION EC-REPORT-INACTIVE.
        INAC-P.
-           DISPLAY "  " FUNCTION TRIM(FUNCTION EXCEPTION-STATUS)
+           DISPLAY "  " FUNCTION EXCEPTION-STATUS
            RESUME AT NEXT STATEMENT.
        NEST SECTION.
            USE AFTER EXCEPTION CONDITION EC-SIZE-ZERO-DIVIDE.

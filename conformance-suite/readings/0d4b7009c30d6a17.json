@@ -3,5 +3,5 @@
   {"id": "subordinate", "text": "shall not be immediately followed by a subordinate data description entry", "observable": "yes", "restricts": "yes"},
   {"id": "level-88", "text": "or level 88 entry", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "l1c27-same-as-followed-by-88", "test-digest": "d0722d7cfb0e9ee5", "shows": ["level-88"], "how": "read", "reader": "opus"},
-  {"test": "l1c27-same-as-followed-by-subordinate", "test-digest": "aec958a9f0bb5ebc", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c27-same-as-followed-by-88", "test-digest": "45d53327569b8ccc", "shows": ["level-88"], "how": "read", "reader": "opus"},
+  {"test": "l1c27-same-as-followed-by-subordinate", "test-digest": "d7ffae0b0a178c05", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

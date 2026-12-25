@@ -1,0 +1,7 @@
+{"rule-digest": "a4fef7c76853f203",
+ "parts": [
+  {"id": "identifier-3", "text": "identifier-3 shall not reference a variable-length group", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-4", "text": "nor shall identifier-4 reference a variable-length group", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_12_2-9", "test-digest": "f8d968a182385188", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_12_2-9-2", "test-digest": "bd8020f89924601f", "shows": ["identifier-4"], "how": "read", "reader": "opus"}]}

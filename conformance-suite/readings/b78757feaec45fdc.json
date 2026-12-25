@@ -1,0 +1,9 @@
+{"rule-digest": "b78757feaec45fdc",
+ "parts": [
+  {"id": "name", "text": "EC-MCS-MESSAGE-LENGTH is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb374_ec_mcs_names_raise", "test-digest": "9bd694e3055a413c", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
+  {"test": "send_zero_length_message", "test-digest": "1d6ced0117580c39", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

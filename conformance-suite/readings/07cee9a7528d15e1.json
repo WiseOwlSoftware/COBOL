@@ -1,0 +1,10 @@
+{"rule-digest": "07cee9a7528d15e1",
+ "parts": [
+  {"id": "or", "text": "a match with any one of the delimiters ends the field", "observable": "yes", "restricts": "no"},
+  {"id": "sequence", "text": "the delimiters are compared in the order in which they are written", "observable": "yes", "restricts": "no"},
+  {"id": "no-share", "text": "no character of the sending field belongs to more than one delimiter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_44_3-10", "test-digest": "c6b81f5e0b79291a", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_48_4-10", "test-digest": "7abb3d3a1b9e9424", "shows": ["or", "sequence", "no-share"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c35_unstring_or_delimiter_sequence", "test-digest": "b515b18d8e3b4481", "shows": ["or", "sequence", "no-share"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "8f7a6b86a4167739", "shows": ["or"], "how": "read", "reader": "opus"}]}

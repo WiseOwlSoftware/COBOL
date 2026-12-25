@@ -1,0 +1,11 @@
+{"rule-digest": "18be1e9a9027bab6",
+ "parts": [
+  {"id": "output", "text": "a) sequential access, output: the first record is 1, the next ones ascend", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "a) extend: one greater than the highest existing record number", "observable": "yes", "restricts": "no"},
+  {"id": "key", "text": "a) the number is moved into the relative key data item", "observable": "yes", "restricts": "no"},
+  {"id": "exceeded", "text": "a) a number the relative key data item cannot hold: invalid key, status 24", "observable": "yes", "restricts": "no"},
+  {"id": "free", "text": "b) random or dynamic access: a free number, the record is released", "observable": "yes", "restricts": "no"},
+  {"id": "taken", "text": "b) a number in the file: invalid key, status 22", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_47_3-25", "test-digest": "08182fe97049ccf1", "shows": ["output", "extend", "key", "free", "taken"], "how": "read", "reader": "opus"},
+  {"test": "write_relative_record_number_too_large", "test-digest": "b737ed55f7e8fa3e", "shows": ["output", "key", "exceeded"], "how": "read", "reader": "sonnet"}]}

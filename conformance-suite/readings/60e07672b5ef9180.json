@@ -1,0 +1,9 @@
+{"rule-digest": "60e07672b5ef9180",
+ "parts": [
+  {"id": "same-class", "text": "several arguments of one class", "observable": "yes", "restricts": "no"},
+  {"id": "mixed", "text": "alphabetic and alphanumeric arguments together", "observable": "yes", "restricts": "no"},
+  {"id": "classes", "text": "arguments of other different classes are not allowed", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g85_f33_02", "test-digest": "f3c1139555945937", "shows": ["same-class", "mixed"], "how": "read", "reader": "opus"},
+  {"test": "g85_f33_03", "test-digest": "24ef7b2a215f6eb6", "shows": ["same-class", "mixed"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["same-class"], "how": "read", "reader": "opus", "places": 2}]}

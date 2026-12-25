@@ -1,0 +1,6 @@
+{"rule-digest": "6b8275bfc829c872",
+ "parts": [
+  {"id": "goback", "text": "a method instance stays active until GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "stop", "text": "or STOP", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "method_active_until_goback_or_stop", "test-digest": "325f4d2480fba5c1", "shows": ["goback", "stop"], "how": "read", "reader": "sonnet"}]}

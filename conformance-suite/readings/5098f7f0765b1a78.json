@@ -1,0 +1,10 @@
+{"rule-digest": "5098f7f0765b1a78",
+ "parts": [
+  {"id": "data-item", "text": "format 1: VALUE with and without IS", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "format 2: VALUE and VALUES, FROM with and without TO, several phrases", "observable": "yes", "restricts": "no"},
+  {"id": "condition", "text": "format 3: VALUE and VALUES, THROUGH and THRU, IN alphabet-name, WHEN SET TO FALSE", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "format 4: VALUE and VALUES with several literals", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "format 5: VALUE and VALUES, a range, INVALID and VALID, WHEN", "observable": "yes", "restricts": "no"},
+  {"id": "content-in", "text": "format 5: IN alphabet-name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_61_1", "test-digest": "cd41783d76a95800", "shows": ["data-item"], "how": "read", "reader": "opus"}]}

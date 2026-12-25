@@ -1,0 +1,8 @@
+{"rule-digest": "bbca048b76380ff5",
+ "parts": [
+  {"id": "formal", "text": "the formal parameter is a universal object reference, the corresponding argument shall be a universal object reference", "observable": "yes", "restricts": "yes"},
+  {"id": "argument", "text": "the argument is a universal object reference, the corresponding formal parameter shall be a universal object reference", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1_2_1-1", "test-digest": "d1c3a32af49af784", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_1_2_1-1-2", "test-digest": "abe15a94f0bc5a64", "shows": ["formal"], "how": "read", "reader": "opus"},
+  {"test": "strong14-byref-universal-argument", "test-digest": "14115f28bdeac638", "shows": ["argument"], "how": "read", "reader": "opus"}]}

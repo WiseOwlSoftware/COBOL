@@ -1,0 +1,4 @@
+{"rule-digest": "3fcae3de69c22ca6",
+ "parts": [
+  {"id": "order", "text": "the status is set, then the INVALID KEY phrase or the USE procedure takes control", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

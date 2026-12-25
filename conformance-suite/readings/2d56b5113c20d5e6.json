@@ -1,0 +1,6 @@
+{"rule-digest": "2d56b5113c20d5e6",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:14.8.2.3", "quote": "Additional rules and explanations relative to this statement are given in"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_40_3-6", "test-digest": "047d7f6b9e4430fa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "0b0fa1e4908a0594",
+ "parts": [
+  {"id": "radix", "text": "radix 10, each digit position occupies the minimum possible configuration in computer storage", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "sufficient storage for the maximum range of values implied by the picture character-string", "observable": "yes", "restricts": "no"},
+  {"id": "no-sign", "text": "WITH NO SIGN: no storage is reserved for any sign value", "observable": "yes", "restricts": "no"},
+  {"id": "positive", "text": "WITH NO SIGN: the item is always considered to have a zero or positive value", "observable": "yes", "restricts": "no"},
+  {"id": "no-s", "text": "WITH NO SIGN: the PICTURE character-string shall not contain the symbol 'S'", "observable": "yes", "restricts": "yes"},
+  {"id": "effect", "text": "the precise effect upon alignment and representation, including the representation of any algebraic sign, is specified by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.60.4 GR11", "quote": "Each implementor specifies the precise effect of the USAGE PACKED-DECIMAL clause upon the alignment and representation of the data item"}],
+ "pairs": [
+  {"test": "pb570_group_no_sign", "test-digest": "16b46d00dbec81fd", "shows": ["radix", "no-sign", "positive"], "how": "read", "reader": "opus"},
+  {"test": "usage_packed_no_sign", "test-digest": "d8de30f8efdff308", "shows": ["radix", "no-sign", "positive"], "how": "read", "reader": "opus"}]}

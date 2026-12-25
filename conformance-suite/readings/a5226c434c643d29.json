@@ -1,0 +1,11 @@
+{"rule-digest": "a5226c434c643d29",
+ "parts": [
+  {"id": "not-receivers", "text": "Any identifiers that are not valid receiving operands of a MOVE statement are excluded as receiving-operands", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "If the FILLER phrase is not specified, elementary data items with an explicit or implicit FILLER clause are excluded", "observable": "yes", "restricts": "no"},
+  {"id": "redefines", "text": "Any elementary data item subordinate to identifier-1 whose data description entry contains a REDEFINES or RENAMES clause or is subordinate to a data item whose data description entry contains a REDEFINES clause. However, identifier-1 may itself have a REDEFINES clause", "observable": "yes", "restricts": "no"},
+  {"id": "occurrences", "text": "If the elementary data item is a table element, each occurrence of the elementary data item is a possible receiving-operand", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "The VALUE phrase is specified, the category of the elementary data item is one of the categories specified or implied in the VALUE phrase, and one of the following is true", "observable": "yes", "restricts": "no"},
+  {"id": "replacing", "text": "The REPLACING phrase is specified and the category of the elementary data item is one of the categories specified in the REPLACING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "The DEFAULT phrase is specified; or Neither the REPLACING phrase nor the VALUE phrase is specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "initialize-message-tag", "test-digest": "6d54695209050a55", "shows": [], "how": "read", "reader": "opus"}]}

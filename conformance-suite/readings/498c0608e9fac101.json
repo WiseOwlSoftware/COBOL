@@ -1,0 +1,13 @@
+{"rule-digest": "498c0608e9fac101",
+ "parts": [
+  {"id": "format-1", "text": "The composite of operands must not contain more than 18 digits. In format 1 the composite of operands is determined by using all of the operands in a given statement", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "In format 2 the composite of operands is determined by using all of the operands in a given statement", "observable": "yes", "restricts": "yes"},
+  {"id": "giving-excluded", "text": "(in format 2) excluding the data items that follow the word GIVING", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "In format 3 the composite of operands is determined for each pair of corresponding data items", "observable": "yes", "restricts": "yes"},
+  {"id": "pairs-separate", "text": "(in format 3) separately for each pair", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-VI_6_6_3-3", "test-digest": "cfbba0c6dcf2012e", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-composite-format-2", "test-digest": "fab7474d2457bae2", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-composite-format-2-ok", "test-digest": "2a3ae2c056e7ec1a", "shows": ["giving-excluded"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-composite-format-3", "test-digest": "5fb08ac5ed9c1142", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-composite-format-3-ok", "test-digest": "81bf16dff28c5b07", "shows": ["pairs-separate"], "how": "read", "reader": "opus"}]}

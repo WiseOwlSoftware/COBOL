@@ -1,0 +1,6 @@
+{"rule-digest": "abf98b962995d18e",
+ "parts": [
+  {"id": "nine", "text": "only 9", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "with P, S, V", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": ["nine", "others"], "how": "read", "reader": "claude-opus-5-6"}]}

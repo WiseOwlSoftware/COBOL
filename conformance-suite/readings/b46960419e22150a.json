@@ -1,0 +1,7 @@
+{"rule-digest": "b46960419e22150a",
+ "parts": [
+  {"id": "separate", "text": "one FREE for each data-name-1, in the order written", "observable": "yes", "restricts": "no"},
+  {"id": "resume", "text": "RESUME NEXT STATEMENT goes on at the next implicit FREE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_14_3-2", "test-digest": "519f12f95055c5b8", "shows": ["separate"], "how": "read", "reader": "opus"},
+  {"test": "l1c10_free_multi_operand_arms", "test-digest": "7c2d75beeddd3cfa", "shows": ["separate"], "how": "read", "reader": "opus"}]}

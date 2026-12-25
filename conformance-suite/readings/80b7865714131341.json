@@ -1,0 +1,7 @@
+{"rule-digest": "80b7865714131341",
+ "parts": [
+  {"id": "conditions", "text": "each use procedure runs under the condition its USE statement names", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb326_flow_report_cross_report", "test-digest": "70a7c759ad911439", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb365_report_group_qualified", "test-digest": "529f0e7d26e1ccef", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "use_statement_three_kinds_of_procedures", "test-digest": "fc91dca56af27a0c", "shows": ["conditions"], "how": "read", "reader": "sonnet"}]}

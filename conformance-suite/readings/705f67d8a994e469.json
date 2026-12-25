@@ -1,0 +1,8 @@
+{"rule-digest": "705f67d8a994e469",
+ "parts": [
+  {"id": "function", "text": "a) an intrinsic function: a record of the class, category, usage and length of the returned value", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "b) an identifier: a record with its description", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "c) a literal: a record of its class, category, usage and length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["identifier", "literal"], "how": "read", "reader": "sonnet"},
+  {"test": "rewrite_file_from_function", "test-digest": "704a1fa0107218e7", "shows": ["function"], "how": "read", "reader": "sonnet"}]}

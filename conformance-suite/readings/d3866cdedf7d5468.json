@@ -1,0 +1,8 @@
+{"rule-digest": "d3866cdedf7d5468",
+ "parts": [
+  {"id": "type", "text": "the function is national", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the information about the file exception", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_24-p2-legal", "test-digest": "0465f4187ad02ad1", "shows": ["type"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_19-legal", "test-digest": "e3c766fc463a2cd1", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_exception_functions", "test-digest": "5faecb145b7ecb08", "shows": ["type", "value"], "how": "read", "reader": "sonnet"}]}

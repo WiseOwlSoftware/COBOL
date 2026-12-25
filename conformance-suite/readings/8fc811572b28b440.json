@@ -1,0 +1,6 @@
+{"rule-digest": "8fc811572b28b440",
+ "parts": [
+  {"id": "holds", "text": "binary64 holds every integer up to 2**53 - 1 and binary fractions", "observable": "yes", "restricts": "no"},
+  {"id": "no-more", "text": "it is a 64-bit format: a value that needs more than 53 bits is not held", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_60_4-15", "test-digest": "1855900443ed6029", "shows": ["holds"], "how": "read", "reader": "opus"}]}

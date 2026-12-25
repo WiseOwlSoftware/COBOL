@@ -1,0 +1,9 @@
+{"rule-digest": "8b66dc1787e5283b",
+ "parts": [
+  {"id": "anum", "text": "an alphanumeric argument-1 gives an alphanumeric result", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument-1 gives a national result", "observable": "yes", "restricts": "no"},
+  {"id": "bases", "text": "argument-2 and argument-3 are integers", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the same value in the new base", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_string_2023", "test-digest": "2a5f6542f7532aa9", "shows": ["anum", "bases", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_national_argument_functions", "test-digest": "b47952f1e7897a4a", "shows": ["anum", "nat", "bases", "value"], "how": "read", "reader": "sonnet"}]}

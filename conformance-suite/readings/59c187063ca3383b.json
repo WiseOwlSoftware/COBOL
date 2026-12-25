@@ -1,0 +1,8 @@
+{"rule-digest": "59c187063ca3383b",
+ "parts": [
+  {"id": "position", "text": "the character in position Int1", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "of the alphanumeric program collating sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_13_3-1", "test-digest": "d0fec65432ab9cf4", "shows": ["position", "program"], "how": "read", "reader": "sonnet"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["position", "program"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7024_char_native", "test-digest": "e170017686c06688", "shows": ["position"], "how": "read", "reader": "sonnet"}]}

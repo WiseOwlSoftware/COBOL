@@ -1,0 +1,7 @@
+{"rule-digest": "9d0827e0fca960db",
+ "parts": [
+  {"id": "selected", "text": "the items are selected by the rules of the CORRESPONDING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "separate", "text": "the results are those of a separate ADD statement for each pair", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_2_4-5", "test-digest": "316ab733d754b869", "shows": ["selected"], "how": "read", "reader": "opus"},
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["selected", "separate"], "how": "read", "reader": "opus"}]}

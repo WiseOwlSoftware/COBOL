@@ -1,0 +1,11 @@
+{"rule-digest": "a7ddf08619d4bedd",
+ "parts": [
+  {"id": "use", "text": "USE of the exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "raise", "text": "RAISE of the exception-name", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "the RAISING phrase of GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "exit", "text": "the RAISING phrase of EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "the RAISING phrase of the procedure division header", "observable": "no", "restricts": "no", "clause": "§2014:14.2.2", "quote": "Exception-name-1 shall be a level-3 exception-name for EC-USER."},
+  {"id": "turn", "text": "the TURN directive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "exception_names_locale_order_in_every_statement", "test-digest": "22b475555aaa24fb", "shows": ["use", "raise", "goback", "exit", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_exception_names", "test-digest": "eca61345c2137d7e", "shows": ["use", "raise", "goback"], "how": "read", "reader": "sonnet"}]}

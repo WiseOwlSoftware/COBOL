@@ -1,0 +1,5 @@
+{"rule-digest": "0eb0d0b8c5d6f004",
+ "parts": [
+  {"id": "rule", "text": "defines floating-point numeric data item", "observable": "no", "restricts": "no", "clause": "§2023:14.6.8.3", "quote": "A floating-point numeric data item is a data item described with the FLOAT-SHORT usage"}],
+ "pairs": [
+  {"test": "GR-14_6_8_3-1", "test-digest": "4572937dd32954ff", "shows": [], "how": "read", "reader": "sonnet"}]}

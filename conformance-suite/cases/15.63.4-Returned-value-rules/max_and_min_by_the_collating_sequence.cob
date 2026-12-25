@@ -10,7 +10,8 @@
 *> made according to the rules for simple conditions" (RV1; the least value
 *> for MIN), so the program collating sequence decides: B comes before A
 *> here. RV3: "the size of the returned value is the same as the size of the
-*> selected argument-1", for an alphanumeric and for a national value; the
+*> selected argument-1", for an alphanumeric and for a national value, be it
+*> the longer argument or the shorter one; the
 *> national sequence has B before A too.
 *> Fails if the native order decides, or if a value has the size of the
 *> longest argument.
@@ -29,6 +30,8 @@ WORKING-STORAGE SECTION.
 01 BX PIC X(3) VALUE "B".
 01 AN PIC N VALUE N"A".
 01 BN PIC N(4) VALUE N"BBBB".
+01 AAN PIC N(4) VALUE N"AAAA".
+01 SBN PIC N VALUE N"B".
 01 E PIC 9.
 01 L REDEFINES E PIC X.
 PROCEDURE DIVISION.
@@ -43,4 +46,8 @@ MAIN-P.
     DISPLAY "SIZE OF NATIONAL MAX " L
     COMPUTE E = FUNCTION LENGTH(FUNCTION MIN(AN BN))
     DISPLAY "SIZE OF NATIONAL MIN " L
+    COMPUTE E = FUNCTION LENGTH(FUNCTION MIN(AAN SBN))
+    DISPLAY "SIZE OF SHORT NATIONAL MIN " L
+    COMPUTE E = FUNCTION LENGTH(FUNCTION MAX(AAN SBN))
+    DISPLAY "SIZE OF LONG NATIONAL MAX " L
     STOP RUN.

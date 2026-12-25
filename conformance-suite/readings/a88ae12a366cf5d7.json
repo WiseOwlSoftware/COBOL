@@ -1,0 +1,14 @@
+{"rule-digest": "a88ae12a366cf5d7",
+ "parts": [
+  {"id": "default", "text": "without ADVANCING, as AFTER ADVANCING 1 LINE", "observable": "yes", "restricts": "no"},
+  {"id": "lines", "text": "a, integer-1 or identifier-2 positive: advanced that number of lines", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "b", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.7.4", "quote": "If the value of the data item referenced by identifier-2 is negative, the results are undefined."},
+  {"id": "zero", "text": "c, no repositioning", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "e and f, the line is presented before or after the advance, on the printed page and out of reach of a program", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.7.4", "quote": "the line is presented before the representation of the printed page is advanced"},
+  {"id": "page-linage", "text": "g, PAGE with LINAGE repositions to the first line of the next logical page", "observable": "yes", "restricts": "no"},
+  {"id": "page-physical", "text": "d and h, a mnemonic-name, and PAGE without LINAGE", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.7.4", "quote": "The repositioning to the next physical page is accomplished in accordance with an implementor-defined technique."}],
+ "pairs": [
+  {"test": "1985-GR-VII_4_7_4-16", "test-digest": "2ffbc83698a40352", "shows": ["default", "lines", "zero"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_7_4-16-external", "test-digest": "b9a70124f2f5215c", "shows": ["default", "lines"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_4_7_4-16-plain-first", "test-digest": "329ea79c9ffe1e0c", "shows": ["default", "lines"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["page-linage"], "how": "read", "reader": "sonnet"}]}

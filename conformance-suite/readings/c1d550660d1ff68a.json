@@ -1,0 +1,10 @@
+{"rule-digest": "c1d550660d1ff68a",
+ "parts": [
+  {"id": "anum", "text": "an alphanumeric (or alphabetic) argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "loc", "text": "argument-2, a locale name, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the time of argument-1 in the locale format", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_37-value", "test-digest": "9c2fce1ff9249629", "shows": ["anum", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_time_in_every_locale", "test-digest": "ea6148dc75fdd535", "shows": ["anum", "nat", "loc", "type", "value"], "how": "read", "reader": "sonnet"}]}

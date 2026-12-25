@@ -1,0 +1,7 @@
+{"rule-digest": "72147ce4b9680d5d",
+ "parts": [
+  {"id": "match", "text": "Currency symbols match if the corresponding currency strings are the same", "observable": "yes", "restricts": "no"},
+  {"id": "no-match", "text": "and only if they are the same", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_2_2-L2_1", "test-digest": "c58b299f87ac3fda", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": ["match"], "how": "read", "reader": "sonnet"}]}

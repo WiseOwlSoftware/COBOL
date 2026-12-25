@@ -1,0 +1,7 @@
+{"rule-digest": "07dbacf96d863b5c",
+ "parts": [
+  {"id": "order", "text": "sequential access is ascending by the key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "any-key", "text": "any key of the file may become the key of reference", "observable": "yes", "restricts": "no"},
+  {"id": "duplicates", "text": "duplicates of the key of reference come in the order of their arrival", "observable": "yes", "restricts": "no"},
+  {"id": "start", "text": "START establishes the starting point", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,7 @@
+{"rule-digest": "4a60f086a6c6d548",
+ "parts": [
+  {"id": "literal", "text": "DEFAULT IS literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "DEFAULT IS identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "DEFAULT IS NONE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite23_default_and_destination_forms", "test-digest": "966c2c8ce2452cf5", "shows": ["literal", "identifier", "none"], "how": "read", "reader": "opus"}]}

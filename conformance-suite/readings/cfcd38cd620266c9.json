@@ -1,0 +1,8 @@
+{"rule-digest": "cfcd38cd620266c9",
+ "parts": [
+  {"id": "value", "text": "the returned value is the numeric value represented by argument-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f38_04", "test-digest": "d55bc9fcc6861aee", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f38_05", "test-digest": "b866d46b41a404e4", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_argument_formats", "test-digest": "bce629615605223f", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["value"], "how": "read", "reader": "sonnet", "places": 2}]}

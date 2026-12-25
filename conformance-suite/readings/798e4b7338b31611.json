@@ -1,0 +1,14 @@
+{"rule-digest": "798e4b7338b31611",
+ "parts": [
+  {"id": "zero", "text": "no problem gives 0", "observable": "yes", "restricts": "no"},
+  {"id": "position", "text": "otherwise the ordinal position of the first error", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "0b03b5c283d22996", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-15_3_1_2_1_3-p1", "test-digest": "24f0b59cd75bc32f", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-15_3_1_2_4_1-3", "test-digest": "55b0603f55db3cef", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "pb23_week_date_beyond_integer_date_form", "test-digest": "62c9364852e013a9", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "9ddd876b190fef4c", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_leap_second_off", "test-digest": "dffe7953f954c686", "shows": ["position"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_leap_second_on", "test-digest": "969f8c15ed23adc1", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"}]}

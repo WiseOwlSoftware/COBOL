@@ -1,0 +1,7 @@
+{"rule-digest": "ef893abf454a8897",
+ "parts": [
+  {"id": "report-item", "text": "Identifier-1 must not reference any data item defined in the Report Section", "observable": "yes", "restricts": "yes"},
+  {"id": "sum-counter", "text": "except sum counters", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XV_3_2_3-9", "test-digest": "8b41b379e0ba9594", "shows": ["report-item"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XV_3_2_3-9-ok", "test-digest": "f51fa9660180f9f0", "shows": ["sum-counter"], "how": "read", "reader": "opus"}]}

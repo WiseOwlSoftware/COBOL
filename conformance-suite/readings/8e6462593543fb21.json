@@ -1,0 +1,4 @@
+{"rule-digest": "8e6462593543fb21",
+ "parts": [
+  {"id": "ends", "text": "END-READ ends the READ statement and the next statement is outside its phrases", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

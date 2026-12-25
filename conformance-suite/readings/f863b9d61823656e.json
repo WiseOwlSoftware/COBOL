@@ -1,0 +1,11 @@
+{"rule-digest": "f863b9d61823656e",
+ "parts": [
+  {"id": "area", "text": "the key is moved to a temporary area, of the length given", "observable": "yes", "restricts": "no"},
+  {"id": "forward", "text": "EQUAL, GREATER, NOT LESS, GREATER OR EQUAL: searched forward", "observable": "yes", "restricts": "no"},
+  {"id": "reverse", "text": "LESS, NOT GREATER, LESS OR EQUAL: searched in reverse", "observable": "yes", "restricts": "no"},
+  {"id": "collating", "text": "by the collating sequence of the file", "observable": "yes", "restricts": "no"},
+  {"id": "suppress", "text": "a record suppressed on the alternate key is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "altkey_suppress_when", "test-digest": "f96ceb9d9f5fce29", "shows": ["forward", "suppress"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["area", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"}]}

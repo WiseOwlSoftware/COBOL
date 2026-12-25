@@ -1,0 +1,7 @@
+{"rule-digest": "5aa9f873a39b6ea3",
+ "parts": [
+  {"id": "determined", "text": "the program collating sequences are those of OBJECT-COMPUTER", "observable": "yes", "restricts": "no"},
+  {"id": "before", "text": "they are determined before the data is placed in the initial state (VALUE LOW-VALUE takes them)", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the national sequence too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_6_2_3_2-p4", "test-digest": "c571d2d599962d6d", "shows": ["determined", "before", "national"], "how": "read", "reader": "sonnet"}]}

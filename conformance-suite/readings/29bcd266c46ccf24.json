@@ -1,0 +1,5 @@
+{"rule-digest": "29bcd266c46ccf24",
+ "parts": [
+  {"id": "rule", "text": "the clauses available depend on the level of the module", "observable": "no", "restricts": "no", "clause": "§1985:XIII.2.4.3", "quote": "The availability of specific clauses in the I-O-CONTROL paragraph for a report file is dependent on the level"}],
+ "pairs": [
+  {"test": "1985-SR-XIII_2_4_3-3", "test-digest": "455f31716480bc4f", "shows": [], "how": "read", "reader": "opus"}]}

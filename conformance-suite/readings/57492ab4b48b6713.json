@@ -1,0 +1,9 @@
+{"rule-digest": "57492ab4b48b6713",
+ "parts": [
+  {"id": "fixed", "text": "non-variable-length subordinates", "observable": "yes", "restricts": "no"},
+  {"id": "dyn-item", "text": "current lengths of dynamic-length items", "observable": "yes", "restricts": "no"},
+  {"id": "dyn-table", "text": "dynamic-capacity tables at current capacity", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "length_of_a_group_with_a_dynamic_table", "test-digest": "9b47735e9c78b8e1", "shows": ["fixed", "dyn-item", "dyn-table"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_length_dynamic_item_in_table_and_group", "test-digest": "cc983dfd07dc9de1", "shows": ["fixed", "dyn-item"], "how": "read", "reader": "sonnet"},
+  {"test": "variable_length_group_argument_of_length_functions", "test-digest": "7e125aa55d79c23e", "shows": ["fixed", "dyn-item", "dyn-table"], "how": "read", "reader": "sonnet"}]}

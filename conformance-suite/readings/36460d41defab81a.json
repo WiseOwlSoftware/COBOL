@@ -1,0 +1,6 @@
+{"rule-digest": "36460d41defab81a",
+ "parts": [
+  {"id": "shareable", "text": "the SHARING phrase is effective for a file that is shareable", "observable": "yes", "restricts": "no"},
+  {"id": "not-shareable", "text": "it has no effect for a file that is not shareable", "observable": "implementor", "restricts": "no", "clause": "§2023:9.1.15", "quote": "The implementor shall specify which devices allow concurrent access to a physical file"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_26_3-20", "test-digest": "af039aa707eb69a1", "shows": ["shareable"], "how": "read", "reader": "opus"}]}

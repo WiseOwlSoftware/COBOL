@@ -1,0 +1,8 @@
+{"rule-digest": "47908d6cb5fbf191",
+ "parts": [
+  {"id": "literal", "text": "a single numeric literal is treated as a literal, not as an arithmetic expression", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_9_2-1", "test-digest": "17f7f424aae7ef2a", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_10_3-1", "test-digest": "a4b1d7f167bff2ce", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "constant_entry", "test-digest": "c9d561758cee1e01", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "g2con01_cd_constant_entries", "test-digest": "0a62688aea53a59c", "shows": ["literal"], "how": "read", "reader": "opus"}]}

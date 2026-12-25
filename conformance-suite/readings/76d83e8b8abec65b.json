@@ -1,0 +1,6 @@
+{"rule-digest": "76d83e8b8abec65b",
+ "parts": [
+  {"id": "align", "text": "boolean data aligned at the leftmost position with zero fill or truncation on the right", "observable": "yes", "restricts": "no"},
+  {"id": "just", "text": "JUSTIFIED changes the alignment", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_boolean_alignment", "test-digest": "8b8821194def6a32", "shows": ["align", "just"], "how": "read", "reader": "sonnet"}]}

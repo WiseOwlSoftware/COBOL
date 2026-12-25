@@ -1,0 +1,11 @@
+{"rule-digest": "5076359130894592",
+ "parts": [
+  {"id": "record", "text": "the key items shall be described in records associated with file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "occurs", "text": "a key shall not be described with, or subordinate to, an OCCURS clause", "observable": "yes", "restricts": "yes"},
+  {"id": "class", "text": "a key shall not be of the class boolean, message-tag, object or pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "variable", "text": "a key shall not be a variable-length group, an occurs-depending item, a dynamic-length item or subordinate to a dynamic-capacity table", "observable": "yes", "restricts": "yes"},
+  {"id": "one-description", "text": "a key need be described in only one of the record descriptions; the same byte positions are the key in all records", "observable": "yes", "restricts": "no"},
+  {"id": "minimum", "text": "in a file of variable-length records a key shall lie within the minimum record size", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite14-merge-key-subscripted", "test-digest": "12614b60f194fc25", "shows": ["occurs"], "how": "read", "reader": "opus"},
+  {"test": "suite14_merge_key_and_format_control", "test-digest": "2d40a9b28cb547ce", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "dda283e33465b11d",
+ "parts": [
+  {"id": "value", "text": "the numeric value of the string", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "leading and trailing spaces are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is numeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_29_1-p1", "test-digest": "18d66af998c82ca6", "shows": ["value", "spaces", "type"], "how": "read", "reader": "opus"}]}

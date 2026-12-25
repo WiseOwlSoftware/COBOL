@@ -1,0 +1,11 @@
+{"rule-digest": "21cf97b3a516c331",
+ "parts": [
+  {"id": "same-class", "text": "The two operands in a range-expression shall be of the same class", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean", "text": "shall not be of class boolean", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "shall not be of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "shall not be of class pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "evaluate-range-of-object-references", "test-digest": "b89ee692f2f0bba7", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-range-of-two-classes", "test-digest": "a904782113a4a203", "shows": ["same-class"], "how": "read", "reader": "opus"},
+  {"test": "pb399-evaluate-range-boolean-class", "test-digest": "ea99cbe0a7404054", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "pb399-evaluate-range-pointer-class", "test-digest": "e295217c206f55c1", "shows": ["pointer"], "how": "read", "reader": "opus"}]}

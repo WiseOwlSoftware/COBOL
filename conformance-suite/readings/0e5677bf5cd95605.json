@@ -1,0 +1,10 @@
+{"rule-digest": "0e5677bf5cd95605",
+ "parts": [
+  {"id": "accept", "text": "a locale-name from SPECIAL-NAMES accepted", "observable": "yes", "restricts": "no"},
+  {"id": "used", "text": "the named locale determines the value", "observable": "yes", "restricts": "no"},
+  {"id": "restrict", "text": "shall be a locale-name defined in SPECIAL-NAMES", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "AR-15_3-8", "test-digest": "7d4d3b7d3307a86d", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_clause_external_locale_name", "test-digest": "1ba48d540b92e53f", "shows": ["accept", "used"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_date_by_locale_name", "test-digest": "eaac14fa9a0a403e", "shows": ["accept", "used"], "how": "read", "reader": "sonnet"},
+  {"test": "type-locale-name-a-data-item", "test-digest": "1d1097171b37c4b0", "shows": ["restrict"], "how": "read", "reader": "sonnet"}]}

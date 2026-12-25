@@ -1,0 +1,8 @@
+{"rule-digest": "b7c06b94efd0226e",
+ "parts": [
+  {"id": "condition", "text": "the first character of the status sets the exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "an AT END or INVALID KEY phrase: no USE procedure runs", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "else the applicable USE procedure runs", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-9_1_12-p5-2", "test-digest": "bc721927f6390883", "shows": ["condition", "phrase", "use"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["phrase", "use"], "how": "read", "reader": "claude-opus-5-6"}]}

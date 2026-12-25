@@ -1,0 +1,7 @@
+{"rule-digest": "717e59bd76016fff",
+ "parts": [
+  {"id": "references", "text": "the rules that apply are those of the clauses named here", "observable": "no", "restricts": "no", "clause": "§2023:14.9.44.4", "quote": "Additional rules and explanations relative to this statement are given in"}],
+ "pairs": [
+  {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_corresponding_incompatible_after_all", "test-digest": "c7b915d7d4cb0022", "shows": [], "how": "read", "reader": "opus"}]}

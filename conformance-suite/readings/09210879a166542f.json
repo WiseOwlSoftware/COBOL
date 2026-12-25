@@ -1,0 +1,5 @@
+{"rule-digest": "09210879a166542f",
+ "parts": [
+  {"id": "rule", "text": "the level-2 exception-name covers the level-3 names under it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

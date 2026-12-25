@@ -1,0 +1,17 @@
+{"rule-digest": "087246aad0cb80ff",
+ "parts": [
+  {"id": "simple", "text": "EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "EXIT PROGRAM", "observable": "yes", "restricts": "no"},
+  {"id": "raising-name", "text": "RAISING EXCEPTION exception-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "raising-object", "text": "RAISING identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "raising-last", "text": "RAISING LAST EXCEPTION", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "EXIT PERFORM and CYCLE", "observable": "yes", "restricts": "no"},
+  {"id": "procedure", "text": "EXIT PARAGRAPH and EXIT SECTION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_14_3-5", "test-digest": "fada72b6581e7466", "shows": ["raising-object"], "how": "read", "reader": "opus"},
+  {"test": "exit_leaves_when_from_any_nesting", "test-digest": "a17ebca7b7233f2d", "shows": ["perform", "procedure"], "how": "read", "reader": "opus"},
+  {"test": "exit_perform_cycle", "test-digest": "4b785ac117e64a04", "shows": ["perform"], "how": "read", "reader": "opus"},
+  {"test": "exit_program_raising_last", "test-digest": "2872625cfad9f39d", "shows": ["program", "raising-last"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_exit_format1_common_endpoint", "test-digest": "5f0ad51411075786", "shows": ["simple"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_exit_raising_ecuser_listed", "test-digest": "ad626853941ec1f7", "shows": ["raising-name"], "how": "read", "reader": "opus"},
+  {"test": "pb4305_exit_program_not_last_2002", "test-digest": "6bf50e705eadf0f6", "shows": ["program"], "how": "read", "reader": "sonnet"}]}

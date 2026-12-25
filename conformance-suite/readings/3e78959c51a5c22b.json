@@ -1,0 +1,14 @@
+{"rule-digest": "3e78959c51a5c22b",
+ "parts": [
+  {"id": "turn-on", "text": "the exception-names of the WHEN phrases are enabled for imperative-statement-1", "observable": "yes", "restricts": "no"},
+  {"id": "location", "text": "with LOCATION the implicit TURN has LOCATION", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "WHEN OTHER processes only exception conditions that are enabled", "observable": "yes", "restricts": "no"},
+  {"id": "turned-off", "text": "a TURN that switches the checking off within imperative-statement-1 prevents the WHEN phrase", "observable": "yes", "restricts": "no"},
+  {"id": "handlers", "text": "after imperative-statement-1 a PUSH ALL and TURN OFF ALL are implied", "observable": "yes", "restricts": "no"},
+  {"id": "pop", "text": "before END-PERFORM a POP ALL is implied, and what was implicitly on is off", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1004_gr14_implicit_push_pop_all", "test-digest": "074c268d5344611e", "shows": ["pop"], "how": "read", "reader": "opus"},
+  {"test": "pb6260_f3_when_other_skips_unenabled_io", "test-digest": "e7af1d7d45cd9a73", "shows": ["turn-on", "other"], "how": "read", "reader": "opus"},
+  {"test": "pb8026_implicit_push_and_pop_across_copy", "test-digest": "361ce7524aabaacd", "shows": ["pop"], "how": "read", "reader": "opus"},
+  {"test": "pb9228_when_enables_omitted_argument", "test-digest": "3df02a171f7d5797", "shows": ["turn-on"], "how": "read", "reader": "opus"},
+  {"test": "pb9242_when_open_mode_enables_no_other_mode", "test-digest": "56c601578a61676e", "shows": ["other"], "how": "read", "reader": "opus"}]}

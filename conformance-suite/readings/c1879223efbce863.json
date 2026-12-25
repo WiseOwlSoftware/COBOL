@@ -1,0 +1,12 @@
+{"rule-digest": "c1879223efbce863",
+ "parts": [
+  {"id": "type-name", "text": "format 1: TYPE TO type-name-1, with and without TO", "observable": "yes", "restricts": "no"},
+  {"id": "long", "text": "format 2: the seven long spellings", "observable": "yes", "restricts": "no"},
+  {"id": "short", "text": "the seven abbreviations", "observable": "yes", "restricts": "no"},
+  {"id": "on-for", "text": "ON, FOR, or neither before the control name", "observable": "yes", "restricts": "no"},
+  {"id": "final", "text": "FINAL", "observable": "yes", "restricts": "no"},
+  {"id": "or-page", "text": "OR PAGE", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "CONTROL HEADING or FOOTING without a control name", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_57_2", "test-digest": "e2569d996947c982", "shows": ["type-name"], "how": "read", "reader": "opus"},
+  {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["long", "short", "on-for", "final", "or-page", "omitted"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "4029217ccb657cf9",
+ "parts": [
+  {"id": "bytes", "text": "The size of each record is specified in terms of the number of bytes required to store the logical record, regardless of the types of characters used", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "plus the sum of the maximum number of bytes in any variable-length data item or occurs-depending table subordinate to the record", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "Implicit filler positions, if any, are included in the size", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-record-contains-odo-maximum", "test-digest": "f1083779d351b615", "shows": [], "how": "read", "reader": "opus"}]}

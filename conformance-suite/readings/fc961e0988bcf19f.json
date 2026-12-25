@@ -1,0 +1,7 @@
+{"rule-digest": "fc961e0988bcf19f",
+ "parts": [
+  {"id": "arithmetic", "text": "Format 1 (arithmetic-compute), every phrase", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "Format 2 (boolean-compute), several identifier-2, END-COMPUTE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-14_8_7_1", "test-digest": "e44b39eff9360cee", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "g2cmp04_format_phrases", "test-digest": "62b0932d963cd21a", "shows": ["arithmetic", "boolean"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "f8c97299e37834e5",
+ "parts": [
+  {"id": "rule", "text": "the identifier of INTO of STRING is a group item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-B_2_1-99", "test-digest": "499d2da6913c7bac", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "7d56be766d865f66",
+ "parts": [
+  {"id": "function", "text": "the logical end of a function", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "the logical end of a method", "observable": "yes", "restricts": "no"},
+  {"id": "program", "text": "the logical end of a program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_18_4-1", "test-digest": "1b5e7df51d445a7d", "shows": ["program"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-14_9_18_4-4", "test-digest": "5f843a199471bc66", "shows": ["method"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_9_18_4-5", "test-digest": "baf0b274ecdb9d36", "shows": ["function"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "goback_status", "test-digest": "be60339fe0014acf", "shows": [], "how": "read", "reader": "sonnet"}]}

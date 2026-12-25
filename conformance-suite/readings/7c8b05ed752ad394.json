@@ -1,0 +1,7 @@
+{"rule-digest": "7c8b05ed752ad394",
+ "parts": [
+  {"id": "other-declarative", "text": "Procedure-names within a declarative section may be referenced in a different declarative section ... only with a PERFORM statement", "observable": "yes", "restricts": "yes"},
+  {"id": "nondeclarative", "text": "or in a nondeclarative procedure only with a PERFORM statement", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb362-goto-into-declarative", "test-digest": "5755ae7388e0253e", "shows": ["nondeclarative"], "how": "read", "reader": "opus"},
+  {"test": "use-goto-across-declarative-sections", "test-digest": "d099e0642b2811e2", "shows": ["other-declarative"], "how": "read", "reader": "opus"}]}

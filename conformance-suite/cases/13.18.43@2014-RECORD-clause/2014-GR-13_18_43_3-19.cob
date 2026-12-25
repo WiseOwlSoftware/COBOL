@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2014-GR-13_18_43_3-19
-      *> rules: [2014-GR-13.18.43.3-19]
-      *> accept: [2014]
+      *> rules: [2014-GR-13.18.43.3-19, 2002-GR-13.16.41.3-19,
+      *>    GR-13.18.43.4-19]
+      *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.43.3 GR19 (RECORD clause). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the

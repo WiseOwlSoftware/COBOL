@@ -1,0 +1,4 @@
+{"rule-digest": "2bcb838c7161eace",
+ "parts": [
+  {"id": "sequential", "text": "SEQUENTIAL with and without ORGANIZATION IS", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

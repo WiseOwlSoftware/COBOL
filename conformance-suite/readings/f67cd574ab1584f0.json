@@ -1,0 +1,5 @@
+{"rule-digest": "f67cd574ab1584f0",
+ "parts": [
+  {"id": "rule", "text": "exactly one of ACTIVATING CURRENT NESTED STACK TOP-LEVEL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_65_2", "test-digest": "e1118d98c21b17d2", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

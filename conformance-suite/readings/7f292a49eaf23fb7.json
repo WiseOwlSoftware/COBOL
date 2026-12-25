@@ -1,0 +1,7 @@
+{"rule-digest": "7f292a49eaf23fb7",
+ "parts": [
+  {"id": "neither", "text": "an item not processed is neither valid nor invalid: neither the ERROR nor the NO ERROR phrase takes effect for it", "observable": "yes", "restricts": "no"},
+  {"id": "initialized", "text": "the item with the VALIDATE-STATUS clause is initialized", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_60_3-7-2", "test-digest": "05ba9e49a9a865fe", "shows": ["neither", "initialized"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["neither", "initialized"], "how": "read", "reader": "opus"}]}

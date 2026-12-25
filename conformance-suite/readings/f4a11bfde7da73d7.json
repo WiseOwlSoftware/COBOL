@@ -1,0 +1,5 @@
+{"rule-digest": "f4a11bfde7da73d7",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "find_string_zero_length", "test-digest": "f7ea6e94aef927f1", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

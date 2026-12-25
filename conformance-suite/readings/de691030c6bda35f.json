@@ -1,0 +1,9 @@
+{"rule-digest": "de691030c6bda35f",
+ "parts": [
+  {"id": "closes", "text": "each open internal file connector is closed by the CANCEL", "observable": "yes", "restricts": "no"},
+  {"id": "all-even-error", "text": "every such file is closed even when one CLOSE fails", "observable": "yes", "restricts": "no"},
+  {"id": "use-not-run", "text": "no USE procedure of the files is executed (an implicit CLOSE of an open file fails only by a permanent error)", "observable": "implementor", "restricts": "no", "clause": "§2014:9.1.12.5 GR1", "quote": "A permanent error exists and no further information is available"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_5_3-9", "test-digest": "ce1355ce68045b80", "shows": ["closes"], "how": "read", "reader": "opus"},
+  {"test": "g2can07_cancel_active_report_close", "test-digest": "debb7723613f1b4d", "shows": ["closes", "all-even-error"], "how": "read", "reader": "opus"},
+  {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["closes"], "how": "read", "reader": "opus"}]}

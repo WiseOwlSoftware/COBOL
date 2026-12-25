@@ -1,0 +1,7 @@
+{"rule-digest": "e3965660de80e657",
+ "parts": [
+  {"id": "eof", "text": "10 at the end of the file", "observable": "yes", "restricts": "no"},
+  {"id": "optional", "text": "10 for the first sequential READ of an absent optional file", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_1_3_4-L2_2", "test-digest": "bd807e792d6064d7", "shows": ["eof"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["eof", "optional"], "how": "read", "reader": "sonnet"}]}

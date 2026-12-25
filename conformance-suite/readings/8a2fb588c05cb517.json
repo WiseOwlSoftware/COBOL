@@ -1,0 +1,10 @@
+{"rule-digest": "8a2fb588c05cb517",
+ "parts": [
+  {"id": "value", "text": "the value is that of the LENGTH intrinsic function, whichever the usage", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "constant-name-1 is a numeric integer", "observable": "yes", "restricts": "no"},
+  {"id": "maximum", "text": "the maximum size of a variable-length data item is used", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_9_3-6", "test-digest": "a619be5001887be2", "shows": ["maximum"], "how": "read", "reader": "opus"},
+  {"test": "g2002_constant_entries_under_cd", "test-digest": "1f6acdfd50fd73c7", "shows": ["value", "numeric", "maximum"], "how": "read", "reader": "opus"},
+  {"test": "pb5709-constant-length-data-name-subscript", "test-digest": "f3696b7ddd19d105", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5709-constant-length-nonliteral-subscript", "test-digest": "ffe7f53a36c592c3", "shows": [], "how": "read", "reader": "opus"}]}

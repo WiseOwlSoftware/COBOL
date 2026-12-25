@@ -1,0 +1,15 @@
+{"rule-digest": "7eff983793fa679c",
+ "parts": [
+  {"id": "subscripted", "text": "a subscripted identifier-1 is validated in the one occurrence that the subscripts select", "observable": "yes", "restricts": "no"},
+  {"id": "each-occurrence", "text": "each occurrence of a table within identifier-1 is validated", "observable": "yes", "restricts": "no"},
+  {"id": "varying", "text": "the VARYING items take the value for the occurrence being processed", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "with DEPENDING ON only the occurrences that exist are processed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_46_3-7", "test-digest": "04bfcdeecf02ec69", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-order", "test-digest": "116f649f44549c96", "shows": ["each-occurrence"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": ["each-occurrence"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["subscripted", "each-occurrence"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-odo-count-held", "test-digest": "a46cee20e1b9a373", "shows": ["each-occurrence", "varying", "depending"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["each-occurrence"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["each-occurrence", "varying"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["subscripted", "varying"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,13 @@
+{"rule-digest": "c2428afa69788eae",
+ "parts": [
+  {"id": "input-available", "text": "normal open", "observable": "yes", "restricts": "no"},
+  {"id": "input-unavailable", "text": "OPEN INPUT is unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "optional-input", "text": "normal open, the first read gives at end", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "normal open with no records, or the file is created", "observable": "yes", "restricts": "no"},
+  {"id": "io", "text": "I-O of an available, an unavailable and an optional file", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "EXTEND of an available, an unavailable and an optional file", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_4_4-1-use-85", "test-digest": "c661883bbd486e9a", "shows": ["input-available", "input-unavailable", "optional-input", "output"], "how": "read", "reader": "opus"},
+  {"test": "e85-open-absent-file-i-o-extend", "test-digest": "e7356cfd16a87d19", "shows": ["io", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f19_04", "test-digest": "1d497dc7851ad034", "shows": ["io", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["io", "extend"], "how": "read", "reader": "sonnet"}]}

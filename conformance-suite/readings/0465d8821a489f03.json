@@ -1,0 +1,9 @@
+{"rule-digest": "0465d8821a489f03",
+ "parts": [
+  {"id": "control", "text": "control passes to it during execution of the MERGE statement", "observable": "yes", "restricts": "no"},
+  {"id": "return", "text": "When control passes to that return mechanism, the mechanism provides for termination of the merge, and then passes control to the next executable statement after the MERGE statement", "observable": "yes", "restricts": "no"},
+  {"id": "next-record", "text": "The RETURN statements in the output procedure are the requests for the next record", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1c18_merge_key_order_ties", "test-digest": "40387ecf77baa63b", "shows": ["control", "return", "next-record"], "how": "read", "reader": "opus"},
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["control", "return", "next-record"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "2e21272e947d0088", "shows": ["control", "return", "next-record"], "how": "read", "reader": "opus"}]}

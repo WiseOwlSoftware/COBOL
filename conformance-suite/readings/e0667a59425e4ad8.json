@@ -1,0 +1,10 @@
+{"rule-digest": "e0667a59425e4ad8",
+ "parts": [
+  {"id": "each", "text": "one counter for each report description entry", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "it can hold 0 through 999999", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "the usage", "observable": "implementor", "restricts": "no", "clause": "§1985:XIII.1.2.3", "quote": "The usage is defined by the implementor"},
+  {"id": "maintained", "text": "the RWCS maintains it", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "it is referenced in a SOURCE clause", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "another reference in the Report Section is not allowed, and the program does not change it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb5924-line-counter-range-85", "test-digest": "9375848b041a142a", "shows": ["range", "maintained"], "how": "read", "reader": "opus"}]}

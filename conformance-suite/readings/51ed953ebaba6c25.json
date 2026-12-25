@@ -1,0 +1,7 @@
+{"rule-digest": "51ed953ebaba6c25",
+ "parts": [
+  {"id": "consists", "text": "what a record description entry is", "observable": "no", "restricts": "no", "clause": "§2002:13.10", "quote": "describe the characteristics of a particular record"},
+  {"id": "level-1", "text": "the first of the data description entries shall have level-number 1", "observable": "yes", "restricts": "yes"},
+  {"id": "record", "text": "an item of level-number 1 is a record", "observable": "no", "restricts": "no", "clause": "§2002:13.10", "quote": "Any data item that has been described with level-number 1 is a record"}],
+ "pairs": [
+  {"test": "2002-GR-13_10-p1", "test-digest": "710e5bc3a35cf0a0", "shows": [], "how": "read", "reader": "opus"}]}

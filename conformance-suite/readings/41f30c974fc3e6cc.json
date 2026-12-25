@@ -1,0 +1,6 @@
+{"rule-digest": "41f30c974fc3e6cc",
+ "parts": [
+  {"id": "alphanumeric", "text": "Identifier-1 must be defined as an alphanumeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "program-name", "text": "such that its value can be a program-name", "observable": "no", "restricts": "yes", "clause": "§1985:X.5.2.4 GR1", "quote": "must contain the program-name contained in the PROGRAM-ID paragraph of the called program"}],
+ "pairs": [
+  {"test": "1985-SR-X_5_2_3-2", "test-digest": "3cc159f9b15a8107", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

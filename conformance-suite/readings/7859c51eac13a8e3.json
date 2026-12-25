@@ -1,0 +1,10 @@
+{"rule-digest": "7859c51eac13a8e3",
+ "parts": [
+  {"id": "elementary", "text": "a move of a literal or an elementary item to an elementary item is an elementary move", "observable": "yes", "restricts": "no"},
+  {"id": "national-bit-group", "text": "bit group items and national group items are treated as elementary items", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "any other move is an alphanumeric move without conversion from one internal representation to another", "observable": "yes", "restricts": "no"},
+  {"id": "fill", "text": "the receiving area is filled without consideration for the items contained in it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3562_content_group_formal_usage_values", "test-digest": "7852cd194dfe0071", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4089_character_channel_into_redefines_alias", "test-digest": "59757bd100f75f8b", "shows": ["group", "fill"], "how": "read", "reader": "opus"},
+  {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": ["elementary", "group", "fill"], "how": "read", "reader": "opus"}]}

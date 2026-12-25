@@ -1,0 +1,9 @@
+{"rule-digest": "8ee2b4db23a24af2",
+ "parts": [
+  {"id": "counter", "text": "the value added is that of the corresponding sum counter, completed before", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "an item whose entry has a SOURCE clause: the value added is that of its operand", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "an item whose entry has a VALUE clause: the value added is that of its operand", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_52_3-6", "test-digest": "72e33e3837217652", "shows": ["counter", "source"], "how": "read", "reader": "opus"},
+  {"test": "g2sum01_sum_cd_addends_timing", "test-digest": "abdce4fe149c9d46", "shows": ["counter", "source", "value"], "how": "read", "reader": "opus"},
+  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["counter", "source", "value"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "8f9a96d312978df2",
+ "parts": [
+  {"id": "rule", "text": "where the clause is presented", "observable": "no", "restricts": "no", "clause": "§1985:XI.2.4.4", "quote": "is presented on the next page"}],
+ "pairs": [
+  {"test": "g85_bf07_10", "test-digest": "5de049382c0de1ac", "shows": [], "how": "read", "reader": "opus"}]}

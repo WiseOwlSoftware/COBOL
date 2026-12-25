@@ -1,0 +1,6 @@
+{"rule-digest": "76d67c2ccd6ed90c",
+ "parts": [
+  {"id": "rule", "text": "a reference to another paragraph", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.19.4", "quote": "The subtotalling that occurs when a GENERATE report-name statement is executed is discussed in the appropriate paragraph"}],
+ "pairs": [
+  {"test": "pb5789_generate_report_name_no_detail_85", "test-digest": "2861e0879792d93d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5789_generate_report_name_one_detail_85", "test-digest": "bf0f0ac9a981e0ae", "shows": [], "how": "read", "reader": "opus"}]}

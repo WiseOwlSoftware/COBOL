@@ -1,0 +1,7 @@
+{"rule-digest": "491eb425b5338ee1",
+ "parts": [
+  {"id": "no-reference", "text": "there must be no reference to any non-declarative procedure within the debugging section", "observable": "yes", "restricts": "yes"},
+  {"id": "use-itself", "text": "Except in the USE FOR DEBUGGING statement itself", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "debugging-85-refers-to-nondeclarative", "test-digest": "4e9eb785f306f45e", "shows": ["no-reference"], "how": "read", "reader": "opus"},
+  {"test": "debugging-85-refers-to-nondeclarative-ok", "test-digest": "82f208d0be710402", "shows": ["use-itself"], "how": "read", "reader": "opus"}]}

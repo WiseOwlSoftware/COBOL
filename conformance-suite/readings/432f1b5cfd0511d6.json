@@ -1,0 +1,7 @@
+{"rule-digest": "432f1b5cfd0511d6",
+ "parts": [
+  {"id": "literal-1", "text": "a figurative constant sends one character", "observable": "yes", "restricts": "no"},
+  {"id": "literal-2", "text": "a figurative constant delimits by one character", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the character is national with a national receiver", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-14_9_43_3-2", "test-digest": "95d9e9205b5ea0eb", "shows": ["literal-1", "literal-2"], "how": "read", "reader": "claude-opus-5-6"}]}

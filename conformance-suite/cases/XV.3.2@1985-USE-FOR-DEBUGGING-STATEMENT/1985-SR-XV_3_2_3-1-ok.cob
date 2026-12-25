@@ -21,8 +21,8 @@
        01  R1 PIC X(10).
        PROCEDURE DIVISION.
        DECLARATIVES.
-       S2 SECTION.
-           USE FOR DEBUGGING ON MAIN-PARA.
+<<     S2 SECTION.
+<<         USE FOR DEBUGGING ON MAIN-PARA.
        S2-P.
            EXIT.
        S1 SECTION.

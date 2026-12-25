@@ -1,0 +1,5 @@
+{"rule-digest": "9265cb157af4a5dc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:B.2", "quote": "that are explicitly undefined"}],
+ "pairs": [
+  {"test": "2002-GR-B_2-p1", "test-digest": "03d2f7e58ed24e53", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

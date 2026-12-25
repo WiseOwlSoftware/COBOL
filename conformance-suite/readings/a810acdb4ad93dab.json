@@ -1,0 +1,5 @@
+{"rule-digest": "a810acdb4ad93dab",
+ "parts": [
+  {"id": "rule", "text": "overlap results are undefined or depend on the statement's own rules", "observable": "no", "restricts": "no", "clause": "§2002:14.5.9", "quote": "the result of the execution of such a statement is undefined"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_9-p1", "test-digest": "c0eb9c454cb222d5", "shows": [], "how": "read", "reader": "sonnet"}]}

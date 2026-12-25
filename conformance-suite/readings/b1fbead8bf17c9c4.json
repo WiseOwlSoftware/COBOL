@@ -1,0 +1,6 @@
+{"rule-digest": "b1fbead8bf17c9c4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_32_4-3", "test-digest": "22c2dcd4e3d11c99", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c16_justified_spellings", "test-digest": "ccee44d5f23ffe62", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

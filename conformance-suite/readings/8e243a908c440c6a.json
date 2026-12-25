@@ -1,0 +1,9 @@
+{"rule-digest": "8e243a908c440c6a",
+ "parts": [
+  {"id": "digits", "text": "an unsigned elementary integer data item of usage display six digits in length", "observable": "yes", "restricts": "no"},
+  {"id": "year", "text": "1-2 The two low-order digits of the year in the Gregorian calendar", "observable": "yes", "restricts": "no"},
+  {"id": "month", "text": "3-4 the month of the year", "observable": "yes", "restricts": "no"},
+  {"id": "day", "text": "5-6 the day of the month", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2acp01_chronological_items", "test-digest": "7aa2bc8a3e877522", "shows": ["digits", "year", "month", "day"], "how": "read", "reader": "opus"},
+  {"test": "g85_f12_01", "test-digest": "7c852bdfa3009e89", "shows": ["digits", "year", "month", "day"], "how": "read", "reader": "opus"}]}

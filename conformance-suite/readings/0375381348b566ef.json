@@ -1,0 +1,9 @@
+{"rule-digest": "0375381348b566ef",
+ "parts": [
+  {"id": "describes", "text": "records that are not part of files", "observable": "no", "restricts": "no", "clause": "§2023:13.5.1", "quote": "The working-storage section describes records and subordinate data items that are not part of files"},
+  {"id": "static", "text": "Data described in the working-storage section is static", "observable": "yes", "restricts": "no"},
+  {"id": "initial", "text": "or initial data", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-11_9_3-3", "test-digest": "67da74238f65b138", "shows": ["initial"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_4-p1", "test-digest": "e1004ef89f6d3dad", "shows": ["static"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_5_4-1", "test-digest": "68d1b28fd62dbee8", "shows": ["static", "initial"], "how": "read", "reader": "opus"}]}

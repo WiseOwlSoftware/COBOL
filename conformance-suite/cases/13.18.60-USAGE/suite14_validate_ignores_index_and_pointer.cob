@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: suite14_validate_ignores_index_and_pointer
       *> rules: [GR-13.18.60.4-3, 2014-GR-13.18.60.3-3,
-      *>    2014-GR-14.9.46.3-2]
-      *> accept: {from: 2014}
+      *>    2014-GR-14.9.46.3-2, 2002-GR-13.16.58.3-3, GR-14.9.50.4-2,
+      *>    2002-GR-14.8.46.3-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
       *>---

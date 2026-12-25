@@ -1,0 +1,5 @@
+{"rule-digest": "940cce1df79d20c4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1121_object_propagation_boundary", "test-digest": "bd438331d820e101", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,5 +3,5 @@
   {"id": "formal-parameters", "text": "The description of the formal parameters", "observable": "yes", "restricts": "yes"},
   {"id": "returning-item", "text": "the returning item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13n2-prototype-returning-differs", "test-digest": "eadcd70ac77d9f75", "shows": ["returning-item"], "how": "read", "reader": "opus"},
-  {"test": "pb7803-prototype-synchronized-differs", "test-digest": "3afc5f0a0fa60416", "shows": ["formal-parameters"], "how": "read", "reader": "opus"}]}
+  {"test": "c13n2-prototype-returning-differs", "test-digest": "110f3d48922d5d8b", "shows": ["returning-item"], "how": "read", "reader": "opus"},
+  {"test": "pb7803-prototype-synchronized-differs", "test-digest": "49827bcc2c1e899f", "shows": ["formal-parameters"], "how": "read", "reader": "opus"}]}

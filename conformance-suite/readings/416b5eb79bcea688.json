@@ -1,0 +1,6 @@
+{"rule-digest": "416b5eb79bcea688",
+ "parts": [
+  {"id": "rule", "text": "an interface's procedure division holds method prototypes", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14-p3-legal", "test-digest": "07c78f32acc5e899", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-11_4_4-1", "test-digest": "b62925a658b753f5", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

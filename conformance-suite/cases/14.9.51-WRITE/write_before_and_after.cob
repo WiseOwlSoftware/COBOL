@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: write_before_and_after
-*> rules: [SR-14.9.51.3-17, DOC-A.3-37]
+*> rules: [SR-14.9.51.3-17, DOC-A.3-37, FMT-14.9.51.2, GR-14.9.51.4-25]
 *> accept: {from: 2023}
 *> requires: [A.3-37, A.4.11]
 *> source-format: free

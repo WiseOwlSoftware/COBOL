@@ -1,0 +1,8 @@
+{"rule-digest": "5c60793b81047f17",
+ "parts": [
+  {"id": "length", "text": "the returned length is the number of national character positions of the converted argument, which depends on the number of characters in argument-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_53_3-1", "test-digest": "ad30ddf3062d3c06", "shows": ["length"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_66_4-4", "test-digest": "c2127ec7134b7a71", "shows": ["length"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-national-of-argument-2-national-one-char", "test-digest": "c11db62b63af42bc", "shows": ["length"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_display_of_national_of", "test-digest": "bff69b71da909d8b", "shows": ["length"], "how": "read", "reader": "sonnet"}]}

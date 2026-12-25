@@ -1,0 +1,7 @@
+{"rule-digest": "2da2d459405c68e8",
+ "parts": [
+  {"id": "accepted", "text": "a value greater than -1, negative included, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "rejected", "text": "a value of -1 or less is an incorrect argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_61_2-2", "test-digest": "3ced3bdd5471868f", "shows": ["accepted"], "how": "read", "reader": "sonnet"},
+  {"test": "present_value_rate_of_minus_one", "test-digest": "b39bb1a6cfd32dc7", "shows": ["accepted", "rejected"], "how": "read", "reader": "sonnet"}]}

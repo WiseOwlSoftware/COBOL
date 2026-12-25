@@ -1,0 +1,6 @@
+{"rule-digest": "3f496356a81796b1",
+ "parts": [
+  {"id": "noarg4", "text": "without argument-4", "observable": "yes", "restricts": "no"},
+  {"id": "arg4", "text": "with argument-4", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_fdt_general_format", "test-digest": "1ff22327a033b339", "shows": ["noarg4", "arg4"], "how": "read", "reader": "sonnet"}]}

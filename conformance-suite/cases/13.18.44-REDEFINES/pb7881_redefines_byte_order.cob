@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7881_redefines_byte_order
       *> rules: [GR-13.18.44.4-2, 2014-GR-13.18.44.3-2,
-      *>     GR-13.18.60.4-19, 2014-GR-13.18.60.3-18]
+      *>    GR-13.18.60.4-19, 2014-GR-13.18.60.3-18,
+      *>    2014-FMT-13.18.60.1, FMT-13.18.60.2]
       *> accept: {from: 2014}
       *> requires: [A.3-17, A.3-18]
       *> source-format: fixed

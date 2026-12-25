@@ -1,0 +1,7 @@
+{"rule-digest": "a7b6e0a7594cc7da",
+ "parts": [
+  {"id": "value", "text": "usage display representation of the national argument", "observable": "yes", "restricts": "no"},
+  {"id": "arg2", "text": "argument-2 as the substitution character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_16", "test-digest": "754f01e741411a83", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "display_of_with_or_without_correspondence", "test-digest": "09c1cc1732d16b17", "shows": ["arg2"], "how": "read", "reader": "sonnet"}]}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: integer_functions_where_an_integer_is_required
-*> rules: [SR-8.4.3.2.3-11, 2014-SR-8.4.2.2.2-11, RV-15.80.1-p2,
-*>    2014-RV-15.75-p2]
+*> rules: [SR-8.4.3.2.3-11,
+*>    2014-SR-8.4.2.2.2-11]
 *> accept: {from: 2014}
 *> source-format: free
 *>---

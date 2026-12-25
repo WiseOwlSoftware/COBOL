@@ -1,0 +1,5 @@
+{"rule-digest": "a147f1f303bf10bf",
+ "parts": [
+  {"id": "purpose", "text": "what the CODE clause can be used for", "observable": "no", "restricts": "no", "clause": "§2002:13.16.12", "quote": "that can be used for separating multiple reports written to the same file or for specifying correct functioning of the printer device"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_12-p1", "test-digest": "7a2b396864175671", "shows": [], "how": "read", "reader": "opus"}]}

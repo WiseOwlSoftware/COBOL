@@ -1,0 +1,10 @@
+{"rule-digest": "ec98b6d9a71d28e1",
+ "parts": [
+  {"id": "anum", "text": "an alphanumeric format argument-1 gives an alphanumeric result", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national format argument-1 gives a national result", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "argument-2 is a numeric time", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "argument-3 gives the offset", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the formatted time", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_41_3-5", "test-digest": "0824fa679ed16b56", "shows": ["anum", "num", "off", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["nat", "num", "value"], "how": "read", "reader": "sonnet"}]}

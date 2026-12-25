@@ -1,0 +1,7 @@
+{"rule-digest": "477aa87edb43bad9",
+ "parts": [
+  {"id": "signed", "text": "the minimum ranges of the four signed usages, both ends", "observable": "yes", "restricts": "no"},
+  {"id": "unsigned", "text": "the minimum ranges of the four unsigned usages, both ends", "observable": "yes", "restricts": "no"},
+  {"id": "nested", "text": "for signed items, any number of the smaller usage is also expressible in the next larger one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_60_4-12", "test-digest": "feb969915468afce", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}

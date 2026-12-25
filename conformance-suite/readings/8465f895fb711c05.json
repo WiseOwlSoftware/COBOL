@@ -1,0 +1,6 @@
+{"rule-digest": "8465f895fb711c05",
+ "parts": [
+  {"id": "rule", "text": "9x, a condition and a value the implementor defines", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.1.3.4", "quote": "The value of x is defined by the implementor."}],
+ "pairs": [
+  {"test": "1985-GR-IX_1_3_4-L2_6", "test-digest": "0f636f6e90a9b6c9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_1_3_4-L2_6", "test-digest": "2ec875dc0d29fb0c", "shows": [], "how": "read", "reader": "opus"}]}

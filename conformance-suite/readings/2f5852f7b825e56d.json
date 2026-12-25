@@ -1,0 +1,14 @@
+{"rule-digest": "2f5852f7b825e56d",
+ "parts": [
+  {"id": "formats", "text": "a) both formats: leading sign before the currency, and trailing sign/CR/DB", "observable": "yes", "restricts": "no"},
+  {"id": "crdb-alnum", "text": "b) alphanumeric CR/DB in any case", "observable": "yes", "restricts": "no"},
+  {"id": "crdb-national", "text": "c) national CR/DB in any case", "observable": "yes", "restricts": "no"},
+  {"id": "separators", "text": "d) period decimal and comma grouping", "observable": "yes", "restricts": "no"},
+  {"id": "dp-comma", "text": "d) DECIMAL-POINT IS COMMA swaps them", "observable": "yes", "restricts": "no"},
+  {"id": "spaces", "text": "e) leading and trailing spaces ignored", "observable": "yes", "restricts": "no"},
+  {"id": "anycase", "text": "f) ANYCASE folds the currency match", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "numval_c_letters_and_decimal_comma", "test-digest": "9b2d880b6390ba36", "shows": ["crdb-alnum", "crdb-national", "separators", "dp-comma", "spaces"], "how": "read", "reader": "sonnet"},
+  {"test": "pb33_numval_c_format_validation", "test-digest": "42852b89b33ec517", "shows": ["formats", "separators"], "how": "read", "reader": "sonnet"},
+  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "16ce26502f629c72", "shows": ["separators", "anycase"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["separators"], "how": "read", "reader": "sonnet"}]}

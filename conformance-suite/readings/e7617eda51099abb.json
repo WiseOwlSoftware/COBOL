@@ -1,0 +1,11 @@
+{"rule-digest": "e7617eda51099abb",
+ "parts": [
+  {"id": "ec-overflow", "text": "an end-of-page condition from the overflow of the page body sets EC-I-O-EOP-OVERFLOW to exist", "observable": "yes", "restricts": "no"},
+  {"id": "ec-eop", "text": "one from the footing area sets EC-I-O-EOP to exist", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "the END-OF-PAGE phrase, if written, is executed", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "without the phrase a WHEN phrase of an exception-checking PERFORM that matches is executed", "observable": "yes", "restricts": "no"},
+  {"id": "declarative", "text": "otherwise a USE declarative that applies is executed", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "otherwise control goes to the end of the WRITE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb854_eop_perform_when", "test-digest": "334a212976d1d277", "shows": ["ec-eop", "phrase", "when", "none"], "how": "read", "reader": "opus"},
+  {"test": "pb854_write_eop_exception_conditions", "test-digest": "e4b436f789f58284", "shows": ["ec-overflow", "declarative"], "how": "read", "reader": "sonnet"}]}

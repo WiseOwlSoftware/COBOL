@@ -1,0 +1,7 @@
+{"rule-digest": "632414d72fed2cda",
+ "parts": [
+  {"id": "items", "text": "specified at a group level, it applies to each elementary item in the group", "observable": "yes", "restricts": "no"},
+  {"id": "not-group", "text": "and not to the group itself", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "group_usage_reaches_the_items_only", "test-digest": "331c5deb8a64952f", "shows": ["items", "not-group"], "how": "read", "reader": "opus"},
+  {"test": "suite14_group_usage_of_the_items", "test-digest": "ae414544731de003", "shows": ["items", "not-group"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,17 @@
+{"rule-digest": "6a3908d3a269a2be",
+ "parts": [
+  {"id": "file-name", "text": "a, the procedure of file-name-1, which its mode procedure gives way to", "observable": "yes", "restricts": "no"},
+  {"id": "input", "text": "b, INPUT", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "c, OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "i-o", "text": "d, I-O", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "e, EXTEND", "observable": "yes", "restricts": "no"},
+  {"id": "opening", "text": "also for a file in the process of being opened in the mode", "observable": "yes", "restricts": "no"},
+  {"id": "precedence", "text": "not executed when an AT END or INVALID KEY phrase takes precedence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-idx-open-after-close-with-lock", "test-digest": "74929256c7c1de3a", "shows": ["opening"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf26_08-use-85", "test-digest": "71e0591ce3c0b2ed", "shows": ["file-name", "input", "output", "i-o", "extend"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf28_02", "test-digest": "d26627a90eae1b9f", "shows": ["output", "i-o", "extend"], "how": "read", "reader": "sonnet"},
+  {"test": "pb344_use_mode_invalid_key_85", "test-digest": "fef210e7eea199df", "shows": ["precedence"], "how": "read", "reader": "sonnet"},
+  {"test": "pb370_use_file_beats_mode-use-85", "test-digest": "67584603e16e8020", "shows": ["file-name"], "how": "read", "reader": "opus"},
+  {"test": "pb370_use_file_beats_mode-use2-85", "test-digest": "bd69d80ed5c7ad4e", "shows": ["input", "opening"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb370_read_relative_invalid_key", "test-digest": "b68c6ebb903df744", "shows": ["precedence"], "how": "read", "reader": "sonnet"}]}

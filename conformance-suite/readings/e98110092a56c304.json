@@ -1,0 +1,5 @@
+{"rule-digest": "e98110092a56c304",
+ "parts": [
+  {"id": "first", "text": "the code is in the first characters of each record of the report", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["first"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "3e6a3aeebddfdd72",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "statements", "text": "may be referenced in the procedure division only by the statements listed", "observable": "yes", "restricts": "yes"},
+  {"id": "open-phrase", "text": "the OPEN statement with the OUTPUT or EXTEND phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-report-file-open-input", "test-digest": "2b67d7bcb831512e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "c13d-report-file-read", "test-digest": "c059f94b8244ebb5", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "c13d-report-file-unlock", "test-digest": "8c653d77f32a2649", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-report-file-read", "test-digest": "c059f94b8244ebb5", "shows": ["statements", "open-phrase"], "how": "read", "reader": "opus"},
+  {"test": "c13d-report-file-unlock", "test-digest": "8c653d77f32a2649", "shows": ["statements", "open-phrase"], "how": "read", "reader": "opus"},
+  {"test": "fd-open-input-of-a-report-file", "test-digest": "f3611d436cf81aed", "shows": [], "how": "read", "reader": "opus"}]}

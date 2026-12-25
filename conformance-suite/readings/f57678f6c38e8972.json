@@ -1,0 +1,8 @@
+{"rule-digest": "f57678f6c38e8972",
+ "parts": [
+  {"id": "transfer", "text": "the data of the device replaces the content of identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "conversion", "text": "any conversion of the data", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.1.3", "quote": "is defined by the implementor"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_1_3-1", "test-digest": "df5ebcece3a86d5a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "accept_leftmost_characters", "test-digest": "17386c18fa23fe11", "shows": ["transfer"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7151_accept_formats", "test-digest": "adb2aa46fa1aeed3", "shows": ["transfer"], "how": "read", "reader": "opus"}]}

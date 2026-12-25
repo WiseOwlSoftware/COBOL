@@ -1,0 +1,7 @@
+{"rule-digest": "db20bef53eab3a90",
+ "parts": [
+  {"id": "arg", "text": "LOCALE-COMPARE with a locale argument uses that locale's LC_COLLATE", "observable": "yes", "restricts": "no"},
+  {"id": "current", "text": "without one, the current locale's", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_6-7", "test-digest": "53026dfee5386bb8", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_compare_by_locale_name", "test-digest": "668ccfacdd279ec9", "shows": ["arg", "current"], "how": "read", "reader": "sonnet"}]}

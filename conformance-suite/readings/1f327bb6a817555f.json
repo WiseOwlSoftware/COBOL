@@ -1,0 +1,5 @@
+{"rule-digest": "1f327bb6a817555f",
+ "parts": [
+  {"id": "padding", "text": "blocks are padded and padding is skipped, only on a device to which the clause applies", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.7.4 GR2", "quote": "If the PADDING CHARACTER clause is not applicable to the device type to which the file is assigned, the creation or recognition of padding characters does not occur"}],
+ "pairs": [
+  {"test": "1985-GR-VII_2_7_4-1", "test-digest": "e43efaa468482096", "shows": [], "how": "read", "reader": "opus"}]}

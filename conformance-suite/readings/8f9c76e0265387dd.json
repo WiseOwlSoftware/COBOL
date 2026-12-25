@@ -1,0 +1,12 @@
+{"rule-digest": "8f9c76e0265387dd",
+ "parts": [
+  {"id": "numeric", "text": "a numeric formal parameter takes an argument that COMPUTE could store", "observable": "yes", "restricts": "no"},
+  {"id": "index", "text": "an index formal parameter takes an argument as SET does", "observable": "yes", "restricts": "no"},
+  {"id": "any-length", "text": "an ANY LENGTH formal parameter has the length of the argument", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "another formal parameter takes an argument that MOVE could store", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "an argument that the statement would not take is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2002-SR-14_7_1_2_2-L2_2-legal", "test-digest": "e7459ab52b1c1e70", "shows": ["any-length"], "how": "read", "reader": "opus"},
+  {"test": "oo-any-length-occurs-depending", "test-digest": "296b3440b7c8ef47", "shows": ["any-length"], "how": "read", "reader": "opus"},
+  {"test": "pb165_repository_prototype_description_check", "test-digest": "066f71ad35596304", "shows": ["numeric", "other"], "how": "read", "reader": "opus"},
+  {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": ["index"], "how": "read", "reader": "sonnet"}]}

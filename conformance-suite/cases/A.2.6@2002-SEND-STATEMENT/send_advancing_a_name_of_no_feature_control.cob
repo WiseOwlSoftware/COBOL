@@ -1,0 +1,36 @@
+*>--- conformance-case
+*> id: send_advancing_a_name_of_no_feature_control
+*> rules: [2002-SR-A.2.6.2-5, 2002-FMT-A.2.6.1]
+*> accept: [2002]
+*> requires: [communication-facility-removed-2014]
+*> source-format: free
+*>---
+*> The control of send_advancing_a_name_of_no_feature: the name is the one that
+*> SPECIAL-NAMES gives to a feature.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. SENDADVC.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    SUITE-SEND-FEATURE IS TOP-LINE
+    ALPHABET MY-ALPHA IS NATIVE.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 M PIC X(5) VALUE "HELLO".
+01 WS-SEND PIC X VALUE "N".
+COMMUNICATION SECTION.
+CD XC FOR OUTPUT
+    DESTINATION COUNT IS OC
+    TEXT LENGTH IS OL
+    STATUS KEY IS OK
+    DESTINATION TABLE OCCURS 1 TIMES
+    ERROR KEY IS OE
+    SYMBOLIC DESTINATION IS OD.
+PROCEDURE DIVISION.
+MAIN-P.
+    IF WS-SEND = "Y"
+        MOVE 5 TO OL
+        SEND XC FROM M WITH EMI AFTER ADVANCING TOP-LINE *> <<
+    END-IF
+    DISPLAY "OK"
+    STOP RUN.

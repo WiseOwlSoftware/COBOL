@@ -1,0 +1,6 @@
+{"rule-digest": "00057e3b8e199ee5",
+ "parts": [
+  {"id": "first", "text": "the first GENERATE saves the control data items", "observable": "yes", "restricts": "no"},
+  {"id": "later", "text": "later GENERATE statements test them for a change, and a change is a control break", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf35_01", "test-digest": "43ddf9bc76c450f3", "shows": ["first", "later"], "how": "read", "reader": "opus"}]}

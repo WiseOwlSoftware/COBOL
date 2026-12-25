@@ -2,4 +2,13 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "1985-GR-VI_6_21_4-5", "test-digest": "07fd02d80b291cdf", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "46fddab38a2092fb", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-GR-VI_6_22_4-9", "test-digest": "bd9363b537a16c9e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-GR-VI_6_25_4-11", "test-digest": "f7597088da8a8371", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "1985-GR-X_5_2_4-16", "test-digest": "c08d9b9d9d18eb7f", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf02_04", "test-digest": "50e1c754832490af", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_f21_07", "test-digest": "af510fb091e05580", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

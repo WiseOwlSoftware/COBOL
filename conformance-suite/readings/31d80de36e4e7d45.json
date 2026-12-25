@@ -1,0 +1,8 @@
+{"rule-digest": "31d80de36e4e7d45",
+ "parts": [
+  {"id": "corresponding", "text": "only corresponding items take part", "observable": "yes", "restricts": "no"},
+  {"id": "result", "text": "the item of the first group is subtracted from the item of the second and the result stored in it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_40_3-3-2", "test-digest": "7ef826af0fc9d918", "shows": ["corresponding"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "subtract_corresponding_rounds_the_intermediate", "test-digest": "335b43069e1bbda3", "shows": ["result"], "how": "read", "reader": "sonnet"},
+  {"test": "subtract_corresponding_signed_items", "test-digest": "ce41690e28b3ea86", "shows": ["corresponding", "result"], "how": "read", "reader": "sonnet"}]}

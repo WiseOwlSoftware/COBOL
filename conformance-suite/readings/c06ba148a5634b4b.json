@@ -1,0 +1,4 @@
+{"rule-digest": "c06ba148a5634b4b",
+ "parts": [
+  {"id": "open", "text": "CLOSE of a file that is not open is unsuccessful", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

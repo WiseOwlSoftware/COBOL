@@ -1,0 +1,8 @@
+{"rule-digest": "69cc58a6aee2b87e",
+ "parts": [
+  {"id": "status", "text": "a detected, checked exception sets the last exception status", "observable": "yes", "restricts": "no"},
+  {"id": "eonull", "text": "EXCEPTION-OBJECT is set to null", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "without checking no condition is raised", "observable": "yes", "restricts": "no"},
+  {"id": "funcs", "text": "the EXCEPTION functions identify it inside the declarative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["status", "eonull", "off", "funcs"], "how": "read", "reader": "sonnet"}]}

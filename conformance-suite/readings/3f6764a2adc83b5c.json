@@ -1,0 +1,5 @@
+{"rule-digest": "3f6764a2adc83b5c",
+ "parts": [
+  {"id": "rule", "text": "PI is 3 + .1415926535897932384626433832795", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "98ea3e339d456e66",
+ "parts": [
+  {"id": "rule", "text": "with DECIMAL-POINT IS COMMA the comma and the point of argument-1 change places", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf41_04", "test-digest": "1c67ca7cec6f1efd", "shows": ["rule"], "how": "read", "reader": "opus"}]}

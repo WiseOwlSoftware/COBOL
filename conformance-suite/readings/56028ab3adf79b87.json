@@ -1,0 +1,11 @@
+{"rule-digest": "56028ab3adf79b87",
+ "parts": [
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "follows", "text": "the type depends upon the arguments", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the sum of the arguments", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-RV-A_2_42_4-3", "test-digest": "5f41e90adfa5f454", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_63-T1_1", "test-digest": "c1d59e62c90e1409", "shows": ["int", "follows", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf40_08", "test-digest": "c7174c10f8937c27", "shows": ["int", "num", "follows", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["num", "value"], "how": "read", "reader": "sonnet"}]}

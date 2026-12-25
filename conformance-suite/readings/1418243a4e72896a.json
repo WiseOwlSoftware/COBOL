@@ -1,0 +1,9 @@
+{"rule-digest": "1418243a4e72896a",
+ "parts": [
+  {"id": "period", "text": "Arithmetic-expression-2 specifies the number of seconds in the timeout period; during the timeout period the mass storage control system shall attempt to gain access", "observable": "yes", "restricts": "no"},
+  {"id": "temporary", "text": "as though the length of the timeout period were stored in a temporary data item whose picture is 9(n)V9(m)", "observable": "implementor", "restricts": "no", "clause": "§2023:14.7.9.3", "quote": "The implementor shall specify the value of m, which may be zero"},
+  {"id": "maximum", "text": "the maximum meaningful value is placed into the temporary data item", "observable": "implementor", "restricts": "no", "clause": "§2023:14.7.9.3", "quote": "The implementor shall specify the maximum meaningful value of arithmetic-expression-2"},
+  {"id": "frequency", "text": "the frequency of retries during the timeout period", "observable": "implementor", "restricts": "no", "clause": "§2023:14.7.9.3", "quote": "The implementor shall specify the techniques used to determine the frequency of retries during the timeout period"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_8_2-2", "test-digest": "2c2489648673f99e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "retry_times_and_seconds_2023", "test-digest": "4efa5ebe9d84d32b", "shows": [], "how": "read", "reader": "opus"}]}

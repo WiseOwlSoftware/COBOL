@@ -1,0 +1,13 @@
+{"rule-digest": "4629753813b6af83",
+ "parts": [
+  {"id": "evaluate-first", "text": "a) the operands are evaluated and item identification is done for identifier-4 at the beginning of the execution of the INVOKE statement", "observable": "yes", "restricts": "no"},
+  {"id": "condition-in-argument", "text": "a) If an exception condition exists, no method is invoked", "observable": "yes", "restricts": "no"},
+  {"id": "not-found", "text": "b) If the method is not found the EC-OO-METHOD exception condition is set to exist, the method is not activated", "observable": "yes", "restricts": "no"},
+  {"id": "universal", "text": "c) If a violation of these rules is detected, the EC-OO-UNIVERSAL exception condition is set to exist and the method is not activated", "observable": "yes", "restricts": "no"},
+  {"id": "transfer", "text": "control is transferred to the method and comes back", "observable": "yes", "restricts": "no"},
+  {"id": "propagated", "text": "a condition propagated from the method exists for the INVOKE statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_22_3-7", "test-digest": "0b9cf99da9710219", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "pb7491_typed_group_argument_by_name", "test-digest": "bf9b546cf4bd0ec6", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": ["transfer"], "how": "read", "reader": "opus"},
+  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer", "propagated"], "how": "read", "reader": "opus"}]}

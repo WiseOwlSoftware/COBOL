@@ -1,0 +1,10 @@
+{"rule-digest": "676dd36c90b39aa6",
+ "parts": [
+  {"id": "separate", "text": "one FREE for each data-name-1, in the order written", "observable": "yes", "restricts": "no"},
+  {"id": "nonfatal", "text": "after a nonfatal condition processing goes on at the next implicit FREE", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "also after a fatal one that does not end the run unit", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "after the last one at the next statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_15_4-2", "test-digest": "8d27c0165a077f4e", "shows": ["separate"], "how": "read", "reader": "opus"},
+  {"test": "free_multi_fatal_resume", "test-digest": "77c9770ccd71dd2a", "shows": ["separate", "fatal"], "how": "read", "reader": "opus"},
+  {"test": "l1c10_free_multi_operand_arms", "test-digest": "7c2d75beeddd3cfa", "shows": ["separate", "nonfatal", "last"], "how": "read", "reader": "sonnet"}]}

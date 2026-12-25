@@ -1,0 +1,8 @@
+{"rule-digest": "8edb23e81d25371e",
+ "parts": [
+  {"id": "data", "text": "object internal data is initialized as in the initial state at creation", "observable": "yes", "restricts": "no"},
+  {"id": "files", "text": "internal file connectors of the object too", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "screen item attributes too", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-11_7_4-5", "test-digest": "db3707bd72152549", "shows": ["data"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_object_file_connector_initial", "test-digest": "5508067e57fda86a", "shows": ["files", "screen"], "how": "read", "reader": "sonnet"}]}

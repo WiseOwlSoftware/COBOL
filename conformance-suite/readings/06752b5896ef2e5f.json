@@ -1,0 +1,7 @@
+{"rule-digest": "06752b5896ef2e5f",
+ "parts": [
+  {"id": "next", "text": "after the USE procedure control goes to the statement after the input-output statement", "observable": "yes", "restricts": "no"},
+  {"id": "critical", "text": "what happens after a critical error", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.4.8.4 GR6", "quote": "the implementor determines what action is taken"}],
+ "pairs": [
+  {"test": "1985-GR-IX_1_3_5-3", "test-digest": "390c20e3589886dd", "shows": ["next"], "how": "read", "reader": "sonnet"},
+  {"test": "pb367_use_procedure_is_the_section_85", "test-digest": "16ed2481e9162813", "shows": [], "how": "read", "reader": "opus"}]}

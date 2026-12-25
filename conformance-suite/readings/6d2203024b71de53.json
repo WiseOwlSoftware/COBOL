@@ -1,0 +1,6 @@
+{"rule-digest": "6d2203024b71de53",
+ "parts": [
+  {"id": "value", "text": "the date and time of compilation of the program", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "a contained program returns the value of the separately compiled program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7035_when_compiled_contained_program", "test-digest": "f7e019e2c1cad4bc", "shows": ["contained"], "how": "read", "reader": "opus"}]}

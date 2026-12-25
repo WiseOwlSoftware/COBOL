@@ -1,0 +1,8 @@
+{"rule-digest": "9f3537044d17fbd8",
+ "parts": [
+  {"id": "name", "text": "EC-RANGE-SEARCH-INDEX is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is nonfatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_78", "test-digest": "725810f593d30eec", "shows": ["name", "fatality", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_ec_range_search_index_is_nonfatal", "test-digest": "0b0391b3291e887b", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

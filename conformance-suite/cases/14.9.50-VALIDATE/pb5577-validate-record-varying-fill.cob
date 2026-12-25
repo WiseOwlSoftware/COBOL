@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: pb5577-validate-record-varying-fill
-      *> rules: [GR-14.9.50.4-8, 2014-GR-14.9.46.3-8]
+      *> rules: [GR-14.9.50.4-8, 2014-GR-14.9.46.3-8,
+      *>    2002-GR-14.8.46.3-8]
       *> accept: {from: 2002}
-      *> requires: [A.4.14]
+      *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.50.4 GR8: "If identifier-1 references, in whole or
       *> in part, a record in the file section whose FD entry contains a
@@ -37,9 +37,9 @@
            05  F-NUM     PIC 99 DEFAULT 42 DESTINATION O-NUM.
        WORKING-STORAGE SECTION.
        01  REC-LEN       PIC 99.
-       01  O-HEAD        PIC X(4).
+       01  O-HEAD        PIC X(4) VALUE "----".
        01  O-TAIL        PIC X(4).
-       01  O-NUM         PIC 99.
+       01  O-NUM         PIC 99 VALUE 0.
        01  O-NUM-E PIC Z9.
        PROCEDURE DIVISION.
        DECLARATIVES.

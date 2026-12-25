@@ -1,0 +1,10 @@
+{"rule-digest": "8a9c03a6ea9b4775",
+ "parts": [
+  {"id": "value", "text": "characters in reverse order", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphabetic", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_60", "test-digest": "23d88fe30946ca6e", "shows": ["value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_65-T1_1", "test-digest": "4ec93ef4cba828b8", "shows": ["value", "alphabetic"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_65-T1_3", "test-digest": "80cd8f822d474108", "shows": ["value", "national"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_from_2002", "test-digest": "6c87165a74c5ef28", "shows": ["value", "national", "alphabetic"], "how": "read", "reader": "sonnet"}]}

@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: w85_pb7024_native_media_round_trip
       *> rules: [1985-GR-VIII.2.3.4-2, 1985-GR-IX.2.3.4-2,
-      *>    2014-FMT-12.4.4.1]
-      *> accept: [85, 2002, 2014]
+      *>    2014-FMT-12.4.4.1, GR-13.18.13.4-7, 1985-GR-VII.3.4.4-2]
+      *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---

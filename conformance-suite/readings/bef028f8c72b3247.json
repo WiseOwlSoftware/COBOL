@@ -1,0 +1,7 @@
+{"rule-digest": "bef028f8c72b3247",
+ "parts": [
+  {"id": "level-1", "text": "a level number of 1", "observable": "yes", "restricts": "yes"},
+  {"id": "level-77", "text": "or 77", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1-present-when-level-01", "test-digest": "53fcfe7edacb88e4", "shows": ["level-1"], "how": "read", "reader": "opus"},
+  {"test": "l1-present-when-level-77", "test-digest": "ae0a2ab6030a6897", "shows": ["level-77"], "how": "read", "reader": "opus"}]}

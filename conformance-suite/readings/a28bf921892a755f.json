@@ -1,0 +1,13 @@
+{"rule-digest": "a28bf921892a755f",
+ "parts": [
+  {"id": "record", "text": "a key lies in a record of the sort file", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "a key may be qualified", "observable": "yes", "restricts": "no"},
+  {"id": "class", "text": "a key is not of class boolean, object, pointer, index", "observable": "yes", "restricts": "yes"},
+  {"id": "variable", "text": "a key is no variable-length item", "observable": "yes", "restricts": "yes"},
+  {"id": "several-records", "text": "a key described in one record serves all records", "observable": "yes", "restricts": "no"},
+  {"id": "occurs", "text": "a key has no OCCURS clause and is not subordinate to one", "observable": "yes", "restricts": "yes"},
+  {"id": "minimum", "text": "a key lies within the minimum record size", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1173_sort_key_second_record", "test-digest": "d0c2230af2a23471", "shows": ["several-records"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14-sort-key-subscripted", "test-digest": "24fe1cb06b910b34", "shows": ["occurs"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_sort_key_and_format_control", "test-digest": "30d92bfa8262d749", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

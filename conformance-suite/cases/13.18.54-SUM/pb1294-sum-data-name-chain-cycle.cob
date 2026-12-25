@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1294-sum-data-name-chain-cycle
-*> rules: [SR-13.18.54.3-4, 2014-SR-13.18.54.2-4]
+*> rules: [SR-13.18.54.3-4, 2014-SR-13.18.54.2-4, 2002-SR-13.16.52.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: sum_addition_times
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB1294 - ISO 13.18.54.3 SR4 e): "Any chain of reference shall terminate at an entry that does not contain
 *>   a SUM clause referring to a data-name-1 defined in the report section." XA sums YB of report RB, and YB sums XA
@@ -27,7 +29,7 @@ RD  RA CONTROL IS FINAL.
 01  DA TYPE DE LINE PLUS 1.
     05  COLUMN 1 PIC 99 SOURCE WS-A.
 01  CFA TYPE CF FINAL LINE PLUS 1.
-    05  XA COLUMN 1 PIC 999 SUM YB OF RB.
+    05  XA COLUMN 1 PIC 999 SUM YB OF RB. *> <<
 RD  RB CONTROL IS FINAL.
 01  DB TYPE DE LINE PLUS 1.
     05  COLUMN 1 PIC 99 SOURCE WS-A.

@@ -1,0 +1,10 @@
+{"rule-digest": "89f9b2b29c9de79d",
+ "parts": [
+  {"id": "body-first", "text": "data-name-1 at OPEN OUTPUT gives the body of the first page", "observable": "yes", "restricts": "no"},
+  {"id": "body-next", "text": "its value at PAGE or overflow gives that of the next page", "observable": "yes", "restricts": "no"},
+  {"id": "margins-first", "text": "data-name-3 and data-name-4 at OPEN OUTPUT give the margins of the first page", "observable": "yes", "restricts": "no"},
+  {"id": "margins-next", "text": "their values at PAGE or overflow give those of the next page", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-linage-page-values-at-overflow", "test-digest": "2b102a707292eb4e", "shows": ["margins-first", "margins-next"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["body-first", "body-next"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_linage_top_bottom_margins_85", "test-digest": "ca1ecadf2da6da4d", "shows": ["margins-first"], "how": "read", "reader": "sonnet"}]}

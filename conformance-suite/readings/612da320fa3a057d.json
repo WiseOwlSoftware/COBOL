@@ -1,0 +1,11 @@
+{"rule-digest": "612da320fa3a057d",
+ "parts": [
+  {"id": "source", "text": "SOURCE IS", "observable": "yes", "restricts": "no"},
+  {"id": "sources", "text": "SOURCES ARE", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "arithmetic-expression-1", "observable": "yes", "restricts": "no"},
+  {"id": "repeat", "text": "more than one operand", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "rounded-phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5240_source_function_identifier", "test-digest": "95e4950ff591fb7f", "shows": ["source", "identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["source", "sources", "identifier"], "how": "read", "reader": "opus"}]}

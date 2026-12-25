@@ -1,0 +1,12 @@
+{"rule-digest": "ed685a97faf07e79",
+ "parts": [
+  {"id": "synchronized", "text": "SYNCHRONIZED", "observable": "yes", "restricts": "no"},
+  {"id": "sync", "text": "SYNC", "observable": "yes", "restricts": "no"},
+  {"id": "left", "text": "LEFT", "observable": "yes", "restricts": "no"},
+  {"id": "right", "text": "RIGHT", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "neither LEFT nor RIGHT", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-SR-13_16_53_2-2", "test-digest": "03601702193e8bf0", "shows": ["synchronized", "sync", "left", "right", "neither"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf04_02", "test-digest": "2f448c4f36da91fb", "shows": ["sync", "neither"], "how": "read", "reader": "opus"},
+  {"test": "pb6842_synchronized_items_keep_their_values_85", "test-digest": "1b6d566eec346075", "shows": ["synchronized", "sync", "left", "right", "neither"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_dd_forms_85", "test-digest": "1f50f7ff6086ba94", "shows": ["synchronized", "sync", "left", "right", "neither"], "how": "read", "reader": "opus"}]}

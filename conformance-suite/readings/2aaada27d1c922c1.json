@@ -1,0 +1,5 @@
+{"rule-digest": "2aaada27d1c922c1",
+ "parts": [
+  {"id": "rule", "text": "the present value of the amounts of argument-2 at the rate of argument-1; the type is numeric", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_34_1-p1", "test-digest": "edcf84b8cc27006a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

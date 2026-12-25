@@ -1,0 +1,11 @@
+{"rule-digest": "3168f1dfb2848e0b",
+ "parts": [
+  {"id": "index", "text": "index", "observable": "yes", "restricts": "yes"},
+  {"id": "message-tag", "text": "message-tag", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "pointer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "dde-value-on-pointer-item", "test-digest": "8626459467560dcd", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "message-tag-refused-value-clause", "test-digest": "d0b000f69bc7d16b", "shows": ["message-tag"], "how": "read", "reader": "opus"},
+  {"test": "pb515-value-on-index-item", "test-digest": "7d7376951dbe9555", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "pb557-value-on-object-reference", "test-digest": "63fa268009c0b1ec", "shows": ["object"], "how": "read", "reader": "opus"}]}

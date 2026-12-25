@@ -1,0 +1,7 @@
+{"rule-digest": "fc6a31dec1f8152d",
+ "parts": [
+  {"id": "area", "text": "the record area keeps its content", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "the DEPENDING ON item of the RECORD clause keeps its content", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["area"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "start_leaves_the_record_area", "test-digest": "806bc88806b3dee0", "shows": ["area", "depending"], "how": "read", "reader": "claude-opus-5-6"}]}

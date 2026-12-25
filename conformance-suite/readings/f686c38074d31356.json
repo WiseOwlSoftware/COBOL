@@ -1,0 +1,5 @@
+{"rule-digest": "f686c38074d31356",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "s14-delete-file-sort-merge", "test-digest": "b1079a2fddbfcae8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

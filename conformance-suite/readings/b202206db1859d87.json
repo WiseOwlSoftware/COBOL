@@ -1,0 +1,12 @@
+{"rule-digest": "b202206db1859d87",
+ "parts": [
+  {"id": "single", "text": "single record locking: READ releases the prior lock", "observable": "yes", "restricts": "no"},
+  {"id": "multiple", "text": "multiple record locking: no lock is released", "observable": "yes", "restricts": "no"},
+  {"id": "no-lock", "text": "except by NO LOCK for a record that the file connector had locked", "observable": "yes", "restricts": "no"},
+  {"id": "automatic", "text": "automatic lock mode sets a lock on the record read", "observable": "yes", "restricts": "no"},
+  {"id": "manual", "text": "manual lock mode sets it only with the LOCK phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29_3-10", "test-digest": "5aa268a25b4d00e0", "shows": ["single", "multiple", "no-lock", "automatic", "manual"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_15-p2-2", "test-digest": "da578f7407bcb8ec", "shows": ["single", "multiple", "automatic"], "how": "read", "reader": "opus"},
+  {"test": "g2_read_self_lock_ignored", "test-digest": "33735a9b38fc7fad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_read_lock_mode_governs", "test-digest": "6a70688dc2a8bb8a", "shows": ["automatic"], "how": "read", "reader": "opus"}]}

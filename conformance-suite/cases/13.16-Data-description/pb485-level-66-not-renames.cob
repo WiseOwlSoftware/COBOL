@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb485-level-66-not-renames
-*> rules: [SR-13.16.3-1, GR-13.18.33.4-2, 2014-GR-13.18.33.3-2]
+*> rules: [SR-13.16.3-1, GR-13.18.33.4-2, 2014-GR-13.18.33.3-2,
+*>    2014-SR-13.16.2-1, 2002-GR-13.16.31.3-2]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the entry of level-number
+*>    66 has no RENAMES clause, which the source text shows"}
+*> control: dde-picture-on-a-renames-entry-ok
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 13.18.33.4 GR2b: "Level-number 66 is assigned to identify
       *> RENAMES entries and may be used only as described by the renames
@@ -18,7 +21,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  V PIC X(3) VALUE "ABC".
-       66  BAD PIC X(3).
+       66  BAD PIC X(3). *> <<
        PROCEDURE DIVISION.
            DISPLAY V
            STOP RUN.

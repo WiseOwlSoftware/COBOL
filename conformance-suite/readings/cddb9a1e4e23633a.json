@@ -1,0 +1,6 @@
+{"rule-digest": "cddb9a1e4e23633a",
+ "parts": [
+  {"id": "own", "text": "the VALUE clause of the subject applies and that of type-name-1 is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_55_3-3", "test-digest": "017cf7752d98e8c3", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-subject-value-overrides", "test-digest": "d5e8f08916b1e759", "shows": ["own"], "how": "read", "reader": "opus"}]}

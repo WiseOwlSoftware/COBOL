@@ -1,0 +1,10 @@
+{"rule-digest": "7dd822d33b04823d",
+ "parts": [
+  {"id": "approx", "text": "the approximation of the arccosine", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "the value lies from zero to pi", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_7_3-1", "test-digest": "c9450332c4176bce", "shows": ["approx", "range"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_8_3-1", "test-digest": "94b3a3279bf81ea9", "shows": ["approx", "range"], "how": "read", "reader": "sonnet"},
+  {"test": "arc_functions_and_annuity_values", "test-digest": "ef18e373400222ef", "shows": ["approx", "range"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-acos-range-both-arithmetic-modes", "test-digest": "5770a20343a053ba", "shows": ["approx", "range"], "how": "read", "reader": "sonnet"},
+  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": [], "how": "read", "reader": "sonnet"}]}

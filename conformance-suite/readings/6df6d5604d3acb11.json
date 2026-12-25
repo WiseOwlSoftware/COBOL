@@ -1,0 +1,4 @@
+{"rule-digest": "6df6d5604d3acb11",
+ "parts": [
+  {"id": "receiving", "text": "identifier-4 receives the data and identifier-5 the delimiters", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,13 @@
+{"rule-digest": "a57620d222c0d964",
+ "parts": [
+  {"id": "binary", "text": "BINARY and the four BINARY- usages with SIGNED, UNSIGNED or neither", "observable": "yes", "restricts": "no"},
+  {"id": "simple", "text": "BIT, COMPUTATIONAL, COMP, DISPLAY, INDEX, NATIONAL and PACKED-DECIMAL", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "FLOAT-SHORT, FLOAT-LONG, FLOAT-EXTENDED, FLOAT-BINARY-32 and FLOAT-BINARY-64", "observable": "yes", "restricts": "no"},
+  {"id": "endianness", "text": "HIGH-ORDER-LEFT and HIGH-ORDER-RIGHT", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "OBJECT REFERENCE: alone, interface-name, class-name with FACTORY OF and ONLY, ACTIVE-CLASS with FACTORY OF", "observable": "yes", "restricts": "no"},
+  {"id": "pointer", "text": "POINTER [TO], FUNCTION-POINTER TO, PROGRAM-POINTER [TO]", "observable": "yes", "restricts": "no"},
+  {"id": "message-tag", "text": "MESSAGE-TAG", "observable": "yes", "restricts": "no"},
+  {"id": "no-sign", "text": "PACKED-DECIMAL WITH NO SIGN", "observable": "yes", "restricts": "no"},
+  {"id": "processor", "text": "FLOAT-BINARY-128, FLOAT-DECIMAL-16, FLOAT-DECIMAL-34 and encoding-phrase", "observable": "no", "restricts": "no", "clause": "§2023:A.3", "quote": "The usages FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are dependent on the capabilities of the processor"}],
+ "pairs": [
+  {"test": "message-tag-usage", "test-digest": "6c3bb550b2f54b4c", "shows": ["message-tag"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "d45e3106efbde2d3",
+ "parts": [
+  {"id": "fixed", "text": "the number of columns of a national character is fixed", "observable": "yes", "restricts": "no"},
+  {"id": "which", "text": "the number", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.14.4", "quote": "There is a fixed correspondence, specified by the implementor"}],
+ "pairs": [
+  {"test": "column_overlap_page_width_and_national_columns", "test-digest": "134d74fa59d0e062", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "national_columns_fixed_correspondence", "test-digest": "b20ca16a2ef8b892", "shows": ["fixed"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,15 @@
+{"rule-digest": "981e87e5e167affa",
+ "parts": [
+  {"id": "operands", "text": "In formats 1 and 2, each identifier must refer to an elementary numeric item", "observable": "yes", "restricts": "yes"},
+  {"id": "giving", "text": "except that in format 2 each identifier following the word GIVING must refer to either an elementary numeric item or an elementary numeric edited item", "observable": "yes", "restricts": "yes"},
+  {"id": "giving-edited", "text": "in format 2 each identifier following the word GIVING (may) refer to an elementary numeric edited item", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "In format 3, each identifier must refer to a group item", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "add-1985-format-1-receiving-edited", "test-digest": "8faf7b752c608845", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-1-sending-edited", "test-digest": "d70a52f8b6887154", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-1-sending-group", "test-digest": "31e5e3ca89121e9c", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-2-giving-alphanumeric", "test-digest": "0902e357043c77ce", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-2-giving-alphanumeric-ok", "test-digest": "699f72fe24e7779b", "shows": ["giving-edited"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-2-sending-edited", "test-digest": "554af19fb64b448d", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-3-not-a-group", "test-digest": "2a3321955b3fc148", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "add-1985-format-3-receiver-not-a-group", "test-digest": "5d81fdcbfde8369b", "shows": ["format-3"], "how": "read", "reader": "opus"}]}

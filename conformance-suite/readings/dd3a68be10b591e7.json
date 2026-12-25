@@ -1,0 +1,7 @@
+{"rule-digest": "dd3a68be10b591e7",
+ "parts": [
+  {"id": "agree", "text": "the externalized name, the VALUE clause and the number of bytes shall be the same in every source element", "observable": "implementor", "restricts": "no", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"},
+  {"id": "redefines", "text": "a REDEFINES of the complete external record is allowed and need not occur in the other source elements", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_20_3-4", "test-digest": "539c19f6042fa518", "shows": ["redefines"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-external-complete-redefines", "test-digest": "fa2df5f5a94fe67a", "shows": ["redefines"], "how": "read", "reader": "claude-opus-5-6"}]}

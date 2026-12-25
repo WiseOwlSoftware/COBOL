@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: pb893_close_report_completes
       *> rules: [GR-14.9.6.4-5, GR-14.9.6.4-10, 2014-GR-13.18.46.3-2,
-      *>    2014-GR-14.9.6.3-5, 2014-GR-14.9.6.3-10]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.6.3-5, 2014-GR-14.9.6.3-10, 2002-GR-14.8.6.3-5]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11, A.4.12]
       *> source-format: fixed
       *>---

@@ -1,0 +1,6 @@
+{"rule-digest": "f1a91cbdf4c69e3c",
+ "parts": [
+  {"id": "position", "text": "SIGN gives the position and the mode of the sign", "observable": "yes", "restricts": "no"},
+  {"id": "only-s", "text": "SIGN applies only to a numeric entry with S", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7034_report_group_entry_formats_85", "test-digest": "518233be379c73e1", "shows": ["position"], "how": "read", "reader": "opus"}]}

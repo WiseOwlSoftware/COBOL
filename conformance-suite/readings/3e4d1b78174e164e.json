@@ -1,0 +1,5 @@
+{"rule-digest": "3e4d1b78174e164e",
+ "parts": [
+  {"id": "key", "text": "the KEY phrase gives the key of reference of the retrieval", "observable": "yes", "restricts": "no"},
+  {"id": "later", "text": "in dynamic access format 1 READs go on with that key", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,0 +1,7 @@
+{"rule-digest": "9bd988092c17273e",
+ "parts": [
+  {"id": "alnum", "text": "alphanumeric argument-1: an alphanumeric space", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "national argument-1: a national space", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
+  {"test": "trim_without_argument_2_by_the_class_of_argument_1", "test-digest": "73f9f13885c7874d", "shows": ["alnum", "national"], "how": "read", "reader": "sonnet"}]}

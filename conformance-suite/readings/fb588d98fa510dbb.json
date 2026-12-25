@@ -1,0 +1,8 @@
+{"rule-digest": "fb588d98fa510dbb",
+ "parts": [
+  {"id": "one", "text": "one argument", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "more than one argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-15_3_1-p1", "test-digest": "4f238295b027b8ba", "shows": ["one", "several"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf05_09", "test-digest": "2e14d20194954a6a", "shows": ["one", "several"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-default-read-in-table-all", "test-digest": "60b047487d4c733b", "shows": [], "how": "read", "reader": "opus"}]}

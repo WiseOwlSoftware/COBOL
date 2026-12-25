@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: report_group_definition_order
-      *> rules: [SR-13.8.5-p2]
+      *> rules: [SR-13.8.5-p2, SR-13.8.6.2.3-2]
       *> accept: {from: 2023}
       *> requires: [A.4.11]
       *> source-format: fixed

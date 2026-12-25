@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c27_report_group_level1_extent
-      *> rules: [GR-13.15.4-1, 2014-GR-13.15.3-1]
+      *> rules: [GR-13.15.4-1, 2014-GR-13.15.3-1, 2002-GR-13.13.3-1,
+      *>    2002-GR-13.16.31.3-1, 2002-GR-13.16.31.3-3]
       *> accept: [85, 2002, 2014]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

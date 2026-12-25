@@ -1,0 +1,6 @@
+{"rule-digest": "d822d503569fa6f0",
+ "parts": [
+  {"id": "first", "text": "for the first item of the line integer-2 is its leftmost column", "observable": "yes", "restricts": "no"},
+  {"id": "next", "text": "for another item it is added to the horizontal counter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["first", "next"], "how": "read", "reader": "opus"}]}

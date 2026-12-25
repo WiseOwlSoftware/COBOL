@@ -2,7 +2,6 @@
       *> id: 2014-SR-14_9_12_2-9-ok
       *> rules: [2014-SR-14.9.12.2-9, SR-14.9.13.3-9]
       *> accept: {from: 2014}
-      *> requires: [A.4.4]
       *> source-format: fixed
       *>---
       *> The control of 2014-SR-14_9_12_2-9:

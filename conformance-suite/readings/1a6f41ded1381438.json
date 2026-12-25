@@ -1,0 +1,7 @@
+{"rule-digest": "1a6f41ded1381438",
+ "parts": [
+  {"id": "files", "text": "a, records of USING files with equal keys are returned in the order of the files and within a file in the order of access", "observable": "yes", "restricts": "no"},
+  {"id": "procedure", "text": "b, records released by an input procedure in the order of release", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "e85-sort-duplicates-order-of-using", "test-digest": "c716a026fa33a19d", "shows": ["files"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb704_sort_duplicates_in_order_85", "test-digest": "56e94ffb00a61622", "shows": ["procedure"], "how": "read", "reader": "opus"}]}

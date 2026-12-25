@@ -1,0 +1,7 @@
+{"rule-digest": "8cfe5463d195ef1d",
+ "parts": [
+  {"id": "space", "text": "an alphanumeric or national zero-length literal is SPACE for a receiver that is no dynamic-length item", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "a dynamic-length elementary receiver is excepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "dynamic_length_figurative", "test-digest": "280d994db3f5518a", "shows": ["dynamic"], "how": "read", "reader": "opus"},
+  {"test": "pb425_zero_length_sender_shapes", "test-digest": "921e317f76e497b7", "shows": [], "how": "read", "reader": "opus"}]}

@@ -117,6 +117,10 @@ public static class CompilerDriver
         /// is the expansion's text and so cannot state the specifier that asked for it. Null for every compilation a user asks for.</summary>
         internal Binding.Model.ExpansionIdentity? PublishAs { get; init; }
 
+        /// <summary>Where the bind lists each written data reference it recorded as nothing
+        /// (<see cref="Binding.EditionContext.UnrecordedReferences"/>). Null for every compilation a user asks for.</summary>
+        internal ICollection<string>? UnrecordedReferences { get; init; }
+
         /// <summary>Which tokens of the source the CLIENT wrote, for the compilation of an expansion's own assembly: the
         /// group that asked for the expansion screened them where it wrote them, so this compilation does not report one again at the
         /// EXPANDS entry. Every other compilation reads its own source, all of it its own.</summary>
@@ -378,6 +382,7 @@ public static class CompilerDriver
                 RepositoryDefinitions = options.RepositoryDefinitions,
                 // The screens of the bind skip a word or literal the client wrote into this expansion's text.
                 ClientWritten = options.ClientWritten,
+                UnrecordedReferences = options.UnrecordedReferences,
                 // DESIGN-listing.md section 9: the bind finishes the symbol table only for a listing that reads it.
                 RecordsSymbols = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsSymbols(listing.Request),
                 RecordsNames = !check && listing is not null && WiseOwl.Cobol.Compiler.Listing.ListingFacts.ReadsNames(listing.Request),

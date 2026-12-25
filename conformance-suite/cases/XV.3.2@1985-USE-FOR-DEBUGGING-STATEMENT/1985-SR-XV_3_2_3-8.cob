@@ -1,39 +1,40 @@
       *>--- conformance-case
       *> id: 1985-SR-XV_3_2_3-8
       *> rules: [1985-SR-XV.3.2.3-8]
+      *> flag: {kind: syntax, at: [85],
+      *>    conflict: "the statement with ALL PROCEDURES and the
+      *>    statement with a procedure-name"}
+      *> control: 1985-SR-XV_3_2_3-8-ok
+      *> requires: [use-for-debugging-removed-2002]
       *> source-format: fixed
       *>---
-      *> §1985:XV.3.2.3 SR8: "When the ALL PROCEDURES phrase is
-      *> specified, procedure-name-1 must not be specified in any USE
-      *> FOR DEBUGGING statement." D1 specifies ALL PROCEDURES and D2
-      *> names the procedure-name P1.
-      *> WITH DEBUGGING MODE is specified, so the USE FOR DEBUGGING
-      *> statements are compiled (§1985:XV.2.1.3 GR1). A refusal at
-      *> 85 (COBOL6947): a compiler that accepts it fails (kb/Work
-      *> PB5081).
+      *> §1985:XV.3.2.3 SR8: when ALL PROCEDURES is specified,
+      *> procedure-name-1 shall not be specified in any USE FOR
+      *> DEBUGGING statement. D2 names P2. The control names WS-A. Fails
+      *> if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. N5081S8.
+       PROGRAM-ID. DBGAPN.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. ANY-COMPUTER WITH DEBUGGING MODE.
-       INPUT-OUTPUT SECTION.
-       FILE-CONTROL.
-           SELECT F1 ASSIGN TO "N5081S8".
+       SOURCE-COMPUTER. SUITE-COMPUTER WITH DEBUGGING MODE.
        DATA DIVISION.
-       FILE SECTION.
-       FD  F1.
-       01  R1 PIC X(10).
+       WORKING-STORAGE SECTION.
+       01  WS-A PIC X(4) VALUE "ABCD".
+       01  WS-B PIC X(4) VALUE SPACE.
        PROCEDURE DIVISION.
        DECLARATIVES.
        D1 SECTION.
-           USE FOR DEBUGGING ON ALL PROCEDURES.
+<<         USE FOR DEBUGGING ON ALL PROCEDURES.
        D1-PARA.
-           EXIT.
+           CONTINUE.
        D2 SECTION.
-           USE FOR DEBUGGING ON P1.
+<<         USE FOR DEBUGGING ON P2.
        D2-PARA.
-           EXIT.
+           CONTINUE.
        END DECLARATIVES.
        MAIN-SECT SECTION.
        P1.
+           CONTINUE.
+       P2.
+           DISPLAY "DONE".
            STOP RUN.

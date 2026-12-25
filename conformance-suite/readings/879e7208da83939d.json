@@ -1,0 +1,13 @@
+{"rule-digest": "879e7208da83939d",
+ "parts": [
+  {"id": "fixed", "text": "OCCURS integer-2 TIMES", "observable": "yes", "restricts": "no"},
+  {"id": "variable", "text": "OCCURS integer-1 TO integer-2 TIMES DEPENDING ON data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "keys", "text": "ASCENDING and DESCENDING KEY IS", "observable": "yes", "restricts": "no"},
+  {"id": "repeated", "text": "more than one data-name-2, more than one KEY phrase, more than one index-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "report", "text": "the report-writer format with [integer-1 TO], DEPENDING ON and STEP", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-13_16_36_1", "test-digest": "0fe1b681cc9391aa", "shows": ["fixed", "variable"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_36_3-20", "test-digest": "c8da33e5f2b35943", "shows": ["keys"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["fixed", "variable", "keys"], "how": "read", "reader": "opus"},
+  {"test": "g2-search-all-cd-keys", "test-digest": "15c77d5ef183435b", "shows": ["keys"], "how": "read", "reader": "sonnet"},
+  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["report"], "how": "read", "reader": "sonnet"}]}

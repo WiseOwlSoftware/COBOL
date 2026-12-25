@@ -1,0 +1,6 @@
+{"rule-digest": "0b46e271079fa1c1",
+ "parts": [
+  {"id": "stmt", "text": "a zero divisor in a DIVIDE statement sets EC-SIZE-ZERO-DIVIDE", "observable": "yes", "restricts": "no"},
+  {"id": "oper", "text": "a zero divisor in a divide operation of an expression sets EC-SIZE-ZERO-DIVIDE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "size_error_zero_divide_2023", "test-digest": "05f34874ff5be035", "shows": ["stmt", "oper"], "how": "read", "reader": "sonnet"}]}

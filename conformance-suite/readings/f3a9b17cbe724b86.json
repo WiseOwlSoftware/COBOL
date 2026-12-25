@@ -1,0 +1,6 @@
+{"rule-digest": "f3a9b17cbe724b86",
+ "parts": [
+  {"id": "value", "text": "the approximation of the arccosine", "observable": "yes", "restricts": "no"},
+  {"id": "range", "text": "at least zero and at most pi", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["value", "range"], "how": "read", "reader": "opus"}]}

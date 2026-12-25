@@ -1,0 +1,4 @@
+{"rule-digest": "a81f66c2b70c3862",
+ "parts": [
+  {"id": "xfer", "text": "control goes by the presence or absence of the INVALID KEY and NOT INVALID KEY phrases", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

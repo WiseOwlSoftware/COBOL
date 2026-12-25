@@ -1,0 +1,6 @@
+{"rule-digest": "75cd06e50d2af8ca",
+ "parts": [
+  {"id": "rule", "text": "FUNCTION HIGHEST-ALGEBRAIC ( argument-1 )", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "AR-15_43_3-1", "test-digest": "8618548bc267a146", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6399-algebraic-float-edited-no-range-rule-2002", "test-digest": "028a3ca83b8b8388", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

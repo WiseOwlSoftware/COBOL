@@ -1,0 +1,6 @@
+{"rule-digest": "a0243e69d61f3f20",
+ "parts": [
+  {"id": "negative", "text": "a negative capacity", "observable": "yes", "restricts": "no"},
+  {"id": "noninteger", "text": "a value that is no integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-29", "test-digest": "c91d27eb17a8f6f4", "shows": ["noninteger"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "ea4d609f098fe0d0",
+ "parts": [
+  {"id": "rule", "text": "an alphanumeric result has the size of the selected argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f33_02", "test-digest": "f3c1139555945937", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f38_01", "test-digest": "3e7105c5da80718b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_max_min_alpha", "test-digest": "cdc0d7801b065f61", "shows": ["rule"], "how": "read", "reader": "opus"}]}

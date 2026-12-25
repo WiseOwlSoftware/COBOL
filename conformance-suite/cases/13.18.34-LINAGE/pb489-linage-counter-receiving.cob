@@ -1,8 +1,12 @@
 *>--- conformance-case
 *> id: pb489-linage-counter-receiving
-*> rules: [GR-13.18.34.4-7, 2014-GR-13.18.34.3-7]
+*> rules: [GR-13.18.34.4-7, 2014-GR-13.18.34.3-7, SR-8.4.3.14.3-2,
+*>    2014-SR-8.4.2.14.2-2, 2002-GR-13.16.32.3-7]
+*> flag: {kind: syntax, at: {from: 2002}, why: "LINAGE-COUNTER is the
+*>    receiving operand of the MOVE statement, which the source text shows"}
+*> control: suite14_linage_end_of_page
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO §2023:8.4.3.14.3 SR2 — "The LINAGE-COUNTER identifier shall not be referenced as a receiving operand."
 *> §2023:13.18.34.4 GR7b gives the reason: "only the input-output control system may change the value of
@@ -27,6 +31,6 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT LPF.
-           MOVE 3 TO LINAGE-COUNTER.
+           MOVE 3 TO LINAGE-COUNTER. *> <<
            CLOSE LPF.
            STOP RUN.

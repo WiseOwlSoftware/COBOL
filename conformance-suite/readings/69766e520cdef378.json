@@ -1,0 +1,5 @@
+{"rule-digest": "69766e520cdef378",
+ "parts": [
+  {"id": "rule", "text": "notation of the tables, or a reference to other rules", "observable": "no", "restricts": "no", "clause": "§1985:XIII.3.10.2", "quote": "Certain general rules determine where the second and subsequent print lines of a report group shall be presented"}],
+ "pairs": [
+  {"test": "pb7034_page_advance_and_fit_test_85", "test-digest": "731721f9d6da2e65", "shows": [], "how": "read", "reader": "opus"}]}

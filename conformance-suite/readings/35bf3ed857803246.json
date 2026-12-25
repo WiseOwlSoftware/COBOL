@@ -1,0 +1,11 @@
+{"rule-digest": "35bf3ed857803246",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.9.4.4", "quote": "is the activating runtime element"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_4_3-1", "test-digest": "23b870cdd0fd548d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2call01_overflow_activating_instance", "test-digest": "fa673700148afce3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_call_activating_instance_per_activation", "test-digest": "650503ce5decc195", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1100_class_repository_function_program", "test-digest": "86c66fbd7028f674", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb133_instance_restore", "test-digest": "a8d0f9d53613c48d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb133_recursive_containee", "test-digest": "afd6c5438d954018", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb36_module_name_invoke_activation", "test-digest": "a389db12d7d535f7", "shows": [], "how": "read", "reader": "opus"}]}

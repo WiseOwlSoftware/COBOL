@@ -1,0 +1,11 @@
+{"rule-digest": "b2a7b292c880416d",
+ "parts": [
+  {"id": "program", "text": "a program's result is the content of its RETURNING item", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function's", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "a method's", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_4-p1", "test-digest": "4ba1b9a18497a43b", "shows": ["function"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_5-p1", "test-digest": "a6c476f4f0123fa6", "shows": ["program"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["program"], "how": "read", "reader": "sonnet"},
+  {"test": "pb9174_result_count_of_another_description", "test-digest": "100b380ca9c1f7cb", "shows": ["method"], "how": "read", "reader": "sonnet"},
+  {"test": "pb9207_function_pointer_result_content", "test-digest": "6a866c660eb0c681", "shows": ["function"], "how": "read", "reader": "sonnet"}]}

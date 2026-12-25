@@ -1,0 +1,10 @@
+{"rule-digest": "feb4d82edd81cbec",
+ "parts": [
+  {"id": "rule", "text": "If a RETURNING phrase is specified, the result of the activated method is placed into identifier-4", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_23_4-8", "test-digest": "b04f4aa3ce28f506", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "oo_method_args", "test-digest": "88d40aa5dd6cc042", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "oo_universal", "test-digest": "139f85ad46758155", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5617-cd-implicit-field-by-reference-and-returning", "test-digest": "0c753038a0b05102", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7960_universal_invoke_national_numeric", "test-digest": "2f60e4b71f087d5d", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb9155_returning_item_redefined", "test-digest": "eb020a98b6bdcbdb", "shows": ["rule"], "how": "read", "reader": "opus"}]}

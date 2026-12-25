@@ -1,0 +1,5 @@
+{"rule-digest": "f18d933b28df1e99",
+ "parts": [
+  {"id": "intro", "text": "introduces the list of the types of argument", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "Arguments may be required to have a certain class or a subset of a certain class"}],
+ "pairs": [
+  {"test": "pb5924-fn-arg-class-ok-85", "test-digest": "a46a660e5a8e897e", "shows": [], "how": "read", "reader": "opus"}]}

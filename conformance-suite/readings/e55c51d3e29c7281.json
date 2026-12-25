@@ -1,0 +1,6 @@
+{"rule-digest": "e55c51d3e29c7281",
+ "parts": [
+  {"id": "valid", "text": "a saved locale is set", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "an invalid reference: the EC and the statement unsuccessful", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-21", "test-digest": "405e421972bbd420", "shows": ["valid"], "how": "read", "reader": "claude-opus-5-6"}]}

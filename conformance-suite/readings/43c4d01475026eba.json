@@ -1,0 +1,7 @@
+{"rule-digest": "43c4d01475026eba",
+ "parts": [
+  {"id": "rule", "text": "argument-2 is of the same type as argument-1", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "suite14_test_formatted_datetime_same_type", "test-digest": "f5a64b61f3631636", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "test-formatted-datetime-alphanumeric-value", "test-digest": "d26c0cd36244ec1d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "test-formatted-datetime-national-value", "test-digest": "3724991294021dbd", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

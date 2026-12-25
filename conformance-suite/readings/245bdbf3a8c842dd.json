@@ -1,0 +1,6 @@
+{"rule-digest": "245bdbf3a8c842dd",
+ "parts": [
+  {"id": "not-read", "text": "the immediately previous statement shall have been a successful READ; if not, '43' and unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "replaces", "text": "For a successful REWRITE statement, the record that was accessed by the READ statement is logically replaced", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "delete_rewrite_without_read_43", "test-digest": "e85236324401694d", "shows": ["not-read", "replaces"], "how": "read", "reader": "claude-opus-5-6"}]}

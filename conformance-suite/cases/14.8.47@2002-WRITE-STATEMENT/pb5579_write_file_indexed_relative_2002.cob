@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb5579_write_file_indexed_relative_2002
-*> rules: [2002-SR-14.8.47.2-3, 2002-GR-14.8.47.3-5]
+*> rules: [2002-SR-14.8.47.2-3, 2002-GR-14.8.47.3-5, 2002-FMT-14.8.47.1]
 *> accept: [2002]
 *> source-format: free
 *>---

@@ -1,0 +1,6 @@
+{"rule-digest": "869fd86244ae9307",
+ "parts": [
+  {"id": "separate", "text": "the characters of CODE separate the reports written to one file", "observable": "yes", "restricts": "no"},
+  {"id": "printer", "text": "the functioning of the printer", "observable": "no", "restricts": "no", "clause": "§2023:13.18.12.1", "quote": "or for specifying correct functioning of the printer device"}],
+ "pairs": [
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["separate"], "how": "read", "reader": "opus"}]}

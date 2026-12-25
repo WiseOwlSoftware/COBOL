@@ -1,0 +1,12 @@
+{"rule-digest": "e6225143ff044046",
+ "parts": [
+  {"id": "input", "text": "INPUT", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "i-o", "text": "I-O", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "EXTEND", "observable": "yes", "restricts": "no"},
+  {"id": "series", "text": "several files in one phrase, several phrases in one statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-IX_4_4_2", "test-digest": "06bc0f5947d695f8", "shows": ["input", "output", "i-o"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VIII_4_4_2", "test-digest": "c5c8d1fbfe53140f", "shows": ["input", "output", "i-o", "extend", "series"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IX_4_4_4-5-use-85", "test-digest": "39d8a8476da822e2", "shows": ["extend"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-idx-open-several-files", "test-digest": "b9fa0fdaa34a0a49", "shows": ["series"], "how": "read", "reader": "sonnet"}]}

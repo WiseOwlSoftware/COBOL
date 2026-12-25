@@ -1,0 +1,9 @@
+{"rule-digest": "a004c6650d23d08d",
+ "parts": [
+  {"id": "fixed", "text": "fixed-point items (S999, S9(4) BINARY, 99V9(3)): greatest value", "observable": "yes", "restricts": "no"},
+  {"id": "edited", "text": "numeric-edited items", "observable": "yes", "restricts": "no"},
+  {"id": "binary-char", "text": "BINARY-CHAR signed and unsigned", "observable": "yes", "restricts": "no"},
+  {"id": "float", "text": "floating items: greatest finite value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "algebraic_extremes_by_the_description", "test-digest": "c2651247205ad06e", "shows": ["fixed", "edited", "binary-char"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8200_standard_float_extreme_is_the_value", "test-digest": "f38f5f951150d482", "shows": ["float"], "how": "read", "reader": "sonnet"}]}

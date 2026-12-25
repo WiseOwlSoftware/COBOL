@@ -1,0 +1,5 @@
+{"rule-digest": "5dfdb5d1fa8c41ba",
+ "parts": [
+  {"id": "rule", "text": "a numeric value in radians that approximates the arcsine", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_7_1-p1", "test-digest": "5c0ab672aa486af6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

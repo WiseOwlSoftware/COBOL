@@ -1,0 +1,9 @@
+{"rule-digest": "58f07863ed9a8853",
+ "parts": [
+  {"id": "short", "text": "the area to the right of a short record is undefined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.30.4", "quote": "the portion of the record area that is to the right of the last valid character read is undefined"},
+  {"id": "long", "text": "a longer record is truncated on the right to the maximum size", "observable": "yes", "restricts": "no"},
+  {"id": "success", "text": "in either case the READ statement is successful", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status tells the record length conflict (04)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29_3-13-2", "test-digest": "00b1257d4633f240", "shows": ["long", "success"], "how": "read", "reader": "opus"},
+  {"test": "pb5238_read_inside_record_clause_is_no_length_conflict", "test-digest": "99f6f09a4bf25351", "shows": [], "how": "read", "reader": "opus"}]}

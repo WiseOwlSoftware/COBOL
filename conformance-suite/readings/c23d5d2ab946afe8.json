@@ -1,0 +1,9 @@
+{"rule-digest": "c23d5d2ab946afe8",
+ "parts": [
+  {"id": "name", "text": "EC-EXTERNAL-FILE-MISMATCH is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_6_13_1_6-T13_27", "test-digest": "1c00e99b0fc14759", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_ec_external_file_mismatch_is_fatal", "test-digest": "03668807fa0ff269", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "8a399e68ad62d81a",
+ "parts": [
+  {"id": "sequenced", "text": "the contents of the table are in the sequence of the KEY phrase", "observable": "yes", "restricts": "no"},
+  {"id": "superordinate", "text": "the subscripts of the superordinate table are set before the statement", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_search_all_gr5_preconditions", "test-digest": "938bbade7cfa55aa", "shows": ["sequenced", "superordinate"], "how": "read", "reader": "claude-opus-5-6"}]}

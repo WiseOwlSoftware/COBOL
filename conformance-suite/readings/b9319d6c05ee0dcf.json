@@ -1,0 +1,6 @@
+{"rule-digest": "b9319d6c05ee0dcf",
+ "parts": [
+  {"id": "without", "text": "FUNCTION RANDOM", "observable": "yes", "restricts": "no"},
+  {"id": "with", "text": "FUNCTION RANDOM (argument-1)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "w85_pb7035_random_both_forms_first_reference", "test-digest": "910a906d90647c10", "shows": ["without", "with"], "how": "read", "reader": "opus"}]}

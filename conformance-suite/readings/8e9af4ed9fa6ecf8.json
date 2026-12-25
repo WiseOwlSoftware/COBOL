@@ -1,0 +1,6 @@
+{"rule-digest": "8e9af4ed9fa6ecf8",
+ "parts": [
+  {"id": "format", "text": "ANY LENGTH", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "any_length_contained", "test-digest": "eab9a068c8327f07", "shows": ["format"], "how": "read", "reader": "opus"},
+  {"test": "oo_any_length", "test-digest": "51b8c403be71caf1", "shows": ["format"], "how": "read", "reader": "opus"}]}

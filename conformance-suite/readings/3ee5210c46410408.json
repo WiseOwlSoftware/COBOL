@@ -1,0 +1,5 @@
+{"rule-digest": "3ee5210c46410408",
+ "parts": [
+  {"id": "terminated", "text": "a TERMINATE statement is executed before a second INITIATE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.4.4", "quote": "must not be executed unless an intervening TERMINATE statement has been executed for report-name-1"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_4_4-3", "test-digest": "114e38c765b3e224", "shows": ["terminated"], "how": "read", "reader": "opus"}]}

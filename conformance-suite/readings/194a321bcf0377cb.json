@@ -1,0 +1,11 @@
+{"rule-digest": "194a321bcf0377cb",
+ "parts": [
+  {"id": "input", "text": "The INPUT phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "output", "text": "The OUTPUT phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "i-o", "text": "The I-O phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"},
+  {"id": "extend", "text": "The EXTEND phrase may be specified only once in the declaratives portion of a given procedure division", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_45_2-7", "test-digest": "ae19d161fd41bd95", "shows": ["output"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_45_2-7-2", "test-digest": "efdd6ab8bcdcdf53", "shows": ["i-o"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_45_2-7-3", "test-digest": "88bad7a12d60dd68", "shows": ["extend"], "how": "read", "reader": "opus"},
+  {"test": "l1-use-input-phrase-twice", "test-digest": "14fc74f91357d0ef", "shows": ["input"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,17 @@
+{"rule-digest": "93856aed8ee8e1b3",
+ "parts": [
+  {"id": "perform-nondeclarative", "text": "a nondeclarative procedure may PERFORM a procedure-name associated with a USE statement", "observable": "yes", "restricts": "no"},
+  {"id": "perform-declarative", "text": "a different declarative section may PERFORM it", "observable": "yes", "restricts": "no"},
+  {"id": "only-perform", "text": "no other statement there may refer to it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "e85-idx-go-to-declarative", "test-digest": "caacc96cef480b0a", "shows": ["only-perform"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-idx-go-to-declarative-control", "test-digest": "cb07e8534e8a1e7b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "e85-rel-go-to-declarative", "test-digest": "582f48d0fd696aaa", "shows": ["only-perform"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-rel-go-to-declarative-control", "test-digest": "0aa8ae539528b8ac", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "e85-report-go-to-declarative", "test-digest": "b73e8985bfd54fbe", "shows": ["only-perform"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-report-go-to-declarative-control", "test-digest": "04bbad00510c8d0a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "e85-seq-go-to-declarative", "test-digest": "deb8edf9e8139e3d", "shows": ["only-perform"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-seq-go-to-declarative-control", "test-digest": "e378527920b50062", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["perform-nondeclarative"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb362_declaratives_reference_boundary", "test-digest": "7dfd6d4a3040e466", "shows": ["perform-nondeclarative", "perform-declarative"], "how": "read", "reader": "sonnet", "places": 4}]}

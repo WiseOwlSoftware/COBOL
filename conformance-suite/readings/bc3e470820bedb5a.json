@@ -1,0 +1,7 @@
+{"rule-digest": "bc3e470820bedb5a",
+ "parts": [
+  {"id": "colon", "text": "the colon of the extended offset appears in the data", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_fdt_offset_omitted_is_zero", "test-digest": "36cbc0b23034d291", "shows": ["colon"], "how": "read", "reader": "sonnet"},
+  {"test": "offset_extended_needs_colon", "test-digest": "b2e1403dee651dca", "shows": ["colon"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["colon"], "how": "read", "reader": "sonnet"}]}

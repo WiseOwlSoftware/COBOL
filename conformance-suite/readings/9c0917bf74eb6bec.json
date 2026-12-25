@@ -1,0 +1,8 @@
+{"rule-digest": "9c0917bf74eb6bec",
+ "parts": [
+  {"id": "content", "text": "the new value becomes the content and its length the new length", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "a sending operand of length zero sets the length to zero", "observable": "yes", "restricts": "no"},
+  {"id": "figurative", "text": "a figurative constant has the length of 8.3.1.2.5 rule 2 (one character)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_19_4-1", "test-digest": "4282bbcb31b18faf", "shows": ["content", "zero"], "how": "read", "reader": "opus"},
+  {"test": "dynamic_length_figurative", "test-digest": "280d994db3f5518a", "shows": ["zero", "figurative"], "how": "read", "reader": "opus"}]}

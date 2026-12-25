@@ -1,0 +1,11 @@
+{"rule-digest": "d58ad1460b091aa3",
+ "parts": [
+  {"id": "a", "text": "with data-name-1 its content is the number of characters that INTO moves", "observable": "yes", "restricts": "no"},
+  {"id": "b", "text": "without data-name-1 it is the size of the record read", "observable": "yes", "restricts": "no"},
+  {"id": "return", "text": "the same for RETURN INTO", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_3_8_2", "test-digest": "2f90142e220c8029", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VII_3_8_4-12", "test-digest": "6255d514cb4d98a7", "shows": ["a"], "how": "read", "reader": "opus"},
+  {"test": "e85-varying-size-from-table", "test-digest": "e96e273761f63762", "shows": ["b"], "how": "read", "reader": "sonnet"},
+  {"test": "pb339_into_current_record_85", "test-digest": "4d5c70572c041478", "shows": ["a", "b", "return"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5309-read-into-odo-first-record", "test-digest": "0629aea54284b4f3", "shows": ["a"], "how": "read", "reader": "opus"}]}

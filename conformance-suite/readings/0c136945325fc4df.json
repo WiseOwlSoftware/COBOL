@@ -1,0 +1,11 @@
+{"rule-digest": "0c136945325fc4df",
+ "parts": [
+  {"id": "bool", "text": "a boolean argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_30", "test-digest": "01e34be1b75d3ca0", "shows": ["bool", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "boolean_of_integer_is_a_boolean_operand", "test-digest": "d5ec6561636acd05", "shows": ["bool", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": ["bool", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table21_39_type_accepted", "test-digest": "0a43a34201c4e1e7", "shows": ["bool", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["bool", "type", "value"], "how": "read", "reader": "sonnet"}]}

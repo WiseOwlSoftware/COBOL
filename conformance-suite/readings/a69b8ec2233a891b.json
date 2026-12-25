@@ -1,0 +1,5 @@
+{"rule-digest": "a69b8ec2233a891b",
+ "parts": [
+  {"id": "rule", "text": "a statement runs from its verb to its termination and includes the statements written between", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_4_2-p1", "test-digest": "840f7b3e332d14c7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

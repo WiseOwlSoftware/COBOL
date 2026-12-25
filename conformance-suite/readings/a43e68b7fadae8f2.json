@@ -1,0 +1,7 @@
+{"rule-digest": "a43e68b7fadae8f2",
+ "parts": [
+  {"id": "fixed", "text": "the lengths of the non-variable-length items are counted", "observable": "yes", "restricts": "no"},
+  {"id": "dynlen", "text": "the current lengths of dynamic-length items are counted", "observable": "yes", "restricts": "no"},
+  {"id": "dyncap", "text": "dynamic-capacity tables count at their current capacity", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "f2c27dd9cea8f17d", "shows": ["fixed", "dynlen", "dyncap"], "how": "read", "reader": "sonnet"}]}

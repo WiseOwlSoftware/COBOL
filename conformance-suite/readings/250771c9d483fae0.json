@@ -1,0 +1,5 @@
+{"rule-digest": "250771c9d483fae0",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION BASECONVERT with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_string_2023", "test-digest": "2a5f6542f7532aa9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

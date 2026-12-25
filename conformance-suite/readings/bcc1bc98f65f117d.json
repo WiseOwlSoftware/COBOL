@@ -1,0 +1,6 @@
+{"rule-digest": "bcc1bc98f65f117d",
+ "parts": [
+  {"id": "object", "text": "an exception object is a nonfatal exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "others", "text": "other conditions are fatal or nonfatal as the table says", "observable": "no", "restricts": "no", "clause": "§2023:14.6.13.1.1", "quote": "other exception conditions are either fatal or nonfatal as indicated in Table 13"}],
+ "pairs": [
+  {"test": "GR-14_6_13_1_5-2", "test-digest": "3450a151bec9c8be", "shows": ["object"], "how": "read", "reader": "sonnet"}]}

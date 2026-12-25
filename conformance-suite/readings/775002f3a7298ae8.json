@@ -1,0 +1,13 @@
+{"rule-digest": "775002f3a7298ae8",
+ "parts": [
+  {"id": "specifies", "text": "the characteristics of an item of data", "observable": "no", "restricts": "no", "clause": "§2023:13.16.1", "quote": "A data description entry specifies the characteristics of a particular item of data"},
+  {"id": "file", "text": "a level 1 entry of the file section determines whether the record and its items have global or local names", "observable": "yes", "restricts": "no"},
+  {"id": "working", "text": "the same in the working-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "local", "text": "the same in the local-storage section", "observable": "yes", "restricts": "no"},
+  {"id": "linkage", "text": "the same in the linkage section", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_18_27_4-3", "test-digest": "6b425322114040c2", "shows": ["working"], "how": "read", "reader": "opus"},
+  {"test": "pb1523_global_fd_records_and_redefiners", "test-digest": "c387f5f9d2d97a18", "shows": ["working"], "how": "read", "reader": "sonnet"},
+  {"test": "pb163_global_local_storage", "test-digest": "ff993c862a3754ec", "shows": ["local"], "how": "read", "reader": "opus"},
+  {"test": "pb4305_global_in_linkage_2002", "test-digest": "ad982a377d00f5f7", "shows": ["linkage"], "how": "read", "reader": "opus"},
+  {"test": "pb5629_global_subordinate_names_told_apart_by_qualification", "test-digest": "5a4e653683472d1c", "shows": ["working"], "how": "read", "reader": "opus"}]}

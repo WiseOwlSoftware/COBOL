@@ -1,0 +1,5 @@
+{"rule-digest": "7777c3a9e0e8b314",
+ "parts": [
+  {"id": "rule", "text": "the data-name names the item", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_12_1-p1", "test-digest": "4cd2ca1ec701f8d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

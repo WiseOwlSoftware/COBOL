@@ -1,0 +1,5 @@
+{"rule-digest": "d7ec50f13729cdf8",
+ "parts": [
+  {"id": "rule", "text": "READ updates the I-O status", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["rule"], "how": "read", "reader": "opus"}]}

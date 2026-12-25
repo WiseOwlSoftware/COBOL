@@ -1,0 +1,11 @@
+{"rule-digest": "9a32aa046f4458cb",
+ "parts": [
+  {"id": "outside", "text": "with data-name-1 outside the group only the part given by its value is used, sending and receiving", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "with the value zero and nothing before the table the group is a zero-length item", "observable": "yes", "restricts": "no"},
+  {"id": "inside-sending", "text": "with data-name-1 in the group, the sending group has the length given by the value", "observable": "yes", "restricts": "no"},
+  {"id": "inside-receiving", "text": "the receiving group has its maximum length", "observable": "yes", "restricts": "no"},
+  {"id": "kinds", "text": "the rule holds for bit, national and strongly-typed groups also", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_36_3-8", "test-digest": "49fce53815d1c64a", "shows": ["outside", "inside-sending", "inside-receiving"], "how": "read", "reader": "opus"},
+  {"test": "pb5658_odo_subscripted", "test-digest": "9e44cd4680382db9", "shows": ["outside", "inside-sending"], "how": "read", "reader": "opus"},
+  {"test": "suite02_occurs_depending_length_every_group_kind", "test-digest": "f66cb148be493512", "shows": ["outside", "zero", "inside-sending", "inside-receiving", "kinds"], "how": "read", "reader": "sonnet"}]}

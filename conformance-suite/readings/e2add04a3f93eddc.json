@@ -1,0 +1,11 @@
+{"rule-digest": "e2add04a3f93eddc",
+ "parts": [
+  {"id": "org-access", "text": "organization and access mode agree in every entry of the run unit", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
+  {"id": "optional", "text": "the OPTIONAL phrases agree", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
+  {"id": "reserve", "text": "the RESERVE clauses agree", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
+  {"id": "padding", "text": "the PADDING CHARACTER clauses agree", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
+  {"id": "consistent", "text": "the ASSIGN and RECORD DELIMITER operands are consistent", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.3.4 GR1", "quote": "The implementor will specify the consistency rules for implementor-name-1 or literal-1"}],
+ "pairs": [
+  {"test": "1985-GR-VII_2_3_4-1", "test-digest": "ab0864e2947aedf5", "shows": ["org-access"], "how": "read", "reader": "opus"},
+  {"test": "e85-external-file-optional-reserve", "test-digest": "4562084881de3436", "shows": ["optional", "reserve"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_external_file_same_clauses_85", "test-digest": "6b1a1a610a15f9e2", "shows": ["padding"], "how": "read", "reader": "sonnet"}]}

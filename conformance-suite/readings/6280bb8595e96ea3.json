@@ -1,0 +1,12 @@
+{"rule-digest": "6280bb8595e96ea3",
+ "parts": [
+  {"id": "container", "text": "a contained conditional statement ends with the containing statement's termination", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "or at the containing statement's next phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "46fddab38a2092fb", "shows": ["container", "phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1528_device_operand_yields_phrase", "test-digest": "efdc4b509fd1c962", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb3830_call_on_overflow_2023", "test-digest": "b3e7f64780a7ffdd", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb3830_compute_zero_size_error", "test-digest": "de7178470053db8a", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb3830_phrase_association", "test-digest": "46279b0a8b0814b0", "shows": ["container"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3830_phrase_format_selectors", "test-digest": "08435537c5a26921", "shows": [], "how": "read", "reader": "sonnet"}]}

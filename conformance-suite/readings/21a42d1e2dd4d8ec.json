@@ -1,0 +1,5 @@
+{"rule-digest": "21a42d1e2dd4d8ec",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:B.2", "quote": "the initial value of the data item is undefined"}],
+ "pairs": [
+  {"test": "2002-GR-B_2-20", "test-digest": "4af81d1cf929f81f", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

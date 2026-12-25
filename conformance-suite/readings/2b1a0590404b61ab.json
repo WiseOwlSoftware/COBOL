@@ -1,0 +1,8 @@
+{"rule-digest": "2b1a0590404b61ab",
+ "parts": [
+  {"id": "undefined", "text": "the content beyond the record is not defined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "the content of the bytes that extend outside the end of record-name-1 are undefined"}],
+ "pairs": [
+  {"test": "2014-GR-14_9_33_3-15", "test-digest": "d75e3cf7462ecd2c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1907_past_record_whole_record", "test-digest": "63ee60186e25043f", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "suite14_write_past_record_size", "test-digest": "306f9c3fc06e1147", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "write_rewrite_past_record_defined_bytes", "test-digest": "70ac57b6170637b7", "shows": [], "how": "read", "reader": "opus", "places": 2}]}

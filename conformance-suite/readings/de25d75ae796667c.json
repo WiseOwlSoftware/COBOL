@@ -1,0 +1,7 @@
+{"rule-digest": "de25d75ae796667c",
+ "parts": [
+  {"id": "form", "text": "YYYYDDD", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-15_4-p4", "test-digest": "5e15af104f3ddb5b", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_24_4-1", "test-digest": "456388ce5193df03", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

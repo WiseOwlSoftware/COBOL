@@ -1,0 +1,6 @@
+{"rule-digest": "72c5abe4fc43ef22",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "w-from-boolean-function", "test-digest": "aa250bb4b1f616ad", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w-from-numeric-function", "test-digest": "4ea4087a1cba3a13", "shows": [], "how": "read", "reader": "opus"}]}

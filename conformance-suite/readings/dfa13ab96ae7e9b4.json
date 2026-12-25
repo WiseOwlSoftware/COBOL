@@ -1,0 +1,8 @@
+{"rule-digest": "dfa13ab96ae7e9b4",
+ "parts": [
+  {"id": "class", "text": "class and category alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "implicit usage display", "observable": "yes", "restricts": "no"},
+  {"id": "charset", "text": "represented in the alphanumeric coded character set in effect at runtime", "observable": "implementor", "restricts": "no", "clause": "§2023:15.2", "quote": "represented in the alphanumeric coded character set in effect when the function is referenced at runtime"}],
+ "pairs": [
+  {"test": "pb5108_function_placement_85_legal", "test-digest": "2cb501924d2ec80f", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "usage_of_alphanumeric_and_national_functions", "test-digest": "03dc1bd94e2b4b23", "shows": ["class", "usage"], "how": "read", "reader": "sonnet"}]}

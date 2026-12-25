@@ -1,0 +1,9 @@
+{"rule-digest": "7367620895e79f2c",
+ "parts": [
+  {"id": "final", "text": "LINE-COUNTER holds the final line number", "observable": "yes", "restricts": "no"},
+  {"id": "next-group", "text": "a NEXT GROUP clause may alter it afterwards", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["final", "next-group"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_03", "test-digest": "16d40cfbfa9157e0", "shows": ["final", "next-group"], "how": "read", "reader": "sonnet"},
+  {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": ["final"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5853_unpaged_first_line_zero", "test-digest": "c12a6c9ff718638d", "shows": ["final"], "how": "read", "reader": "claude-opus-5-6"}]}

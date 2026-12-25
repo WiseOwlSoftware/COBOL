@@ -1,0 +1,5 @@
+{"rule-digest": "d41b1b141c599e2a",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb404-exit-program-in-global-declarative", "test-digest": "39e42aa208f4c396", "shows": ["rule"], "how": "read", "reader": "opus"}]}

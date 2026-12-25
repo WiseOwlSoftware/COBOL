@@ -1,0 +1,5 @@
+{"rule-digest": "5c363f9e80eb4ba3",
+ "parts": [
+  {"id": "rule", "text": "a VALUE clause gives every occurrence the same value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-II_4_2-3", "test-digest": "53a661e36da266ed", "shows": ["rule"], "how": "read", "reader": "opus"}]}

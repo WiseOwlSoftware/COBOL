@@ -1,0 +1,7 @@
+{"rule-digest": "dd7723f1d3f9c3c2",
+ "parts": [
+  {"id": "others-kept", "text": "the other categories keep their locale", "observable": "yes", "restricts": "no"},
+  {"id": "run-unit", "text": "the setting holds for the whole run unit", "observable": "yes", "restricts": "no"},
+  {"id": "until-set", "text": "until another SET LOCALE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-25", "test-digest": "de40174e9c8b0495", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

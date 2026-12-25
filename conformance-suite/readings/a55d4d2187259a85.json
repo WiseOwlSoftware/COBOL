@@ -1,0 +1,6 @@
+{"rule-digest": "a55d4d2187259a85",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_46_2", "test-digest": "4d5b8e5ab739d1d4", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "a31ccb72fb3a1271",
+ "parts": [
+  {"id": "reference", "text": "PAGE-COUNTER refers to the special register", "observable": "yes", "restricts": "no"},
+  {"id": "each", "text": "each report has its own register", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["reference", "each"], "how": "read", "reader": "sonnet"}]}

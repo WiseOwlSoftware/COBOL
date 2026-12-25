@@ -1,0 +1,9 @@
+{"rule-digest": "e79dfd92cc055ef8",
+ "parts": [
+  {"id": "lead-trail", "text": "leading and trailing spaces are ignored", "observable": "yes", "restricts": "no"},
+  {"id": "before-digit", "text": "an embedded space before the first digit is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "after-digit", "text": "an embedded space after the first digit is not ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "numval_argument_formats", "test-digest": "bce629615605223f", "shows": ["lead-trail", "before-digit"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7654_test_numval_lone_point", "test-digest": "14db6d3cccdf7ab6", "shows": ["lead-trail", "before-digit", "after-digit"], "how": "read", "reader": "sonnet"}]}

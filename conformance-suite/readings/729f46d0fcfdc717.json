@@ -1,0 +1,9 @@
+{"rule-digest": "729f46d0fcfdc717",
+ "parts": [
+  {"id": "class", "text": "class and category numeric", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "has an operational sign", "observable": "yes", "restricts": "no"},
+  {"id": "nofrac", "text": "no digits right of the decimal point", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-15_1-5", "test-digest": "93b36107eae93ae7", "shows": ["class", "sign", "nofrac"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5108_numeric_function_as_identifier", "test-digest": "0de28fbf7db8ee10", "shows": ["class", "nofrac"], "how": "read", "reader": "sonnet"},
+  {"test": "pb86_perform_times_function_count", "test-digest": "17b6afd9b7dfd088", "shows": ["class", "nofrac"], "how": "read", "reader": "sonnet"}]}

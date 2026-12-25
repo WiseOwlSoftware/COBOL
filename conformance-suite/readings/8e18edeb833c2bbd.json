@@ -1,0 +1,6 @@
+{"rule-digest": "8e18edeb833c2bbd",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_2-1", "test-digest": "d153c68f6989685f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

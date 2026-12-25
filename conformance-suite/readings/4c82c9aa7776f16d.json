@@ -1,0 +1,13 @@
+{"rule-digest": "4c82c9aa7776f16d",
+ "parts": [
+  {"id": "words", "text": "LINE NUMBER IS, LINE NUMBERS ARE, LINES ARE", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "PLUS or + integer-2", "observable": "yes", "restricts": "no"},
+  {"id": "next-page", "text": "integer-1 ON NEXT PAGE and ON NEXT PAGE alone", "observable": "yes", "restricts": "no"},
+  {"id": "repeat", "text": "more than one operand", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "format 2: PLUS, +, MINUS, -, identifier-1 or integer-3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_35_2", "test-digest": "6bb52d2b006fdb04", "shows": ["integer", "relative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-13_18_35_4-9", "test-digest": "e4341052eea184d9", "shows": ["repeat"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["words"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["integer"], "how": "read", "reader": "sonnet"}]}

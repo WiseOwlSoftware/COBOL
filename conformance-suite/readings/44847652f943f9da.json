@@ -1,0 +1,10 @@
+{"rule-digest": "44847652f943f9da",
+ "parts": [
+  {"id": "character", "text": "leftmost character positions are truncated", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "leftmost boolean positions are truncated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_30_3-1", "test-digest": "7ca311c6480a2265", "shows": ["character"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c16_justified_spellings", "test-digest": "ccee44d5f23ffe62", "shows": ["character"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["character"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb4537_numeric_to_justified_keeps_low_digits", "test-digest": "a427948210e0abc1", "shows": ["character"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02_justified_national_and_boolean", "test-digest": "479d125263e79b35", "shows": ["boolean"], "how": "read", "reader": "sonnet"}]}

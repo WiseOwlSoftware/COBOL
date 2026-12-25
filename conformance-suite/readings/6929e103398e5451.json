@@ -1,5 +1,6 @@
 {"rule-digest": "6929e103398e5451",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "basic", "text": "basic date, T, basic time", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "formatted_date_and_time_argument_classes", "test-digest": "78a761e672b89844", "shows": ["basic"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["basic"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}

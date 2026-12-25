@@ -1,0 +1,6 @@
+{"rule-digest": "7f163f474faa5e88",
+ "parts": [
+  {"id": "value", "text": "the factorial of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_14_1-p1", "test-digest": "d998ad339b98d110", "shows": ["value", "type"], "how": "read", "reader": "opus"}]}

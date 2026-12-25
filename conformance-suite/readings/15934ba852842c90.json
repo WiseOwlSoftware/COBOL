@@ -1,0 +1,5 @@
+{"rule-digest": "15934ba852842c90",
+ "parts": [
+  {"id": "rule", "text": "TOP-LEVEL: the element the operating environment activated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_65_4-10", "test-digest": "425a669c275697db", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

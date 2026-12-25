@@ -1,0 +1,10 @@
+{"rule-digest": "af44739dd3d28913",
+ "parts": [
+  {"id": "leading", "text": "LEADING", "observable": "yes", "restricts": "no"},
+  {"id": "trailing", "text": "TRAILING", "observable": "yes", "restricts": "no"},
+  {"id": "no-sign", "text": "the words SIGN IS omitted", "observable": "yes", "restricts": "no"},
+  {"id": "separate", "text": "SEPARATE CHARACTER", "observable": "yes", "restricts": "no"},
+  {"id": "no-separate", "text": "SEPARATE CHARACTER omitted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VI_5_12_2", "test-digest": "08936901054fb2a5", "shows": ["leading", "trailing", "no-sign", "separate", "no-separate"], "how": "read", "reader": "opus"},
+  {"test": "FMT-13_18_52_2", "test-digest": "97a9cdd5e8682dca", "shows": ["leading", "trailing", "separate"], "how": "read", "reader": "opus"}]}

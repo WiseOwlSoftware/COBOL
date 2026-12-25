@@ -1,0 +1,10 @@
+{"rule-digest": "dedea5865551f6eb",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "many", "text": "more than one argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the mean of the minimum and maximum", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_26_1-p1", "test-digest": "799597bd57fe9dee", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_62_3-1", "test-digest": "dcb89a14c5b9bd69", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f37_04", "test-digest": "b2cbacce45d565dd", "shows": ["num", "many", "type", "value"], "how": "read", "reader": "sonnet"}]}

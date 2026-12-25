@@ -1,0 +1,8 @@
+{"rule-digest": "bcf2a73b5fc7c967",
+ "parts": [
+  {"id": "no-position", "text": "The operational sign is presumed to be associated with a digit position of the data item", "observable": "yes", "restricts": "no"},
+  {"id": "which", "text": "with the leading (or, respectively, trailing) digit position", "observable": "yes", "restricts": "no"},
+  {"id": "valid", "text": "The implementor defines what constitutes valid signs for data items", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.52.4 GR5", "quote": "The implementor defines what constitutes valid signs for data items"}],
+ "pairs": [
+  {"test": "sign_clause_every_subject", "test-digest": "e2b2f2cf7f5968ba", "shows": ["no-position"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sign_in_digit_position", "test-digest": "2450090bdb2cb693", "shows": ["no-position"], "how": "read", "reader": "opus"}]}

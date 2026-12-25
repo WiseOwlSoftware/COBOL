@@ -1,0 +1,6 @@
+{"rule-digest": "e32ce6a766c51838",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:14.8.12.3", "quote": "is described in 14.6.7, THROUGH phrase"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_12_3-2", "test-digest": "680b51eabfbe58ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-evaluate-through-cd-operands", "test-digest": "8714d2badd439f0f", "shows": [], "how": "read", "reader": "opus"}]}

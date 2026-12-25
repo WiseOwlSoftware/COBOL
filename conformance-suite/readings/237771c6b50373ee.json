@@ -1,0 +1,14 @@
+{"rule-digest": "237771c6b50373ee",
+ "parts": [
+  {"id": "status", "text": "the at end status is set", "observable": "yes", "restricts": "no"},
+  {"id": "phrase", "text": "AT END takes control and no USE procedure runs", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "without AT END the USE procedure runs", "observable": "yes", "restricts": "no"},
+  {"id": "optional", "text": "the same for an absent optional file", "observable": "yes", "restricts": "no"},
+  {"id": "branch", "text": "an explicit transfer of control in the AT END statement is followed", "observable": "yes", "restricts": "no"},
+  {"id": "must-use", "text": "without AT END a USE procedure must be associated with the file", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-IX_4_5_4-10", "test-digest": "efe2f90378faeaf5", "shows": ["status", "phrase", "use"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IX_4_5_3-7", "test-digest": "33b6dfa4a712ff24", "shows": ["must-use"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-SR-IX_4_5_3-7-control", "test-digest": "8376b8e4d9f1fc10", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f22_07", "test-digest": "594102630ce46dd3", "shows": ["branch"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["status", "optional"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "1fafedbe30a2b80d",
+ "parts": [
+  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_log10_format", "test-digest": "986e527bac5b0cb7", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_log10_rounded_to_a_tenth", "test-digest": "53b74a8ccd2ef6d7", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}

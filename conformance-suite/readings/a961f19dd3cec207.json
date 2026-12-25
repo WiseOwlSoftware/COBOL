@@ -1,0 +1,8 @@
+{"rule-digest": "a961f19dd3cec207",
+ "parts": [
+  {"id": "alone", "text": "PROPERTY", "observable": "yes", "restricts": "no"},
+  {"id": "no-get", "text": "WITH NO GET", "observable": "yes", "restricts": "no"},
+  {"id": "no-set", "text": "WITH NO SET", "observable": "yes", "restricts": "no"},
+  {"id": "final", "text": "IS FINAL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-13_18_42_2", "test-digest": "4b63bd615fcc5f7d", "shows": ["no-set"], "how": "read", "reader": "claude-opus-5-6"}]}

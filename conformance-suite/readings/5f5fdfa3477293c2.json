@@ -1,0 +1,5 @@
+{"rule-digest": "5f5fdfa3477293c2",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1171-report-fd-record-entry", "test-digest": "366157adfae4cd60", "shows": ["rule"], "how": "read", "reader": "opus"}]}

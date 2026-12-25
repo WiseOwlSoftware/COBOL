@@ -1,0 +1,7 @@
+{"rule-digest": "57070aabea35a003",
+ "parts": [
+  {"id": "args", "text": "argument-1 argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "locale", "text": "optional locale-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-15_51_2", "test-digest": "a273f13a498bcfb6", "shows": ["args"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_locale_compare_by_locale_name", "test-digest": "668ccfacdd279ec9", "shows": ["args", "locale"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "829d6298832b96d3",
+ "parts": [
+  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_17-p2-2", "test-digest": "c580f01407e1d04c", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_5-T22_12", "test-digest": "11b6c9bbad42adfa", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_date_of_integer_standard_form", "test-digest": "100d3d1bf8769ff2", "shows": ["int", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table21_16_type_accepted", "test-digest": "c6eeba5a84b85258", "shows": ["int", "type", "value"], "how": "read", "reader": "sonnet"}]}

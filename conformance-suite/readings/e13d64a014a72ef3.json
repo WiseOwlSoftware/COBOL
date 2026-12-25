@@ -1,0 +1,6 @@
+{"rule-digest": "e13d64a014a72ef3",
+ "parts": [
+  {"id": "rule", "text": "neither argument-1 nor argument-2 is of zero length", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb247_substitute_flat_zero_length_arg3", "test-digest": "237fc49a99dbcd4c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "substitute_arguments_of_zero_length", "test-digest": "f0f872e3446b5b99", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

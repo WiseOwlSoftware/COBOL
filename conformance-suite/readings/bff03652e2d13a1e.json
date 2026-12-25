@@ -1,0 +1,6 @@
+{"rule-digest": "bff03652e2d13a1e",
+ "parts": [
+  {"id": "rule", "text": "INTEGER-OF-BOOLEAN's function type is integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "integer_type_functions_as_arguments_of_mod", "test-digest": "5dd0a678c93e0351", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "rv_integer_functions_in_integer_position", "test-digest": "8e286a657392e555", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

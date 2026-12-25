@@ -1,0 +1,7 @@
+{"rule-digest": "3433d8e5b8f8eed9",
+ "parts": [
+  {"id": "raised", "text": "an unsupported ordering level raises EC-ORDER-NOT-SUPPORTED", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "it is fatal", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_54", "test-digest": "11bcdf006af81264", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1_5-T14_54-2", "test-digest": "b211d98cb9ad3e18", "shows": ["raised", "fatal"], "how": "read", "reader": "sonnet"}]}

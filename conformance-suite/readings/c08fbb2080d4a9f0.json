@@ -1,0 +1,9 @@
+{"rule-digest": "c08fbb2080d4a9f0",
+ "parts": [
+  {"id": "literal", "text": "SEND TO literal-1 FROM RETURNING END-SEND", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "SEND TO message-server-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "ON EXCEPTION and NOT ON EXCEPTION, alone, both and in either order", "observable": "yes", "restricts": "no"},
+  {"id": "response", "text": "SEND TO data-name-2 FROM identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "raising", "text": "RAISING EXCEPTION exception-name-1 | LAST EXCEPTION", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "FMT-14_9_38_2", "test-digest": "fb354cf6feccc4b2", "shows": ["literal", "exception"], "how": "read", "reader": "claude-opus-5-6"}]}

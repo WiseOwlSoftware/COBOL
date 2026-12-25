@@ -1,0 +1,11 @@
+{"rule-digest": "9c3bbd3f91f12b22",
+ "parts": [
+  {"id": "count-send", "text": "30 after SEND with an invalid destination count", "observable": "yes", "restricts": "no"},
+  {"id": "count-others", "text": "30 after PURGE, ENABLE OUTPUT and DISABLE OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "unknown", "text": "20 and 21 for an unknown destination, queue or source at each statement", "observable": "yes", "restricts": "no"},
+  {"id": "known", "text": "00, 10, 15, 50, 60, 65, 70, 80 need names the MCS knows; 9x is its own", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR4", "quote": "shall have been previously defined to the message control system (MCS)"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_4-TA_1", "test-digest": "b4fda5891cc84ea0", "shows": ["count-send"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["count-send", "count-others", "unknown"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_status_input", "test-digest": "edf6d588e5b2a333", "shows": ["unknown"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["unknown"], "how": "read", "reader": "sonnet"}]}

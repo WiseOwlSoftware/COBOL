@@ -1,0 +1,7 @@
+{"rule-digest": "85d2e1dd8cb28ce3",
+ "parts": [
+  {"id": "negative", "text": "the negative value in the manner of the locale", "observable": "yes", "restricts": "no"},
+  {"id": "positive", "text": "the positive value in the manner of the locale", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "edited_sign_conforms_to_the_locale", "test-digest": "b163d8e8281e9591", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_locale_picture_current", "test-digest": "61a105744ec435ac", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

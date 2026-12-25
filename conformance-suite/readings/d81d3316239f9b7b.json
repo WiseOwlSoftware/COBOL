@@ -1,0 +1,8 @@
+{"rule-digest": "d81d3316239f9b7b",
+ "parts": [
+  {"id": "identifier", "text": "MOVE identifier-1 TO implicit-record-1 and REWRITE implicit-record-1, treated as having the same description as identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "when identifier-1 references an intrinsic function, implicit-record-1 has the class, category, usage and length of the returned value", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "when literal-1 is specified, implicit-record-1 has the class, category, usage and length of literal-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": ["identifier", "literal"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "761819033ef82b50", "shows": ["identifier", "function"], "how": "read", "reader": "claude-opus-5-6"}]}

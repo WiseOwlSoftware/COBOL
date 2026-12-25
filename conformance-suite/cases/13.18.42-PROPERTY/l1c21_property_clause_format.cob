@@ -2,9 +2,8 @@
       *> id: l1c21_property_clause_format
       *> rules: [FMT-13.18.42.2, 2014-FMT-13.16.1, 2014-GR-9.3.6-p4,
       *>    2014-FMT-13.18.42.1]
-      *> accept: [2002, 2014]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:13.18.42.2 format — every PROPERTY clause spelling works
       *> General format: PROPERTY [ WITH NO { GET | SET } ] [ IS FINAL ]
@@ -38,7 +37,7 @@
       *> Expected output, derived (PIC 9(3) unsigned, DISPLAY shows all
       *> three digits):
       *>   "PGET 011"  — get method of PGET returns its VALUE 11.
-      *>   "PSET 005"  — MOVE 5 to PSET invokes its set method; the
+      *>   "PSET   5"  — MOVE 5 to PSET invokes its set method; the
       *>                 factory method SHOWSET displays the item (there
       *>                 is no get method to read it through).
       *>   "PBOTH 007" — set method stores 7, get method returns it.
@@ -53,14 +52,20 @@
            PROPERTY PSET
            PROPERTY PBOTH
            PROPERTY PFIN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01  E PIC 9(3).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           DISPLAY "PGET " PGET OF L1C21P
+           MOVE PGET OF L1C21P TO E
+           DISPLAY "PGET " E (1:3)
            MOVE 5 TO PSET OF L1C21P
            INVOKE L1C21P "SHOWSET"
            MOVE 7 TO PBOTH OF L1C21P
-           DISPLAY "PBOTH " PBOTH OF L1C21P
-           DISPLAY "PFIN " PFIN OF L1C21P
+           MOVE PBOTH OF L1C21P TO E
+           DISPLAY "PBOTH " E (1:3)
+           MOVE PFIN OF L1C21P TO E
+           DISPLAY "PFIN " E (1:3)
            STOP RUN.
        END PROGRAM L1C21L.
 

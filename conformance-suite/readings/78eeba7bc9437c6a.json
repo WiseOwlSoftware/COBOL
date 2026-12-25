@@ -1,0 +1,8 @@
+{"rule-digest": "78eeba7bc9437c6a",
+ "parts": [
+  {"id": "position", "text": "the character at that position of the national program collating sequence", "observable": "yes", "restricts": "no"},
+  {"id": "one", "text": "the value is one character", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_14-p1", "test-digest": "10271a0015f17780", "shows": ["one"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_16_4-1", "test-digest": "41b98112e55bbb0c", "shows": ["position"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_char_national_of_a_named_alphabet", "test-digest": "f28d3a27d304c1ef", "shows": ["position", "one"], "how": "read", "reader": "sonnet"}]}

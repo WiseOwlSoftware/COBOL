@@ -1,0 +1,5 @@
+{"rule-digest": "3515c6c0ab174026",
+ "parts": [
+  {"id": "rule", "text": "only the group of the USE procedure is suppressed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["rule"], "how": "read", "reader": "opus"}]}

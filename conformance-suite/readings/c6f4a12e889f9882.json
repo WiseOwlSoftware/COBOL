@@ -1,0 +1,10 @@
+{"rule-digest": "c6f4a12e889f9882",
+ "parts": [
+  {"id": "numeric", "text": "an elementary numeric item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "edited", "text": "an elementary numeric-edited item is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "any other item is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "compute-alphanumeric-receiver", "test-digest": "e07f8de80b266fdf", "shows": ["refused"], "how": "read", "reader": "opus"},
+  {"test": "compute-numeric-receiver", "test-digest": "ad16adb6e70d632e", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "compute_assigns_each_receiver", "test-digest": "0123cc8e84ede6e7", "shows": ["numeric", "edited"], "how": "read", "reader": "sonnet"},
+  {"test": "pb128_resultant_categories", "test-digest": "0221154a3b9dc1d4", "shows": [], "how": "read", "reader": "opus"}]}

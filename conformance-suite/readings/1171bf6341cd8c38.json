@@ -1,0 +1,5 @@
+{"rule-digest": "1171bf6341cd8c38",
+ "parts": [
+  {"id": "precision", "text": "the implementor specifies the precision of the value", "observable": "implementor", "restricts": "no", "clause": "§2014:15.75.2", "quote": "The implementor shall specify the precision to which this value is returned."}],
+ "pairs": [
+  {"test": "2014-RV-15_75_2-3", "test-digest": "7986a82cc89bfcd1", "shows": [], "how": "read", "reader": "sonnet"}]}

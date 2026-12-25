@@ -1,0 +1,4 @@
+{"rule-digest": "8e5deae9af274fbc",
+ "parts": [
+  {"id": "zero-length", "text": "with a sending item of length zero the statement ends at once and changes nothing", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

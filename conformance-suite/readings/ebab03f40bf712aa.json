@@ -1,0 +1,14 @@
+{"rule-digest": "ebab03f40bf712aa",
+ "parts": [
+  {"id": "alphanumeric", "text": "an alphanumeric literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national literal is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "other", "text": "a literal of another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-length", "text": "a zero-length literal is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_4_2-2", "test-digest": "b35dd8ecdf399862", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_5_2-2", "test-digest": "db911894afd33acc", "shows": ["alphanumeric", "national"], "how": "read", "reader": "sonnet"},
+  {"test": "SR-14_9_5_3-2", "test-digest": "9a7d951320393676", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "cancel-zero-length-literal", "test-digest": "637df192f3e3cb5f", "shows": ["zero-length"], "how": "read", "reader": "sonnet"},
+  {"test": "cancel_zero_length_literal_control", "test-digest": "e525d59ec827048a", "shows": ["alphanumeric"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-cancel-boolean-literal", "test-digest": "d6287a21022e7ec4", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "suite14_cancel_literal_class_control", "test-digest": "9e8fa8640acefa7d", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

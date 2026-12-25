@@ -1,0 +1,6 @@
+{"rule-digest": "845e542e005d962b",
+ "parts": [
+  {"id": "format", "text": "FUNCTION RANDOM [ ( [ argument-1 ] ) ]: without parentheses, with empty parentheses and with an argument", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_62_1", "test-digest": "edbea16ae1e7d34f", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-15_75_2", "test-digest": "f144bab581c15923", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

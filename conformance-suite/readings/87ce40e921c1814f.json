@@ -1,0 +1,12 @@
+{"rule-digest": "87ce40e921c1814f",
+ "parts": [
+  {"id": "class", "text": "argument-1 is an alphanumeric or national literal or data item; another class is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "lead-format", "text": "the leading-sign format: [+|-] digits", "observable": "yes", "restricts": "no"},
+  {"id": "trail-format", "text": "the trailing format: digits then +, -, CR or DB", "observable": "yes", "restricts": "no"},
+  {"id": "crdb-alnum", "text": "alphanumeric CR/DB in any case", "observable": "yes", "restricts": "no"},
+  {"id": "crdb-national", "text": "national argument, CR/DB in any case", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "numval-numeric-argument", "test-digest": "76d2e5db674d3219", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_signs_and_letters", "test-digest": "92a6ba2bd09a7857", "shows": ["lead-format", "trail-format", "crdb-alnum", "crdb-national"], "how": "read", "reader": "sonnet"},
+  {"test": "pb256_test_numval_leg_c_and_national", "test-digest": "68047b8db358c19b", "shows": ["crdb-national"], "how": "read", "reader": "sonnet"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["trail-format"], "how": "read", "reader": "sonnet"}]}

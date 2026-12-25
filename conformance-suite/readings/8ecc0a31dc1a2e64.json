@@ -1,0 +1,6 @@
+{"rule-digest": "8ecc0a31dc1a2e64",
+ "parts": [
+  {"id": "return", "text": "no critical error: control returns to the next executable statement after the input-output statement", "observable": "yes", "restricts": "no"},
+  {"id": "critical", "text": "the action after a critical error", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.4.8.4", "quote": "the implementor determines what action is taken"}],
+ "pairs": [
+  {"test": "pb367_use_procedure_is_the_section_85", "test-digest": "16ed2481e9162813", "shows": ["return"], "how": "read", "reader": "opus"}]}

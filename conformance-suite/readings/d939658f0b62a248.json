@@ -1,0 +1,8 @@
+{"rule-digest": "d939658f0b62a248",
+ "parts": [
+  {"id": "arithmetic", "text": "the value of the arithmetic expression is determined", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "the value of the boolean expression is determined", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_7_3-2", "test-digest": "167e33208fd716a9", "shows": ["arithmetic"], "how": "read", "reader": "opus"},
+  {"test": "boolean_ops", "test-digest": "9245c640e261d16b", "shows": ["boolean"], "how": "read", "reader": "sonnet"},
+  {"test": "g2cmp06_single_operand_standard", "test-digest": "c6ea0b1e8ce84edd", "shows": ["arithmetic"], "how": "read", "reader": "opus"}]}

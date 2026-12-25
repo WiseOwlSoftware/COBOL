@@ -1,0 +1,8 @@
+{"rule-digest": "0b2d7cbcbd84db7f",
+ "parts": [
+  {"id": "convert", "text": "the non-national argument is converted to national before comparing", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_51_4-1", "test-digest": "f00a1c57b49ff7e0", "shows": ["convert"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_85_4-3", "test-digest": "7d6ea0653a89f8e8", "shows": ["convert"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-stdcmp-argument-classes", "test-digest": "4238ea09bf0037d2", "shows": ["convert"], "how": "read", "reader": "sonnet"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["convert"], "how": "read", "reader": "sonnet"}]}

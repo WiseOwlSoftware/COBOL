@@ -1,0 +1,7 @@
+{"rule-digest": "37be29232a4f7e86",
+ "parts": [
+  {"id": "available", "text": "a successful OPEN makes the record area available", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "an external file connector has one record area in the run unit", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_27_4-5", "test-digest": "ff60285f74121b25", "shows": ["available", "external"], "how": "read", "reader": "opus"},
+  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["available"], "how": "read", "reader": "opus"}]}

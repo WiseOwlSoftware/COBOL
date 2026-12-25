@@ -1,0 +1,5 @@
+{"rule-digest": "1bb3888c8d00b599",
+ "parts": [
+  {"id": "rule", "text": "an entry with more than one SUM clause has one sum counter", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["rule"], "how": "read", "reader": "opus"}]}

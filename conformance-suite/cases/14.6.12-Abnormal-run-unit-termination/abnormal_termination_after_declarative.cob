@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: abnormal_termination_after_declarative
-      *> rules: [GR-14.6.12-p1, GR-14.6.12-p4]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.6.12-p1, GR-14.6.12-p4, 2002-GR-14.5.11-p1,
+      *>    2014-GR-14.6.11-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *> output-file: {name: KEPT.DAT, expected: abnormal_termination_after_declarative.dat}
       *>---

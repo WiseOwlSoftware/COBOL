@@ -1,0 +1,10 @@
+{"rule-digest": "f34e2791abfbedb1",
+ "parts": [
+  {"id": "digits", "text": "Z and 9", "observable": "yes", "restricts": "no"},
+  {"id": "point", "text": ". : the decimal separator of the locale, and the alignment", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "+ : signed in the manner of the locale", "observable": "yes", "restricts": "no"},
+  {"id": "unsigned", "text": "without + the item is unsigned", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "the currency string of the locale", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "locale_picture_has_the_locale_signs", "test-digest": "a77d33c4756e8ac5", "shows": ["currency"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "5f287f2a07716d83", "shows": ["digits", "sign", "unsigned"], "how": "read", "reader": "claude-opus-5-6"}]}

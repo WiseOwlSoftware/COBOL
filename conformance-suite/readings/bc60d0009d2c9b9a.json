@@ -1,0 +1,6 @@
+{"rule-digest": "bc60d0009d2c9b9a",
+ "parts": [
+  {"id": "acc", "text": "a date format accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ref", "text": "any other content refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
+ "pairs": [
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["acc"], "how": "read", "reader": "opus"}]}

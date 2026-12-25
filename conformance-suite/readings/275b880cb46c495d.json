@@ -1,0 +1,4 @@
+{"rule-digest": "275b880cb46c495d",
+ "parts": [
+  {"id": "after-existing", "text": "the records added by several file connectors follow the records that were in the file", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

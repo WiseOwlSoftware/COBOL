@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: table11_4_accepted_neighbour
-      *> rules: [SR-13.18.40.6-T11.4]
-      *> accept: {from: 2023}
+      *> rules: [SR-13.18.40.6-T11.4, 2002-SR-13.16.38.5-T12.4,
+      *>    2014-SR-13.18.40.5-T12.4]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---

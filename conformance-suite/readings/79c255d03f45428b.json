@@ -1,0 +1,9 @@
+{"rule-digest": "79c255d03f45428b",
+ "parts": [
+  {"id": "above-base", "text": "without argument-4 the comparison is not at a low level: case counts", "observable": "yes", "restricts": "no"},
+  {"id": "highest", "text": "it is the highest level of the table: variable characters count (level 4)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_85_4-1", "test-digest": "79d2b10d307de524", "shows": ["above-base"], "how": "read", "reader": "sonnet"},
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["above-base", "highest"], "how": "read", "reader": "sonnet"},
+  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "1d785c2ff79c10e1", "shows": ["above-base", "highest"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_standard_compare_order_table", "test-digest": "fe3c573f5e8df693", "shows": [], "how": "read", "reader": "sonnet"}]}

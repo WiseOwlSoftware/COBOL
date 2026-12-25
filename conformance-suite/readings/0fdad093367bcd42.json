@@ -1,0 +1,7 @@
+{"rule-digest": "0fdad093367bcd42",
+ "parts": [
+  {"id": "sending", "text": "the corresponding items within identifier-3 are sending operands", "observable": "yes", "restricts": "no"},
+  {"id": "receiving", "text": "the corresponding items within identifier-4 are receiving operands", "observable": "yes", "restricts": "no"},
+  {"id": "selection", "text": "the corresponding data items are determined according to 14.7.6", "observable": "no", "restricts": "no", "clause": "§2023:14.9.25.3", "quote": "The corresponding data items are determined according to the rules specified in 14.7.6"}],
+ "pairs": [
+  {"test": "pb6721_move_corresponding_subscripted_group_interior_redefines", "test-digest": "6b311d1799db88e7", "shows": ["sending", "receiving"], "how": "read", "reader": "opus"}]}

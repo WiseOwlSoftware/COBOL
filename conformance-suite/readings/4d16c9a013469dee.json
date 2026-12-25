@@ -1,0 +1,10 @@
+{"rule-digest": "4d16c9a013469dee",
+ "parts": [
+  {"id": "input", "text": "SORT transfers implicitly to the input procedure", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "SORT to the output procedure", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "MERGE to its output procedure", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_3-2", "test-digest": "fec39b684915a635", "shows": ["input", "output"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_3-2", "test-digest": "a1eb3ced39bc552a", "shows": ["input", "output", "merge"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c09_sort_merge_procedure_transfer", "test-digest": "65a598f469da783b", "shows": ["input", "output", "merge"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3511_sort_merge_procedure_ends_at_last_paragraph", "test-digest": "e27cd386a22940b6", "shows": ["merge"], "how": "read", "reader": "sonnet"}]}

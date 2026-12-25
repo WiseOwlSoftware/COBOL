@@ -1,0 +1,5 @@
+{"rule-digest": "88ae76192ef90f38",
+ "parts": [
+  {"id": "seconds", "text": "a numeric value of seconds past midnight", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["seconds"], "how": "read", "reader": "sonnet"}]}

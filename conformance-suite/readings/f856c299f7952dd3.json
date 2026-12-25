@@ -1,0 +1,10 @@
+{"rule-digest": "f856c299f7952dd3",
+ "parts": [
+  {"id": "format-1", "text": "the possible values in data-name-10 of format 1", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "the possible values in data-name-3 of format 2", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "the possible values in data-name-6 of format 3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_4-p1", "test-digest": "ae06b1faff38f423", "shows": ["format-1"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["format-1"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_status_input", "test-digest": "edf6d588e5b2a333", "shows": ["format-2"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_status_input_output", "test-digest": "3958afdd4e7978f7", "shows": ["format-3"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "9d18c3c3292cf41c",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "use-indexed-file-named-twice-85", "test-digest": "b8bf787174a5304b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "use-relative-file-named-twice-85", "test-digest": "1068c3edb76777c6", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "use-sequential-file-named-twice-85", "test-digest": "92efb2fca8b1b635", "shows": ["rule"], "how": "read", "reader": "opus"}]}

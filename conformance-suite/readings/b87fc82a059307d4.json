@@ -1,0 +1,10 @@
+{"rule-digest": "b87fc82a059307d4",
+ "parts": [
+  {"id": "connector", "text": "the file connector is an external file connector", "observable": "yes", "restricts": "no"},
+  {"id": "records", "text": "the data of the record description entries is external and shared by the runtime elements that describe it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["connector"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3212-external-fd-item-relative-key", "test-digest": "1d21b1c5b9f95420", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb3212-external-fd-key-invalid-key", "test-digest": "989875037dd61b15", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5003-external-fd-record-external-type", "test-digest": "d98867ff962dfd97", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7730_external_record_two_data_names", "test-digest": "ae21e47b7edaf1bc", "shows": ["records"], "how": "read", "reader": "sonnet"}]}

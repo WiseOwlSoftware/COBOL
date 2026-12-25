@@ -1,0 +1,10 @@
+{"rule-digest": "231f045f0e271c37",
+ "parts": [
+  {"id": "leading", "text": "LEADING", "observable": "yes", "restricts": "no"},
+  {"id": "trailing", "text": "TRAILING", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "neither phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-RV-15_89_3-1", "test-digest": "d109e0e2f359f084", "shows": ["leading", "trailing", "neither"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-trim-leading-and-trailing", "test-digest": "33dca70ed6a661fc", "shows": ["leading", "trailing"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14-trim-no-argument", "test-digest": "7c5fc4f7df559f83", "shows": ["neither"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_trim_formats", "test-digest": "45a280bc6a4ac227", "shows": ["leading", "trailing", "neither"], "how": "read", "reader": "sonnet"}]}

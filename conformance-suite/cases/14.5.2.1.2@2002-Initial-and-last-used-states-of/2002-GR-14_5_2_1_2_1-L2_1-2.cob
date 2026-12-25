@@ -4,7 +4,6 @@
       *> accept: [2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.5.2.1.2.1 GRL2.1 (Initial and last-used states of
       *> data). An output test: the program must translate and run at
@@ -27,7 +26,7 @@
        CD CD-OUT FOR OUTPUT.
        01 CDO-REC.
           05 CDO-X PIC XX VALUE "CD".
-          05 CDO-N PIC 99 VALUE 42.
+          05 CDO-N PIC XX VALUE "42".
           05 CDO-REST PIC X(19).
        PROCEDURE DIVISION.
            DISPLAY WS-A " " LS-A " " CDO-X " " CDO-N

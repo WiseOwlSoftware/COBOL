@@ -1,0 +1,7 @@
+{"rule-digest": "732d14366a3da0c6",
+ "parts": [
+  {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-B_3_1-T1_41", "test-digest": "518179a4c6d81cd0", "shows": ["ends"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "user_words_of_the_georgian_row", "test-digest": "3f49757d7e45817f", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}

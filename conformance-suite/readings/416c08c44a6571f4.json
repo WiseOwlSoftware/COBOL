@@ -1,0 +1,12 @@
+{"rule-digest": "416c08c44a6571f4",
+ "parts": [
+  {"id": "applies", "text": "segmentation can be applied to a program with the statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-independent", "text": "a, a statement outside an independent segment: the procedures lie in non-independent segments or in one independent segment", "observable": "yes", "restricts": "yes"},
+  {"id": "independent", "text": "b, a statement in an independent segment: the procedures lie in non-independent segments or in the same segment", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-XI_4_4_4-14", "test-digest": "a151206a874140d4", "shows": ["applies"], "how": "read", "reader": "opus"},
+  {"test": "e85-sort-proc-other-independent-segment", "test-digest": "bc6cfd1539bce8d5", "shows": ["independent"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-sort-proc-other-independent-segment-control", "test-digest": "226f46dc83a10b39", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "e85-sort-procs-two-independent-segments", "test-digest": "41118b2c58eaea4a", "shows": ["not-independent"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-sort-procs-two-independent-segments-control", "test-digest": "4a148a4f5a017f77", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb5924-seg-sort-procs-one-independent-85", "test-digest": "e5d7a2a116d268d8", "shows": ["applies"], "how": "read", "reader": "opus"}]}

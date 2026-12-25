@@ -1,0 +1,6 @@
+{"rule-digest": "1f0b5dd709a2845a",
+ "parts": [
+  {"id": "terminates", "text": "CLOSE ends the processing of the file", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "with LOCK the file is locked", "observable": "yes", "restricts": "no"},
+  {"id": "rewind", "text": "rewinding and removal, on media that have them", "observable": "no", "restricts": "no", "clause": "§1985:VII.4.2.1 p1", "quote": "with optional rewind and/or lock or removal where applicable"}],
+ "pairs": []}

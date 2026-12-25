@@ -1,0 +1,5 @@
+{"rule-digest": "449db5e4aa24c20d",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
+ "pairs": [
+  {"test": "format_roundtrip_bit", "test-digest": "02bdc8681bc615d8", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,4 @@
+{"rule-digest": "80ee9473a8637928",
+ "parts": [
+  {"id": "rule", "text": "under standard-binary arithmetic only", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
+ "pairs": []}

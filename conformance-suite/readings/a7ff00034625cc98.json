@@ -1,0 +1,6 @@
+{"rule-digest": "a7ff00034625cc98",
+ "parts": [
+  {"id": "rule", "text": "USAGE is accepted on a group and on its subordinate items", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XIII_3_21_3-2", "test-digest": "c88252d253c0b9c1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f10_02", "test-digest": "3d6c9bdcdb903cc0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

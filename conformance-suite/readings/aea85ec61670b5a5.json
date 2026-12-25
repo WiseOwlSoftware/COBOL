@@ -1,0 +1,6 @@
+{"rule-digest": "aea85ec61670b5a5",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "but can be any coded character set"}],
+ "pairs": [
+  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "convert_one_set_of_valid_characters", "test-digest": "fe13f7f3f10265c8", "shows": [], "how": "read", "reader": "opus"}]}

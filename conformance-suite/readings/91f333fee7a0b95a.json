@@ -1,0 +1,4 @@
+{"rule-digest": "91f333fee7a0b95a",
+ "parts": [
+  {"id": "mixed", "text": "one USE statement may cover files of different organization or access", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

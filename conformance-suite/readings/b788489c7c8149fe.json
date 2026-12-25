@@ -1,0 +1,11 @@
+{"rule-digest": "b788489c7c8149fe",
+ "parts": [
+  {"id": "reserved", "text": "the words unique to the communication facility are reserved", "observable": "yes", "restricts": "yes"},
+  {"id": "references", "text": "the list of clauses that refer to the communication facility", "observable": "no", "restricts": "no", "clause": "§2002:A", "quote": "Communications facility entities that are contained elsewhere in the standard are as follows"}],
+ "pairs": [
+  {"test": "communication_word_cd_as_a_data_name", "test-digest": "53371f98710dc85f", "shows": ["reserved"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_word_enable_as_a_data_name", "test-digest": "3e1a8ebdcbc34627", "shows": ["reserved"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_word_message_as_a_data_name", "test-digest": "28d7ef8ef0570563", "shows": ["reserved"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_word_receive_as_a_data_name", "test-digest": "b4d2fce242147ed9", "shows": ["reserved"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_word_sub_queue_1_as_a_data_name", "test-digest": "27b4eefaab86ac0e", "shows": ["reserved"], "how": "read", "reader": "sonnet"},
+  {"test": "communication_word_text_as_a_data_name", "test-digest": "6a7c7e033c72a0fa", "shows": ["reserved"], "how": "read", "reader": "sonnet"}]}

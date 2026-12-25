@@ -1,0 +1,5 @@
+{"rule-digest": "ed12d3bd2eadd50b",
+ "parts": [
+  {"id": "format", "text": "FUNCTION ORD ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ord_and_char_positions_by_program_alphabet", "test-digest": "df8744249e9bb412", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

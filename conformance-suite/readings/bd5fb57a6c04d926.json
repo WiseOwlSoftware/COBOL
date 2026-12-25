@@ -1,0 +1,10 @@
+{"rule-digest": "bd5fb57a6c04d926",
+ "parts": [
+  {"id": "search", "text": "SEARCH ALL uses the key order", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "SORT of a table without KEY uses the keys", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "several keys in descending order of significance", "observable": "yes", "restricts": "no"},
+  {"id": "descending", "text": "DESCENDING", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_36_3-3", "test-digest": "bcf9478f58101176", "shows": ["search", "sort"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["search", "sort", "several", "descending"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["sort", "several", "descending"], "how": "read", "reader": "claude-opus-5-6"}]}

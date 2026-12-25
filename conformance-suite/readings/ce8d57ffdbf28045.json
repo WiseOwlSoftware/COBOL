@@ -1,0 +1,6 @@
+{"rule-digest": "ce8d57ffdbf28045",
+ "parts": [
+  {"id": "position", "text": "the position is that of the first record of a sequential file", "observable": "yes", "restricts": "no"},
+  {"id": "empty", "text": "no record: status 23 and the invalid key condition", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_41_4-20", "test-digest": "5d678878551f4c82", "shows": ["empty"], "how": "read", "reader": "claude-opus-5-6"}]}

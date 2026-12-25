@@ -1,0 +1,6 @@
+{"rule-digest": "e04efe7af80ddf68",
+ "parts": [
+  {"id": "status", "text": "the statement updates data-name-10", "observable": "yes", "restricts": "no"},
+  {"id": "count", "text": "the statement updates data-name-11 with the number of messages", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR4", "quote": "shall have been previously defined to the message control system (MCS)"}],
+ "pairs": [
+  {"test": "2002-GR-A_1_2_3-8-only-receive", "test-digest": "08705ae2c84ad992", "shows": ["status"], "how": "read", "reader": "claude-opus-5-6"}]}

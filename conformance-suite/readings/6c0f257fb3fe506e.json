@@ -1,0 +1,5 @@
+{"rule-digest": "6c0f257fb3fe506e",
+ "parts": [
+  {"id": "implied", "text": "the GROUP-USAGE clause of a group that contains data-name-1, for a subject that is a group", "observable": "no", "restricts": "no", "clause": "§2002:13.16.47.2", "quote": "Data-name-1 shall reference an elementary item or a level 1 group item"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_47_3-4", "test-digest": "658215ba2a3a2a07", "shows": [], "how": "read", "reader": "opus"}]}

@@ -68,6 +68,44 @@ public class ExternalTableTests
         t.Describe("B", "F", File(), ExternalChecks.DataMismatch);   // no throw
     }
 
+    /// <summary>The one table of the conditions (<see cref="ExternalFileDescriptor.ConditionsOf"/>), item by item: §2023:14.8.4.4 (every item of §2023:12.4.5.3 GR1, the presence of a
+    /// FILE STATUS or RELATIVE KEY clause included) is EC-EXTERNAL-FILE-MISMATCH, §2023:14.8.4.2 (items of other storage) EC-EXTERNAL-DATA-MISMATCH; two items of other storage are both.</summary>
+    [Theory]
+    [InlineData("entry", ExternalChecks.FileMismatch)]
+    [InlineData("delimiter", ExternalChecks.FileMismatch)]
+    [InlineData("status in one", ExternalChecks.FileMismatch)]
+    [InlineData("key in one", ExternalChecks.FileMismatch)]
+    [InlineData("status differs", ExternalChecks.FileMismatch | ExternalChecks.DataMismatch)]
+    [InlineData("key differs", ExternalChecks.FileMismatch | ExternalChecks.DataMismatch)]
+    [InlineData("status not external in one", ExternalChecks.FileMismatch | ExternalChecks.DataMismatch)]
+    [InlineData("linage differs", ExternalChecks.DataMismatch)]
+    [InlineData("the same", ExternalChecks.None)]
+    public void EachDifference_IsTheConditionOfItsRule(string difference, ExternalChecks expected)
+    {
+        var full = new ExternalFileDescriptor("2:S1|0|2", "2:K1|0|2", "7:2:L1|0|2;", "F", "STANDARD-1");
+        var other = difference switch
+        {
+            "entry" => full with { SelectFingerprint = "G" },
+            "delimiter" => full with { RecordDelimiter = "BINARY-SEQUENTIAL" },
+            "status in one" => full with { FileStatusRef = null },
+            "key in one" => full with { RelativeKeyRef = null },
+            "status differs" => full with { FileStatusRef = "2:S2|0|2" },
+            "key differs" => full with { RelativeKeyRef = "2:K2|0|2" },
+            "status not external in one" => full with { FileStatusRef = ExternalFileDescriptor.NotExternal, NonExternalItem = true },
+            "linage differs" => full with { LinageRef = "3:=10;" },
+            _ => full with { },
+        };
+        Assert.Equal(expected, full.Violated(other));
+        Assert.Equal(expected, other.Violated(full));
+        foreach (var (gate, name) in new[] { (ExternalChecks.DataMismatch, "EC-EXTERNAL-DATA-MISMATCH"), (ExternalChecks.FileMismatch, "EC-EXTERNAL-FILE-MISMATCH") })
+        {
+            var t = new ExternalTable();
+            t.Describe("A", "F", full, gate);
+            if ((expected & gate) == 0) t.Describe("B", "F", other, gate);   // no throw: the difference is not this condition
+            else Assert.Equal(name, Assert.Throws<CobolCallException>(() => t.Describe("B", "F", other, gate)).EcName);
+        }
+    }
+
     [Fact]   // §2023:13.18.22.4 GR6 compares the byte count of records that define one; a null count (a variable-length
     public void FixedRecordsOfDifferentSize_RaiseFormatConflict_VariableLengthRecordsDoNot()   // record) defines none and agrees.
     {

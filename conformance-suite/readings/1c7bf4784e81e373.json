@@ -1,0 +1,6 @@
+{"rule-digest": "1c7bf4784e81e373",
+ "parts": [
+  {"id": "else", "text": "ELSE matches the nearest preceding IF not yet matched and not terminated", "observable": "yes", "restricts": "no"},
+  {"id": "endif", "text": "END-IF matches the nearest preceding unterminated IF", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["else", "endif"], "how": "read", "reader": "sonnet"}]}

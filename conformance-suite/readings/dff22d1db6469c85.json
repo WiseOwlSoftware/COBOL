@@ -1,0 +1,10 @@
+{"rule-digest": "dff22d1db6469c85",
+ "parts": [
+  {"id": "accept", "text": "a positive nonzero integer argument-2 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "excl", "text": "zero or a negative value is rejected at execution", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "a source program that writes a zero or negative argument-2 is not permitted", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "argument_values_excluded_from_2002", "test-digest": "08e14c3e89777d40", "shows": ["accept", "excl"], "how": "read", "reader": "sonnet"},
+  {"test": "boolean-of-integer-argument-2-not-an-integer", "test-digest": "79298824df2676c1", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-boolean-of-integer-arguments", "test-digest": "e3753d18b36db6c3", "shows": ["accept"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_boolean_wide", "test-digest": "014ccc272bc13d52", "shows": ["accept"], "how": "read", "reader": "sonnet"}]}

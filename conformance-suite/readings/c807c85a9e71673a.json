@@ -1,0 +1,5 @@
+{"rule-digest": "c807c85a9e71673a",
+ "parts": [
+  {"id": "rule", "text": "after CLOSE the file is not in the open mode", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb6888-report-close-forms-85", "test-digest": "89d541fdd8a4011b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

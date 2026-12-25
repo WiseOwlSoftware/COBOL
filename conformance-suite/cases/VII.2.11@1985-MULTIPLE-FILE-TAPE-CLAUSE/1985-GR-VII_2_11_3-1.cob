@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-GR-VII_2_11_3-1
-      *> rules: [1985-GR-VII.2.11.3-1, 1985-GR-VII.2.11.1-p1]
+      *> rules: [1985-GR-VII.2.11.3-1, 1985-GR-VII.2.11.1-p1,
+      *>     1985-FMT-VII.2.11.2]
       *> accept: [85]
       *> requires: [multiple-file-tape-removed-2002]
       *> source-format: fixed

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c08_nonfatal_enabled_no_handler
       *> rules: [GR-14.6.13.1.4-4, 2014-GR-14.6.12.1.3-p1,
-      *>    2014-GR-14.6.12.1.3-3]
+      *>    2014-GR-14.6.12.1.3-3, 2002-GR-14.5.12.1.3-3]
       *> accept: [2002, 2014]
       *> requires: [A.3-46]
       *> source-format: fixed

@@ -1,0 +1,9 @@
+{"rule-digest": "7b54570d7cd6f45e",
+ "parts": [
+  {"id": "words", "text": "VALIDATE-STATUS and VAL-STATUS", "observable": "yes", "restricts": "no"},
+  {"id": "sender", "text": "identifier-1 and literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "error", "text": "WHEN ERROR and WHEN NO ERROR", "observable": "yes", "restricts": "no"},
+  {"id": "on", "text": "the ON phrase: FORMAT, CONTENT, RELATION, one or more of them, or omitted", "observable": "yes", "restricts": "no"},
+  {"id": "for", "text": "FOR identifier-2, once and repeated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["words", "sender", "error", "on"], "how": "read", "reader": "opus"}]}

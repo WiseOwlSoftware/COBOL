@@ -1,0 +1,8 @@
+{"rule-digest": "f7f920f3914f35fc",
+ "parts": [
+  {"id": "rule", "text": "the record is released to the sort", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2rel01_release_from_senders_2002", "test-digest": "e196ae3fcc18878e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g85_f27_02", "test-digest": "e678acd08be3cda1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb348_from_into_move_rules_2014", "test-digest": "9a675799bed95886", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

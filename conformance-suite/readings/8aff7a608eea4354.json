@@ -1,0 +1,5 @@
+{"rule-digest": "8aff7a608eea4354",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "l1-delete-record-sequential-organization", "test-digest": "56774df144ec8d34", "shows": ["rule"], "how": "read", "reader": "opus"}]}

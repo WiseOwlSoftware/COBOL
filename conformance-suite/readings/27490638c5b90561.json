@@ -1,0 +1,8 @@
+{"rule-digest": "27490638c5b90561",
+ "parts": [
+  {"id": "zero", "text": "0 for a valid Julian date", "observable": "yes", "restricts": "no"},
+  {"id": "field", "text": "otherwise identifies the subfield in error", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_69", "test-digest": "7627e860534f183d", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["zero", "field"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["field"], "how": "read", "reader": "sonnet"}]}

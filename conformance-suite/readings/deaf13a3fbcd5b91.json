@@ -1,0 +1,7 @@
+{"rule-digest": "deaf13a3fbcd5b91",
+ "parts": [
+  {"id": "name", "text": "EC-FUNCTION is a level-2 exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "covers", "text": "EC-FUNCTION covers the level-3 exception conditions of its group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-14_6_12_1_5-T14_30", "test-digest": "35ba24b3d81a3e1b", "shows": ["name", "covers"], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "covers"], "how": "read", "reader": "sonnet"}]}

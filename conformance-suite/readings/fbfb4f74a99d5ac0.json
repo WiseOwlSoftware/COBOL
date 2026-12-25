@@ -1,0 +1,6 @@
+{"rule-digest": "fbfb4f74a99d5ac0",
+ "parts": [
+  {"id": "secs", "text": "the MSCS keeps trying to get the resource during the timeout of expression-2 seconds", "observable": "yes", "restricts": "no"},
+  {"id": "store", "text": "precision, maximum and retry frequency", "observable": "implementor", "restricts": "no", "clause": "§2002:14.6.8.2", "quote": "The implementor shall specify the value of m"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_8_2-2", "test-digest": "2c2489648673f99e", "shows": [], "how": "read", "reader": "sonnet"}]}

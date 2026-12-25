@@ -1,0 +1,13 @@
+{"rule-digest": "40f88915c2f0bc0e",
+ "parts": [
+  {"id": "anum", "text": "alphabetic or alphanumeric argument-1 and argument-2 are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "ord", "text": "argument-3, an ordering, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "level", "text": "argument-4, a comparison level, is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the character indicating the result of the comparison", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_5-T22_64-legal", "test-digest": "34be1ab43954f94c", "shows": ["anum"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_85_3-1", "test-digest": "311f4fe4341b1a2f", "shows": ["anum", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "AR-15_85_3-5", "test-digest": "b8bc9a8b5f0dee51", "shows": ["anum", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_85_4-3", "test-digest": "7d6ea0653a89f8e8", "shows": ["anum", "nat", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "standard_compare_by_class_table_and_level", "test-digest": "6828d4b5038a3147", "shows": ["anum", "nat", "ord", "level", "value"], "how": "read", "reader": "sonnet"}]}

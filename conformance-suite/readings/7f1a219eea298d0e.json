@@ -1,0 +1,7 @@
+{"rule-digest": "7f1a219eea298d0e",
+ "parts": [
+  {"id": "first", "text": "the page heading is the first group of each page", "observable": "yes", "restricts": "no"},
+  {"id": "alone", "text": "not on a page with only a report heading or only a report footing", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "after a report heading on the same page it is the second group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf35_05", "test-digest": "7ec082503c1a92ce", "shows": ["first", "alone", "after"], "how": "read", "reader": "opus"}]}

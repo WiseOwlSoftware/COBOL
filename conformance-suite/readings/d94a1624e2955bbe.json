@@ -1,0 +1,12 @@
+{"rule-digest": "d94a1624e2955bbe",
+ "parts": [
+  {"id": "words", "text": "COLUMN, COL, COLUMNS, COLS with NUMBER or NUMBERS, IS or ARE", "observable": "yes", "restricts": "no"},
+  {"id": "alignment", "text": "LEFT, CENTER, RIGHT, and none", "observable": "yes", "restricts": "no"},
+  {"id": "operands", "text": "integer-1, PLUS or + integer-2, repeated", "observable": "yes", "restricts": "no"},
+  {"id": "screen", "text": "format 2: PLUS, +, MINUS, -, identifier-1 or integer-3", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_14_3-15", "test-digest": "737ff3b0019bfcf6", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-13_18_14_2", "test-digest": "383d2ede9dd6373a", "shows": ["alignment"], "how": "read", "reader": "opus"},
+  {"test": "column_placement_every_operand", "test-digest": "2fdabca0dadf67a5", "shows": ["words", "alignment", "operands"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1221_report_keyword_prefixes", "test-digest": "6da50448a3bdcfa8", "shows": ["words", "alignment"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["words"], "how": "read", "reader": "sonnet"}]}

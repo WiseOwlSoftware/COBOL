@@ -1,0 +1,4 @@
+{"rule-digest": "6042cf67369e532f",
+ "parts": [
+  {"id": "share", "text": "all data records of the file share one area", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c37_write_same_record_area
-      *> rules: [GR-14.9.51.4-4, GR-14.9.51.4-9, 2014-GR-14.9.47.3-7]
+      *> rules: [GR-14.9.51.4-4, GR-14.9.51.4-9, 2014-GR-14.9.47.3-7,
+      *>    2002-GR-14.8.47.3-6]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

@@ -1,0 +1,13 @@
+{"rule-digest": "20186599e7a523bc",
+ "parts": [
+  {"id": "raised", "text": "the applicable statement is the one that raised the exception", "observable": "yes", "restricts": "no"},
+  {"id": "prop", "text": "for a propagated exception it is the CALL, INVOKE or function reference", "observable": "yes", "restricts": "no"},
+  {"id": "lowest", "text": "the lowest-level statement, not the containing one", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "after a PERFORM of the declarative control goes after its terminating procedure", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_31_3-2", "test-digest": "6d654cb6ecceefe0", "shows": ["raised", "lowest"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7601_resume_next_before_reporting", "test-digest": "490917ef0d8f9561", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7601_resume_next_before_reporting_method", "test-digest": "e284309b3a31a9ad", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7601_terminate_series_resume", "test-digest": "abc539ee454eb7aa", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["raised", "lowest"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_resume_next_after_a_call_and_after_a_perform", "test-digest": "a1dd5fa410f80629", "shows": ["prop", "perform"], "how": "read", "reader": "sonnet"}]}

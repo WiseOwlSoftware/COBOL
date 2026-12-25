@@ -1,0 +1,5 @@
+{"rule-digest": "4648c055dc52ca40",
+ "parts": [
+  {"id": "rule", "text": "GENERATE data-name processes and presents the named detail group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_f29_05", "test-digest": "63db294bb8e0e681", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "76412daeaf7c18ed",
+ "parts": [
+  {"id": "rule", "text": "the literal is in the first two character positions of each logical record", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_3_6_4-1", "test-digest": "af2da817e63eeaaa", "shows": ["rule"], "how": "read", "reader": "opus"}]}

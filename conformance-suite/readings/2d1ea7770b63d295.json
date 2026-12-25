@@ -1,0 +1,5 @@
+{"rule-digest": "2d1ea7770b63d295",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2002:A", "quote": "The communications facility is an optional element in this International Standard"}],
+ "pairs": [
+  {"test": "2002-GR-A-p2-2", "test-digest": "cae022f826df8012", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

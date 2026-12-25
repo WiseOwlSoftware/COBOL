@@ -1,0 +1,8 @@
+{"rule-digest": "07e93a7adf41d72f",
+ "parts": [
+  {"id": "reel", "text": "REEL and UNIT, with FOR REMOVAL", "observable": "yes", "restricts": "no"},
+  {"id": "rewind", "text": "WITH NO REWIND", "observable": "yes", "restricts": "no"},
+  {"id": "lock", "text": "WITH LOCK", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "several file-names, each with its phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb7031_statement_optional_words_omitted_85", "test-digest": "57550973ac1626c4", "shows": ["lock"], "how": "read", "reader": "opus"}]}

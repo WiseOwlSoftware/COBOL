@@ -1,0 +1,6 @@
+{"rule-digest": "f4375a28b0f6ecfc",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-13_4_4_2-1", "test-digest": "926d7c2761f0bbbe", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "sd-without-a-file-control-entry", "test-digest": "b65c71a95af5991a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

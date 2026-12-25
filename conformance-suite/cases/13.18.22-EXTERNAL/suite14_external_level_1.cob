@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_external_level_1
       *> rules: [SR-13.18.22.3-1, 2014-SR-13.18.22.2-1,
-      *>    2002-SR-13.16.20.2-1]
+      *>    2002-SR-13.16.20.2-1, FMT-13.18.22.2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

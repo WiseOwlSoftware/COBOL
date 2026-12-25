@@ -1,0 +1,9 @@
+{"rule-digest": "f23ad1e1d6b570ee",
+ "parts": [
+  {"id": "absolute", "text": "a) absolute", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "b) relative with a PAGE clause", "observable": "yes", "restricts": "no"},
+  {"id": "nonprintable", "text": "c) not presented", "observable": "yes", "restricts": "no"},
+  {"id": "unpaged", "text": "d) no PAGE clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["absolute", "relative", "nonprintable", "unpaged"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb5853_unpaged_report_heading_line_zero_85", "test-digest": "034a967aca5d1b7b", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"}]}

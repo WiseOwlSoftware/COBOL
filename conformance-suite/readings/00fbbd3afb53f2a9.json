@@ -1,0 +1,6 @@
+{"rule-digest": "00fbbd3afb53f2a9",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_2_2-8", "test-digest": "bd82d445b19ffc61", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "use-eo-class-not-in-repository", "test-digest": "b1db75dce5815f8f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

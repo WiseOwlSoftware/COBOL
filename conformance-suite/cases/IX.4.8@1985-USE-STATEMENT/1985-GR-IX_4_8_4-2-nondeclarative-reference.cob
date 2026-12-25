@@ -4,7 +4,6 @@
       *> flag: {kind: syntax, at: [85], why: "the reference to a nondeclarative procedure is found from the names of the program alone"}
       *> control: 1985-GR-IX_4_8_4-2
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §1985:IX.4.8.4 GR2: "Within a declarative procedure, there must be no
       *> reference to any nondeclarative procedures." The line whose

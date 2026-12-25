@@ -1,0 +1,5 @@
+{"rule-digest": "de79f581c1f7a06e",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2002:14.8.25.3", "quote": "Additional rules and explanations relative to this statement are given in"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_25_3-4", "test-digest": "81d3f2501549cf41", "shows": [], "how": "read", "reader": "opus"}]}

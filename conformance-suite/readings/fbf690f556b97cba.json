@@ -1,0 +1,10 @@
+{"rule-digest": "fbf690f556b97cba",
+ "parts": [
+  {"id": "identifier-by", "text": "format 1 with identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "literal-by", "text": "format 1 with literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "receivers", "text": "format 1 with several receivers", "observable": "yes", "restricts": "no"},
+  {"id": "rounded", "text": "format 1 with the rounded-phrase", "observable": "yes", "restricts": "no"},
+  {"id": "size-error", "text": "ON SIZE ERROR and NOT ON SIZE ERROR, in either order, and END-MULTIPLY", "observable": "yes", "restricts": "no"},
+  {"id": "giving", "text": "format 2 with identifiers and literals, several receivers and the rounded-phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["literal-by", "size-error"], "how": "read", "reader": "opus"}]}

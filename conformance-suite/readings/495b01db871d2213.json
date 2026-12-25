@@ -1,0 +1,11 @@
+{"rule-digest": "495b01db871d2213",
+ "parts": [
+  {"id": "exec", "text": "the SIZE ERROR statement is executed and NOT SIZE ERROR ignored", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "it is executed after all implied statements are completed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_6_26_4-5", "test-digest": "0070b0e77dbe01d6", "shows": ["exec"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VI_6_4_2-3", "test-digest": "2f94b3f12e4734d5", "shows": ["exec", "after"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "06632650e7e375d8", "shows": ["exec", "after"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf15_03", "test-digest": "c65e4dccbe320c8e", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["exec"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7030_add_size_error_forms_85", "test-digest": "4d079829e95857bd", "shows": ["exec"], "how": "read", "reader": "sonnet"}]}

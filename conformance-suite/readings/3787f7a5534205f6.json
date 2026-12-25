@@ -1,0 +1,6 @@
+{"rule-digest": "3787f7a5534205f6",
+ "parts": [
+  {"id": "approx", "text": "native arithmetic returns an approximation of the expression's value", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-FMT-15_79_1-legal", "test-digest": "eb378fcb4b1d9473", "shows": ["approx"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-RV-15_3_1-p5", "test-digest": "339f58e270414521", "shows": ["approx"], "how": "read", "reader": "sonnet"}]}

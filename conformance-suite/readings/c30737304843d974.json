@@ -1,0 +1,11 @@
+{"rule-digest": "c30737304843d974",
+ "parts": [
+  {"id": "column", "text": "a) an entry with COLUMN", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "b) a group of COLUMN entries", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "c) an entry with LINE", "observable": "yes", "restricts": "no"},
+  {"id": "lines", "text": "d) a group of LINE entries", "observable": "yes", "restricts": "no"},
+  {"id": "no-step-line", "text": "without STEP the relative LINE numbers", "observable": "yes", "restricts": "no"},
+  {"id": "no-step-column", "text": "without STEP the relative COLUMN numbers", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["column", "group", "line", "lines", "no-step-line", "no-step-column"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_report_step_intervals", "test-digest": "c4afb019b89f7bfc", "shows": ["line", "lines", "no-step-line"], "how": "read", "reader": "claude-opus-5-6"}]}

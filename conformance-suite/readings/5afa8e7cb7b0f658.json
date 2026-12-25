@@ -1,0 +1,9 @@
+{"rule-digest": "5afa8e7cb7b0f658",
+ "parts": [
+  {"id": "only", "text": "in the linkage section a VALUE clause does not set the item when the program is called", "observable": "yes", "restricts": "no"},
+  {"id": "initialize", "text": "it takes effect during an explicit INITIALIZE statement", "observable": "yes", "restricts": "no"},
+  {"id": "implicit", "text": "and during an implicit one", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g2-lk-value-implicit-initialize", "test-digest": "841d33222d410af0", "shows": ["initialize", "implicit"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-linkage-initialize", "test-digest": "c418a9b7d54f393a", "shows": ["only", "initialize"], "how": "read", "reader": "opus"},
+  {"test": "pb4305_value_in_linkage_2002", "test-digest": "3ecc176b07c5e95f", "shows": ["only"], "how": "read", "reader": "opus"}]}

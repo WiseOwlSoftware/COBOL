@@ -1,0 +1,10 @@
+{"rule-digest": "7bf1a083c21f652f",
+ "parts": [
+  {"id": "sequential", "text": "READ makes the next logical record available", "observable": "yes", "restricts": "no"},
+  {"id": "random", "text": "READ makes the specified record available", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_8_29-p1", "test-digest": "8147943095092e20", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_4_5_3-7", "test-digest": "a342fd543c398c86", "shows": ["random"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_30_3-6", "test-digest": "b60bca8f54777c00", "shows": ["random"], "how": "read", "reader": "opus"},
+  {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["random"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_indexed_seq_walk", "test-digest": "0b143008f80d0dba", "shows": ["sequential"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "63bcba0109864cc5",
+ "parts": [
+  {"id": "absolute", "text": "a) an absolute LINE gives integer-1", "observable": "yes", "restricts": "no"},
+  {"id": "relative", "text": "b) a relative LINE adds integer-2 to LINE-COUNTER", "observable": "yes", "restricts": "no"},
+  {"id": "blank", "text": "unoccupied lines are blank", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_33_3-7", "test-digest": "4d7e61db7cf10ff3", "shows": ["relative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "GR-13_18_35_4-7", "test-digest": "dd95192873e485b3", "shows": ["absolute", "relative"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "multiple_line_clause_and_page_fit", "test-digest": "124d6d75360d57ac", "shows": ["absolute"], "how": "read", "reader": "sonnet"},
+  {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": ["blank"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,0 +1,10 @@
+{"rule-digest": "6e96f96b119ecf1a",
+ "parts": [
+  {"id": "unaffected", "text": "the file is not affected", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status tells the condition", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "if enabled, the EC-I-O exception condition of the status exists", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "with an applicable WHEN phrase of an exception-checking PERFORM no USE declarative is executed", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "otherwise the applicable USE procedure is executed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1515_io_status_07_open_close_only_2023", "test-digest": "da4745433eda66f4", "shows": ["unaffected", "status", "use"], "how": "read", "reader": "opus"},
+  {"test": "pb4546_resume_next_statement", "test-digest": "b88bc8a8b664dff7", "shows": ["status", "use"], "how": "read", "reader": "opus"}]}

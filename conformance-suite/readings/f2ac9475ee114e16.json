@@ -1,0 +1,4 @@
+{"rule-digest": "f2ac9475ee114e16",
+ "parts": [
+  {"id": "same", "text": "the alternate keys are those of the created file", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
+ "pairs": []}

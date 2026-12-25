@@ -1,0 +1,11 @@
+{"rule-digest": "76bcfc747fffc8fa",
+ "parts": [
+  {"id": "sequence", "text": "an improper sequence of operations gives a status whose first digit is 4", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "the violation of a limit defined by the user gives such a status", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_1_3_4-5", "test-digest": "6c2e74a66ef9c828", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_1_3_5-4", "test-digest": "d69556cf731766cc", "shows": ["sequence"], "how": "read", "reader": "opus"},
+  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb1190_varying_advancing_bounds-max-indexed-use-85", "test-digest": "43e5aaf1fc3a78d9", "shows": ["limit"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": ["limit"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["limit"], "how": "read", "reader": "sonnet"}]}

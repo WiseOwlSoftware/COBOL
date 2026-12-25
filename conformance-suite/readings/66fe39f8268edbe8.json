@@ -1,0 +1,7 @@
+{"rule-digest": "66fe39f8268edbe8",
+ "parts": [
+  {"id": "found", "text": "the record whose key equals the content of the key item is made available", "observable": "yes", "restricts": "no"},
+  {"id": "duplicate", "text": "of records with the same alternate key, the first that was released", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "without such a record the invalid key condition exists", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_rewrite_alt_key_order", "test-digest": "16993ec30c6a0c9c", "shows": ["found"], "how": "read", "reader": "opus"}]}

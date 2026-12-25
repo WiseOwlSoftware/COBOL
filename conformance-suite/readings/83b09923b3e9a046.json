@@ -1,0 +1,4 @@
+{"rule-digest": "83b09923b3e9a046",
+ "parts": [
+  {"id": "same", "text": "SAME AREA and SAME RECORD AREA for two or more files", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

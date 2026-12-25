@@ -1,0 +1,5 @@
+{"rule-digest": "5a6c0648c0041503",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb512-justified-on-a-group", "test-digest": "699d0ecbd4d3c7f9", "shows": ["rule"], "how": "read", "reader": "opus"}]}

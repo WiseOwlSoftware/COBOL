@@ -1,0 +1,7 @@
+{"rule-digest": "a93ac88d0f13749f",
+ "parts": [
+  {"id": "storage", "text": "SELECT WHEN clauses in the working-storage section, local-storage section, or the linkage section have no effect", "observable": "yes", "restricts": "no"},
+  {"id": "file", "text": "SELECT WHEN clauses in the file section have no effect for statements other than READ statements, REWRITE statements with the FILE phrase, and WRITE statements with the FILE phrase", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-13_18_51_3-2", "test-digest": "e77863e8880c3c00", "shows": ["storage"], "how": "read", "reader": "opus"},
+  {"test": "pb6276-method-select-when-own-condition-name", "test-digest": "4f989b3a78a6aec5", "shows": [], "how": "read", "reader": "opus"}]}

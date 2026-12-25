@@ -1,0 +1,7 @@
+{"rule-digest": "1898bb4ed216752b",
+ "parts": [
+  {"id": "start", "text": "the element of subscript-1 has the first literal", "observable": "yes", "restricts": "no"},
+  {"id": "consecutive", "text": "the next elements have the next literals, the least inclusive subscript incremented first", "observable": "yes", "restricts": "no"},
+  {"id": "carry", "text": "at the maximum the subscript is set to 1 and the next one is incremented", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_61_3-12", "test-digest": "b87539d2d0a78304", "shows": ["start", "consecutive", "carry"], "how": "read", "reader": "opus"}]}

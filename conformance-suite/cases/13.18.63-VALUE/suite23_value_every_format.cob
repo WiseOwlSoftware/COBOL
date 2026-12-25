@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite23_value_every_format
-      *> rules: [FMT-13.18.63.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-13.18.63.2, 2014-FMT-13.18.63.1,
+      *>    2002-FMT-13.16.61.1]
+      *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11, A.4.14]
       *> source-format: fixed
       *>---

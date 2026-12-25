@@ -1,0 +1,6 @@
+{"rule-digest": "2931c4e320fd2f87",
+ "parts": [
+  {"id": "format", "text": "FUNCTION SMALLEST-ALGEBRAIC ( argument-1 ) is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_smallest_algebraic", "test-digest": "0005adcc19e8146f", "shows": ["format"], "how": "read", "reader": "sonnet"},
+  {"test": "smallest_algebraic", "test-digest": "d509f18a220c4b29", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

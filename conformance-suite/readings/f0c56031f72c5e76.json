@@ -1,0 +1,6 @@
+{"rule-digest": "f0c56031f72c5e76",
+ "parts": [
+  {"id": "gregorian", "text": "the Gregorian calendar of ISO 8601-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["gregorian"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_datetime_formats", "test-digest": "2be637bdf770e4e2", "shows": ["gregorian"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "988767f796c3b5f7",
+ "parts": [
+  {"id": "content", "text": "the record is a constant with its content", "observable": "yes", "restricts": "no"},
+  {"id": "modified", "text": "the content cannot be modified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "constant_record", "test-digest": "4af4340ea203af05", "shows": ["content"], "how": "read", "reader": "sonnet"},
+  {"test": "pb881-move-corresponding-constant-record", "test-digest": "39a3e25b5f90f0d3", "shows": ["modified"], "how": "read", "reader": "sonnet"}]}

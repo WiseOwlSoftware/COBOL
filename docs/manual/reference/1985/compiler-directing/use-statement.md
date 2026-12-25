@@ -311,9 +311,10 @@ DONE
 ## Proven by
 
 <!-- generated:proven-by -->
-85 conformance-suite test(s) name a rule of this entry in their header:
+118 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.45@2002-USE-STATEMENT/2002-SR-14_8_45_2-1`
+- `conformance-suite/cases/14.9.30-READ/pb344_use_mode_invalid_key_85`
 - `conformance-suite/cases/14.9.30-READ/pb810_read_46_takes_no_at_end`
 - `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-7`
 - `conformance-suite/cases/14.9.45@2014-USE-statement/2014-SR-14_9_45_2-7-2`
@@ -325,12 +326,16 @@ DONE
 - `conformance-suite/cases/14.9.49-USE/pb367_use_procedure_is_the_section_85`
 - `conformance-suite/cases/14.9.49-USE/pb370_use_file_beats_mode`
 - `conformance-suite/cases/14.9.49-USE/use-open-mode-once-refusal-control`
+- `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-IX_1_3_5-3`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/e85-idx-open-after-close-with-lock`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-FMT-IX_4_8_2`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-GR-IX_4_8_4-2`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-GR-IX_4_8_4-2-nondeclarative-reference`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-GR-IX_4_8_4-7`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/1985-SR-IX_4_8_3-3`
+- `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/e85-idx-go-to-declarative`
+- `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/e85-idx-go-to-declarative-control`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf10_12`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf26_08`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf26_08-use-85`
@@ -341,8 +346,11 @@ DONE
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-indexed-not-alone-in-sentence-85`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-indexed-outside-declaratives-85`
 - `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-indexed-placement-refusal-control-85`
+- `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/use-indexed-rest-not-paragraphs-85`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/pb5200_use_mode_of_open_refused_closed_with_lock_38-use-85`
+- `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/1985-GR-VII_4_4_4-10`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_read_into_use_at_end_and_rewrite_from_85`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_statement_optional_words_omitted_85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/1985-FMT-VII_4_6_2`
@@ -350,6 +358,8 @@ DONE
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/1985-GR-VII_4_6_4-2-nondeclarative-reference`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/1985-GR-VII_4_6_4-6`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/1985-GR-VII_4_6_4-7`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/e85-seq-go-to-declarative`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/e85-seq-go-to-declarative-control`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/g85_bf10_08`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/g85_bf27_04`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/g85_bf28_01`
@@ -359,13 +369,18 @@ DONE
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-not-alone-in-sentence-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-outside-declaratives-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-placement-refusal-control-85`
+- `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/use-sequential-rest-not-paragraphs-85`
 - `conformance-suite/cases/VII.4.6@1985-USE-STATEMENT/w85_pb362_declaratives_reference_boundary`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
+- `conformance-suite/cases/VIII.4.5@1985-READ-STATEMENT/w85_pb370_read_relative_invalid_key`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-FMT-VIII_4_8_2`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-1`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-2`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-2-nondeclarative-reference`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/1985-GR-VIII_4_8_4-7`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/e85-rel-go-to-declarative`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/e85-rel-go-to-declarative-control`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/e85-rel-use-within-use`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/g85_bf10_10`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/g85_bf27_05`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/g85_bf28_02`
@@ -376,6 +391,7 @@ DONE
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/use-relative-not-alone-in-sentence-85`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/use-relative-outside-declaratives-85`
 - `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/use-relative-placement-refusal-control-85`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/use-relative-rest-not-paragraphs-85`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-FMT-X_5_5_2`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-SR-X_5_5_3-1`
 - `conformance-suite/cases/X.5.5@1985-USE-STATEMENT/1985-SR-X_5_5_3-1-use-85`
@@ -386,6 +402,9 @@ DONE
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-GR-XIII_4_8_4-2`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-GR-XIII_4_8_4-2-nondeclarative-reference`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-GR-XIII_4_8_4-7`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/e85-report-file-use-of-own-program`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/e85-report-go-to-declarative`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/e85-report-go-to-declarative-control`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf10_14`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf26_09`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf26_09-use-85`
@@ -394,6 +413,20 @@ DONE
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf27_07`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/g85_bf28_04`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/pb5878-report-file-both-modes-85`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-extend-phrase-twice`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-extend-phrase-twice-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-file-name-in-two-procedures`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-file-name-in-two-procedures-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-output-phrase-twice`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-85-output-phrase-twice-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-after-a-paragraph-name`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-after-a-paragraph-name-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-not-a-sentence-by-itself`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-not-a-sentence-by-itself-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-outside-declaratives`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-outside-declaratives-ok`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-rest-not-paragraphs`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-after-85-rest-not-paragraphs-ok`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-report-not-after-header-85`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-report-not-alone-in-sentence-85`
 - `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/use-report-outside-declaratives-85`

@@ -1,0 +1,11 @@
+{"rule-digest": "cfa20bf59ab59da9",
+ "parts": [
+  {"id": "runtime", "text": "an argument-2 whose length at run time is not one raises EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "an argument-2 that is not of category national is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subst", "text": "argument-2 replaces characters with no national correspondence", "observable": "implementor", "restricts": "no", "clause": "§2023:15.66.3", "quote": "for which there is no corresponding national character"}],
+ "pairs": [
+  {"test": "AR-15_66_3-2", "test-digest": "93edb66082489706", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "g2-national-of-argument-2-national-one-char", "test-digest": "c11db62b63af42bc", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "national-of-with-an-alphanumeric-substitute", "test-digest": "873445a8452d886d", "shows": ["category"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8170_one_character_argument_at_run_time", "test-digest": "24111376ccf29175", "shows": ["runtime"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8170_one_character_argument_dynamic_length", "test-digest": "99ac1b1a2b38c30e", "shows": ["runtime"], "how": "read", "reader": "sonnet"}]}

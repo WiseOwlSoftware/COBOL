@@ -1,0 +1,11 @@
+{"rule-digest": "e5cb958226dc4df7",
+ "parts": [
+  {"id": "figurative", "text": "a literal may be a reserved word that references a figurative constant", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "an alphanumeric literal has that class", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "a boolean literal has that class", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national literal has that class", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "a numeric literal has that class", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "SR-8_3_3_3_2-1", "test-digest": "3079d0988afdefd6", "shows": ["numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "class_of_each_kind_of_literal", "test-digest": "4643c6abbf72451b", "shows": ["figurative", "alphanumeric", "boolean", "national", "numeric"], "how": "read", "reader": "sonnet"},
+  {"test": "da3_hex_literal_operand", "test-digest": "b4d45b0df24381e5", "shows": ["alphanumeric"], "how": "read", "reader": "sonnet"}]}

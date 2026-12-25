@@ -1,0 +1,5 @@
+{"rule-digest": "2c6d4ae321a65a28",
+ "parts": [
+  {"id": "rule", "text": "the flow of control is undefined", "observable": "no", "restricts": "no", "clause": "§2002:14.5.3", "quote": "In these cases the flow of control is undefined."}],
+ "pairs": [
+  {"test": "2002-GR-14_5_3-p8", "test-digest": "c75ba155968f8bbf", "shows": [], "how": "read", "reader": "sonnet"}]}

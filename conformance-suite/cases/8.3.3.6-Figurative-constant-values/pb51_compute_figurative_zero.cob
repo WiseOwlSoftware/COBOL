@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb51_compute_figurative_zero
-      *> rules: [GR-8.3.3.6.4-4, GR-14.9.8.4-2, GR-8.3.3.6.1-p1]
+      *> rules: [GR-8.3.3.6.4-4, GR-14.9.8.4-2, GR-8.3.3.6.1-p1,
+      *>    FMT-14.9.8.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

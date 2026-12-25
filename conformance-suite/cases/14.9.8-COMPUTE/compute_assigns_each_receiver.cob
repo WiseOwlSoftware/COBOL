@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: compute_assigns_each_receiver
-      *> rules: [GR-14.9.8.1-p1]
+      *> rules: [GR-14.9.8.1-p1, SR-14.9.8.3-1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

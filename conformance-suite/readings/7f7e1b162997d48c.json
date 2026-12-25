@@ -1,0 +1,15 @@
+{"rule-digest": "7f7e1b162997d48c",
+ "parts": [
+  {"id": "limit", "text": "a) no line below integer-1; without it one page of indefinite length", "observable": "yes", "restricts": "no"},
+  {"id": "width", "text": "b) integer-2 is the page width", "observable": "yes", "restricts": "no"},
+  {"id": "heading", "text": "c) HEADING is the first line of a report or page heading", "observable": "yes", "restricts": "no"},
+  {"id": "first-detail", "text": "d) FIRST DETAIL is the first line of a body group", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "e, f) LAST CONTROL HEADING and LAST DETAIL", "observable": "yes", "restricts": "no"},
+  {"id": "footing", "text": "g) FOOTING is the last line of a control footing; the page footing begins after it", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "control_footing_ends_at_the_footing_line", "test-digest": "fcfd7ed8bd8f729e", "shows": ["footing"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "l1c20_page_clause_defaults", "test-digest": "2f94831e8be13bb9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "page_regions_of_each_group_type", "test-digest": "ca12547bc2cbb20e", "shows": ["limit", "heading", "first-detail", "last"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb484_report_line_placement", "test-digest": "d2cb2700fdc16ac1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7034_page_clause_forms_and_single_page_85", "test-digest": "5cca00cb56a6998a", "shows": ["limit"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite23_page_width_line_truncated", "test-digest": "38bb34012a02e05b", "shows": ["width"], "how": "read", "reader": "claude-opus-5-6"}]}

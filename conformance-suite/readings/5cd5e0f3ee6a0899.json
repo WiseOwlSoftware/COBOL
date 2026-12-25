@@ -1,0 +1,6 @@
+{"rule-digest": "5cd5e0f3ee6a0899",
+ "parts": [
+  {"id": "value", "text": "argument-1 modulo argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the type is integer", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1989-GR-A_2_28_1-p1", "test-digest": "c5b6494f661b4c75", "shows": ["value", "type"], "how": "read", "reader": "opus"}]}

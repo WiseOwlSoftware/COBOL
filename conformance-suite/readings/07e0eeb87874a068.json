@@ -1,0 +1,9 @@
+{"rule-digest": "07e0eeb87874a068",
+ "parts": [
+  {"id": "generate", "text": "The GENERATE statement shall not appear in a paragraph within a USE BEFORE REPORTING procedure", "observable": "yes", "restricts": "yes"},
+  {"id": "initiate", "text": "The INITIATE statement shall not appear in a paragraph within a USE BEFORE REPORTING procedure", "observable": "yes", "restricts": "yes"},
+  {"id": "terminate", "text": "The TERMINATE statement shall not appear in a paragraph within a USE BEFORE REPORTING procedure", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-14_9_45_2-10", "test-digest": "bbbd4744a7eb1857", "shows": ["initiate"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_45_2-10-2", "test-digest": "6bcb067e906f3325", "shows": ["terminate"], "how": "read", "reader": "opus"},
+  {"test": "pb363-generate-in-before-reporting", "test-digest": "14584ed60f7792fb", "shows": ["generate"], "how": "read", "reader": "opus"}]}

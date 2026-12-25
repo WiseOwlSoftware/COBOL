@@ -1,0 +1,8 @@
+{"rule-digest": "c6e035e3d993bae6",
+ "parts": [
+  {"id": "s00", "text": "00 for plain success", "observable": "yes", "restricts": "no"},
+  {"id": "s04", "text": "04 when the record read does not conform to the fixed attributes", "observable": "yes", "restricts": "no"},
+  {"id": "s05", "text": "05 for OPEN of an absent optional file", "observable": "yes", "restricts": "no"},
+  {"id": "s07", "text": "07 for CLOSE or OPEN with a reel phrase on another medium", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VII_1_3_5-L2_1", "test-digest": "6b1df9ba68058fc1", "shows": ["s00", "s05"], "how": "read", "reader": "opus"}]}

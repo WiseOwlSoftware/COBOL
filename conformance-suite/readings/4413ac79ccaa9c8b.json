@@ -1,0 +1,6 @@
+{"rule-digest": "4413ac79ccaa9c8b",
+ "parts": [
+  {"id": "odd", "text": "an odd number: the middle value", "observable": "yes", "restricts": "no"},
+  {"id": "even", "text": "an even number: the mean of the two middle values", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "g85_bf05_06", "test-digest": "cfcf4901fe39e0d8", "shows": ["odd", "even"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "42c08003c8fba4a5",
+ "parts": [
+  {"id": "of-literal", "text": "the class and category is that of literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "of-variable", "text": "or of the literal represented by compilation-variable-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-13_10_4-2", "test-digest": "a4eb8992f464e51c", "shows": ["of-literal"], "how": "read", "reader": "opus"},
+  {"test": "g2002_constant_entries_under_cd", "test-digest": "1f6acdfd50fd73c7", "shows": ["of-literal", "of-variable"], "how": "read", "reader": "opus"},
+  {"test": "pb1368_constant_from_compilation_variable", "test-digest": "a5d6fff875fb8ea9", "shows": ["of-variable"], "how": "read", "reader": "opus"}]}

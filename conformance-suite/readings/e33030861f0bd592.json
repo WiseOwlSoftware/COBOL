@@ -1,0 +1,10 @@
+{"rule-digest": "e33030861f0bd592",
+ "parts": [
+  {"id": "name", "text": "EC-OO-METHOD is an exception-name of the table", "observable": "yes", "restricts": "no"},
+  {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_5_12_1_5-T14_48", "test-digest": "796ce0288e8488cc", "shows": ["name", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-14_6_12_1_5-T14_59", "test-digest": "0544674760e96669", "shows": ["fatality", "meaning"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6353_unchecked_oo_method_raises_no_condition", "test-digest": "d32bb3653e2d9888", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"}]}

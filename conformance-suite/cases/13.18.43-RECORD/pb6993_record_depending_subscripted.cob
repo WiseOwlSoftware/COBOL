@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb6993_record_depending_subscripted
-      *> rules: [SR-13.18.43.3-6, GR-13.18.43.4-13, GR-13.18.43.4-15,
-      *>     SR-8.4.2.3.3-5]
+      *> rules: [SR-13.18.43.3-6, GR-13.18.43.4-13,
+      *>    GR-13.18.43.4-15, SR-8.4.2.3.3-5, 2014-GR-13.18.43.3-13]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,0 +1,10 @@
+{"rule-digest": "d2ad67b919699f95",
+ "parts": [
+  {"id": "p", "text": "P left and right", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "the floating currency symbol left and right", "observable": "yes", "restricts": "no"},
+  {"id": "suppression", "text": "Z and * left and right", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "floating + and - left and right", "observable": "yes", "restricts": "no"},
+  {"id": "fixed-sign", "text": "the nonfloating + and - left and right", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VI_5_9_1-p1", "test-digest": "b481f84723cede4a", "shows": ["p", "currency", "suppression", "fixed-sign"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["currency", "sign"], "how": "read", "reader": "claude-opus-5-6"}]}

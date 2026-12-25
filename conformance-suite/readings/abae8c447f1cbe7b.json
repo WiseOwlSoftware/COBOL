@@ -1,0 +1,7 @@
+{"rule-digest": "abae8c447f1cbe7b",
+ "parts": [
+  {"id": "report", "text": "format 1", "observable": "yes", "restricts": "no"},
+  {"id": "validation", "text": "format 2", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["validation"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "rw_present_when", "test-digest": "c236be33ece0cdc8", "shows": ["report"], "how": "read", "reader": "claude-opus-5-6"}]}

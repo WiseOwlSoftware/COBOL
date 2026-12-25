@@ -1,0 +1,4 @@
+{"rule-digest": "2ebad7fc36417311",
+ "parts": [
+  {"id": "prime-unique", "text": "a prime key equal to that of a record in the file makes the WRITE unsuccessful", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

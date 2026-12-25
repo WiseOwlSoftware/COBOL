@@ -1,0 +1,13 @@
+{"rule-digest": "29def8348fb1517a",
+ "parts": [
+  {"id": "non-cobol", "text": "return to a non-COBOL element", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.18.4 GR1a", "quote": "execution continues in the activating element in an implementor-defined fashion"},
+  {"id": "enabled", "text": "the condition is raised in the activating element only if checking is enabled there; otherwise execution continues", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "RAISING exception-name-1: that condition is raised after the result is returned", "observable": "yes", "restricts": "no"},
+  {"id": "object", "text": "RAISING identifier-1: the object becomes the exception object of the activating element", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "RAISING LAST: the condition currently raised is set to exist in the activating element", "observable": "yes", "restricts": "no"},
+  {"id": "not-specified", "text": "LAST with an EC-USER condition the header does not name: EC-RAISING-NOT-SPECIFIED instead", "observable": "yes", "restricts": "no"},
+  {"id": "last-none", "text": "LAST with no condition raised: the phrase is ignored", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_18_4-1", "test-digest": "1b5e7df51d445a7d", "shows": ["enabled"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2-goback-raise-resume-formats", "test-digest": "53f5f985cb90803f", "shows": ["name", "object", "last"], "how": "read", "reader": "sonnet"},
+  {"test": "goback_raising_last_none_and_not_specified", "test-digest": "cc4a7dcfb750fccd", "shows": ["last", "not-specified", "last-none"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,7 @@
+{"rule-digest": "afd4e0c8523f740b",
+ "parts": [
+  {"id": "position", "text": "no valid record position after an unsuccessful START", "observable": "yes", "restricts": "no"},
+  {"id": "key-of-reference", "text": "for an indexed file the key of reference is undefined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.41.4", "quote": "For indexed files, the key of reference is undefined."}],
+ "pairs": [
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["position"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "read_next_after_failure_46", "test-digest": "b7bd739afb97261f", "shows": ["position"], "how": "read", "reader": "claude-opus-5-6"}]}

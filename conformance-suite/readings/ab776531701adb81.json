@@ -1,0 +1,8 @@
+{"rule-digest": "ab776531701adb81",
+ "parts": [
+  {"id": "from", "text": "FROM", "observable": "yes", "restricts": "no"},
+  {"id": "by", "text": "BY", "observable": "yes", "restricts": "no"},
+  {"id": "omitted", "text": "neither FROM nor BY", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "more than one data-name-1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["from", "by", "omitted", "several"], "how": "read", "reader": "opus"}]}

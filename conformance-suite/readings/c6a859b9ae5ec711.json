@@ -1,0 +1,9 @@
+{"rule-digest": "c6a859b9ae5ec711",
+ "parts": [
+  {"id": "pad", "text": "a short line is padded with alphanumeric spaces", "observable": "yes", "restricts": "no"},
+  {"id": "pad-national", "text": "a national record area is padded with national spaces", "observable": "yes", "restricts": "no"},
+  {"id": "long", "text": "a long line is truncated on the right to the maximum size", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the READ is then successful with status 06", "observable": "yes", "restricts": "no"},
+  {"id": "rest", "text": "the next READ gives the rest of the line", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb6070_line_sequential_varying_max_above_descriptions", "test-digest": "1f20eb1a645b7dee", "shows": ["long", "status", "rest"], "how": "read", "reader": "opus"}]}

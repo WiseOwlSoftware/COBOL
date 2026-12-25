@@ -1,0 +1,8 @@
+{"rule-digest": "c842eaf0e86d3553",
+ "parts": [
+  {"id": "leftmost", "text": "of equal least values the leftmost position is returned", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_59_3-3", "test-digest": "b08cb2a15b21ff36", "shows": ["leftmost"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-ord-min-class-and-position", "test-digest": "0bb6a5414b0fa99c", "shows": ["leftmost"], "how": "read", "reader": "sonnet"},
+  {"test": "ord_max_min_by_the_sequence_in_force", "test-digest": "8ddc88e07ce6c74e", "shows": ["leftmost"], "how": "read", "reader": "sonnet"},
+  {"test": "pb65_selection_alignment", "test-digest": "82e84234ab220bf0", "shows": [], "how": "read", "reader": "sonnet"}]}

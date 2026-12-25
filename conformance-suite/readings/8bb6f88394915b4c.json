@@ -1,0 +1,7 @@
+{"rule-digest": "8bb6f88394915b4c",
+ "parts": [
+  {"id": "typedef", "text": "TYPEDEF", "observable": "yes", "restricts": "yes"},
+  {"id": "based", "text": "BASED", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "based-redefines-conflict", "test-digest": "17438f831258de65", "shows": ["based"], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-redefines-typedef", "test-digest": "43720acfca0f7aac", "shows": ["typedef"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,11 @@
+{"rule-digest": "b1e60cedb823e007",
+ "parts": [
+  {"id": "alpha", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "aonly", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument gives a national result", "observable": "yes", "restricts": "no"},
+  {"id": "chars", "text": "argument-2 characters are deleted in place of spaces", "observable": "yes", "restricts": "no"},
+  {"id": "key", "text": "Key2 LEADING or TRAILING is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "argument-1 with the leading or trailing characters deleted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "intrinsics_trim", "test-digest": "570974370d8e279f", "shows": ["aonly", "chars", "key", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["alpha", "aonly", "nat", "value"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,8 @@
+{"rule-digest": "473f6b969e78d3f0",
+ "parts": [
+  {"id": "independent", "text": "each definition is used by the VALIDATE statement independently of the others", "observable": "yes", "restricts": "no"},
+  {"id": "present-when", "text": "The PRESENT WHEN clause may be used to select one or more of a set of redefinitions", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_16_42_3-3", "test-digest": "207c8c8fe50dddb5", "shows": ["independent"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["present-when"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-redefines-boolean", "test-digest": "633a18d9f6a8e845", "shows": ["independent"], "how": "read", "reader": "opus"}]}

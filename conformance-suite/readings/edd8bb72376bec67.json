@@ -1,0 +1,9 @@
+{"rule-digest": "edd8bb72376bec67",
+ "parts": [
+  {"id": "match", "text": "with matching attributes the OPEN statement is successful", "observable": "yes", "restricts": "no"},
+  {"id": "conflict", "text": "if the attributes don't match the OPEN is unsuccessful with I-O status 39", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.27.4", "quote": "The implementor defines which of the fixed-file attributes are validated during the execution of the OPEN statement"}],
+ "pairs": [
+  {"test": "1985-GR-VIII_4_4_4-18", "test-digest": "ef0caa4ac15448a0", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XIII_4_5_4-18", "test-digest": "df5cfe5aa6a37f83", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "open_attribute_comparison_outcomes", "test-digest": "a940c068082d2fd0", "shows": ["match"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_open_attribute_conflict_85", "test-digest": "6ec4c870cc971ee7", "shows": [], "how": "read", "reader": "opus"}]}

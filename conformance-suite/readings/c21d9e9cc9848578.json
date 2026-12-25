@@ -1,0 +1,7 @@
+{"rule-digest": "c21d9e9cc9848578",
+ "parts": [
+  {"id": "reference", "text": "a reference to the saved locale goes to the item", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "it holds every category of the current locale", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "GR-14_9_39_4-26", "test-digest": "c4506c95df1a7dbe", "shows": ["reference"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "set_locale_user_default_and_category", "test-digest": "59b8427582dd7740", "shows": ["reference"], "how": "read", "reader": "claude-opus-5-6"}]}

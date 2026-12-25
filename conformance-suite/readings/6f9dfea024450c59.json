@@ -1,0 +1,8 @@
+{"rule-digest": "6f9dfea024450c59",
+ "parts": [
+  {"id": "same", "text": "the same seed gives the same sequence", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_75_4-2", "test-digest": "2d1388aefde44928", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "g2rnd01-random-reseed", "test-digest": "60dece0b291c098b", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f38_07", "test-digest": "020c908bc59d8826", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "pb8140_integer_arguments_past_38_digits", "test-digest": "f17a0f66e7c1324b", "shows": ["same"], "how": "read", "reader": "sonnet"}]}

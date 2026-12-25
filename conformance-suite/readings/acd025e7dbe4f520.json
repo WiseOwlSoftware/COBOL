@@ -1,0 +1,9 @@
+{"rule-digest": "acd025e7dbe4f520",
+ "parts": [
+  {"id": "once", "text": "each of them once is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "point", "text": "a second point is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "others", "text": "a second CR, DB, E, S or V is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002u-pic-cd-sign-currency-forms", "test-digest": "2f746dd9e5db15e3", "shows": ["once"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["once"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8166-decimal-point-twice-last", "test-digest": "4613c033e01ffe00", "shows": ["point"], "how": "read", "reader": "claude-opus-5-6"}]}

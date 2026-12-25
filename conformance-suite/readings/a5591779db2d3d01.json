@@ -1,0 +1,6 @@
+{"rule-digest": "a5591779db2d3d01",
+ "parts": [
+  {"id": "rule", "text": "after RELEASE ... FROM the content of identifier-1 is available", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_release_from_sender_available", "test-digest": "cc41ef7909408f53", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1_release_from_sender_available", "test-digest": "a0a9a5541f496890", "shows": ["rule"], "how": "read", "reader": "opus"}]}

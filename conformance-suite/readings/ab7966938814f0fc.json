@@ -1,0 +1,6 @@
+{"rule-digest": "ab7966938814f0fc",
+ "parts": [
+  {"id": "terms", "text": "explicit and implicit attribute", "observable": "no", "restricts": "no", "clause": "§2002:13.2", "quote": "Any attribute that has been explicitly specified is called an explicit attribute"},
+  {"id": "default", "text": "an attribute not specified explicitly takes on the default specification, as if it had been explicitly specified", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-13_2-p1", "test-digest": "751c53a622680347", "shows": ["default"], "how": "read", "reader": "opus"}]}

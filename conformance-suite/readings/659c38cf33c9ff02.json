@@ -1,0 +1,9 @@
+{"rule-digest": "659c38cf33c9ff02",
+ "parts": [
+  {"id": "values", "text": "arguments give the values used", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "order determines the interpretation", "observable": "yes", "restricts": "no"},
+  {"id": "count", "text": "the number may be variable", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-AR-15_2-p1", "test-digest": "a9dca7442d724bde", "shows": ["values", "order", "count"], "how": "read", "reader": "sonnet"},
+  {"test": "GR-14_6_4-2", "test-digest": "b08fd1bf45d08254", "shows": ["values", "order"], "how": "read", "reader": "sonnet"},
+  {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["values", "order", "count"], "how": "read", "reader": "sonnet"}]}

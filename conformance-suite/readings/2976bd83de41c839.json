@@ -1,0 +1,9 @@
+{"rule-digest": "2976bd83de41c839",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ca6_binary_operand_composite", "test-digest": "f6952875d7103a3a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf14_03", "test-digest": "70ea665c4d35ca98", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb156_float_literal_exact_native", "test-digest": "f24cfaaae2809f18", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_floating_literal_sum_keeps_every_digit", "test-digest": "8f8f5741b3efe18b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8090_function_operand_sum_keeps_every_digit", "test-digest": "10252c6d06b770f3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

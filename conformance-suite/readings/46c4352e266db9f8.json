@@ -1,0 +1,7 @@
+{"rule-digest": "46c4352e266db9f8",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite14_symbols_of_national_and_display_items", "test-digest": "5207419887626c46", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}

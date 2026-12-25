@@ -1,0 +1,7 @@
+{"rule-digest": "eb36e14e7c04d432",
+ "parts": [
+  {"id": "statement", "text": "the GENERATE statement is an element of the report writer that is provided", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb1131_control_break_collating_85", "test-digest": "2644d4549b78b601", "shows": ["statement"], "how": "read", "reader": "opus"},
+  {"test": "pb5128_footing_page_groups_control_values", "test-digest": "bf47222014870d2e", "shows": ["statement"], "how": "read", "reader": "opus"},
+  {"test": "pb5337_generate_report_name_runs_detail_use", "test-digest": "18d3ef8967331df8", "shows": ["statement"], "how": "read", "reader": "opus"}]}

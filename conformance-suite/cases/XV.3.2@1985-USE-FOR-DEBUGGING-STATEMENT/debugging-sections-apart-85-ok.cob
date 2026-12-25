@@ -25,8 +25,8 @@
            USE FOR DEBUGGING ON MAIN-PARA.
        D1-P.
            EXIT.
-       D2 SECTION.
-           USE FOR DEBUGGING ON LAST-PARA.
+<<     D2 SECTION.
+<<         USE FOR DEBUGGING ON LAST-PARA.
        D2-P.
            EXIT.
        S1 SECTION.

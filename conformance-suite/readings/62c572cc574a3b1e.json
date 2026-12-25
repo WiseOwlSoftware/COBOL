@@ -1,0 +1,6 @@
+{"rule-digest": "62c572cc574a3b1e",
+ "parts": [
+  {"id": "rule", "text": "the general format is written: FUNCTION CHAR-NATIONAL with its argument(s)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-RV-15_14_3-1", "test-digest": "528090c9d24cf8cc", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "FMT-15_16_2", "test-digest": "9dbc837a9b30262f", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

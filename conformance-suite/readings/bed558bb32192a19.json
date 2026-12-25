@@ -1,0 +1,7 @@
+{"rule-digest": "bed558bb32192a19",
+ "parts": [
+  {"id": "accept", "text": "zero and a positive integer are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "a negative value makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
+ "pairs": [
+  {"test": "g85_f36_01", "test-digest": "577bb133cbda0319", "shows": ["accept"], "how": "read", "reader": "opus"}]}

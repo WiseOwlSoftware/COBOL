@@ -1,0 +1,6 @@
+{"rule-digest": "49809e2c25e584cf",
+ "parts": [
+  {"id": "between", "text": "GENERATE is executed after INITIATE and before TERMINATE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.4.3.4", "quote": "GENERATE statements for a report can be executed only after an INITIATE statement for the report has been executed"}],
+ "pairs": [
+  {"test": "1985-GR-XIII_4_3_4-7", "test-digest": "82841052b0a46fd3", "shows": ["between"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf37_02", "test-digest": "61b19027b76d00db", "shows": ["between"], "how": "read", "reader": "opus"}]}

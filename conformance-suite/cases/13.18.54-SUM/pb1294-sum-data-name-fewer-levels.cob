@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb1294-sum-data-name-fewer-levels
-*> rules: [SR-13.18.54.3-4, 2014-SR-13.18.54.2-4]
+*> rules: [SR-13.18.54.3-4, 2014-SR-13.18.54.2-4, 2002-SR-13.16.52.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: sum_addition_times
+*> requires: [A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB1294 - ISO 13.18.54.3 SR4 c): in a DIFFERENT report group description data-name-1 "either shall not
 *>   reference a repeating item or shall reference a repeating item that is subject to at least the same number of
@@ -28,7 +30,7 @@ RD  R CONTROL IS FINAL.
     05  CELL COLUMN 1 PIC 99 OCCURS 3 TIMES STEP 3 SOURCE WS-A WS-B WS-C.
 01  CFF TYPE CF FINAL.
     03  LINE PLUS 1 OCCURS 2 TIMES STEP 1.
-        05  COLT COLUMN 1 PIC 999 OCCURS 3 TIMES STEP 4 SUM CELL.
+        05  COLT COLUMN 1 PIC 999 OCCURS 3 TIMES STEP 4 SUM CELL. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     STOP RUN.

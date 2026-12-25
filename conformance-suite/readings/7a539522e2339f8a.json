@@ -1,0 +1,10 @@
+{"rule-digest": "7a539522e2339f8a",
+ "parts": [
+  {"id": "zero", "text": "a) a conforming argument gives 0", "observable": "yes", "restricts": "no"},
+  {"id": "first-error", "text": "b) otherwise the position of the first character in error", "observable": "yes", "restricts": "no"},
+  {"id": "long", "text": "b) NOTES 2, 3: 32nd significand digit, 4th exponent digit, unsigned exponent", "observable": "yes", "restricts": "no"},
+  {"id": "length-plus-1", "text": "c) otherwise LENGTH + 1", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5719_numval_f_three_exponent_digits", "test-digest": "8dd81fbd58be1b16", "shows": ["zero", "long"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7481_testnumvalf_exponent_space_2002", "test-digest": "3e28e7419baa6dac", "shows": ["zero", "first-error"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7654_testnumvalf_lone_point_2002", "test-digest": "d847c7066635040f", "shows": ["zero", "first-error", "length-plus-1"], "how": "read", "reader": "sonnet"}]}

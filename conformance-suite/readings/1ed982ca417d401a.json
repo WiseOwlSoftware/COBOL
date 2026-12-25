@@ -1,0 +1,11 @@
+{"rule-digest": "1ed982ca417d401a",
+ "parts": [
+  {"id": "zero", "text": "zero raised to a zero or negative power violates the exponentiation rules", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "a negative base with a non-integer exponent violates them", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2002-GR-14_6_4-1", "test-digest": "8f3206b60aebc082", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_6_4-5", "test-digest": "bf5e0d5b21672316", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_6_4-L3_1-2", "test-digest": "e30e0cc5d2a575bb", "shows": ["negative"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_sdidi_pow_zero_exponent", "test-digest": "742b172b55de2a34", "shows": ["zero"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5186_negative_base_integer_exponent_2002", "test-digest": "51e1bf7fac763515", "shows": ["negative"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_standard_decimal_divide_and_power_errors", "test-digest": "6886518bd4c2a0d7", "shows": ["zero", "negative"], "how": "read", "reader": "sonnet"}]}
