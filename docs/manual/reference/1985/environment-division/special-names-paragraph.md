@@ -329,7 +329,7 @@ SWITCH IS OFF
 ## Proven by
 
 <!-- generated:proven-by -->
-112 conformance-suite test(s) name a rule of this entry in their header:
+114 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_alphabet_count_at_native_bound`
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c30_thru_through_equivalent`
@@ -413,6 +413,7 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-literal-not-integer-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-literal-signed`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-literal-signed-control`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-ordinal-beyond-native`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-ordinal-zero`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-ordinal-zero-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-alphabet-through-literal-of-two-characters`
@@ -423,6 +424,7 @@ SWITCH IS OFF
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-literal-not-integer-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-literal-signed`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-literal-signed-control`
+- `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-ordinal-beyond-native`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-ordinal-zero`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-ordinal-zero-control`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/r85-class-through-literal-of-two-characters`
