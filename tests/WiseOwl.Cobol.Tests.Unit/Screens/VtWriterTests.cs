@@ -1,5 +1,6 @@
 // Copyright (c) 2026 Brent Rector. All rights reserved.
 // Licensed under the Business Source License 1.1. See LICENSE file in the project root.
+using System.Text;
 using WiseOwl.Cobol.Runtime.Screens;
 using WiseOwl.Cobol.Tests.Shared;
 using Xunit;
@@ -18,7 +19,7 @@ public sealed class VtWriterTests
     private static readonly TerminalSize Small = new(6, 20);
 
     private static int CellsOf(int codePoint) =>
-        codePoint > 0xFFFF ? DeviceWidth.OfPair(char.ConvertFromUtf32(codePoint)[0], char.ConvertFromUtf32(codePoint)[1]) : DeviceWidth.Of((char)codePoint);
+        ScreenCellWidth.Of(codePoint);
 
     private sealed class Device
     {
@@ -388,5 +389,44 @@ public sealed class VtWriterTests
         shows.Write(written.ToString());
         Assert.True(shows.RenditionIsDefault);
         Assert.Equal((3, 1), (shows.CursorLine, shows.CursorColumn));
+    }
+
+    /// <summary>The reader of the pipe a stream terminal writes to has gone when the run unit ends: leaving screen mode has no
+    /// device to give back, and the run unit ends as it would have.</summary>
+    [Fact]
+    public void LeavingScreenMode_WhenTheWriterIsClosed_IsNoFailureOfTheRunUnit()
+    {
+        var written = new ClosingWriter();
+        var terminal = new StreamTerminal(null, written, Small);
+        var screen = new VirtualScreen(Small);
+        terminal.EnterScreenMode(screen);
+        terminal.Present(screen);
+        written.Closed = true;
+
+        terminal.LeaveScreenMode();
+
+        Assert.Throws<IOException>(() => terminal.Present(screen));   // a statement that draws still meets the failure
+    }
+
+    private sealed class ClosingWriter : StringWriter
+    {
+        public bool Closed { get; set; }
+
+        public override void Write(char value)
+        {
+            if (Closed) throw new IOException("the pipe is being closed");
+            base.Write(value);
+        }
+
+        public override void Write(StringBuilder? value)
+        {
+            if (Closed) throw new IOException("the pipe is being closed");
+            base.Write(value);
+        }
+
+        public override void Flush()
+        {
+            if (Closed) throw new IOException("the pipe is being closed");
+        }
     }
 }

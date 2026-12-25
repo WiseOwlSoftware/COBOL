@@ -615,7 +615,9 @@ Environment (the `WISEOWL_COBOL_*` convention, read through `EnvironmentSetting`
 - `WISEOWL_COBOL_TERMINAL_SIZE` = `<lines>x<columns>`: the size when no device reports one. Default 24x80.
 - `WISEOWL_COBOL_SCREEN_DUMP` = a file: after every screen statement the virtual screen is appended to it as text (section 6.2): a heading
   line `=== screen N: L lines, C columns, cursor LINE,COLUMN shown|hidden ===`, the L lines with trailing spaces removed, then a line
-  `LINE,FIRST-LAST: HIGHLIGHT ... foreground N background N` for each run of cells that has an attribute or a color (`ScreenDump`).
+  `LINE,FIRST-LAST: HIGHLIGHT ... foreground N background N` for each run of cells that has an attribute or a color (`ScreenDump`). Before
+  its closing ` ===` the heading says `, bell N` when the process's terminal was asked for N audio tones since the dump before, and
+  `, default foreground N background N` with the default colors the screen has, each only when set.
 
 A value of a setting that the runtime cannot read stops the run, as for every other setting.
 
@@ -664,8 +666,10 @@ return, and a carriage return with its line feed are each one Enter, a horizonta
 and VT220 sequences are the named keys (`ESC O P` or `ESC [ 1 1 ~` is F1, `ESC [ A` is Up, `ESC [ Z` is Shift+Tab, `ESC [ 5 ~` is Page Up;
 Shift with F1 to F12, a second parameter of 2, is F13 to F24), an escape followed by anything else is Escape and what follows stays in the
 stream, any other control character and any other sequence is a key the editor refuses, any other character is itself, and the end of the
-stream is the end of the input. The decoder reads one character at a time and keeps none, so a device ACCEPT after a screen ACCEPT reads
-the next line whole. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
+stream is the end of the input. The decoder reads one character at a time and never one it does not use: a carriage return is Enter when
+it arrives, with no look for its line feed, so an operator's Enter through a pipe ends the ACCEPT at once. The line ends are read through
+`LineEndReader`, which gives each as one line feed and drops the line feed after a carriage return at the next read; a terminal of the
+process makes that reader `Console.In`, so a device ACCEPT after a screen ACCEPT reads the next line whole. `printf 'ABCDE\n' | prog` therefore types ABCDE and presses
 Enter, which is also what GnuCOBOL does with that input (kb/Work PB9084).
 
 ### 5.5 Size, resize, no terminal
