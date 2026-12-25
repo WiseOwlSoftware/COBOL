@@ -323,11 +323,12 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-138 conformance-suite test(s) name a rule of this entry in their header:
+141 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
 - `conformance-suite/cases/13.18.54-SUM/pb5022_report_sum_crossfoot_same_group`
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
+- `conformance-suite/cases/14.7.7-Arithmetic-statements/l1c04_arith_multiple_receivers`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier`
 - `conformance-suite/cases/5.5-Integer-operands/occurs-signed-integer`
 - `conformance-suite/cases/5.5-Integer-operands/pb859-occurs-zero-times`
@@ -444,6 +445,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_character_set`
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_text_word`
 - `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative-control`
+- `conformance-suite/cases/IV.6.3.2.2@1985-Data-Division-Structure/data-division-sections-without-entries-85`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/g85_f05_01`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/pb7029-end-program-header-85`
@@ -455,6 +457,7 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-1`
 - `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb140_close_status-use-85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb6752-seq-write-rewrite-status-use-85`
+- `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/e85-rel-read-next-after-invalid-key`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf29_01`
 - `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_fd_forms_85`
 - `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-ignores-the-case-of-words-85`

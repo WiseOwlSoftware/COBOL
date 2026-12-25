@@ -333,8 +333,9 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-124 conformance-suite test(s) name a rule of this entry in their header:
+126 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.9.30-READ/pb5076_keyed_statements_without_phrases_covered_by_use_io`
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c25_rewrite_length_differs`
 - `conformance-suite/cases/14.9.35-REWRITE/l1c26_rewrite_indexed_prime_key`
@@ -388,6 +389,7 @@ is 23 ([§1985:IX.1.3.4 GRL2.3c](../../../../standard/1985/section-ix/#ix-1-3-4-
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1`
 - `conformance-suite/cases/VII.2@1985-ENVIRONMENT-DIVISION-IN-THE-SEQUENTIAL-I/1985-GR-VII_2_12-p1-use-85`
 - `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/g85_f18_03-use-85`
+- `conformance-suite/cases/VII.4.3@1985-OPEN-STATEMENT/e85-seq-rewrite-output-extend-mode`
 - `conformance-suite/cases/VII.4.4@1985-READ-STATEMENT/pb7031_read_into_use_at_end_and_rewrite_from_85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-FMT-VII_4_5_2`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/1985-GR-VII_4_5_4-1`

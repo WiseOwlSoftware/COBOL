@@ -489,7 +489,7 @@ BRAVO IS RECORD 0002
 ## Proven by
 
 <!-- generated:proven-by -->
-155 conformance-suite test(s) name a rule of this entry in their header:
+161 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.5.3.2-Explicit-scope-termination/l1c31_scope_termination`
 - `conformance-suite/cases/14.8.47@2002-WRITE-STATEMENT/2002-SR-14_8_47_2-13`
@@ -500,6 +500,7 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/14.9.32-RELEASE/pb347_record_name_identity_85`
 - `conformance-suite/cases/14.9.47@2014-WRITE-statement/2014-SR-14_9_47_2-18`
 - `conformance-suite/cases/14.9.47@2014-WRITE-statement/2014-SR-14_9_47_2-18-2`
+- `conformance-suite/cases/14.9.51-WRITE/l1_write_indexed_every_key`
 - `conformance-suite/cases/14.9.51-WRITE/l1c37_indexed_dup_prime_key`
 - `conformance-suite/cases/14.9.51-WRITE/l1c37_relative_io_insert`
 - `conformance-suite/cases/14.9.51-WRITE/l1c37_write_eop_spelling`
@@ -515,8 +516,10 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/9.1.13.7-Logic-error-condition-with-unsuccessful-completion/pb1190_varying_advancing_bounds`
 - `conformance-suite/cases/IX.1.3@1985-LANGUAGE-CONCEPTS/pb7032_indexed_invalid_key_and_use_85`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-GR-IX_2_5_4-3`
+- `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/indexed_write_to_a_closed_file_85`
 - `conformance-suite/cases/IX.4.4@1985-OPEN-STATEMENT/pb7032_indexed_sequential_statements_85`
 - `conformance-suite/cases/IX.4.5@1985-READ-STATEMENT/pb7032_indexed_duplicate_keys_85`
+- `conformance-suite/cases/IX.4.8@1985-USE-STATEMENT/g85_bf28_03`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-FMT-IX_4_9_2`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-1`
 - `conformance-suite/cases/IX.4.9@1985-WRITE-STATEMENT/1985-GR-IX_4_9_4-1-use-85`
@@ -610,7 +613,10 @@ BRAVO IS RECORD 0002
 - `conformance-suite/cases/VII.4.7@1985-WRITE-STATEMENT/write-sequential-from-same-storage-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/pb7032_relative_invalid_key_and_use_85`
 - `conformance-suite/cases/VIII.3.2@1985-FILE-DESCRIPTION-ENTRY/g85_f17_05`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/1985-GR-VIII_4_4_4-12`
 - `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/pb7032_relative_sequential_statements_85`
+- `conformance-suite/cases/VIII.4.4@1985-OPEN-STATEMENT/relative_write_to_a_closed_file_85`
+- `conformance-suite/cases/VIII.4.8@1985-USE-STATEMENT/g85_bf28_02`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-FMT-VIII_4_9_2`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-1`
 - `conformance-suite/cases/VIII.4.9@1985-WRITE-STATEMENT/1985-GR-VIII_4_9_4-10`

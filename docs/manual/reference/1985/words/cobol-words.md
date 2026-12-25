@@ -195,7 +195,7 @@ PARAGRAPH 100
 ## Proven by
 
 <!-- generated:proven-by -->
-97 conformance-suite test(s) name a rule of this entry in their header:
+99 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb501_condition_name_entry_format`
 - `conformance-suite/cases/8.1.3-COBOL-character-repertoire/pb4278-leading-hyphen-in-a-word`
@@ -288,7 +288,9 @@ PARAGRAPH 100
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/pb6714-hyphen-ended-computer-name-85`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_computer_name_placeholder`
 - `conformance-suite/cases/VI.4.5@1985-SPECIAL-NAMES-PARAGRAPH/pb7029-external-switches-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_3-p1`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-switch-status-is-a-simple-condition`
+- `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/1985-SR-VI_6_5_3-1-control`
 - `conformance-suite/cases/XIII.3.19@1985-SUM-CLAUSE/1985-GR-XIII_3_19_4-1`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/1985-GR-XIV_2_2_4-2`
 - `conformance-suite/wiseowl/cases/IV.4.2.2.1@1985-COBOL-Words/1985-SR-IV_4_2_2_1_1-L2_7`
