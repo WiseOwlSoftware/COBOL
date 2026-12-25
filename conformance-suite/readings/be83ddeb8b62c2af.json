@@ -2,7 +2,8 @@
  "parts": [
   {"id": "neither", "text": "the entry of a printable item with no LINE NUMBER clause in it or above it is refused", "observable": "yes", "restricts": "yes"},
   {"id": "contains", "text": "the entry may contain the LINE NUMBER clause itself", "observable": "yes", "restricts": "no"},
-  {"id": "subordinate", "text": "it may be subordinate to an entry that contains one", "observable": "yes", "restricts": "no"}],
+  {"id": "subordinate", "text": "it may be subordinate to an entry that contains one", "observable": "yes", "restricts": "no"},
+  {"id": "every", "text": "the rule holds for each printable item of a group, not for the first alone", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7034_line_and_next_group_forms_85", "test-digest": "41958fbcff1a001b", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "r85-printable-item-without-line", "test-digest": "8b7e2dd8caf41feb", "shows": ["neither"], "how": "read", "reader": "opus"},

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "character-string", "text": "a COPY statement stands where a character-string may", "observable": "yes", "restricts": "no"},
   {"id": "separator", "text": "a COPY statement stands where a separator may", "observable": "yes", "restricts": "no"},
-  {"id": "nested", "text": "no COPY statement stands in a COPY statement", "observable": "yes", "restricts": "yes"}],
+  {"id": "nested", "text": "no COPY statement stands in a COPY statement", "observable": "yes", "restricts": "yes"},
+  {"id": "closing-quotation", "text": "no COPY statement stands where a closing quotation mark belongs", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XII_2_3-7", "test-digest": "364729b3f33e42cb", "shows": ["nested"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XII_2_3-7-control", "test-digest": "40342e81d129df3a", "shows": [], "how": "read", "reader": "opus"},
