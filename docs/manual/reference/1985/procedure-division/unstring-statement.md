@@ -270,7 +270,7 @@ NO OVERFLOW
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.6.4-Item-identification/pb5119_odo_object_changed_by_statement`
 - `conformance-suite/cases/14.9.43-STRING/pb5607-string-unstring-pointer-fits`
@@ -325,5 +325,6 @@ NO OVERFLOW
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-sender-numeric-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-tallying-noninteger-85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring-tallying-with-p-85`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring_all_delimiter_of_two_characters_85`
 - `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/unstring_receiver_of_explicit_usage_display_85`
 <!-- /generated:proven-by -->
