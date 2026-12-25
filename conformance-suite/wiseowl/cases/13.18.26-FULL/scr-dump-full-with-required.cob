@@ -22,7 +22,11 @@
 *> ends the second, and the input ends (CRT status 9001).
 *> The file WISEOWL_COBOL_SCREEN_DUMP names holds the virtual screen after each screen statement
 *> (docs/rearchitecture/DESIGN-screen-facility.md section 5.2): a heading with the size and the cursor, the lines,
-*> then one line for each run of cells that have attributes or colors.
+*> then one line for each run of cells that have attributes or colors. The heading of a dump ends with the count of
+*> the audio tones the terminal was asked for since the dump before (bell N), when there were any. A refused key
+*> sounds one audio tone (WiseOwl COBOL's determination: row I3 of docs/rearchitecture/DESIGN-screen-facility.md
+*> section 2.14 and the key table of its section 4.4). The first ACCEPT refuses two enter keys, so its heading
+*> counts two audio tones; the second refuses none and its heading has no count.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. SDFULLRQ.
 ENVIRONMENT DIVISION.
