@@ -1,6 +1,7 @@
 {"rule-digest": "dd3cdb7cfe57b1fb",
  "parts": [
-  {"id": "edited", "text": "identifier-3 must not be an edited data item", "observable": "yes", "restricts": "yes"},
+  {"id": "edited", "text": "a numeric edited identifier-3 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-edited", "text": "an alphanumeric edited identifier-3 is refused", "observable": "yes", "restricts": "yes"},
   {"id": "justified", "text": "identifier-3 must not be described with the JUSTIFIED clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_39_2-5-2", "test-digest": "929569aebf7112b9", "shows": ["justified"], "how": "read", "reader": "opus"},

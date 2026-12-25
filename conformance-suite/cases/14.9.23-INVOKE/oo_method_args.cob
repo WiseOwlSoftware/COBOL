@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: oo_method_args
-*> rules: [GR-14.9.23.4-8, 2014-GR-14.9.22.3-8, GR-14.9.23.4-2]
+*> rules: [GR-14.9.23.4-8, 2014-GR-14.9.22.3-8, GR-14.9.23.4-2,
+*>    GR-8.3.2.2.17-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

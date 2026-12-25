@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: interface_prototypes_of_one_word_and_two_names
-*> rules: [SR-11.7.3-4, GR-11.7.4-1, 2002-SR-11.6.2-4, 2002-GR-11.6.3-1, 2014-SR-11.7.2-4, 2014-GR-11.7.3-1]
+*> rules: [SR-11.7.3-4, GR-11.7.4-1, 2002-SR-11.6.2-4, 2002-GR-11.6.3-1, 2014-SR-11.7.2-4, 2014-GR-11.7.3-1,
+*>    FMT-10.6.1]
 *> accept: {from: 2002}
 *> requires: [A.4.10]
 *> source-format: free

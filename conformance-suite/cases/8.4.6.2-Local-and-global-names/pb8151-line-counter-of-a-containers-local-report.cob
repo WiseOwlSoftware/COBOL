@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb8151-line-counter-of-a-containers-local-report
       *> rules: [1985-GR-X.4.4.4-1, GR-8.4.6.2.1-1,
-      *>    2014-GR-8.4.5.1.4-p1]
+      *>    2014-GR-8.4.5.1.4-p1, 2002-GR-8.4.5.1.4-p1,
+      *>    GR-8.4.6.2.5-p1]
       *> flag: {kind: syntax, at: {from: 85}, why: "the report
       *>    description entry and the reference both stand in the source
       *>    text"}

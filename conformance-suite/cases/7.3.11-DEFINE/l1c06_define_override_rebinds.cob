@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c06_define_override_rebinds
-      *> rules: [GR-7.3.11.4-3, 2014-GR-7.3.9.3-3]
+      *> rules: [GR-7.3.11.4-3, 2014-GR-7.3.9.3-3, 2002-GR-7.2.9.3-3]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

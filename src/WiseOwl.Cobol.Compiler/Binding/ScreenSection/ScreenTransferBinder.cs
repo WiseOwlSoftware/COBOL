@@ -9,7 +9,6 @@ using WiseOwl.Cobol.Compiler.Binding.Procedure.Verbs;
 using WiseOwl.Cobol.Editions.Diagnostics;
 using WiseOwl.Cobol.Editions.Intrinsics;
 using WiseOwl.Cobol.Frontend.Parsing;
-using WiseOwl.Cobol.Runtime;
 using WiseOwl.Cobol.Runtime.Screens;
 
 namespace WiseOwl.Cobol.Compiler.Binding.ScreenSection;
@@ -98,17 +97,21 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         var numeric = entry.Model.Spec.Category is ScreenFieldCategory.Numeric or ScreenFieldCategory.NumericEdited;
         Place? device = numeric ? DeviceItem(picture, tag) : null;
 
-        // Into the item: FROM, USING or VALUE (§2023:13.18.25.4 GR1, §2023:13.18.61.4 GR1, §2023:13.18.63.4 GR10).
+        // Into the item: FROM, USING or VALUE (§2023:13.18.25.4 GR1, §2023:13.18.61.4 GR1, §2023:13.18.63.4 GR10). An item with
+        // none of them has the initial value of §2023:14.9.1.4 GR13 in an ACCEPT: "as if a MOVE statement were executed with the
+        // screen item as the receiving field", the sending item ZEROS for a boolean, numeric or numeric-edited item and SPACES for
+        // every other category.
         var mark = host.Window.Mark;
+        bool written = entry.From is not null || entry.Using is not null || entry.Value is not null;
         BoundOperand? source =
             entry.From is { } from ? from.dataReference() is { } fromReference ? Identifier(entry, fromReference, occurrenceItems, where, "FROM")
                 : from.literal() is { } literal ? FromLiteral(literal, where) : null
             : entry.Using is { } usingClause ? Identifier(entry, usingClause.dataReference(), occurrenceItems, where, "USING")
             : entry.Value is { } value ? value.nonNumericLiteral() is { } quoted ? host.Expr.NonNumericLiteralOperand(quoted) : host.Expr.NumericLiteralOperand(value.GetText())
-            : null;
+            : new BoundFigurative(numeric || entry.Model.Spec.Category is ScreenFieldCategory.Boolean ? 'Z' : 'S');
         if (source is not null and not BoundOperandError)
         {
-            if (MoveTable16.Validity(source, conceptual, Edition.Edition) is { } refusal)
+            if (written && MoveTable16.Validity(source, conceptual, Edition.Edition) is { } refusal)
                 Edition.Error(DiagnosticCatalog.ScreenSourceCategory, $"{where}: the operand of the {(entry.Using is not null ? "USING" : entry.From is not null ? "FROM" : "VALUE")} "
                     + $"clause cannot be moved to the screen item: {refusal.Reason} ("
                     + (entry.Using is not null ? Rule("§2002:13.16.59.2 SR2", "§2014:13.18.61.2 SR2", "§2023:13.18.61.3 SR2")
@@ -149,21 +152,31 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
             entry.Model.Store = new ScreenStore(conceptual, store);
             return;
         }
-        // COMPUTE receiving-field = FUNCTION NUMVAL (text), or NUMVAL-C for a numeric-edited item, over the field's characters.
-        // The text holds the field's characters, or the whole device form for a field the operator did not change, whichever is longer.
-        int textLength = Math.Max(picture.Length, device?.DescribedItem?.Pic?.Length ?? 0);
+        // COMPUTE receiving-field = FUNCTION NUMVAL (text), or NUMVAL-C for a numeric-edited item, over the field's characters: the
+        // call a statement of the program would make (IntrinsicBinder.NumericValueOf). The text holds the field's characters, or
+        // the whole device form for a field the operator did not change, whichever is longer.
+        int textLength = Math.Max(entry.Model.Spec.Size, device?.DescribedItem?.Pic?.Length ?? 0);
         var textPicture = new PicInfo(PicCategory.Alphanumeric, Usage.Display, Length: textLength, Digits: 0, Scale: 0, Signed: false);
         if (Temporary(textPicture, "__SCR-TEXT-", "__scrText", tag, justified: false, blankWhenZero: false) is not { } text) return;
         var function = entry.Model.Spec.Category is ScreenFieldCategory.Numeric ? IntrinsicFunction.Numval : IntrinsicFunction.NumvalC;
-        var call = new BoundIntrinsicCall(IntrinsicCatalog.Of(function), [new BoundFieldOperand(text)], PicCategory.Numeric) { Arithmetic = ctx.Options.Arithmetic };
-        store.Add(new BoundCompute(call, [new Receiver(receiver, CobolRounding.Truncation, Rounded: false)], SizeError: null));
+        if (host.Intrinsic.NumericValueOf(function, new BoundFieldOperand(text)) is not BoundIntrinsicCall call) return;
+        // The receiving field of a COMPUTE is numeric or numeric-edited (§2023:14.9.8.3 SR1), and the clause admits every operand
+        // the screen item can be moved to (§2023:13.18.56.3 SR1). For an operand COMPUTE does not take, the value NUMVAL returns is
+        // stored in the screen item and the screen item is moved to the operand, the MOVE the syntax rule measures.
+        if (ExpressionBinder.IsResultant(receiver, editedOk: true))
+            store.Add(new BoundCompute(call, [host.Expr.ReceiverOf(receiver, rounded: null)], SizeError: null));
+        else
+        {
+            store.Add(new BoundCompute(call, [host.Expr.ReceiverOf(conceptual, rounded: null)], SizeError: null));
+            store.Add(host.Move.BindMoveOf(new BoundFieldOperand(conceptual), [receiver], OutOfScreenItem));
+        }
         entry.Model.Store = new ScreenStore(text, store);
     }
 
     /// <summary>The MOVE into a screen item.</summary>
     private static readonly ImplicitMovePhrase IntoScreenItem = new("DISPLAY screen", "ISO §2023:14.9.11.4 GR13")
     {
-        Cite2002 = "ISO §2002:14.8.10.3 GR12", Cite2014 = "ISO §2014:14.9.10.3 GR12", ValidityAskedByStatement = true,
+        Cite2002 = "ISO §2002:14.8.10.3 GR12", Cite2014 = "ISO §2014:14.9.10.3 GR13", ValidityAskedByStatement = true,
     };
 
     /// <summary>The MOVE out of a screen item.</summary>

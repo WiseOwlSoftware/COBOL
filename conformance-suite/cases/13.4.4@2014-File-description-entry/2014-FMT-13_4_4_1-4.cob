@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2014-FMT-13_4_4_1-4
-      *> rules: [2014-FMT-13.4.4.1, 2014-FMT-13.18.13.1, FMT-13.4.5.2]
-      *> accept: {from: 2014}
+      *> rules: [2014-FMT-13.4.4.1, 2014-FMT-13.18.13.1, FMT-13.4.5.2,
+      *>    2002-FMT-13.3.4.1]
+      *> accept: {from: 2002}
       *> requires: [A.3-27, A.4.11]
       *> source-format: fixed
       *>---

@@ -114,9 +114,8 @@ semantics).
   `status: "pending"` rows are catalogued/frozen but compile-asserted only when their owning roadmap phase lands
   (ONE pending mechanism, shared with the corpus manifests).
 - **Declined optional elements.** An Annex **A.4** optional element whose support `docs/CONFORMANCE.md` §5 records
-  as *Not claimed* is refused by name through the ONE seam `EditionContext.Declined` (screen handling, A.4.2: COBOL1560
-  on the data and environment surface, COBOL1707 on the procedure surface), never a generic parse error and never
-  accepted inert. It is an **Error**, not the warning of the A.3 accept-inert band (COBOL1778): A.4.1 accepts an
+  as *Not claimed* is refused by name through the ONE seam `EditionContext.Declined` (the three record shapes of A.4.8 that §5 names),
+  never a generic parse error and never accepted inert. It is an **Error**, not the warning of the A.3 accept-inert band (COBOL1778): A.4.1 accepts an
   optional element's syntax "only when support … is claimed", so accepting it IS the non-conformance. A declined
   module's exception-names are refused from the `EcNameResolution` funnel.
   - **The declined-EC-name table** (`EcNameResolution.DeclinedEcFamilies`): prefix → facility / annex /

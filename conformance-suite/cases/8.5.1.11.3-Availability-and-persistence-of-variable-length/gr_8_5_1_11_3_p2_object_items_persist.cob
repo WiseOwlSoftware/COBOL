@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: gr_8_5_1_11_3_p2_object_items_persist
-*> rules: [GR-8.5.1.11.3-p2, 2014-GR-8.5.1.8.2-p2]
+*> rules: [GR-8.5.1.11.3-p2, 2014-GR-8.5.1.8.2-p2, GR-8.6.1-p1]
 *> accept: {from: 2014}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free

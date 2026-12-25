@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: suite23_symbolic_characters_clause
-*> rules: [GR-12.3.7.4-11, FMT-12.3.7.2]
-*> accept: {from: 2023}
+*> rules: [GR-12.3.7.4-11, FMT-12.3.7.2, 2002-GR-12.2.6.3-11,
+*>    2014-GR-12.3.6.3-11]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:12.3.7.4 GR11: "When the SYMBOLIC CHARACTERS clause is specified: a) Symbolic-character-1 defines a figurative constant. b)

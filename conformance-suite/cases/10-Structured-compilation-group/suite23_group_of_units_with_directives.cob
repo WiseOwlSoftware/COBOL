@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_group_of_units_with_directives
-*> rules: [GR-10.1-p1]
-*> accept: {from: 2023}
+*> rules: [GR-10.1-p1, 2002-GR-10-p1, 2014-GR-10.1-p1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:10.1: "A structured compilation group consists of zero, one, or more compilation units that have been processed

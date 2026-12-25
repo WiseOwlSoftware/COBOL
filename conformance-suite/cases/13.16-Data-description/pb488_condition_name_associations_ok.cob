@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb488_condition_name_associations_ok
 *> rules: [SR-13.16.3-15, SR-13.16.3-24, SR-13.18.60.3-11,
-*>    SR-8.10-T3.21, 2014-SR-13.16.2-24, 2014-SR-13.16.2-15]
-*> accept: {from: 2014}
+*>    SR-8.10-T3.21, 2014-SR-13.16.2-24, 2014-SR-13.16.2-15,
+*>    2002-SR-13.14.2-22]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB488 - THE OVER-REJECTION GUARD for the ISO 13.16.3 SR24 condition-name association screen.

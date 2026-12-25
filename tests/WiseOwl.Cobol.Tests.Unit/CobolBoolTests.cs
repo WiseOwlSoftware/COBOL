@@ -70,7 +70,7 @@ public sealed class CobolBoolTests
     [InlineData("", "", true)]          // two zero-length operands EQUAL (:9689)
     [InlineData("", "0", true)]         // "" zero-extends to "0"
     [InlineData("", "1", false)]
-    public void Equal_ZeroExtends(string a, string b, bool eq) => Assert.Equal(eq, CobolBool.Equal(a, b));
+    public void Equal_ZeroExtends(string a, string b, bool eq) => Assert.Equal(eq, CobolString.Compare(a, b, '0') == 0);
 
     // ── Simple boolean condition (§2023:8.8.4.3.4 GR1) ──────────────────────────────────────────────────────────
 
@@ -105,11 +105,25 @@ public sealed class CobolBoolTests
     }
 
     [Fact]
-    public void EqualAll_MaterializesPatternToConcreteLength()
+    public void AllAll_ZeroLengthOperand_LeavesTheConstantOnePosition()
     {
-        Assert.True(CobolBool.EqualAll("1010", "10"));    // ALL "10" → "1010"
-        Assert.False(CobolBool.EqualAll("1011", "10"));
-        Assert.True(CobolBool.EqualAll("0000", ""));      // ALL "" → zeros
+        // §2023:8.3.3.6.4 GR2: truncated to "either 1 or … the number of character positions in the associated … intermediate
+        // result, whichever is greater"; §2023:8.8.2 GR10: the result has the positions of the larger operand.
+        Assert.Equal("1", CobolBool.OrAll("", "10"));
+        Assert.Equal("1", CobolBool.XorAll("", "10"));
+        Assert.Equal("0", CobolBool.AndAll("", "10"));
+    }
+
+    [Theory]
+    [InlineData("1010", "10", true)]    // ALL "10" → "1010"
+    [InlineData("1011", "10", false)]
+    [InlineData("111111", "1", true)]
+    [InlineData("", "1", false)]        // one position beside a zero-length value, compared with a boolean zero
+    [InlineData("", "0", true)]
+    public void AllLiteral_ComparedAtTheValuesLength(string value, string bits, bool eq)
+    {
+        Assert.Equal(eq, CobolString.CompareFig(value, bits, figIsLeft: false, '0') == 0);
+        Assert.Equal(eq, CobolString.CompareFig(bits, value, figIsLeft: true, '0') == 0);
     }
 
     // ── Null tolerance (defensive — the emitter never passes null, but the store rules define "" behavior) ──
@@ -119,7 +133,6 @@ public sealed class CobolBoolTests
     {
         Assert.Equal("", CobolBool.And(null, null));
         Assert.False(CobolBool.IsTrue(null));
-        Assert.True(CobolBool.Equal(null, ""));
     }
 
     // ── The boolean-receiver store: docs/CONFORMANCE.md D-B5 ──────────────────────────────

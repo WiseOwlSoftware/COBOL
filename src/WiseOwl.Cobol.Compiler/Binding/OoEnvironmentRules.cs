@@ -72,8 +72,8 @@ internal static class OoEnvironmentRules
                 }
 
         // §2023:12.3.7.3 SR1: the two clauses name data items, and the class definition's outer level describes none; each of its
-        // factory and instance definitions writes its own (SR2). While the screen module is refused, its funnel names the clause.
-        if (kind == OoDefinition.Class && ScreenFacility.Constructing(edition))
+        // factory and instance definitions writes its own (SR2).
+        if (kind == OoDefinition.Class)
             foreach (var paragraph in environment.configurationSection()?.configurationParagraph() ?? [])
                 foreach (var entry in paragraph.specialNamesParagraph()?.specialNameEntry() ?? [])
                     if (((ParserRuleContext?)entry.cursorClause() ?? entry.crtStatusClause()) is { } clause)

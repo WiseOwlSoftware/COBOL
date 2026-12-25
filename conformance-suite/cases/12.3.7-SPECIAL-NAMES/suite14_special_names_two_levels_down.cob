@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_special_names_two_levels_down
-      *> rules: [GR-12.3.7.4-1, 2014-GR-12.3.6.3-1, 2002-GR-12.2.6.3-1]
+      *> rules: [GR-12.3.7.4-1, 2014-GR-12.3.6.3-1, 2002-GR-12.2.6.3-1,
+      *>    2002-SR-8.4.5-p5, 2014-SR-8.4.5-p5, SR-8.4.6.1-p4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

@@ -1,0 +1,14 @@
+{
+ "id": "screen-section-2002",
+ "status": "active",
+ "description": "The SCREEN SECTION with its screen description entries and their clauses (ISO §2023:13.9, §2023:13.17), which COBOL-2002 introduces: §2002:13.8 'The screen section describes the screens to be displayed during terminal I-O'; ANSI X3.23-1985 has no screen section among the sections of the data division. A screen description entry has no other context than this section, so the section's gate answers for every entry and clause in it. The gate fires on recognition in the parse arm of VersionConformancePass (VisitScreenSection); the binder stands down below 2002 and binds no entry.",
+ "display": "the SCREEN SECTION",
+ "diagnosticCode": "COBOL0900",
+ "citation": "§2002:13.8; §2014:13.9; §2023:13.9",
+ "citation2002": "§2002:13.8",
+ "introducedIn": 2002,
+ "removedIn": null,
+ "expectDiagnostic": "COBOL0900",
+ "vcr": "2002 introduction (§2002:13.8; screen handling, §2002:B.3 item 1)",
+ "source": "IDENTIFICATION DIVISION.\nPROGRAM-ID. VMSS.\nDATA DIVISION.\nWORKING-STORAGE SECTION.\n01 W PIC X(4) VALUE \"ABCD\".\nSCREEN SECTION.\n01 SG.\n   05 SI LINE 1 COLUMN 1 PIC X(4) FROM W.\nPROCEDURE DIVISION.\nMAIN.\n    STOP RUN.\n"
+}

@@ -1,5 +1,7 @@
 {"rule-digest": "c6d28b0b9c9847f3",
  "parts": [
-  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "LOCALE-TIME is accepted and gives the time of its argument", "observable": "yes", "restricts": "no"},
+  {"id": "by-locale", "text": "the text it gives is that of the locale named", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-15_53_2", "test-digest": "bdc3b25442ebaaa1", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "FMT-15_53_2", "test-digest": "bdc3b25442ebaaa1", "shows": ["rule", "by-locale"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_53_4-2", "test-digest": "2ba72e24e860ada8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

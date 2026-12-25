@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb1507_source_unit_shapes_legal
 *> rules: [SR-11.10.3-5, FMT-10.6.1, 2002-SR-11.9.2-5,
-*>    2014-SR-11.10.2-5, 2014-FMT-11.10.1, 2002-FMT-10.5.1]
+*>    2014-SR-11.10.2-5, 2014-FMT-11.10.1, 2002-FMT-10.5.1,
+*>    2002-FMT-11.9.1]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

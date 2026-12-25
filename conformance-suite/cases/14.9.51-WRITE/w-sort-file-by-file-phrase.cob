@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: w-sort-file-by-file-phrase
       *> rules: [SR-14.9.51.3-12, 2014-SR-14.9.47.2-12,
-      *>     2002-SR-14.8.47.2-12]
+      *>     2002-SR-14.8.47.2-12, 2002-SR-13.3.5.2-3,
+      *>    2014-SR-13.4.5.2-3, SR-13.4.6.3-3]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: write-file-kind-refusal-control
       *> requires: [A.4.11, A.4.13]

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: apply-commit-group-with-object-reference
-*> rules: [SR-12.4.6.3.3-7]
+*> rules: [SR-12.4.6.3.3-7, SR-9.1.18.6-p1]
 *> flag: {kind: syntax, at: {from: 2023}}
 *> control: apply-commit-group-with-object-reference-control
 *> requires: [A.3-6, A.4.3]

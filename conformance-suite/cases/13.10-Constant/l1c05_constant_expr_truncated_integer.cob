@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: l1c05_constant_expr_truncated_integer
       *> rules: [GR-13.10.4-3, GR-13.10.4-4, 2014-GR-13.10.3-4,
-      *>    GR-7.3.6.3-3]
+      *>    GR-7.3.6.3-3, 2014-GR-7.3.5.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
