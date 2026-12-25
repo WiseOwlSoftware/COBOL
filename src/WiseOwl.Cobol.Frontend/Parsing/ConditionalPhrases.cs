@@ -151,13 +151,13 @@ public static class ConditionalPhrases
 /// admits beside what the statement already wrote (a NOT ON OVERFLOW on a CALL; a READ's INVALID KEY after its AT END,
 /// or after its NEXT) associates with nothing and is a syntax error, COBOL2269 (<see cref="UnownedPhraseMessage"/>).</para>
 ///
-/// <para><b>The presumed reading, last of all too.</b> ACCEPT Format 3 and DISPLAY Format 2 differ from
-/// Format 1 by the CATEGORY of their operand (screen-name-1 where Format 1 writes identifier-1), which the parser cannot
-/// see. Their phrases join the statement outright only when the positioning phrase proves the format
-/// (<see cref="Format.ProvedBy"/>); otherwise only when no enclosing open statement may take the phrase, exactly as the
-/// superset reading does. A legal program never loses a phrase this way: a phrase after a device ACCEPT / DISPLAY belongs
-/// to an enclosing statement or the program is in error, and an inner screen statement that yields its phrase to an
-/// enclosing one is refused by name all the same (Annex A.4.2 is declined; AcceptDisplayBinder.ScreenFormatOf).</para>
+/// <para><b>A format a name's category selects.</b> ACCEPT Format 3 and DISPLAY Format 2 differ from Format 1 by the
+/// CATEGORY of their operand (screen-name-1 where Format 1 writes identifier-1), and only they print the exception
+/// phrases. Their phrases join the statement when what it wrote proves the format (<see cref="Format.ProvedBy"/>): its
+/// operand is a screen-name the source element can write (<see cref="ScreenNameScopes"/>, which the parser fills as it
+/// reads each screen description entry), or it has the positioning phrase. So in
+/// <c>CALL "P" ON EXCEPTION ACCEPT SG NOT ON EXCEPTION …</c> the NOT phrase is the ACCEPT's when SG is a screen-name and
+/// the CALL's when SG is a data item.</para>
 /// </summary>
 public static class ConditionalPhraseAssociation
 {
@@ -177,8 +177,13 @@ public static class ConditionalPhraseAssociation
     {
         /// <summary>Whether the written element (a context of <see cref="Rule"/>) also reads as syntax the formats
         /// that do not print this selector print, so writing it rules none of them out. Default: never.</summary>
-        public Func<ParserRuleContext, EditionInfo, bool> AlsoPrinted { get; init; } = static (_, _) => false;
+        public Func<ParserRuleContext, AssociationFacts, bool> AlsoPrinted { get; init; } = static (_, _) => false;
     }
+
+    /// <summary>What the association reads beside the statement's own syntax: the edition in force, which says what formats
+    /// a statement has, and the screen-names the source element being parsed can write, which say whether an operand is
+    /// screen-name-1.</summary>
+    public readonly record struct AssociationFacts(EditionInfo Edition, ScreenNameScopes ScreenNames);
 
     /// <summary>One printed general format's phrase bracket: the phrases it admits IN THE ORDER IT PRINTS THEM
     /// (<paramref name="Printed"/>), the construct that bounds the editions printing the format (null: every edition),
@@ -196,24 +201,13 @@ public static class ConditionalPhraseAssociation
 
         public IReadOnlyList<Selector> Unprinted { get; init; } = [];
 
-        /// <summary>The syntax elements that PROVE a statement is written in this format, for a format told apart from
-        /// the owner's other formats by the CATEGORY of a name rather than by syntax: ACCEPT Format 3 and DISPLAY Format 2
-        /// write <c>screen-name-1</c> exactly where Format 1 writes <c>identifier-1</c> (§2023:14.9.1.2, §2023:14.9.11.2), and
-        /// whether a word names a screen is a declaration fact the parser does not see. Empty: the format needs no
-        /// proof. Non-empty and none written: the format is only PRESUMED, and a phrase joins the statement by it only
-        /// when no enclosing open statement may take the phrase (<see cref="Associates"/>) — so
+        /// <summary>The syntax elements of which a statement written in this format has at least one, for a format told
+        /// apart from the owner's other formats by the CATEGORY of a name: ACCEPT Format 3 and DISPLAY Format 2 write
+        /// <c>screen-name-1</c> exactly where Format 1 writes <c>identifier-1</c> (§2023:14.9.1.2, §2023:14.9.11.2). Empty:
+        /// the format needs no proof. Non-empty and none written: the statement is not written in this format, so
         /// <c>DELETE FILE F ON EXCEPTION DISPLAY X NOT ON EXCEPTION …</c> keeps the NOT phrase the DELETE's when X is a
-        /// data item, while <c>ACCEPT SG ON EXCEPTION …</c> reaches the binder's named refusal.</summary>
+        /// data item, and gives it to the DISPLAY when X is a screen-name.</summary>
         public IReadOnlyList<Selector> ProvedBy { get; init; } = [];
-    }
-
-    /// <summary>Which formats a phrase may join a statement by: <see cref="Proved"/> admits only the formats the written
-    /// syntax establishes; <see cref="Presumed"/> also admits a <see cref="Format.ProvedBy"/> format written without its
-    /// proof — the reading of last resort.</summary>
-    public enum Reading
-    {
-        Proved,
-        Presumed,
     }
 
     /// <summary>A <c>[ phrase ] [ NOT phrase ]</c> pair, printed positive first.</summary>
@@ -233,17 +227,17 @@ public static class ConditionalPhraseAssociation
     // neither COMPUTE format: ComputeFormats is the one reading, shared with ArithmeticBinder's re-route.
     private static readonly Selector BooleanCompute = new(Core.RULE_booleanExpression, "a boolean-expression")
     {
-        AlsoPrinted = static (e, edition) => ComputeFormats.IsFormat1((Core.BooleanExpressionContext)e, edition),
+        AlsoPrinted = static (e, facts) => ComputeFormats.IsFormat1((Core.BooleanExpressionContext)e, facts.Edition),
     };
     // The two spellings of the program-prototype CALL (§2023:14.9.4.2 Format 2): the AS phrase, and program-prototype-name-1 alone in the
     // place of the target. Below COBOL-2002 neither exists: the AS phrase is refused by its own gate, and the word is identifier-1.
     private static readonly Selector CallAs = new(Core.RULE_callAsPhrase, "the AS phrase")
     {
-        AlsoPrinted = static (_, edition) => !ConstructRegistry.IsAvailable(edition, Constructs.CallAsPhrase2002),
+        AlsoPrinted = static (_, facts) => !ConstructRegistry.IsAvailable(facts.Edition, Constructs.CallAsPhrase2002),
     };
     private static readonly Selector CallPrototype = new(Core.RULE_callTarget, "a program-prototype-name")
     {
-        AlsoPrinted = static (e, edition) => !ConstructRegistry.IsAvailable(edition, Constructs.ProgramPrototypeName2002)
+        AlsoPrinted = static (e, facts) => !ConstructRegistry.IsAvailable(facts.Edition, Constructs.ProgramPrototypeName2002)
             || !ProgramPrototypeCall.NamesAPrototype((Core.CallTargetContext)e),
     };
     // ACCEPT Format 3 / DISPLAY Format 2 (screen) against the device formats (§2023:14.9.1.2, §2023:14.9.11.2). The screen format
@@ -261,6 +255,14 @@ public static class ConditionalPhraseAssociation
         AlsoPrinted = static (e, _) => e.Parent is Core.DisplayStatementContext display && OperandCount(display) == 1,
     };
     private static readonly Selector ScreenPosition = new(Core.RULE_screenPositionPhrase, "the AT / LINE / COLUMN phrase");
+    // The statement's operand when its name is a screen-name: screen-name-1. A data-reference that names no screen is
+    // the identifier-1 Format 1 prints and proves nothing. The name is the reference's first word, the one the
+    // qualifiers follow (§2023:8.4.2.2.2 Format 5), as AcceptDisplayBinder.ScreenFormatOf reads it.
+    private static readonly Selector ScreenName = new(Core.RULE_dataReference, "a screen-name as its operand")
+    {
+        AlsoPrinted = static (e, facts) => !(e.Parent is Core.DisplayStatementContext or Core.ReceivingIdentifierContext
+            && ((Core.DataReferenceContext)e).cobolWord()?.GetText() is { } word && facts.ScreenNames.Declares(word)),
+    };
 
     /// <summary>The DISPLAY statement's operands (identifier-1 / literal-1 …). A loop over the children: it runs at
     /// phrase-keyword lookahead, so it allocates nothing.</summary>
@@ -302,18 +304,19 @@ public static class ConditionalPhraseAssociation
         [Core.RULE_messagingReceiveStatement] = [Pair(ConditionalPhraseFamily.Exception)],
         [Core.RULE_messagingSendStatement] = [Pair(ConditionalPhraseFamily.Exception)],
         [Core.RULE_deleteFileStatement] = [Pair(ConditionalPhraseFamily.Exception)],
-        // §2023:14.9.1.2 / §2023:14.9.11.2: only the screen format (ACCEPT Format 3, DISPLAY Format 2) prints the pair, beside an
-        // independent positioning phrase that proves it; written without one, the format is presumed.
+        // §2023:14.9.1.2 / §2023:14.9.11.2: only the screen format (ACCEPT Format 3, DISPLAY Format 2) prints the pair. A
+        // statement is written in it when its operand is a screen-name or it has the positioning phrase, which only that
+        // format prints.
         [Core.RULE_acceptStatement] =
         [
-            Pair(ConditionalPhraseFamily.Exception) with { Unprinted = [AcceptFrom], ProvedBy = [ScreenPosition] },
+            Pair(ConditionalPhraseFamily.Exception) with { Unprinted = [AcceptFrom], ProvedBy = [ScreenName, ScreenPosition] },
         ],
         [Core.RULE_displayStatement] =
         [
             Pair(ConditionalPhraseFamily.Exception) with
             {
                 Unprinted = [DisplayLiteral, DisplayFunction, DisplayInvocation, DisplaySecondOperand, DisplayUpon, DisplayNoAdvancing],
-                ProvedBy = [ScreenPosition],
+                ProvedBy = [ScreenName, ScreenPosition],
             },
         ],
         // §2023:14.9.30.2: Format 1 (sequential) { NEXT | PREVIOUS } … [ ADVANCING ON LOCK | … ] [| AT END | NOT AT END |];
@@ -347,52 +350,51 @@ public static class ConditionalPhraseAssociation
 
     /// <summary>§2023:14.5.3.3: whether the phrase <paramref name="next"/> is the next phrase of the statement that owns
     /// <paramref name="phrases"/> — the parse-time predicate's whole decision.</summary>
-    public static bool Associates(Core.ConditionalPhrasesContext phrases, ConditionalPhraseKind next, EditionInfo edition)
+    public static bool Associates(Core.ConditionalPhrasesContext phrases, ConditionalPhraseKind next, AssociationFacts facts)
     {
-        if (MayAssociate(phrases, next, edition, Reading.Proved, anyEditionConstruct: false)) return true;
-        if (!MayAssociate(phrases, next, edition, Reading.Presumed, anyEditionConstruct: true)) return false;
-        // The readings of last resort — a format of another edition (the superset) or one the written syntax does not
-        // prove (Format.ProvedBy): only when no enclosing open statement may take the phrase at the target edition by
-        // any reading, so neither relaxation ever moves a phrase away from a statement that may have it.
+        if (MayAssociate(phrases, next, facts, anyEditionConstruct: false)) return true;
+        if (!MayAssociate(phrases, next, facts, anyEditionConstruct: true)) return false;
+        // The reading of last resort, a format of another edition (the superset): only when no enclosing open statement
+        // may take the phrase at the target edition, so it never moves a phrase away from a statement that may have it.
         for (RuleContext? a = phrases.Parent?.Parent; a is not null; a = a.Parent)
-            if (a is Core.ConditionalPhrasesContext outer && MayAssociate(outer, next, edition, Reading.Presumed, anyEditionConstruct: false))
+            if (a is Core.ConditionalPhrasesContext outer && MayAssociate(outer, next, facts, anyEditionConstruct: false))
                 return false;
         return true;
     }
 
     /// <summary>The §2023:14.5.3.3 test proper: <paramref name="next"/> is not yet written, and one of the owner's general
     /// formats admits it together with every phrase already written, prints every <see cref="Selector"/> the statement
-    /// wrote (read at <paramref name="edition"/>, the edition in force), and — under <see cref="Reading.Proved"/> — is
-    /// proved by what the statement wrote (<see cref="Format.ProvedBy"/>). <paramref name="anyEditionConstruct"/> is the ONE
-    /// way to ask for the superset: false admits only the formats printed at <paramref name="edition"/> (a
-    /// <see cref="Format.Construct"/> that edition lacks rules the format out); true admits a format of any edition.</summary>
-    public static bool MayAssociate(Core.ConditionalPhrasesContext phrases, ConditionalPhraseKind next, EditionInfo edition,
-        Reading reading, bool anyEditionConstruct)
+    /// wrote (read at the edition in force), and is proved by what the statement wrote (<see cref="Format.ProvedBy"/>).
+    /// <paramref name="anyEditionConstruct"/> is the ONE way to ask for the superset: false admits only the formats printed
+    /// at the edition in force (a <see cref="Format.Construct"/> that edition lacks rules the format out); true admits a
+    /// format of any edition.</summary>
+    public static bool MayAssociate(Core.ConditionalPhrasesContext phrases, ConditionalPhraseKind next, AssociationFacts facts,
+        bool anyEditionConstruct)
     {
         var written = ConditionalPhrases.KindsOf(phrases).ToList();
         var owner = Owner(phrases);
         return !written.Contains(next)
-            && AdmittingFormats(phrases, written, next, edition).Any(f =>
-                (anyEditionConstruct || f.Construct is null || ConstructRegistry.IsAvailable(edition, f.Construct))
-                && (reading == Reading.Presumed || f.ProvedBy.Count == 0 || f.ProvedBy.Any(s => Writes(owner, s, edition))));
+            && AdmittingFormats(phrases, written, next, facts).Any(f =>
+                (anyEditionConstruct || f.Construct is null || ConstructRegistry.IsAvailable(facts.Edition, f.Construct))
+                && (f.ProvedBy.Count == 0 || f.ProvedBy.Any(s => Writes(owner, s, facts))));
     }
 
     /// <summary>The owner's formats (at any edition) that print <paramref name="next"/> beside every phrase in
     /// <paramref name="written"/> and print every selector the owner wrote.</summary>
     private static IEnumerable<Format> AdmittingFormats(Core.ConditionalPhrasesContext phrases,
-        IReadOnlyCollection<ConditionalPhraseKind> written, ConditionalPhraseKind next, EditionInfo edition)
+        IReadOnlyCollection<ConditionalPhraseKind> written, ConditionalPhraseKind next, AssociationFacts facts)
     {
         var owner = Owner(phrases);
         return FormatsOf(owner.RuleIndex).Where(f => f.Phrases.Contains(next) && written.All(f.Phrases.Contains)
-            && !f.Unprinted.Any(s => Writes(owner, s, edition)));
+            && !f.Unprinted.Any(s => Writes(owner, s, facts)));
     }
 
     /// <summary>Whether the owner's own syntax writes <paramref name="selector"/>: holds its element — a child rule of
     /// the owner, or the alternative a child bracket rule chose (see <see cref="Selector"/>) — and that element is not
     /// one the other formats also print (<see cref="Selector.AlsoPrinted"/>). The phrases and their imperative
     /// statements are never looked into.</summary>
-    private static bool Writes(ParserRuleContext owner, Selector selector, EditionInfo edition) =>
-        Element(owner, selector.Rule) is { } element && !selector.AlsoPrinted(element, edition);
+    private static bool Writes(ParserRuleContext owner, Selector selector, AssociationFacts facts) =>
+        Element(owner, selector.Rule) is { } element && !selector.AlsoPrinted(element, facts);
 
     /// <summary>The owner's own element of grammar rule <paramref name="rule"/>, or null. Loops, not LINQ: it runs at
     /// every phrase-keyword lookahead, so it allocates nothing.</summary>
@@ -462,10 +464,11 @@ public static class ConditionalPhraseAssociation
     /// the phrase (the rightmost descendants — the parse ended them BECAUSE the phrase did not fit, §2023:14.5.3.3 GR2c) /
     /// 4) b)). The message names the innermost candidate whose formats print the phrase's family and says why it may not
     /// take this one: already written ("If all permitted occurrences of a phrase have already been specified …"), or
+    /// printed by no format that prints what the statement wrote, or only by a format the statement is not written in, or
     /// printed by no format beside the phrases already written, or printed by none of its formats at all.
     /// </summary>
     public static string? UnownedPhraseMessage(ParserRuleContext? context, ITokenStream stream, IToken offending,
-        EditionInfo edition, Func<string, string, string, string, string> cite)
+        AssociationFacts facts, Func<string, string, string, string, string> cite)
     {
         // §2023:14.5.3.3 (implicit scope termination) is §2014:14.5.2.2 and §2002:14.4.2.2, in the same words.
         string scope = WiseOwl.Cobol.Editions.EditionInfo.Designated(cite("§1985:IV.2.1", "§2023:14.5.3.3", "§2002:14.4.2.2", "§2014:14.5.2.2"));
@@ -474,7 +477,7 @@ public static class ConditionalPhraseAssociation
         if (KindAt(stream, offending.TokenIndex) is not { } kind) return null;
         var candidates = Candidates(context);
         // Not this rule's error when a candidate may take the phrase: the parse failed for another reason.
-        if (candidates.Any(p => MayAssociate(p, kind, edition, Reading.Presumed, anyEditionConstruct: true)))
+        if (candidates.Any(p => MayAssociate(p, kind, facts, anyEditionConstruct: true)))
             return null;
         var owner = candidates.FirstOrDefault(p => FormatsOf(OwnerRule(p)).Any(f => f.Phrases.Any(k => k.Family == kind.Family)));
         if (owner is null) return null;
@@ -482,10 +485,11 @@ public static class ConditionalPhraseAssociation
         string name = StatementName(owner);
         // The selectors that ruled out every format printing the phrase beside the phrases already written.
         var ownerContext = Owner(owner);
-        var selectors = FormatsOf(ownerContext.RuleIndex)
-            .Where(f => f.Phrases.Contains(kind) && written.All(f.Phrases.Contains))
-            .SelectMany(f => f.Unprinted).Where(s => Writes(ownerContext, s, edition))
+        var printing = FormatsOf(ownerContext.RuleIndex).Where(f => f.Phrases.Contains(kind) && written.All(f.Phrases.Contains)).ToList();
+        var selectors = printing.SelectMany(f => f.Unprinted).Where(s => Writes(ownerContext, s, facts))
             .Select(s => s.Words).Distinct().ToList();
+        // The elements a format printing the phrase is known by, of which the statement wrote none (Format.ProvedBy).
+        var proofs = printing.SelectMany(f => f.ProvedBy).Select(s => s.Words).Distinct().ToList();
         string why = written.Contains(kind)
             ? $"this {name} statement already has its {kind.Words} phrase, and "
               + cite("§1985:IV.2.1: its general format prints the phrase once", "ISO §2023:14.5.3.3" + AlreadySpecified,
@@ -493,6 +497,10 @@ public static class ConditionalPhraseAssociation
             : selectors.Count > 0
                 ? $"this {name} statement specifies {string.Join(" and ", selectors)}, and no general format of the "
                   + $"{name} statement that prints it also prints the {kind.Words} phrase, so the phrase may not be "
+                  + $"syntactically associated with this statement ({scope})"
+            : proofs.Count > 0
+                ? $"this {name} statement specifies neither {string.Join(" nor ", proofs)}, and only the general format of the "
+                  + $"{name} statement that has one of them prints the {kind.Words} phrase, so the phrase may not be "
                   + $"syntactically associated with this statement ({scope})"
             : Prints(OwnerRule(owner), kind)
                 ? $"no general format of the {name} statement prints the {kind.Words} phrase beside the "
