@@ -15,7 +15,7 @@
  "pairs": [
   {"test": "2002-GR-8_4_2_4_3-1", "test-digest": "6c17dc448ae27752", "shows": ["method-args"], "how": "read", "reader": "opus"},
   {"test": "SR-8_3_5-4", "test-digest": "9690f397813da7ab", "shows": ["picture", "subscripts", "function-args", "refmod", "arithmetic", "conditions"], "how": "read", "reader": "opus"},
-  {"test": "l1c17-paren-extra-close", "test-digest": "6e9675927f20dd5d", "shows": ["extra-close"], "how": "read", "reader": "opus"},
+  {"test": "l1c17-paren-extra-close", "test-digest": "b7c71da9cebf1230", "shows": ["extra-close"], "how": "read", "reader": "opus"},
   {"test": "l1c17-paren-extra-close-control", "test-digest": "171117d89f92f918", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c17-paren-unclosed", "test-digest": "4fd37f9c732387a3", "shows": ["unclosed"], "how": "read", "reader": "opus"},
   {"test": "l1c17_parentheses_balanced", "test-digest": "e2cb711c3987594b", "shows": ["picture", "pseudo-text", "subscripts", "function-args", "refmod", "arithmetic", "conditions"], "how": "read", "reader": "opus"},
