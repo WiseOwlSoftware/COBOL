@@ -9,7 +9,7 @@
   {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["sum", "footing-out"], "how": "read", "reader": "opus"},
   {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": ["sum"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["no-footing"], "how": "read", "reader": "opus"},
-  {"test": "suite23_linage_logical_page_sizes", "test-digest": "f22c057fbd37f8af", "shows": ["sum", "zero", "no-footing"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_linage_logical_page_sizes", "test-digest": "df85e65515073119", "shows": ["sum", "zero", "no-footing", "footing-out"], "how": "read", "reader": "opus"},
   {"test": "suite85_linage_without_margins_and_footing", "test-digest": "1c4e2771803a4ac8", "shows": ["zero", "no-footing"], "how": "read", "reader": "sonnet"},
   {"test": "w85_pb489_linage_qualified_operands", "test-digest": "5fa9073b80ddbd7f", "shows": ["sum", "footing-out"], "how": "read", "reader": "opus"},
   {"test": "w85_pb523_linage_margins_on_the_medium_85", "test-digest": "acb7f830f7324635", "shows": ["sum"], "how": "read", "reader": "sonnet"}]}

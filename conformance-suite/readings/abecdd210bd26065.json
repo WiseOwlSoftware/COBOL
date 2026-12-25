@@ -8,4 +8,4 @@
  "pairs": [
   {"test": "2002-RV-15_5-T22_73", "test-digest": "ab1172734c1aa77b", "shows": ["anum", "value"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_78-T1_1", "test-digest": "f23b4ff45e6f4d5a", "shows": ["alph", "value"], "how": "read", "reader": "opus"},
-  {"test": "2002-RV-15_78_3-4", "test-digest": "c7071ed7d2612545", "shows": ["nat", "type", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-RV-15_78_3-4", "test-digest": "5ab1a4a7901e4ad1", "shows": ["nat", "type", "value"], "how": "read", "reader": "opus"}]}

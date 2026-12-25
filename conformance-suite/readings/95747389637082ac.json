@@ -9,4 +9,4 @@
   {"test": "locale-picture-without-z-or-9", "test-digest": "8063b4c1a796672b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "locale_picture_symbols_and_their_order", "test-digest": "b1206ca43653b325", "shows": ["z-alone", "nine-alone"], "how": "read", "reader": "opus"},
   {"test": "locale_picture_with_a_9", "test-digest": "643fa0047a12def4", "shows": ["nine-alone"], "how": "read", "reader": "opus"},
-  {"test": "suite23_locale_picture_every_pair", "test-digest": "49dfe9017b056629", "shows": ["z-alone", "nine-alone"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "31694424299f2717", "shows": ["z-alone", "nine-alone"], "how": "read", "reader": "opus"}]}

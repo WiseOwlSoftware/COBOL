@@ -3,7 +3,7 @@
   {"id": "alnum", "text": "the function is alphanumeric, whatever the class of its arguments", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_40-p2", "test-digest": "e31e2a59e81e7aea", "shows": ["alnum"], "how": "read", "reader": "opus"},
-  {"test": "2002-RV-15_41-p2-legal-2", "test-digest": "aeede4029c518da4", "shows": ["alnum"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_41-p2-legal-2", "test-digest": "d0eef7a81393c38b", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_42-p2-legal", "test-digest": "97561bce808758fa", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_69-p2-legal", "test-digest": "8702ab7be2cfb756", "shows": ["alnum"], "how": "read", "reader": "opus"},
   {"test": "AR-15_52_3-1", "test-digest": "9af4896c5740525a", "shows": [], "how": "read", "reader": "opus"},
