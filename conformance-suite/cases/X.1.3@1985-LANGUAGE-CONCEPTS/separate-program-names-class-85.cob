@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: separate-program-names-class-85
-      *> rules: [1985-SR-X.1.3.8-p5, 1985-SR-X.1.3.8-L4.2]
+      *> rules: [1985-SR-X.1.3.8-p5, 1985-SR-X.1.3.8-L4.2,
+      *>    1985-GR-VI.4.5.4-1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: separate-program-names-class-85-control

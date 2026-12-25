@@ -9,9 +9,12 @@
       *> exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The entry also has characters of the computer's character set
+      *> that are no COBOL characters.
 000100 IDENTIFICATION DIVISION.
 000200 PROGRAM-ID. DCTEST.
 000300 DATE-COMPILED. ANY CHARACTERS * / $ ; , ( ) + = < > ARE ALLOWED
+000350     AND SO ARE @ # % & { } [ ] ~ ^ | \ ! ? _ ` ' AND "
 000400     AND THIS COMMENT-ENTRY IS CONTAINED ON A SECOND LINE.
 000500 ENVIRONMENT DIVISION.
 000600 DATA DIVISION.
