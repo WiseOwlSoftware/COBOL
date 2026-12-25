@@ -852,7 +852,7 @@ sum `OverStorageChildren` among them, and none re-filters `Children` by the clau
     serve fails open: MOVE, the relation and EVALUATE checkpoints, INITIALIZE REPLACING, and the STRING, UNSTRING and
     INSPECT class rules. A reader that tests a literal's category directly asks the same flag: the UNSTRING delimiter, the
     program-name literal (`ProgramNameFault.RefusedLiteral`, the CALL binding quietly), and the arithmetic operand.
-  - **Raw literal text.** The VALUE screens (`ValueLiteralScreen.ValidateValueCategory`, `CheckValueLiteralClassesPass`)
+  - **Raw literal text.** The VALUE screens (`ValueLiteralScreen.ValidateValueCategory`, `ValueLiteralScreen.ScreenNumericEditedLiteralClass`)
     and the SPECIAL-NAMES operands (CLASS, ALPHABET, literal-9, CURRENCY) ask `LiteralScreen.EditionHasFormat`, which
     looks through `ALL`, and stand down.
 - ⛔ **A refused declaration: one diagnostic, one mechanism with two faces.** The rule is that a declaration (or a literal)
