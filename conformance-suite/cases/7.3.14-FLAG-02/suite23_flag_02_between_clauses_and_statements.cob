@@ -16,7 +16,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 A PIC X
-       >>FLAG-02 OFF
+<<     >>FLAG-02 OFF
            VALUE "A".
        PROCEDURE DIVISION.
        MAIN-P.

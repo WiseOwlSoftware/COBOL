@@ -1,0 +1,7 @@
+{"rule-digest": "2ec4dbd353054cf3",
+ "parts": [
+  {"id": "literal", "text": "Literal-4, if specified", "observable": "yes", "restricts": "yes"},
+  {"id": "name", "text": "program-prototype-name-1, if literal-4 is not specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-repository-program-names-nothing", "test-digest": "140ffcfbab858fdc", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "pb8551-program-literal-names-nothing", "test-digest": "b65d888933657fc0", "shows": ["literal"], "how": "read", "reader": "opus"}]}

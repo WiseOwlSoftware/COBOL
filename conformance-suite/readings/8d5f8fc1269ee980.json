@@ -1,0 +1,5 @@
+{"rule-digest": "8d5f8fc1269ee980",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb994-sort-using-random-access", "test-digest": "31891c8960a8feda", "shows": ["rule"], "how": "read", "reader": "opus"}]}

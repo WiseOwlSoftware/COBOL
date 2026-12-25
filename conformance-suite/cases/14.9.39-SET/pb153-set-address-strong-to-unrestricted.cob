@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: pb153-set-address-strong-to-unrestricted
       *> rules: [SR-14.9.39.3-19, 2014-GR-8.4.2.11.3-2,
-      *>    2014-SR-14.9.35.2-19]
+      *>    2014-SR-14.9.35.2-19, 2002-SR-14.8.35.2-19]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the violation is
+      *>    in the words the source writes"}
+      *> control: pb153-set-address-strong-to-unrestricted-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 14.9.39.3 SR19, second sentence - THE RECEIVER ARM of
       *> SET Format 7: "If data-name-1 is a strongly-typed group item
@@ -24,5 +26,6 @@
        01 Q USAGE POINTER.
        PROCEDURE DIVISION.
        MAIN.
-           SET ADDRESS OF V TO Q.
+<<         SET ADDRESS OF V TO Q.
+           DISPLAY "DONE"
            STOP RUN.

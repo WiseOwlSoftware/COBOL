@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2mid02-as-figurative-zero
-      *> rules: [2002-SR-11.6.2-1, 2014-SR-11.7.2-1]
+      *> rules: [2002-SR-11.6.2-1, 2014-SR-11.7.2-1, SR-11.7.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2mid02-as-figurative-zero-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:11.6.2 SR1 - refused: literal-1 'shall not be a
       *> figurative constant'; METHOD-ID ALPHM AS ZERO writes the
@@ -33,7 +34,7 @@
        OBJECT.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
-       METHOD-ID. ALPHM AS ZERO.
+<<     METHOD-ID. ALPHM AS ZERO.
        PROCEDURE DIVISION.
            DISPLAY "ALPHANUMERIC AS".
        END METHOD ALPHM.

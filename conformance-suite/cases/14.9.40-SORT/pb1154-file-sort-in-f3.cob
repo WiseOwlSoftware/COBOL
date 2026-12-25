@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb1154-file-sort-in-f3
       *> rules: [SR-14.9.40.3-3]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb1154-file-sort-in-f3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.40.3 SR3 — "A SORT statement shall not appear in
       *> imperative-statement-1 of an exception-checking PERFORM statement, in an
@@ -31,14 +32,19 @@
        01 R2 PIC X(4).
        SD SF.
        01 SR.
-          05 SK PIC X(4).
+          05 SK PIC 9(4).
        WORKING-STORAGE SECTION.
        01 N PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-P.
+           OPEN OUTPUT F1
+           MOVE "1234" TO R1
+           WRITE R1
+           CLOSE F1
            PERFORM
-               SORT SF ASCENDING KEY SK USING F1 GIVING F2
+<<             SORT SF ASCENDING KEY SK USING F1 GIVING F2
            WHEN EC-I-O
                DISPLAY "A"
            END-PERFORM.
+           DISPLAY "DONE"
            STOP RUN.

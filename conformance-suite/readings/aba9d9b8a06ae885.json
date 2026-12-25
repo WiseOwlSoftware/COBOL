@@ -1,0 +1,7 @@
+{"rule-digest": "aba9d9b8a06ae885",
+ "parts": [
+  {"id": "omitted", "text": "The DELIMITED phrase may be omitted only immediately preceding the INTO phrase", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "If it is omitted, DELIMITED BY SIZE is implied", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "l1_string_delimited_omitted_size", "test-digest": "0ee3e2711514040c", "shows": ["omitted", "size"], "how": "read", "reader": "opus"},
+  {"test": "pb1567_string_delimited_omitted", "test-digest": "d124d23b7b481dc6", "shows": ["omitted", "size"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb994-sort-giving-indexed-key-not-prime-bytes
-*> rules: [SR-14.9.40.3-9, 2014-SR-14.9.36.2-9]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb994-sort-giving-indexed-key-not-prime-bytes
+      *> rules: [SR-14.9.40.3-9, 2014-SR-14.9.36.2-9,
+      *>    2002-SR-14.8.36.2-9, 1985-SR-XI.4.4.3-8]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb994-sort-giving-indexed-key-not-prime-bytes-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB994 - SORT GIVING AN INDEXED FILE WHOSE FIRST KEY IS NOT THE PRIME KEY'S BYTES IS REFUSED BY SR9.
       *>   cite.py --check 14.9.40.3 "If file-name-3 references an indexed file, the first specification of data-name-1
       *>     shall be associated with an ASCENDING phrase and the data item referenced by that data-name-1 shall begin
@@ -46,5 +48,10 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
-           SORT SW ASCENDING KEY SV USING R1 GIVING F1
+           OPEN OUTPUT R1
+           MOVE "0102" TO RR1
+           WRITE RR1 INVALID KEY CONTINUE END-WRITE
+           CLOSE R1
+<<         SORT SW ASCENDING KEY SV USING R1 GIVING F1
+           DISPLAY "DONE"
            STOP RUN.

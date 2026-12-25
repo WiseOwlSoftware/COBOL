@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb389-only-receiver-active-class-sender
-*> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb389-only-receiver-active-class-sender
+      *> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
+      *>    2002-SR-14.8.35.2-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb389-only-receiver-active-class-sender-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 12 b)1.: with identifier-3 described with an
       *> object-class-name and identifier-4 "an object reference described with an
       *> ACTIVE-CLASS phrase", "the data item referenced by identifier-3 shall not be
@@ -15,6 +17,7 @@
        PROGRAM-ID. PB389N6.
        PROCEDURE DIVISION.
        MAIN.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB389N6.
 
@@ -31,7 +34,7 @@
        PROCEDURE DIVISION.
        MAIN.
            SET A TO SELF.
-           SET CO TO A.
+<<         SET CO TO A.
        END METHOD MK.
        END OBJECT.
        END CLASS PB389N6C.

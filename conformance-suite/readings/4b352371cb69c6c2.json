@@ -1,0 +1,7 @@
+{"rule-digest": "4b352371cb69c6c2",
+ "parts": [
+  {"id": "unsigned", "text": "it must be an unsigned", "observable": "yes", "restricts": "yes"},
+  {"id": "integer", "text": "integer", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "stop-non-integer-literal-85", "test-digest": "58356e752e0e9029", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "stop-signed-literal-85", "test-digest": "6df32c7656565fd7", "shows": ["unsigned"], "how": "read", "reader": "opus"}]}

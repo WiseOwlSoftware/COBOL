@@ -1,0 +1,9 @@
+{"rule-digest": "0e61376eb6ab33e8",
+ "parts": [
+  {"id": "ascending", "text": "the first specification of data-name-1 shall be associated with an ASCENDING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "location", "text": "shall begin at the same byte location within its record", "observable": "yes", "restricts": "yes"},
+  {"id": "size", "text": "occupy the same number of bytes as the prime record key for that file", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb994-sort-giving-indexed-descending-first-key", "test-digest": "4a6390247f4791d2", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "pb994-sort-giving-indexed-key-not-prime-bytes", "test-digest": "f1667479d65371e5", "shows": ["location"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-indexed-key-other-size", "test-digest": "b1be3e8d7c22092c", "shows": ["size"], "how": "read", "reader": "opus"}]}

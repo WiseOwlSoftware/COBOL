@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1c19-object-implements-not-in-class-repository
-      *> rules: [SR-11.8.3-1, 2014-SR-11.8.2-1]
+      *> rules: [SR-11.8.3-1, 2014-SR-11.8.2-1, 2002-SR-11.7.2-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c19-object-implements-not-in-class-repository-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.8.3 SR1 — the OBJECT paragraph's IMPLEMENTS names an
       *> interface that is not in the class definition's REPOSITORY.
@@ -37,7 +38,7 @@
        IDENTIFICATION DIVISION.
        CLASS-ID. L1C19N.
        IDENTIFICATION DIVISION.
-       OBJECT. IMPLEMENTS L1C19M.
+<<     OBJECT. IMPLEMENTS L1C19M.
        PROCEDURE DIVISION.
        METHOD-ID. SPEAK.
        PROCEDURE DIVISION.

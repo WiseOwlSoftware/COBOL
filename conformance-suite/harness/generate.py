@@ -154,7 +154,7 @@ FIELDS = {
     "id": "scalar", "rules": "list", "accept": "editions", "flag": "map", "control": "scalar", "requires": "list",
     "implementor-defined": "list", "files": "list", "source-format": "scalar", "portable": "scalar",
     "constructs": "list", "build": "list", "servers": "map", "stdin": "scalar", "output-file": "map",
-    "environment": "map", "libraries": "map", "termination": "scalar", "compilations": "list",
+    "environment": "map", "libraries": "map", "termination": "scalar", "compilations": "list", "default-locales": "map",
 }
 #: The prefix of every variable an `environment` map may name (§3.1): the runtime's own configuration variables, the only
 #: ones a WiseOwl test has a reason to set before its run.
@@ -168,7 +168,7 @@ ENVIRONMENT_NAME = re.compile(r"^WISEOWL_COBOL_[A-Z0-9_]+$")
 #: The two keys of an `output-file` map (§3.1): the file the program leaves in its run directory, and the file beside the
 #: test that holds what it must contain.
 OUTPUT_FILE_KEYS = ("name", "expected")
-FLAG_FIELDS = {"kind": "scalar", "at": "editions", "why": "scalar", "conflict": "scalar"}
+FLAG_FIELDS = {"kind": "scalar", "at": "editions", "why": "scalar", "conflict": "scalar", "unclosed": "scalar"}
 #: §3.2: the kinds of standard-conformance diagnostic a flagged test requires.
 FLAG_KINDS = ("syntax", "obsolete", "archaic", "nonstandard", "processor-dependent", "directive", "repository")
 #: §3.2: the kinds whose test is also accepted where it is flagged. The warning mechanism of a FLAG directive is enabled by the
@@ -181,7 +181,7 @@ ACCEPTED_KINDS = ("directive", "repository")
 #: returned-value rule that states the class or category of the value, which the syntax rules of the statement that takes it read.
 SYNTAX_RULE_KINDS = ("SR", "FMT")
 JUSTIFIED_KINDS = {"GR": "general rule", "AR": "argument rule", "RV": "returned-value rule"}
-SOURCE_FORMATS = ("fixed", "free")
+SOURCE_FORMATS = config.SOURCE_FORMATS
 #: The editions at which free form exists (ISO 6.4; free-form reference format is a 2002 introduction).
 FIRST_FREE_FORM = "2002"
 #: §3.2: run-time violations are judged only from 2002 on; at 85 a violated rule's result is undefined.
@@ -212,6 +212,8 @@ class Flag:
     why: str | None
     #: For a violation that is a disagreement of two entries or more, each of them marked: which entries, and why each is one of them.
     conflict: str | None = None
+    #: For a construct that is never closed, which one it is and what would close it: a compiler may report it at any later line.
+    unclosed: str | None = None
 
     @property
     def refused_at(self) -> tuple[str, ...]:
@@ -237,7 +239,7 @@ class Case:
     files: tuple[str, ...]
     constructs: tuple[str, ...]
     portable: bool
-    #: The lines the test marks `<<` (§3.2): a flagged test's site, or the same place in its control.
+    #: The lines of the program the test marks `<<` (§3.2): a flagged test's site, or the same place in its control.
     marked_lines: tuple[int, ...]
     #: `(edition or None, ((item, value), ...)) -> .out path`: every expected-output file, parsed from its name.
     outputs: dict[tuple[str | None, tuple[tuple[int, str], ...]], Path] = field(default_factory=dict)
@@ -254,6 +256,17 @@ class Case:
     comparison: str = requires.EXACT
     #: The optional and processor-dependent elements the program uses, at any edition (`requires.uses`).
     uses: frozenset[str] = frozenset()
+    #: The marked lines of each library text the program copies, by its name in `files`, and the lines of the COPY statements that
+    #: bring a marked text in, by the text each stands in ("" for the program).
+    library_marks: dict[str, list[int]] = field(default_factory=dict)
+    copied_at: dict[str, list[int]] = field(default_factory=dict)
+    #: Each declared file that holds a placeholder (§3.3), by its name: how it is read, then the placeholders.
+    placeholders_in: dict[str, list[str]] = field(default_factory=dict)
+    #: Whether the compiler is told the reference format (§3.1): false for `source-format: default`, a text in fixed form.
+    format_stated: bool = True
+    #: The placeholders of the locales the test asks to have as the user default and the system default of its run (§3.1
+    #: `default-locales`), None for a test that does not ask.
+    default_locales: dict[str, str] | None = None
     #: How many entries and statements the marked lines are part of, and the archaic and obsolete elements those hold, by edition
     #: (`marked_elements`).
     marked_entries: int = 0
@@ -303,6 +316,12 @@ class Case:
     def library_files(self) -> frozenset[str]:
         """The declared files that lie in a named library (`<library-name>/<text>`), which `libraries` declares."""
         return frozenset(f"{name}/{text}" for name, texts in self.libraries for text in texts)
+
+    @property
+    def marks(self) -> list[tuple[Path, int]]:
+        """Every marked line, with its file: the program's own, then those of the library texts it copies."""
+        return [(self.path, n) for n in self.marked_lines] + [
+            (self.path.parent / name, n) for name, lines in self.library_marks.items() for n in lines]
 
     @property
     def in_suite(self) -> bool:
@@ -437,6 +456,7 @@ class Inputs:
 
 # ── the header ───────────────────────────────────────────────────────────────────────────────────────────────────────
 
+_BARE_VALUE = re.compile(r'[^\s\[\]{},:"]+')
 _VALUE_TOKEN = re.compile(r'\s*(?:(?P<punct>[\[\]{},:])|"(?P<quoted>(?:[^"]|"")*)"|(?P<bare>[^\s\[\]{},:"]+))')
 
 
@@ -449,6 +469,8 @@ def parse_value(text: str) -> Any:
     tokens: list[tuple[str, str]] = []
     pos = 0
     text = text.strip()
+    if _BARE_VALUE.fullmatch(text):   # a scalar of one word, the value of most fields
+        return text
     while pos < len(text):
         m = _VALUE_TOKEN.match(text, pos)
         if not m or m.end() == pos:
@@ -528,6 +550,7 @@ def _block_line(raw: str) -> tuple[str | None, str]:
 #: A comment line that writes the mark of an unverified test. Below the metadata block it is no field, so the test it stands in
 #: would be read as cleared.
 STRAY_MARK = re.compile(r"(?:.{6}[*/]|\s*\*>).*\bportable\s*:\s*unverified\b", re.I)
+_UNVERIFIED = re.compile("unverified", re.I)   # only a line that holds the word can hold the mark
 
 
 def read_header(text: str) -> tuple[Header | None, list[tuple[int, str]]]:
@@ -535,9 +558,9 @@ def read_header(text: str) -> tuple[Header | None, list[tuple[int, str]]]:
     before it, a SOURCE FORMAT directive: a test of the rule that lets the directive be "the first line of a compilation
     group" in either form (§2002:7.2.18.2 GR4) can have it nowhere else. The block is then in the form the directive gives."""
     problems: list[tuple[int, str]] = []
-    lines = [line.rstrip("\r") for line in text.split("\n")]
+    lines = text.split("\n")
     opening = cobol_text.ReferenceFormat("fixed")
-    led = opening.directive(lines[0])
+    led = opening.directive(lines[0].rstrip("\r"))
     seen, first = _block_line(lines[1] if led and len(lines) > 1 else lines[0])
     if led and seen not in (None, opening.name):
         problems.append((2, f"the metadata block is in {seen} form after a directive that gives {opening.name} form"))
@@ -650,8 +673,9 @@ class Reader:
 
     # ── one test ──
 
-    def read_case(self, tree: str, folder: str, cob: Path) -> Case | None:
-        rel = cob.relative_to(self.root)
+    def read_case(self, tree: str, folder: str, rel: Path) -> Case | None:
+        """The test of the file `rel`, a path from the root."""
+        cob = self.root / rel
         # Bytes, never read_text: universal newlines would read a lone CR, a character of the line (docs/CONFORMANCE.md
         # DOC-A.1-156), as a line end, and every line number after it would be wrong.
         text = cob.read_bytes().decode("utf-8")
@@ -676,9 +700,9 @@ class Reader:
             self.refuse(rel, 1, "no source-format: every test states it, because compilers differ in their default "
                                 "(§3.1)")
         elif declared not in SOURCE_FORMATS:
-            self.refuse(rel, h.lines["source-format"], f"source-format is fixed or free, not {declared!r}")
+            self.refuse(rel, h.lines["source-format"], f"source-format is {', '.join(SOURCE_FORMATS[:-1])} or {SOURCE_FORMATS[-1]}, not {declared!r}")
         elif fmt != h.source_format_seen and not h.led:
-            self.refuse(rel, h.lines["source-format"], f"source-format is {fmt} but the metadata block is written in "
+            self.refuse(rel, h.lines["source-format"], f"source-format is {declared}, {fmt} form, but the metadata block is written in "
                                                        f"{h.source_format_seen} form")
         rules = tuple(self._shaped(rel, h, "rules", "list") or ())
         if "rules" not in h.fields:
@@ -690,8 +714,8 @@ class Reader:
         if raw_flag is not None:
             flag = self._flag(rel, h.lines["flag"], raw_flag)
         portable_value = self._shaped(rel, h, "portable", "scalar")
-        for number, raw in enumerate(text.split("\n")[h.end_line:], start=h.end_line + 1):
-            if STRAY_MARK.match(raw):
+        for number in dict.fromkeys(text.count("\n", 0, m.start()) + 1 for m in _UNVERIFIED.finditer(text)):
+            if number > h.end_line and STRAY_MARK.match(text.split("\n")[number - 1]):
                 self.refuse(rel, number, "`portable: unverified` in a comment below the metadata block marks nothing: write it as "
                                          "a field of the block, or delete it where the test is cleared (§3.1)")
         if portable_value is not None and portable_value != "unverified":
@@ -730,7 +754,8 @@ class Reader:
             portable=portable_value is None, marked_lines=(), withdrawn_at=frozenset(withdrawn_at),
             build=build, compilations=self._compilations(rel, h, test_id, files, (*accept, *(flag.at if flag else ()))), stdin=stdin, output_file=output_file, termination=self._termination(rel, h, accept),
             servers=self._servers(rel, h, tree, test_id, files, build),
-            environment=self._environment(rel, h, tree, accept))
+            environment=self._environment(rel, h, tree, accept), format_stated=declared != config.DEFAULT_FORMAT,
+            default_locales=self._default_locales(rel, h, accept))
         self.sources[test_id] = text
         self._check_program(case, h, text)
         return case
@@ -788,6 +813,24 @@ class Reader:
         if silent := [e for e in accept if not requires.applies(config.TERMINATION_ELEMENT, e, {})]:
             self.refuse(rel, line, f"termination at {', '.join(silent)}, whose text asks for no indication of how a run unit ended (§3.2)")
         return value
+
+    def _default_locales(self, rel: Path, h: Header, accept: tuple[str, ...]) -> dict[str, str] | None:
+        """A test's `default-locales` (§3.1): the placeholder of the locale that is to be the user default of its run, and that of the
+        one that is to be the system default, two of them, since a run whose two defaults are one locale shows neither."""
+        raw = self._shaped(rel, h, "default-locales", "map")
+        if raw is None:
+            return None
+        line = h.lines["default-locales"]
+        if set(raw) != set(config.DEFAULT_LOCALES) or not all(v in implementor_names.DEFAULT_LOCALES for v in raw.values()):
+            self.refuse(rel, line, f"default-locales is {{user: <placeholder>, system: <placeholder>}}, each one of "
+                                   f"{', '.join(implementor_names.DEFAULT_LOCALES)}, not {raw!r} (§3.1)")
+            return None
+        if implementor_names.SUITE_LOCALE not in raw.values() or raw["user"] == raw["system"]:
+            self.refuse(rel, line, f"default-locales names {implementor_names.SUITE_LOCALE} and another locale: the adapter promises "
+                                   f"of the others how they differ from that one, and of no two of them that they differ (§3.3)")
+        if not accept:
+            self.refuse(rel, line, "default-locales on a test no edition accepts: it is never run, so it has no locale")
+        return dict(raw)
 
     def _run_files(self, rel: Path, h: Header, test_id: str, accept: tuple[str, ...],
                    files: Iterable[str]) -> tuple[str | None, tuple[str, str] | None]:
@@ -1004,7 +1047,7 @@ class Reader:
     def _flag(self, rel: Path, line: int, raw: dict[str, Any]) -> Flag | None:
         for key in raw:
             if key not in FLAG_FIELDS:
-                self.refuse(rel, line, f"flag has kind, at, why and conflict, not {key!r} (§3.2)")
+                self.refuse(rel, line, f"flag has {', '.join(FLAG_FIELDS)}, not {key!r} (§3.2)")
         kind = raw.get("kind")
         if kind not in FLAG_KINDS:
             self.refuse(rel, line, f"flag kind is one of {', '.join(FLAG_KINDS)}, not {kind!r} (§3.2)")
@@ -1018,30 +1061,37 @@ class Reader:
         if why is not None and not isinstance(why, str):
             self.refuse(rel, line, "flag why is a sentence")
             why = None
-        conflict = raw.get("conflict")
-        if conflict is not None and (not isinstance(conflict, str) or not conflict.strip()):
-            self.refuse(rel, line, "flag conflict is a sentence: which entries disagree")
-            conflict = None
-        return Flag(kind, self._editions(rel, line, "flag at", at), why, conflict)
+        said = {}
+        for key, what in (("conflict", "which entries disagree"), ("unclosed", "what is never closed, and what would close it")):
+            said[key] = raw.get(key)
+            if said[key] is not None and (not isinstance(said[key], str) or len(said[key].split()) < 2):
+                self.refuse(rel, line, f"flag {key} is a sentence: {what} (§3.2)")
+                said[key] = None
+        return Flag(kind, self._editions(rel, line, "flag at", at), why, **said)
 
     # ── the refusals that read the program text ──
 
     def _check_program(self, case: Case, h: Header, text: str) -> None:
         """What the text of the test states (`program_reading.read`), and every refusal it draws."""
-        files = []
-        for name in case.files:
+        def declared(name: str) -> program_reading.Declared:
             path = case.path.parent / name
             on_disk = self.root / path
-            files.append(program_reading.Declared(name, _posix(path), on_disk.read_bytes() if on_disk.is_file() else None))
+            return program_reading.Declared(name, _posix(path), on_disk.read_bytes() if on_disk.is_file() else None)
+
+        files = [declared(name) for name in case.files]
         program = program_reading.Program(
             path=_posix(case.path), text=text, source_format=case.source_format, header_end=h.end_line,
             flag_line=h.lines["flag"] if case.flag is not None else None, accept=tuple(case.accept),
-            requires=tuple(case.requires), in_suite=case.in_suite, files=tuple(files))
+            requires=tuple(case.requires), in_suite=case.in_suite, files=tuple(files),
+            units=tuple(sorted({f for f, *_ in (*(case.build or ()), *(case.compilations or ())) if f is not None}
+                               | {f for _, f in case.servers or ()})),
+            stdin=declared(case.stdin) if case.stdin is not None else None)
         r = self.store.reading(program) if self.store is not None else program_reading.read(program)
         for path, line, message in r.refusals:
             self.refuse(path, line, message)
         case.written_out = r.written_out
         case.marked_lines, case.marked_entries, case.marked_elements = r.marked_lines, r.marked_entries, r.marked_elements
+        case.library_marks, case.copied_at, case.placeholders_in = r.library_marks, r.copied_at, r.placeholders_in
         case.words, case.defined = frozenset(r.words), frozenset(r.defined)
         case.stream, case.written, case.comparison, case.uses = r.stream, r.written, r.comparison, frozenset(r.uses)
         case.observes_at, case.device_accept_at = r.observes_at, r.device_accept_at
@@ -1071,14 +1121,17 @@ class Reader:
             self.store.close()
 
     def _read_folder(self, tree: str, folder: Path) -> None:
-        cases = []
-        for cob in sorted(folder.glob("*.cob")):
-            case = self.read_case(tree, folder.name, cob)
+        cases, rel_folder = [], folder.relative_to(self.root)
+        with os.scandir(folder) as found:   # each entry says what it is, without a question to the file system for each
+            listing = sorted((os.path.normcase(f.name), f.name, f.is_dir()) for f in found)
+        for normal, name, _ in listing:
+            if not normal.endswith(".cob"):
+                continue
+            case = self.read_case(tree, folder.name, rel_folder / name)
             if case is not None:
                 cases.append(case)
         claimed: set[str] = set()
-        listing = sorted(folder.iterdir())
-        outputs = self._outputs_by_prefix(listing)
+        outputs = self._outputs_by_prefix([rel_folder / name for _, name, _ in listing if name.endswith(".out")])
         for case in cases:
             claimed.add(case.path.name)
             claimed.update(case.files)
@@ -1090,18 +1143,17 @@ class Reader:
         declared_libraries = {name for case in cases for name in case.library_files}
         libraries = {name.split("/")[0] for name in claimed
                      if name.count("/") == 1 and (tree == "wiseowl" or name in declared_libraries)}
-        for f in listing:
-            rel = f.relative_to(self.root)
-            if f.is_dir() and f.name in libraries:
-                for inner in sorted(f.iterdir()):
-                    if f"{f.name}/{inner.name}" not in claimed:
+        for _, name, is_dir in listing:
+            if is_dir and name in libraries:
+                for inner in sorted((folder / name).iterdir()):
+                    if f"{name}/{inner.name}" not in claimed:
                         self.refuse(inner.relative_to(self.root), 1, "a file of a library folder no test of this folder "
                                                                      "declares (`files`)")
-            elif f.is_dir():
-                self.refuse(rel, 1, "a folder inside a clause folder: a test's files lie beside it (a library's texts lie in "
+            elif is_dir:
+                self.refuse(rel_folder / name, 1, "a folder inside a clause folder: a test's files lie beside it (a library's texts lie in "
                                     "the folder of its name, which the test declares in `libraries`)")
-            elif f.name not in claimed and not f.name.endswith(".cob"):
-                self.refuse(rel, 1, "a file no test of this folder declares (`files`) or expects as its output")
+            elif name not in claimed and not name.endswith(".cob"):
+                self.refuse(rel_folder / name, 1, "a file no test of this folder declares (`files`) or expects as its output")
         for case in cases:
             self._check_run_files(case, folder)
             for name in case.files:
@@ -1132,15 +1184,13 @@ class Reader:
             self.refuse(case.path, 1, f"output-file expected names {case.output_file[1]!r}, which is not beside the test")
 
     @staticmethod
-    def _outputs_by_prefix(listing: list[Path]) -> dict[str, list[Path]]:
-        """The `.out` files of a folder's sorted `listing`, under each part of their name that ends before a dot: a test's outputs are
-        those under its id."""
+    def _outputs_by_prefix(outs: list[Path]) -> dict[str, list[Path]]:
+        """A folder's `.out` files, sorted, under each part of their name that ends before a dot: a test's outputs are those under its id."""
         found: dict[str, list[Path]] = {}
-        for p in listing:
-            if p.name.endswith(".out"):
-                name = os.path.normcase(p.name)
-                for i in (i for i, ch in enumerate(name) if ch == "."):
-                    found.setdefault(name[:i], []).append(p)
+        for p in outs:
+            name = os.path.normcase(p.name)
+            for i in (i for i, ch in enumerate(name) if ch == "."):
+                found.setdefault(name[:i], []).append(p)
         return found
 
     def _outputs(self, case: Case, by_prefix: dict[str, list[Path]]) -> None:
@@ -1158,13 +1208,13 @@ class Reader:
             for p in parts_list:
                 m = OUTPUT_PART.match(p)
                 if not m:
-                    self.refuse(out.relative_to(self.root), 1, f"an expected output is <id>[.<edition>]"
+                    self.refuse(out, 1, f"an expected output is <id>[.<edition>]"
                                                                f"[.<item>=<value>].out; {p!r} is neither")
                     bad = True
                     break
                 assignment.append((int(m.group("item")), m.group("value")))
             if not bad:
-                case.outputs[(edition, tuple(sorted(assignment)))] = out.relative_to(self.root)
+                case.outputs[(edition, tuple(sorted(assignment)))] = out
 
 
 # ── the refusals that read more than one test ────────────────────────────────────────────────────────────────────────
@@ -1248,8 +1298,8 @@ def check_cases(reader: Reader) -> None:
         else:
             if case.control is not None:
                 reader.refuse(rel, 1, "control names the accepted twin of a FLAGGED test; this test is not flagged")
-            if case.marked_lines and case.test_id not in marked_controls:
-                reader.refuse(rel, case.marked_lines[0], "a marked line `<<` in a test that is not flagged and is the control of no "
+            if case.marks and case.test_id not in marked_controls:
+                reader.refuse(*case.marks[0], "a marked line `<<` in a test that is not flagged and is the control of no "
                                                          "flagged test (§3.2)")
         # The optional and processor-dependent elements (§3.1 `requires`, requires.py).
         placed = sorted({*case.accept, *(case.flag.at if case.flag is not None else ())}, key=int)
@@ -1392,10 +1442,12 @@ def format_defined_at(source_format: str, edition: str, order: list[str]) -> boo
 
 
 def source_format_of(header: Header) -> str:
-    """A case's source format as its header states it (`source-format`, one of SOURCE_FORMATS), else the form its
+    """The form a case's text begins in as its header states it (`source-format`, one of SOURCE_FORMATS, `default` being fixed form), else the form its
     metadata block is written in: the value `Reader.read_case` gives `Case.source_format` (it refuses the header that
     needs the fallback), and the one a reader of a single case's header takes."""
     declared = header.fields.get("source-format")
+    if declared == config.DEFAULT_FORMAT:
+        return "fixed"
     return declared if isinstance(declared, str) and declared in SOURCE_FORMATS else header.source_format_seen
 
 
@@ -1495,7 +1547,7 @@ def _check_flag(reader: Reader, case: Case, known: list[str], windows: dict[str,
             reader.refuse(rel, 1, f"flag {flag.kind} at 85, whose text has no such mechanism (§3.2)")
         if flag.kind == "repository" and not (case.compilations and case.compilations[-1][2]):
             reader.refuse(rel, 1, "flag repository on a test whose own compilation does not ask for the check (`compilations`, §3.1)")
-        if not control.marked_lines:
+        if not control.marks:
             reader.refuse(rel, 1, f"control {case.control} marks no line: the control of a `{flag.kind}` test marks the place at "
                                   f"which it draws no flag (§3.2)")
     _check_site(reader, case, control)
@@ -1508,17 +1560,21 @@ def _check_site(reader: Reader, case: Case, control: Case) -> None:
     """The site of a flagged test, one line or the entries that disagree, and the place its control marks (§3.2)."""
     flag = case.flag
     assert flag is not None
-    if len(case.marked_lines) > 1 and (flag.conflict is None or flag.kind != "syntax"):
-        reader.refuse(case.path, 1, f"it marks {len(case.marked_lines)} lines: a site is one line, or, in a `syntax` test whose rule is "
+    marks = len(case.marks)
+    if marks > 1 and (flag.conflict is None or flag.kind != "syntax"):
+        reader.refuse(case.path, 1, f"it marks {marks} lines: a site is one line, or, in a `syntax` test whose rule is "
                                     f"about entries that disagree, each of those entries, which `flag` names in `conflict` (§3.2)")
-    elif flag.conflict is not None and (len(case.marked_lines) < 2 or case.marked_entries != len(case.marked_lines)):
-        reader.refuse(case.path, 1, f"flag states a conflict, whose entries are each marked at one line; {len(case.marked_lines)} "
+    elif flag.conflict is not None and (marks < 2 or case.marked_entries != marks):
+        reader.refuse(case.path, 1, f"flag states a conflict, whose entries are each marked at one line; {marks} "
                                     f"line(s) are marked, of {case.marked_entries} entries (§3.2)")
-    if not control.marked_lines:
+    if flag.unclosed is not None and (marks != 1 or flag.kind != "syntax" or not control.marks):
+        reader.refuse(case.path, 1, "flag states an unclosed construct: a `syntax` test marks the one line where it opens, and its control the "
+                                    "same place, because what a compiler reports of the control from there on is no flag of the test (§3.2)")
+    if not control.marks:
         return
-    if len(control.marked_lines) != len(case.marked_lines):
-        reader.refuse(case.path, 1, f"it marks {len(case.marked_lines)} line(s) and its control {case.control} "
-                                    f"{len(control.marked_lines)}: a control marks the place its test marks (§3.2)")
+    if len(control.marks) != marks:
+        reader.refuse(case.path, 1, f"it marks {marks} line(s) and its control {case.control} "
+                                    f"{len(control.marks)}: a control marks the place its test marks (§3.2)")
     if flag.kind in ACCEPTED_KINDS:
         return   # the text a directive flags can be what its control lacks
     for e in flag.at:
@@ -1536,7 +1592,7 @@ def undecided_sites(cases: Iterable[Case]) -> list[tuple[Case, dict[str, list[st
     by_id = {c.test_id: c for c in cases}
     out = []
     for c in cases:
-        if c.flag is None or c.flag.kind in ACCEPTED_KINDS or c.control not in by_id or by_id[c.control].marked_lines:
+        if c.flag is None or c.flag.kind in ACCEPTED_KINDS or c.control not in by_id or by_id[c.control].marks:
             continue
         if at := {e: c.marked_elements[e] for e in c.flag.at if e in c.marked_elements}:
             out.append((c, at))
@@ -1579,14 +1635,17 @@ def _posix(p: Path) -> str:
 def applicability(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     """The part of a test's manifest entry a profile is asked about (`config.Profile.declines`): the elements it requires that
     are optional or processor-dependent at the edition, its words the standard does not reserve there, and, for a test that
-    writes one, the placeholders that stand for the implementor's names (§3.3); and whether it is a flagged test there,
+    writes one in its program or its declared files or asks for its locale, the placeholders that stand for the implementor's names
+    (§3.3); and whether it is a flagged test there,
     which a run also finds NOT APPLICABLE where the compiler does not compile its control (§3.2)."""
     reserved = inputs.reserved.get(edition, frozenset())
-    names = implementor_names.used(case.words)
+    names = implementor_names.used(case.words | {n for _, *held in case.placeholders_in.values() for n in held}
+                                   | set((case.default_locales or {}).values()))
     return {"id": case.test_id, "flagged": case.flag is not None and edition in case.flag.at,
             "requires": [n for n in case.requires if requires.applies(n, edition, inputs.optional)],
             "words": sorted((case.words - reserved - inputs.keywords) | (case.defined - reserved)),
             **({"implementor-names": names} if names else {}),
+            **({"default-locales": case.default_locales} if case.default_locales else {}),
             **several(case)}
 
 
@@ -1598,6 +1657,14 @@ def several(case: Case) -> dict[str, Any]:
                              for f, update, check in case.compilations]}
 
 
+def staging(case: Case) -> dict[str, Any]:
+    """What a runner needs beyond the names of a test's files to stage and compile it, each only where it is not what every test has:
+    `format-option` is false for a text whose reference format the compiler is not told (§3.1), and `placeholders-in` maps each
+    declared file that holds a placeholder to how it is read (§3.3)."""
+    held = {_posix(case.path.parent / name): form for name, (form, *_) in case.placeholders_in.items()}
+    return {**({} if case.format_stated else {"format-option": False}), **({"placeholders-in": held} if held else {})}
+
+
 def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
     """A test's manifest entry at one edition: what a runner needs, and nothing it would have to re-derive."""
     asked = applicability(case, edition, inputs)
@@ -1606,10 +1673,8 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
         "rules": list(case.rules), "files": [_posix(case.path.parent / f) for f in case.files],
         "requires": asked["requires"], "words": asked["words"],
     }
-    if "implementor-names" in asked:
-        entry["implementor-names"] = asked["implementor-names"]
-    if "compilations" in asked:
-        entry["compilations"] = asked["compilations"]
+    entry.update(staging(case))
+    entry.update({key: asked[key] for key in ("implementor-names", "default-locales", "compilations") if key in asked})
     if case.build is not None:
         folder = case.path.parent
         entry["build"] = [{"file": None if f is None else _posix(folder / f), "output": out,
@@ -1643,8 +1708,13 @@ def entry_for(case: Case, edition: str, inputs: Inputs) -> dict[str, Any]:
         entry["expect"] = "flag"
     if case.flag is not None and edition in case.flag.at:
         entry.update({"flag": case.flag.kind, "control": case.control})
-    if case.marked_lines:   # a flagged test's site, and the same place in its control
-        entry["lines"] = list(case.marked_lines)
+        if case.flag.unclosed is not None:
+            entry["unclosed"] = True
+    if case.marks:   # a flagged test's site, and the same place in its control
+        entry["lines"] = sorted({*case.marked_lines, *case.copied_at.get("", ())})
+        if case.library_marks:
+            entry["library-lines"] = {name: sorted({*case.library_marks.get(name, ()), *case.copied_at.get(name, ())})
+                                      for name in case.files if name in case.library_marks or name in case.copied_at}
     return entry
 
 
@@ -1682,7 +1752,7 @@ def manifests(cases: list[Case], inputs: Inputs,
         # What a runner needs to compile the refused program as the suite compiles it: its source, its reference
         # format and its declared files (a copybook it COPYs), never a re-read of its header.
         # A refusal of a test of several compilations is its own source's: the units before it are compiled first.
-        wiseowl["diagnostics"][test_id] = {"source": _posix(case.path), "source-format": case.source_format, **several(case),
+        wiseowl["diagnostics"][test_id] = {"source": _posix(case.path), "source-format": case.source_format, **staging(case), **several(case),
                                            "files": [_posix(case.path.parent / f) for f in case.files],
                                            "options": dict(inputs.options.get(test_id, {})),
                                            "refuse-at": list(entry["refuse-at"]), "expect": entry["expect"]}
@@ -2176,12 +2246,12 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         schema=schema, rows=rows, facilities=facility.Registry({
             "construct:c-2002": facility.Window(("2002", "2014", "2023"), 2002), "construct:c-gone-2002": facility.Window(("85",), 85),
             "construct:c-old": facility.Window(("85", "2002", "2014", "2023"), 85)}),
-        requirable=frozenset({"A.4.11", "A.3-2", "c-old"}), optional={"c-old": frozenset({"85"})},
+        requirable=frozenset({"A.4.9", "A.4.11", "A.3-2", "c-old"}), optional={"c-old": frozenset({"85"})},
         implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
-            "flagged-char": {"refuse-at": ["2023"], "expect": "X1"},
-            **{t: {"refuse-at": ["2023"], "expect": "X1"} for t in ("marked-flag", "unmarked-control", "conflict")},
+             "flagged-char": {"refuse-at": ["2023"], "expect": "X1"},
+             **{t: {"refuse-at": ["2023"], "expect": "X1"} for t in ("marked-flag", "unmarked-control", "conflict", "unclosed-flag", "library-flag")},
             "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
             "directed": {"warn-at": ["2002", "2014", "2023"], "expect": "W2"},
             "apart": {"warn-at": ["2002", "2014", "2023"], "expect": "W3"},
@@ -2288,6 +2358,29 @@ def self_test() -> int:
         "cases/1.1.1-Rule/unmarked-control.cob": _fixed(
             ["id: unmarked-control", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}}", "control: accepted", "source-format: fixed"],
             _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-N W-X"] + _PROGRAM[9:]),
+        # A construct that is never closed (§3.2).
+        "cases/1.1.1-Rule/unclosed-flag.cob": _fixed(
+            ["id: unclosed-flag", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}, unclosed: \"the literal has no closing quote\"}",
+             "control: marked-ok", "source-format: fixed"],
+            _PROGRAM[:9] + ["<<         MOVE ALL \"12\" TO W-N MOVE \"A TO W-A"] + _PROGRAM[9:]),
+        # A site in a library text, in the test and its control (§3.2), a text whose reference format no option states, a run that asks
+        # for its default locales (§3.1), and a placeholder in a library text (§3.3).
+        "cases/1.1.1-Rule/library-ok.cob": _fixed(
+            ["id: library-ok", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "files: [MARKED.cpy]", "source-format: default"],
+            _PROGRAM[:9] + ["           COPY MARKED."] + _PROGRAM[9:]),
+        "cases/1.1.1-Rule/MARKED.cpy": "      * the statement\n<<         MOVE ALL \"12\" TO W-N.\n",
+        "cases/1.1.1-Rule/library-ok.out": "OK ABC  7\n",
+        "cases/1.1.1-Rule/library-flag.cob": _fixed(
+            ["id: library-flag", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}}", "control: library-ok", "files: [WRONG.cpy]",
+             "source-format: fixed"], _PROGRAM[:9] + ["           COPY WRONG."] + _PROGRAM[9:]),
+        "cases/1.1.1-Rule/WRONG.cpy": "<<         MOVE ALL \"12\" TO W-N W-X.\n",
+        "cases/1.1.1-Rule/localed.cob": _fixed(
+            ["id: localed", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "requires: [A.4.9]", "files: [LOC.cpy]",
+             "default-locales: {user: SUITE-LOCALE-2, system: SUITE-LOCALE}", "source-format: fixed"],
+            ["       IDENTIFICATION DIVISION.", "       PROGRAM-ID. P.", "       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.",
+             "       SPECIAL-NAMES.", "           COPY LOC."] + _PROGRAM[2:]),
+        "cases/1.1.1-Rule/LOC.cpy": "           LOCALE L-1 IS SUITE-OTHER-LC-TIME.\n",
+        "cases/1.1.1-Rule/localed.out": "OK ABC  0\n",
         # Two entries that disagree, each marked (§3.2).
         "cases/1.1.1-Rule/conflict.cob": _fixed(
             ["id: conflict", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}, conflict: \"W-B is described twice\"}",
@@ -2422,6 +2515,18 @@ def self_test() -> int:
             check("arm: a test whose rule is about two entries carries the line of each, and a control its own marked line",
                   (pe["conflict"]["lines"], pe["marked-flag"]["lines"], pe["marked-ok"]["lines"], "lines" in pe["accepted"])
                   == ([12, 13], [17], [16], False), {k: pe[k] for k in ("conflict", "marked-flag", "marked-ok")})
+            check("arm: an unclosed construct reaches the entry of its test, and of no other",
+                  pe["unclosed-flag"].get("unclosed") is True and "unclosed" not in pe["marked-flag"], pe["unclosed-flag"])
+            sited = {t: (pe[t]["lines"], pe[t].get("library-lines")) for t in ("library-ok", "library-flag", "marked-ok")}
+            check("arm: a site in a library text is its marked line there and the line of the COPY statement",
+                  sited == {"library-ok": ([17], {"MARKED.cpy": [2]}), "library-flag": ([18], {"WRONG.cpy": [1]}), "marked-ok": ([16], None)}, sited)
+            check("arm: `source-format: default` is a text in fixed form whose compiler is not told, and no other entry says so",
+                  (pe["library-ok"]["source-format"], pe["library-ok"].get("format-option")) == ("fixed", False)
+                  and "format-option" not in pe["library-flag"], pe["library-ok"])
+            check("arm: the default locales a test asks for and the placeholders of its library reach its entry, with the names it needs",
+                  (pe["localed"]["default-locales"], pe["localed"]["placeholders-in"], pe["localed"]["implementor-names"])
+                  == ({"user": "SUITE-LOCALE-2", "system": "SUITE-LOCALE"}, {"cases/1.1.1-Rule/LOC.cpy": "fixed"},
+                      ["SUITE-LOCALE", "SUITE-LOCALE-2", "SUITE-OTHER-LC-TIME"]), pe["localed"])
             check("arm: a flagged test whose marked place holds an obsolete element and whose control marks none is named, and no other",
                   [(c.test_id, held) for c, held in undecided_sites(reader.cases)] == [("unmarked-control", {"2023": ["obsolete: F.2(2)"]})],
                   [(c.test_id, held) for c, held in undecided_sites(reader.cases)])
@@ -2607,9 +2712,9 @@ def self_test() -> int:
             "profiles/stub.json": json.dumps({"compiler": "stub", "editions": ["85"], "implementor-defined": {"9": "one"}}),
             "adapters/stub.json": json.dumps({
                 "compiler": "stub", "profile": "stub", "editions": {"85": "std85"},
-                "source-formats": {"fixed": "fixed", "free": "free"}, "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER"},
-                "compile": ["stub-compile", "{source}"],
-                "run": ["stub-run"], "flag": ["stub-flag", "{source}"], "diagnostic": "^(?P<line>[0-9]+):"}),
+                "source-formats": {"fixed": [], "free": ["-free"], "default": []}, "implementor-names": {"SUITE-COMPUTER": "SUITE-COMPUTER"},
+                "compile": ["stub-compile", "{source}", "{source-format}"],
+                "run": ["stub-run"], "flag": ["stub-flag", "{source}", "{source-format}"], "diagnostic": "^(?P<line>[0-9]+):"}),
             "baselines/stub/85/nobody.json": json.dumps({"verdict": "PASS"})})
         rc_base, base_reader = generate(root, inputs, [], root / "suites", echo=False)
         check("arm: a baseline entry of a test no suite holds is a stale record: reported against its file, the tree "
@@ -2725,6 +2830,28 @@ def self_test() -> int:
             "cases/1.1.1-Rule/no-words.cob",
             _fixed(["id: no-words", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85], conflict: \" \"}", "control: ok",
                     "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]), "conflict is a sentence"),
+        "an unclosed construct with no words": (
+            "cases/1.1.1-Rule/unclosed-word.cob",
+            _fixed(["id: unclosed-word", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85], unclosed: true}", "control: marked-ok",
+                    "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]), "what is never closed"),
+        "an unclosed construct whose control marks nothing": (
+            "cases/1.1.1-Rule/unclosed-control.cob",
+            _fixed(["id: unclosed-control", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85], unclosed: \"the literal has no end\"}",
+                    "control: ok", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
+            "its control the same place"),
+        "two default locales that are one": (
+            "cases/1.1.1-Rule/one-locale.cob",
+            _fixed(["id: one-locale", "rules: [GR-1.1.1-1]", "accept: [2002]", "default-locales: {user: SUITE-LOCALE, system: SUITE-LOCALE}",
+                    "source-format: fixed"], _PROGRAM), "names SUITE-LOCALE and another locale"),
+        "a default locale that is no placeholder of one": (
+            "cases/1.1.1-Rule/no-locale.cob",
+            _fixed(["id: no-locale", "rules: [GR-1.1.1-1]", "accept: [2002]", "default-locales: {user: SUITE-LOCALE, system: SUITE-SWITCH}",
+                    "source-format: fixed"], _PROGRAM), "default-locales is {user"),
+        "a source format of no name": (
+            "cases/1.1.1-Rule/form.cob",
+            _fixed(["id: form", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: variable"], _PROGRAM), "fixed, free or default"),
+        "a mark in the library text of a test that is not flagged": (
+            "cases/1.1.1-Rule/STRAY.cpy", "<<         MOVE \"ABC\" TO W-A.\n", "in a test that is not flagged"),
         "a control that marks fewer lines": (
             "cases/1.1.1-Rule/fewer.cob",
             _fixed(["id: fewer", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85], conflict: \"W-A twice\"}", "control: marked-ok",
@@ -3236,6 +3363,9 @@ def self_test() -> int:
     base["cases/1.1.1-Rule/copy-display.cob"] = _fixed(["id: copy-display", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                         "files: [DSPCPY.cpy]", "source-format: fixed"],
                                                        _PROGRAM[:9] + ["           COPY DSPCPY."] + _PROGRAM[9:])
+    base["cases/1.1.1-Rule/copy-stray.cob"] = _fixed(["id: copy-stray", "rules: [GR-1.1.1-1]", "accept: [85]",
+                                                      "files: [STRAY.cpy]", "source-format: fixed"], _PROGRAM[:9] + ["           COPY STRAY."] + _PROGRAM[9:])
+    base["cases/1.1.1-Rule/copy-stray.out"] = "OK ABC  0\n"
     base["cases/1.1.1-Rule/rough.cob"] = _fixed(["id: rough", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                  "portable: unverified", "source-format: fixed"], _PROGRAM)
     base["cases/1.1.1-Rule/rough.out"] = "x\n"

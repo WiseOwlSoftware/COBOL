@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb456-set-pointer-sender-not-a-pointer
-*> rules: [SR-14.9.39.3-17, 2014-SR-14.9.35.2-17]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb456-set-pointer-sender-not-a-pointer
+      *> rules: [SR-14.9.39.3-17, 2014-SR-14.9.35.2-17,
+      *>    2002-SR-14.8.35.2-17]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb456-set-pointer-sender-not-a-pointer-control
+      *> source-format: fixed
+      *>---
       *> ISO 14.9.39.3 SR17, SECOND SENTENCE - "Identifier-6 shall be of category data-pointer." The twin of
       *> pb456-set-pointer-sender-numeric-receiver, which witnesses the FIRST sentence ("Identifier-5 shall
       *> reference a data item of category data-pointer"): here the receiving operand is the legal one and the
@@ -19,7 +21,9 @@
        WORKING-STORAGE SECTION.
        01 P1 USAGE POINTER.
        01 N4 PIC 9(4).
+       01 P2 USAGE POINTER.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           SET P1 TO N4
+<<         SET P1 TO N4
+           DISPLAY "DONE"
            STOP RUN.

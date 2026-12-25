@@ -1,0 +1,9 @@
+{"rule-digest": "efb790e5558f237d",
+ "parts": [
+  {"id": "file-area", "text": "shall not be specified in a file-area format SAME clause", "observable": "yes", "restricts": "yes"},
+  {"id": "one-record-area", "text": "may be specified in one record-area format SAME clause", "observable": "yes", "restricts": "yes"},
+  {"id": "one-sort-merge-area", "text": "in one sort-merge-area SAME clause", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-sort-file-in-two-same-sort-areas", "test-digest": "b62ffb4cf3615b80", "shows": ["one-sort-merge-area"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-sort-file-file-area", "test-digest": "ab2b2551da97dbea", "shows": ["file-area"], "how": "read", "reader": "opus"},
+  {"test": "pb1087-same-sort-file-two-record-areas", "test-digest": "af59521ebc8db943", "shows": ["one-record-area"], "how": "read", "reader": "opus"}]}

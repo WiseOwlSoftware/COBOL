@@ -3,7 +3,7 @@
       *> rules: [SR-6.3.5-p6, 2014-SR-7.2.1.3-p2, 2014-SR-6.3.4-p7,
       *>    2002-SR-6.2.4-p7, SR-7.2.2.4-p2, 2002-SR-7.1.1.3-p2]
       *> flag: {kind: syntax, at: {from: 2002}}
-      *> control: pseudo_text_delimiter_on_one_line
+      *> control: pseudo-text-delimiter-on-two-lines-control
       *> source-format: fixed
       *>---
       *> §2023:6.3.5: "All characters composing any multiple-character

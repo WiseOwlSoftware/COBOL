@@ -1,0 +1,7 @@
+{"rule-digest": "9158f75c4a3a8dec",
+ "parts": [
+  {"id": "literal", "text": "If literal-4 is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "name", "text": "If literal-4 is not specified", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2023-repository-property-literal-names-nothing", "test-digest": "ad14c67c5b0d7b68", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "g2023-repository-property-names-nothing", "test-digest": "06037ff3413ac0dd", "shows": ["name"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb699-relative-key-required-entry-only
-*> rules: [SR-12.4.5.2-10, 2014-FMT-12.4.4.1, 2014-SR-12.4.4.2-10]
+*> rules: [SR-12.4.5.2-10, 2014-FMT-12.4.4.1, 2014-SR-12.4.4.2-10,
+*>    2002-SR-12.3.4.2-11]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb699-relative-key-required-entry-only-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.2 SR10 - "The RELATIVE clause shall be specified if the DYNAMIC or RANDOM
 *> phrase of the ACCESS clause is specified." THE CITATION IS THE POINT: this rejection used to cite
@@ -15,7 +17,7 @@ PROGRAM-ID. P699LKR.
 ENVIRONMENT DIVISION.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
-    SELECT RLF ASSIGN TO "p699lkr.dat"
+    SELECT RLF ASSIGN TO "p699lkr.dat" *> <<
         ORGANIZATION IS RELATIVE
         ACCESS MODE IS RANDOM.
 DATA DIVISION.

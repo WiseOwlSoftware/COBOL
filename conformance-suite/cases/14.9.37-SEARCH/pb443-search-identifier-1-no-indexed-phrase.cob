@@ -1,13 +1,15 @@
-*>--- conformance-case
-*> id: pb443-search-identifier-1-no-indexed-phrase
-*> rules: [SR-14.9.37.3-2]
-*> source-format: free
-*> portable: unverified
-*>---
-*> kb/Work PB443 - ISO 14.9.37.3 SR2, first sentence, the OTHER half: the OCCURS clause shall contain
-*> an INDEXED phrase. NE is a table with no index, and 14.9.37.4 GR1 has the statement vary "the first
-*> or only index associated with identifier-1", so there is nothing to vary. The old message miscited
-*> itself as SR1 - the reference-modification rule - in BOTH binder arms.
+      *>--- conformance-case
+      *> id: pb443-search-identifier-1-no-indexed-phrase
+      *> rules: [SR-14.9.37.3-2, 2002-SR-14.8.34.2-1,
+      *>    2014-SR-14.9.34.2-1, 1985-SR-VI.6.22.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb443-search-identifier-1-no-indexed-phrase-control
+      *> source-format: fixed
+      *>---
+      *> kb/Work PB443 - ISO 14.9.37.3 SR2, first sentence, the OTHER half: the OCCURS clause shall contain
+      *> an INDEXED phrase. NE is a table with no index, and 14.9.37.4 GR1 has the statement vary "the first
+      *> or only index associated with identifier-1", so there is nothing to vary. The old message miscited
+      *> itself as SR1 - the reference-modification rule - in BOTH binder arms.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB443SR2C.
        DATA DIVISION.
@@ -26,8 +28,9 @@
        PROCEDURE DIVISION.
        MAIN-P.
            SET IX TO 1.
-           SEARCH NE
+<<         SEARCH NE
                AT END CONTINUE
                WHEN NKK (1) = 03 CONTINUE
            END-SEARCH.
+           DISPLAY "DONE".
            STOP RUN.

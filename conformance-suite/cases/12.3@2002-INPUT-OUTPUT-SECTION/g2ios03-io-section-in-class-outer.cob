@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2ios03-io-section-in-class-outer
-      *> rules: [2002-SR-12.3.2-1, 2014-SR-12.4.2-1]
+      *> rules: [2002-SR-12.3.2-1, 2014-SR-12.4.2-1, SR-12.4.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2ios03-io-section-in-class-outer-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.2 SR1 - an input-output section at the outer level of a class definition is refused.
       *>   cite.py --check "§2002:12.3.2 SR1" "Within a class definition, the input-output section may be specified only in a factory definition or instance definition" -> OK
@@ -19,7 +20,7 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            CLASS BASE.
-       INPUT-OUTPUT SECTION.
+<<     INPUT-OUTPUT SECTION.
        FILE-CONTROL.
        IDENTIFICATION DIVISION.
        OBJECT.

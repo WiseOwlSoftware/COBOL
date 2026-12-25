@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-12_3_4_6_2-4
-      *> rules: [2002-SR-12.3.4.6.2-4, 2014-SR-12.4.4.6.2-4]
+      *> rules: [2002-SR-12.3.4.6.2-4, 2014-SR-12.4.4.6.2-4,
+      *>    SR-12.4.5.7.3-4]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2002-SR-12_3_4_6_2-4-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.4.6.2 SR4 (COLLATING SEQUENCE clause). A refusal:
       *> the rule forbids line 16 of the program below, and WiseOwl
@@ -24,7 +26,7 @@
                ORGANIZATION IS INDEXED
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS IDX-KEY
-               COLLATING SEQUENCE OF IDX-DATA IS STD.
+<<             COLLATING SEQUENCE OF IDX-DATA IS STD.
        DATA DIVISION.
        FILE SECTION.
        FD  IDX-FILE.

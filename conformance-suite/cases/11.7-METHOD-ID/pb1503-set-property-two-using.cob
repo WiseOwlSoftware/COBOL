@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb1503-set-property-two-using
 *> rules: [SR-11.7.3-7, 2014-SR-11.7.2-7]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb1503-set-property-two-using-control
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB1503 - ISO/IEC 1989:2023 section 11.7.3 SR7: "If the SET phrase is specified, then the method shall
       *> have a single USING parameter specified in the procedure division header and no RETURNING phrase."
@@ -20,7 +21,7 @@
        WORKING-STORAGE SECTION.
        01 W-BAL PIC 9(4).
        PROCEDURE DIVISION.
-       METHOD-ID. SET PROPERTY BAL.
+       METHOD-ID. SET PROPERTY BAL. *> <<
        DATA DIVISION.
        LINKAGE SECTION.
        01 LK-A PIC 9(4).

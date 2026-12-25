@@ -1,0 +1,8 @@
+{"rule-digest": "8f480aa9333c7193",
+ "parts": [
+  {"id": "single-using", "text": "the method shall have a single USING parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "no-returning", "text": "no RETURNING phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2mid08-set-property-returning", "test-digest": "f34ebaed8d515d10", "shows": ["no-returning"], "how": "read", "reader": "opus"},
+  {"test": "g2mid31-set-property-two-using", "test-digest": "b5a7b2675621b994", "shows": ["single-using"], "how": "read", "reader": "opus"},
+  {"test": "g2mid32-set-property-using-and-returning", "test-digest": "c1989c8ff6544fdf", "shows": ["no-returning"], "how": "read", "reader": "opus"}]}

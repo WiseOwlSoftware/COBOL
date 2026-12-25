@@ -2,5 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-12_2_2-2", "test-digest": "1c7f5576a53bd31a", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_3-2", "test-digest": "9d9eb736bd6ec2bd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23-configuration-section-in-method", "test-digest": "81bf092a8da9b84f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

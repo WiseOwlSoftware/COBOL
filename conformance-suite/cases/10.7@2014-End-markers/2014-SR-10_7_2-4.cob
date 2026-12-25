@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-10_7_2-4
-      *> rules: [2014-SR-10.7.2-4]
+      *> rules: [2014-SR-10.7.2-4, 2002-SR-10.6.2-4]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2014-SR-10_7_2-4-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:10.7.2 SR4 (End markers). A refusal: the rule forbids
       *> line 20 of the program below, and WiseOwl refuses it at 2014
@@ -28,4 +29,4 @@
            DISPLAY "HELLO".
        END METHOD HELLO.
        END FACTORY.
-       END CLASS GREETEX.
+<<     END CLASS GREETEX.

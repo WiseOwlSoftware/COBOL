@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 12.4.4.6@2014-COLLATING-SEQUENCE-clause", "cause": "gnucobol-nonconformance", "citation": "§2023:12.4.5.7.3 SR1", "defects": ["PB9624"]}

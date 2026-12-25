@@ -1,0 +1,9 @@
+{"rule-digest": "2dd4ac6dce907b44",
+ "parts": [
+  {"id": "identifier-1", "text": "Identifier-1", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-2", "text": "identifier-2", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-3", "text": "identifier-3 shall not specify a variable-length group", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb7722-string-delimiter-variable-length-group", "test-digest": "457cf1270408fabf", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "pb7722-string-sender-variable-length-group", "test-digest": "1e617af1b09948d7", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "pb88-string-into-variable-length-group", "test-digest": "3aed30f78b293b9f", "shows": ["identifier-3"], "how": "read", "reader": "opus"}]}

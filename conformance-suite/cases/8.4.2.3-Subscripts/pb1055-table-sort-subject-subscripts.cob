@@ -1,9 +1,10 @@
-*>--- conformance-case
-*> id: pb1055-table-sort-subject-subscripts
-*> rules: [SR-8.4.2.3.3-6, SR-14.9.40.3-13, 2014-SR-14.9.36.2-13]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb1055-table-sort-subject-subscripts
+      *> rules: [SR-8.4.2.3.3-6, SR-14.9.40.3-13, 2014-SR-14.9.36.2-13]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: pb1055-table-sort-subject-subscripts-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB1055 — THE SUBJECT OF A TABLE SORT WRITES ONE SUBSCRIPT FOR EACH ENCLOSING TABLE AND NONE FOR ITS OWN.
       *>   cite.py --check 8.4.2.3.3 "Except as defined in Syntax rule 5, when a reference is made to a table element,
       *>     the number of subscripts shall equal the number of OCCURS clauses in the description of the table element
@@ -19,11 +20,9 @@
        WORKING-STORAGE SECTION.
        01 T.
           05 ROW OCCURS 2.
-             10 E PIC X OCCURS 3.
+             10 E PIC 9 OCCURS 3.
        PROCEDURE DIVISION.
        MAIN.
-           SORT E ASCENDING
-           SORT E(1, 2) ASCENDING
-           SORT E(1, 2, 3) ASCENDING
-           SORT ROW(1) ASCENDING
+<<         SORT E(1, 2) ASCENDING
+           DISPLAY "DONE"
            STOP RUN.

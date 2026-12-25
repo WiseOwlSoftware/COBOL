@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb458-set-size-literal-over-limit
-*> rules: [SR-14.9.39.3-34]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb458-set-size-literal-over-limit
+      *> rules: [SR-14.9.39.3-34]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb458-set-size-literal-over-limit-control
+      *> requires: [A.4.5]
+      *> source-format: fixed
+      *>---
       *> ISO 14.9.39.3 SR34 - "Integer-2 shall be non-negative, and shall be equal to or less than the maximum
       *> size of data-name-3, as specified in 8.5.1.10, Dynamic-length elementary items." 8.5.1.10.1 makes that
       *> maximum the smallest of "the value declared in the LIMIT phrase", "the largest integer that can be stored
@@ -25,6 +27,6 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "ABC" TO D
-           SET SIZE OF D TO 99
-           DISPLAY D
+<<         SET SIZE OF D TO 99
+           DISPLAY "DONE"
            STOP RUN.

@@ -1,0 +1,5 @@
+{"rule-digest": "9e72c0f7443d2a75",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-directive-without-instruction", "test-digest": "88c149f38497c868", "shows": ["rule"], "how": "read", "reader": "opus"}]}

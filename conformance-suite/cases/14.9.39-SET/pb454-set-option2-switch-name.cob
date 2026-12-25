@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb454-set-option2-switch-name
-*> rules: [SR-14.9.39.3-5, 2014-SR-14.9.35.2-5]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb454-set-option2-switch-name
+      *> rules: [SR-14.9.39.3-5, 2014-SR-14.9.35.2-5,
+      *>    2002-SR-14.8.35.2-5]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb454-set-option2-switch-name-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB454 - an Option-2 switch clause (status condition-names, NO mnemonic-name) declares
       *> nothing SET Format 3 can name. ISO 14.9.39.3 SR5: "Mnemonic-name-1 shall be associated with an
       *> external switch, the status of which may be altered." (python scripts/spec/cite.py --check
@@ -20,9 +22,11 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           SWITCH-1 ON STATUS IS SW-ON OFF STATUS IS SW-OFF.
+           SUITE-DISPLAY-DEVICE IS MY-OUT
+           SUITE-SWITCH IS SW-M
+           ON STATUS IS SW-ON OFF STATUS IS SW-OFF.
        PROCEDURE DIVISION.
        MAIN-P.
-           SET SWITCH-1 TO ON.
+<<         SET MY-OUT TO ON.
            IF SW-ON DISPLAY "ON" ELSE DISPLAY "OFF" END-IF.
            STOP RUN.

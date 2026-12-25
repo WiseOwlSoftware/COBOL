@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb354-start-operand-too-long
-      *> rules: [SR-14.9.41.3-6, 2014-SR-14.9.37.2-6]
+      *> rules: [SR-14.9.41.3-6, 2014-SR-14.9.37.2-6,
+      *>    2002-SR-14.8.37.2-6, 1985-SR-IX.4.7.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb354-start-operand-too-long-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 14.9.41.3 SR6 b) 3. - "Its length is not greater than the length of that record key."
       *> IX-LONG begins at the prime key's leftmost character position within a record of the file and has the
@@ -30,5 +32,12 @@
           05 IX-LTL  PIC X(7).
        PROCEDURE DIVISION.
        MAIN.
-           START IXF KEY IS = IX-LONG END-START
+           OPEN OUTPUT IXF
+           CLOSE IXF
+           OPEN INPUT IXF
+<<         START IXF KEY IS = IX-LONG
+               INVALID KEY CONTINUE
+           END-START
+           CLOSE IXF
+           DISPLAY "DONE"
            STOP RUN.

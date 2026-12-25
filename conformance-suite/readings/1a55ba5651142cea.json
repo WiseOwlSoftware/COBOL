@@ -1,0 +1,5 @@
+{"rule-digest": "1a55ba5651142cea",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb354-start-occurs-operand-indexed", "test-digest": "a26f0fb442f1338f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

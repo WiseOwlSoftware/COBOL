@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-11_3_2-9
-      *> rules: [2014-SR-11.3.2-9]
+      *> rules: [2014-SR-11.3.2-9, SR-11.3.3-9]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-11_3_2-9-control
+      *> requires: [A.4.10]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:11.3.2 SR9 (CLASS-ID paragraph). A refusal: the rule
       *> forbids line 8 of the program below, and WiseOwl refuses it at
@@ -16,7 +18,7 @@
            STOP RUN.
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.
-       CLASS-ID. G29G INHERITS FROM BASE USING P P.
+<<     CLASS-ID. G29G INHERITS FROM BASE USING P P.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.

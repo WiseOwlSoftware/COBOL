@@ -4,5 +4,7 @@
   {"id": "area-a", "text": "Area A of a continuation line must be blank", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-IV_7_1-p1", "test-digest": "fcaf1babf6afb763", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002-continued-literal-without-quotation-symbol", "test-digest": "e4376c5864438125", "shows": ["quotation-mark"], "how": "read", "reader": "opus"},
+  {"test": "g85-continuation-line-text-in-area-a", "test-digest": "0a0733520e50820e", "shows": ["area-a"], "how": "read", "reader": "opus"},
   {"test": "pb5924-continuation-quote-85", "test-digest": "c431ec1db1bc1998", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb8148_hyphen_line_between_words", "test-digest": "7bdbc77894fd6c73", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

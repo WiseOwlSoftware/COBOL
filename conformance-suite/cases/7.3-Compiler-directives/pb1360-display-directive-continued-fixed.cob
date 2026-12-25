@@ -2,7 +2,7 @@
       *> id: pb1360-display-directive-continued-fixed
       *> rules: [SR-7.3.12.3-1, SR-7.3.3-1]
       *> flag: {kind: syntax, at: {from: 2023}}
-      *> control: suite23_display_directives_well_formed
+      *> control: pb1360-display-directive-continued-fixed-control
       *> source-format: fixed
       *>---
       *> §2023:7.3.12.3 SR1: "The DISPLAY directive shall begin on a new

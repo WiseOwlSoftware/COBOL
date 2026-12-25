@@ -1,9 +1,11 @@
-*>--- conformance-case
-*> id: pb389-only-receiver-self-sender
-*> rules: [SR-8.4.3.8.3-7, SR-14.9.39.3-12, 2014-SR-14.9.35.2-12]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb389-only-receiver-self-sender
+      *> rules: [SR-8.4.3.8.3-7, SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
+      *>    2002-SR-14.8.35.2-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb389-only-receiver-self-sender-control
+      *> source-format: fixed
+      *>---
       *> ISO §2023:14.9.39.3 syntax rule 12 c)1.: with identifier-3 described with an
       *> object-class-name and identifier-4 "the predefined object reference SELF", "the data
       *> item referenced by identifier-3 shall not be described with the ONLY phrase."  SELF
@@ -15,6 +17,7 @@
        PROGRAM-ID. PB389N8.
        PROCEDURE DIVISION.
        MAIN.
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM PB389N8.
 
@@ -29,7 +32,7 @@
        01 CO USAGE OBJECT REFERENCE PB389N8C ONLY.
        PROCEDURE DIVISION.
        MAIN.
-           SET CO TO SELF.
+<<         SET CO TO SELF.
        END METHOD MK.
        END OBJECT.
        END CLASS PB389N8C.

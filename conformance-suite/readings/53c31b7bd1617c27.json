@@ -8,6 +8,7 @@
   {"test": "copy-replacing-floating-debugging-indicator-by-word", "test-digest": "12ded2099a137389", "shows": ["floating-debug-indicator"], "how": "read", "reader": "opus"},
   {"test": "copy-replacing-word-on-a-debugging-line-control", "test-digest": "05eb0a6ee5bad167", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-copy-replacing-word-operands", "test-digest": "70f907bfabecae3c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-copy-replacing-by-floating-debugging-indicator", "test-digest": "93a4bf2ffe70a47f", "shows": ["floating-debug-indicator"], "how": "read", "reader": "opus"},
   {"test": "suite14-copy-replacing-copy-by-word", "test-digest": "1be7a18a46bea217", "shows": ["copy"], "how": "read", "reader": "opus"},
   {"test": "suite14-copy-replacing-directive-indicator-by-word", "test-digest": "8069890bea04525c", "shows": ["directive-indicator"], "how": "read", "reader": "opus"},
   {"test": "suite14_copy_replacing_words", "test-digest": "9a2d50a82c4843b8", "shows": [], "how": "read", "reader": "opus"}]}

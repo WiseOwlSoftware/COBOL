@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2014-SR-10_7_2-6
-      *> rules: [2014-SR-10.7.2-6]
+      *> rules: [2014-SR-10.7.2-6, 2002-SR-10.6.2-6, SR-10.7.3-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-10_7_2-6-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:10.7.2 SR6 (End markers). A refusal: the rule forbids
       *> line 7 of the program below, and WiseOwl refuses it at 2014
@@ -15,7 +16,7 @@
        METHOD-ID. PING.
        PROCEDURE DIVISION.
        END METHOD PING.
-       END INTERFACE G1672J.
+<<     END INTERFACE G1672J.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        PROCEDURE DIVISION.

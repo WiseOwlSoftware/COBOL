@@ -1,9 +1,10 @@
-*>--- conformance-case
-*> id: pb1139-sort-in-sort-procedure
-*> rules: [SR-14.9.40.3-3]
-*> source-format: free
-*> portable: unverified
-*>---
+      *>--- conformance-case
+      *> id: pb1139-sort-in-sort-procedure
+      *> rules: [SR-14.9.40.3-3]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb1139-sort-in-sort-procedure-control
+      *> source-format: fixed
+      *>---
       *> kb/Work PB1139 - A FILE SORT IN THE INPUT PROCEDURE OF ANOTHER FILE SORT IS REFUSED.
       *>   cite.py --check 14.9.40.3 "A SORT statement shall not appear in imperative-statement-1 of an
       *>     exception-checking PERFORM statement, in an input or output procedure, or in a declarative procedure."
@@ -25,10 +26,10 @@
        FILE SECTION.
        SD SW.
        01 SR.
-          05 SK PIC X(4).
+          05 SK PIC 9(4).
        SD SW2.
        01 SR2.
-          05 SK2 PIC X(4).
+          05 SK2 PIC 9(4).
        FD F1.
        01 R1 PIC X(4).
        FD F2.
@@ -38,10 +39,15 @@
        PROCEDURE DIVISION.
        MAIN SECTION.
        M1.
+           OPEN OUTPUT F1
+           MOVE "1234" TO R1
+           WRITE R1
+           CLOSE F1
            SORT SW ASCENDING KEY SK
                INPUT PROCEDURE IS LOADIT
                GIVING F3
+           DISPLAY "DONE"
            STOP RUN.
        LOADIT SECTION.
        L1.
-           SORT SW2 ASCENDING KEY SK2 USING F1 GIVING F2.
+<<         SORT SW2 ASCENDING KEY SK2 USING F1 GIVING F2.

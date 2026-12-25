@@ -1,25 +1,19 @@
-*>--- conformance-case
-*> id: pb1171-sort-merge-report-file
-*> rules: [SR-13.18.46.3-3, SR-13.4.5.3-9, SR-14.9.24.3-9, SR-14.9.40.3-8]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB1171 - a REPORT file named as a SORT GIVING file and
-      *> as a MERGE USING file.
-      *> RULE (14.9.40.3 SR8): "File-name-2 and file-name-3 shall be
-      *> described in a file description entry that is not for a report
-      *> file and is not a sort-merge file description entry."
-      *> RULE (14.9.24.3 SR9): "File-name-2, file-name-3, and file-name-4
-      *> shall be described in a file description entry that is not for
-      *> a report file and is not a sort-merge file description entry."
-      *> cite.py --check 14.9.40.3 "File-name-2 and file-name-3 shall be
-      *>   described in a file description entry that is not for a
-      *>   report file" -> OK 8)
-      *> cite.py --check 14.9.24.3 "File-name-2, file-name-3, and
-      *>   file-name-4 shall be described in a file description entry
-      *>   that is not for a report file" -> OK 9)
-      *> Before the fix only the sort-merge half was asked; both
-      *> statements compiled clean. Each is COBOL2577.
+      *>--- conformance-case
+      *> id: pb1171-sort-merge-report-file
+      *> rules: [SR-13.18.46.3-3, SR-13.4.5.3-9, SR-14.9.40.3-8,
+      *>    2002-SR-14.8.36.2-8, 2014-SR-14.9.36.2-8,
+      *>    1985-SR-XIII.3.3.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb1171-sort-merge-report-file-control
+      *> requires: [A.4.11]
+      *> source-format: fixed
+      *>---
+      *> §2023:14.9.40.3 SR8: file-name-3 shall be described in a file
+      *> description entry that is not for a report file. The marked
+      *> SORT statement gives the sorted records to a report file. The
+      *> 1985 text says it of the REPORT clause (§1985:XIII.3.3.3 SR3):
+      *> the Procedure Division refers to such a file only in a USE,
+      *> CLOSE or OPEN statement.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1171N2.
        ENVIRONMENT DIVISION.
@@ -38,12 +32,17 @@
        01 IN2-REC PIC X(3).
        SD SW.
        01 SW-REC.
-          05 K1 PIC X(3).
+          05 K1 PIC 9(3).
        REPORT SECTION.
        RD RPT PAGE LIMIT 60.
        01 DL TYPE DETAIL LINE PLUS 1.
           05 COLUMN 1 PIC X(5) VALUE "HELLO".
        PROCEDURE DIVISION.
-           SORT SW ASCENDING K1 USING IN1 GIVING RPF
-           MERGE SW ASCENDING K1 USING IN1 RPF GIVING IN2
+       MAIN-P.
+           OPEN OUTPUT IN1
+           MOVE "123" TO IN1-REC
+           WRITE IN1-REC
+           CLOSE IN1
+<<         SORT SW ASCENDING K1 USING IN1 GIVING RPF
+           DISPLAY "DONE"
            STOP RUN.

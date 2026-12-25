@@ -1,0 +1,5 @@
+{"rule-digest": "daa6a24dbea4e704",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb791-currency-figurative-literal-7-bare", "test-digest": "48704c666d62f9c1", "shows": ["rule"], "how": "read", "reader": "opus"}]}

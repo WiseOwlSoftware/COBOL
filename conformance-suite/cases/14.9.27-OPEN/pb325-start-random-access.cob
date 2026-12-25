@@ -1,9 +1,12 @@
       *>--- conformance-case
       *> id: pb325-start-random-access
       *> rules: [GR-14.9.27.4-8, SR-14.9.41.3-1, 2014-GR-14.9.26.3-6,
-      *>    2014-SR-14.9.37.2-1]
+      *>    2014-SR-14.9.37.2-1, 2002-SR-14.8.37.2-1,
+      *>    1985-SR-IX.4.7.3-1]
+      *> flag: {kind: syntax, at: {from: 85}, why: "the violation is in
+      *>    the words the source writes"}
+      *> control: pb325-start-random-access-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB325 - ISO 14.9.27.4 GR8, Table 20 "Permissible I-O statements by access mode and open mode":
       *> the Random row's START cells are BLANK in every one of the four open-mode columns, so no open mode makes a
@@ -40,12 +43,11 @@
        01 RLR-KEY PIC 9(4).
        PROCEDURE DIVISION.
        MAIN.
+           OPEN OUTPUT IXR
+           CLOSE IXR
            OPEN INPUT IXR.
-           START IXR KEY IS EQUAL TO IXR-KEY INVALID KEY CONTINUE
+<<         START IXR KEY IS EQUAL TO IXR-KEY INVALID KEY CONTINUE
                END-START.
            CLOSE IXR.
-           OPEN INPUT RLR.
-           START RLR KEY IS EQUAL TO RLR-KEY INVALID KEY CONTINUE
-               END-START.
-           CLOSE RLR.
+           DISPLAY "DONE"
            STOP RUN.

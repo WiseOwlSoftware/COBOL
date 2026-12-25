@@ -4,14 +4,23 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2023:6.2.3.2 SR5: the marked line has the fixed continuation
-      *> indicator alone. The first literal has 54 characters: AB, 50
-      *> spaces up to margin R, CD.
-      *> The control of pb1359-floating-on-fixed-continuation.
+      *> The control of pb1359-floating-on-fixed-continuation:
+      *> the continuation line has the fixed indicator alone. The
+      *> control marks it, because that indicator is obsolete at 2023.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. CONTFLK.
+       PROGRAM-ID. CONTFLTK.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 X PIC X(80) VALUE "AB
+<<    -    "CDEF".
+       01 N PIC N(4) VALUE N"AB"-
+           "CD".
+       01 Q PIC X(5) VALUE "CLOSE".
        PROCEDURE DIVISION.
        MAIN-P.
-           DISPLAY "AB                                                  
-<<    -    "CD" "EFGH".
+           DISPLAY X
+           DISPLAY Q
+           IF N = N"ABCD"
+               DISPLAY "NATIONAL"
+           END-IF
            STOP RUN.

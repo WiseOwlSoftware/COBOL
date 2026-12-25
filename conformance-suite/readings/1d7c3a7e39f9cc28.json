@@ -1,0 +1,6 @@
+{"rule-digest": "1d7c3a7e39f9cc28",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "g2002-factory-lacks-interface-method", "test-digest": "bce026fd888d54e1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c09-factory-implements-nonconforming-method", "test-digest": "06db0f6e5d5ad925", "shows": [], "how": "read", "reader": "opus"}]}

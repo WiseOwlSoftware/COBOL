@@ -96,7 +96,8 @@ _PATTERNS = {e: {name: re.compile(rf"(?<!\S)(?:{p})(?!\S)" if not p.endswith(("<
                  for name, p in of.items()} for e, of in ELEMENTS.items()}
 #: The elements that are a MOVE "to numeric items": an entry of an alphanumeric receiver alone holds none.
 _TO_NUMERIC = {("2002", "archaic: G.1(2)"), ("2014", "archaic: F.1(2)"), ("2014", "obsolete: F.2(3)"), ("2023", "obsolete: F.2(2)")}
-_FLOATING_DEBUGGING = re.compile(r"\s*>>D(?:\s|$)", re.I)
+#: The indicator wherever it stands outside a literal: a line that breaks the rule of its place holds it after other text.
+_FLOATING_DEBUGGING = re.compile(r"""(?:[^"']|"[^"]*"|'[^']*')*?(?<!\S)>>D(?:\s|$)""", re.I)
 #: The clauses that only a validation entry has (§2023:13.16, format 4), in a data description of any section, and those a report
 #: description has too.
 _VALIDATION_CLAUSES = frozenset({"CLASS", "DEFAULT", "DESTINATION", "INVALID", "VALID"})
@@ -171,17 +172,20 @@ def _move(segment: list[cobol_text.Token], classes: dict[str, set[str]]) -> tupl
     return cobol_source.SYMBOLIC_CLASS in classes.get(words[1], ()), numeric
 
 
-def entries(tokens: Iterable[cobol_text.Token], marked: Iterable[int]) -> int:
-    """How many entries and statements the `marked` lines are part of, each line counted by the first one on it."""
+def entries(tokens: Iterable[cobol_text.Token], marked: Iterable[int], source: str | None = None) -> int:
+    """How many entries and statements the `marked` lines of `source` (a library text the `tokens` hold, None for the program's own
+    text) are part of, each line counted by the first one on it."""
     segments = _segments(tokens)
-    return len({next((i for i, s in enumerate(segments) if any(t.source is None and t.line == number for t in s[2])), -number)
+    return len({next((i for i, s in enumerate(segments) if any(t.source == source and t.line == number for t in s[2])), -number)
                 for number in marked})
 
 
-def holds(lines: list[cobol_text.SourceLine], tokens: Iterable[cobol_text.Token], marked: Iterable[int], fixed: Collection[int]) -> dict[str, list[str]]:
-    """Edition -> the archaic and obsolete elements in the entries and statements of the `marked` lines, for the editions that have one."""
+def holds(lines: list[cobol_text.SourceLine], tokens: Iterable[cobol_text.Token], marked: Iterable[int], fixed: Collection[int],
+          source: str | None = None) -> dict[str, list[str]]:
+    """Edition -> the archaic and obsolete elements in the entries and statements of the `marked` lines of `source`, as `entries` reads
+    them, for the editions that have one; `lines` is that text."""
     marked, tokens = tuple(marked), list(tokens)
-    touched = [s for s in _segments(tokens) if any(t.source is None and t.line in marked for t in s[2])]
+    touched = [s for s in _segments(tokens) if any(t.source == source and t.line in marked for t in s[2])]
     texts = [reach.stream(segment) for _, _, segment in touched] + _line_facts(lines, marked, fixed)
     texts += [_VALIDATION for s in touched if _is_validation(*s)]
     moves = [s[2] for s in touched if s[2][0].upper == "MOVE"]

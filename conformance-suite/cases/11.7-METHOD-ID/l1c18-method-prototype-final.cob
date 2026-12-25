@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: l1c18-method-prototype-final
-      *> rules: [SR-11.7.3-8, GR-11.7.1-p1, 2014-SR-11.7.2-8]
+      *> rules: [SR-11.7.3-8, GR-11.7.1-p1, 2014-SR-11.7.2-8,
+      *>    2002-SR-11.6.2-8]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the violation stands in the source text of the paragraph"}
+      *> control: l1c18-method-prototype-final-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:11.7.3 SR8 — IS FINAL on a METHOD-ID inside an
       *> INTERFACE-ID (a method prototype).
@@ -25,7 +28,7 @@
        IDENTIFICATION DIVISION.
        INTERFACE-ID. L1C18GI.
        PROCEDURE DIVISION.
-       METHOD-ID. PING IS FINAL.
+<<     METHOD-ID. PING IS FINAL.
        PROCEDURE DIVISION.
        END METHOD PING.
        END INTERFACE L1C18GI.

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2ios02-io-section-in-method
-      *> rules: [2002-SR-12.3.2-1, 2014-SR-12.4.2-1]
+      *> rules: [2002-SR-12.3.2-1, 2014-SR-12.4.2-1, SR-12.4.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: g2ios02-io-section-in-method-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.3.2 SR1 - an input-output section in a method definition is refused.
       *>   cite.py --check "§2002:12.3.2 SR1" "the input-output section may be specified only in a factory definition or instance definition, but not in a method" -> OK
@@ -26,7 +27,7 @@
        PROCEDURE DIVISION.
        METHOD-ID. RUNO.
        ENVIRONMENT DIVISION.
-       INPUT-OUTPUT SECTION.
+<<     INPUT-OUTPUT SECTION.
        FILE-CONTROL.
        PROCEDURE DIVISION.
        MAIN-M.

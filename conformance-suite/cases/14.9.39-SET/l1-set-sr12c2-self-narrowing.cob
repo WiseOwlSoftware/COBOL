@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: l1-set-sr12c2-self-narrowing
-      *> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12]
+      *> rules: [SR-14.9.39.3-12, 2014-SR-14.9.35.2-12,
+      *>    2002-SR-14.8.35.2-12]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1-set-sr12c2-self-narrowing-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.39.3 SR12c.2. — with the predefined object
       *> reference SELF as identifier-4 and an object-class-name
@@ -52,6 +54,7 @@
        MAIN.
            INVOKE L1C2NB "NEW" RETURNING O.
            INVOKE O "GRAB".
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM L1SETC2N.
 
@@ -71,7 +74,7 @@
        METHOD-ID. GRAB.
        PROCEDURE DIVISION.
        MAIN.
-           SET R TO SELF.
+<<         SET R TO SELF.
        END METHOD GRAB.
        END OBJECT.
        END CLASS L1C2NB.

@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb152-options-initialize-fill-literal-two-bytes
 *> rules: [SR-11.9.10.3-1]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb152-options-initialize-fill-literal-two-bytes-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 11.9.10.3 SR1's OTHER half (kb/Work PB152): the literal is the right FORMAT here - X"..." is
 *> 8.3.3.2.2's format 2 - but it is TWO bytes, and SR1 says "a ONE-BYTE hexadecimal-alphanumeric
@@ -15,11 +16,11 @@
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NEGPB152B.
 OPTIONS.
-    INITIALIZE ALL TO X"5A5B".
+    INITIALIZE ALL TO X"5A5B". *> <<
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 A PIC X(4).
 PROCEDURE DIVISION.
 MAIN.
-    DISPLAY A.
+    DISPLAY "DONE".
     STOP RUN.

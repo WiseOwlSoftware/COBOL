@@ -19,7 +19,7 @@ data division.
 working-storage section.
 01 w pic x(10).
 procedure division.
-move "AB""- *> <<
-"""CD" to w.
+move "AB""-
+""CD" to w. *> <<
 display w.
 stop run.

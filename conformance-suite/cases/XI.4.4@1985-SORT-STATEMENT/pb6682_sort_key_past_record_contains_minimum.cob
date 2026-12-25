@@ -1,19 +1,19 @@
       *>--- conformance-case
       *> id: pb6682_sort_key_past_record_contains_minimum
       *> rules: [1985-SR-XI.4.4.3-4]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: pb6682_sort_key_past_record_contains_minimum-control
       *> source-format: fixed
       *>---
-      *> kb/Work PB6682, the SORT arm of pb6682_prime_key_past_record_contains_minimum. §1985:XI.4.4.3 SR4f (cite.py OK):
-      *> "where x equals the minimum record size specified for the file referenced by file-name-1".
-      *> §1985:VII.3.8.4 GR14 (cite.py OK) makes the minimum of a format 3 RECORD clause its integer-4, here 6, so the key
-      *> SK at positions 7 to 10 of SR2 is past it (SR holds 6 characters when its table has one occurrence and no SK).
-      *> PB6853: the program fixes its collating sequence, ISO-SEQ (STANDARD-1), so every nonnumeric
-      *> comparison, sort key and range below reads a place the program names, not the native one's.
+      *> §1985:XI.4.4.3 SR4 f). The records of the sort file have a
+      *> variable length, and the smallest size its RECORD clause states
+      *> is 6 characters. The key of the marked SORT statement, SK, is
+      *> characters 7 to 10 of the record.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB6682SK.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. WISEOWL-PORTABLE
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS ISO-SEQ.
        SPECIAL-NAMES.
            ALPHABET ISO-SEQ IS STANDARD-1.
@@ -37,6 +37,11 @@
        01 G1R PIC X(15).
        PROCEDURE DIVISION.
        P0.
-           SORT SW ASCENDING KEY SK
+           OPEN OUTPUT U1.
+           MOVE "00005ABCDE" TO U1R.
+           WRITE U1R.
+           CLOSE U1.
+<<         SORT SW ASCENDING KEY SK
                USING U1 GIVING G1.
+           DISPLAY "DONE".
            STOP RUN.

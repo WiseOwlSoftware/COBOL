@@ -3,7 +3,7 @@
       *> rules: [SR-6.2.3.2-3, 2014-SR-6.2.2.1-3, 2002-SR-6.1.2.1-3,
       *>    SR-6.3.5-p6, 2014-SR-6.3.4-p7, 2002-SR-6.2.4-p7]
       *> flag: {kind: syntax, at: {from: 2002}}
-      *> control: floating_comment_indicators
+      *> control: floating-comment-indicator-on-two-lines-control
       *> source-format: fixed
       *>---
       *> §2023:6.2.3.2 SR3: "All the characters forming a

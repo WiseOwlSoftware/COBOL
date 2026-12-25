@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-SR-12_2_2-3
-      *> rules: [2002-SR-12.2.2-3]
+      *> rules: [2002-SR-12.2.2-3, 2014-SR-12.3.2-3]
+      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> control: 2002-SR-12_2_2-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:12.2.2 SR3 (Configuration section). A refusal: the rule
       *> forbids line 6 of the program below, and WiseOwl refuses it at
@@ -14,6 +15,6 @@
        FACTORY.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       SOURCE-COMPUTER. MYPC.
+<<     SOURCE-COMPUTER. MYPC.
        END FACTORY.
        END CLASS TESTCLS.

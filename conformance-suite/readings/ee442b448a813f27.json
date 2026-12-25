@@ -12,4 +12,16 @@
   {"id": "self-class", "text": "the class containing the SET statement shall be the same class or a subclass of the class specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
   {"id": "self-instance", "text": "the method containing the SET statement shall be defined in the instance definition of its containing class", "observable": "yes", "restricts": "yes"},
   {"id": "self-factory", "text": "the method containing the SET statement shall be defined in the factory definition of its containing class", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "l1-set-sr12a2-superclass-sender", "test-digest": "20aa70c7eb8475df", "shows": ["subclass"], "how": "read", "reader": "opus"},
+  {"test": "l1-set-sr12c2-self-narrowing", "test-digest": "3e86a6c3aceaa46a", "shows": ["self-class"], "how": "read", "reader": "opus"},
+  {"test": "pb389-active-class-factory-presence", "test-digest": "6ea15b5612385e45", "shows": ["active-class-factory"], "how": "read", "reader": "opus"},
+  {"test": "pb389-factory-presence-mismatch", "test-digest": "3745c9382ceab83e", "shows": ["factory"], "how": "read", "reader": "opus"},
+  {"test": "pb389-only-receiver-active-class-sender", "test-digest": "e216af36bed0559a", "shows": ["active-class-only"], "how": "read", "reader": "opus"},
+  {"test": "pb389-only-receiver-self-sender", "test-digest": "b5b509fc21fe808f", "shows": ["self-only"], "how": "read", "reader": "opus"},
+  {"test": "pb389-only-receiver-sender-not-only", "test-digest": "a3d4b44b797eebcf", "shows": ["only-to-only"], "how": "read", "reader": "opus"},
+  {"test": "pb389-only-receiver-subclass-sender", "test-digest": "32c59de001f5e68d", "shows": ["only-same-class"], "how": "read", "reader": "opus"},
+  {"test": "pb451-active-class-sender-unrelated-class-receiver", "test-digest": "a9cad26915c8ace5", "shows": ["active-class-class"], "how": "read", "reader": "opus"},
+  {"test": "pb451-self-sender-factory-method-instance-receiver", "test-digest": "1d609d7c74f839d4", "shows": ["self-instance"], "how": "read", "reader": "opus"},
+  {"test": "pb451-self-sender-instance-method-factory-receiver", "test-digest": "db7b4d0da28b74a8", "shows": ["self-factory"], "how": "read", "reader": "opus"},
+  {"test": "set-class-from-universal-object-reference", "test-digest": "45d4846a1e2e6181", "shows": ["one-of"], "how": "read", "reader": "opus"}]}

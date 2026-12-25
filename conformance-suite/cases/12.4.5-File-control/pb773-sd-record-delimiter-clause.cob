@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb773-sd-record-delimiter-clause
-*> rules: [SR-12.4.5.2-11, 2014-SR-12.4.4.2-11]
+*> rules: [SR-12.4.5.2-11, 2014-SR-12.4.4.2-11, 2002-SR-12.3.4.2-12]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb773-sd-record-delimiter-clause-control
+*> requires: [A.3-26]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 12.4.5.2 SR11 sentence 2 - "The associated file description entry shall not be a
 *> sort-merge file description entry." The RECORD DELIMITER clause is printed in 12.4.5.1 Format 3
@@ -17,11 +19,11 @@ PROGRAM-ID. PB773SDRD.
 ENVIRONMENT DIVISION.
 INPUT-OUTPUT SECTION.
 FILE-CONTROL.
-    SELECT SRT ASSIGN TO "pb773sdrd.tmp"
+    SELECT SRT ASSIGN TO "pb773sdrd.tmp" *> <<
         RECORD DELIMITER IS STANDARD-1.
 DATA DIVISION.
 FILE SECTION.
-SD SRT.
+SD SRT RECORD IS VARYING IN SIZE FROM 5 TO 10.
 01 SR-REC.
    05 SR-KEY PIC X(5).
    05 SR-DATA PIC X(5).

@@ -1,0 +1,13 @@
+{"rule-digest": "ca6567c5f93d3c42",
+ "parts": [
+  {"id": "in-record", "text": "within a record of the file", "observable": "yes", "restricts": "yes"},
+  {"id": "category", "text": "Any data item of category alphanumeric", "observable": "yes", "restricts": "yes"},
+  {"id": "leftmost", "text": "whose leftmost character position within a record of the file corresponds to the leftmost character position of a record key associated with file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "length", "text": "whose length is not greater than the length of that record key", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb354-start-operand-class-mismatch", "test-digest": "3da1f825c2ab333c", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "pb354-start-operand-outside-record", "test-digest": "9b105f16b58da9cf", "shows": ["in-record"], "how": "read", "reader": "opus"},
+  {"test": "pb354-start-operand-too-long", "test-digest": "d548562b185e9fe1", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "start-operand-alphanumeric-edited", "test-digest": "e1bb0231417d08a3", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "start-operand-not-leftmost", "test-digest": "6c3e9b2bbbe54118", "shows": ["leftmost"], "how": "read", "reader": "opus"},
+  {"test": "start-operand-numeric-display", "test-digest": "1854bc801a454bf1", "shows": ["category"], "how": "read", "reader": "opus"}]}
