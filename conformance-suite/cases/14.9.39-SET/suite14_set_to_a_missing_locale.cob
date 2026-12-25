@@ -15,7 +15,8 @@
       *> exception condition is set to exist." §2014:8.2: "the
       *> operation is unsuccessful", so L1 is still the current locale
       *> after the SET and the date is written as before. Each
-      *> function with the missing locale sets the condition too.
+      *> function with the missing locale sets the condition too. So
+      *> does SET LOCALE USER-DEFAULT, which sets no category.
        >>TURN EC-LOCALE-MISSING CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PLMISS.
@@ -52,4 +53,6 @@
            MOVE FUNCTION LOCALE-TIME("134507" LX) TO X
            DISPLAY "LOCALE-COMPARE"
            MOVE FUNCTION LOCALE-COMPARE("A" "B" LX) TO X
+           DISPLAY "USER-DEFAULT"
+           SET LOCALE USER-DEFAULT TO LX
            STOP RUN.

@@ -27,6 +27,9 @@
       *> the format, whose separator is the period: the first error is
       *> at character 9. A compiler that reads either separator,
       *> whatever the clause says, gives 0.
+      *> Data with hyphens in the place of the two colons do not match
+      *> either: the first error is at character 3, and at character 6
+      *> when the second colon alone is replaced.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W76P92Q.
        DATA DIVISION.
@@ -49,4 +52,10 @@
            COMPUTE N = FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss.s"
                "12:34:56,5")
            DISPLAY "COMMA=" N
+           COMPUTE N = FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss.s"
+               "12-34-56.5")
+           DISPLAY "HYPHENS=" N
+           COMPUTE N = FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss.s"
+               "12:34-56.5")
+           DISPLAY "HYPHEN=" N
            STOP RUN.

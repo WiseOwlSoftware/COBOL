@@ -28,7 +28,9 @@
       *> GR21 (GR21, GR18): with NULL in the pointer
       *> EC-LOCALE-INVALID-PTR is set to exist and the SET is
       *> unsuccessful. The same with the address of the data item D,
-      *> which is not NULL and references no saved locale.
+      *> which is not NULL and references no saved locale. The same with
+      *> USER-DEFAULT in the place of the category: the user default
+      *> locale is still L1, which LC_ALL then gets.
        >>TURN EC-LOCALE-INVALID-PTR CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETLOCSV.
@@ -85,6 +87,11 @@
            SET P TO ADDRESS OF D
            SET LOCALE LC_ALL TO P
            DISPLAY "AFTER THE ADDRESS OF A DATA ITEM"
+           PERFORM SHOW
+           SET P TO NULL
+           SET LOCALE USER-DEFAULT TO P
+           SET LOCALE LC_ALL TO USER-DEFAULT
+           DISPLAY "THE USER DEFAULT AFTER NULL"
            PERFORM SHOW
            STOP RUN.
        SHOW.

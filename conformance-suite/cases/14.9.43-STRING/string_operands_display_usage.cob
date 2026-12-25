@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: string_operands_display_usage
       *> rules: [SR-14.9.43.3-1, 2002-SR-14.8.39.2-1,
-      *>    2014-SR-14.9.39.2-1]
+      *>    2014-SR-14.9.39.2-1, SR-14.9.43.3-5, 2014-SR-14.9.39.2-5,
+      *>    2002-SR-14.8.39.2-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -23,6 +24,8 @@
       *> national literals": a boolean literal sends its characters
       *> (GR3a), 101, and AB follows. Fails if a boolean literal is
       *> refused.
+      *> §2023:14.9.43.3 SR5 (§2014:14.9.39.2 SR5, §2002:14.8.39.2 SR4)
+      *> excludes an edited item as identifier-3 only: E sends its 9.5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C14E09.
        DATA DIVISION.

@@ -13,7 +13,10 @@
       *> phrase "mnemonic-name-1 TO ON or OFF", so SET SW1 TO OFF SW1 TO
       *> ON has two, and the switch ends on; the other way round it ends
       *> off.
-      *> Fails if only the first TO phrase of a statement has an effect.
+      *> "each external switch": two mnemonic-names before one TO, of two
+      *> switches, get the status both.
+      *> Fails if only the first TO phrase of a statement has an effect,
+      *> or only the first mnemonic-name of a phrase.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SWSET5.
        ENVIRONMENT DIVISION.
@@ -21,7 +24,10 @@
        SPECIAL-NAMES.
            SUITE-SWITCH IS SW1
                ON STATUS IS SW1-ON
-               OFF STATUS IS SW1-OFF.
+               OFF STATUS IS SW1-OFF
+           SUITE-SWITCH-2 IS SW2
+               ON STATUS IS SW2-ON
+               OFF STATUS IS SW2-OFF.
        PROCEDURE DIVISION.
        MAIN-PARA.
            SET SW1 TO ON
@@ -34,6 +40,14 @@
            DISPLAY "ON, THEN OFF"
            SET SW1 TO ON SW1 TO OFF
            PERFORM SHOW-P
+           SET SW1 TO OFF
+           SET SW2 TO OFF
+           SET SW1 SW2 TO ON
+           IF SW1-ON AND SW2-ON DISPLAY "BOTH ON"
+           ELSE DISPLAY "NOT BOTH ON" END-IF
+           SET SW1 SW2 TO OFF
+           IF SW1-OFF AND SW2-OFF DISPLAY "BOTH OFF"
+           ELSE DISPLAY "NOT BOTH OFF" END-IF
            STOP RUN.
        SHOW-P.
            IF SW1-ON DISPLAY "ON-TRUE" ELSE DISPLAY "ON-FALSE" END-IF

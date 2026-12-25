@@ -19,7 +19,10 @@
       *> repair-r2 by scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> 2025 is a common year whose January 4 is a Saturday: it has 52
       *> weeks, so week 53 is in error at character 7. 53 weeks go with
-      *> a Saturday in a leap year only (2020W531, 2032W531).
+      *> a Saturday in a leap year only (2020W531, 2032W531). Week 54 is
+      *> in error in a year of 53 weeks too (2026W541).
+      *> The second hyphen of YYYY-Www-D appears in the data like the
+      *> first: 2023-W52x1 is in error at character 9.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DR.
        DATA DIVISION.
@@ -225,6 +228,10 @@
            MOVE R TO R-E
            DISPLAY "wk 2026W537 " R-E.
            COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME("YYYYWwwD"
+               "2026W541")
+           MOVE R TO R-E
+           DISPLAY "wk 2026W541 " R-E.
+           COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME("YYYYWwwD"
                "2020W531")
            MOVE R TO R-E
            DISPLAY "wk 2020W531 " R-E.
@@ -308,6 +315,10 @@
                "2023W52-1")
            MOVE R TO R-E
            DISPLAY "wkx 2023W52-1 " R-E.
+           COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME("YYYY-Www-D"
+               "2023-W52x1")
+           MOVE R TO R-E
+           DISPLAY "wkx 2023-W52x1 " R-E.
            COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME("YYYY-Www-D"
                "2020-W53-1")
            MOVE R TO R-E

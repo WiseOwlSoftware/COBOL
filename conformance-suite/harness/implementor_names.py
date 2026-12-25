@@ -32,6 +32,7 @@ from cobol_text import FIXED_TEXT_END, SEQUENCE_AREA, SOURCE_FORMAT
 
 SUITE_COMPUTER = "SUITE-COMPUTER"
 SUITE_SWITCH = "SUITE-SWITCH"
+SUITE_SWITCH_2 = "SUITE-SWITCH-2"
 SUITE_FEATURE = "SUITE-FEATURE"
 SUITE_DISPLAY_DEVICE = "SUITE-DISPLAY-DEVICE"
 SUITE_ACCEPT_DEVICE = "SUITE-ACCEPT-DEVICE"
@@ -83,6 +84,7 @@ class Placeholder:
 PLACEHOLDERS: dict[str, Placeholder] = {
     SUITE_COMPUTER: Placeholder(SYSTEM_NAME, "a computer-name the compiler accepts in SOURCE-COMPUTER and OBJECT-COMPUTER"),
     SUITE_SWITCH: Placeholder(SYSTEM_NAME, "a switch-name of an external switch that a SET statement may reference"),
+    SUITE_SWITCH_2: Placeholder(SYSTEM_NAME, "the same for another external switch: the status of one is not that of the other"),
     SUITE_FEATURE: Placeholder(SYSTEM_NAME, "a feature-name whose mnemonic-name WRITE ADVANCING accepts for a sequential file"),
     SUITE_DISPLAY_DEVICE: Placeholder(SYSTEM_NAME, "a device-name of the standard display device: DISPLAY UPON its mnemonic-name "
                                                    "writes where DISPLAY without UPON does"),
@@ -200,6 +202,8 @@ def problems(names: object) -> list[str]:
     for k in OTHER_LOCALES:
         if first is not None and k in names and first[1:-1].casefold() == names[k][1:-1].casefold():
             out.append(f"implementor-names: {SUITE_LOCALE} and {k} name two different locales")
+    if SUITE_SWITCH in names and names[SUITE_SWITCH].casefold() == names.get(SUITE_SWITCH_2, "").casefold():
+        out.append(f"implementor-names: {SUITE_SWITCH} and {SUITE_SWITCH_2} name two different switches")
     if SUITE_LABEL_ITEM in names and names[SUITE_LABEL_ITEM].casefold() == names.get(SUITE_LABEL_ITEM_2, "").casefold():
         out.append(f"implementor-names: {SUITE_LABEL_ITEM} and {SUITE_LABEL_ITEM_2} are two different implementor-names")
     return out

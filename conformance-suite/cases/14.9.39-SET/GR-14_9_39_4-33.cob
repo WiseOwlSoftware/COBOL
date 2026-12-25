@@ -18,7 +18,8 @@
       *> NEGATIVE, with no IS.
       *> The infinity with SIGN POSITIVE follows the negative one, so a
       *> statement that takes every SIGN phrase for SIGN NEGATIVE, or
-      *> that leaves the sign, fails.
+      *> that leaves the sign, fails. So does the form without SIGN that
+      *> keeps the sign of an item that is negative.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETINF.
        DATA DIVISION.
@@ -50,6 +51,13 @@
            ELSE
               DISPLAY "SIGNED NOT LESS"
            END-IF
+           SET CONTENT OF F TO FLOAT-INFINITY
+           IF F IS POSITIVE AND F > G
+              DISPLAY "PLAIN AGAIN POSITIVE"
+           ELSE
+              DISPLAY "SIGN KEPT"
+           END-IF
+           SET CONTENT OF F TO FLOAT-INFINITY SIGN NEGATIVE
            SET CONTENT OF F TO FLOAT-INFINITY SIGN POSITIVE
            IF F IS POSITIVE AND F > G
               DISPLAY "SIGNED POSITIVE"

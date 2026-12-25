@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: intrinsic-function-with-one-argument-of-two
-*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6]
+*> rules: [SR-8.4.3.2.3-8, 2014-SR-8.4.2.2.2-8, 2002-SR-8.4.2.2.2-6,
+*>    AR-15.3-p1, 2014-AR-15.3-p1, 2002-AR-15.2-p1]
 *> flag: {kind: syntax, at: {from: 2002},
 *>    why: "The argument rule states the number, class, category or
 *>    type of an argument, and SR8 of the function-identifier sends
