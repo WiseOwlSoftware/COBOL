@@ -55,6 +55,7 @@ replaced, or inserted before `source-format:`) and changes nothing else. Exit st
 from __future__ import annotations
 
 import argparse
+import functools
 import json
 import re
 import sys
@@ -288,14 +289,11 @@ def _words(stream: str) -> list[str]:
     return stream.split(" ") if stream else []
 
 
-def _verb_before(words: list[str], i: int) -> str | None:
-    """The statement verb the word at `i` belongs to: the nearest verb before it in the same sentence, or None."""
-    for j in range(i - 1, -1, -1):
-        if words[j] == ".":
-            return None
-        if words[j] in VERBS:
-            return words[j]
-    return None
+@functools.cache
+def _exception_elements(word: str) -> frozenset[str]:
+    """The elements of `EXCEPTIONS` the word names: an exception-name, or the text of a directive that holds one."""
+    return frozenset(name for prefix, ids in EXCEPTIONS
+                     if word == prefix or word.startswith(prefix + "-") or (word.startswith("<D:") and prefix in word) for name in ids)
 
 
 def _statement(words: list[str], i: int) -> list[str]:
@@ -372,7 +370,7 @@ def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defi
     """The names of the elements the program text `stream` (a test's `Case.stream`) uses that are optional or
     processor-dependent at `edition`, or whose form it assumes, in annex order. `defined` is the user-defined words the program
     defines, `compared` the file the harness compares after the run (`output-file`)."""
-    found = _uses(stream, defined)
+    found = set(_uses(stream, defined))
     for name, clause in ((READ_BACK, {"REPORT", "REPORTS"}), (FORMATTED, {"FORMAT"})):
         if _reads_back(_words(stream), clause, compared):
             found.add(name)
@@ -381,7 +379,8 @@ def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defi
     return sorted((n for n in found if applies(n, edition, optional)), key=annex_order)
 
 
-def _uses(stream: str, defined: frozenset[str]) -> set[str]:
+@functools.lru_cache(maxsize=16)                                  # a test is asked at each of its editions, one after the other
+def _uses(stream: str, defined: frozenset[str]) -> frozenset[str]:
     """Every element of `ANNEX` and `CONSTRUCTS` the program text uses, at any edition, `DETECTION` apart (`checked`)."""
     words = _words(stream)
     found: set[str] = set()
@@ -393,19 +392,22 @@ def _uses(stream: str, defined: frozenset[str]) -> set[str]:
     env = _division(words, "ENVIRONMENT")
     places = _places(words)
     defined = defined | set(_DEFINED.findall(padded))             # a compilation variable is a name too
+    of_sentence: str | None = None                                # the last statement verb of the sentence so far
     for i, w in enumerate(words):
+        verb = of_sentence
+        if w == ".":
+            of_sentence = None
+        elif w in VERBS:
+            of_sentence = w
         if w.startswith("<"):
             continue
-        if any(ord(ch) > 127 for ch in w):
+        if not w.isascii():
             found.add("A.4.6")                                    # an extended letter in a word (8.1.3)
         if w in defined:
             continue
         if w in WORDS and not (w == "BINARY" and words[i + 1:i + 2] in _ZERO_WORDS):
             found.add(WORDS[w])
-        for prefix, ids in EXCEPTIONS:
-            if w == prefix or w.startswith(prefix + "-") or (w.startswith("<D:") and prefix in w):
-                found.update(ids)
-        verb = _verb_before(words, i)
+        found |= _exception_elements(w)
         division, section = places[i]
         if w == "STANDARD-COMPARE":
             found.add("A.4.9")                                    # A.4.9 item 11, besides A.3 item 25
@@ -470,7 +472,7 @@ def _uses(stream: str, defined: frozenset[str]) -> set[str]:
     if re.search(r"(?<![^ ])RECORD (?:IS )?VARYING (?:IN )?(?:SIZE )?(?:FROM )?<#:0>(?![^ ])", padded) or re.search(
             r"(?<![^ ])RECORD (?:CONTAINS )?<#:0> TO(?![^ ])", padded):
         found.add("A.3-43")                                       # a zero-length record (A.3 item 43)
-    return found
+    return frozenset(found)
 
 
 def _file_name(word: str) -> str:
