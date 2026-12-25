@@ -17,5 +17,5 @@
   {"test": "pb7818_property_through_interface", "test-digest": "095e4a5f1f114de3", "shows": ["clauses"], "how": "read", "reader": "opus"},
   {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "universal_argument_any_length_and_fixed_length", "test-digest": "79ba44971ce58b1e", "shows": ["clauses"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1500_universal_no_match", "test-digest": "42e38277f9a283a8", "shows": ["class"], "how": "read", "reader": "opus"}]}

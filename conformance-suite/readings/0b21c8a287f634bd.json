@@ -17,5 +17,6 @@
   {"test": "merge_giving_without_the_effect_of_select_when", "test-digest": "f3b0640f0e9cc4ae", "shows": ["all-files"], "how": "read", "reader": "opus"},
   {"test": "pb5612_merge_giving_open_fatal_2002", "test-digest": "dabb5927f77762e6", "shows": ["open"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": ["relative-key", "termination"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "strong02_merge_ends_after_a_failed_write_without_use", "test-digest": "19b8e370c69fd469", "shows": ["terminate"], "how": "read", "reader": "opus"},
   {"test": "suite14_merge_giving_keeps_record_size", "test-digest": "9d32c08f83a459c2", "shows": ["record-size", "termination"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_merge_giving_open_terminates", "test-digest": "f72c993496c69a85", "shows": ["open"], "how": "read", "reader": "claude-opus-5-6"}]}

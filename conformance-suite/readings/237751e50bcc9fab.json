@@ -5,6 +5,7 @@
   {"id": "else-terminated", "text": "an IF already terminated is passed over", "observable": "yes", "restricts": "no"},
   {"id": "end-if", "text": "an END-IF is matched with the nearest preceding IF not terminated", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_if_statement_operands_and_nesting", "test-digest": "0d5bb13e3c57d18b", "shows": ["else-nearest", "else-terminated", "end-if"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["else-nearest", "else-matched"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["else-nearest", "end-if"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2_if_statement_operands_and_nesting", "test-digest": "0d5bb13e3c57d18b", "shows": ["else-nearest", "else-terminated", "end-if"], "how": "read", "reader": "opus"},
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["else-nearest", "else-matched"], "how": "read", "reader": "opus"},
+  {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["else-nearest", "end-if"], "how": "read", "reader": "opus"}]}
