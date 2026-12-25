@@ -2,8 +2,10 @@
       *> id: pb8137-status-packed-not-integer
       *> rules: [SR-14.9.42.3-2, 2014-SR-14.9.38.2-2,
       *>    2002-SR-14.8.38.2-2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: pb8137-status-packed-not-integer-control
+      *> requires: [A.3-23]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8137 - which data items a STATUS phrase takes.
       *> §2023:14.9.42.3 SR2 (§2002:14.8.38.2 SR2, §2014:14.9.38.2 SR2):
@@ -20,4 +22,4 @@
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "RAN"
-           STOP RUN WITH NORMAL STATUS SV.
+<<         STOP RUN WITH NORMAL STATUS SV.

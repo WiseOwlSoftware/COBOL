@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb354-start-operand-class-mismatch
-      *> rules: [SR-14.9.41.3-6, 2014-SR-14.9.37.2-6]
+      *> rules: [SR-14.9.41.3-6, 2014-SR-14.9.37.2-6,
+      *>    2002-SR-14.8.37.2-6, 1985-SR-IX.4.7.3-4]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: pb354-start-operand-class-mismatch-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO 1989:2023 14.9.41.3 SR6 b) 2. - "It has the same class, category, and usage as that record
       *> key." IX-NUM is class numeric, category numeric, usage packed-decimal; IX-KEY is class
@@ -31,5 +33,12 @@
        PROCEDURE DIVISION.
        MAIN.
            MOVE 1234 TO IX-NUM
-           START IXF KEY IS = IX-NUM END-START
+           OPEN OUTPUT IXF
+           CLOSE IXF
+           OPEN INPUT IXF
+<<         START IXF KEY IS = IX-NUM
+               INVALID KEY CONTINUE
+           END-START
+           CLOSE IXF
+           DISPLAY "DONE"
            STOP RUN.
