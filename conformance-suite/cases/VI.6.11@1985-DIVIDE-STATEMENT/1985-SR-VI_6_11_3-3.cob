@@ -1,24 +1,26 @@
       *>--- conformance-case
       *> id: 1985-SR-VI_6_11_3-3
       *> rules: [1985-SR-VI.6.11.3-3]
+      *> flag: {kind: syntax, at: [85]}
+      *> control: 1985-SR-VI_6_11_3-3-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:VI.6.11.3 SR3 (THE DIVIDE STATEMENT). A refusal: the rule
-      *> forbids line 10 of the program below, and WiseOwl refuses it at
-      *> 85 with COBOL0805 there; a compiler that accepts it fails.
-      *> Placed from written and run by the 1985 audit's drafts pass (a
-      *> draft that mismatched on an older build, re-run to MATCH with
-      *> its expectation unchanged, witnesses-85g) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:VI.6.11.3 SR3: "The composite of operands, which is the
+      *> hypothetical data item resulting from the superimposition of
+      *> all receiving data items (except the REMAINDER data item) of a
+      *> given statement aligned on their decimal points, must not
+      *> contain more than 18 digits." B with 18 integer places and C
+      *> with 2 decimal places give 20.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DIVCMP.
+       PROGRAM-ID. R85WBPF.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  A PIC 9 VALUE 2.
        01  B PIC 9(18) VALUE 10.
        01  C PIC V99 VALUE .50.
+       01  D PIC 99 VALUE 50.
        PROCEDURE DIVISION.
-       P1.
-           DIVIDE A INTO B C.
+       MAIN-P.
+<<         DIVIDE A INTO B C.
+           DISPLAY "DONE".
            STOP RUN.
