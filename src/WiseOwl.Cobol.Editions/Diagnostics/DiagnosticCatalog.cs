@@ -8642,6 +8642,15 @@ public static class DiagnosticCatalog
         "ISO §2023:11.3.3 SR3/SR4/SR5/SR6/SR7 / §2023:11.6.3 SR3/SR6 / §2002:11.2.2 SR7",
         No1985Rule: No1985Oo);
 
+    /// <summary>A class that inherits two methods of one name with the same parameters whose returning items are object references of two classes, neither conforming to the other. From
+    /// COBOL-2014 on the source is legal (§2023:9.3.6 tells the two apart by the returning item, match rule 6); one C# member presents both here, and its return type holds the objects of one class.</summary>
+    public static readonly DiagnosticDescriptor InheritedReturningClasses = new(
+        NotImplemented, "inherited-returning-classes", DiagnosticSeverity.Error,
+        "A class inherits two methods of one name that have the same parameters and return object references of two classes that do not conform to each other. ISO §2023:9.3.6 tells the "
+        + "two methods apart by the returning item. This is recognized but not yet implemented; declare a method of that name in the class whose returning item is of a class that "
+        + "inherits from both.", "ISO §2023:9.3.6 match rule 6", RecognizedNotImplemented,
+        No1985Rule: No1985Oo);
+
     /// <summary>COBOL0820 — two OO definitions of the compilation group declare one name: two
     /// class definitions (§2023:8.4.6.4 "Object class definitions within a compilation group shall have unique
     /// object-class-names"), two interface definitions (its interface-name twin), or a class and an interface — two
