@@ -26,5 +26,6 @@
   {"test": "g2002-prototype-special-names-class", "test-digest": "70f14cd6e6c2ac09", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "g2002-prototype-special-names-class-control", "test-digest": "e1fcaa93511e01c7", "shows": ["c-currency"], "how": "read", "reader": "opus"},
   {"test": "l1c22-method-prototype-statement", "test-digest": "824b7f2042e9db1e", "shows": ["f", "method"], "how": "read", "reader": "opus"},
+  {"test": "one_locale_specification_in_two_declarations", "test-digest": "3fc30e7a5430c5e5", "shows": ["c-locale"], "how": "read", "reader": "opus"},
   {"test": "pb5706-prototype-special-names-alphabet", "test-digest": "bb407127e00575ea", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "pb5706-prototype-special-names-alphabet-control", "test-digest": "8397ff3afc528140", "shows": [], "how": "read", "reader": "opus"}]}

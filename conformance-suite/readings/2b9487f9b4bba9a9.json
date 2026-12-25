@@ -14,5 +14,6 @@
   {"test": "2002-GR-10_2-p1", "test-digest": "7bcccc2b0c930fc0", "shows": ["outermost", "marker", "no-marker"], "how": "read", "reader": "opus"},
   {"test": "GR-10_7_4-1", "test-digest": "14b5478ee9dfb781", "shows": ["outermost", "contained", "marker"], "how": "read", "reader": "opus"},
   {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": ["function-prototype", "function"], "how": "read", "reader": "opus"},
+  {"test": "SR-11_10_3-3", "test-digest": "401182c0cc2134dc", "shows": ["outermost", "contained", "nested", "marker"], "how": "read", "reader": "opus"},
   {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": ["class", "interface"], "how": "read", "reader": "opus"},
   {"test": "pb7690_prototype_signature_same", "test-digest": "c3eb8282c09bf102", "shows": ["program-prototype"], "how": "read", "reader": "opus"}]}

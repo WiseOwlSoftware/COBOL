@@ -8,6 +8,8 @@
   {"id": "set", "text": "SET PROPERTY", "observable": "yes", "restricts": "no"},
   {"id": "no-is", "text": "FINAL without the optional word IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-11_6_2-8", "test-digest": "129f93296ab3627b", "shows": ["no-is"], "how": "read", "reader": "opus"},
+  {"test": "SR-11_7_3-8", "test-digest": "e02084b523834eab", "shows": ["as", "no-is"], "how": "read", "reader": "opus"},
   {"test": "g2mid01_as_alphanumeric_national", "test-digest": "c8a883f691df9ab7", "shows": ["as"], "how": "read", "reader": "opus"},
   {"test": "oo_override_final", "test-digest": "e9c0c9051a2d03aa", "shows": ["name", "override", "final"], "how": "read", "reader": "opus"},
   {"test": "oo_property_methods", "test-digest": "5111ea6ce0bef614", "shows": ["name", "get", "set"], "how": "read", "reader": "opus"},

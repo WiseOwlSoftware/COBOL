@@ -16,6 +16,7 @@
   {"test": "GR-11_7_4-3", "test-digest": "09af3147f3348b5a", "shows": ["name", "inherits-one", "no-inherits", "no-from"], "how": "read", "reader": "opus"},
   {"test": "class_expanded_using_an_interface", "test-digest": "2a275bf8fdf42bae", "shows": ["name", "inherits-one", "using-one"], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["name", "inherits-one", "using-several", "no-from"], "how": "read", "reader": "opus"},
+  {"test": "g2002-gr-11-2-3-3-final-class-not-superclass", "test-digest": "1cf54327dd955a10", "shows": ["inherits-one", "no-is"], "how": "read", "reader": "opus"},
   {"test": "oo-inherits-diamond", "test-digest": "43c798f831a19bbd", "shows": ["name", "inherits-one", "inherits-several"], "how": "read", "reader": "opus"},
   {"test": "pb303_as_class_id_literal", "test-digest": "218dcbf99e79de61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb303_as_class_id_literal-control", "test-digest": "4fc09cf8163f0a16", "shows": ["as"], "how": "read", "reader": "opus"}]}

@@ -4,6 +4,7 @@
   {"id": "interface", "text": "the parameter-name stands where an interface-name is permitted", "observable": "yes", "restricts": "no"},
   {"id": "only", "text": "and nowhere else", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "class_expanded_using_an_interface", "test-digest": "2a275bf8fdf42bae", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "pb6237-parameter-name-as-index-name", "test-digest": "f2c7f0e9fb013140", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "pb6237-parameter-name-as-index-name-control", "test-digest": "2ce74b276504ea44", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7806-parameter-name-as-condition-name", "test-digest": "a95095abc81cdfd1", "shows": ["only"], "how": "read", "reader": "opus"},
