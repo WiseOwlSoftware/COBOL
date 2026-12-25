@@ -1,11 +1,12 @@
 {"rule-digest": "f34e2791abfbedb1",
  "parts": [
-  {"id": "digits", "text": "Z and 9", "observable": "yes", "restricts": "no"},
+  {"id": "z", "text": "Z: a digit, or a space when the content of the position is a leading zero", "observable": "yes", "restricts": "no"},
+  {"id": "nine", "text": "9: a digit from 0 through 9, so that a zero is written", "observable": "yes", "restricts": "no"},
   {"id": "point", "text": ". : the decimal separator of the locale, and the alignment", "observable": "yes", "restricts": "no"},
   {"id": "sign", "text": "+ : signed in the manner of the locale", "observable": "yes", "restricts": "no"},
   {"id": "unsigned", "text": "without + the item is unsigned", "observable": "yes", "restricts": "no"},
   {"id": "currency", "text": "the currency string of the locale", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "locale_picture_has_the_locale_signs", "test-digest": "a77d33c4756e8ac5", "shows": ["currency"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "locale_picture_has_the_locale_signs", "test-digest": "a77d33c4756e8ac5", "shows": ["currency"], "how": "read", "reader": "opus"},
   {"test": "locale_picture_separators_are_the_locales", "test-digest": "6454f9110754b031", "shows": ["point"], "how": "read", "reader": "opus"},
-  {"test": "suite23_locale_picture_every_pair", "test-digest": "49dfe9017b056629", "shows": ["digits", "sign", "unsigned"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "31694424299f2717", "shows": ["z", "sign", "unsigned"], "how": "read", "reader": "opus"}]}

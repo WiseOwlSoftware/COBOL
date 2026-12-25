@@ -8,4 +8,4 @@
   {"test": "global_screen_name", "test-digest": "cc7f9bf79d2fe79f", "shows": ["screen-name"], "how": "read", "reader": "opus"},
   {"test": "obsolete-2002-communication", "test-digest": "5db34cbb09a354f4", "shows": ["cd-name", "obsolete"], "how": "read", "reader": "opus"},
   {"test": "obsolete-2002-communication-control", "test-digest": "fe4b83ced264d3e0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "user_defined_word_of_each_type", "test-digest": "49ade9e36e351679", "shows": ["types"], "how": "read", "reader": "opus"}]}
+  {"test": "user_defined_word_of_each_type", "test-digest": "66b85c00bf4956f1", "shows": ["types"], "how": "read", "reader": "opus"}]}

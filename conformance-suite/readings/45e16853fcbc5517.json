@@ -16,6 +16,7 @@
   {"id": "locale-size", "text": "both specify the same SIZE phrase", "observable": "yes", "restricts": "yes"},
   {"id": "locale-name", "text": "both without a locale-name or both with one", "observable": "yes", "restricts": "yes"},
   {"id": "locale-identification", "text": "both with the same external identification", "observable": "yes", "restricts": "yes"},
+  {"id": "locale-identification-same", "text": "two locale-names with the same external identification match", "observable": "yes", "restricts": "no"},
   {"id": "bit", "text": "a bit group matches an elementary bit item of the same length", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national group matches an elementary national item of the same length", "observable": "yes", "restricts": "no"},
   {"id": "any-length-formal", "text": "d) A formal parameter with ANY LENGTH matches the length of the argument", "observable": "yes", "restricts": "no"},
@@ -38,7 +39,9 @@
   {"test": "argument_locale_same", "test-digest": "7d20585182634bef", "shows": ["locale-same"], "how": "read", "reader": "opus"},
   {"test": "pb165_repository_prototype_description_check", "test-digest": "066f71ad35596304", "shows": [], "how": "read", "reader": "opus"},
   {"test": "repository-parameter-of-a-named-locale", "test-digest": "762e3e7814cb7e28", "shows": ["locale-name"], "how": "read", "reader": "opus"},
-  {"test": "repository_parameter_of_no_named_locale", "test-digest": "745ec48ebbf5b178", "shows": ["locale-same"], "how": "read", "reader": "opus"},
+  {"test": "repository-parameter-of-another-external-locale", "test-digest": "96cfb33d2378d9d2", "shows": ["locale-identification"], "how": "read", "reader": "opus"},
+  {"test": "repository_parameter_of_no_named_locale", "test-digest": "e3cbff5b813fcf91", "shows": ["locale-same", "locale-identification-same"], "how": "read", "reader": "opus"},
+  {"test": "repository_parameter_of_the_same_external_locale", "test-digest": "8a4f3ec235ad5e7d", "shows": ["locale-identification-same"], "how": "read", "reader": "opus"},
   {"test": "strong02-argument-period-symbol-differs", "test-digest": "a6d3a20fcec2e77e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong02_argument_period_symbol_the_same", "test-digest": "e2a5335bb46124f2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong02_decimal_point_is_comma_in_both_or_in_neither", "test-digest": "bb1f7696260560b8", "shows": ["period-match", "comma-match"], "how": "read", "reader": "opus"},
@@ -48,4 +51,4 @@
   {"test": "suite14-argument-currency-strings-differ", "test-digest": "39ce2483ee0c6abd", "shows": ["currency-differs"], "how": "read", "reader": "opus"},
   {"test": "suite14-argument-decimal-point-differs", "test-digest": "adf755187b5ad68e", "shows": ["comma-differs"], "how": "read", "reader": "opus"},
   {"test": "suite14_argument_currency_strings_equal", "test-digest": "a0a8c669b1de7b1d", "shows": ["currency-same", "period-match"], "how": "read", "reader": "opus"},
-  {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": ["bit", "national"], "how": "read", "reader": "opus"}]}
+  {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["bit", "national"], "how": "read", "reader": "opus"}]}

@@ -4,8 +4,9 @@
   {"id": "picture", "text": "b) in character-strings and edited items the comma is the decimal separator and the period the grouping separator", "observable": "yes", "restricts": "no"},
   {"id": "locale", "text": "no effect on an item described with the locale format of the PICTURE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "locale_picture_under_decimal_point_is_comma", "test-digest": "1b7a55cfd3a2408d", "shows": ["locale"], "how": "read", "reader": "opus"},
+  {"test": "locale_picture_under_decimal_point_is_comma", "test-digest": "8c144710ce0cb9b2", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "pb4572_cobol_words_synonym_of_comma_is_the_decimal_point_word", "test-digest": "31a1684f6ce6b704", "shows": ["literals", "picture"], "how": "read", "reader": "opus"},
+  {"test": "pb4573-cobol-words-substituted-comma-withdrawn-from-decimal-point", "test-digest": "a315f982fb460efb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4573_cobol_words_substitute_comma_is_the_decimal_point_word", "test-digest": "a5fe96c0a2375710", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb490_simple_insertion_comma_mode", "test-digest": "6a78d3a042504957", "shows": ["literals", "picture"], "how": "read", "reader": "opus"},
   {"test": "rc09_decimal_comma_function_arguments", "test-digest": "a9d32b9af4158832", "shows": ["literals"], "how": "read", "reader": "opus"},

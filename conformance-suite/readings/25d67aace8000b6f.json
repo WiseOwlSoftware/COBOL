@@ -12,6 +12,6 @@
  "pairs": [
   {"test": "2002-AR-15_2-6-2", "test-digest": "16930c20e6e30b86", "shows": ["anum1", "anum2", "any", "zero", "error"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_5-T22_71", "test-digest": "e11018f67ad9f653", "shows": ["anum1", "zero", "error"], "how": "read", "reader": "opus"},
-  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "56eed3288dc36386", "shows": ["anum1", "loc", "any", "zero"], "how": "read", "reader": "opus"},
+  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "8406501052b1aed4", "shows": ["anum1", "loc", "any", "zero"], "how": "read", "reader": "opus"},
   {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["anum1", "anum2", "t-int", "error"], "how": "read", "reader": "opus"},
   {"test": "table_national_numeric_strings", "test-digest": "b8949218de337f6c", "shows": ["anum1", "nat1", "anum2", "nat2", "any", "zero", "error"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,4 @@
  "pairs": [
   {"test": "g2ret01_return_into_cd_items_2002", "test-digest": "ff20380dd8d91461", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2ret01_return_into_cd_items_2002-ws", "test-digest": "f0fa51e0388cf8f0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5158_io_phrases_reversed", "test-digest": "019a3abbaa317142", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5158_io_phrases_reversed", "test-digest": "1ed4ba2eef736688", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,6 @@
 {"rule-digest": "bd5698b5fd7977bb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "noloc", "text": "a letter with no uppercase is unchanged, no locale in effect", "observable": "yes", "restricts": "no"},
+  {"id": "loc", "text": "likewise with a locale in effect for classification", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_78_3-4", "test-digest": "c7071ed7d2612545", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_78_3-4", "test-digest": "5ab1a4a7901e4ad1", "shows": ["noloc", "loc"], "how": "read", "reader": "opus"}]}
