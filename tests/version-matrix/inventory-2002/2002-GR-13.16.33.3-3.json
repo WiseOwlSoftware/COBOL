@@ -3,8 +3,8 @@
  "rule-digest": "24fba0d48d4b",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/IO/ReportGroupPresentation.cs#PresentLine; src/WiseOwl.Cobol.Runtime/IO/PageAdvance.cs#FlushPendingLine",
- "test-ref": "conformance:cases/13.18.35-LINE/pb1130_report_sum_size_line_overlap; conformance:cases/13.18.35-LINE/suite14_line_plus_zero_overwrites; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85",
- "notes": "§2002:13.16.33.3 GR3: \"Each report group shall be described such that, when it is printed, no lines or groups ...\" Observed: LINE PLUS 0 overprints only with its non-space characters (abXYef); overlapping lines that are both present raise EC-REPORT-LINE-OVERLAP. retired-witness: conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form)",
+ "test-ref": "conformance:cases/13.18.35-LINE/suite14_line_plus_zero_overwrites; conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85; conformance:cases/13.16.52@2002-SUM-CLAUSE/suite02_sum_size_error_and_line_overlap",
+ "notes": "§2002:13.16.33.3 GR3: \"Each report group shall be described such that, when it is printed, no lines or groups ...\" Observed: LINE PLUS 0 overprints only with its non-space characters (abXYef); overlapping lines that are both present raise EC-REPORT-LINE-OVERLAP. retired-witness: conformance:cases/8.4.3.15-Report-counters/pb1247_line_placement_unpaged_85 (the case no longer runs at 2002: it reads a report file back, whose record structure the implementor defines (§2002:13.3.4.3 GR4), or it is a 1985-only form) retired-witness: conformance:cases/13.18.35-LINE/pb1130_report_sum_size_line_overlap (the case does not run at COBOL-2002: it is a test of 2014 and 2023, and the 2002 suite has its own)",
  "next": {
   "kind": "KEPT",
   "edition": 2023,

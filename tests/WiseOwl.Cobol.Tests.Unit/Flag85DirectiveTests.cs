@@ -323,7 +323,7 @@ public sealed class Flag85DirectiveTests
     [InlineData(2002, "FUNCTION-ARGUMENT", "COMPUTE N = MAX (RANDOM (2) 1).", 1)]
     [InlineData(2002, "FUNCTION-ARGUMENT", "COMPUTE N = MAX (RANDOM 1).", 0)]
     [InlineData(2002, "FUNCTION-ARGUMENT", "COMPUTE N = MAX (INTEGER (RANDOM (2)) 1).", 0)]
-    // k: "any statement that references a data item that could be a zero-length item" (§2014:8.5.4 GR6; TRIM, §2014:15.89.3 RV4)
+    // k: "any statement that references a data item that could be a zero-length item" (§2014:7.3.12.3 GR4k; §2014:8.5.4 GR6; TRIM, §2014:15.89.3 RV4)
     [InlineData(2014, "ZERO-LENGTH", "DISPLAY FUNCTION TRIM (SHORTA).", 1)]
     [InlineData(2014, "ZERO-LENGTH", "DISPLAY TRIM (SHORTA) TRIM (LONGA).", 1)]
     [InlineData(2014, "ZERO-LENGTH", "MOVE REVERSE (TRIM (SHORTA)) TO LONGA.", 1)]

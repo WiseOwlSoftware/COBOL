@@ -13,7 +13,7 @@
   runs. A program that wants a running total writes the RESET phrase.
   **(b) No room for the group the page was advanced for.** The clause can leave that group no place on the new page: NEXT GROUP NEXT PAGE and a
   relative integer-2 that reaches FOOTING set LINE-COUNTER to the FOOTING integer (§2023:13.18.37.4 GR4 b, c), and an absolute integer-1 that the heading's
-  last line has reached asks for one more page advance "just before any other non-dummy body group is printed" (GR4 a). Read to the letter the group is
+  last line has reached asks for one more page advance "just before any other non-dummy body group is printed" (§2023:13.18.37.4 GR4 a). Read to the letter the group is
   printed below its lower limit, or the page advances again, to a page with the same heading and the same request, without end. **Pinned choice: when a
   group of relative lines does not fit after the lines the clause leaves blank, it is printed directly after the repeated heading, and a repeated heading
   puts nothing into the save location.** NEXT GROUP NEXT PAGE on such a heading therefore gives it a page of its own at the first GENERATE and at a
@@ -32,7 +32,7 @@
   on 5, the second the heading on 5 and 6 and the detail on 8.
   **Pinned choice: the group the page was advanced for.** §2023:13.18.35.4 GR4 says of the group whose page fit was unsuccessful that a page advance takes place
   and "the body group becomes the first body group on the new page", which does not count the repeated heading, printed only because
-  that page advance took place (§2023:13.18.57.4 GR6 c). And the page advance "just before any other non-dummy body group is printed" (GR4 a) is taken for that group, whose
+  that page advance took place (§2023:13.18.57.4 GR6 c). And the page advance of §2023:13.18.37.4 GR4 a, "just before any other non-dummy body group is printed", is taken for that group, whose
   place the save location is there to set.
   A group of relative lines so starts "on the next line following the line number in the save location" (GR4 a 3), whatever its integer-2 is and wherever the
   heading's own NEXT GROUP clause left LINE-COUNTER. **In the one case where the repeated heading has printed on that line (its last line is past the

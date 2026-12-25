@@ -104,6 +104,10 @@ def parse_items(region: str) -> list[dict]:
     return items
 
 
+#: The id of an unnumbered paragraph of a clause (`GR-13.4.1-p1`): its ordinal counts paragraphs, and "General rule 1" never names it.
+PARAGRAPH = re.compile(r"-p\d+$")
+
+
 def resolve(items: list[dict], rules: list[dict]) -> list[dict]:
     """Attach to each item the catalog `rule-id`s its OWN citations resolve to.
 
@@ -123,7 +127,7 @@ def resolve(items: list[dict], rules: list[dict]) -> list[dict]:
         ids: set[str] = set()
         for c in it["citations"]:
             for r in by_kind.get(c["kind"], []):
-                if (r.get("ordinal") in c["rules"] and r.get("sublist", 1) == 1
+                if (r.get("ordinal") in c["rules"] and r.get("sublist", 1) == 1 and not PARAGRAPH.search(r["id"])
                         and section_matches(c["clause"], r.get("section", ""))):
                     ids.add(r["id"])
         out.append({**it, "rule-ids": sorted(ids)})
@@ -197,6 +201,7 @@ FAKE_CATALOG = [
     {"id": "GR-13.4.4-1", "section": "13.4.4", "kind": "GR", "ordinal": 1},
     {"id": "GR-13.18.63.4-2", "section": "13.18.63.4", "kind": "GR", "ordinal": 2},
     # Item 11 of a SECOND list printed in the same block (a peer sub-list): not "General rule 11".
+    {"id": "GR-13.4.1-p1", "section": "13.4.1", "kind": "GR", "ordinal": 1},
     {"id": "GR-14.9.5.4-L2.11", "section": "14.9.5.4", "kind": "GR", "ordinal": 11, "sublist": 2},
 ]
 
