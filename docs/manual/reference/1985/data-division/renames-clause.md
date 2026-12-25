@@ -134,12 +134,16 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
 ## Proven by
 
 <!-- generated:proven-by -->
-56 conformance-suite test(s) name a rule of this entry in their header:
+61 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/2002-SR-13_16_43_2-2`
+- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/2002-SR-13_16_43_2-2-ok`
 - `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-same-name`
 - `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-same-name-ok`
 - `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-two-records`
 - `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/g2-renames-ws-two-records-ok`
+- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/renames-thru-an-item-of-another-record`
+- `conformance-suite/cases/13.16.43@2002-RENAMES-CLAUSE/renames-thru-an-item-of-another-record-ok`
 - `conformance-suite/cases/13.18.45-RENAMES/pb1054_renames_thru_binary_packed_span`
 - `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-entry-mid-record`
 - `conformance-suite/cases/13.18.45-RENAMES/pb1283-renames-entry-mid-record-ok`
@@ -183,6 +187,7 @@ characters. POSTAL-CODE renames the one item ZIP-CODE and takes its attributes, 
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/pb7029-renames-multiple-qualified-85`
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/pb7029-renames-ranges-and-attributes-85`
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-before-the-last-entry`
+- `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-group-with-a-variable-item`
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-01-entry`
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-of-a-level-77-entry`
 - `conformance-suite/cases/VI.5.11@1985-RENAMES-CLAUSE/r85-renames-qualified-by-fd-sd-and-cd`
