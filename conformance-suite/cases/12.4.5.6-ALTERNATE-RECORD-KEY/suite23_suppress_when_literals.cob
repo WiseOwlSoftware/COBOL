@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: suite23_suppress_when_literals
-*> rules: [SR-12.4.5.6.3-7, GR-12.4.5.6.4-6]
+*> rules: [SR-12.4.5.6.3-7, GR-12.4.5.6.4-6, FMT-12.4.5.1,
+*>    FMT-12.4.5.6.2]
 *> accept: {from: 2023}
 *> requires: [A.3-32, A.3-35]
 *> source-format: free

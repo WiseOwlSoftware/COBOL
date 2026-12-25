@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: classification_for_alphanumeric_leaves_national
-      *> rules: [2002-GR-12.2.5.3-5]
-      *> accept: [2002]
-      *> requires: [A.3-15]
+      *> rules: [2002-GR-12.2.5.3-5, GR-12.3.6.4-5, 2014-GR-12.3.5.3-5]
+      *> accept: {from: 2002}
+      *> requires: [A.3-15, A.4.9]
       *> source-format: fixed
       *>---
       *> §2002:12.2.5.3 GR5j: "If locale-phrase-2 is not specified,

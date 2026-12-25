@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: sharing_clause_sets_the_mode
-      *> rules: [2002-FMT-12.3.4.15.1, 2002-GR-12.3.4.15.2-1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-12.3.4.15.1, 2002-GR-12.3.4.15.2-1,
+      *>    GR-12.4.5.15.3-1]
+      *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
       *>---

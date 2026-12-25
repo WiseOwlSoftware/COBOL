@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-12_3_7_3-2
-      *> rules: [SR-12.3.7.3-2]
-      *> accept: {from: 2023}
+      *> rules: [SR-12.3.7.3-2, 2014-SR-12.3.6.2-2]
+      *> accept: {from: 2014}
       *> requires: [A.4.2]
       *> source-format: fixed
       *>---
@@ -28,14 +28,14 @@
            CURSOR IS WS-CURSOR.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-CURSOR PIC 9(4) VALUE 0101.
-       01 WS-CRT    PIC 9(4) VALUE 0.
+       01 WS-CURSOR PIC 9(6) VALUE 001001.
+       01 WS-CRT    PIC X(4) VALUE SPACES.
        PROCEDURE DIVISION.
        IDENTIFICATION DIVISION.
        METHOD-ID. SAYHELLO AS "SayHello".
        PROCEDURE DIVISION.
            DISPLAY "HELLO FROM FACTORY"
-           EXIT METHOD.
+           GOBACK.
        END METHOD SAYHELLO.
        END FACTORY.
        END CLASS GREETER.

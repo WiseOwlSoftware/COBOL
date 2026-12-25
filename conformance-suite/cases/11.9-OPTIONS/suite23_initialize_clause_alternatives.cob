@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: suite23_initialize_clause_alternatives
-*> rules: [FMT-11.9.10.2]
+*> rules: [FMT-11.9.10.2, GR-11.9.10.4-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---
