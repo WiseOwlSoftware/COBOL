@@ -47,6 +47,20 @@ public sealed class AcceptSourceTests
         Assert.Equal(["AB".PadRight(80), new string(' ', 80), line.PadRight(160), ""], got);
     }
 
+    // §2023:14.9.1.4 GR4b: a transfer above the maximum of a dynamic-length receiver is ignored when the receiver is of length zero (§2023:8.5.4 item 4), and one
+    // that does not exceed it is the new content whatever the length was (§2023:8.5.1.10.4). Each call reads its own line.
+    [Theory]
+    [InlineData(0, 79, 0)]
+    [InlineData(1, 79, 80)]    // the dynamic-length store cuts it at the maximum
+    [InlineData(0, 80, 80)]
+    [InlineData(0, 200, 80)]
+    public void DynamicLengthReceiver_IgnoresATransferAboveItsMaximum_WhenEmpty(int length, int maximum, int expected)
+    {
+        var (content, next) = WithStdin("AB\nCD\n", () => (AcceptSource.DeviceContent(length, maximum), AcceptSource.Device(2)));
+        Assert.Equal(expected == 0 ? "" : "AB".PadRight(expected), content);
+        Assert.Equal("CD", next);
+    }
+
     // §2023:14.9.1.4 GR2: one transfer is EXACTLY one 80-character record. An input line longer than 80
     // characters is CONSECUTIVE records, each padded to the card image — line characters 81+ start record 2,
     // which pads to 80 before the next line contributes record 3.

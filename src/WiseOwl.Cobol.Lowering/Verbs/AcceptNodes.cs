@@ -55,8 +55,14 @@ internal static class AcceptNodes
         // which coincides with GR4's left-aligned store.
         if (target is RefModPlace slice) return places.Write(slice, b.Call(RuntimeRefs.AcceptSource.Device, null, places.SlicePositions(slice)));
         // A dynamic-length receiver has no size to fill: "The new length of the dynamic-length elementary item is determined by the length of new content" (§2014:8.5.1.7.3,
-        // §2023:8.5.1.10.4), so one transfer is its content, truncated at its maximum, and no additional data is requested (D-DL2).
-        if (item.IsDynamicLength) return places.Write(target, ReceivingStore.DynamicCharacters(b, item, b.Call(RuntimeRefs.AcceptSource.DeviceTransfer, null)));
+        // §2023:8.5.1.10.4), so one transfer is its content and no additional data is requested (D-DL2). Its current length decides what a transfer above its maximum leaves
+        // (GR4b), so the item is referenced as the receiving operand it is before that length is read (§2023:8.5.1.9.3).
+        if (item.IsDynamicLength)
+        {
+            var length = b.Call(RuntimeRefs.String.get_Length, places.Read(target));
+            var content = b.Call(RuntimeRefs.AcceptSource.DeviceContent, null, length, b.Constant(Int, item.DynMaxSize));
+            return b.Block([.. places.ReferenceElements([target], AccessDir.Receiving), places.Write(target, ReceivingStore.DynamicCharacters(b, item, content))]);
+        }
         // The transfer size is the receiver's AT EXECUTION (GR3, GR4; an ANY LENGTH receiver's is its carrier's, §2023:13.18.2.4 GR1b; an occurs-depending group's its current
         // extent, §2023:13.18.38.4 GR8a).
         var size = ReceivingStore.CharacterPositions(b, places, target);

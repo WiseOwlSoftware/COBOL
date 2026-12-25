@@ -1,3 +1,4 @@
 NONEMPTY [abcdef              ]20
-EMPTY    [ghijkl              ]20
+EMPTY    [] 0
+EMPTY 90 [mnopqr ]80
 MOVE     [abc] 3
