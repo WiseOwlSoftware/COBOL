@@ -166,7 +166,7 @@ not name, so it keeps its zeros.
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85`
 - `conformance-suite/cases/14.9.20-INITIALIZE/pb8121_initialize_order`
@@ -181,6 +181,8 @@ not name, so it keeps its zeros.
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb7030_initialize_categories_85`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-alphabetic-by-numeric-literal`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-by-an-index-data-item`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-group-in-order-of-definition`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-item-beneath-a-redefinition`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-of-a-renames-entry`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-of-an-index-data-item`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/w85_1985-FMT-VI_6_17_2`
