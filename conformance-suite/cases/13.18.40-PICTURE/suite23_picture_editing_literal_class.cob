@@ -11,7 +11,8 @@
       *> NN has N in its picture, NU and NF are USAGE NATIONAL; AX, AN
       *> and AF have neither. NN, NU, AX and AN use literal-1, NF and
       *> AF literal-2 and literal-3 (§2023:13.18.40.5 Table 8). LL has
-      *> a literal of 50 characters.
+      *> a literal of 50 characters, LN a national one: characters are
+      *> counted, not bytes.
       *> Fails if a literal of the required class or of 50 characters
       *> is refused, or is not what is inserted.
        IDENTIFICATION DIVISION.
@@ -28,6 +29,9 @@
               EDITING L FOR NEGATIVE IS "neg" POSITIVE IS "pos".
        01  LL PIC 9T EDITING T IS "abcdefghijklmnopqrstuvwxy"
                                  & "ABCDEFGHIJKLMNOPQRSTUVWXY".
+       01  LN PIC 9T EDITING T IS N"abcdefghijklmnopqrstuvwxy"
+                                & N"ABCDEFGHIJKLMNOPQRSTUVWXY"
+              USAGE NATIONAL.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE N"ABCD" TO NN.
@@ -64,4 +68,11 @@
            DISPLAY "[" AF "]".
            MOVE 1 TO LL.
            DISPLAY "[" LL "]".
+           MOVE 1 TO LN.
+           IF LN = N"1abcdefghijklmnopqrstuvwxy"
+                 & N"ABCDEFGHIJKLMNOPQRSTUVWXY"
+               DISPLAY "NATIONAL OF 50"
+           ELSE
+               DISPLAY "NATIONAL OF 50 WRONG"
+           END-IF.
            STOP RUN.

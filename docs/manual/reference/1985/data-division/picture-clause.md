@@ -329,7 +329,7 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 ## Proven by
 
 <!-- generated:proven-by -->
-129 conformance-suite test(s) name a rule of this entry in their header:
+131 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16-Data-description/pb515_index_item_without_value`
 - `conformance-suite/cases/13.18.40-PICTURE/c13r-picture-currency-in-middle-flagged`
@@ -352,6 +352,8 @@ places: 12345 stores as 12, and its value is 12000 when it is moved to a numeric
 - `conformance-suite/cases/13.18.40-PICTURE/pb7860-picture-floating-then-digit-after-point`
 - `conformance-suite/cases/13.18.40-PICTURE/pb7860_picture_floating_across_implied_point`
 - `conformance-suite/cases/13.18.40-PICTURE/pb8166_comma_mode_trailing_periods`
+- `conformance-suite/cases/13.18.40-PICTURE/picture-float-of-plus-right-of-point`
+- `conformance-suite/cases/13.18.40-PICTURE/picture-float-right-of-an-implied-point`
 - `conformance-suite/cases/13.18.40.5-Editing-rules/edited_zero_with_each_suppression_and_floating_symbol`
 - `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings`
 - `conformance-suite/cases/13.18.40.5-Editing-rules/pb8165_decimal_point_ends_editing_strings_comma`

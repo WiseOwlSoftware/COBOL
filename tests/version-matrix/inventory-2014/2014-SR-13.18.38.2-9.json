@@ -3,6 +3,6 @@
  "rule-digest": "f90fdee2eddf",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Passes/OccursKeyResolvePass.cs#OccursKeyItemFault",
- "test-ref": "conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-9-dynamic-table-control; conformance:wiseowl/cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-9-dynamic-table; conformance:cases/13.18.38-OCCURS/pb1263-occurs-key-variable-length-group; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-9",
+ "test-ref": "conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-9-dynamic-table-control; conformance:cases/13.18.38@2014-OCCURS-clause/2014-SR-13_18_38_2-9-dynamic-table; conformance:cases/13.18.38-OCCURS/pb1263-occurs-key-variable-length-group; conformance:cases/13.18.38-OCCURS/SR-13_18_38_3-9",
  "notes": "§2014:13.18.38.2 SR9. A key that is a variable-length group of §2014:8.5.1.9 is refused, whether it holds a dynamic-length item (pb1263-occurs-key-variable-length-group) or a dynamic-capacity table (placed case, message pinned); the control with the table beside the key group runs, and SR-13_18_38_3-9 is accepted."
 }
