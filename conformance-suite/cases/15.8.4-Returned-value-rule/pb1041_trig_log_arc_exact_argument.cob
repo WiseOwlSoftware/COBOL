@@ -6,7 +6,12 @@
       *> accept: [85, 2002, 2014]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: 14 digits at arguments where the function is
+      *> ill-conditioned; the accuracy of an approximation is the
+      *> implementor's under native arithmetic (§2002:15.3.1,
+      *> §2014:15.4.1).
       *> kb/Work PB1041 - SIN / COS / TAN, LOG / LOG10 and ACOS / ASIN of
       *> an EXACT argument where the function is ILL-CONDITIONED.
       *> 15.82.4 r1 / 15.20.4 r1 / 15.89.4 r1: "The returned value is the

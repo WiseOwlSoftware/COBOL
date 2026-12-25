@@ -259,6 +259,7 @@ INDEPENDENT: ALTERED PATH
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5379-section-segment-number-three-digits`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5379-segment-number-two-digit-form`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5555-declarative-segment-number-three-digits`
+- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/section_without_a_number_behind_a_numbered_one`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/suite02-segment-number-removed-flagged`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/suite85-section-number-not-an-integer`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/w85_pb7035_segment_number_range_and_declaratives`
