@@ -187,10 +187,11 @@ TIME OK
 ## Proven by
 
 <!-- generated:proven-by -->
-19 conformance-suite test(s) name a rule of this entry in their header:
+20 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.1-ACCEPT/accept_leftmost_characters`
 - `conformance-suite/cases/14.9.1-ACCEPT/accept_more_than_the_portion_remaining`
+- `conformance-suite/cases/14.9.1-ACCEPT/accept_second_transfer_longer_than_the_portion`
 - `conformance-suite/cases/14.9.1-ACCEPT/pb6119-accept-bare-verb`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/1985-FMT-VI_6_5_2`
 - `conformance-suite/cases/VI.6.5@1985-ACCEPT-STATEMENT/1985-GR-VI_6_5_4-9`
