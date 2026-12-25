@@ -8,5 +8,7 @@
   {"test": "1985-SR-VI_6_18_3-2-refmod-group", "test-digest": "f19fe8a5ed5205c3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_21_2-2", "test-digest": "fa2e33e07176ca2a", "shows": ["elementary"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_21_2-2-control", "test-digest": "19c3c5d30facfbf6", "shows": ["display"], "how": "read", "reader": "opus"},
+  {"test": "inspect-converting-to-binary-item", "test-digest": "cfd11cf8ff008b59", "shows": ["usage", "last"], "how": "read", "reader": "opus"},
+  {"test": "inspect-delimiter-and-converting-operands-control", "test-digest": "bf7abc312e60e2b7", "shows": ["display"], "how": "read", "reader": "opus"},
   {"test": "inspect-tallying-for-computational-item", "test-digest": "cf0ef22fd58d4a85", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "inspect-tallying-for-computational-item-control", "test-digest": "c296373cf8b0c768", "shows": ["display"], "how": "read", "reader": "opus"}]}

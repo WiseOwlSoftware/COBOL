@@ -4,5 +4,5 @@
   {"id": "outside-perform", "text": "after PERFORM an index may stand outside the range of its table", "observable": "yes", "restricts": "no"},
   {"id": "outside-search", "text": "after SEARCH an index may stand outside the range of its table", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_22_4-10", "test-digest": "1f0dbd7ec3cca113", "shows": ["outside-perform"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_22_4-10", "test-digest": "42495e18fed9911d", "shows": ["outside-perform", "outside-search"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_23_4-2", "test-digest": "8b853d453fb16635", "shows": ["values"], "how": "read", "reader": "opus"}]}

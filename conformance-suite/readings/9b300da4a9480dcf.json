@@ -4,6 +4,6 @@
   {"id": "first-over", "text": "a composite of 19 digits, the first beyond the limit, is refused", "observable": "yes", "restricts": "yes"},
   {"id": "limit", "text": "a composite of 18 digits is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "multiply-composite-over-18-digits", "test-digest": "aacc3f629a16d7fa", "shows": ["over"], "how": "read", "reader": "opus"},
-  {"test": "multiply-composite-over-18-digits-control", "test-digest": "df2bad4441a6c91b", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "multiply-composite-over-18-digits", "test-digest": "5e53fa94411bcd75", "shows": ["over", "first-over"], "how": "read", "reader": "opus"},
+  {"test": "multiply-composite-over-18-digits-control", "test-digest": "4ee7664ccefb7784", "shows": ["limit"], "how": "read", "reader": "opus"},
   {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": ["limit"], "how": "read", "reader": "opus"}]}

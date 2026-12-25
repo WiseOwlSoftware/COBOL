@@ -2,7 +2,7 @@
       *> id: pb412_go_to_general_formats
       *> rules: [FMT-14.9.17.2, 1985-GR-VI.6.15.1-p1,
       *>    2014-FMT-13.18.38.1, 2014-FMT-14.9.16.1,
-      *>    2002-FMT-14.8.16.1]
+      *>    2002-FMT-14.8.16.1, 1985-FMT-VI.6.15.2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

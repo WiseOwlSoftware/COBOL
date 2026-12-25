@@ -7,4 +7,6 @@
  "pairs": [
   {"test": "pb433_perform_range_one_declarative_section", "test-digest": "73ffeb6ec58aa97d", "shows": ["one-section"], "how": "read", "reader": "opus"},
   {"test": "perform-range-across-declarative-sections", "test-digest": "dd6c4037f3e99eb4", "shows": ["two-sections"], "how": "read", "reader": "opus"},
-  {"test": "perform-range-across-declarative-sections-control", "test-digest": "9c0bcc0438b3dd9b", "shows": ["one-section"], "how": "read", "reader": "opus"}]}
+  {"test": "perform-range-across-declarative-sections-control", "test-digest": "9c0bcc0438b3dd9b", "shows": ["one-section"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-range-into-declaratives", "test-digest": "9e1b9d91a452ea98", "shows": ["second-only"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-range-out-of-declaratives", "test-digest": "45facd1d2218d10b", "shows": ["first-only"], "how": "read", "reader": "opus"}]}

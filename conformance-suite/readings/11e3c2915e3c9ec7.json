@@ -29,5 +29,9 @@
   {"test": "pb445-search-all-when-literal-subscript-control", "test-digest": "36074d7690f2ca3c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-not-a-key", "test-digest": "ea9fe03a3e6d4778", "shows": ["in-key"], "how": "read", "reader": "opus"},
   {"test": "pb445-search-all-when-not-a-key-control", "test-digest": "8c8859363839688a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4577_search_bare_nested_table_85", "test-digest": "dec5b855af3061df", "shows": ["other-subscripts"], "how": "read", "reader": "opus"},
   {"test": "search-all-key-second-index", "test-digest": "a77d6df99823cf8f", "shows": ["first-index"], "how": "read", "reader": "opus"},
-  {"test": "search-all-key-second-index-control", "test-digest": "bb3ba387d0d4c8d1", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "search-all-key-second-index-control", "test-digest": "bb3ba387d0d4c8d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-with-a-key-in-the-expression", "test-digest": "e5a4494736a84770", "shows": ["expression-in-key"], "how": "read", "reader": "opus"},
+  {"test": "search-all-with-an-expression-control", "test-digest": "31d387b462f9f5da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-with-the-index-in-the-expression", "test-digest": "7e3659b08694e5f2", "shows": ["expression-uses-index"], "how": "read", "reader": "opus"}]}
