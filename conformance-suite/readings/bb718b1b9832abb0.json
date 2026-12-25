@@ -11,4 +11,4 @@
   {"test": "c13r-report-item-group-in-inline-invocation-flagged", "test-digest": "cb2924cbc36369d2", "shows": ["inline"], "how": "read", "reader": "opus"},
   {"test": "c13r-report-item-method-argument-legal", "test-digest": "998b7c9cf39c71c3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sum_counter_as_function_argument", "test-digest": "2695242b26a24bca", "shows": ["elementary-function"], "how": "read", "reader": "opus"},
-  {"test": "sum_counter_as_inline_argument", "test-digest": "2fbd4526cfb39735", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "sum_counter_as_inline_argument", "test-digest": "2fbd4526cfb39735", "shows": ["elementary-inline"], "how": "read", "reader": "opus"}]}

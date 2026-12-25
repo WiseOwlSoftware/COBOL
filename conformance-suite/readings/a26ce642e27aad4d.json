@@ -1,6 +1,6 @@
 {"rule-digest": "a26ce642e27aad4d",
  "parts": [
-  {"id": "argument-2", "text": "argument-2 replaces each character that has no national representation, and no other", "observable": "yes", "restricts": "no"}],
+  {"id": "argument-2", "text": "argument-2 replaces each character that has no national representation, and no other", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "an argument-1 of several characters: each of those without a national representation is replaced, not the first alone", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_53_3-1", "test-digest": "ad30ddf3062d3c06", "shows": ["argument-2"], "how": "read", "reader": "sonnet"},
-  {"test": "national_of_with_or_without_correspondence", "test-digest": "474cccae11f89fb3", "shows": ["argument-2"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_53_3-1", "test-digest": "ad30ddf3062d3c06", "shows": ["argument-2"], "how": "read", "reader": "opus"}]}

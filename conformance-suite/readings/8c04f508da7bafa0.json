@@ -2,8 +2,10 @@
  "parts": [
   {"id": "variable-smaller", "text": "smaller than the smallest record", "observable": "yes", "restricts": "yes"},
   {"id": "variable-larger", "text": "larger than the largest record described", "observable": "yes", "restricts": "yes"},
-  {"id": "fixed-larger", "text": "shall not describe a record that is larger than", "observable": "yes", "restricts": "yes"}],
+  {"id": "fixed-larger", "text": "shall not describe a record that is larger than", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-smaller", "text": "fixed-length records of file-name-1: a USING file with a smaller record is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_23_3-2", "test-digest": "6e96c5fabd9a2902", "shows": ["fixed-smaller"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_24_3-3", "test-digest": "ea13676840f42f36", "shows": [], "how": "read", "reader": "opus"},
   {"test": "merge-using-record-below-smallest", "test-digest": "4863e99b2c758fe2", "shows": ["variable-smaller"], "how": "read", "reader": "opus"},
   {"test": "merge-using-record-below-smallest-control", "test-digest": "0fea2c34c2c951fe", "shows": [], "how": "read", "reader": "opus"},

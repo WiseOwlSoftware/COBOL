@@ -2,8 +2,9 @@
  "parts": [
   {"id": "procedure", "text": "without INVALID KEY the USE procedure runs and control follows the USE rules", "observable": "yes", "restricts": "no"},
   {"id": "ignored", "text": "NOT INVALID KEY is ignored when the condition exists", "observable": "yes", "restricts": "no"},
-  {"id": "must-use", "text": "without INVALID KEY a USE procedure must be associated with the file", "observable": "yes", "restricts": "yes"}],
+  {"id": "must-use", "text": "without INVALID KEY a USE procedure must be associated with the file", "observable": "yes", "restricts": "yes"},
+  {"id": "neither-phrase", "text": "with neither INVALID KEY nor NOT INVALID KEY the USE procedure runs", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_1_3_5-3", "test-digest": "390c20e3589886dd", "shows": ["procedure", "ignored"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-IX_4_9_3-3", "test-digest": "7cd842cc5ef58884", "shows": ["must-use"], "how": "read", "reader": "sonnet"},
-  {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-SR-IX_4_9_3-3", "test-digest": "7cd842cc5ef58884", "shows": ["must-use"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": [], "how": "read", "reader": "opus"}]}

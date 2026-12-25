@@ -21,7 +21,8 @@
   {"id": "nonrepeating-addend", "text": "c) in a different report group: an item that does not repeat, under a repeating subject, is accepted", "observable": "yes", "restricts": "no"},
   {"id": "rf-other-group", "text": "f) a report footing sums an item of a group other than a detail", "observable": "yes", "restricts": "no"},
   {"id": "pf-other-group", "text": "f) a page footing sums an item of a body group other than a detail", "observable": "yes", "restricts": "no"},
-  {"id": "other-types", "text": "f) the current report group is of a type the list does not name", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-types", "text": "f) the current report group is of a type the list does not name", "observable": "yes", "restricts": "yes"},
+  {"id": "rf-non-body", "text": "f) a report footing sums an item of a page heading or page footing, a group that is no body group: only a report heading is excluded", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["rf-other-group"], "how": "read", "reader": "opus"},
   {"test": "pb1294-sum-data-name-chain-cycle", "test-digest": "6704420c939fa34e", "shows": ["chain"], "how": "read", "reader": "opus"},
@@ -38,6 +39,7 @@
   {"test": "suite02-sum-nonrepeating-addends-flagged", "test-digest": "6eb46c2f6979e0f8", "shows": ["same-group"], "how": "read", "reader": "opus"},
   {"test": "suite14-sum-page-footing-of-page-heading", "test-digest": "925e5422ee1d3bf6", "shows": ["pf"], "how": "read", "reader": "opus"},
   {"test": "suite14-sum-report-footing-of-report-heading", "test-digest": "d5be7b0733affd71", "shows": ["rf"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sum_of_other_group_types", "test-digest": "4c6315c8e541664b", "shows": ["permitted", "nonrepeating-addend", "rf-other-group", "pf-other-group", "rf-non-body"], "how": "read", "reader": "opus"},
   {"test": "sum-in-a-control-heading-of-a-detail-item-flagged", "test-digest": "b5e363a975c0abd1", "shows": ["other-types"], "how": "read", "reader": "opus"},
   {"test": "sum-in-a-detail-of-a-control-footing-entry", "test-digest": "20f92491c0c48770", "shows": ["detail"], "how": "read", "reader": "opus"},
   {"test": "sum-in-a-detail-of-a-control-footing-entry-control", "test-digest": "0dde155b81ae073f", "shows": [], "how": "read", "reader": "opus"},

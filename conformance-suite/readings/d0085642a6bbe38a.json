@@ -2,7 +2,7 @@
  "parts": [
   {"id": "time", "text": "a time format is accepted", "observable": "yes", "restricts": "no"},
   {"id": "combined", "text": "a combined date and time format is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "another literal content, such as a date format, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "another literal content, such as a date format, is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable", "reason": "The content of a format literal: no syntax rule takes it up, so a refusal and the exception are both open."}],
  "pairs": [
   {"test": "2014-AR-15_74_2-5", "test-digest": "c3dc944d20def3a4", "shows": ["combined"], "how": "read", "reader": "opus"},
   {"test": "FMT-15_79_2", "test-digest": "b466f7f8761a5da1", "shows": ["time"], "how": "read", "reader": "opus"},
