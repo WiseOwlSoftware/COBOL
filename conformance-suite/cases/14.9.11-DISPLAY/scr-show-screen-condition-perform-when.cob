@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-show-screen-condition-perform-when
-*> rules: [GR-14.9.11.4-18, GR-14.9.1.4-25]
+*> rules: [GR-14.9.11.4-18, GR-14.9.1.4-25, DOC-A.4.2-10]
 *> accept: {from: 2023}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free

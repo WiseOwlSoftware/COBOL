@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: scr-dump-function-keys
 *> rules: [GR-9.2.2-p1, GR-9.2.3-2, GR-14.9.1.4-25, DOC-A.1-91, 2014-GR-9.2.2-p1, 2014-DOC-A.1-84, 2002-GR-9.2.2-p1,
-*>     2002-DOC-B.1-70]
+*>     2002-DOC-B.1-70, 2014-GR-9.2.3-2, 2002-GR-9.2.3-2, 2014-GR-9.2.3-L2.2, 2002-GR-9.2.3-L2.2]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-dump-function-keys.in

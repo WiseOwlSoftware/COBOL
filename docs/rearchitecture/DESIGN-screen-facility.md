@@ -260,7 +260,21 @@ The names are also written in TURN, USE, RAISE, the RAISING phrases and (2023) P
 ### 2.11 Initial state and the INITIALIZE clause of OPTIONS
 
 "The attributes of screen items are set as specified in the screen description entry" when a runtime element enters its initial state
-(§2023:14.6.2.3.2); that undoes every SET ATTRIBUTE. A screen item's content is given anew by every statement (section 2.8 step 2,
+(§2023:14.6.2.3.2); that undoes every SET ATTRIBUTE. Between two initial states the attributes are in the last-used state: "screen item
+attributes in a source element that is not an initial program are treated as static items", and "screen item attributes in an initial
+program are treated as initial items" (§2023:8.6.4). The settings of a record therefore live exactly as long as the static data items
+of the source element that declares it, by the mechanism that holds those items (section 3.4):
+
+| Source element | Its static data items | The record's attribute settings | Initial state |
+|---|---|---|---|
+| program, neither recursive nor initial | fields of the one instance the run unit keeps | the engine's own, in that instance | a new instance: the first CALL, the first CALL after CANCEL or after an activation of an initial container |
+| initial program | fields of the instance of one activation | the engine's own, in that instance | every activation |
+| recursive program, function | static fields, one copy for every activation | the static field `__SCR_n_Attributes`, which the engine of each activation reads | `__ResetStatics`: the start of the run unit, CANCEL |
+| factory, object | fields of the object | the engine's own, in the object | a new object (§2023:14.6.2.4) |
+
+A GLOBAL record is one engine of the program that declares it, so the program and the programs it contains set and show one set of
+attributes. A recursive program is not contained in an initial one (§2023:11.10.3 SR6), so the third row has no initial container.
+A screen item's content is given anew by every statement (section 2.8 step 2,
 section 2.9), so no rule can observe a content that outlives a statement, and `INITIALIZE SCREEN SECTION TO …` ("all data items in the
 screen section are initialized as indicated in the rules for initial state", §2023:11.9.10.4 GR3; implied by ALL, GR1) has no observable
 effect. The design accepts the clause and stores nothing for it (row U3). The clause is COBOL-2023's.
@@ -327,7 +341,7 @@ practice recalled, not measured for this design, unless a kb/Work note is named;
 | U5 | Cursor locator after an unsuccessful ACCEPT | §2023:A.2 item 8 | Stored as the cursor stood; for 8000 and 9xxx it is not stored. | |
 | U6 | Cursor locator beyond line or column 999 | §2023:A.2 item 9 | Not stored. | |
 | U7 | Which condition EXCEPTION-STATUS reports when several exist in one statement | not stated | EC-DATA-INCOMPATIBLE when it is one of them; else the first detected in declaration order of the items, placement conditions before overlap. | Deterministic and names the first item to repair. EC-DATA-INCOMPATIBLE comes first because its existence alone makes an ACCEPT with no exception phrase and no procedure end as a fatal condition (§2023:14.9.1.4 GR25 c 1), which a nonfatal EC-SCREEN condition in its place would hide. |
-| U8 | An input item truncated at the end of the line | not stated beyond §2023:13.18.14.4 GR19 | Only the visible positions can be keyed; the rest keeps its initial value and the whole field is transferred. | The transfer rule has no partial form. |
+| U8 | An input item truncated at the end of the line | not stated beyond §2023:13.18.14.4 GR19 | Only the visible positions can be keyed; the rest keeps its initial value and the whole field is transferred. A character of two positions that the end of the line cuts (row I11) shows a space in its one visible position and belongs to the rest: half a character is neither shown nor keyed. | The transfer rule has no partial form. |
 | U9 | A key at the last position of a field without AUTO | not stated | The character replaces the last position and the cursor stays. | No rule moves the cursor without AUTO. |
 | U10 | Size of the terminal changing during a statement | not stated | The placement of the statement stands; the screen is redrawn clipped to the new size. | Operands are "evaluated once at the start of execution". |
 | U11 | A line or column number below 1 that is not a written zero: a MINUS phrase that reaches before the record's first line or column, or a record that the statement starts at line or column 0 | not stated beyond §2023:13.18.35.4 GR14, §2023:13.18.14.4 GR18 | As the zero of the same rule: a line below 1 sets EC-SCREEN-LINE-NUMBER and the item does not participate; a column below 1 sets EC-SCREEN-STARTING-COLUMN and the column is 1. | One rule for every number that is not a position. |
@@ -436,25 +450,33 @@ The report writer is the precedent, and its emit family `EmitFamily.ReportScreen
 calls back. The screen lowering has the same shape, in `Lowering/Verbs/ScreenSectionEmitter.cs` and `ScreenStatementEmitter.cs`:
 
 - per screen record an engine field `__SCR_n` of the runtime type `CobolScreen`, constructed once for an instance of the class: in
-  `__Activate` under the instance's guard `__screensConstructed`, or in an OO half's constructor. Its layout table is one
+  `__Activate` under the instance's guard `__screensConstructed`, or in an OO half's constructor. An engine belongs to an instance
+  because its callbacks read that instance's data. Its layout table is one
   `ScreenFieldSpec` per entry of the record, groups included (parent, size, category, attribute flags, behavior flags, the LINE, COLUMN
   and color operands, the OCCURS integer, and for a number `FullDigits`: how many digit characters its PICTURE shows when
-  no zero is suppressed, which the FULL clause is tested with, section 4.4). A new engine holds every attribute as its entry describes it (§2023:14.6.2.3.2);
-- per screen record two generated methods, the only screen code that touches COBOL data:
+  no zero is suppressed, which the FULL clause is tested with, section 4.4);
+- per screen record its attribute settings, a `ScreenAttributeSettings` the engine is constructed over (section 2.11). Where the
+  instance holds the unit's static data, the construction passes a new one, and a new instance is the initial state. In a unit whose
+  static data are static fields (`DataBindResult.UnitStaticWs`: a function, a recursive program) the settings are the static field
+  `__SCR_n_Attributes`, the engine of each activation reads it, and `__ResetStatics` assigns it a new one beside the unit's other
+  static data (`ScreenSectionEmitter.AttributeResets`, called by `RecordStructEmitter`; a unit that has such a field emits and
+  registers `__ResetStatics`, `DataBindResult.EmitsStaticReset`);
+- per screen record five generated methods, which the engine receives as delegates. Two of them are the only screen code that touches
+  the program's data:
   `string __SCR_n_Load(int item, int occurrence1, int occurrence2)` stores the occurrence numbers in the item's occurrence temporaries,
   runs the item's bound load and returns the characters of the item's device form (row I4) whole, before the engine fits them to the
   field; `bool __SCR_n_Store(int item, int occurrence1, int occurrence2, string text)` puts the field's characters in the store's
   temporary and runs the bound store, answering false, with nothing transferred, when the argument rule of NUMVAL or NUMVAL-C refuses
   them. Each is a `Switch` over the item number whose arms are the MOVE emitter's and the arithmetic emitter's own nodes;
-- per screen record `string __SCR_n_Unchanged(int item)`, which the engine asks right after `Load` of an input field: the characters
+- the third, `string __SCR_n_Unchanged(int item)`, which the engine asks right after `Load` of an input field: the characters
   `Store` receives when the operator does not change the field. They are the item's whole device form, which for a numeric-edited item
   is the numeric form of its value (`ScreenLoad.NumericForm`, row I4), so an unchanged `**9.99` field returns the value it shows;
-- per screen record `bool __SCR_n_Consistent(int item, string text)`, the consistency rule of §2023:14.9.1.4 GR20 for the editor. It
+- the fourth, `bool __SCR_n_Consistent(int item, string text)`, the consistency rule of §2023:14.9.1.4 GR20 for the editor. It
   holds no rule: the lowering takes the NUMVAL or NUMVAL-C reference of the item's own store and renders the TEST-NUMVAL or
   TEST-NUMVAL-C function over it (`IntrinsicRenderer.ArgumentTestOf`), so the editor, the store and the function a program writes ask
   one runtime rule with one set of arguments (edition, arithmetic, decimal point, currency string). `Store` asks the same test before it
   transfers;
-- per screen record one method `long __SCR_n_Operand(int index)` for the identifier operands of LINE, COLUMN and the color clauses, read
+- the fifth, `long __SCR_n_Operand(int index)`, for the identifier operands of LINE, COLUMN and the color clauses, read
   when the engine asks;
 - per statement: evaluate the AT operands; `__SCR_n.Display(item, line, column)` or `.Accept(item, line, column, cursor)`, where `item` is the entry the statement names;
   store the CRT status and, when the outcome has a cursor position, the cursor locator through `PlaceTree`; then raise the first
@@ -501,9 +523,11 @@ column, visible), and the screen's default colors (§2023:13.18.7.3 GR3). Operat
 of line, clear to end of screen, clear all, BLANK SCREEN (set the default colors a color clause gives, then clear all), scroll one line,
 resize, and the screen as text (`ToText`: the lines without trailing spaces, for the dump setting and the tests). A color of -1 in a put
 is the screen's default color (row I5). Every operation keeps to the grid, so a placement made for a larger terminal is clipped (row
-U10). It records which cells changed since it was last presented, one column range for each line; a new screen, a resized one and one
-that scrolled are changed in every cell. It also records where a run begins (`BeginsRun`): what one put or one clearing wrote is a run,
-the unit a device lays out when a character is wider or narrower than a cell (section 5.6). The runs are no part of the record of changes.
+U10). It records what happened since it was last presented: the lines it scrolled, and one range of changed columns for each line,
+counted from the scrolled lines. A device DISPLAY at the last line (row I13) therefore costs the device one line feed and one line,
+not a redraw. A new screen and a resized one are changed in every cell. It also records where a run begins (`BeginsRun`): what one put
+or one clearing wrote is a run, the unit a device lays out when a character is wider or narrower than a cell (section 5.6). The runs
+move with their cells and are no part of the record of changes.
 
 It exists for four reasons: rules are applied to it with no device present (a service, a test); the device layer writes only differences;
 a resize or a return from another program's output is repaired by presenting it again; and a test reads it directly. One `VirtualScreen`
@@ -552,8 +576,12 @@ on standard error like any other (section 5.4).
 
 ### 4.3 `CobolScreen`: the engine
 
-State: the layout (immutable), the attribute settings SET ATTRIBUTE changed (one setting for each entry, absent until the first SET), the
-five callbacks (load, store, consistent, operand, unchanged). `item` is the index in the layout of the entry the statement names; its fields are those
+State: the layout (immutable), the five callbacks (load, store, consistent, operand, unchanged), and a reference to the record's
+`ScreenAttributeSettings`: what SET ATTRIBUTE changed, one setting for each entry, none until the first SET. The settings are an object
+apart from the engine because "screen item attributes in a source element that is not an initial program are treated as static items"
+(§2023:8.6.4), one copy in the run unit, while an engine and its callbacks belong to one activation of a function or of a recursive
+program. The generated code keeps the settings where the source element's static items are and builds every engine of the record over
+them. `item` is the index in the layout of the entry the statement names; its fields are those
 of the entry and of its subordinates.
 
 Every statement begins alike. The engine asks the current run unit for its terminal's screen (`RunUnit.Screen`, a `RunUnitScreen`): the
@@ -717,7 +745,14 @@ brown/yellow map to 34, 36, 31 and 33.
   the device for the cursor position.
 - It keeps a copy of what the device shows and writes the cells that differ, on the lines the virtual screen records as changed. It erases
   the display when it begins (after a line feed for every line, so that what the device showed moves into the scrollback), when the size
-  changes, and when every line is changed (`VirtualScreen.Invalidate`).
+  changes, and when every line is changed (`VirtualScreen.Invalidate`). Up to five positions the device already shows, between two that
+  differ, are written again when they have the selected rendition: that is shorter than a cursor position over them.
+- A screen that scrolled (`VirtualScreen.ScrolledLines`: a device DISPLAY in the last line, row I13) is scrolled on the device. The writer
+  selects the plain rendition, puts the cursor in the last line and writes one line feed for each line, so the lines that come in are
+  empty in the device's own colors and the lines that leave go into its scrollback; it moves its copy of what the device shows the same
+  way and then writes the changed columns, which the screen counts from the scrolled lines. A line of a log therefore costs its own
+  characters, one line feed and three cursor positions (34 characters for a line of nine in the last line of 24), and nothing is
+  erased. When the screen scrolled by all its lines nothing the device shows is left, and it is drawn whole.
 - A control character of the data is drawn as a space: a data item never sends the device a control function.
 - The main screen buffer is used, never the alternate one: a program's device DISPLAYs before, between and after its screens stay in the
   scrollback, and a program that ends leaves its last screen visible.
@@ -747,6 +782,14 @@ moves to column 1 of the next line; at the last line the screen scrolls) and pre
 
 On a `StreamTerminal` nothing is replaced. Device DISPLAY writes its line to the stream as today, so a test's result lines are exactly its
 `.out` lines, and device ACCEPT and screen ACCEPT read the one `Console.In`, in order.
+
+**The console's keyboard.** When standard input is the terminal, the keys are those of `Console.ReadKey`. A Unix terminal shows what is
+typed at its cursor and holds it until a line is complete for as long as the process has not asked `System.Console` for a key (M10), so
+`EnterScreenMode` asks once whether a key is available. From then on what the operator types while the program computes is not shown
+over the screen, and it is the keys of the next ACCEPT. What was typed before the first screen statement stands above the screen, which
+begins on an empty display, and the terminal has made a line feed of its Enter; the console terminal reads a line feed from the
+keyboard as Enter, as the key stream does, so those keys too are the keys of the first ACCEPT. Control with J, which sends a line feed,
+is therefore Enter as well.
 
 **The key stream.** When standard input is not a terminal, `KeyStreamDecoder` reads characters from `Console.In`: a line feed, a carriage
 return, and a carriage return with its line feed are each one Enter, a horizontal tab is Tab, backspace and U+007F are Backspace, the xterm
@@ -847,13 +890,15 @@ obligation table gains the second and third kinds; a row is never counted as sho
 
 ### 6.4 Real-terminal tests, a small set per platform
 
-The scripted tests prove the rules; these prove the device layer. Each runs a compiled program in a pseudo-terminal, types into it, feeds
-everything it wrote to the ECMA-48 interpreter, and compares the interpreter's grid with the expected screen. Windows: a pseudoconsole
-(`CreatePseudoConsole`), whose output is the console host's own re-rendering and not the bytes the program wrote (M2), which is why the
-comparison is on the interpreted grid. Linux and macOS: a pty. The harness asserts that the program never sent a cursor-position request
-(M4).
+The scripted tests prove the rules; these prove the device layer. Each runs a program in a pseudo-terminal, types into it, feeds
+everything the terminal was sent to the ECMA-48 interpreter, and compares the interpreter's grid with the expected screen. Windows: a
+pseudoconsole (`CreatePseudoConsole`), whose output is the console host's own re-rendering and not the bytes the program wrote (M2), which
+is why the comparison is on the interpreted grid. Linux: a pty that the `script` command of util-linux makes; the shell inside it gives
+the pty its size (`stty rows cols`), and a resize is `stty -F` on the pty from outside. The harness asserts that the program never sent a
+cursor-position request (M4).
 
-1. A screen with every attribute and two colors is drawn where it should be, and the program's later device DISPLAY lands below it.
+1. A screen with every attribute and two colors is drawn where it should be; a device DISPLAY after it writes at the screen's cursor (rows
+   U4 and I13); what is written after the run unit ended stands below the screen.
 2. Two fields, text, Tab, text, Enter: the data items, CRT status 0000, the cursor locator.
 3. F3 and Page Down: CRT status 1003 and 2002.
 4. A CJK character and a combining character in a field: the following field starts at its own column.
@@ -863,10 +908,21 @@ comparison is on the interpreted grid. Linux and macOS: a pty. The harness asser
 
 They run on the Windows and Linux legs of CI. macOS is section 9, question 3.
 
-The Windows harness is `PseudoConsole` of the Unit tests, and the program it runs is `tests/WiseOwl.Cobol.Tests.TerminalDriver`, which
-drives the console terminal with no compiler between (`PseudoTerminalTests`: tests 1, 4 for the CJK character, 5, 6 and 7, and a device
-ACCEPT and DISPLAY in screen mode). Tests 2 and 3 are the engine's over the scripted terminal until a compiled program runs in the harness.
-The combining character of test 4 is not judged on Windows (M8). The Linux pty harness is not built.
+The harness is `PseudoTerminal` of the Unit tests: `PseudoConsole` on Windows, over `PseudoConsoleChild` of the shared test code (which
+the console runs of the conformance tests use as well), and `PseudoTty` on Linux. A shell runs the program in it and writes
+`PROGRAM ENDED` with the exit code after it, at the terminal's cursor, which shows where a terminal that left screen mode stands. Every
+wait is bounded by the harness unit.
+
+- `ScreenProgramTerminalTests` compiles COBOL programs and runs each as a process of its own in the pseudo-terminal: tests 1, 2, 3 and 7,
+  and one program on pipes with no terminal at all (a carriage return ends its screen ACCEPT the moment it arrives, and the device ACCEPT
+  after it reads the next line).
+- `PseudoTerminalTests` runs `tests/WiseOwl.Cobol.Tests.TerminalDriver`, which drives the console terminal with no compiler between:
+  tests 1, 4, 5, 6 and 7, a device ACCEPT and DISPLAY in screen mode with standard error, a log of device DISPLAY lines that scrolls the
+  screen, and keys typed before the program reads them, while its screen shows and before its first screen.
+
+Test 6 runs with the driver, because a test host's process tree ignores the keyboard's interrupt and the driver takes it back (M7); it
+shows the cursor and the rendition, and does not read the console mode back. On Windows the blink of test 1 and the combining character
+of test 4 are not judged (M8); on Linux both are.
 
 ## 7. What claiming the module obliges
 
@@ -882,9 +938,13 @@ no partial claim in either text, so phase 7 claims everything of section 2 or no
 `EcNameResolution`'s declined-family table (the names resolve like any standard name); `ScreenFacilityConstructDriftTests`. No shim keeps
 the codes.
 
-**Diagnostics that stay.** At `--std 85` every screen construct is still refused, by the version gate of the construct catalogue (one row
-per construct, accepted at its edition and refused below it) and no longer by a facility code. The §2023:8.10 context-sensitive words and the
-words reserved from 2002 stay legal user words where they are today (`pb301_screen_words_*`). `INITIALIZE … SCREEN` stays gated below 2023.
+**Diagnostics at `--std 85`.** The section and the three statement formats are refused by the version gate of the construct catalogue,
+COBOL0900: the rows `screen-section-2002`, `accept-screen-2002`, `display-screen-2002` and `set-screen-attribute-2002`, each accepted at
+2002 and refused below it. The binders stand down where a gate refuses (`EditionContext.GateRefuses`), so the section's one report answers
+for its entries and for every reference to a screen-name. The CURSOR and CRT STATUS clauses have no row: COBOL-85 reserves neither word,
+so `CURSOR IS name` is an implementor-name entry there and `CRT STATUS` is no clause of the paragraph (COBOL1970). The §2023:8.10
+context-sensitive words and the words reserved from 2002 are legal user words where the edition leaves them free
+(`pb301_screen_words_*`). `INITIALIZE … SCREEN` is gated below 2023 with its clause (`options-initialize-2023`).
 
 **Diagnostics that appear.** One per syntax rule of sections 2.2, 2.3, 2.6, 2.7, 2.8 and SET format 6, each citing the edition's own rule;
 the three warnings of section 2.13. The grammar's screen rules lose the over-admissions the declined status excused (the comments in
@@ -912,12 +972,8 @@ witnesses arrive with phase 4, one per syntax rule and edition.
 
 ## 8. Implementation phases
 
-Every phase lands alone with its tests, on its own chunk branch, and the module stays declined until phase 7. Phases 1 to 3 are runtime
-code no compiled program can reach. From phase 4 the compiler holds one **construction switch**: an internal member beside
-`CompilerDriver.Options`, reachable only through `InternalsVisibleTo` by the test projects, read in exactly one place, the funnel
-`ScreenFacility`. Off (every shipped build, the CLI, the conformance profile) the funnel refuses as today, before any new binder code
-runs. On, the funnel steps aside. Phase 7 deletes the switch with the funnel; it is never an option, an environment variable or a
-directive, because a user-reachable switch would be accepting the syntax of an unclaimed module.
+The module was built in these phases. Through phase 6 the compiler held one construction switch, an internal member read by the funnel
+that refused the module; phase 7 deleted both, and the compiler has no switch for the module.
 
 | Phase | Content | Lands with |
 |---|---|---|
@@ -942,7 +998,6 @@ The phases are built side by side against the types in `src/WiseOwl.Cobol.Runtim
 | `System.Console`'s key reading differs between .NET releases or platforms | phase 3, every .NET upgrade | Test 2 and 3 of 6.4 run on each platform at each upgrade; `ITerminal` confines the dependency to one class. |
 | The device form of a numeric item (row I4) differs from another compiler's, or its asterisks surprise users (section 11, L2) | phase 0, phase 5, user reports | The form is one row of the implementor-defined table and one derived PICTURE; changing it changes no other layer. The compile-time warning of 2.13; the manual. |
 | Row U1 (a group's LINE and COLUMN) is read differently by existing programs | phase 0, phase 1 | Measured before `ScreenPlacement` is written; the choice is one function. |
-| The construction switch leaks into a shipped surface | phases 4 to 6 | It is internal, has one reader, and a test asserts the CLI and the options section expose no member for it; phase 7 deletes it. |
 | The suite's implementor-only screen tests assert our choices as if they were rules | phase 6 | Each such case cites its row of 2.14 and is filed as implementor-only, never as a conformance rule's test. |
 
 ## 9. Decisions that are the owner's
@@ -1011,10 +1066,21 @@ Items 1, 4 and 5 are decided. Items 2 and 3 are open, one bare question each, wi
   the virtual screen's cursor, `Console.In.ReadLine` returned the line keyed there (with Backspace), and the next write started on the
   line below. This is L3's point, on Windows.
 
+- **M10.** In a Linux pty, for as long as the process has asked `System.Console` for no key, the terminal is in its line mode: `AB` and
+  Enter typed while the driver showed a screen appeared at the terminal's cursor, and the three keys read afterwards were `A`, `B` and a
+  line feed that `Console.ReadKey` does not call Enter. After one `Console.KeyAvailable` nothing typed was shown, and Enter was read as
+  Enter.
+- **M11.** In a Linux pty: `stty -F` on the pty from outside changed `Console.WindowHeight` and `Console.WindowWidth` between two keys;
+  the character U+0003 written to the pty ran `Console.CancelKeyPress`; `ESC O R` and `ESC [ 6 ~` were read as F3 and Page Down, as in
+  the Windows pseudoconsole; and with `Console.Out`, `Console.Error` and `Console.In` replaced in screen mode a line was written, read
+  with Backspace and written again as in M9. This is L3's point, on Linux.
+- **M12.** Sixty device DISPLAY lines from line 2 of a pty of 24 by 80, which scroll the screen 38 times: the terminal was sent 2,446
+  bytes in all, with two erases of the display, both before the first line.
+
 **Not measured, and marked as such where used:** macOS; a Native AOT publish; a classic Windows console host without virtual terminal
 processing; `tmux`, `screen` and serial consoles; GnuCOBOL's and Micro Focus's behavior for the rows of section 2.14 other than those a
 kb/Work note names (the numbers 2001, 2002 and 2005 and the handling of a numeric field are recalled, not measured); the licences of the
-libraries of section 5.1; how `Console.ReadKey` and a replaced `Console.In` interleave on a Linux terminal.
+libraries of section 5.1; whether the Linux leg of CI has the `script` command (it is in the essential package `bsdutils` of Ubuntu).
 
 **Least sure.**
 
@@ -1028,6 +1094,7 @@ libraries of section 5.1; how `Console.ReadKey` and a replaced `Console.In` inte
   against the text: that a numeric-edited PICTURE can hold characters NUMVAL-C refuses (which is why its unchanged field is transferred
   from the de-edited value), and that NUMVAL-C reads every form the device item writes, in each of the three editions.
 - **L3. Replacing the console's writer and reader in screen mode (section 5.4).** It keeps one rule for device output, but it is the part
-  with the most interaction with code we do not own, and it is not probed.
-- **L4. The cost of phase 3.** The device layer is small, but its tests need a pseudo-terminal harness on two or three systems, and that
-  harness is new test infrastructure justified only by this module.
+  with the most interaction with code we do not own. The pseudo-terminal tests exercise it on Windows and on Linux (M9, M11); macOS is
+  not measured.
+- **L4. The cost of phase 3.** The device layer is small, but its tests need a pseudo-terminal harness for each system, new test
+  infrastructure that this module and the console runs of the conformance tests use. It exists for Windows and Linux (section 6.4).

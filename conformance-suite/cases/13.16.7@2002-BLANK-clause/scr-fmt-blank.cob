@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: scr-fmt-blank
-*> rules: [2002-FMT-13.16.7.1, 2014-FMT-13.18.7.1, FMT-13.18.7.2]
+*> rules: [2002-FMT-13.16.7.1, 2014-FMT-13.18.7.1, FMT-13.18.7.2, DOC-A.4.2-5, 2014-DOC-A.4.1-5]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: scr-fmt-blank.in

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: 2002-GR-9_2_1-p2
-*> rules: [2002-GR-9.2.1-p2, 2014-GR-9.2.1-p2, GR-9.2.1-p2]
+*> rules: [2002-GR-9.2.1-p2, 2014-GR-9.2.1-p2, GR-9.2.1-p2, DOC-A.4.2-21, 2014-DOC-A.4.1-21]
 *> accept: {from: 2002}
 *> requires: [A.4.2]
 *> stdin: 2002-GR-9_2_1-p2.in

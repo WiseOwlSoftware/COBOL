@@ -10,8 +10,9 @@ namespace WiseOwl.Cobol.Runtime.Screens;
 /// (docs/rearchitecture/DESIGN-screen-facility.md section 5.3). It keeps a copy of what the device shows and writes only what
 /// differs, on the lines the screen records as changed: cursor position (CUP) before everything it draws, select graphic
 /// rendition (SGR) when the rendition changes, erase in display (ED) when it begins, when the size changes and when every line
-/// of the screen is changed (<see cref="VirtualScreen.Invalidate"/>: the device may show anything), cursor visibility (DECTCEM),
-/// and BEL. It never asks the device for anything.
+/// of the screen is changed (<see cref="VirtualScreen.Invalidate"/>: the device may show anything), a line feed in the last
+/// line for each line the screen scrolled (<see cref="VirtualScreen.ScrolledLines"/>), cursor visibility (DECTCEM), and BEL.
+/// It never asks the device for anything.
 /// </summary>
 /// <remarks>
 /// <para><b>Colors.</b> COBOL numbers the colors black 0, blue 1, green 2, cyan 3, red 4, magenta 5, brown or yellow 6 and
@@ -81,6 +82,7 @@ internal sealed class VtWriter
         bool whole = screen.Size != _size || !ReferenceEquals(screen, _presented) || EveryLineChanged(screen);
         _presented = screen;
         if (whole) Erase(screen.Size);
+        else if (screen.ScrolledLines > 0) Scroll(screen.ScrolledLines);
         int columns = _size.Columns;
         ScreenCell[] row = new ScreenCell[columns];
         bool[] begins = new bool[columns];
@@ -115,6 +117,24 @@ internal sealed class VtWriter
         MoveTo(screen.CursorLine, CellOf(screen.CursorLine, screen.CursorColumn));
         Flush();
         screen.MarkPresented();
+    }
+
+    /// <summary>Scroll the device up by <paramref name="lines"/>, as the screen scrolled: a line feed for each, with the cursor
+    /// in the last line and in the plain rendition, so that a line that comes in is empty in the device's own colors. What the
+    /// device showed moves up with it, the top lines into the device's scrollback, and the writer's copy moves the same way.
+    /// The screen's changed columns are counted from there (<see cref="VirtualScreen.TryGetChanged"/>).</summary>
+    private void Scroll(int lines)
+    {
+        Select(Plain);
+        MoveTo(_size.Lines, 1);
+        _text.Append('\n', lines);
+        int moved = lines * _size.Columns;
+        Array.Copy(_shown, moved, _shown, 0, _shown.Length - moved);
+        _shown.AsSpan(_shown.Length - moved).Fill(Empty);
+        Array.Copy(_shownBegins, moved, _shownBegins, 0, _shownBegins.Length - moved);
+        _shownBegins.AsSpan(_shownBegins.Length - moved).Clear();
+        Array.Copy(_uneven, lines, _uneven, 0, _uneven.Length - lines);
+        _uneven.AsSpan(_uneven.Length - lines).Clear();
     }
 
     private static bool EveryLineChanged(VirtualScreen screen)
@@ -207,20 +227,36 @@ internal sealed class VtWriter
         _text.Append('m');
     }
 
-    /// <summary>A line of one-cell characters: each stretch of positions that differ, at its own column.</summary>
+    /// <summary>A line of one-cell characters: each position that differs. The cursor is positioned before the first, and
+    /// before a later one unless writing the positions between again is shorter (<see cref="IsShorterWritten"/>).</summary>
     private void DrawChanges(int line, ReadOnlySpan<ScreenCell> row, ReadOnlySpan<ScreenCell> shown)
     {
-        int c = 0;
-        while (c < row.Length)
+        int at = -1;   // the position the device's cursor stands at in this line, once the writer has put it there
+        for (int c = 0; c < row.Length; c++)
         {
-            if (row[c] == shown[c]) { c++; continue; }
-            MoveTo(line, c + 1);
-            for (; c < row.Length && row[c] != shown[c]; c++)
+            if (row[c] == shown[c]) continue;
+            if (at >= 0 && IsShorterWritten(row, at, c))
             {
-                Select(RenditionOf(row[c]));
-                _text.Append(row[c].Character);
+                for (; at < c; at++) _text.Append(row[at].Character);
             }
+            else MoveTo(line, c + 1);
+            Select(RenditionOf(row[c]));
+            _text.Append(row[c].Character);
+            at = c + 1;
         }
+    }
+
+    /// <summary>Whether the positions from <paramref name="from"/> up to <paramref name="to"/>, which the device shows
+    /// already, cost fewer characters written again than a cursor position over them does: they are fewer than the shortest
+    /// cursor position has characters (six), and they have the rendition that is selected.</summary>
+    private bool IsShorterWritten(ReadOnlySpan<ScreenCell> row, int from, int to)
+    {
+        if (to - from >= 6) return false;
+        for (int c = from; c < to; c++)
+        {
+            if (RenditionOf(row[c]) != _pen) return false;
+        }
+        return true;
     }
 
     /// <summary>A whole line: each run, at its own column and in exactly its cells.</summary>

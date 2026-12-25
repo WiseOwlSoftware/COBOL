@@ -23,12 +23,8 @@
       *> The UPON phrase's own element is pinned by conformance:cases/14.9.11-DISPLAY/l1_display_standard_device, which
       *> discriminates SYSERR from the standard display device; it is not repeated here.
       *>
-      *> FORMAT 2 (screen) IS NOT EXERCISED, AND ITS ABSENCE IS DOCUMENTED, NOT MISSING. Annex A.4.2
-      *> (ACCEPT and DISPLAY screen handling) is recorded "Not claimed" in docs/CONFORMANCE.md, and Annex
-      *> A.4.1 admits an optional element's syntax "only when support for that language element is claimed
-      *> by the implementor" — so screen-name-1, the AT LINE/COLUMN phrase and the [NOT] ON EXCEPTION pair
-      *> are refused BY NAME (COBOL1707), witnessed by conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal
-      *> and conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned.
+      *> FORMAT 2 (screen) is not exercised here: screen-name-1, the AT LINE/COLUMN phrase and the [NOT] ON
+      *> EXCEPTION pair have the tests of the screen module (the scr- tests of this folder).
       *>
       *> DERIVED OUTPUT:
       *>   A=0042|abc   four operands: literal, PIC 9(4) item (stored digits), literal, PIC X(3) item.
