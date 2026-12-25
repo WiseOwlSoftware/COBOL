@@ -262,7 +262,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-85 conformance-suite test(s) name a rule of this entry in their header:
+87 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer-control`
@@ -322,6 +322,8 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f07_05`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f07_06`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f08_01`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/occurs-depending-on-the-last-position-of-the-range-85`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/occurs-depending-on-the-last-position-of-the-range-85-control`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb2041-occurs-key-subscripted-cites-1985`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-between-subject-and-key-1985`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-between-two-keys-1985`
