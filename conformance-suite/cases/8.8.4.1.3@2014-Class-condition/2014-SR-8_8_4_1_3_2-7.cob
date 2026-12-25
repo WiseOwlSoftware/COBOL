@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_4_1_3_2-7
-      *> rules: [2014-SR-8.8.4.1.3.2-7]
+      *> rules: [2014-SR-8.8.4.1.3.2-7, SR-8.8.4.4.3-7]
+      *> requires: [A.3-17, A.3-22]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-8_8_4_1_3_2-7-control
       *>---
       *> §2014:8.8.4.1.3.2 SR7 (Class condition). A refusal: the rule
       *> forbids line 9 of the program below, and WiseOwl refuses it at
@@ -17,7 +19,7 @@
        01  F2 USAGE FLOAT-BINARY-64 VALUE 1.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           IF F1 IS FLOAT-NOT-A-NUMBER
+<<         IF F1 IS FLOAT-NOT-A-NUMBER
                DISPLAY "N T"
            ELSE
                DISPLAY "N F"

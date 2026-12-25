@@ -1,0 +1,7 @@
+{"rule-digest": "12c051f97b5b4831",
+ "parts": [
+  {"id": "container", "text": "that program-name may be referenced only by statements included in that containing program and any programs directly or indirectly contained within that containing program", "observable": "yes", "restricts": "yes"},
+  {"id": "recursive", "text": "the program possessing the common attribute and any programs contained within it may reference the program-name only if the program possesses the recursive attribute", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "common-program-called-from-outside-its-container", "test-digest": "7e9ef7e85f7f2fbc", "shows": ["container"], "how": "read", "reader": "opus"},
+  {"test": "w73d2-pb1460-as-nested-own-containee", "test-digest": "a51f44242b90cc6b", "shows": ["recursive"], "how": "read", "reader": "opus"}]}

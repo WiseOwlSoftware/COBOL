@@ -2,7 +2,8 @@
 *> id: pb5922-concat-integer-function-unsigned-2002
 *> rules: [SR-8.4.3.2.3-12]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: pb5922-concat-integer-function-unsigned-2002-control
 *>---
       *> kb/Work PB5922. §2002:8.4.2.2.2 SR10: "An integer function other than the
       *> integer form of the ABS function shall not be specified where an unsigned integer is required."
@@ -15,5 +16,5 @@
        WORKING-STORAGE SECTION.
        01 W PIC X(10).
        PROCEDURE DIVISION.
-           MOVE FUNCTION CONCAT(FUNCTION INTEGER(3) "A") TO W
+           MOVE FUNCTION CONCAT(FUNCTION INTEGER(3) "A") TO W  *> <<
            STOP RUN.

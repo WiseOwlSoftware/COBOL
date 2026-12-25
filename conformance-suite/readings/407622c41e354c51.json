@@ -1,0 +1,7 @@
+{"rule-digest": "407622c41e354c51",
+ "parts": [
+  {"id": "not-not", "text": "The word NOT shall not be followed immediately by the word NOT", "observable": "yes", "restricts": "yes"},
+  {"id": "not-is-not", "text": "or the words IS NOT", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "abbreviated-relation-not-followed-by-is-not", "test-digest": "aa4c1a7b6a195d23", "shows": ["not-is-not"], "how": "read", "reader": "opus"},
+  {"test": "abbreviated-relation-not-followed-by-not", "test-digest": "d414e204266c3c97", "shows": ["not-not"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,5 @@
+{"rule-digest": "545de1f62ae12185",
+ "parts": [
+  {"id": "rule", "text": "Parameter-names may be referenced only within the class definition or interface definition in which they are specified in the USING phrase", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "parameter-name-outside-its-class", "test-digest": "79293444073d26d8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

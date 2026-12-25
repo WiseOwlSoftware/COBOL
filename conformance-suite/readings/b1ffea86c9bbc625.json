@@ -3,5 +3,6 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "local-name-in-a-contained-program", "test-digest": "6a25d1afcc451f32", "shows": ["rule"], "how": "read", "reader": "reread-A-verdicts"},
+  {"test": "local-name-referenced-by-a-contained-program", "test-digest": "bddc7753fde52fdb", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "local_name_in_three_nested_programs", "test-digest": "686d9ba5900ccfeb", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"},
   {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": [], "how": "read", "reader": "refute-tests-a1-c8a"}]}

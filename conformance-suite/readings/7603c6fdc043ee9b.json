@@ -1,0 +1,12 @@
+{"rule-digest": "7603c6fdc043ee9b",
+ "parts": [
+  {"id": "begin", "text": "An arithmetic expression may begin only with the symbol '(', '+', '–', an identifier, or a literal", "observable": "yes", "restricts": "yes"},
+  {"id": "end", "text": "and may end only with a ')', an identifier, or a literal", "observable": "yes", "restricts": "yes"},
+  {"id": "parentheses", "text": "There shall be a one-to-one correspondence between left and right parentheses of an arithmetic expression", "observable": "yes", "restricts": "yes"},
+  {"id": "unary", "text": "If the first operator in an arithmetic expression is a unary operator, it shall be immediately preceded by a left parenthesis if that arithmetic expression immediately follows an identifier or another arithmetic expression.", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "2014-SR-8_8_1_1-5", "test-digest": "868674e4922fe9d7", "shows": ["begin"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-ends-with-operator", "test-digest": "9fab26b0c145f069", "shows": ["end"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-left-parenthesis-unmatched", "test-digest": "cc96d255b8c1787c", "shows": ["parentheses"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-right-parenthesis-unmatched", "test-digest": "bc2f7b6d1ad5194d", "shows": ["parentheses"], "how": "read", "reader": "opus"},
+  {"test": "unary-operator-after-an-argument-without-parenthesis", "test-digest": "d0cb913e1519300d", "shows": ["unary"], "how": "read", "reader": "opus"}]}

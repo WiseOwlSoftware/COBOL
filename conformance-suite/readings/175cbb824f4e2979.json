@@ -1,0 +1,4 @@
+{"rule-digest": "175cbb824f4e2979",
+ "parts": [
+  {"id": "list", "text": "Reserved words shall not be formed with two or more consecutive hyphens.", "observable": "yes", "restricts": "no"}],
+ "pairs": []}
