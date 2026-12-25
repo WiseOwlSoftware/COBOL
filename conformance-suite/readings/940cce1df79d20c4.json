@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1121_object_propagation_boundary", "test-digest": "bd438331d820e101", "shows": [], "how": "read", "reader": "opus"}]}

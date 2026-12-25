@@ -1,0 +1,9 @@
+{"rule-digest": "17b08b229eb4b944",
+ "parts": [
+  {"id": "edited", "text": "a numeric literal is converted to its numeric-edited form by the rules of MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "digits", "text": "no truncation of digits is required", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "no truncation of a sign is required (SR3 forbids it too)", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed", "text": "the literal of a fixed-point item is a fixed-point one", "observable": "yes", "restricts": "yes"},
+  {"id": "floating", "text": "the literal of a floating-point item is a floating-point one", "observable": "yes", "restricts": "yes"},
+  {"id": "zero", "text": "ZERO, ZEROES and the integer and decimal zero are taken for either format", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

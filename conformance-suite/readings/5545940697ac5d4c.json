@@ -1,4 +1,5 @@
 {"rule-digest": "5545940697ac5d4c",
  "parts": [
   {"id": "only", "text": "the phrases are used only with files on a single reel or unit", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_4_3_4-9", "test-digest": "f2ce8169d682ad65", "shows": ["only"], "how": "read", "reader": "sonnet"}]}

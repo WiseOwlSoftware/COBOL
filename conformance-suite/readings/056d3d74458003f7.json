@@ -3,4 +3,6 @@
   {"id": "sequential", "text": "with sequential access a WRITE needs the output or extend mode, else status 48", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "with random or dynamic access a WRITE needs the output or I-O mode, else status 48", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_47_3-1", "test-digest": "bb2399b68e9f1e54", "shows": ["sequential"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_47_3-1", "test-digest": "bb2399b68e9f1e54", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "g2_write_open_mode_48", "test-digest": "205ae09248463784", "shows": ["sequential", "other"], "how": "read", "reader": "opus"},
+  {"test": "write_open_mode_48", "test-digest": "76ded6bc728eeefa", "shows": ["sequential", "other"], "how": "read", "reader": "opus"}]}

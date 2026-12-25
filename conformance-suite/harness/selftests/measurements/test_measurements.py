@@ -706,6 +706,17 @@ def case_25_a_verdict_that_disagrees_with_the_profile_is_reported(expect):
     expect.equal("a claim of a release line is one of its builds and releases, and of no other version",
                  [later.at(v).claims("A.4.12") for v in ("3.3-dev r5825", "3.3.0", "3.30.1", "4.0-early-dev r5825", "")],
                  [True, True, False, False, False])
+    fewer = T.config.replace(profile, withdrawn={"4.0": {"A.4.11": "measured"}})
+    expect.equal("a claim a release line withdraws is not one of its builds, and is one of every other version",
+                 [fewer.at(v).claims("A.4.11") for v in ("4.0-early-dev r5825", "4.0.1", "3.3-dev r5825", "")], [False, False, True, True])
+    raw = {"compiler": "stub", "editions": ["85"], "modules": {"A.4.11": "x"}, "elements": {"A.3-37-line": "x"}}
+    stated = [({"4.0": {"A.3-37-line": "measured"}}, 0), ({"4.0": {"A.3-37-page": "measured"}}, 1), ({"4.0": {"A.4.11": " "}}, 1), ({"4": {}}, 1)]
+    counts = []
+    for without, _ in stated:
+        path = root / "stub-profile.json"
+        path.write_text(json.dumps({**raw, "versions-without": without}), encoding="utf-8")
+        counts.append(sum("versions-without" in p for p in T.config.load_profile(path)[1]))
+    expect.equal("a profile withdraws only a claim it makes, from a release line and with the evidence", counts, [n for _, n in stated])
     expect("each says why", "requires A.4.12, which the profile does not claim" in found[0][1] and "applies" in found[1][1], str(found))
 
 

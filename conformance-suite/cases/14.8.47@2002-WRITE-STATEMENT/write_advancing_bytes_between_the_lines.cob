@@ -2,15 +2,15 @@
 *> id: write_advancing_bytes_between_the_lines
 *> rules: [2002-GR-14.8.47.3-21, 2014-GR-14.9.47.3-22, GR-14.9.51.4-25]
 *> accept: {from: 2002}
-*> requires: [A.3-37]
+*> requires: [A.3-37, A.3-37-line]
 *> source-format: free
 *>---
 *> §2023:14.9.51.4 GR25 e) and f) (§2014:14.9.47.3 GR22, §2002:14.8.47.3 GR21):
 *> with BEFORE the line is presented before the page is advanced, with AFTER it
 *> is presented after. "If the physical file does not support vertical
-*> positioning, the ADVANCING and END-OF-PAGE phrases are ignored": so the test
-*> names A.3-37 in requires, and a line advance is taken to be a line feed in
-*> the file. The program reads the printed file back one character at a time and
+*> positioning, the ADVANCING and END-OF-PAGE phrases are ignored": so the
+*> form of an advance in the file is the implementor's, and A.3-37-line in
+*> requires says that an advance of n lines is n line ends there. The program reads the printed file back one character at a time and
 *> shows the letters A to E and / for a line feed; any other character is
 *> passed over.
 *> A is presented and 2 lines follow; B and 1 line. C comes after 2 lines, D

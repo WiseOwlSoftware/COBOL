@@ -5,4 +5,10 @@
   {"id": "assumed", "text": "The decimal point is treated as an assumed decimal point", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_2_2_1-3", "test-digest": "b7d9055004511372", "shows": ["one-point"], "how": "read", "reader": "opus"},
-  {"test": "literal-that-ends-with-its-decimal-point", "test-digest": "3897cd4fc8b8e4a4", "shows": ["not-rightmost"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_3_1_2_2_1-3-control", "test-digest": "b60c3cacd10595d9", "shows": ["assumed"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf01_02", "test-digest": "03c4185d5e064bcd", "shows": ["assumed"], "how": "read", "reader": "opus"},
+  {"test": "literal-that-ends-with-its-decimal-point", "test-digest": "3897cd4fc8b8e4a4", "shows": ["not-rightmost"], "how": "read", "reader": "opus"},
+  {"test": "literal-that-ends-with-its-decimal-point-control", "test-digest": "4eb1e57a6fb84752", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1445_signed_literal_leftmost_sign", "test-digest": "45a04cc361ce7e78", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1446_comma_decimal_leftmost_literal_stands_alone", "test-digest": "9c33a57ad39d6d75", "shows": ["assumed"], "how": "read", "reader": "opus"},
+  {"test": "pb1446_comma_point_literal_value_and_size", "test-digest": "0bbbc0469d7c8d27", "shows": ["assumed"], "how": "read", "reader": "opus"}]}

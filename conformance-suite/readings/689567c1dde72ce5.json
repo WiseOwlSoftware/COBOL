@@ -4,5 +4,9 @@
   {"id": "integer-2", "text": "integer-2, not signed", "observable": "yes", "restricts": "yes"},
   {"id": "integer-4", "text": "integer-4, not signed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-FMT-VII_3_8_2", "test-digest": "2f90142e220c8029", "shows": ["form"], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-record-clause-legal", "test-digest": "899076d10f05185b", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "c13r-record-contains-negative-minimum-flagged", "test-digest": "cebc76d7dd0cba63", "shows": ["integer-4"], "how": "read", "reader": "opus"},
-  {"test": "c13r-record-varying-negative-minimum-flagged", "test-digest": "81182c6233daa03c", "shows": ["integer-2"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-record-varying-negative-minimum-flagged", "test-digest": "81182c6233daa03c", "shows": ["integer-2"], "how": "read", "reader": "opus"},
+  {"test": "pb5196_record_contains_equal_bounds", "test-digest": "adf89fa29cbfa79f", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7031_fd_optional_words_omitted_85", "test-digest": "39fad016aa4c9d5e", "shows": ["form"], "how": "read", "reader": "sonnet"}]}

@@ -3,4 +3,5 @@
   {"id": "none", "text": "OPEN does not read or write a record: the first READ takes the first record", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf24_11", "test-digest": "d635252df35180f7", "shows": ["none"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_l1_open_no_first_record", "test-digest": "3359d906573f92ff", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["none"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_l1_open_no_first_record", "test-digest": "3359d906573f92ff", "shows": ["none"], "how": "read", "reader": "sonnet"}]}

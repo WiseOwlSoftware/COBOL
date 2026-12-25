@@ -2,7 +2,7 @@
       *> id: pb7028_top_margin_linage_85
       *> rules: [1985-GR-III.2-p317]
       *> accept: [85]
-      *> requires: [A.3-37]
+      *> requires: [A.3-37, A.3-37-line]
       *> source-format: fixed
       *> output-file: {name: pb7028top.txt, expected: pb7028_top_margin_linage_85.exp}
       *>---

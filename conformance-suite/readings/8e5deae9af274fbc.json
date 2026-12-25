@@ -1,4 +1,8 @@
 {"rule-digest": "8e5deae9af274fbc",
  "parts": [
   {"id": "zero-length", "text": "with a sending item of length zero the statement ends at once and changes nothing", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb1184_unstring_zero_length_sender_terminates", "test-digest": "5ce901752aeded03", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "pb5621-unstring-any-length-variable-occurrence-2002", "test-digest": "38fb7aa4dd469cf2", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "pb5816_unstring_zero_length_sender_terminates", "test-digest": "23556f3921eef77a", "shows": ["zero-length"], "how": "read", "reader": "opus"},
+  {"test": "pb5816_unstring_zero_length_sender_terminates_2023", "test-digest": "045ff152066f04a1", "shows": ["zero-length"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,7 @@
  "parts": [
   {"id": "same", "text": "OPTIONAL, RESERVE, organization, access mode, key and other clauses agree in every entry of the run unit", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"},
   {"id": "assign", "text": "the ASSIGN operands are consistent", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.2.3.4 GR1", "quote": "The implementor will specify the consistency rules for implementor-name-1 or literal-1"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_2_3_4-1", "test-digest": "156621fccd083e59", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5567-external-alternate-keys-in-another-order", "test-digest": "3efcc195a85b95f6", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5567-external-and-plain-describers-share-a-key-table", "test-digest": "88b368314b63c957", "shows": [], "how": "read", "reader": "sonnet"}]}

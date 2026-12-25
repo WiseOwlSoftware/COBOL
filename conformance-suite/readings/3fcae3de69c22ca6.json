@@ -1,4 +1,5 @@
 {"rule-digest": "3fcae3de69c22ca6",
  "parts": [
   {"id": "order", "text": "the status is set, then the INVALID KEY phrase or the USE procedure takes control", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["order"], "how": "read", "reader": "sonnet"}]}

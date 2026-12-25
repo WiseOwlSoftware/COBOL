@@ -1,4 +1,12 @@
 {"rule-digest": "3db32e2a35d65830",
  "parts": [
   {"id": "digits", "text": "under native arithmetic no significant digit is lost while the statement executes", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VI_6_26_4-4", "test-digest": "1646e748a6bf51b3", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "g2-subtract-native-carries-places", "test-digest": "cd4211a2dfbccf4b", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "g85_f14_03", "test-digest": "3da6eeacaa543a25", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "pb156_float_literal_exact_native", "test-digest": "f24cfaaae2809f18", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_36_digit_literal_moved_and_added", "test-digest": "df2a044588206eb9", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "pb7751_floating_literal_sum_keeps_every_digit", "test-digest": "8f8f5741b3efe18b", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "pb8090_function_operand_sum_keeps_every_digit", "test-digest": "10252c6d06b770f3", "shows": ["digits"], "how": "read", "reader": "opus"},
+  {"test": "pb8090_standard_float_subtract_keeps_every_digit", "test-digest": "4e00d7967f47807f", "shows": ["digits"], "how": "read", "reader": "opus"}]}

@@ -1,4 +1,6 @@
 {"rule-digest": "d7753414b76ceceb",
  "parts": [
   {"id": "first", "text": "after OPEN INPUT and OPEN I-O the first READ takes the first record", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf24_10", "test-digest": "8d8c0c49a81b0cbe", "shows": ["first"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf24_11", "test-digest": "d635252df35180f7", "shows": ["first"], "how": "read", "reader": "sonnet"}]}

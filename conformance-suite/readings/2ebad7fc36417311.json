@@ -1,4 +1,7 @@
 {"rule-digest": "2ebad7fc36417311",
  "parts": [
   {"id": "prime-unique", "text": "a prime key equal to that of a record in the file makes the WRITE unsuccessful", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "GR-14_9_51_4-36", "test-digest": "44f75b22840a5eae", "shows": ["prime-unique"], "how": "read", "reader": "opus"},
+  {"test": "g2_write_indexed_keys", "test-digest": "0d1b96d5f321130e", "shows": ["prime-unique"], "how": "read", "reader": "opus"},
+  {"test": "l1c37_indexed_dup_prime_key", "test-digest": "8aebd55d1a4069c8", "shows": ["prime-unique"], "how": "read", "reader": "opus"}]}

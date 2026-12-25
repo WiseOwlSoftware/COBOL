@@ -7,5 +7,6 @@
  "pairs": [
   {"test": "GR-6_5-2", "test-digest": "5053b423d5ed4274", "shows": ["joined", "removed"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-6_5-6", "test-digest": "6af3518297e84de0", "shows": ["joined"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "logical_line_longer_than_a_free_form_line", "test-digest": "bda817c8eff199c3", "shows": ["joined", "no-limit"], "how": "read", "reader": "opus"},
   {"test": "pb1067_library_text_source_format", "test-digest": "c60b7b084ffdb254", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1359_floating_continuation_copy_replacing", "test-digest": "8454247ff63aed3f", "shows": ["before", "joined"], "how": "read", "reader": "claude-opus-5-6"}]}

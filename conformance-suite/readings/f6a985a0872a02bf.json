@@ -2,4 +2,5 @@
  "parts": [
   {"id": "omit", "text": "POSITION may be left out when the files are listed in consecutive order", "observable": "yes", "restricts": "no"},
   {"id": "reel", "text": "the rest concerns files that share a physical reel of tape", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.11.3 GR1", "quote": "when more than one file shares the same physical reel of tape"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_2_11_3-1", "test-digest": "b6d3449ce7311f72", "shows": ["omit"], "how": "read", "reader": "sonnet"}]}

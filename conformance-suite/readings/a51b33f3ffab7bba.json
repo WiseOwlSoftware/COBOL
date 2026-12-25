@@ -1,4 +1,5 @@
 {"rule-digest": "a51b33f3ffab7bba",
  "parts": [
   {"id": "sets", "text": "the value put in data-name-1 is the size for RELEASE, REWRITE and WRITE", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["sets"], "how": "read", "reader": "sonnet"}]}

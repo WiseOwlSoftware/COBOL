@@ -2,4 +2,5 @@
  "parts": [
   {"id": "sequential", "text": "format 1 with NEXT, RECORD, INTO, AT END, NOT AT END, END-READ", "observable": "yes", "restricts": "no"},
   {"id": "random", "text": "format 2 with KEY, INTO, INVALID KEY, NOT INVALID KEY, END-READ", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-FMT-IX_4_5_2", "test-digest": "3e3824180dbfe6ab", "shows": ["sequential", "random"], "how": "read", "reader": "sonnet"}]}

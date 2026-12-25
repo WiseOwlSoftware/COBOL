@@ -1,4 +1,5 @@
 {"rule-digest": "e225177e9b362bf7",
  "parts": [
   {"id": "own", "text": "the item of the file of that statement is updated and not another one", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf20_01", "test-digest": "d16afed62850a77c", "shows": ["own"], "how": "read", "reader": "sonnet"}]}

@@ -1,4 +1,9 @@
 {"rule-digest": "34858ead086e51f3",
  "parts": [
   {"id": "synonym", "text": "a USE written with ERROR and one written with EXCEPTION do the same", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf27_04", "test-digest": "525aae1e1c718e90", "shows": ["synonym"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf27_05", "test-digest": "54cccb160fb43eb5", "shows": ["synonym"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf27_06", "test-digest": "f29494ce846bc18b", "shows": ["synonym"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf27_07", "test-digest": "abd9701681e10af1", "shows": ["synonym"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_use_error_exception_synonym", "test-digest": "96a62ede42586cb3", "shows": ["synonym"], "how": "read", "reader": "opus"}]}

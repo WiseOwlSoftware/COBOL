@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: device_name_in_a_switch_entry
       *> rules: [2002-GR-8.3.1.1.2-p3, 2014-GR-8.3.1.1.2-p3,
-      *>    GR-8.3.2.3.1-p3]
+      *>    GR-8.3.2.3.1-p3, 2002-SR-12.2.6.2-8, 2014-SR-12.3.6.2-8,
+      *>    SR-12.3.7.3-8]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the rule restricts
       *>    the source text: a system-name of one type shall not stand
       *>    in an entry of another type"}

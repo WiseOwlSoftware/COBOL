@@ -1,4 +1,5 @@
 {"rule-digest": "1449b6c6f431ed56",
  "parts": [
   {"id": "identify", "text": "a record is identified by the value of its keys", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["identify"], "how": "read", "reader": "sonnet"}]}

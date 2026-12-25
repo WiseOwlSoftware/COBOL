@@ -1,4 +1,6 @@
 {"rule-digest": "92c915597089fa73",
  "parts": [
-  {"id": "entries", "text": "FILE-CONTROL with one and with several entries", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+  {"id": "one", "text": "FILE-CONTROL with one file control entry", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "FILE-CONTROL with several file control entries", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-FMT-VII_2_2_2", "test-digest": "8f29bb44dc7419f8", "shows": ["several"], "how": "read", "reader": "sonnet"}]}

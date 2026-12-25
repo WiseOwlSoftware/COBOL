@@ -1,0 +1,5 @@
+{"rule-digest": "af72f3be85939153",
+ "parts": [
+  {"id": "data", "text": "the first element of a data description entry is a level-number", "observable": "yes", "restricts": "yes"},
+  {"id": "screen", "text": "the first element of a screen description entry is a level-number", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

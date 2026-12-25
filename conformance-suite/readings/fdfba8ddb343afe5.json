@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
  "pairs": [
-  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "f347ad3b86a71d06", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": [], "how": "read", "reader": "sonnet"}]}

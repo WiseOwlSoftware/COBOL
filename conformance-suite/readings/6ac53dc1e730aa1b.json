@@ -2,4 +2,7 @@
  "parts": [
   {"id": "use", "text": "the statement fails with a status whose first digit is 3 and the exception procedure runs", "observable": "yes", "restricts": "no"},
   {"id": "remains", "text": "how long the condition remains in effect", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.1.3.5 GR3", "quote": "unless an implementor-defined technique is invoked to correct the permanent error condition"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-IX_1_3_4-4", "test-digest": "88ac35dae46e5eb0", "shows": ["use"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VIII_1_3_4-4", "test-digest": "d7e5e6cad045dc20", "shows": ["use"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VII_1_3_5-3", "test-digest": "af4c73e9a501c9a1", "shows": ["use"], "how": "read", "reader": "sonnet"}]}

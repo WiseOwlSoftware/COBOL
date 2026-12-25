@@ -1,4 +1,5 @@
 {"rule-digest": "aee620b8eef89ed3",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

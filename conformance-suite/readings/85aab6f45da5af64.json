@@ -1,0 +1,5 @@
+{"rule-digest": "85aab6f45da5af64",
+ "parts": [
+  {"id": "order", "text": "the optional clauses may be written in any order", "observable": "yes", "restricts": "no"},
+  {"id": "initial", "text": "the INITIAL clause has the one place the general format gives it", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

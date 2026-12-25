@@ -1,4 +1,6 @@
 {"rule-digest": "e2ebe7191652f6ea",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "FMT-14_9_15_2", "test-digest": "bdee69dcd55b03b7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c10_free_multi_operand_arms", "test-digest": "7c2d75beeddd3cfa", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,4 +1,5 @@
 {"rule-digest": "9a20feb1c4b85128",
  "parts": [
   {"id": "indicates", "text": "after READ or RETURN data-name-1 holds the size of the record read", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["indicates"], "how": "read", "reader": "sonnet"}]}

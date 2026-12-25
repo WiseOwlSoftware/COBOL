@@ -26,7 +26,7 @@
   {"test": "SR-13_18_63_3-37", "test-digest": "be100001420fed6c", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_64_3-1", "test-digest": "bddeb28372ee2946", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_20_3-5", "test-digest": "e921a152a536ffd7", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "data_description_attributes_in_one_record", "test-digest": "d3bd8cb0e9936e2c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "data_description_attributes_in_one_record", "test-digest": "e5296e05dba2a857", "shows": ["classic"], "how": "read", "reader": "sonnet"},
   {"test": "data_description_entry_clauses_and_formats", "test-digest": "bcfa22836fa62236", "shows": ["others", "validation", "renames", "content"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "g85_bf09_01", "test-digest": "aa2a2810fddf95de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf12_01", "test-digest": "caf4bf1c79d563b1", "shows": [], "how": "read", "reader": "opus"},

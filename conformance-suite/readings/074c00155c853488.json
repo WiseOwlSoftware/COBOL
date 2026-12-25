@@ -2,6 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "f347ad3b86a71d06", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_linage_logical_page_sizes", "test-digest": "b6870ff16b77ba5d", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb523_linage_margins_on_the_medium_85", "test-digest": "763aef40194202f1", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_linage_logical_page_sizes", "test-digest": "f22c057fbd37f8af", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb523_linage_margins_on_the_medium_85", "test-digest": "acb7f830f7324635", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -2,4 +2,5 @@
  "parts": [
   {"id": "ascending", "text": "sequential access releases records in ascending prime key order", "observable": "yes", "restricts": "no"},
   {"id": "extend", "text": "the first record in extend mode is above the highest existing key", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_f25_05", "test-digest": "c7d06d419be2c57f", "shows": ["ascending", "extend"], "how": "read", "reader": "sonnet"}]}

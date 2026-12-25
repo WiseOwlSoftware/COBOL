@@ -3,4 +3,6 @@
   {"id": "based", "text": "A based data item may be referenced", "observable": "yes", "restricts": "no"},
   {"id": "conditions", "text": "a data item defined in the linkage section of a source element may be referenced within the procedure division of that source element if, and only if, it satisfies one of the following conditions", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1249-linkage-item-not-referenceable", "test-digest": "1199234ec310dd84", "shows": ["conditions"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1249-linkage-item-not-referenceable", "test-digest": "1199234ec310dd84", "shows": ["conditions"], "how": "read", "reader": "opus"},
+  {"test": "pb1249-linkage-item-not-referenceable-ok", "test-digest": "b9cea45f02ba67d1", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb1249_linkage_based_item_referenceable", "test-digest": "1461631be49305c3", "shows": ["based"], "how": "read", "reader": "sonnet"}]}

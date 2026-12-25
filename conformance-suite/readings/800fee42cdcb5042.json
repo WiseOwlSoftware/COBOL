@@ -3,4 +3,6 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_5_3-3", "test-digest": "5c23c110319cf919", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_8_5_3-6", "test-digest": "a9eb57b21dcbe789", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_5_3-6", "test-digest": "a9eb57b21dcbe789", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2can05_call_on_overflow_after_cancel", "test-digest": "78f8ff503fef6f06", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": [], "how": "read", "reader": "opus"}]}

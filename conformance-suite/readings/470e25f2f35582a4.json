@@ -2,4 +2,10 @@
  "parts": [
   {"id": "order", "text": "the files are closed one after the other in the order written, as by separate statements", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf18_07-use-85", "test-digest": "63631d28b36c0dc7", "shows": ["order"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "g85_bf18_02-first-use-85", "test-digest": "7f0cf48f2d419005", "shows": ["order"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf18_02-last-use-85", "test-digest": "abce14c47f15f202", "shows": ["order"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf18_05-use-85", "test-digest": "20a2321926a944f7", "shows": ["order"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf18_05-use2-85", "test-digest": "96ad82b697b9dcf8", "shows": ["order"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf18_07-use-85", "test-digest": "63631d28b36c0dc7", "shows": ["order"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
+  {"test": "g85_bf18_09-use-85", "test-digest": "945c5c619ba261ab", "shows": ["order"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf18_09-use2-85", "test-digest": "3c7b5d374f0cd352", "shows": ["order"], "how": "read", "reader": "sonnet"}]}

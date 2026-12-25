@@ -2,4 +2,5 @@
  "parts": [
   {"id": "path", "text": "a record whose alternate key is suppressed is not reached through that key", "observable": "yes", "restricts": "no"},
   {"id": "duplicates", "text": "it is placed in the file as though the key were not checked for duplicates", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "write_indexed_collating_and_suppress_2023", "test-digest": "3af8ec19c8d80ce7", "shows": ["path", "duplicates"], "how": "read", "reader": "opus"}]}

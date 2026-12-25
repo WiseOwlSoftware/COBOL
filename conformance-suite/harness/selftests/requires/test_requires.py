@@ -203,7 +203,7 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
     for name, at in T.ANNEX.items():
         for edition, where in at.items():
             m = re.fullmatch(r"(?:A\.3|B\.3|p\.XVII-9[45]) item (\d+)", where)
-            if name in T.ASSUMED:
+            if name in T.ASSUMED and name.startswith("A.1-"):
                 clause, n = re.fullmatch(r"(.*) item (\d+)", where).groups()
                 lists = {"85": r"(?ms)^## 2\. <u>IMPLEMENTOR.*?^## 3\. ", "2002": r"(?ms)^#### B\.1 .*?^#### B\.2 ",
                          "2014": r"(?ms)^#### A\.1 .*?^#### A\.2 ", "2023": r"(?ms)^### A\.1 .*?^### A\.2 "}
@@ -215,7 +215,7 @@ def case_05_each_annex_item_of_each_edition_states_the_element(expect):
                 if text is None or any(a not in text.group(1).lower() for a in about):
                     wrong.append((name, edition, where))
             elif name.startswith("A.3-"):
-                if not m or not words(item(edition, m.group(1))) & words(item("2023", name[4:])):
+                if not m or not words(item(edition, m.group(1))) & words(item("2023", name.split("-")[1])):
                     wrong.append((name, edition, where))
             elif re.fullmatch(r"A\.4\.\d+", where):
                 title = {e: re.search(rf"(?m)^#+ {re.escape(w)} (.*)$", specs[e]).group(1).lower() for e, w in ((edition, where), ("2023", name))}
@@ -386,6 +386,37 @@ def case_12_a_file_with_a_format_clause_read_without_it_assumes_its_representati
                  [T.FORMATTED in T.needs(_stream(p), "2023", OPTIONAL) for p in (
                      _program(formatted, raw, code="OPEN INPUT F."), _program(formatted, other, code="OPEN INPUT B."),
                      _program(formatted, _file("B", '"f.txt"', " FORMAT CHARACTER DATA"), code="OPEN INPUT B."))], [False] * 3)
+
+
+def case_13_a_printed_file_read_back_assumes_the_form_of_an_advance(expect):
+    """§2023:14.9.51.4 GR25, §2014:14.9.47.3 GR22, §2002:14.8.47.3 GR21: "If the physical file does not support vertical
+    positioning, the ADVANCING and END-OF-PAGE phrases are ignored"."""
+    page, plain = _file("P", '"p.txt"', " LINAGE 3 LINES"), _file("P", '"p.txt"')
+    back, other = _file("B", '"P.TXT"'), _file("B", '"q.txt"')
+    line, both = [T.LINE_ADVANCE], [T.LINE_ADVANCE, T.PAGE_ADVANCE]
+
+    def assumed(*programs, compared=None, edition="2023"):
+        return [n for n in T.needs(_stream(" ".join(programs)), edition, OPTIONAL, frozenset(), compared) if n in T.ASSUMED]
+
+    write = "WRITE P-R AFTER ADVANCING 2 LINES. "
+    expect.equal("a file with a LINAGE clause, and one written with BEFORE or AFTER ADVANCING, by its record or by WRITE FILE",
+                 [assumed(_program(page, back, code="WRITE P-R. OPEN INPUT B."))]
+                 + [assumed(_program(plain, back, code=c + " OPEN INPUT B.")) for c in (
+                     write, "WRITE P-R FROM X BEFORE 1 LINE.", "WRITE FILE P FROM X AFTER 1 LINE.", "WRITE P-R OF P AFTER 1 LINE.")], [line] * 5)
+    expect.equal("at every edition", [assumed(_program(plain, back, code=write + "OPEN INPUT B."), edition=e) for e in ("85", "2002", "2014", "2023")],
+                 [line] * 4)
+    expect.equal("the harness reads it where the test declares it as its output file", assumed(_program(plain, code=write), compared="p.txt"), line)
+    expect.equal("not a file written without the phrase, a printed file no other entry reads, one another file is printed beside, or one that is not read",
+                 [assumed(p) for p in (
+                     _program(plain, back, code="WRITE P-R. OPEN INPUT B."), _program(plain, code=write + "OPEN INPUT P."),
+                     _program(plain, other, code=write + "OPEN INPUT B."), _program(plain, back, code=write + "OPEN OUTPUT B."),
+                     _program(plain, back, other[:1] + ("FD C. 01 C-R PIC X. ",), code="WRITE C-R AFTER 1 LINE. OPEN INPUT B."))], [[]] * 5)
+    expect.equal("ADVANCING PAGE assumes the form of a page advance too, except with a LINAGE clause, where the next logical page is lines away",
+                 [assumed(_program(f, back, code="WRITE P-R AFTER ADVANCING PAGE. OPEN INPUT B.")) for f in (plain, page)], [both, line])
+    expect.equal("a report file is not one, and its form is another name's",
+                 assumed(_program(_file("P", '"p.txt"', " REPORT IS R"), back, code="OPEN INPUT B.")), [T.READ_BACK])
+    expect.equal("the names stand after their element", sorted(["A.3-38", "A.3-37-page", "A.3-37", "A.3-37-line", "A.1-159"], key=T.annex_order),
+                 ["A.1-159", "A.3-37", "A.3-37-line", "A.3-37-page", "A.3-38"])
 
 
 if __name__ == "__main__":

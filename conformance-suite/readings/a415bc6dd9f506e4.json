@@ -5,9 +5,9 @@
   {"id": "no-footing", "text": "without FOOTING no end-of-page condition but the page overflow", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_32_3-1", "test-digest": "5cc691ec500407d5", "shows": ["no-footing"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb489_linage_qualified_operands", "test-digest": "e7dc952f08503bb1", "shows": ["sum"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "f347ad3b86a71d06", "shows": ["sum"], "how": "read", "reader": "sonnet"},
+  {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["sum"], "how": "read", "reader": "sonnet"},
+  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "8c651de2f6b5db26", "shows": ["sum"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["no-footing"], "how": "read", "reader": "sonnet"},
-  {"test": "suite23_linage_logical_page_sizes", "test-digest": "b6870ff16b77ba5d", "shows": ["no-footing"], "how": "read", "reader": "sonnet"},
-  {"test": "suite85_linage_without_margins_and_footing", "test-digest": "3d22ebe56900af2e", "shows": ["zero", "no-footing"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb523_linage_margins_on_the_medium_85", "test-digest": "763aef40194202f1", "shows": ["sum"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "suite23_linage_logical_page_sizes", "test-digest": "f22c057fbd37f8af", "shows": ["sum", "zero", "no-footing"], "how": "read", "reader": "sonnet"},
+  {"test": "suite85_linage_without_margins_and_footing", "test-digest": "1c4e2771803a4ac8", "shows": ["zero", "no-footing"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb523_linage_margins_on_the_medium_85", "test-digest": "acb7f830f7324635", "shows": ["sum"], "how": "read", "reader": "sonnet"}]}

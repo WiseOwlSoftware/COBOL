@@ -1,5 +1,6 @@
 {"rule-digest": "9850ab58c08c3b92",
  "parts": [
   {"id": "documentation", "text": "the clause is accepted and changes nothing", "observable": "yes", "restricts": "no"},
-  {"id": "obsolete", "text": "the clause is an obsolete element", "observable": "no", "restricts": "no", "clause": "§1985:VII.3.5.1 p1", "quote": "The DATA RECORDS clause is an obsolete element in Standard COBOL"}],
- "pairs": []}
+  {"id": "obsolete", "text": "the clause is an obsolete element", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-VII_2_12-p1-use-85", "test-digest": "bedd679e40150f9f", "shows": ["documentation"], "how": "read", "reader": "sonnet"}]}

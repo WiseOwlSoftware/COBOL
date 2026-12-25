@@ -1,0 +1,6 @@
+{"rule-digest": "906f0f8f01331242",
+ "parts": [
+  {"id": "names", "text": "which names there are", "observable": "implementor", "restricts": "no", "clause": "§2002:12.2.6.2 SR8", "quote": "The implementor shall specify the names that are available for switch-name-1, feature-name-1, and device-name-1."},
+  {"id": "others", "text": "a name that is not available for a switch-name is refused in the entry of a switch-name", "observable": "yes", "restricts": "yes"},
+  {"id": "specified", "text": "a specified switch-name, feature-name and device-name is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": []}

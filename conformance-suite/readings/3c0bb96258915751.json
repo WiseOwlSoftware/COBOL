@@ -4,6 +4,12 @@
   {"id": "subordinate", "text": "nor any entry subordinate to it", "observable": "yes", "restricts": "yes"},
   {"id": "level-88", "text": "unless that VALUE clause is specified in an entry with the level-number 88", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_44_3-9", "test-digest": "22f81681f3ad8ac5", "shows": ["level-88"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-redefines-cd-record-storage", "test-digest": "dc4cf7900fa473c9", "shows": ["level-88"], "how": "read", "reader": "sonnet"},
   {"test": "g2-value-sr10-sub-ws", "test-digest": "431626c89a01fb68", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-sr10-sub-ws-ok", "test-digest": "f64de09995a26aba", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb550-value-in-redefining-entry", "test-digest": "a5fe0cb0edb4e119", "shows": ["entry"], "how": "read", "reader": "opus"},
-  {"test": "redefines-value-in-subordinate-entry", "test-digest": "95d78f800c5fb10e", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "pb550-value-in-redefining-entry-ok", "test-digest": "7e74981d6399d2ec", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "redefines-value-in-subordinate-entry", "test-digest": "95d78f800c5fb10e", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "redefines_group_without_subordinate_value", "test-digest": "772f10ab7d9ac531", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "redefines_without_a_value_clause", "test-digest": "ca674c5b8c048c50", "shows": [], "how": "read", "reader": "sonnet"}]}

@@ -3,4 +3,7 @@
   {"id": "removes", "text": "the record of the relative key is removed", "observable": "yes", "restricts": "no"},
   {"id": "absent", "text": "a key without a record is the invalid key condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_10_4-4", "test-digest": "1d52dfb7f843feb2", "shows": ["removes", "absent"], "how": "read", "reader": "opus"},
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["removes"], "how": "read", "reader": "opus"},
+  {"test": "pb4539_relative_delete_rewrite_empty_slot_23", "test-digest": "a2ea7c1768bb1281", "shows": ["removes", "absent"], "how": "read", "reader": "opus"},
   {"test": "pb4597_relative_key_zero_23", "test-digest": "b32a718e6da9c9bd", "shows": ["absent"], "how": "read", "reader": "opus"}]}

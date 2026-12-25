@@ -4,7 +4,11 @@
   {"id": "footing", "text": "at most one CONTROL FOOTING", "observable": "yes", "restricts": "yes"},
   {"id": "omitted", "text": "Either or both may be omitted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_57_3-14", "test-digest": "64bf72377be3b8fa", "shows": ["omitted"], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-type-report-groups-legal", "test-digest": "30151a4399a47568", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "c13r-type-report-two-control-footings-flagged", "test-digest": "484550f020482aa7", "shows": ["footing"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-control-headings-flagged", "test-digest": "52e131c9f2b1b5ba", "shows": ["heading"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-final-footings-flagged", "test-digest": "699ba829e96113e3", "shows": ["footing"], "how": "read", "reader": "opus"},
-  {"test": "c13r-type-report-two-final-headings-flagged", "test-digest": "7d78fa90314ba7b0", "shows": ["heading"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-type-report-two-final-headings-flagged", "test-digest": "7d78fa90314ba7b0", "shows": ["heading"], "how": "read", "reader": "opus"},
+  {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb5602-control-subscripted-2002", "test-digest": "ccaedc3eed824f43", "shows": ["omitted"], "how": "read", "reader": "sonnet"}]}

@@ -2,13 +2,14 @@
 *> id: write_before_after_presents_the_line_first
 *> rules: [GR-14.9.51.4-25]
 *> accept: {from: 2023}
-*> requires: [A.3-37]
+*> requires: [A.3-37, A.3-37-line]
 *> source-format: free
 *>---
 *> §2023:14.9.51.4 GR25 f): "If the AFTER phrase is used and the BEFORE phrase
 *> is also used, the printed page is advanced according to General rule 25a,
 *> 25b, 25c, and 25d above after the line was presented as specified in General
 *> rule 25e."
+*> A.3-37-line in requires: an advance of n lines is n line ends in the file.
 *> The program reads the printed file back one character at a time and shows
 *> the characters from A to D, / for a line feed; a carriage return is passed
 *> over. After A one line follows. B is presented and 2 lines follow; C, with

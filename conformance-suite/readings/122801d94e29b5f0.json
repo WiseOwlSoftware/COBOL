@@ -1,4 +1,6 @@
 {"rule-digest": "122801d94e29b5f0",
  "parts": [
   {"id": "same", "text": "the LABEL RECORDS clauses of the run unit agree", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:I.1.5.2.5.2", "quote": "This warning mechanism is required to flag only extensions that are syntactically distinguishable"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_3_6_3-4", "test-digest": "e163b9b7557ccc30", "shows": ["same"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5300-external-fd-clauses-agree", "test-digest": "bdc5fc33b55df1b4", "shows": ["same"], "how": "read", "reader": "sonnet"}]}

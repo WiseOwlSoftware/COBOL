@@ -5,7 +5,11 @@
   {"id": "balanced", "text": "Pseudo-text delimiters may appear only in balanced pairs delimiting pseudo-text.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-8_3_2-6", "test-digest": "495505f1c2c15fe6", "shows": ["open"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-8_3_2-6-2", "test-digest": "0b13ce4747146a8c", "shows": ["balanced"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_2-6-2", "test-digest": "4c6b4095c69fb277", "shows": ["balanced"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_2-6-2-control", "test-digest": "a3da31ba696bb562", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_2-6-control", "test-digest": "ce6ecc2ec80f632f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "closing-pseudo-text-delimiter-without-a-space", "test-digest": "21164d3913be5bae", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "closing-pseudo-text-delimiter-without-a-space-control", "test-digest": "249f3fe042fca540", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f03_01", "test-digest": "8e8f78f523ea69fe", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "opening-pseudo-text-delimiter-without-a-space-85", "test-digest": "0edadaf0838f2a12", "shows": ["open"], "how": "read", "reader": "opus"}]}
+  {"test": "opening-pseudo-text-delimiter-without-a-space-85", "test-digest": "0edadaf0838f2a12", "shows": ["open"], "how": "read", "reader": "opus"},
+  {"test": "opening-pseudo-text-delimiter-without-a-space-85-control", "test-digest": "8848d8725e2550e2", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,4 +1,7 @@
 {"rule-digest": "95f903d7eb958977",
  "parts": [
   {"id": "status", "text": "the statement updates the I-O status of the file", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb5847_cancel_implicit_close_status-use-85", "test-digest": "86aef2cd36a12610", "shows": ["status"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5847_initial_exit_implicit_close_status-use-85", "test-digest": "eb92cd67e4071820", "shows": ["status"], "how": "read", "reader": "sonnet"},
+  {"test": "pb6888-report-close-forms-85", "test-digest": "89d541fdd8a4011b", "shows": ["status"], "how": "read", "reader": "sonnet"}]}

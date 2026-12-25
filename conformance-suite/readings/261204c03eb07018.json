@@ -4,4 +4,6 @@
   {"id": "no-match", "text": "and only if it is in effect for both or for neither", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_2_2-L2_3", "test-digest": "159270434d6833b5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L2_3-2", "test-digest": "096450ec66790396", "shows": ["no-match"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L2_3-2-ok", "test-digest": "ac0f1c87ae33967c", "shows": ["match"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "5974288d5f71795e", "shows": ["match"], "how": "read", "reader": "sonnet"}]}

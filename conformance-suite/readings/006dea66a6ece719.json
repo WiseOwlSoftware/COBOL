@@ -2,4 +2,5 @@
  "parts": [
   {"id": "set", "text": "the status is set before the phrases and before the USE procedure", "observable": "yes", "restricts": "no"},
   {"id": "available", "text": "FILE STATUS makes it available to the program", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_1_3_5-p1-use-85", "test-digest": "4bc197339b79e989", "shows": ["set", "available"], "how": "read", "reader": "sonnet"}]}

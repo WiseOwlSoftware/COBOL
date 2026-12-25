@@ -1,5 +1,4 @@
 {"rule-digest": "21f88a3f0232ddab",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": [
-  {"test": "g2002-sr-10-5-2-3-function-signatures-differ", "test-digest": "9bafde5d4485eeef", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

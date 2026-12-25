@@ -4,6 +4,8 @@
   {"id": "function", "text": "permitted in STANDARD-COMPARE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_3_7_3-9", "test-digest": "c1b06ccec2e15ed2", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "g2002-ordering-name-as-collating-sequence", "test-digest": "4b02e6def3ca1e75", "shows": ["only"], "how": "read", "reader": "sonnet"},
+  {"test": "g2002-ordering-name-as-collating-sequence-control", "test-digest": "e2b12ea7dd20f6c1", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "suite14-ordering-name-as-collating-sequence", "test-digest": "5cebc2020d8a651b", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "suite14-ordering-name-in-locale-compare", "test-digest": "93f15e71dd1618d5", "shows": ["only"], "how": "read", "reader": "opus"},

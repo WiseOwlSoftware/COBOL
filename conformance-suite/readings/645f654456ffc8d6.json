@@ -1,0 +1,6 @@
+{"rule-digest": "645f654456ffc8d6",
+ "parts": [
+  {"id": "on", "text": "with ON the condition-name of the switch reflects an on status", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "with OFF it reflects an off status", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "r85-set-external-switch", "test-digest": "08ab0ba7fab825af", "shows": ["on", "off"], "how": "read", "reader": "opus"}]}

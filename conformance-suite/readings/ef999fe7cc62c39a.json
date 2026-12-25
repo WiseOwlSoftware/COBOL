@@ -3,5 +3,11 @@
   {"id": "report-section", "text": "In the report section, PAGE-COUNTER and LINE-COUNTER may be referenced only in a SOURCE clause.", "observable": "yes", "restricts": "yes"},
   {"id": "procedure", "text": "In the procedure division, PAGE-COUNTER and LINE-COUNTER may be referenced in any context where an integer data item may appear.", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-8_4_2_14_2-1", "test-digest": "0a12cf03aef78f0d", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_3_15_3-1", "test-digest": "8f1eec7997b0543d", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "pb429_page_counter_receiving", "test-digest": "0f738bea4b0ae07e", "shows": ["procedure"], "how": "read", "reader": "opus"},
+  {"test": "pb7801-varying-control", "test-digest": "28a2c0e1b8a30016", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb9180_counter_as_second_operand_of_a_subscript", "test-digest": "6c72f2ffa5e29397", "shows": ["procedure"], "how": "read", "reader": "opus"},
   {"test": "report-line-counter-in-varying-clause", "test-digest": "b48840413a2b4ab1", "shows": ["report-section"], "how": "read", "reader": "opus"},
-  {"test": "report-page-counter-in-varying-clause", "test-digest": "76b40dd0e89e5a14", "shows": ["report-section"], "how": "read", "reader": "opus"}]}
+  {"test": "report-page-counter-in-varying-clause", "test-digest": "76b40dd0e89e5a14", "shows": ["report-section"], "how": "read", "reader": "opus"},
+  {"test": "report-page-counter-in-varying-clause-control", "test-digest": "0d21011e165d2fc5", "shows": [], "how": "read", "reader": "opus"}]}

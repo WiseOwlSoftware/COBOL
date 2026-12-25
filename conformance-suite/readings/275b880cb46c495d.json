@@ -1,4 +1,5 @@
 {"rule-digest": "275b880cb46c495d",
  "parts": [
   {"id": "after-existing", "text": "the records added by several file connectors follow the records that were in the file", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g2_write_shared_extend_order_free", "test-digest": "8f6aa53617282954", "shows": ["after-existing"], "how": "read", "reader": "opus"}]}

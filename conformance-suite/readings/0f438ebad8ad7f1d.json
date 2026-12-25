@@ -4,4 +4,5 @@
   {"id": "zero", "text": "the nonspace characters of a line PLUS 0 overwrite the preceding line", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_35_4-3", "test-digest": "abde85ec9fcb47f4", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "f8dfca2f898b31e8", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "suite14_line_plus_zero_overwrites", "test-digest": "369e3c65f5206238", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"}]}

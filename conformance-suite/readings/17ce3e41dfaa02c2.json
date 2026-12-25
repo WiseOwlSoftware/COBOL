@@ -4,5 +4,11 @@
   {"id": "indirectly", "text": "or indirectly", "observable": "yes", "restricts": "yes"},
   {"id": "external", "text": "unless they are defined as external files in each of the source elements in which they are referenced", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "SR-13_18_27_3-3", "test-digest": "d4b8f9fe2ef0c87e", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "global-absent-file-closed-by-a-contained-program", "test-digest": "667c6cdccc441062", "shows": ["directly"], "how": "read", "reader": "opus"},
-  {"test": "pb1193-rewrite-global-record-local-fd", "test-digest": "86c673867c536ad8", "shows": ["indirectly"], "how": "read", "reader": "opus"}]}
+  {"test": "global_file_closed_by_a_contained_program", "test-digest": "9361222322e25f0c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb1193-rewrite-global-record-local-fd", "test-digest": "ee88c2c443ad0347", "shows": ["indirectly"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1193-rewrite-global-record-local-fd-control", "test-digest": "69062f33c61b75b9", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb7684_release_global_sort_record_contained", "test-digest": "460a81195fc0e150", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rewrite_of_a_record_of_a_global_file_from_a_contained_program", "test-digest": "2a9c8273b821125b", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "write_of_a_record_of_a_global_file_from_a_contained_program", "test-digest": "cbff8598c46ff975", "shows": [], "how": "read", "reader": "sonnet"}]}

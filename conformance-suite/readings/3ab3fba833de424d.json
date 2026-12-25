@@ -1,4 +1,7 @@
 {"rule-digest": "3ab3fba833de424d",
  "parts": [
   {"id": "instance", "text": "a later instance of the same report group is printed unless SUPPRESS is executed again", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "GR-14_9_45_4-2", "test-digest": "2e5154a799733cc5", "shows": ["instance"], "how": "read", "reader": "opus"},
+  {"test": "g2-suppress-in-use-before-reporting", "test-digest": "29db69260c4bf9d0", "shows": ["instance"], "how": "read", "reader": "opus"},
+  {"test": "pb1186_suppress_named_group_85", "test-digest": "48e6acd284052119", "shows": ["instance"], "how": "read", "reader": "opus"}]}

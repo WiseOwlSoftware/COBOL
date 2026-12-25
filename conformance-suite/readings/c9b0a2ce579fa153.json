@@ -2,4 +2,5 @@
  "parts": [
   {"id": "fails", "text": "the WRITE is unsuccessful and the record area is unaffected", "observable": "yes", "restricts": "no"},
   {"id": "status", "text": "the status tells the cause and the invalid key rules apply", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_f16_08", "test-digest": "39166698026b4cc5", "shows": ["fails", "status"], "how": "read", "reader": "sonnet"}]}

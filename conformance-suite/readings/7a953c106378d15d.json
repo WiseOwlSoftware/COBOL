@@ -1,4 +1,10 @@
 {"rule-digest": "7a953c106378d15d",
  "parts": [
   {"id": "first", "text": "the USE statement is chosen by the first exception condition that occurs in the order of evaluation", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "pb3261_sender_first_order", "test-digest": "53aca0b136dec1d9", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "pb370_move_first_condition", "test-digest": "c3de2e74efb595b8", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7243-validate-first-condition-selects", "test-digest": "5798d8389ea58750", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "pb7243-validate-first-condition-when", "test-digest": "dcfdedcef1773637", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "pb7243-validate-resume-next-statement", "test-digest": "affba41d2aa81709", "shows": [], "how": "read", "reader": "opus"}]}

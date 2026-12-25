@@ -6,4 +6,5 @@
   {"id": "bottom", "text": "LINES AT BOTTOM data-name-4 and integer-4", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_18_34_2", "test-digest": "ec168deb43dab369", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "SR-13_18_34_3-1", "test-digest": "afa1b13166ff406b", "shows": ["page", "footing", "top", "bottom"], "how": "read", "reader": "sonnet"}]}
+  {"test": "SR-13_18_34_3-1", "test-digest": "afa1b13166ff406b", "shows": ["page", "footing", "top", "bottom"], "how": "read", "reader": "sonnet"},
+  {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["page", "footing", "top", "bottom"], "how": "read", "reader": "sonnet"}]}

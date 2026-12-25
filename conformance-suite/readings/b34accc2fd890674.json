@@ -2,4 +2,5 @@
  "parts": [
   {"id": "output", "text": "processing proceeds as after OPEN OUTPUT", "observable": "yes", "restricts": "no"},
   {"id": "labels", "text": "the label processing of steps a to c", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.3.4 GR7", "quote": "the labels to be checked in accordance with the implementor's specified conventions for input label checking"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_4_3_4-16", "test-digest": "120b3e1c3c4438a0", "shows": ["output"], "how": "read", "reader": "sonnet"}]}

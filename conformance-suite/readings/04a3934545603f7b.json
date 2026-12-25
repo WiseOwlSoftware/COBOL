@@ -1,4 +1,6 @@
 {"rule-digest": "04a3934545603f7b",
  "parts": [
   {"id": "position", "text": "EXTEND positions after the last record written", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf21_03", "test-digest": "b6f4e84b19fbc8b1", "shows": ["position"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_z02", "test-digest": "31f3e2d35a099787", "shows": ["position"], "how": "read", "reader": "sonnet"}]}

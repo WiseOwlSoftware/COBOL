@@ -2,4 +2,5 @@
  "parts": [
   {"id": "affected", "text": "CLOSE, OPEN and READ set the position and other statements do not", "observable": "yes", "restricts": "no"},
   {"id": "concept", "text": "the indicator is a term of the text and has no meaning in the output and extend modes", "observable": "no", "restricts": "no", "clause": "§1985:VII.1.3.4 p1", "quote": "The file position indicator is a conceptual entity used in this document"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-GR-VII_1_3_4-p1", "test-digest": "f71825a9bed007df", "shows": ["affected"], "how": "read", "reader": "sonnet"}]}

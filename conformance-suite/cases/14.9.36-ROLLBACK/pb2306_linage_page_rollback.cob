@@ -2,7 +2,7 @@
 *> id: pb2306_linage_page_rollback
 *> rules: [GR-14.9.36.4-3, GR-9.1.18.2-p1, GR-13.18.34.4-4, GR-13.18.34.4-7, GR-14.9.51.4-26]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.3-37, A.4.3, A.4.11]
+*> requires: [A.3-6, A.3-37, A.3-37-line, A.4.3, A.4.11]
 *> source-format: free
 *>---
 *> kb/Work PB2306 - a LINAGE file under an APPLY COMMIT clause: a ROLLBACK restores its logical page with its records.

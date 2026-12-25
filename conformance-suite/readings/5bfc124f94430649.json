@@ -1,4 +1,5 @@
 {"rule-digest": "5bfc124f94430649",
  "parts": [
   {"id": "from-kept", "text": "the item named in FROM keeps its content after the WRITE", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "GR-14_9_51_4-9", "test-digest": "bc9d4d325aeae805", "shows": ["from-kept"], "how": "read", "reader": "opus"}]}

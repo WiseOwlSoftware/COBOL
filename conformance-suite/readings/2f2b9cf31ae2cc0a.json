@@ -3,4 +3,8 @@
   {"id": "declared", "text": "The method-name of a method is declared in the METHOD-ID paragraph.", "observable": "yes", "restricts": "no"},
   {"id": "referenced-by", "text": "A method-name may be referenced only by the INVOKE statement, an inline invocation, and the end method marker.", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "method-name-in-a-move-statement", "test-digest": "7ecf58de6a280d9c", "shows": ["referenced-by"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_5_4-p1", "test-digest": "122f9a9947116df7", "shows": ["declared"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5_4-p1-2", "test-digest": "241d67c821a52115", "shows": ["declared"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_6_5-p1", "test-digest": "21910df76c032438", "shows": ["declared"], "how": "read", "reader": "opus"},
+  {"test": "method-name-in-a-move-statement", "test-digest": "7ecf58de6a280d9c", "shows": ["referenced-by"], "how": "read", "reader": "opus"},
+  {"test": "method-name-in-a-move-statement-control", "test-digest": "c79a74bb27d3b76c", "shows": ["declared"], "how": "read", "reader": "opus"}]}

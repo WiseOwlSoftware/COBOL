@@ -1,4 +1,8 @@
 {"rule-digest": "44916a55f3842544",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_6_4-4", "test-digest": "eb869e063e84d98d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_11_3-7-standard", "test-digest": "6526563bfed17ea9", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_2_3-1", "test-digest": "06de5cbda88eb332", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5575_standard_rounded_truncation_is_a_phrase", "test-digest": "89361d31f6314174", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

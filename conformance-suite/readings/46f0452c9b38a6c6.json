@@ -2,4 +2,5 @@
  "parts": [
   {"id": "same", "text": "under SAME RECORD AREA the record stays available as a record of the other files", "observable": "yes", "restricts": "no"},
   {"id": "gone", "text": "otherwise it is no longer available", "observable": "no", "restricts": "no", "clause": "§1985:IX.4.6.4 GR4", "quote": "is no longer available in the record area unless the file-name associated with record-name-1 is specified in a SAME RECORD AREA clause"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["same"], "how": "read", "reader": "sonnet"}]}

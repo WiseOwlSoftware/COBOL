@@ -2,4 +2,5 @@
  "parts": [
   {"id": "prime", "text": "the clause gives the prime record key", "observable": "yes", "restricts": "no"},
   {"id": "unique", "text": "its values are unique in the file", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_f16_05", "test-digest": "67221843b66bc6a7", "shows": ["prime", "unique"], "how": "read", "reader": "sonnet"}]}

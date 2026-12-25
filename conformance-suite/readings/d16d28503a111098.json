@@ -2,4 +2,4 @@
  "parts": [
   {"id": "not-eop", "text": "a successful WRITE without the end-of-page condition executes the NOT END-OF-PAGE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["not-eop"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_linage_end_of_page", "test-digest": "e26e3eda03a45f53", "shows": ["not-eop"], "how": "read", "reader": "opus"}]}

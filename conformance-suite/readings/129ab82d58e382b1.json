@@ -1,4 +1,5 @@
 {"rule-digest": "129ab82d58e382b1",
  "parts": [
   {"id": "format", "text": "the Procedure Division with declaratives and a USE statement is accepted", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-IX_4_1-p1", "test-digest": "9a8db4a484f1d4aa", "shows": ["format"], "how": "read", "reader": "sonnet"}]}

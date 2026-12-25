@@ -2,4 +2,5 @@
  "parts": [
   {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
   {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2014-GR-B_3_1-T1_20", "test-digest": "ba3871b66760b016", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}

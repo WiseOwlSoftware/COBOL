@@ -2,4 +2,6 @@
  "parts": [
   {"id": "returns", "text": "the function ends and control returns", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the RETURNING item is the result", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_8_13_3-8", "test-digest": "7cbe60b02587c511", "shows": ["returns", "value"], "how": "read", "reader": "opus"},
+  {"test": "g2-exit-function-result", "test-digest": "d4509a02cc246c4a", "shows": ["returns", "value"], "how": "read", "reader": "opus"}]}

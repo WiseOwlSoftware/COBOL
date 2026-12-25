@@ -1,4 +1,5 @@
 {"rule-digest": "12561e5c90c62770",
  "parts": [
   {"id": "before", "text": "the record is available in the NOT AT END statement and in the statement after READ", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_f22_01", "test-digest": "055c24ed75d56289", "shows": ["before"], "how": "read", "reader": "sonnet"}]}

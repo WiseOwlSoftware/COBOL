@@ -1,4 +1,7 @@
 {"rule-digest": "98358cc2e1f0ab60",
  "parts": [
   {"id": "success", "text": "a successful statement gives a status whose first digit is 0", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf18_01", "test-digest": "d03b313ea979b956", "shows": ["success"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf18_04", "test-digest": "0e97ee6a5bdf14b7", "shows": ["success"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf18_06", "test-digest": "e9108187a3801b6b", "shows": ["success"], "how": "read", "reader": "sonnet"}]}

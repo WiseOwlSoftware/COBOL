@@ -19,7 +19,7 @@
   {"test": "2002-GR-13_16_62_3-3", "test-digest": "3089eb13e09945c6", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-13_16_8_3-1", "test-digest": "d580cd2ac0807626", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "2002-SR-13_16_53_2-2", "test-digest": "03601702193e8bf0", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "data_description_attributes_in_one_record", "test-digest": "d3bd8cb0e9936e2c", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "data_description_attributes_in_one_record", "test-digest": "e5296e05dba2a857", "shows": ["representation"], "how": "read", "reader": "sonnet"},
   {"test": "g2-any-length-zero-length-by-content", "test-digest": "5c7d0d085181187f", "shows": ["others"], "how": "read", "reader": "sonnet"},
   {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["renames", "condition"], "how": "read", "reader": "sonnet"},
   {"test": "l1_renames_through_thru", "test-digest": "e24d88e3a33aff47", "shows": ["renames"], "how": "read", "reader": "sonnet"},

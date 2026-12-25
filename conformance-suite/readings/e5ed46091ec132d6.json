@@ -1,4 +1,7 @@
 {"rule-digest": "e5ed46091ec132d6",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "2002-GR-14_8_5_3-3", "test-digest": "5c23c110319cf919", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb234_recursive_address_of_static", "test-digest": "d3b01bc9548cf7a0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["rule"], "how": "read", "reader": "opus"}]}

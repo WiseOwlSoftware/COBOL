@@ -8,4 +8,5 @@
   {"test": "2002-SR-13_16_32_2-1", "test-digest": "b1d400f1b8bf42aa", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_34_2-2-2", "test-digest": "85534f66733410d3", "shows": ["integer"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_34_2-2-3", "test-digest": "f382599c4fbe19ff", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "pb524-linage-operand-not-unsigned-integer", "test-digest": "876b03faf3f4b1d7", "shows": ["numeric"], "how": "read", "reader": "opus"}]}

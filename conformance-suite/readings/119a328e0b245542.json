@@ -1,4 +1,5 @@
 {"rule-digest": "119a328e0b245542",
  "parts": [
   {"id": "greatest", "text": "without integer-3 the maximum is the size of the largest record description", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "g85_bf23_01-use-85", "test-digest": "a62c3e89793b6f4b", "shows": ["greatest"], "how": "read", "reader": "sonnet"}]}

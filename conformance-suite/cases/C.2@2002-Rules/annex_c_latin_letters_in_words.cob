@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: annex_c_latin_letters_in_words
-*> rules: [2002-GR-C.2.1-T1.1, 2014-GR-B.3.1-T1.1]
+*> rules: [2002-GR-C.2.1-T1.1, 2014-SR-B.1-p3]
 *> accept: [2002, 2014]
 *> requires: [A.4.6]
 *> source-format: free
@@ -12,8 +12,8 @@
 *> them in a word, some of them as the first and some as the last character of the word. A range has words of its own,
 *> and each item holds the range and the number of the word in it. The basic letters are in 2002-GR-C_2_1-T1_1. An
 *> extended letter is accepted "if it exists in the implementor-defined compile-time coded character set"
-*> (§2002:8.1.2.1 GR4 a); the later editions name the element A.4.6, and so does requires. Each of these characters is
-*> in the row of 2014 too (§2014:B.3.1), whose further ones are in annex_b_latin_letters_in_words_2014.
+*> (§2002:8.1.2.1 GR4 a); 2014 names the element A.4.6, and so does requires. At 2014 the words show that the extended
+*> letters "are permitted in user-defined words" (§2014:B.1); annex_b_latin_letters_in_words_2014 has the row of 2014.
 *> Fails if a character of a range is refused in a word: the program is refused at the line of the range.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. LATINC02.

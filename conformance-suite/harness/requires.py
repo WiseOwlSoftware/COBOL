@@ -38,6 +38,12 @@ like an element's syntax. `A.1-84`, the representation the FORMAT clause produce
 under an entry with no FORMAT clause sees the medium, of which the rules fix the sign alone (§2023:13.18.24.4 GR8, GR10). `A.1-159-page`, the form feed that ends a page, is the author's to state: many programs skip a form feed, or
 end a line at one, and depend on none, and only the expected result shows whether a form feed marks a page.
 
+`A.3-37-line`, the form a line advance has in a printed file, is found the same way: the file has a LINAGE clause or a WRITE statement
+with the ADVANCING phrase, and "If the physical file does not support vertical positioning, the ADVANCING and END-OF-PAGE phrases are
+ignored" (§2023:14.9.51.4 GR25), so what an advance leaves in a file on a disk is the implementor's. It is a name of its own because a
+compiler can promise one form and not the other: GnuCOBOL 4.0 writes a report file as lines and ignores ADVANCING for a record
+sequential file. `A.3-37-page` is the page advance of a WRITE statement (ADVANCING PAGE, no LINAGE clause).
+
 `A.1-129`, the fixed file attributes that OPEN validates, is the author's to state too: a test that reads a file under another code
 set than the one it was written with assumes that the code set is not among them (§2023:14.9.27.4 GR10).
 
@@ -117,6 +123,8 @@ ANNEX: dict[str, dict[str, str]] = {
     "A.3-35": {"85": "p.XVII-95 item 17", "2002": "B.3 item 19", "2014": "A.3 item 29", "2023": "A.3 item 35"},
     "A.3-36": {"85": "p.XVII-95 item 18", "2002": "B.3 item 20", "2014": "A.3 item 30", "2023": "A.3 item 36"},
     "A.3-37": {"85": "p.XVII-95 item 19", "2002": "B.3 item 21", "2014": "A.3 item 31", "2023": "A.3 item 37"},
+    "A.3-37-line": {"85": "p.XVII-95 item 19", "2002": "B.3 item 21", "2014": "A.3 item 31", "2023": "A.3 item 37"},
+    "A.3-37-page": {"85": "p.XVII-95 item 19", "2002": "B.3 item 21", "2014": "A.3 item 31", "2023": "A.3 item 37"},
     "A.3-38": {"2002": "B.3 item 23", "2014": "A.3 item 32", "2023": "A.3 item 38"},
     "A.3-39": {"2002": "B.3 item 25", "2014": "A.3 item 33", "2023": "A.3 item 39"},
     "A.3-40": {"2002": "B.3 item 26", "2014": "A.3 item 34", "2023": "A.3 item 40"},
@@ -141,14 +149,24 @@ ANNEX: dict[str, dict[str, str]] = {
     "A.4.14": {"2014": "A.4.13", "2023": "A.4.14"},
 }
 
-#: The names whose item is the implementor's to define (§2023:A.1, §2014:A.1, §2002:B.1, §1985:p.XVII-87): name -> the form a
+#: The names whose item is the implementor's to define (§2023:A.1, §2014:A.1, §2002:B.1, §1985:p.XVII-87), or whose element
+#: depends on a device that a file on a disk stands for (A.3-37): name -> the form a
 #: test that names it assumes, which is what a profile's claim says of the compiler. An item whose values the standard
 #: enumerates is no such name: `implementor-defined.json` has an expected output for each (§3.3).
 READ_BACK, PAGE_MARK, FORMATTED, CODE_SET = "A.1-159", "A.1-159-page", "A.1-84", "A.1-129"
+LINE_ADVANCE, PAGE_ADVANCE = "A.3-37-line", "A.3-37-page"
 ASSUMED: dict[str, str] = {
     READ_BACK: "a report file is its print lines as text, each line's characters from column 1 and a line end at each line "
                "advance, and a program reads it as a sequential file",
     PAGE_MARK: "a page of a report file ends at a form feed",
+    LINE_ADVANCE: "a file with a LINAGE clause, or that a WRITE statement with the ADVANCING phrase writes, is its records as text with "
+                  "n line ends for an advance of n lines, the lines of the margins of a logical page included; CLOSE writes one line end "
+                  "where the line of the last record is not ended, and nothing for the rest of the page; a line end is LF or CR LF, "
+                  "ordinals 11 and 14 of the native alphanumeric coded character set as in ISO/IEC 646 (ASCII); and a program reads "
+                  "the file as a sequential file",
+    PAGE_ADVANCE: "ADVANCING PAGE of a WRITE statement leaves one form feed in the file, where it has no LINAGE clause: directly before "
+                  "the record for AFTER, directly after it for BEFORE; nothing else writes one, CLOSE included; it is FF, ordinal 13 of "
+                  "the native alphanumeric coded character set as in ISO/IEC 646",
     FORMATTED: "a signed numeric item the FORMAT clause selects is characters on the medium, its sign and then its digits, and a "
                "program reads them under a file description entry with no FORMAT clause",
     CODE_SET: "OPEN does not validate the code set of a file, so a file written under a CODE-SET clause is read under an entry without one",
@@ -372,8 +390,9 @@ def needs(stream: str, edition: str, optional: Mapping[str, Iterable[str]], defi
     defines, `compared` the file the harness compares after the run (`output-file`), `used` what `uses` says of the text where it is known
     (a kept reading holds it)."""
     found = set(uses(stream, defined) if used is None else used)
-    for name, clause in ((READ_BACK, {"REPORT", "REPORTS"}), (FORMATTED, {"FORMAT"})):
-        if _reads_back(_words(stream), clause, compared):
+    words = _words(stream)
+    for name, entries in _assumed_forms(words).items():
+        if _reads_back(words, entries, compared):
             found.add(name)
     if edition == "85" and not _REPORT_WRITER.search(" " + stream + " "):
         found.discard("A.4.11")   # LINAGE is the Sequential I-O module's at 85 (§1985:VII.3.7), Report Writer's from 2014 (§2014:A.4.10)
@@ -495,23 +514,60 @@ def _external_names(words: list[str], select: int) -> set[str]:
     return {_file_name(w) for w in item + given}
 
 
-def _reads_back(words: list[str], clause: set[str], compared: str | None = None) -> bool:
-    """Is a file the program describes with a clause of the words `clause` in its file description entry (REPORT, FORMAT) read as
-    something else: opened INPUT or I-O, or named in the USING phrase of a SORT or MERGE statement, under a file-name of the same
-    physical file whose entry has no such clause, or compared by the harness (`compared`)? An entry goes with the nearest file
+def _assumed_forms(words: list[str]) -> dict[str, set[int]]:
+    """The name of each form that a test which reads the file assumes (`ASSUMED`) -> where the file description entries stand whose
+    files have it: with a REPORT clause; with a FORMAT clause; with a LINAGE clause, or a record of the file in a WRITE statement
+    with the ADVANCING phrase; with such a record, the PAGE phrase and no LINAGE clause. A record-name and a file-name belong to the
+    nearest entry before the statement."""
+    forms: dict[str, set[int]] = {READ_BACK: set(), FORMATTED: set(), LINE_ADVANCE: set(), PAGE_ADVANCE: set()}
+    entries: dict[str, int] = {}                                  # file-name -> its nearest file description entry
+    records: dict[str, int] = {}                                  # record-name -> the entry it is a record of
+    linage: set[int] = set()
+    current: int | None = None                                    # the entry whose record description entries follow
+    for i, w in enumerate(words[:-2]):
+        if w == "FD":
+            entries[words[i + 1]] = current = i
+            clauses = set(_entry_after(words, i))
+            if clauses & {"REPORT", "REPORTS"}:
+                forms[READ_BACK].add(i)
+            if "FORMAT" in clauses:
+                forms[FORMATTED].add(i)
+            if "LINAGE" in clauses:
+                linage.add(i)
+                forms[LINE_ADVANCE].add(i)
+        elif w == "SD" or words[i + 1] in ("SECTION", "DIVISION"):
+            current = None
+        elif current is not None and re.fullmatch(r"<#:0*1>", w):
+            records[words[i + 1]] = current
+        elif w == "WRITE":
+            statement = [*_statement(words, i), "", ""]
+            if "BEFORE" in statement or "AFTER" in statement:
+                of_file = 1 if statement[0] == "FILE" else 2 if statement[1] in ("OF", "IN") else 0
+                entry = entries.get(statement[of_file]) if of_file else records.get(statement[0])
+                if entry is not None:
+                    forms[LINE_ADVANCE].add(entry)
+                    if "PAGE" in statement and entry not in linage:
+                        forms[PAGE_ADVANCE].add(entry)
+    return forms
+
+
+def _reads_back(words: list[str], entries: set[int], compared: str | None = None) -> bool:
+    """Is a file that a file description entry at one of `entries` describes read as something else: opened INPUT or I-O, or
+    named in the USING phrase of a SORT or MERGE statement, under a file-name of the same physical file whose entry is none of
+    them, or compared by the harness (`compared`)? An entry goes with the nearest file
     control entry of its file-name before it, so each program of a compilation group is read by its own."""
-    if clause.isdisjoint(words):
+    if not entries:
         return False
     assigned: dict[str, set[str]] = {}                            # file-name -> its physical file, of the nearest SELECT
-    described: set[str] = set()                                   # the physical files with the clause
-    others: dict[str, set[str]] = {}                              # file-name with no such clause -> its physical files
+    described: set[str] = set()                                   # the physical files of `entries`
+    others: dict[str, set[str]] = {}                              # file-name of any other entry -> its physical files
     read: set[str] = set()                                        # the words that name a file read
     for i, w in enumerate(words[:-2]):
         if w == "SELECT":
             assigned[words[i + 2 if words[i + 1] == "OPTIONAL" else i + 1]] = _external_names(words, i)
         elif w == "FD":
             files = assigned.get(words[i + 1], set())
-            if clause & set(_entry_after(words, i)):
+            if i in entries:
                 described |= files
             else:
                 others.setdefault(words[i + 1], set()).update(files)
@@ -648,11 +704,8 @@ def _in_fd(words: list[str], i: int) -> bool:
 
 def annex_order(name: str) -> tuple[int, int, str]:
     """A.1 items, A.3 elements and A.4 modules, each by its number (the annex's order), then the construct rows by name."""
-    if name.startswith("A.1-"):
-        number, _, part = name[4:].partition("-")
-        return (1, int(number), part)
-    if name.startswith("A.3-"):
-        return (3, int(name[4:]), "")
+    if m := re.fullmatch(r"A\.([13])-(\d+)(?:-([a-z]+))?", name):
+        return (int(m.group(1)), int(m.group(2)), m.group(3) or "")
     if name.startswith("A.4."):
         return (4, int(name.split(".")[2]), "")
     return (5, 0, name)

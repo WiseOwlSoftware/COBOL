@@ -1,0 +1,5 @@
+{"rule-digest": "cb8ab438e6ba6094",
+ "parts": [
+  {"id": "places", "text": "the section stands in a program definition, a function definition and a method definition of a class", "observable": "yes", "restricts": "no"},
+  {"id": "elsewhere", "text": "and in no other definition: not in a factory or an instance definition", "observable": "yes", "restricts": "yes"}],
+ "pairs": []}

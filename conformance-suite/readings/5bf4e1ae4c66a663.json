@@ -3,6 +3,12 @@
   {"id": "sending", "text": "identifier-1 is a numeric data item", "observable": "yes", "restricts": "yes"},
   {"id": "receiving", "text": "identifier-2 is a numeric data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_40_2-2", "test-digest": "48b4deb5224908f9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_44_3-2", "test-digest": "2d0b4dc0ebdd6259", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1-subtract-sr2-format2-minuend-alphanumeric", "test-digest": "6772c569f8792c45", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "l1-subtract-sr2-receiver-numeric-edited", "test-digest": "1d7fae1db58bc916", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "l1-subtract-sr2-sending-alphanumeric", "test-digest": "5195a4abe1c5e35b", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "subtract-operand-refusal-control", "test-digest": "949e8ad1e3b02766", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-add-receiving-alphabetic", "test-digest": "44c62af02691ee84", "shows": ["receiving"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-receiving-alphanumeric", "test-digest": "108fd0f4713206d5", "shows": ["receiving"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-receiving-alphanumeric-edited", "test-digest": "02ccc59368afa167", "shows": ["receiving"], "how": "read", "reader": "opus"},
