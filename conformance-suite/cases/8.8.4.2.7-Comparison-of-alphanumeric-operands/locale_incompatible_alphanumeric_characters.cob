@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: locale_incompatible_alphanumeric_characters
-*> rules: [GR-8.8.4.2.7-p7, 2014-GR-8.8.4.1.1.6.2-p4, 2002-GR-8.8.4.1.1.6.2-p4]
+*> rules: [GR-8.8.4.2.7-p7, 2014-GR-8.8.4.1.1.6.2-p4, 2002-GR-8.8.4.1.1.6.2-p4,
+*>    2014-GR-8.8.4.1.1.6-p2, 2002-GR-8.8.4.1.1.6-p2]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.9, A.4.12]
 *> source-format: free

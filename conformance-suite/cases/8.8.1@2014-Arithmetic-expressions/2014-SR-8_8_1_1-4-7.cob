@@ -1,23 +1,39 @@
       *>--- conformance-case
       *> id: 2014-SR-8_8_1_1-4-7
-      *> rules: [2014-SR-8.8.1.1-4]
+      *> rules: [SR-8.8.1.1-p1, 2014-SR-8.8.1.1-4, 2002-SR-8.8.1.1-4,
+      *>    1985-SR-VI.6.2.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: arithmetic_symbol_pairs_control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.8.1.1 SR4 (Arithmetic expressions). A refusal: the rule
-      *> forbids line 10 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0001 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r7 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The table of the combinations of symbols in arithmetic
+      *> expressions (§1985:VI.6.2.3 SR3, §2002:8.8.1.1 SR4,
+      *> §2014:8.8.1.1 SR4, §2023:8.8.1.1) marks the pair of a left
+      *> parenthesis and the operator * as invalid. It is the only such
+      *> pair of the marked expression.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. T4PB.
+       PROGRAM-ID. A1PRLB.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 A PIC 9 VALUE 2.
-       01 B PIC 9 VALUE 3.
-       01 R PIC S9(4).
+       01  A PIC 9 VALUE 2.
+       01  B PIC 9 VALUE 3.
+       01  R PIC S9(3).
+       01  E PIC +9(3).
        PROCEDURE DIVISION.
-       P1.
-           COMPUTE R = (* A).
-           DISPLAY R
+       MAIN-P.
+           COMPUTE R = A * B
+           MOVE R TO E
+           DISPLAY E
+<<         COMPUTE R = ( * A) * B
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R = - A
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R = A * - B
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R = ((A)) + (B)
+           MOVE R TO E
+           DISPLAY E
            STOP RUN.
