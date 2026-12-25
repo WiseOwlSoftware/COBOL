@@ -7,7 +7,8 @@
   activation and in both directions:
   **(a)** an ANY LENGTH formal parameter of its category and usage takes a slice of any length, constant or not ("its length is considered to match the length of the
   corresponding argument", §2023:14.8.2.3.2 "Additionally" d)), as §2023:9.3.6 match rule 3 e) is read too: the literal reading of its ANY LENGTH item would empty §2023:13.18.2 for
-  methods. An ANY LENGTH argument needs an ANY LENGTH formal parameter, and through a universal reference §2023:14.9.23.4 GR7 c) then raises EC-OO-UNIVERSAL;
+  methods. An argument passed BY CONTENT or BY VALUE matches by the MOVE statement whatever its description, so its exact match (criterion 3, "the same ANY LENGTH … clauses") is read as
+  written: an item without the ANY LENGTH clause is no exact match of an ANY LENGTH formal parameter. An ANY LENGTH argument needs an ANY LENGTH formal parameter, and through a universal reference §2023:14.9.23.4 GR7 c) then raises EC-OO-UNIVERSAL;
   **(b)** an elementary formal parameter of a fixed length takes a slice of that length. Where the length is constant (a literal, or none with a constant leftmost position in an item of a
   fixed length) the compiler decides (COBOL2470, COBOL1688, COBOL0828). A length that is a run-time value is not known when the rule applies (§2023:14.8.1), so the pair is refused and the message says
   so; pass it BY CONTENT or describe the formal parameter with ANY LENGTH. Where the activated element is known only when the statement runs, the evaluated length decides: a universal INVOKE raises
