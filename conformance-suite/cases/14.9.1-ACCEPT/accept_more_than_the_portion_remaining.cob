@@ -12,14 +12,16 @@
       *> transferred data), only the leftmost characters of the
       *> transferred data are stored in the receiving data item (or in
       *> the portion remaining)." The earlier editions say the same.
-      *> X100 has 100 characters and a line of the input 130: the ten
-      *> letters A to J, 13 times. A device that transfers fewer than
-      *> 100 characters at a time fills X100 in several transfers, and
-      *> the last of them may be longer than the portion that remains.
-      *> In every case the last ten characters of X100 are A to J, and
-      *> the item beside it keeps its value.
-      *> Fails if the last transfer is stored whole, or is left out
-      *> because it does not fit.
+      *> X100 has 100 characters. The first line of the input has 80,
+      *> the ten letters A to J 8 times, and every later line 130, the
+      *> letters 13 times. A device whose transfer is a line stores the
+      *> 80 characters and requests more; the second line exceeds the 20
+      *> positions that remain. A device that transfers fewer characters
+      *> at a time fills X100 in more transfers.
+      *> In every case the last twenty characters of X100 are A to J
+      *> twice, and the item beside it keeps its value.
+      *> Fails if a transfer that exceeds the portion remaining is
+      *> stored whole, or is left out because it does not fit.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. M504ACR.
        DATA DIVISION.
@@ -28,11 +30,11 @@
           05 X100 PIC X(100) VALUE ALL ".".
           05 AF PIC X(3) VALUE "XYZ".
        01 R REDEFINES G.
-          05 FILLER PIC X(90).
-          05 LAST-TEN PIC X(10).
+          05 FILLER PIC X(80).
+          05 LAST-TWENTY PIC X(20).
           05 FILLER PIC X(3).
        PROCEDURE DIVISION.
        MAIN-P.
            ACCEPT X100
-           DISPLAY "[" LAST-TEN "][" AF "]"
+           DISPLAY "[" LAST-TWENTY "][" AF "]"
            STOP RUN.
