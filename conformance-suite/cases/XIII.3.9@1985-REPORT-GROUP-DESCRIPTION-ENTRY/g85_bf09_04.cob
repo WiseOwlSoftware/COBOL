@@ -20,7 +20,8 @@
       *>     of the sum counter"
       *> DERIVATION. DE-1 writes LINE before TYPE; its items write
       *> SOURCE or VALUE before PICTURE and COLUMN: lines "3 X" and "4
-      *> X" (SR2 pins these). CF-F has two format 2 entries named LN1
+      *> X" (SR2 pins these); the unnamed format 2 entry of CF-F writes
+      *> USAGE before LINE. CF-F has two format 2 entries named LN1
       *> and LN2 and one unnamed format 2 entry (SR7: optional). Each
       *> named entry holds a sum counter T; T IN LN1 and T IN LN2 are
       *> told apart only by the format 2 names (SR7 pins lines 1-2). T
@@ -63,7 +64,7 @@
        01  CF-F TYPE CONTROL FOOTING FINAL.
            05  LN1 LINE PLUS 1.
                10  T COLUMN 1 PIC 99 SUM WS-K.
-           05  LINE PLUS 1.
+           05  USAGE IS DISPLAY LINE PLUS 1.
                10  COLUMN 1 PIC XX VALUE "ZZ".
            05  LN2 LINE PLUS 1.
                10  T SUM WS-K WS-J PIC 999 COLUMN 1.

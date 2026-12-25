@@ -13,6 +13,9 @@
       *> Line 2 fails if the size of W-ALNUM (5, trailing spaces) is not
       *> used; line 3 fails if the group is not taken as alphanumeric; a
       *> refusal of any argument fails the case.
+      *> W-ED is numeric edited, a category of the class alphanumeric:
+      *> its three characters " 12" are reversed. Line 5 fails if it is
+      *> refused as numeric or if its unedited value is taken.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85F3301.
        DATA DIVISION.
@@ -22,10 +25,13 @@
        01 W-GRP.
           05 W-G1 PIC X(2) VALUE "PQ".
           05 W-G2 PIC 9(2) VALUE 12.
+       01 W-ED PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY "[" FUNCTION REVERSE (W-ALPHA) "]".
            DISPLAY "[" FUNCTION REVERSE (W-ALNUM) "]".
            DISPLAY "[" FUNCTION REVERSE (W-GRP) "]".
            DISPLAY "[" FUNCTION REVERSE ("LIT") "]".
+           MOVE 12 TO W-ED.
+           DISPLAY "[" FUNCTION REVERSE (W-ED) "]".
            STOP RUN.

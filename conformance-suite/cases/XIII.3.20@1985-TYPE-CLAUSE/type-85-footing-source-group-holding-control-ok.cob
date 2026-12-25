@@ -12,6 +12,10 @@
       *> control item and a part of the item, and the control heading a
       *> redefinition of it. Fails if the rule is applied to a detail
       *> or a control heading too.
+      *> The report footing prints the control item itself: "In page
+      *> heading and page footing report groups, SOURCE clauses and USE
+      *> statements must not reference control data-names" does not name
+      *> it. Fails if that sentence is applied to a report footing.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TYGRP-C.
        ENVIRONMENT DIVISION.
@@ -55,6 +59,7 @@
        01  RFG TYPE IS REPORT FOOTING.
            05  LINE PLUS 1.
                10  COLUMN 1 PIC XX SOURCE WS-OTHER.
+               10  COLUMN 4 PIC XX SOURCE WS-KEY.
        PROCEDURE DIVISION.
        MAIN-S SECTION.
        MAIN-P.
