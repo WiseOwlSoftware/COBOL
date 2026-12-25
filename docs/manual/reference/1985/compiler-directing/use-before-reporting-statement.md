@@ -87,6 +87,10 @@ If no qualifying declarative is found, none is executed.
 ## WiseOwl COBOL specifics
 
 <!-- generated:specifics -->
+The conformance statement records these entries for this entry's COBOL-85 rules:
+
+- **D-RW-PERFORMED-CONTROL-STORE** (determination): a store into a control data item that a PERFORM of a USE BEFORE REPORTING procedure reaches is compiled and warned of, COBOL9760
+
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
 
 - **D-DECLREF** (determination): the declaratives reference boundary: an SR4 violation is an error, an SR3 violation is a warning
@@ -235,7 +239,7 @@ TOTAL  400  AVG 133
 ## Proven by
 
 <!-- generated:proven-by -->
-43 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.49-USE/pb365_report_group_qualified_85`
 - `conformance-suite/cases/X.5.6@1985-USE-BEFORE-REPORTING-STATEMENT/1985-SR-X_5_6_3-1`
@@ -255,7 +259,6 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5885-read-control-record-area-85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb5890_corresponding_initialize_keep_control_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb7034_use_before_reporting_and_suppress_85`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_control_item_altered_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/pb9230_performed_other_item_altered_85`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-after-a-paragraph-name`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-after-a-paragraph-name-ok`
@@ -263,8 +266,6 @@ TOTAL  400  AVG 133
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-alters-control-item-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-data-item`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-data-item-ok`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-entry-within-group`
-- `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-entry-within-group-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-group-twice`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-group-twice-ok`
 - `conformance-suite/cases/XIII.4.9@1985-USE-BEFORE-REPORTING-STATEMENT/use-before-reporting-85-not-a-sentence-by-itself`

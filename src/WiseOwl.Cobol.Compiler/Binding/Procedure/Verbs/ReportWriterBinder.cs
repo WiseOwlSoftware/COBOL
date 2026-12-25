@@ -720,10 +720,9 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
     }
 
     /// <summary>COBOL9760, the advisory for a store into a control data item in the range of a PERFORM of a USE BEFORE REPORTING procedure
-    /// (<see cref="ProcedureReach.PerformedBeforeReporting"/>). The store is legal at every edition: SR11 is about the statements of the
-    /// procedure, and where the standard means the range of a PERFORM too it says so (§1985:XIII.4.9.3 SR3, second sentence, of GENERATE,
-    /// INITIATE and TERMINATE; SR4 has no such sentence). Reported once per PERFORM, at the PERFORM. Asked once per unit, after its
-    /// procedures are bound.</summary>
+    /// (<see cref="ProcedureReach.PerformedBeforeReporting"/>). The standard forbids the procedure to alter the item and does not say whether
+    /// a performed statement counts (docs/CONFORMANCE.md D-RW-PERFORMED-CONTROL-STORE), so the program compiles with the warning. Reported
+    /// once per PERFORM, at the PERFORM. Asked once per unit, after its procedures are bound.</summary>
     public void WarnOfPerformedControlDataStores(IReadOnlyList<BoundParagraph> paragraphs)
     {
         if (ctx.Table.Declaratives.Count == 0) return;
@@ -737,7 +736,8 @@ internal sealed class ReportWriterBinder(BinderContext ctx, StatementBinder host
                 ctx.Edition.Warning(DiagnosticCatalog.BeforeReportingPerformAltersControl,
                     $"the performed range changes the control data item '{hit.DisplayName}' (paragraph '{paragraph.CobolName}'), and the "
                     + $"PERFORM is in USE BEFORE REPORTING declarative section '{section.SectionName}': the next GENERATE statement tests the changed "
-                    + $"value for a control break. The store is legal in a performed procedure; written in the section itself it is refused — {ControlDataStoreRule()}");
+                    + "value for a control break. The standard forbids the procedure to alter the item and does not say whether a performed "
+                    + $"statement counts; written in the section itself the store is refused — {ControlDataStoreRule()}");
                 break;
             }
     }
