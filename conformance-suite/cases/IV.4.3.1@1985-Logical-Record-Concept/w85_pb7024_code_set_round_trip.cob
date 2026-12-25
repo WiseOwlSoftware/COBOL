@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_pb7024_code_set_round_trip
-      *> rules: [1985-GR-IV.4.3.1.2-p6]
+      *> rules: [1985-GR-IV.4.3.1.2-p6, 1985-SR-VI.5.12.3-3]
       *> accept: [85]
       *> requires: [A.3-27]
       *> source-format: fixed

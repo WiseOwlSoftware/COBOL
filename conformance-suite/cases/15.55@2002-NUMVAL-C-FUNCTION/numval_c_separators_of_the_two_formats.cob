@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: numval_c_separators_of_the_two_formats
-*> rules: [2002-AR-15.55.2-5, 2014-AR-15.63.2-5, AR-15.68.3-4]
+*> rules: [2002-AR-15.55.2-5, 2014-AR-15.63.2-5, AR-15.68.3-4,
+*>    2002-RV-15.55.3-2, RV-15.68.4-3]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

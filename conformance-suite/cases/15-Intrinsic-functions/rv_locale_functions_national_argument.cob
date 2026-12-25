@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: rv_locale_functions_national_argument
-      *> rules: [RV-15.52.1-p2, RV-15.53.1-p2]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.52.1-p2, RV-15.53.1-p2, 2002-RV-15.41-p2,
+      *>    2002-RV-15.42-p2, 2014-RV-15.49-p2]
+      *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
       *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb810_read_46_takes_no_at_end-indexed-use-85
-      *> rules: [1985-GR-IX.4.5.4-4, 1985-GR-IX.1.3.4-L2.5]
+      *> rules: [1985-GR-IX.4.5.4-4, 1985-GR-IX.1.3.4-L2.5,
+      *>    1985-GR-IX.4.5.4-12]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-sign-class-numeric-shapes
-      *> rules: [2002-AR-15.66.2-1]
+      *> rules: [2002-AR-15.66.2-1, 2002-RV-15.66.3-1]
       *> accept: [2002]
       *> requires: [A.3-23, communication-facility-removed-2014]
       *> source-format: fixed

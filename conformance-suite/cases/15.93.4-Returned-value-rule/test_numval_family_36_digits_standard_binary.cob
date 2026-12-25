@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: test_numval_family_36_digits_standard_binary
-*> rules: [RV-15.93.4-1, RV-15.94.4-1, RV-15.95.4-1]
-*> accept: {from: 2023}
+*> rules: [RV-15.93.4-1, RV-15.94.4-1, RV-15.95.4-1, 2014-RV-15.86.3-1,
+*>    2014-RV-15.87.3-1, 2014-RV-15.88.3-1]
+*> accept: {from: 2014}
 *> requires: [A.3-2]
 *> source-format: free
 *>---

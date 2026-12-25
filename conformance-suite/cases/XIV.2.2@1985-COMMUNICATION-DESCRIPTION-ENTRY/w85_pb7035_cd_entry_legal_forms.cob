@@ -7,7 +7,7 @@
       *>    1985-SR-XIV.2.2.3-12, 1985-SR-XIV.2.2.3-15,
       *>    1985-FMT-XIV.2.2.2, 1985-SR-XIV.2.1.1-p1,
       *>    1985-SR-XIV.2.1.2-p2, 1985-GR-VI.5.3.4-3,
-      *>    1985-GR-VI.5.7.4-3]
+      *>    1985-GR-VI.5.7.4-3, 1985-FMT-IV.6.3.2.2.1]
       *> accept: [85]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed

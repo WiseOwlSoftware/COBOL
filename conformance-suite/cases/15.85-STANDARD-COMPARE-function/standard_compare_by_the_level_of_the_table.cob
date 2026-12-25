@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: standard_compare_by_the_level_of_the_table
 *> rules: [FMT-15.85.2, RV-15.85.4-1, RV-15.85.4-4, RV-15.85.4-5,
-*>    2014-RV-15.79.3-4, 2002-RV-15.69.3-4, 2002-RV-15.69.3-5]
+*>    2014-RV-15.79.3-4, 2002-RV-15.69.3-4, 2002-RV-15.69.3-5,
+*>    2014-AR-15.79.2-4, AR-15.85.3-4]
 *> accept: {from: 2002}
 *> requires: [A.3-25, A.4.9]
 *> source-format: free

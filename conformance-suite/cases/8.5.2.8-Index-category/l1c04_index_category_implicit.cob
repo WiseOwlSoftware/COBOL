@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c04_index_category_implicit
-      *> rules: [GR-8.5.2.8-1, 2014-GR-8.5.2.7-1]
+      *> rules: [GR-8.5.2.8-1, 2014-GR-8.5.2.7-1, 1985-SR-VI.5.3.3-3,
+      *>    1985-SR-VI.5.9.3-5]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

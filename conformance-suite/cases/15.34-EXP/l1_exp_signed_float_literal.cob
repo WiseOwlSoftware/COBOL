@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: l1_exp_signed_float_literal
 *> rules: [FMT-15.34.2, RV-15.34.1-p1, RV-15.35.1-p1,
-*>    2002-RV-15.5-T22.24, RV-15.6-T21.28]
+*>    2002-RV-15.5-T22.24, RV-15.6-T21.28, 2002-RV-15.29-p1,
+*>    2002-RV-15.29.3-1]
 *> accept: [2002, 2023]
 *> source-format: free
 *>---

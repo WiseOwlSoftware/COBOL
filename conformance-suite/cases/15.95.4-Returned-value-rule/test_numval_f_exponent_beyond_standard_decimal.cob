@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: test_numval_f_exponent_beyond_standard_decimal
-*> rules: [RV-15.95.4-1]
-*> accept: {from: 2023}
+*> rules: [RV-15.95.4-1, 2014-RV-15.88.3-1]
+*> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free
 *>---

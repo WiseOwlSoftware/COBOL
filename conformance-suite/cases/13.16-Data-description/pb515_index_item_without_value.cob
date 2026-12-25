@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb515_index_item_without_value
-      *> rules: [SR-13.16.3-10]
+      *> rules: [SR-13.16.3-10, 1985-SR-VI.5.3.3-3, 1985-SR-VI.5.9.3-5]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

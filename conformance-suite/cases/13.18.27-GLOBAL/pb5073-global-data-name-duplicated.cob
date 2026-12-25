@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5073-global-data-name-duplicated
       *> rules: [SR-13.18.27.3-1, 2014-SR-8.4.1-p3, SR-8.4.2.1-p3,
-      *>    1985-SR-IV.4.3.8.1-p2]
+      *>    1985-SR-IV.4.3.8.1-p2, 1985-SR-X.4.6.3-2]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85, 2014, 2023]}
       *> control: pb5073-global-data-name-duplicated-control

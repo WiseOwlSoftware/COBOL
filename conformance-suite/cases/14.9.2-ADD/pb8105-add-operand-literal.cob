@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb8105-add-operand-literal
       *> rules: [1985-SR-VI.6.6.3-2, 2002-SR-14.8.2.2-3,
-      *>    2014-SR-14.9.2.2-3, SR-14.9.2.3-3]
+      *>    2014-SR-14.9.2.2-3, SR-14.9.2.3-3, 1985-SR-IV.4.2.2.2.2-3]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb8105-add-operand-literal-ok
       *> source-format: fixed

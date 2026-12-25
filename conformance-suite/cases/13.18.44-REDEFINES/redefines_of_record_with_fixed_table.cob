@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: redefines_of_record_with_fixed_table
       *> rules: [SR-13.18.44.3-5, 2014-SR-13.18.44.2-5,
-      *>    2002-SR-13.16.42.2-6]
+      *>    2002-SR-13.16.42.2-6, 1985-SR-VI.5.10.3-5]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

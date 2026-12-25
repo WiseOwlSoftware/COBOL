@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-rel-read-next-after-invalid-key
-      *> rules: [1985-GR-VIII.1.3.4-L2.5]
+      *> rules: [1985-GR-VIII.1.3.4-L2.5, 1985-GR-III.2-p108,
+      *>    1985-GR-VIII.4.5.4-12]
       *> accept: [85]
       *> source-format: fixed
       *>---

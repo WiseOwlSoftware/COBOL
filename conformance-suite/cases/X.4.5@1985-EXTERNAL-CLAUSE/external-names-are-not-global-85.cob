@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: external-names-are-not-global-85
       *> rules: [1985-GR-X.4.5.4-3, 1985-GR-X.1.3.4-p4,
-      *>    1985-GR-X.4.2.1-p1, 1985-SR-IV.4.3.8.1-p2]
+      *>    1985-GR-X.4.2.1-p1, 1985-SR-IV.4.3.8.1-p2,
+      *>    1985-GR-X.1.3.6-1, 1985-GR-X.1.3.7-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

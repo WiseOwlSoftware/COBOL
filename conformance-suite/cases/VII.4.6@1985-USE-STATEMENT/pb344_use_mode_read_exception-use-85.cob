@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb344_use_mode_read_exception-use-85
-      *> rules: [1985-GR-VII.4.6.4-5]
+      *> rules: [1985-GR-VII.4.6.4-5, 1985-SR-VII.4.4.3-2]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---

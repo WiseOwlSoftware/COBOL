@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: e85-open-absent-file-i-o-extend
       *> rules: [1985-GR-VII.1.3.5-L2.3, 1985-GR-VII.4.3.4-1,
-      *>     1985-GR-IX.1.3.4-L2.4, 1985-GR-IX.4.4.4-1]
+      *>     1985-GR-IX.1.3.4-L2.4, 1985-GR-IX.4.4.4-1,
+      *>    1985-GR-VII.2.3.4-2, 1985-GR-IX.2.3.4-4]
       *> accept: [85]
       *> requires: [A.3-32, A.3-34]
       *> source-format: fixed
