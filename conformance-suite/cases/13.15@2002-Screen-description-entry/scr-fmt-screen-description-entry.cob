@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-screen-description-entry.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.1, the general formats of the screen description entry. Format 1 (group): the groups of S-GROUPS
 *> write, between them, a screen-name, FILLER and no entry-name; IS GLOBAL; LINE and COLUMN with NUMBER IS and

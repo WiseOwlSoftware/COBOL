@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: scr-sr-to-a-report-counter
 *> rules: [2002-SR-13.16.54.2-2, 2014-SR-13.18.56.2-2, SR-13.18.56.3-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-to-a-report-counter-control
+*> requires: [A.4.2, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.54.2 SR2: "Identifier-1 shall be defined in the file, working-storage, local-storage, or linkage
 *> section." A refusal: the TO clause names PAGE-COUNTER, the page counter of the report RR: an unsigned integer data
@@ -28,7 +30,7 @@ RD  RR PAGE LIMIT IS 60 LINES.
     05  COLUMN 1 PIC 9(3) SOURCE WS-A.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN 1 PIC 9(3) TO PAGE-COUNTER.
+    05  LINE 1 COLUMN 1 PIC 9(3) TO PAGE-COUNTER. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

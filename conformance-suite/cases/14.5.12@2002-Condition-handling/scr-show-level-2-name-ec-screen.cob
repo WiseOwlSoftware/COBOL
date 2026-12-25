@@ -5,7 +5,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.2, A.3-46]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.5.12.1 p5: "Exception-names are organized into a hierarchy of three levels for purposes of enabling
 *> checking, selecting a declarative, and reporting the exception that occurred." EC-SCREEN is one of the level-2 names

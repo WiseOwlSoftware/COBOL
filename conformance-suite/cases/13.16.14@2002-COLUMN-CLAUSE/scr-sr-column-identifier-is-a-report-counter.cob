@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: scr-sr-column-identifier-is-a-report-counter
 *> rules: [2002-SR-13.16.14.2-12, 2014-SR-13.18.14.2-12, SR-13.18.14.3-12]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-column-identifier-is-a-report-counter-control
+*> requires: [A.4.2, A.4.11]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.14.2 SR12: "Identifier-1 shall be described in the file, working-storage, local-storage, or linkage
 *> section as an elementary unsigned integer data item." A refusal: the identifier of the COLUMN clause is
@@ -29,7 +31,7 @@ RD  RR PAGE LIMIT IS 60 LINES.
     05  COLUMN 1 PIC 9(3) SOURCE WS-A.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN PAGE-COUNTER VALUE "A".
+    05  LINE 1 COLUMN PAGE-COUNTER VALUE "A". *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

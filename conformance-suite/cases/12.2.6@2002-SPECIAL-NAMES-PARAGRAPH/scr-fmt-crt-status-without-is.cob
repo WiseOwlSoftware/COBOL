@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-fmt-crt-status-without-is.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:12.2.6.1, the CRT STATUS clause of the SPECIAL-NAMES paragraph without the optional word IS. The clause
 *> acts: the key X and the enter key are a normal termination of the ACCEPT, so the data item the clause names

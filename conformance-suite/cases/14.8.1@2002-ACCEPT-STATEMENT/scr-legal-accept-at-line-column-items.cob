@@ -5,7 +5,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-accept-at-line-column-items.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:14.8.1.2 SR5: "Identifier-3 and identifier-4 shall be unsigned integer data items." The legal side: unsigned
 *> integer items in the LINE phrase and in the COLUMN phrase of four ACCEPT statements: an item of three digits with

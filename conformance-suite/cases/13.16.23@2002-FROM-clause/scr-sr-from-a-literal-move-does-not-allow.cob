@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: scr-sr-from-a-literal-move-does-not-allow
 *> rules: [2002-SR-13.16.23.2-2, 2014-SR-13.18.25.2-2, SR-13.18.25.3-2]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: scr-sr-from-a-literal-move-does-not-allow-control
+*> requires: [A.4.2]
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.16.23.2 SR2: "The category of identifier-1 and literal-1 shall be a permissible category as a sending
 *> operand in a MOVE statement where the receiving operand has the same PICTURE clause as the subject of the entry." A
@@ -14,7 +16,7 @@ PROGRAM-ID. SRX066.
 DATA DIVISION.
 SCREEN SECTION.
 01  SCR.
-    05  LINE 1 COLUMN 1 PIC X(3) FROM 1.5.
+    05  LINE 1 COLUMN 1 PIC X(3) FROM 1.5. *> <<
 PROCEDURE DIVISION.
 MAIN-PARA.
     DISPLAY "ACCEPTED"

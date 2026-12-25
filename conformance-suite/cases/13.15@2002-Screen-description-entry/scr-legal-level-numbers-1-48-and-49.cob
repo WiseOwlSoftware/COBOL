@@ -6,7 +6,6 @@
 *> requires: [A.4.2]
 *> stdin: scr-legal-level-numbers-1-48-and-49.in
 *> source-format: free
-*> portable: unverified
 *>---
 *> §2002:13.15.2 SR3, of a group screen item: "Level-number shall be a number from 1 through 48." §2002:13.16.31.2
 *> SR6: "Screen description entries shall have level-numbers 1 through 49." The legal side: the two ends of each

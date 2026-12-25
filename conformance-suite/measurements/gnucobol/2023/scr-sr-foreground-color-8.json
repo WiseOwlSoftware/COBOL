@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 13.16.21@2002-FOREGROUND-COLOR-clause", "cause": "gnucobol-nonconformance", "citation": "§2023:13.18.23.3 SR2", "defects": ["PB9901"]}
