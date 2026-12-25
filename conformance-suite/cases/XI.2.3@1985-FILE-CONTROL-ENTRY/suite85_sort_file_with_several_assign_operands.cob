@@ -6,15 +6,16 @@
       *>---
       *> §1985:XI.2.3.2: SELECT file-name-1 ASSIGN TO
       *> {implementor-name-1 | literal-1} ... : the ellipsis permits
-      *> several operands. SF has two literals and is sorted: 1, 2, 3.
-      *> A compiler that takes one operand alone does not translate
-      *> the program.
+      *> several operands. The word TO is not underlined, so it may be
+      *> left out. SF has two literals and no TO, and it is sorted: 1,
+      *> 2, 3. A compiler that takes one operand alone, or asks for the
+      *> word TO, does not translate the program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S85SAS.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT SF ASSIGN TO "s85sas1.tmp" "s85sas2.tmp".
+           SELECT SF ASSIGN "s85sas1.tmp" "s85sas2.tmp".
        DATA DIVISION.
        FILE SECTION.
        SD  SF.

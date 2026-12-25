@@ -7,11 +7,13 @@
       *> requires: [A.3-40]
       *> source-format: fixed
       *>---
-      *> §2014:12.4.4.5.2 SR5 (ALTERNATE RECORD KEY clause). A refusal:
-      *> the rule forbids line 10 of the program below, and WiseOwl
-      *> refuses it at 2014 with COBOL0863 there; a compiler that
-      *> accepts it fails. Placed from written and run by inventory-2014
-      *> r9 by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:12.4.5.6.3 SR5 (§2014:12.4.4.5.2 SR5 and §2002:12.3.4.5.2
+      *> SR5 the same): "If the indexed file contains variable-length
+      *> records, each data-name-1 and data-name-2 shall be contained
+      *> within the first x bytes of the record, where x equals the
+      *> minimum record size specified for the file." The minimum is 8.
+      *> B, bytes 4 to 6, is inside; C, bytes 7 to 9, begins inside and
+      *> ends outside.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. A5D.
        ENVIRONMENT DIVISION.
@@ -25,7 +27,7 @@
                FILE STATUS IS FS.
        DATA DIVISION.
        FILE SECTION.
-       FD F RECORD IS VARYING IN SIZE FROM 6 TO 12 CHARACTERS.
+       FD F RECORD IS VARYING IN SIZE FROM 8 TO 12 CHARACTERS.
        01 R.
           05 K PIC X(3).
           05 B PIC X(3).
