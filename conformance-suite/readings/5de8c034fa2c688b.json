@@ -1,7 +1,8 @@
 {"rule-digest": "5de8c034fa2c688b",
  "parts": [
-  {"id": "automatic", "text": "Data items in the local-storage section are automatic data", "observable": "yes", "restricts": "no"}],
+  {"id": "automatic", "text": "Data items in the local-storage section are automatic data", "observable": "yes", "restricts": "no"},
+  {"id": "instance", "text": "an item of its own for each active instance of a recursive program", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_6_4-1", "test-digest": "e9772f00f059adb9", "shows": ["automatic"], "how": "read", "reader": "opus"},
-  {"test": "automatic_data_and_based_items", "test-digest": "b0c8e78f649c3e42", "shows": ["automatic"], "how": "read", "reader": "opus"},
-  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["automatic"], "how": "read", "reader": "opus"}]}
+  {"test": "automatic_data_and_based_items", "test-digest": "b0c8e78f649c3e42", "shows": ["automatic", "instance"], "how": "read", "reader": "opus"},
+  {"test": "recursive_ws", "test-digest": "5bfdd90c5edf5dad", "shows": ["automatic", "instance"], "how": "read", "reader": "opus"}]}

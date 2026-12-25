@@ -4,7 +4,9 @@
   {"id": "order", "text": "specified in the order of a subscripted reference to the subject of the entry", "observable": "yes", "restricts": "no"},
   {"id": "maximum", "text": "a subscript-2 greater than the maximum number of occurrences of its OCCURS clause is refused", "observable": "yes", "restricts": "yes"},
   {"id": "successive", "text": "a subscript-2 of an element before that of subscript-1 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "same", "text": "a subscript-2 of the same occurrence is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "same", "text": "a subscript-2 of the same occurrence is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "more-subscripts-in-to-than-occurs-clauses", "text": "more subscripts in TO than OCCURS clauses", "observable": "yes", "restricts": "yes"},
+  {"id": "a-second-subscript-of-to-above-its-own-maximum", "text": "a second subscript of TO above its own maximum", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-value-cd-record-table", "test-digest": "75ce440cc119bfde", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "g2-value-cd-record-table-ws", "test-digest": "bf3009eadfd92621", "shows": ["order"], "how": "read", "reader": "opus"},
@@ -14,6 +16,9 @@
   {"test": "g2-value-sr17-count-ws-ok", "test-digest": "728dda833b935a7d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-value-sr17-max-ws", "test-digest": "a93a47284ebc7f48", "shows": ["maximum"], "how": "read", "reader": "opus"},
   {"test": "g2-value-sr17-max-ws-ok", "test-digest": "6a78f3f54dd0a09c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2-value-ws-float-table", "test-digest": "28c8c05562b4a31b", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-ws-float-table", "test-digest": "6c95caa1aebb7eec", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb780_constant_names_literal_operands", "test-digest": "fc677e7fb9ecae7a", "shows": ["same"], "how": "read", "reader": "opus"},
-  {"test": "pb7991_table_value_above_expected_capacity", "test-digest": "09995559f5b73580", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7991_table_value_above_expected_capacity", "test-digest": "09995559f5b73580", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "table-value-subscripts-of-each-level-ok", "test-digest": "ca7e71d69fba6da0", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "table-value-to-second-subscript-too-large", "test-digest": "359d7ac226cde776", "shows": ["a-second-subscript-of-to-above-its-own-maximum"], "how": "read", "reader": "opus"},
+  {"test": "table-value-to-too-many-subscripts", "test-digest": "2852b09d6ec3c350", "shows": ["more-subscripts-in-to-than-occurs-clauses"], "how": "read", "reader": "opus"}]}

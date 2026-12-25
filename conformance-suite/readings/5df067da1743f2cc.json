@@ -1,6 +1,10 @@
 {"rule-digest": "5df067da1743f2cc",
  "parts": [
-  {"id": "absent", "text": "after OPEN INPUT of an absent optional file the first READ gives at end, and START the invalid key condition", "observable": "yes", "restricts": "no"}],
+  {"id": "absent", "text": "after OPEN INPUT of an absent optional file the first READ gives at end, and START the invalid key condition", "observable": "yes", "restricts": "no"},
+  {"id": "present", "text": "an optional file which is present gives its first record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["absent"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_l1_open_optional_input_absent", "test-digest": "a8dd6b4cdf0fab79", "shows": ["absent"], "how": "read", "reader": "sonnet", "places": 2}]}
+  {"test": "g85_f19_02", "test-digest": "dd7bc87cafd59e22", "shows": ["present"], "how": "read", "reader": "opus"},
+  {"test": "g85_f19_03", "test-digest": "f90c1d4658bcca59", "shows": ["present"], "how": "read", "reader": "opus"},
+  {"test": "g85_f19_04", "test-digest": "1d497dc7851ad034", "shows": ["present"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_sequential_statements_85", "test-digest": "e8be07b10ff103d9", "shows": ["absent"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1_open_optional_input_absent", "test-digest": "a8dd6b4cdf0fab79", "shows": ["absent"], "how": "read", "reader": "opus", "places": 2}]}

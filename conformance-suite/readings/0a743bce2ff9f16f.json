@@ -1,12 +1,13 @@
 {"rule-digest": "0a743bce2ff9f16f",
  "parts": [
-  {"id": "rule", "text": "a by-reference formal occupies the argument's storage", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a by-reference formal occupies the argument's storage", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: the formal parameter occupies the storage of the argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_1_3-11-3", "test-digest": "66cb54d1f652dc0a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-GR-14_1_3-8", "test-digest": "00e33724de4f619f", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "call_by_reference_formal_passed_on", "test-digest": "9028b9b1fed196d1", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-pd-byref-same-storage", "test-digest": "72f0f0c42286d492", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3227_contained_own_name_shares_storage", "test-digest": "0d955d23337b1b90", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb3227_format2_keywordless_shares_storage", "test-digest": "dd15d87655820c30", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8257_one_storage_area_every_activation", "test-digest": "7c25df1fc953ad94", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "udf_arg_order", "test-digest": "20382d90dfe80d90", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_1_3-11-3", "test-digest": "66cb54d1f652dc0a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_1_3-8", "test-digest": "00e33724de4f619f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "call_by_reference_formal_passed_on", "test-digest": "9028b9b1fed196d1", "shows": ["rule", "format-1"], "how": "read", "reader": "sonnet"},
+  {"test": "g2-pd-byref-same-storage", "test-digest": "72f0f0c42286d492", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3227_contained_own_name_shares_storage", "test-digest": "0d955d23337b1b90", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3227_format2_keywordless_shares_storage", "test-digest": "dd15d87655820c30", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb8257_one_storage_area_every_activation", "test-digest": "7c25df1fc953ad94", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "udf_arg_order", "test-digest": "20382d90dfe80d90", "shows": ["rule"], "how": "read", "reader": "opus"}]}

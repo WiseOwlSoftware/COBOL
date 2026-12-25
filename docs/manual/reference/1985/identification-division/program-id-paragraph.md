@@ -156,7 +156,7 @@ STARTS 1
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+22 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/11.10-PROGRAM-ID/l1c21-common-outermost-program`
 - `conformance-suite/cases/11.10-PROGRAM-ID/l1c21-common-outermost-program-control`
@@ -170,6 +170,8 @@ STARTS 1
 - `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/1985-SR-VI_3_3_3-1`
 - `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/1985-SR-VI_3_3_3-1-control`
 - `conformance-suite/cases/VI.3.3@1985-PROGRAM-ID-PARAGRAPH/pb7029-program-name-user-defined-word-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/pb5924-same-name-nested-programs-85`
+- `conformance-suite/cases/X.1.3.8@1985-Scope-of-Names/same-name-twice-in-one-program-85`
 - `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-GR-X_1_3_4-p8`
 - `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/1985-FMT-X_3_1_2`
 - `conformance-suite/cases/X.3.1@1985-PROGRAM-ID-PARAGRAPH-AND-NESTED-SOURCE/1985-GR-X_3_1_4-1`

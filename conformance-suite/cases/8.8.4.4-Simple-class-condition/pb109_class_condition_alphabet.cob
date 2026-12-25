@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: pb109_class_condition_alphabet
-*> rules: [GR-8.8.4.4.4-3, DOC-A.1-187, 2014-GR-8.8.4.1.3.3-3,
-*>    2014-DOC-A.1-167, FMT-8.8.4.4.2]
-*> accept: {from: 2014}
+*> rules: [GR-8.8.4.4.4-3, DOC-A.1-187, 2014-GR-8.8.4.1.3.3-3, 2014-DOC-A.1-167, FMT-8.8.4.4.2,
+*>    2002-GR-8.8.4.1.3.3-2]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> ISO 8.8.4.4.4 GR3 a (kb/Work PB109 - it was a loud staged value): "If alphabet-name-1 is specified, the
@@ -16,6 +16,8 @@
       *> What each line proves:
       *>   STD-ASCII=yes  - "Hi!" is all ISO 646.
       *>   STD-ACCENT=no  - an accented letter (U+00E9) is outside STANDARD-1's 128.
+      *>   STD-MIXED=no   - "aéb" has two ISO 646 characters and one that is not, so it does not consist
+      *>                    "entirely" of characters of the set; a compiler that looks at the first or at any one says yes.
       *>   NOT-STD=yes    - the NOT form reverses (GR2).
       *>   REV-ANY=yes    - a literal alphabet's coded character set is total (GR7 k4), whatever its sequence.
       *>   STD-SPACE=yes  - space IS an ISO 646 character (membership, not the ALPHABETIC letter rule).
@@ -30,6 +32,7 @@
        WORKING-STORAGE SECTION.
        01  A               PIC X(3) VALUE "Hi!".
        01  E               PIC X VALUE "é".
+       01  M               PIC X(3) VALUE "aéb".
        01  SP3             PIC X(3) VALUE "a b".
        PROCEDURE DIVISION.
            IF A IS STD DISPLAY "STD-ASCII=yes" ELSE DISPLAY "STD-ASCII=no" END-IF
@@ -37,4 +40,5 @@
            IF E IS NOT STD DISPLAY "NOT-STD=yes" ELSE DISPLAY "NOT-STD=no" END-IF
            IF E IS REV DISPLAY "REV-ANY=yes" ELSE DISPLAY "REV-ANY=no" END-IF
            IF SP3 IS STD DISPLAY "STD-SPACE=yes" ELSE DISPLAY "STD-SPACE=no" END-IF
+           IF M IS STD DISPLAY "STD-MIXED=yes" ELSE DISPLAY "STD-MIXED=no" END-IF
            STOP RUN.

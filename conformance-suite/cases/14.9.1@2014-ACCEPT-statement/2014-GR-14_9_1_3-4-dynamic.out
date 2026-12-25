@@ -1,3 +1,3 @@
-NONEMPTY [abcdef              ]20
-EMPTY    [ghijkl              ]20
-MOVE     [abc] 3
+NONEMPTY [abcd] 4
+EMPTY    [] 0
+EMPTY 3  [mno] 3

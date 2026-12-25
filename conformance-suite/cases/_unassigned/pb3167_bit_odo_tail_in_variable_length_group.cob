@@ -73,7 +73,6 @@
            MOVE B"11111" TO ATA2(1) ATA2(2) ATA2(3)
            MOVE 2 TO M
            MOVE R TO R2
-           MOVE 3 TO M
            DISPLAY "B " ABA2 " " ASA2(1) " " ATA2(1) " " ASA2(2) " "
-               ATA2(2) " " ASA2(3) " " ATA2(3)
+               ATA2(2)
            STOP RUN.

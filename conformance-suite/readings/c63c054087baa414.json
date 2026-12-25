@@ -4,7 +4,9 @@
   {"id": "id4", "text": "identifier-4", "observable": "yes", "restricts": "no"},
   {"id": "id5", "text": "identifier-5", "observable": "yes", "restricts": "no"},
   {"id": "id6", "text": "identifier-6", "observable": "yes", "restricts": "no"},
-  {"id": "id7", "text": "identifier-7", "observable": "yes", "restricts": "no"}],
+  {"id": "id7", "text": "identifier-7", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-4", "test-digest": "48bc8adac38d93d0", "shows": ["id3", "id5"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb856_inspect_national_identifier_operands", "test-digest": "8460e632f51f1478", "shows": ["id3", "id4", "id5", "id6", "id7"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_21_3-4", "test-digest": "48bc8adac38d93d0", "shows": ["id3", "id5"], "how": "read", "reader": "opus"},
+  {"test": "inspect_formats_with_identifiers", "test-digest": "426882bf84a00c5e", "shows": ["id3", "id4", "id5", "id6", "id7", "format-3"], "how": "read", "reader": "opus"},
+  {"test": "pb856_inspect_national_identifier_operands", "test-digest": "8460e632f51f1478", "shows": ["id3", "id4", "id5", "id6", "id7"], "how": "read", "reader": "opus"}]}

@@ -3,8 +3,8 @@
   {"id": "close", "text": "07 of CLOSE with NO REWIND, REEL/UNIT or FOR REMOVAL", "observable": "yes", "restricts": "no"},
   {"id": "open", "text": "07 of OPEN with NO REWIND", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2002_open_norewind_input_output", "test-digest": "12bba945d59d0c06", "shows": ["open"], "how": "read", "reader": "opus"},
-  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "23390dde54635be8", "shows": ["close"], "how": "read", "reader": "opus"},
+  {"test": "g2002_open_norewind_input_output", "test-digest": "689cebd5279b243c", "shows": ["open"], "how": "read", "reader": "opus"},
+  {"test": "g2clo05_sequential_phrases_non_unit", "test-digest": "6be2a94bf2185f59", "shows": ["close"], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_01", "test-digest": "d03b313ea979b956", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_04", "test-digest": "0e97ee6a5bdf14b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf18_06", "test-digest": "e9108187a3801b6b", "shows": [], "how": "read", "reader": "opus"},

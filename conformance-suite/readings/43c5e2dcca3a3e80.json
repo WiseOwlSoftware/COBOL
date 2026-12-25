@@ -1,9 +1,12 @@
 {"rule-digest": "43c5e2dcca3a3e80",
  "parts": [
   {"id": "global", "text": "an index-name of a table in a global data item is global, with the scope of the data-name", "observable": "yes", "restricts": "no"},
-  {"id": "unqualified", "text": "Index-names cannot be qualified", "observable": "yes", "restricts": "yes"}],
+  {"id": "unqualified", "text": "Index-names cannot be qualified", "observable": "yes", "restricts": "yes"},
+  {"id": "local", "text": "the index-name of a table that is not global has the scope of its data-name: a contained program cannot reference it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-X_1_3_8_3-p1", "test-digest": "db3b3253e931012f", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_6_2_3-p1-index", "test-digest": "e77e82fc1268b066", "shows": ["local"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_4_6_2_3-p1-index-control", "test-digest": "e964e13d45684a48", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "pb5924-index-name-qualified-set-85", "test-digest": "d03f36d7dc7dbd88", "shows": ["unqualified"], "how": "read", "reader": "opus"},
   {"test": "pb5924-index-name-qualified-set-85-control", "test-digest": "027d805e80e00a24", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-index-name-qualified-subscript-85", "test-digest": "4a01a29d53a0b472", "shows": ["unqualified"], "how": "read", "reader": "opus"},

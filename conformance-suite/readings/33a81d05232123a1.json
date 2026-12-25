@@ -2,5 +2,4 @@
  "parts": [
   {"id": "purpose", "text": "sends a message to a server run unit and optionally receives a return message, or returns a message", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other"}],
  "pairs": [
-  {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "send-response-no-requester", "test-digest": "fe9d70e2fa623889", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "send-no-server", "test-digest": "ee4801cee24ed859", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

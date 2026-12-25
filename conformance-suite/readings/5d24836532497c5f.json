@@ -1,5 +1,11 @@
 {"rule-digest": "5d24836532497c5f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "element", "text": "a procedure-name-2 of another source element is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "paragraph", "text": "procedure-name-2 may be the name of a paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "section", "text": "procedure-name-2 may be the name of a section", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "perform-thru-paragraph-of-contained-program", "test-digest": "626f2403b5d536fc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_28_3-13", "test-digest": "00f13ac6af9b6edd", "shows": ["paragraph"], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_range_composition", "test-digest": "caaa5f1efe1f6aa1", "shows": ["paragraph", "section"], "how": "read", "reader": "opus"},
+  {"test": "perform-paragraph-of-separate-program-control", "test-digest": "d38ec253dde6450b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-thru-paragraph-of-contained-program", "test-digest": "1d79957c3833116f", "shows": ["element"], "how": "read", "reader": "opus"},
+  {"test": "perform-thru-paragraph-of-contained-program-control", "test-digest": "90e34c829edea482", "shows": [], "how": "read", "reader": "opus"}]}

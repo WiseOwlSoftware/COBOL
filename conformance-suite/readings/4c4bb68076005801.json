@@ -1,6 +1,9 @@
 {"rule-digest": "4c4bb68076005801",
  "parts": [
-  {"id": "transfer", "text": "the intermediate value is transferred to the resultant by the alignment rules", "observable": "yes", "restricts": "no"}],
+  {"id": "decimal", "text": "standard-decimal: the intermediate value is transferred to the resultant by the alignment rules", "observable": "yes", "restricts": "no"},
+  {"id": "standard", "text": "standard: the same", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "standard-binary arithmetic in effect", "observable": "implementor", "restricts": "no", "clause": "§2014:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
  "pairs": [
-  {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": ["transfer"], "how": "read", "reader": "sonnet"},
-  {"test": "w59_rounded_final_transfer_only", "test-digest": "1e931b85791b7b60", "shows": ["transfer"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_6_6-3", "test-digest": "05d06e0f884f7b20", "shows": ["standard"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": ["decimal"], "how": "read", "reader": "opus"},
+  {"test": "w59_rounded_final_transfer_only", "test-digest": "1e931b85791b7b60", "shows": ["decimal"], "how": "read", "reader": "opus"}]}

@@ -1,10 +1,15 @@
 {"rule-digest": "87faa37dc477ada9",
  "parts": [
   {"id": "begin", "text": "EVALUATE operand-1 shall begin on a new line", "observable": "yes", "restricts": "yes"},
-  {"id": "entirely", "text": "shall be specified entirely on that line", "observable": "yes", "restricts": "yes"}],
+  {"id": "entirely", "text": "shall be specified entirely on that line", "observable": "yes", "restricts": "yes"},
+  {"id": "begin-truth", "text": "EVALUATE TRUE (format 2) shall begin on a new line", "observable": "yes", "restricts": "yes"},
+  {"id": "entirely-truth", "text": "EVALUATE TRUE (format 2) shall be specified entirely on that line", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-7_2_10_2-2", "test-digest": "415a244e1103bc7e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "SR-7_3_13_3-2", "test-digest": "cd26b4bd3ee99e9b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "evaluate-directive-after-other-text", "test-digest": "72201b8980e1b150", "shows": ["begin"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1360-evaluate-operand-continued", "test-digest": "731d0b83c9c234f1", "shows": ["entirely"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-7_2_10_2-2", "test-digest": "415a244e1103bc7e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_13_3-2", "test-digest": "cd26b4bd3ee99e9b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "evaluate-directive-after-other-text", "test-digest": "72201b8980e1b150", "shows": ["begin"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-true-directive-after-other-text", "test-digest": "c6b741a9f71759e9", "shows": ["begin-truth"], "how": "read", "reader": "opus"},
+  {"test": "evaluate-true-directive-on-two-lines", "test-digest": "74dd729ae12e04d6", "shows": ["entirely-truth"], "how": "read", "reader": "opus"},
+  {"test": "evaluate_directive_each_phrase_on_its_line", "test-digest": "a9ef67fb0ec83444", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "evaluate_true_directive_each_phrase_on_its_line", "test-digest": "f2d295e080f7bdff", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1360-evaluate-operand-continued", "test-digest": "731d0b83c9c234f1", "shows": ["entirely"], "how": "read", "reader": "opus"}]}

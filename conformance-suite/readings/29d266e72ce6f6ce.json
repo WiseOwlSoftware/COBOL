@@ -1,5 +1,6 @@
 {"rule-digest": "29d266e72ce6f6ce",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "files", "text": "a, equal keys: the records are returned in the order in which the MERGE statement names the files, not in that of the file entries", "observable": "yes", "restricts": "no"},
+  {"id": "together", "text": "b, all the records of one file are returned before those of another", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "9f9d5721bb4a399c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "1f7cfb5395416345", "shows": ["files", "together"], "how": "read", "reader": "opus"}]}

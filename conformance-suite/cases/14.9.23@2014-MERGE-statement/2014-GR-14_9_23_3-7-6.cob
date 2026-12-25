@@ -1,18 +1,29 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_23_3-7-6
-      *> rules: [2014-GR-14.9.23.3-7]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.23.3-7, GR-14.9.24.4-7]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.23.3 GR7 (MERGE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r18 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.4 GR7 b) and §2014:14.9.23.3 GR7 b): "the size of
+      *> any record written to file-name-1 is the size of that record
+      *> when it was read from file-name-2 or file-name-3, regardless of
+      *> the content of the data item referenced by the DEPENDING ON
+      *> phrase of either a RECORD IS VARYING clause or an OCCURS clause
+      *> specified in the sort-merge file description entry for
+      *> file-name-1."
+      *> The record of SM has an OCCURS DEPENDING ON W-N, and W-N is 2
+      *> during the MERGE, so its own size would be 4. The records read
+      *> have 6, 5 and 3 characters and keep them.
+      *> Fails if the sizes written are 4, or any other than those read.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G7ODO.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT IA ASSIGN TO "G7ODOa.dat".

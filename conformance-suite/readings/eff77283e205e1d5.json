@@ -4,7 +4,6 @@
   {"id": "formal", "text": "a formal parameter: the maximum length is used", "observable": "yes", "restricts": "no"},
   {"id": "content", "text": "passed by content, the length is that of a sending data item under the OCCURS clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_7_1_1-p3", "test-digest": "5f2c4084ffbc4f57", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_7_1_1-p3-2", "test-digest": "60e6d6e4a34dd298", "shows": ["content"], "how": "read", "reader": "opus"},
   {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["argument"], "how": "read", "reader": "sonnet"},
   {"test": "suite14-odo-formal-longer-than-argument", "test-digest": "efa3788157684fa6", "shows": ["formal"], "how": "read", "reader": "opus"},

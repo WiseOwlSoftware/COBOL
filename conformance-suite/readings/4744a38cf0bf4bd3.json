@@ -2,4 +2,5 @@
  "parts": [
   {"id": "statement", "text": "the INITIATE statement is an element of the report writer that is provided", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5128_footing_page_groups_control_values", "test-digest": "bf47222014870d2e", "shows": ["statement"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1130_report_sum_size_line_overlap", "test-digest": "abbea95bb6387c0f", "shows": ["statement"], "how": "read", "reader": "opus"},
+  {"test": "pb5128_footing_page_groups_control_values", "test-digest": "bf47222014870d2e", "shows": [], "how": "read", "reader": "opus"}]}

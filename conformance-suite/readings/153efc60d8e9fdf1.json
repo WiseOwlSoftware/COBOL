@@ -1,6 +1,6 @@
 {"rule-digest": "153efc60d8e9fdf1",
  "parts": [
-  {"id": "balanced", "text": "parentheses may appear only in balanced pairs", "observable": "yes", "restricts": "yes"},
+  {"id": "balanced", "text": "a left parenthesis without its right one is refused", "observable": "yes", "restricts": "yes"},
   {"id": "other-place", "text": "parentheses that delimit none of the listed things are refused", "observable": "yes", "restricts": "yes"},
   {"id": "subscripts", "text": "parentheses delimit subscripts", "observable": "yes", "restricts": "no"},
   {"id": "function-arguments", "text": "parentheses delimit a list of function arguments", "observable": "yes", "restricts": "no"},
@@ -9,13 +9,15 @@
   {"id": "arithmetic", "text": "parentheses delimit an arithmetic expression", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "parentheses delimit a boolean expression", "observable": "yes", "restricts": "no"},
   {"id": "conditions", "text": "parentheses delimit conditions", "observable": "yes", "restricts": "no"},
-  {"id": "pseudo-text", "text": "the exception: in pseudo-text a parenthesis need not be balanced", "observable": "yes", "restricts": "no"}],
+  {"id": "pseudo-text", "text": "the exception: in pseudo-text a parenthesis need not be balanced", "observable": "yes", "restricts": "no"},
+  {"id": "surplus-right", "text": "a right parenthesis without its left one is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_4_2_4_3-1", "test-digest": "6c17dc448ae27752", "shows": ["method-arguments"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-4", "test-digest": "6038f624dd747b11", "shows": ["balanced"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-4-control", "test-digest": "84240dc54a5210dd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-4-legal", "test-digest": "3ad65b2c8430506b", "shows": ["subscripts", "function-arguments", "reference-modifier", "arithmetic", "conditions"], "how": "read", "reader": "opus"},
   {"test": "all_literal_beside_a_boolean_literal_and_a_result", "test-digest": "6e005a427357f6f7", "shows": ["boolean"], "how": "read", "reader": "opus"},
+  {"test": "l1c17-paren-extra-close", "test-digest": "b7c71da9cebf1230", "shows": ["surplus-right"], "how": "read", "reader": "opus"},
   {"test": "l1c17_parentheses_balanced", "test-digest": "e2cb711c3987594b", "shows": ["subscripts", "function-arguments", "reference-modifier", "arithmetic", "conditions", "pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "parentheses-around-a-move-operand", "test-digest": "c57dc53170ddc3b3", "shows": ["other-place"], "how": "read", "reader": "opus"},
   {"test": "parentheses-around-a-move-operand-control", "test-digest": "e6b9df08eccf2a4a", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: communication_status_input
 *> rules: [2002-GR-A.1.2.4-TA.1, 2002-GR-A.1.2.4-p1, 2002-FMT-A.2.3.1,
-*>    2002-FMT-A.2.5.1, 2002-FMT-A.1.2.1]
+*>    2002-FMT-A.2.5.1, 2002-FMT-A.1.2.1, 2002-GR-A.2.5.3-5]
 *> accept: [2002]
 *> requires: [communication-facility-removed-2014]
 *> source-format: free

@@ -1,6 +1,8 @@
 {"rule-digest": "0600e9bd74a6894a",
  "parts": [
-  {"id": "six", "text": "six AFTER phrases are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "six", "text": "six AFTER phrases are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "FORMATS 1 AND 2: inline: six AFTER phrases", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: out-of-line: six AFTER phrases", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf17_02", "test-digest": "d3177e2e6656a794", "shows": ["six"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf17_02", "test-digest": "d3177e2e6656a794", "shows": ["six"], "how": "read", "reader": "opus"},
   {"test": "l1_perform_varying_six_after", "test-digest": "c837054749a71327", "shows": ["six"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -1,5 +1,9 @@
 {"rule-digest": "41197e82feec05f2",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "never", "text": "two alphanumeric spaces for a connector never opened, attempted to be opened or accessed", "observable": "yes", "restricts": "no"},
+  {"id": "opened", "text": "the status and the file-name after the file was opened", "observable": "yes", "restricts": "no"},
+  {"id": "open-attempted", "text": "the status and the file-name after an OPEN that failed", "observable": "yes", "restricts": "no"},
+  {"id": "accessed", "text": "the status and the file-name after another statement on a file never opened", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_file_arg", "test-digest": "11d73b2b04914268", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "exception_file_arg", "test-digest": "11d73b2b04914268", "shows": ["never", "opened"], "how": "read", "reader": "opus"},
+  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "2b98622979856359", "shows": ["never", "opened", "open-attempted", "accessed"], "how": "read", "reader": "opus"}]}

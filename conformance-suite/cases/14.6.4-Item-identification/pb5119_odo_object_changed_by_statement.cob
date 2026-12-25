@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5119_odo_object_changed_by_statement
-      *> rules: [GR-14.6.4-6, GR-14.9.25.4-1, GR-14.9.43.4-8, GR-14.9.48.4-11, GR-14.9.37.4-4]
+      *> rules: [GR-14.6.4-6, GR-14.9.25.4-1, GR-14.9.43.4-8, GR-14.9.48.4-11, GR-14.9.37.4-4,
+      *>    1985-FMT-VI.6.25.2, 1985-FMT-VI.6.27.2, 1985-SR-VI.6.27.3-2]
       *> accept: [85, 2014, 2023]
       *> source-format: fixed
       *>---

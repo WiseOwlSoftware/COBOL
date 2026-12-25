@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: same-area-file-in-two-sort-areas-control
-*> rules: [SR-12.4.6.4.3-10, 2014-SR-12.4.6.2-10, 2002-SR-12.3.6.2-10]
+*> rules: [SR-12.4.6.4.3-10, 2014-SR-12.4.6.2-10, 2002-SR-12.3.6.2-10, SR-12.4.6.4.3-7]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

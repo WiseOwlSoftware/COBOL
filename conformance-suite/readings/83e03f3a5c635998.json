@@ -17,4 +17,4 @@
   {"test": "pb1171-sort-merge-report-file", "test-digest": "1e55f5aeb345120b", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "pb1171-sort-merge-report-file-control", "test-digest": "1ad437de4ffca348", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["close", "open-output"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["use", "close", "open-output", "open-extend"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["use", "close", "open-output", "open-extend"], "how": "read", "reader": "opus", "places": 2}]}

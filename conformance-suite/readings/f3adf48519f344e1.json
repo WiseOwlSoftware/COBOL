@@ -7,7 +7,8 @@
   {"id": "c2", "text": "with an UPON phrase: added only for a detail referenced by the UPON phrase", "observable": "yes", "restricts": "no"},
   {"id": "twice", "text": "two or more instances of identifier-1 that are the same data item: added as many times as it is referenced", "observable": "yes", "restricts": "no"},
   {"id": "twice-name", "text": "the same for two or more instances of data-name-1", "observable": "yes", "restricts": "no"},
-  {"id": "upon-twice", "text": "two or more instances of the same detail in the UPON phrase: added as many times", "observable": "yes", "restricts": "no"}],
+  {"id": "upon-twice", "text": "two or more instances of the same detail in the UPON phrase: added as many times", "observable": "yes", "restricts": "no"},
+  {"id": "before-lines", "text": "b) before any of the report group's lines are printed: a total that stands before its addends", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_52_3-7", "test-digest": "88168abed1184c46", "shows": ["c1-detail", "twice"], "how": "read", "reader": "opus"},
   {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["a", "c1-detail", "c2", "twice", "upon-twice"], "how": "read", "reader": "opus"},
@@ -15,4 +16,4 @@
   {"test": "pb5249_generate_report_name_sum_upon", "test-digest": "2f048f00a6b5312c", "shows": ["c1-report", "c1-detail", "c2", "twice"], "how": "read", "reader": "opus"},
   {"test": "pb8481_sum_varying_counter_conditions", "test-digest": "ec598d569a995c91", "shows": [], "how": "read", "reader": "opus"},
   {"test": "sum-size-indicator-of-one-group-and-a-name-twice", "test-digest": "335bf531544bd4a1", "shows": ["twice-name"], "how": "read", "reader": "opus"},
-  {"test": "sum_addition_times", "test-digest": "57fb26f384ae6d56", "shows": ["a", "b", "c1-detail", "c2", "twice-name", "upon-twice"], "how": "read", "reader": "opus"}]}
+  {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["a", "b", "c1-detail", "c2", "twice-name", "upon-twice", "before-lines"], "how": "read", "reader": "opus"}]}

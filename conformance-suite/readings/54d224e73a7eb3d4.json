@@ -2,8 +2,12 @@
  "parts": [
   {"id": "literal", "text": "the literal of the VALUE clause is placed according to the rules for the VALUE clause", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "a group with a subordinate variable table: its length by the OCCURS clause", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "length zero: the variable is unchanged", "observable": "no", "restricts": "no", "clause": "§2002:13.16.36.3", "quote": "The content of a data item whose occurrence number exceeds the value of the data item referenced by data-name-1 is undefined"},
-  {"id": "first", "text": "more than one literal: the first", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "length zero: the variable is unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "more than one literal: the first", "observable": "yes", "restricts": "no"},
+  {"id": "count-within", "text": "the group holds the count of its table: the maximum length is used", "observable": "yes", "restricts": "no"},
+  {"id": "length-of-the-count", "text": "a count outside the group, between zero and the maximum: only that part of the table area is used", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_35_3-5", "test-digest": "03e809ebab551f1d", "shows": ["literal", "length", "first"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_35_3-5-2", "test-digest": "5231b1caeb2313c2", "shows": ["length"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_35_3-5-2", "test-digest": "5231b1caeb2313c2", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "set-condition-name-of-a-group-of-no-occurrence", "test-digest": "89e3c4a61023d1a3", "shows": ["literal", "length", "zero", "length-of-the-count"], "how": "read", "reader": "opus"},
+  {"test": "set_condition_group_holds_its_count", "test-digest": "4f1cd7de97263456", "shows": ["literal", "count-within"], "how": "read", "reader": "opus"}]}

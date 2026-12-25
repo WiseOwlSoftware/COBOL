@@ -2,9 +2,11 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
   {"id": "minus", "text": "a string of two or more '-' beside another of the strings is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "one", "text": "one of the strings alone is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "one of the strings alone is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "float-beside-suppression", "text": "a floating string beside a string of 'Z' or '*' is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "one-symbol", "text": "a string of one symbol 'Z' or '*' counts as one of the strings", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-13_16_38_2-17", "test-digest": "5c91d10f7fa05694", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_2-17", "test-digest": "5c91d10f7fa05694", "shows": ["one-symbol"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-25-3", "test-digest": "f72783fee90293ec", "shows": ["minus"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_40_2-25-3-control", "test-digest": "9fc1f401379fc0a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-minus-and-currency-strings-flagged", "test-digest": "b8d89dffdb043338", "shows": ["minus"], "how": "read", "reader": "opus"},
@@ -12,4 +14,5 @@
   {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-suppression-strings-flagged", "test-digest": "ac5eb22c09d2e874", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-cd-sr24-one-float-or-suppress", "test-digest": "daec911a19e6baa6", "shows": ["one"], "how": "read", "reader": "opus"},
-  {"test": "g2002-pic-cd-sr24-one-float-or-suppress-ws", "test-digest": "b5cde750774b90bf", "shows": ["one"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-pic-cd-sr24-one-float-or-suppress-ws", "test-digest": "b5cde750774b90bf", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "picture-order-z-after-currency-string-flagged", "test-digest": "c0c322841ff904a3", "shows": ["float-beside-suppression"], "how": "read", "reader": "opus"}]}

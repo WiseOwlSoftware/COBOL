@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb370_use_file_beats_mode-use-85
-      *> rules: [1985-GR-VIII.4.8.4-5]
+      *> rules: [1985-GR-VIII.4.8.4-5, 1985-GR-VII.4.6.4-4, 1985-GR-VIII.4.8.4-4, 1985-GR-XIII.4.8.4-4]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

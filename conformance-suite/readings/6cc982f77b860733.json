@@ -3,10 +3,11 @@
   {"id": "local-storage", "text": "local-storage records and items are internal", "observable": "yes", "restricts": "no"},
   {"id": "linkage", "text": "linkage records and items are internal", "observable": "yes", "restricts": "no"},
   {"id": "report", "text": "report section items and control information are internal", "observable": "yes", "restricts": "no"},
-  {"id": "communication", "text": "communication section records are internal", "observable": "implementor", "restricts": "no", "clause": "§2002:A", "quote": "The communications facility is an optional element in this International Standard"},
   {"id": "screen", "text": "screen section items are internal", "observable": "implementor", "restricts": "no", "clause": "§2002:B.3", "quote": "the screen section, the screen format of the ACCEPT statement, and the screen format of the DISPLAY statement are dependent on the functionality of the processor"},
-  {"id": "special", "text": "special considerations apply to the linkage section", "observable": "no", "restricts": "no", "clause": "§2002:8.6.2", "quote": "Special considerations apply to data described in the linkage section whereby an association is made"}],
+  {"id": "special", "text": "special considerations apply to the linkage section", "observable": "no", "restricts": "no", "clause": "§2002:8.6.2", "quote": "Special considerations apply to data described in the linkage section whereby an association is made"},
+  {"id": "communication", "text": "communication section records are internal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_6_2-p5-legal", "test-digest": "03817861e40c4f22", "shows": ["local-storage"], "how": "read", "reader": "opus"},
+  {"test": "cd-initial-clause-in-each-program", "test-digest": "d98bd6908a82a5be", "shows": ["communication"], "how": "read", "reader": "opus"},
   {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": ["report"], "how": "read", "reader": "opus"},
   {"test": "suite14_local_and_linkage_records_internal", "test-digest": "b400127804f8bc95", "shows": ["local-storage", "linkage"], "how": "read", "reader": "opus"}]}

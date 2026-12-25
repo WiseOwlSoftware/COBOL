@@ -2,7 +2,12 @@
  "parts": [
   {"id": "detail", "text": "a detail may be on LAST DETAIL and not after it", "observable": "yes", "restricts": "no"},
   {"id": "heading", "text": "a control heading may be on LAST DETAIL and not after it", "observable": "yes", "restricts": "no"},
-  {"id": "footing", "text": "a control footing may be on FOOTING and not after it", "observable": "yes", "restricts": "no"}],
+  {"id": "footing", "text": "a control footing may be on FOOTING and not after it", "observable": "yes", "restricts": "no"},
+  {"id": "absolute-past-last-detail", "text": "a control heading or detail with an absolute line after LAST DETAIL is not allowed", "observable": "yes", "restricts": "yes"},
+  {"id": "absolute-past-footing", "text": "a control footing with an absolute line after FOOTING is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_8-2", "test-digest": "fa231410823c4a4f", "shows": ["detail"], "how": "read", "reader": "opus"},
-  {"test": "w85_l1c20_page_clause_defaults", "test-digest": "fffe9448afff0867", "shows": ["heading", "footing"], "how": "read", "reader": "sonnet"}]}
+  {"test": "c13r-line-paged-control-footing-region-flagged", "test-digest": "0a2fbb8285fdc666", "shows": ["absolute-past-footing"], "how": "read", "reader": "opus"},
+  {"test": "r85-control-heading-below-the-last-detail", "test-digest": "ca11dc65c67fdef8", "shows": ["absolute-past-last-detail"], "how": "read", "reader": "opus"},
+  {"test": "r85-control-heading-below-the-last-detail-control", "test-digest": "28949009fdc74399", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c20_page_clause_defaults", "test-digest": "fffe9448afff0867", "shows": ["heading", "footing"], "how": "read", "reader": "opus"}]}

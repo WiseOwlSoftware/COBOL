@@ -5235,6 +5235,10 @@
    "VCR-7.138": {
     "reached": false,
     "why": "No MOVE of a figurative constant or ALL literal to a numeric receiver: the program's figurative MOVEs (ALL/SPACES/LOW-VALUE/HIGH-VALUE) go to alphanumeric items and numeric receivers get numeric literals or numeric items."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 05, 10, 00 and 35 for the absent file REQ-IN, not optional, which have the same causes in both editions (§2002:9.1.12.1 GR4: 05 for an absent optional file, created when the open mode is I-O or extend); none is 23, 42, 48 or a 5x or 6x value, and no WRITE is attempted in the I-O mode."
    }
   },
   "g85_bf19_03": {
@@ -5247,6 +5251,10 @@
    "VCR-7.138": {
     "reached": false,
     "why": "No digit fill (ALL of a digit string, or ZERO as an ALL fill) is moved to a numeric receiver; the MOVE ALL fills go to alphanumeric items."
+   },
+   "F.1-2": {
+    "reached": false,
+    "why": "The statuses shown are 05, 10, 00, which have the same causes in both editions (§2002:9.1.12.1 GR4: 05 for an absent optional file, created when the open mode is I-O or extend); none is 23, 42, 48 or a 5x or 6x value, and no WRITE is attempted in the I-O mode."
    }
   },
   "g85_bf19_04": {
@@ -16973,6 +16981,12 @@
     "why": "Every RELEASE releases the sort-merge record at its declared length; none writes outside the record range."
    }
   },
+  "release-record-of-an-fd-file-control": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Every RELEASE (and every SORT/MERGE USING record) is within the sort file's record size range."
+   }
+  },
   "perform-after-index-noninteger-by-control": {
    "F.2-108": {
     "reached": false,
@@ -17009,6 +17023,12 @@
    "F.2-108": {
     "reached": false,
     "why": "No index-name is declared twice."
+   }
+  },
+  "inspect-delimiter-and-converting-operands-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "CONVERTING \"AB\" TO Y: Y is PIC X(2), the size of the literal, so the sizes never differ."
    }
   },
   "inspect-tallying-for-computational-item-control": {
@@ -18381,6 +18401,230 @@
    "VCR-7.145": {
     "reached": false,
     "why": "LINAGE IS 7 LINES WITH FOOTING AT FT-LINE with FT-LINE = 6 satisfies the value rules. No WRITE is executed."
+   }
+  },
+  "fn85-integer-arguments-ok": {
+   "F.1-7": {
+    "reached": false,
+    "why": "STANDARD-1 is the program collating sequence of ORD, whose arguments are the letters A, B and Q, and of CHAR, whose argument is the ordinal position of Q; none of the three is at a national-variation position of ISO/IEC 646."
+   },
+   "VCR-7.61": {
+    "reached": false,
+    "why": "DATE-OF-INTEGER (2) and DAY-OF-INTEGER (2) are far below the 2002 limit 3067671, and the dates of INTEGER-OF-DATE and INTEGER-OF-DAY are of the year 1601."
+   }
+  },
+  "search-varying-subscripted-by-first-of-two-indexes-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "I and J are written unqualified everywhere; no index-name reference has OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "SET I TO 1 stands before the one SEARCH, and I is the first index-name of E, OCCURS 3: the search starts at the first occurrence, neither below 1 nor past the last."
+   },
+   "VCR-7.56": {
+    "reached": false,
+    "why": "The one SEARCH is serial and starts after SET I TO 1, at the first occurrence, so not with an index below it."
+   }
+  },
+  "line-unpaged-second-group-absolute-control": {
+   "VCR-7.90": {
+    "reached": false,
+    "why": "The RD has no PAGE clause, the one printable column of each line is 1, and no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
+   }
+  },
+  "evaluate-second-object-of-a-set-invalid-ok": {
+   "F.1-25": {
+    "reached": false,
+    "why": "Every selection object is a literal or TRUE, whose evaluation has no effect, so whether it is evaluated before or only when its pair is reached changes nothing displayed."
+   },
+   "VCR-7.75": {
+    "reached": false,
+    "why": "The literal object \"A\" stands against the identifier X, and the other subject is the condition N = 5; no selection subject is a literal."
+   }
+  },
+  "r85-evaluate-fewer-objects-in-a-later-when-control": {
+   "F.1-25": {
+    "reached": false,
+    "why": "Every selection object is a numeric literal, whose evaluation has no effect, so whether it is evaluated before or only when its pair is reached changes nothing displayed."
+   }
+  },
+  "same-area-global-file-of-the-container-control": {
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "No program has declaratives; the one EXIT PROGRAM is in the ordinary paragraph P1 of the contained program."
+   },
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The SAME AREA clause names F1 and F2, sequential files whose file description entries have no REPORT clause, so no report file."
+   }
+  },
+  "same-file-name-1-not-in-file-control-control": {
+   "R:1985-SR-XIII.2.4.3-2": {
+    "reached": false,
+    "why": "The SAME AREA clause names F2 and F1, sequential files whose file description entries have no REPORT clause, so no report file."
+   }
+  },
+  "2014-GR-8_4_5_1-3": {
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "No program has declaratives; each EXIT PROGRAM is the last statement of the ordinary paragraph P-1 of a called program."
+   }
+  },
+  "GR-8_4_6_2_3-p1-index-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "IX is the only index-name, declared once in one INDEXED BY and referenced unqualified in the one SET, so no index-name is declared twice or qualified."
+   },
+   "R:1985-GR-X.5.4.4-4": {
+    "reached": false,
+    "why": "No program has declaratives; each EXIT PROGRAM is in the ordinary paragraph M of a called program."
+   }
+  },
+  "g85_f20_03-io-use-85": {
+   "F.1-2": {
+    "reached": false,
+    "why": "The program has one file-name, F, a sequential file in the sequential access mode. Its statuses are 00, 10 and, for a WRITE while F is open I-O, 48: §1985:VII.1.3.5 gives 48 to a WRITE on a file not open in the output or extend mode, and §2002:9.1.12.6 GR8a gives it to a file connector in the sequential access mode that is not open in the extend or output mode. The value is the same. No 23, 42, 5x or 6x arises."
+   },
+   "R:1985-GR-VII.1.3.5-L2.4": {
+    "reached": false,
+    "why": "The program has one file-name, F, a sequential file in the sequential access mode. Its statuses are 00, 10 and, for a WRITE while F is open I-O, 48: §1985:VII.1.3.5 gives 48 to a WRITE on a file not open in the output or extend mode, and §2002:9.1.12.6 GR8a gives it to a file connector in the sequential access mode that is not open in the extend or output mode. The value is the same. No second file connector and no START is in it."
+   }
+  },
+  "pb444-search-all-end-search-next-sentence-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
+  },
+  "search-all-identifier-1-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
+  },
+  "search-all-three-keys-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
+  },
+  "search-all-two-condition-names-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
+  },
+  "search-all-two-conditions-control": {
+   "F.2-108": {
+    "reached": false,
+    "why": "The one index-name, IX, is declared once and no reference to it is qualified with OF or IN, so the qualification of an index-name is not reached."
+   },
+   "R:1985-GR-VI.6.22.4-10": {
+    "reached": false,
+    "why": "The only SEARCH is a SEARCH ALL, which ignores the initial setting of the index at both editions (§1985:VI.6.22.4 GR4, §2002:14.8.34.3 GR9)."
+   }
+  },
+  "inspect-counter-and-sizes-control": {
+   "F.1-1-all-literal-numeric": {
+    "reached": false,
+    "why": "No figurative constant is written: each ALL is the adjective of a TALLYING or REPLACING phrase of INSPECT, and the literal after it is a nonnumeric literal compared with V, PIC X(4)."
+   },
+   "R:SR-8.3.3.6.3-3": {
+    "reached": false,
+    "why": "No figurative constant ALL literal is written: each ALL is the adjective of a TALLYING or REPLACING phrase of INSPECT over V, PIC X(4)."
+   },
+   "VCR-7.113": {
+    "reached": false,
+    "why": "No replacing operand is a data item: each one is a literal of the size of the literal it replaces, or of one character with CHARACTERS."
+   }
+  },
+  "inspect-numeric-literal-places-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "No replaced, replacing or converting operand is a data item: each pair is two literals of one character."
+   }
+  },
+  "inspect-operand-usage-control": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT whose operands have a size rule pairs operands of equal size: DI is PIC 9 and stands for one character beside \"4\", \"A\", \"B\" and \"5\"; the other pairs are literals of one character."
+   }
+  },
+  "inspect_signed_and_edited_operands": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT whose operands have a size rule pairs operands of equal size: \"12\" by T, S by T, S to T, \"12\" to T and \"12\" by E, where S, T and E each hold two characters (PIC S9(2) without SEPARATE, PIC Z9); \"1\" by \"5\"."
+   }
+  },
+  "inspect_subscript_in_the_item": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT whose operands have a size rule pairs operands of equal size: \"A\" by an element PIC X, \"1\" by \"2\", and \"1A\" to an element PIC X(2)."
+   }
+  },
+  "2014-SR-14_9_36_2-9-2-control": {
+   "F.1-7": {
+    "reached": false,
+    "why": "STANDARD-1 is only the program collating sequence of keys made of letters and digits; no character at an ISO 646 national-variation position is sorted, compared or mapped."
+   }
+  },
+  "sort-second-key-across-the-minimum-control": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Both RELEASE statements name SB, a record of 5 characters, the largest size of the sort file's range 3 to 5."
+   },
+   "VCR-7.63": {
+    "reached": false,
+    "why": "The program executes no WRITE or REWRITE; the one record range is the sort file's, and its RELEASE statements name a record of its largest size."
+   }
+  },
+  "suite14_sort_giving_opened_after_input": {
+   "F.1-31": {
+    "reached": false,
+    "why": "The SORT writes three records of four characters on OU, a sequential file that its implicit OPEN OUTPUT has opened; no implicit WRITE fails."
+   },
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Every RELEASE names SW-R, a record of four characters, the one record of a sort file without a RECORD clause: none is outside a range."
+   }
+  },
+  "r85-sort-merge-keep-sizes-occurs-depending": {
+   "F.1-31": {
+    "reached": false,
+    "why": "The SORT and the MERGE each write three records of 2, 3 and 5 characters on G, whose range is 2 to 6; no implicit WRITE fails."
+   },
+   "F.1-39": {
+    "reached": false,
+    "why": "The USING files F1 and F2 are sequential files, not relative or indexed files in random access mode."
+   },
+   "F.1-7": {
+    "reached": false,
+    "why": "STANDARD-1 is only the program collating sequence of keys made of letters and digits; no character at an ISO 646 national-variation position is sorted, compared or mapped."
+   },
+   "R:GR-14.9.51.4-13": {
+    "reached": false,
+    "why": "The WRITE statements name R1 and R2, of 6 characters, with L1 and L2 at 2, 5 and 3, so none is longer than its record; The implicit writes on G name no record, and §2002:14.8.36.3 GR14 b) gives each the size it was read with."
+   },
+   "VCR-7.63": {
+    "reached": false,
+    "why": "Every WRITE is of 2, 3 or 5 characters and every implicit one too, inside the ranges 2 to 6 of F1, F2 and G."
    }
   }
  }

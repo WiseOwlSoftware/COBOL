@@ -599,7 +599,7 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// call there reaches a method of its name (<see cref="OoClassSymbol.BaseCallReach"/>), whatever its OVERRIDE marking in its own
     /// class; elsewhere the marking decides.</summary>
     private bool Overrides(OoMethodSymbol m) => _frame is { Position: > 0 } f
-        ? f.Stack.BaseCallReach(f.Position, m.RosterKey, m.IsFactory) is not null
+        ? f.Stack.BaseCallReach(f.Position, m.Slot) is not null
         : m.OverrideOf is not null;
 
     /// <summary>⛔ THE CLASS INTERFACES OF A CARRIED CLASS: the type of every reference to the class that admits a
@@ -628,16 +628,16 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                 .SelectMany(c => factory ? c.FactoryImplements : c.Implements).DistinctBy(i => i.ClrName).ToList();
             var baseNames = carriedAncestors.Select(c => factory ? NamingConvention.FactoryInterfaceName(c.ClrName) : NamingConvention.ClassInterfaceName(c.ClrName))
                 .Concat(implemented.Select(i => i.ClrName)).ToList();
-            var hidden = new HashSet<ExternalizedMethodName>(carriedAncestors
-                .SelectMany(c => c.Lineage()).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.RosterKey)
-                .Concat(implemented.SelectMany(InterfaceClosure).SelectMany(i => i.Prototypes).Select(m => m.RosterKey)));
-            var seen = new HashSet<ExternalizedMethodName>();
+            var hidden = new HashSet<MethodSlotKey>(carriedAncestors
+                .SelectMany(c => c.Lineage()).SelectMany(c => factory ? c.FactoryMethods : c.Methods).Select(m => m.Slot)
+                .Concat(implemented.SelectMany(InterfaceClosure).SelectMany(i => i.Prototypes).Select(m => m.Slot with { Factory = factory })));
+            var seen = new HashSet<MethodSlotKey>();
             var members = ImmutableArray.CreateBuilder<EmitMember>();
             foreach (var m in sym.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
             {
-                if (!seen.Add(m.RosterKey)) continue;
+                if (!seen.Add(m.Slot)) continue;
                 // METHOD-ID m of its owner (§2023:9.3.8.2.1): the signature of the method's own type, its return type that of the root of its override chain
-                members.Add(OoSignatureNodes.Slot(b, new ModuleType(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.RosterKey)));
+                members.Add(OoSignatureNodes.Slot(b, new ModuleType(name), sym.DisplayName, m, m.OverriddenRoot, record: null, hides: hidden.Contains(m.Slot)));
             }
             types.Add(b.Stamp(new TypeDecl(name, TypeDeclKind.Interface, Visibility.Public, [.. baseNames.Select(CarrierTypes.OfInterface)], members.ToImmutable(), [])));
         }
@@ -717,8 +717,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
                     .Select(t => t.Method).ToHashSet()
                 : [];
             bool everyTarget = _frame is { Publishes: true };
-            // The names for which the class has several methods an invocation can bind (§2023:9.3.6), which its own type selects among.
-            var selectors = _frame is { Position: 0 } own ? own.Stack.UniversalSearches.Where(s => s.Factory == own.Factory && s.Methods.Count > 1).Select(s => s.Methods).ToList() : [];
+            // The CLR members for which the class has several methods an invocation can bind (§2023:9.3.6), which its own type selects among.
+            List<IReadOnlyList<OoMethodSymbol>> selectors = _frame is { Position: 0 } own
+                ? [.. own.Stack.UniversalSearches.Where(s => s.Factory == own.Factory && s.Containing is null).SelectMany(s => s.Methods.GroupBy(m => m.Slot)).Select(member => member.ToList()).Where(member => member.Count > 1)]
+                : [];
             var slots = new EmitBuilder();
             using var slotFamily = slots.Family(EmitFamily.ObjectOrientedUnits);
             for (int i = 0; i < roster.Count; i++)
@@ -757,10 +759,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
     /// <summary>Whether an ELEMENTARY formal opposite which §2002:14.7.1.1 admits an alphanumeric group argument: an item of
     /// category alphanumeric (§2002:14.7.1.1: "an elementary item of category alphanumeric"), the JUSTIFIED clause included —
     /// it governs only what a MOVE stores into the formal, never which of the argument's positions the formal shares — with
-    /// no editing (alphanumeric-edited is another category) and no ANY LENGTH (that formal's length is the argument's, so it
+    /// no editing (alphanumeric-edited is another category) and no ANY LENGTH and no DYNAMIC LENGTH (that formal's length is the argument's, so it
     /// shares the whole image and the plain unbox and re-box are already exact).</summary>
     private static bool AcceptsGroupArgumentByName(DataItem item) =>
-        !item.IsGroup && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: null } && !item.IsAnyLength
+        !item.IsGroup && item.Pic is { Category: PicCategory.Alphanumeric, EditMask: null } && !item.IsAnyLength && !item.IsDynamicLength
         && ActivationCrossing.StringCarried(item);
 
     /// <summary>Whether a group formal or returning item crosses through <see cref="UniversalGroupCarrier"/> — true for
@@ -1283,8 +1285,10 @@ internal sealed partial class OoEmitter(DispatchState dispatch, EcState ecState,
         var members = ImmutableArray.CreateBuilder<EmitMember>();
         members.AddRange(new DataEmitter(Ctx).Emit());   // profiles + struct types only (LINKAGE roots are suppressed)
         MethodDecl Prototype(OoMethodSymbol proto, MethodRecord? methodRecord, bool hides) => OoSignatureNodes.Slot(b, new ModuleType(iface.ClrName), iface.DisplayName, proto, proto, methodRecord, hides);
-        for (int i = 0; i < iface.Prototypes.Count; i++)
-            members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: false));   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
+        // A prototype of another signature than an inherited one of its name (§2023:11.7.3 SR4 b)) conforms to it, so the two have one member name, and this one hides that one.
+        var inheritedMembers = iface.InheritedClosure(includeSelf: false).SelectMany(i => i.Prototypes).Select(p => p.ClrName).ToHashSet();
+        for (int i = 0; i < iface.Prototypes.Count; i++)   // METHOD-ID (prototype, §2023:10.6.2 SR4f)
+            members.Add(Prototype(iface.Prototypes[i], record?.Class!.Methods[i], hides: inheritedMembers.Contains(iface.Prototypes[i].ClrName)));
         // §2023:11.6.3 SR5: a name inherited from SEVERAL interfaces is ONE method of this interface (the prototype the
         // others conform to). C# sees two base-interface members and every call through this interface is ambiguous
         // (CS0121), so the presented prototype is declared here, hiding both; a class's one public method still

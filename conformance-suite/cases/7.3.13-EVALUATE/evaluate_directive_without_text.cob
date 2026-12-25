@@ -35,5 +35,10 @@
            DISPLAY "WRONG 5"
        >>WHEN OTHER
        >>END-EVALUATE
+       >>EVALUATE TRUE
+       >>WHEN 2 = 2
+       >>WHEN 3 = 3
+           DISPLAY "WRONG 6"
+       >>END-EVALUATE
            DISPLAY "END"
            STOP RUN.

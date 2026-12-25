@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 2014-FMT-13_18_38_1-2
-      *> rules: [2014-FMT-13.18.38.1, FMT-13.18.38.2]
+      *> rules: [2014-FMT-13.18.38.1, FMT-13.18.38.2,
+      *>    2014-SR-13.18.38.2-8, 2014-SR-13.18.38.2-7]
       *> accept: {from: 2014}
       *> requires: [A.4.4]
       *> source-format: fixed
@@ -10,6 +11,11 @@
       *> its .out holds, the outcome the rule requires. Placed from
       *> written and run by inventory-2014 r3 by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.38.2 SR7 lists where an index-name may stand. The
+      *> dynamic-capacity table's IA and IB stand as a subscript, in
+      *> SET, in the VARYING phrases of SEARCH and PERFORM and in a
+      *> relation condition. The first element with KB = 2 is the
+      *> second; the three values of KB are 1, 2 and 2, their sum 5.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RF063.
        DATA DIVISION.
@@ -37,5 +43,17 @@
            END-SEARCH
            SET IB TO 3
            MOVE C4 TO P
+           DISPLAY P(1:1)
+           SET IB TO 1
+           SEARCH E4 VARYING IB
+               AT END DISPLAY "NOT FOUND"
+               WHEN KB(IB) = 2
+                   SET P TO IB
+                   DISPLAY P(1:1)
+           END-SEARCH
+           MOVE 0 TO P
+           PERFORM VARYING IA FROM 1 BY 1 UNTIL IA > 3
+               ADD KB(IA) TO P
+           END-PERFORM
            DISPLAY P(1:1)
            STOP RUN.

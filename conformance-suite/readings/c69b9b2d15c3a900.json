@@ -1,8 +1,9 @@
 {"rule-digest": "c69b9b2d15c3a900",
  "parts": [
-  {"id": "product", "text": "the product of the multiplier and identifier-2 is stored in identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "the product of the value of identifier-1 and identifier-2 is stored in identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "the product of literal-1 and identifier-2 is stored in identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "initial", "text": "the multiplier is determined once, before any product is stored", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_25_3-1", "test-digest": "f1f74ec7f992f840", "shows": ["product"], "how": "read", "reader": "opus"},
-  {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["product", "initial"], "how": "read", "reader": "opus"},
-  {"test": "pb1143_native_product_beyond_scaled_int128", "test-digest": "79898d02917b8729", "shows": ["product"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_25_3-1", "test-digest": "f1f74ec7f992f840", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["identifier", "initial"], "how": "read", "reader": "opus"},
+  {"test": "pb1143_native_product_beyond_scaled_int128", "test-digest": "79898d02917b8729", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,13 @@
 {"rule-digest": "2059cb00a96c9421",
  "parts": [
-  {"id": "a", "text": "sequential output with a prime key not greater than the previous one", "observable": "yes", "restricts": "no"},
-  {"id": "b", "text": "a prime key that already exists", "observable": "yes", "restricts": "no"},
-  {"id": "c", "text": "an alternate key without DUPLICATES that already exists", "observable": "yes", "restricts": "no"},
+  {"id": "a-output", "text": "a. sequential access, output mode: a prime key lower than the previous one", "observable": "yes", "restricts": "no"},
+  {"id": "a-extend", "text": "a. the same in the extend mode", "observable": "yes", "restricts": "no"},
+  {"id": "a-equal", "text": "a. not greater: a prime key equal to the previous one", "observable": "yes", "restricts": "no"},
+  {"id": "b-output", "text": "b. output mode: the prime key equals that of a record in the file", "observable": "yes", "restricts": "no"},
+  {"id": "b-io", "text": "b. the same in the I-O mode", "observable": "yes", "restricts": "no"},
+  {"id": "c-output", "text": "c. output mode: an alternate key for which duplicates are not allowed equals that of a record in the file", "observable": "yes", "restricts": "no"},
+  {"id": "c-extend", "text": "c. the same in the extend mode", "observable": "yes", "restricts": "no"},
+  {"id": "c-io", "text": "c. the same in the I-O mode", "observable": "yes", "restricts": "no"},
   {"id": "d", "text": "a write beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:IX.1.3.4", "quote": "The implementor specifies the manner in which these boundaries are defined"}],
  "pairs": [
-  {"test": "g85_f16_08", "test-digest": "39166698026b4cc5", "shows": ["a", "b", "c"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f16_08", "test-digest": "2de26dc9c44c9960", "shows": ["a-output", "a-extend", "a-equal", "b-output", "b-io", "c-output", "c-extend", "c-io"], "how": "read", "reader": "opus"}]}

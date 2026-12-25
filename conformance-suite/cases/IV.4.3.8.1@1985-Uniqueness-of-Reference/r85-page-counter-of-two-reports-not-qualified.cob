@@ -10,8 +10,10 @@
       *> time it is referenced in the Procedure Division if more than
       *> one report description entry is specified in the source
       *> program."
-      *> The program has the reports R1 and R2, and the MOVE statement
-      *> does not say whose PAGE-COUNTER it reads.
+      *> The program has the reports R1 and R2. The first MOVE
+      *> statement has the qualifier; the second does not say whose
+      *> PAGE-COUNTER it reads. A compiler that takes the report of the
+      *> first reference fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OWN85C58.
        ENVIRONMENT DIVISION.
@@ -40,6 +42,7 @@
        M.
            OPEN OUTPUT P1 P2.
            INITIATE R1 R2.
+           MOVE PAGE-COUNTER OF R1 TO N.
 <<         MOVE PAGE-COUNTER TO N.
            TERMINATE R1 R2.
            CLOSE P1 P2.

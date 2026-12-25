@@ -1,5 +1,18 @@
 {"rule-digest": "2573a410ef852471",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "sizes", "text": "literal-1 and literal-3 shall be the same size", "observable": "yes", "restricts": "yes"},
+  {"id": "same-size", "text": "literals of one size are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "figurative", "text": "except when literal-3 is a figurative constant: it is expanded to the size of literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "FORMATS 2 AND 3; they shall be the same size (format 3)", "observable": "yes", "restricts": "yes"},
+  {"id": "longer-literal-3", "text": "they shall be the same size (longer literal 3)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "r02-inspect-replacing-literal-sizes", "test-digest": "3189b105cd385260", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_21_2-6", "test-digest": "52511274f7222ea7", "shows": ["same-size", "figurative"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_22_4-14", "test-digest": "f3d659c353e30b62", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "inspect-counter-and-sizes-control", "test-digest": "d3c16b24c35e237b", "shows": ["same-size"], "how": "read", "reader": "opus"},
+  {"test": "inspect-format-3-shorter-literal-3", "test-digest": "89faa0cbdf857762", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "inspect-replacing-by-longer-literal", "test-digest": "b23e306e03fd9a11", "shows": ["longer-literal-3"], "how": "read", "reader": "opus"},
+  {"test": "pb1127_inspect_constant_name_operands", "test-digest": "144cfaa2b1f2d5ee", "shows": ["same-size"], "how": "read", "reader": "opus"},
+  {"test": "pb3233_inspect_figurative_pattern_size", "test-digest": "ce09dbd57a0abe2d", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "pb5103_inspect_identifier_sizes_match", "test-digest": "667774e08acd3cd4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r02-inspect-replacing-literal-sizes", "test-digest": "3189b105cd385260", "shows": ["sizes"], "how": "read", "reader": "opus"},
+  {"test": "r02-inspect-replacing-literal-sizes-control", "test-digest": "90702bc2f3abc7dc", "shows": ["same-size"], "how": "read", "reader": "opus"}]}

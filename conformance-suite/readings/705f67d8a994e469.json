@@ -2,7 +2,11 @@
  "parts": [
   {"id": "function", "text": "a) an intrinsic function: a record of the class, category, usage and length of the returned value", "observable": "yes", "restricts": "no"},
   {"id": "identifier", "text": "b) an identifier: a record with its description", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "c) a literal: a record of its class, category, usage and length", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "c) an alphanumeric literal: a record with its content", "observable": "yes", "restricts": "no"},
+  {"id": "length", "text": "a) and c) the length is that of the returned value or of the literal, not that of the record of the file", "observable": "yes", "restricts": "no"},
+  {"id": "national-literal", "text": "c) a national literal: a record of class national", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["identifier", "literal"], "how": "read", "reader": "sonnet"},
-  {"test": "rewrite_file_from_function", "test-digest": "704a1fa0107218e7", "shows": ["function"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb5579_rewrite_file_2002", "test-digest": "769ac4992de29a67", "shows": ["identifier", "literal"], "how": "read", "reader": "opus"},
+  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "8680876a4df2b972", "shows": ["function", "identifier", "length", "national-literal"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_file_from_function", "test-digest": "704a1fa0107218e7", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "rewrite_from_boolean_and_national", "test-digest": "79e04760ddf2f53b", "shows": ["national-literal"], "how": "read", "reader": "opus"}]}

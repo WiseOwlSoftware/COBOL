@@ -1,6 +1,9 @@
       *>--- conformance-case
       *> id: special_character_at_the_end_of_a_word
       *> rules: [2002-GR-C.2.1-T1.26, 2002-GR-8.1.2.1-4]
+      *> flag: {kind: syntax, at: [2002], why: "the word
+      *>    and its characters are in the source text"}
+      *> control: suite14_special_character_inside_a_word
       *> source-format: fixed
       *>---
       *> §2002:C.2.1 lists U+00B5, the micro sign, as a special
@@ -14,7 +17,7 @@
        PROGRAM-ID. SPCEND.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  Xµ PIC X VALUE "A".
+<<     01  Xµ PIC X VALUE "A".
        PROCEDURE DIVISION.
        MAIN-PARA.
            DISPLAY Xµ

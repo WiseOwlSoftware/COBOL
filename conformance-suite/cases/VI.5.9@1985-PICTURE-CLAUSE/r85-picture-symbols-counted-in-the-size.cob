@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-picture-symbols-counted-in-the-size
-      *> rules: [1985-GR-VI.5.9.4-8]
+      *> rules: [1985-GR-VI.5.9.4-8, 1985-GR-VI.5.9.5-6]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -21,6 +21,13 @@
       *> 12300 holds 123 and moves to 9(5) as 12300. "In all other
       *> operations the digit positions specified with the symbol 'P'
       *> are ignored": it moves to X(3) as 123.
+      *> EP moves to the numeric edited EN too as 12300. "Any operation
+      *> requiring a numeric sending operand" is another of them: PA,
+      *> 9PP with 500, has the value 500 in ADD, and the sum with 1 is
+      *> 501. VR is 99V: "When the assumed decimal point is to the right
+      *> of the rightmost symbol in the string representing a digit
+      *> position or scaling position, the 'V' is redundant." 12.7 is 12
+      *> in it, and it has 2 positions, so T stands behind them.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85SIZE.
        DATA DIVISION.
@@ -47,6 +54,10 @@
        01  EP PIC ZZ9PP.
        01  NP PIC 9(5).
        01  XP PIC X(3).
+       01  PA PIC 9PP.
+       01  G7.
+           05  VR PIC 99V.
+           05  T7 PIC X VALUE "T".
        01  EN PIC ZZZZ9.
        PROCEDURE DIVISION.
        P1.
@@ -64,4 +75,13 @@
            MOVE NP TO EN.
            MOVE EP TO XP.
            DISPLAY "[" EN "][" XP "]".
+           MOVE 0 TO EN.
+           MOVE EP TO EN.
+           DISPLAY "[" EN "]".
+           MOVE 500 TO PA.
+           ADD 1 PA GIVING EN.
+           DISPLAY "[" EN "]".
+           MOVE 12.7 TO VR.
+           MOVE VR TO EN.
+           DISPLAY "[" EN "][" G7 "]".
            STOP RUN.

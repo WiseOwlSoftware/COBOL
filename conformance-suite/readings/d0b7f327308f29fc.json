@@ -1,8 +1,15 @@
 {"rule-digest": "d0b7f327308f29fc",
  "parts": [
   {"id": "corresponds", "text": "for each dynamic-capacity table in either group there is a corresponding table in the other group", "observable": "yes", "restricts": "no"},
-  {"id": "none-refused", "text": "groups in which a dynamic-capacity table has no corresponding table are not compatible", "observable": "yes", "restricts": "yes"}],
+  {"id": "sender-table", "text": "a table of the sending group without a corresponding table makes the groups incompatible", "observable": "yes", "restricts": "yes"},
+  {"id": "receiver-table", "text": "a table of the receiving group without a corresponding table makes the groups incompatible", "observable": "yes", "restricts": "yes"},
+  {"id": "second-table", "text": "so does a second table when the first one has a corresponding table", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "move_of_groups_of_two_variable_length_items", "test-digest": "74c827dbb7550ad6", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "pb204-nested-vlg-table-correspondence", "test-digest": "718caa21168846fb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["corresponds"], "how": "read", "reader": "opus"},
-  {"test": "pb2689-dynamic-table-inside-shorter-group", "test-digest": "badca95361455289", "shows": ["none-refused"], "how": "read", "reader": "opus"},
+  {"test": "pb2689-dynamic-table-inside-shorter-group", "test-digest": "badca95361455289", "shows": ["sender-table"], "how": "read", "reader": "opus"},
+  {"test": "pb965-fixed-table-off-position", "test-digest": "fa22a4e4d4a1490d", "shows": ["receiver-table"], "how": "read", "reader": "opus"},
+  {"test": "pb965-fixed-table-off-position-control", "test-digest": "3db94c0bf3c40002", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "second-dynamic-table-without-correspondence", "test-digest": "04bfcf631b45cb2c", "shows": ["second-table"], "how": "read", "reader": "opus"},
   {"test": "variable_length_group_to_a_shorter_group", "test-digest": "4687303a507b9a0b", "shows": [], "how": "read", "reader": "opus"}]}

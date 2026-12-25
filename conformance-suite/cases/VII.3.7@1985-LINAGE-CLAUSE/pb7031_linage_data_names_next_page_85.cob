@@ -3,9 +3,8 @@
       *> rules: [1985-GR-VII.3.7.4-3, 1985-GR-VII.3.7.4-6,
       *>    1985-GR-VII.3.7.4-7, 1985-GR-VII.3.7.4-8,
       *>    1985-FMT-VII.3.2.2, 1985-GR-VII.3.7.4-9,
-      *>    1985-GR-VII.4.7.4-18, GR-13.18.34.4-6, 2002-GR-13.16.32.3-6,
-      *>    2014-GR-13.18.34.3-6, 1985-GR-VII.3.7.4-2]
-      *> accept: {from: 85}
+      *>    1985-GR-VII.4.7.4-18, 1985-GR-VII.3.7.4-2]
+      *> accept: [85]
       *> requires: [A.3-37, A.4.11]
       *> source-format: fixed
       *>---
@@ -24,7 +23,8 @@
       *> adds 1 (GR9c.2), a write that would pass the body is a page
       *> overflow and the record goes to line 1 of the next page.
       *> Page 1 (body 5, footing 4) after LN-B=3 and LN-F=2 are set
-      *> following write 2:
+      *> following write 1. Write 2 is at line 3: before the footing 4
+      *> of the OPEN, in the footing area if LN-F were read at the WRITE:
       *>   W1 counter 2 (not footing)   W2 counter 3 (not footing)
       *>   W3 counter 4 (footing 4: EOP) W4 counter 5 (EOP)
       *>   W5 would be 6 > 5: overflow, counter 1, EOP runs.
@@ -36,6 +36,10 @@
       *> footing 3):
       *>   W10 counter 2 (not footing) W11 counter 3 (EOP)
       *>   W12 counter 4 (EOP) W13 would be 5 > 4: overflow, counter 1.
+      *> At 85 alone: from 2002 on a page overflow is there when the
+      *> counter "is equal to or exceeds" the page size, and the
+      *> LINAGE-COUNTER of W4, W7 and W12 shown here is at the page
+      *> size.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7031C.
        ENVIRONMENT DIVISION.
@@ -63,10 +67,10 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT P-FILE.
-           PERFORM LINE-OUT 2 TIMES.
+           PERFORM LINE-OUT 1 TIMES.
            MOVE 3 TO LN-B.
            MOVE 2 TO LN-F.
-           PERFORM LINE-OUT 6 TIMES.
+           PERFORM LINE-OUT 7 TIMES.
            MOVE 4 TO LN-B.
            MOVE 3 TO LN-F.
            ADD 1 TO WS-N.

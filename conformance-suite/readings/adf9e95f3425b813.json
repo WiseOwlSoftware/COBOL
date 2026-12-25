@@ -6,10 +6,12 @@
   {"id": "allocation", "text": "allocation and format of the index", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.38.4", "quote": "are dependent on the implementor and the hardware"},
   {"id": "perform", "text": "PERFORM VARYING modifies the index", "observable": "yes", "restricts": "no"},
   {"id": "search", "text": "SEARCH modifies the index", "observable": "yes", "restricts": "no"},
-  {"id": "set", "text": "SET modifies the index", "observable": "yes", "restricts": "no"}],
+  {"id": "set", "text": "SET modifies the index", "observable": "yes", "restricts": "no"},
+  {"id": "condition-after-perform", "text": "the condition is set also where PERFORM VARYING takes the index out of the range", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "the range is that of integer-2 in an occurs-depending table, not of the current number of occurrences", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_38_4-2", "test-digest": "c70b2157566a4e93", "shows": ["range", "perform", "set"], "how": "read", "reader": "opus"},
   {"test": "set_index_outside_the_table", "test-digest": "a3da41076a31c774", "shows": ["set"], "how": "read", "reader": "opus"},
   {"test": "suite02-index-name-as-move-receiver", "test-digest": "151908369f7c516d", "shows": ["only"], "how": "read", "reader": "opus"},
   {"test": "suite02_index_name_set", "test-digest": "d699567b064722cb", "shows": ["perform", "search", "set"], "how": "read", "reader": "opus"},
-  {"test": "suite02_index_out_of_the_range", "test-digest": "fd94ee7f53d02866", "shows": ["range"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02_index_out_of_the_range", "test-digest": "212688da3264d199", "shows": ["range", "perform", "set", "condition-after-perform", "format-2"], "how": "read", "reader": "opus"}]}

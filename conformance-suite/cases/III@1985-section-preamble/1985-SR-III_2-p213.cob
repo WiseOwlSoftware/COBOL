@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1985-SR-III_2-p213
-      *> rules: [1985-SR-III.2-p213]
+      *> rules: [1985-SR-III.2-p213, 1985-SR-III.2-p212]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -1,0 +1,70 @@
+*>--- conformance-case
+*> id: numval_family_32_digits_native
+*> rules: [AR-15.67.3-3, AR-15.68.3-6, AR-15.69.3-2, 2014-AR-15.62.2-3,
+*>    2014-AR-15.63.2-7, 2014-AR-15.64.2-2, 2002-AR-15.54.2-2,
+*>    2002-AR-15.55.2-7, 2002-AR-15.56.2-2]
+*> accept: {from: 2002}
+*> requires: [A.3-46, A.4.12]
+*> source-format: free
+*>---
+*> "If native arithmetic is in effect, the total number of digits in
+*> argument-1 shall not exceed 31" (§2023:15.67.3 AR3, §2023:15.68.3 AR6;
+*> the significand of NUMVAL-F, §2023:15.69.3 AR2). Native arithmetic is in
+*> effect without an ARITHMETIC clause. 31 digits raise nothing, 32 are an
+*> incorrect argument and set EC-ARGUMENT-FUNCTION to exist (§2023:15.3).
+*> Each limit is shown for digits without a decimal point and for digits on
+*> both sides of one, 16 before it. A compiler without a limit, or with the
+*> 34 digits of standard-decimal arithmetic, prints no INCORRECT; one that
+*> counts one side of the point prints one of the two.
+>>TURN EC-ARGUMENT-FUNCTION CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. NV32NAT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 D-MOST PIC X(31) VALUE
+   "1234567890123456789012345678901".
+01 D-MORE PIC X(32) VALUE
+   "12345678901234567890123456789012".
+01 P-MOST PIC X(32) VALUE
+   "1234567890123456.789012345678901".
+01 P-MORE PIC X(33) VALUE
+   "1234567890123456.7890123456789012".
+01 C-MOST PIC X(32).
+01 C-MORE PIC X(33).
+01 F-MOST PIC X(35).
+01 F-MORE PIC X(36).
+01 R PIC S9(17).
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-ARGUMENT-FUNCTION.
+H-P.
+    DISPLAY "  INCORRECT".
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+MAIN-P.
+    STRING "$" D-MOST DELIMITED BY SIZE INTO C-MOST
+    STRING "$" D-MORE DELIMITED BY SIZE INTO C-MORE
+    STRING D-MOST "E-20" DELIMITED BY SIZE INTO F-MOST
+    STRING D-MORE "E-20" DELIMITED BY SIZE INTO F-MORE
+    DISPLAY "NUMVAL"
+    COMPUTE R = FUNCTION NUMVAL(D-MOST) / 10 ** 20
+    COMPUTE R = FUNCTION NUMVAL(P-MOST)
+    DISPLAY "  ONE MORE DIGIT"
+    COMPUTE R = FUNCTION NUMVAL(D-MORE) / 10 ** 20
+    COMPUTE R = FUNCTION NUMVAL(P-MORE)
+    DISPLAY "NUMVAL-C"
+    COMPUTE R = FUNCTION NUMVAL-C(C-MOST) / 10 ** 20
+    COMPUTE R = FUNCTION NUMVAL-C(P-MOST)
+    DISPLAY "  ONE MORE DIGIT"
+    COMPUTE R = FUNCTION NUMVAL-C(C-MORE) / 10 ** 20
+    COMPUTE R = FUNCTION NUMVAL-C(P-MORE)
+    DISPLAY "NUMVAL-F"
+    COMPUTE R = FUNCTION NUMVAL-F(F-MOST)
+    COMPUTE R = FUNCTION NUMVAL-F(P-MOST)
+    DISPLAY "  ONE MORE DIGIT"
+    COMPUTE R = FUNCTION NUMVAL-F(F-MORE)
+    COMPUTE R = FUNCTION NUMVAL-F(P-MORE)
+    DISPLAY "END"
+    STOP RUN.

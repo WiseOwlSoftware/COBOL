@@ -180,7 +180,7 @@ NEXT: 003 SMITH    00
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IX.2.3@1985-FILE-CONTROL-ENTRY/g85_bf21_07`
 - `conformance-suite/cases/IX.2.4@1985-ACCESS-MODE-CLAUSE/pb7032_indexed_access_and_keys_85`
@@ -193,6 +193,7 @@ NEXT: 003 SMITH    00
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-3`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-4`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/1985-SR-IX_2_5_3-4-control`
+- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/alternate-keys-end-at-the-minimum-record-size`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf21_08`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf25_06`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/g85_bf25_06-use-85`
@@ -205,9 +206,10 @@ NEXT: 003 SMITH    00
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb5361-alternate-key-sum-counter-85`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb5566-alternate-key-ambiguous`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb6770_alternate_key_past_smallest_record_under_record_contains`
-- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb6827_alternate_key_past_odo_record_minimum_written_at_x`
+- `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-in-another-files-record`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-on-another-alternate-key`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-on-another-alternate-key-control`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-outside-the-record`
 - `conformance-suite/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/r85-alternate-key-outside-the-record-control`
+- `conformance-suite/wiseowl/cases/IX.2.5@1985-ALTERNATE-RECORD-KEY-CLAUSE/pb6827_alternate_key_past_odo_record_minimum_written_at_x`
 <!-- /generated:proven-by -->

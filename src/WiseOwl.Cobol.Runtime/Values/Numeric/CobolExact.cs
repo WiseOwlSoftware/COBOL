@@ -151,8 +151,8 @@ public readonly struct CobolExact
     /// values. ⛔ A NaN AND AN INFINITY ARE CONTENTS TOO (<see cref="IsNonFinite"/>): <c>MAX (I W)</c> over an infinite I returns I, as
     /// <c>MAX (I F)</c> of two float items does. Neither has digits, so each stays the binary64 it is: it is ordered as one
     /// (<see cref="Compare"/>), an operation over it is a binary64 one (<see cref="TryBinary64Operands"/>), and only a use that needs an
-    /// exact value refuses it (<see cref="AsBig"/>). The standard-decimal conversion is another rule: an infinite operand
-    /// exceeds that intermediate's range (§2023:8.8.1.5.2 GR2, <see cref="CobolDec.FromBinary64"/>).</summary>
+    /// exact value refuses it (<see cref="AsBig"/>). An infinite operand of standard-decimal arithmetic is that intermediate's
+    /// own infinity (<see cref="CobolDec.FromBinary64"/>).</summary>
     [GeneratedCodeCallable]
     public static CobolExact FromBinary64(double value) => double.IsFinite(value) ? new(Expansion(value), value) : NonFinite(value);
 
@@ -161,7 +161,8 @@ public readonly struct CobolExact
     /// intermediate's range, EC-SIZE-OVERFLOW (§2023:14.7.5 case 5; docs/conformance DOC-A.1-179).</summary>
     private static CobolExact OfBinary64Operation(double value, bool infiniteOperand)
     {
-        if (!infiniteOperand) CobolDec.RejectInfinity(value);
+        if (!infiniteOperand && double.IsInfinity(value))
+            throw CobolSizeError.Overflow("a binary64 operation over finite operands exceeds the intermediate's range (ISO §2023:14.7.5 case 5)");
         return FromBinary64(value);
     }
 
@@ -204,12 +205,17 @@ public readonly struct CobolExact
     /// approximation a function's NaN is?</summary>
     internal bool IsNaN => _sdidi && _dec.IsNaN;
 
-    /// <summary>A NaN where a body forms its value from exact ones: EC-DATA-INCOMPATIBLE, a fatal condition and no size error, so a SIZE
+    /// <summary>Is this a NaN, as against the infinity <see cref="IsNaN"/> also takes in?</summary>
+    internal bool IsNotANumber => IsNaN && !double.IsInfinity(_binary64);
+
+    /// <summary>An infinity where a body forms its value from exact ones is farther from zero than any of them, EC-SIZE-OVERFLOW; a NaN is
+    /// EC-DATA-INCOMPATIBLE, a fatal condition and no size error, so a SIZE
     /// ERROR phrase does not take it; with checking for it off the run unit ends (§2023:14.6.13.1.3 GR8: the implementor defines
     /// whether execution continues).</summary>
     private static Exception NoExactValue(double binary64)
     {
-        CobolDec.RejectInfinity(binary64);
+        if (double.IsInfinity(binary64))
+            return CobolSizeError.Overflow("an infinite floating-point operand where an exact numeric value is needed (ISO §2023:14.7.5)");
         const string detail = "a NaN floating-point operand where an exact numeric value is needed (ISO §2023:14.6.13.2)";
         ExceptionState.DataIncompatibleError(detail);
         return new CobolImplementorFatalException(detail);

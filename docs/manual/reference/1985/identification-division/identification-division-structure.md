@@ -146,19 +146,24 @@ PAYROLL RUNS
 ## Proven by
 
 <!-- generated:proven-by -->
-35 conformance-suite test(s) name a rule of this entry in their header:
+40 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p212`
+- `conformance-suite/cases/IV.5.3@1985-STRUCTURE/1985-FMT-IV_5_3_1`
 - `conformance-suite/cases/IV.6.1.3@1985-Structure/1985-FMT-IV_6_1_3_1`
 - `conformance-suite/cases/IV.6.1.3@1985-Structure/pb7198_comment_entry_repeated_85`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/1985-GR-IV_6_1_1-p1`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/1985-SR-IV_6_1_2-p1`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/1985-SR-IV_6_1_2-p1-control`
+- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/identification-division-without-program-id-85`
+- `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/identification-division-without-program-id-85-control`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/pb5924-program-id-first-85`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/pb5924-program-id-first-85-control`
 - `conformance-suite/cases/IV.6.1@1985-IDENTIFICATION-DIVISION/pb7028_identification_paragraphs_85`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/1985-FMT-VI_3_2_1_1`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/1985-SR-VI_3_2_1_2-1`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period`
+- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period-control`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5169-comment-entry-hyphen-continuation`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5169-comment-entry-hyphen-continuation-control`
 - `conformance-suite/cases/VI.3.2.1@1985-Structure/pb7197-comment-entries-on-two-lines-85`

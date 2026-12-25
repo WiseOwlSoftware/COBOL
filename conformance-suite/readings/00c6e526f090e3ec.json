@@ -1,9 +1,12 @@
 {"rule-digest": "00c6e526f090e3ec",
  "parts": [
-  {"id": "figurative-and-other", "text": "when one of the operands is a figurative constant, the class of the other operand", "observable": "yes", "restricts": "no"},
-  {"id": "both-figurative", "text": "when both are figurative constants, alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "figurative-second", "text": "when literal-2 is a figurative constant, the class of the literal or concatenation expression that constitutes the other operand", "observable": "yes", "restricts": "no"},
+  {"id": "figurative-first", "text": "when the first operand is a figurative constant, the class of the literal that constitutes the other operand", "observable": "yes", "restricts": "no"},
+  {"id": "both-figurative", "text": "when both of the operands are figurative constants, the class alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "same", "text": "the same class as the operands", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_8_3_3-1", "test-digest": "8d05d1a2acc8b343", "shows": ["figurative-and-other"], "how": "read", "reader": "opus"},
-  {"test": "concatenation_operand_classes", "test-digest": "94776943d5ffc482", "shows": ["both-figurative", "same"], "how": "read", "reader": "opus"},
-  {"test": "g2002_concat_class_figurative_pairs", "test-digest": "2b5e9419b097511e", "shows": ["figurative-and-other", "both-figurative", "same"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_8_3_3-1", "test-digest": "8d05d1a2acc8b343", "shows": ["figurative-second"], "how": "read", "reader": "opus"},
+  {"test": "concatenation_operand_classes", "test-digest": "2ee88f97f2fe5800", "shows": ["figurative-second", "same"], "how": "read", "reader": "opus"},
+  {"test": "g2002_concat_class_figurative_pairs", "test-digest": "2b5e9419b097511e", "shows": ["figurative-second", "figurative-first", "both-figurative", "same"], "how": "read", "reader": "opus"},
+  {"test": "pb1406-concat-figurative-pair-class", "test-digest": "55e9ed5ac554046a", "shows": ["both-figurative"], "how": "read", "reader": "opus"},
+  {"test": "pb1406-concat-figurative-pair-class-control", "test-digest": "aed098003865ec95", "shows": ["figurative-second"], "how": "read", "reader": "opus"}]}

@@ -1,1 +1,9 @@
-{"rule-digest": "bb7075588c5974c2", "parts": [{"id": "item", "text": "execution resumes at the next report item", "observable": "yes", "restricts": "no"}, {"id": "line", "text": "at the next report line", "observable": "yes", "restricts": "no"}, {"id": "group", "text": "at the next report group", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "2014-GR-14_9_42_3-5", "test-digest": "aef7f4a342431eb5", "shows": ["item", "line"], "how": "read", "reader": "opus"}, {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["item"], "how": "read", "reader": "opus"}]}
+{"rule-digest": "bb7075588c5974c2",
+ "parts": [
+  {"id": "item", "text": "after a nonfatal exception condition in an item, execution goes on with the next item of the line", "observable": "yes", "restricts": "no"},
+  {"id": "line", "text": "the condition arises in the last item of a line, or in a line: execution resumes at the next line of the report group", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "the condition arises in the last item of a report group: execution resumes at the next report group", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "2014-GR-14_9_42_3-5", "test-digest": "aef7f4a342431eb5", "shows": ["item", "line"], "how": "read", "reader": "opus"},
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "ce5e8ec8e7a095f0", "shows": ["item", "line", "group"], "how": "read", "reader": "opus"},
+  {"test": "terminate_resumes_at_the_next_report_group", "test-digest": "948ed8eff775ba7b", "shows": ["group"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,11 @@
 {"rule-digest": "088b8e53fa175492",
  "parts": [
   {"id": "removes", "text": "the record read last is removed", "observable": "yes", "restricts": "no"},
-  {"id": "read-first", "text": "the last statement must have been a successful READ, else status 43", "observable": "yes", "restricts": "no"}],
+  {"id": "read-first", "text": "the last statement must have been a successful READ, else status 43", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful-read", "text": "a READ that was unsuccessful (at end) does not count: status 43", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_9_3-2", "test-digest": "b4ef17dd4fe5d3c1", "shows": ["removes", "read-first"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_9_3-2", "test-digest": "b4ef17dd4fe5d3c1", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"},
+  {"test": "delete-after-a-read-at-end-85", "test-digest": "20e5d1a5f0dac232", "shows": ["read-first", "unsuccessful-read"], "how": "read", "reader": "opus", "places": 2},
   {"test": "delete_removes_the_record_read", "test-digest": "b00e221f132221a8", "shows": ["removes"], "how": "read", "reader": "opus", "places": 2},
   {"test": "g85_f23_02", "test-digest": "a7b744e76423672d", "shows": ["removes"], "how": "read", "reader": "opus"},
-  {"test": "g85_f25_01-use-85", "test-digest": "0801d5a706aeaf6e", "shows": ["removes", "read-first"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f25_01-use-85", "test-digest": "0801d5a706aeaf6e", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"}]}

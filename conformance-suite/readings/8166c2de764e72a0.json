@@ -9,7 +9,8 @@
   {"id": "default-data-pointer", "text": "a data-pointer has NULL", "observable": "yes", "restricts": "no"},
   {"id": "default-function-pointer", "text": "a function-pointer has NULL", "observable": "yes", "restricts": "no"},
   {"id": "default-object-reference", "text": "an object reference has NULL", "observable": "yes", "restricts": "no"},
-  {"id": "default-program-pointer", "text": "a program-pointer has NULL", "observable": "yes", "restricts": "no"}],
+  {"id": "default-program-pointer", "text": "a program-pointer has NULL", "observable": "yes", "restricts": "no"},
+  {"id": "both-phrases", "text": "an item that qualifies because of the VALUE phrase and of the REPLACING phrase has the literal of its VALUE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_19_3-6", "test-digest": "e4aa3f2f49684efb", "shows": ["value-literal"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["value-literal", "table", "replacing", "default"], "how": "read", "reader": "opus"},
@@ -17,6 +18,7 @@
   {"test": "initialize_program_pointer", "test-digest": "213392f2556fa392", "shows": ["default-program-pointer"], "how": "read", "reader": "opus"},
   {"test": "initialize_program_pointer_and_national_edited", "test-digest": "a3388c4c7eafc3f3", "shows": ["default-national-edited", "default-program-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["replacing", "default-function-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb418_initialize_table_value_arms", "test-digest": "66f6a73e4390812c", "shows": ["value-literal", "table", "replacing", "default", "both-phrases"], "how": "read", "reader": "opus"},
   {"test": "pb418_initialize_value_categorical", "test-digest": "b1e78d33dc7110d4", "shows": ["value-null", "value-literal", "default-data-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb8032_edited_items_without_value", "test-digest": "0dc4d5997d60c0a2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["replacing"], "how": "read", "reader": "opus"}]}

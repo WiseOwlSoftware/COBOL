@@ -4,10 +4,13 @@
   {"id": "accept", "text": "ACCEPT", "observable": "yes", "restricts": "no"},
   {"id": "enter", "text": "ENTER", "observable": "implementor", "restricts": "no", "clause": "§1985:I.1.5.2.5.5", "quote": "may include the ENTER statement or not, at the option of the implementor"},
   {"id": "names", "text": "the SPECIAL-NAMES paragraph", "observable": "yes", "restricts": "no"},
-  {"id": "tables", "text": "tables of three dimensions", "observable": "yes", "restricts": "no"},
-  {"id": "debug", "text": "the debugging switch and lines", "observable": "yes", "restricts": "no"},
+  {"id": "tables", "text": "tables of up to three dimensions: each subscript selects", "observable": "yes", "restricts": "no"},
+  {"id": "debug-on", "text": "the debugging switch written: debugging lines are compiled", "observable": "yes", "restricts": "no"},
+  {"id": "debug-off", "text": "the switch absent: debugging lines are comments", "observable": "yes", "restricts": "no"},
   {"id": "limits", "text": "what level 1 lacks", "observable": "no", "restricts": "no", "clause": "§1985:VI.1.2", "quote": "Nucleus level 1 does not provide full COBOL capabilities for"}],
  "pairs": [
   {"test": "1985-FMT-VI_4_5_2", "test-digest": "188bc3308e3ffc8c", "shows": ["names"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_1_1-p1", "test-digest": "ed0584739bfe3aa4", "shows": ["verbs", "tables", "debug"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_1_1-p1", "test-digest": "ed0584739bfe3aa4", "shows": ["verbs", "debug-on"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_4_3_4-5", "test-digest": "998c560fa3b00520", "shows": ["debug-off"], "how": "read", "reader": "opus"},
+  {"test": "table-elements-of-three-and-seven-dimensions-85", "test-digest": "c3ef149a6357eed1", "shows": ["tables"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7151_accept_formats", "test-digest": "adb2aa46fa1aeed3", "shows": ["accept"], "how": "read", "reader": "opus"}]}

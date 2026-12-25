@@ -6,4 +6,4 @@
   {"test": "g85_bf27_05", "test-digest": "54cccb160fb43eb5", "shows": ["synonym"], "how": "read", "reader": "opus"},
   {"test": "g85_bf27_06", "test-digest": "f29494ce846bc18b", "shows": ["synonym"], "how": "read", "reader": "opus"},
   {"test": "g85_bf27_07", "test-digest": "abd9701681e10af1", "shows": ["synonym"], "how": "read", "reader": "opus"},
-  {"test": "l1_use_error_exception_synonym", "test-digest": "96a62ede42586cb3", "shows": ["synonym"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_use_error_exception_synonym", "test-digest": "9c94c809471517b8", "shows": ["synonym"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,24 @@
 {"rule-digest": "15addab2a8d310ac",
  "parts": [
-  {"id": "before", "text": "one BEFORE phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "after", "text": "one AFTER phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "all-before", "text": "no more than one BEFORE phrase for an ALL phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "all-after", "text": "no more than one AFTER phrase for an ALL phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "leading", "text": "no more than one BEFORE and one AFTER phrase for a LEADING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "characters", "text": "no more than one BEFORE and one AFTER phrase for a CHARACTERS phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "first", "text": "no more than one BEFORE and one AFTER phrase for a FIRST phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "converting", "text": "no more than one BEFORE and one AFTER phrase for a CONVERTING phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "both", "text": "one BEFORE phrase and one AFTER phrase together are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "format-3-a-second-before-or-after-phrase", "text": "format 3: a second BEFORE or AFTER phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "inspect-two-after-phrases", "test-digest": "104d347ad67fdc8a", "shows": ["after"], "how": "read", "reader": "opus"},
-  {"test": "inspect-two-before-phrases", "test-digest": "147c68ef4949e018", "shows": ["before"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-VI_6_18_3-4-at-85", "test-digest": "82552a4618f456d8", "shows": ["both"], "how": "read", "reader": "opus"},
+  {"test": "inspect-characters-with-two-after-phrases", "test-digest": "caa433847ec3c9ba", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "inspect-counter-and-sizes-control", "test-digest": "d3c16b24c35e237b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "inspect-first-with-two-before-phrases", "test-digest": "f17d645ccabca1bd", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "inspect-format-3-two-before-phrases", "test-digest": "c373cc6aa2fd0ed9", "shows": ["all-before", "format-3-a-second-before-or-after-phrase"], "how": "read", "reader": "opus"},
+  {"test": "inspect-leading-with-two-before-phrases", "test-digest": "3e87a8cb5c8d03fd", "shows": ["leading"], "how": "read", "reader": "opus"},
+  {"test": "inspect-one-before-or-after-phrase-each-control", "test-digest": "f29fa6dd1bffc7d9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "inspect-two-after-phrases", "test-digest": "104d347ad67fdc8a", "shows": ["all-after"], "how": "read", "reader": "opus"},
+  {"test": "inspect-two-after-phrases-control", "test-digest": "4f08cf52b4a32f5c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "inspect-two-before-phrases", "test-digest": "147c68ef4949e018", "shows": ["all-before"], "how": "read", "reader": "opus"},
+  {"test": "inspect-two-before-phrases-control", "test-digest": "7f37f11d80f1b152", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-inspect-converting-after-twice", "test-digest": "50013e09e0e0f79a", "shows": ["converting"], "how": "read", "reader": "opus"},
+  {"test": "r85-inspect-converting-before-twice", "test-digest": "dcde3b32f9a7edae", "shows": ["converting"], "how": "read", "reader": "opus"}]}

@@ -18,8 +18,13 @@
       *> line 2 (LINE-COUNTER 2). The file is read back as S P<page>
       *> L<line> <text>.
       *>
-      *> Fails if SUPPRESS PRINTING is refused at 85, if detail 2 is
-      *> presented, or if LINE-COUNTER advances for it.
+      *> The word PRINTING is optional, not underlined in the format:
+      *> the fourth detail is suppressed by SUPPRESS alone, so
+      *> LINE-COUNTER stays 2 and no line shows it.
+      *>
+      *> Fails if SUPPRESS PRINTING or SUPPRESS is refused at 85, if
+      *> detail 2 or 4 is presented, or if LINE-COUNTER advances for
+      *> it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF3508.
        ENVIRONMENT DIVISION.
@@ -64,12 +69,15 @@
            IF WS-N = 2
                SUPPRESS PRINTING
            END-IF.
+           IF WS-N = 4
+               SUPPRESS
+           END-IF.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.
            OPEN OUTPUT PRT.
            INITIATE R.
-           PERFORM 3 TIMES
+           PERFORM 4 TIMES
                ADD 1 TO WS-N
                GENERATE DTL
                MOVE LINE-COUNTER TO WS-LC

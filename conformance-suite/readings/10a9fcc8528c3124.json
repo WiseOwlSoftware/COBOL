@@ -1,5 +1,8 @@
 {"rule-digest": "10a9fcc8528c3124",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "not-referenced", "text": "a name under a TYPEDEF whose type-name no TYPE clause references does not count", "observable": "yes", "restricts": "no"},
+  {"id": "referenced", "text": "the name counts when a TYPE clause references the type-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_1-4-legal", "test-digest": "7c2ba187b13146d5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_1_1-4-legal", "test-digest": "7c2ba187b13146d5", "shows": ["not-referenced"], "how": "read", "reader": "opus"},
+  {"test": "pb1476-type-member-lapse", "test-digest": "eaee499825b69f11", "shows": ["referenced"], "how": "read", "reader": "opus"},
+  {"test": "pb1476-type-member-lapse-control", "test-digest": "0bdfeafecd8ae851", "shows": ["not-referenced"], "how": "read", "reader": "opus"}]}

@@ -109,7 +109,7 @@ No diagnostic's descriptor cites a rule of this entry.
 <!-- generated:proven-by -->
 7 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/lower-case-numeric-argument`
+- `conformance-suite/cases/15.57-LOWER-CASE-function/lower-case-numeric-argument`
 - `conformance-suite/cases/A.2.22@1985-LOWER-CASE-FUNCTION/1989-AR-A_2_22_3-1`
 - `conformance-suite/cases/A.2.22@1985-LOWER-CASE-FUNCTION/1989-FMT-A_2_22_2`
 - `conformance-suite/cases/A.2.22@1985-LOWER-CASE-FUNCTION/1989-GR-A_2_22_1-p1`

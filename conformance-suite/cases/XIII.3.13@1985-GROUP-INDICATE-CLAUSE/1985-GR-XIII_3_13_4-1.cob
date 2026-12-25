@@ -9,6 +9,12 @@
       *> (1), after the control breaks at 3 and 8, and after the page
       *> advances at 4 and 7: a second break and a second page advance
       *> present it again. The other details have spaces.
+      *> Pages 4 and 5 have one presentation of DL and two of the
+      *> second detail, DL2. "On the first presentation of the detail
+      *> report group after every page advance": each detail has a first
+      *> presentation of its own, so EE stands on line 2 of both pages,
+      *> though DL was presented on the page before it, and not on line
+      *> 3. Fails if the two details share one indication.
       *> §1985:XIII.3.13.4 GR1 (THE GROUP INDICATE CLAUSE). An output
       *> test: the program must translate and run at 85 and DISPLAY
       *> exactly the lines its .out holds, the outcome the rule
@@ -49,6 +55,9 @@
        01  DL TYPE IS DETAIL LINE NUMBER IS PLUS 1.
            05  COLUMN NUMBER IS 1 PIC XX VALUE "AA" GROUP INDICATE.
            05  COLUMN NUMBER IS 4 PIC 9 SOURCE WS-N.
+       01  DL2 TYPE IS DETAIL LINE NUMBER IS PLUS 1.
+           05  COLUMN NUMBER IS 1 PIC XX VALUE "EE" GROUP INDICATE.
+           05  COLUMN NUMBER IS 4 PIC 9 SOURCE WS-N.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT RPT-FILE.
@@ -73,6 +82,18 @@
            GENERATE DL.
            MOVE 9 TO WS-N.
            GENERATE DL.
+           MOVE 0 TO WS-N.
+           GENERATE DL.
+           MOVE 1 TO WS-N.
+           GENERATE DL2.
+           MOVE 2 TO WS-N.
+           GENERATE DL2.
+           MOVE 3 TO WS-N.
+           GENERATE DL.
+           MOVE 4 TO WS-N.
+           GENERATE DL2.
+           MOVE 5 TO WS-N.
+           GENERATE DL2.
            TERMINATE RPT.
            CLOSE RPT-FILE.
            OPEN INPUT IN-FILE.

@@ -12,5 +12,4 @@
   {"test": "any-length-with-the-symbols-n-and-1", "test-digest": "ed572b5e6b40c6da", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "any_length_contained", "test-digest": "eab9a068c8327f07", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "g2-any-length-zero-length-by-content", "test-digest": "5c7d0d085181187f", "shows": ["zero", "argument"], "how": "read", "reader": "opus"},
-  {"test": "oo-any-length-occurs-depending", "test-digest": "296b3440b7c8ef47", "shows": ["zero", "argument"], "how": "read", "reader": "opus"},
   {"test": "oo_any_length", "test-digest": "51b8c403be71caf1", "shows": ["argument"], "how": "read", "reader": "opus"}]}

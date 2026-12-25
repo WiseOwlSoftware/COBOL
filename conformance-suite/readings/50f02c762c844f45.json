@@ -1,6 +1,9 @@
 {"rule-digest": "50f02c762c844f45",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "approx", "text": "the approximation of the cosine", "observable": "yes", "restricts": "no"},
+  {"id": "low-end", "text": "the least value is -1", "observable": "yes", "restricts": "no"},
+  {"id": "high-end", "text": "the greatest value is +1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_10", "test-digest": "2e1f4611758664e2", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_10", "test-digest": "2e1f4611758664e2", "shows": ["approx", "low-end", "high-end"], "how": "read", "reader": "opus"},
+  {"test": "g85_f34_03", "test-digest": "7624be69d24aa133", "shows": ["low-end", "high-end"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb1041_trig_log_arc_exact_argument", "test-digest": "c7adb7c974deaf6d", "shows": ["approx"], "how": "read", "reader": "opus"}]}

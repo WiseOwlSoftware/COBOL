@@ -1,9 +1,11 @@
 {"rule-digest": "88bf65b38afb2d73",
  "parts": [
-  {"id": "greatest", "text": "the value is the position of the greatest argument", "observable": "yes", "restricts": "no"}],
+  {"id": "greatest", "text": "the value is the position of the greatest argument", "observable": "yes", "restricts": "no"},
+  {"id": "not-last", "text": "the same, the greatest argument not being the last", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_58_3-1", "test-digest": "5327032fe6f49dc9", "shows": ["greatest"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-ord-max-class-and-position", "test-digest": "ef48a6239e232b83", "shows": ["greatest"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-ord-max-strings-arithmetic-standard", "test-digest": "76dff85d234f1790", "shows": ["greatest"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["greatest"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["greatest"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_58_3-1", "test-digest": "5327032fe6f49dc9", "shows": ["greatest", "not-last"], "how": "read", "reader": "opus"},
+  {"test": "classes_of_arguments_of_max_and_ord_functions", "test-digest": "75fb24b175191f03", "shows": ["greatest", "not-last"], "how": "read", "reader": "opus"},
+  {"test": "g2-ord-max-class-and-position", "test-digest": "ef48a6239e232b83", "shows": ["greatest", "not-last"], "how": "read", "reader": "opus"},
+  {"test": "g2-ord-max-strings-arithmetic-standard", "test-digest": "76dff85d234f1790", "shows": ["greatest", "not-last"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["greatest"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["greatest", "not-last"], "how": "read", "reader": "opus"}]}

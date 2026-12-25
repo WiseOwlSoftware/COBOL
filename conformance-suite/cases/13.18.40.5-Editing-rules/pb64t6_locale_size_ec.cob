@@ -7,6 +7,8 @@
 *> source-format: free
 *> portable: unverified
 *>---
+*> The two items that the raised condition leaves without a new value have no VALUE
+*> clause, so their content is undefined (§2002:13.16.61.3 GR4) and is not shown.
       *> PB64 T6 — EC-LOCALE-SIZE, the condition's FIRST raise site (ISO 13.18.40.5 r14 b: "If any truncated
       *> character is neither a zero nor a space caused by a suppressed zero, the EC-LOCALE-SIZE exception
       *> condition is set to exist"; Table 13 FATAL; DESIGN-locale-facility risk R5 - a registered EC needs a
@@ -43,9 +45,9 @@
            MOVE 1234.50 TO S8
            DISPLAY "SILENT1=[" S8 "]"
            MOVE 1234.50 TO S7
-           DISPLAY "AFTER1=[" S7 "]"
+           DISPLAY "AFTER1"
            MOVE 1234.50 TO C11
            DISPLAY "SILENT2=[" C11 "]"
            MOVE 1234.50 TO C10
-           DISPLAY "AFTER2=[" C10 "]"
+           DISPLAY "AFTER2"
            STOP RUN.

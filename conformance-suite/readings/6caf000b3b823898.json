@@ -1,7 +1,9 @@
 {"rule-digest": "6caf000b3b823898",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "dynamic", "text": "the clauses apply to each occurrence of a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "no", "open-at": ["85", "2002"], "clause": "§2002:13.16.36.3", "quote": "all data description clauses associated with an item whose description includes an OCCURS clause apply to each occurrence of the item described", "reason": "the rule stands under FORMATS 1 AND 2 before 2014, which has no dynamic-capacity table"},
+  {"id": "format-2", "text": "the clauses apply to each occurrence of an occurs-depending table (format 2)", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "the clauses apply to each occurrence of a fixed table (format 1)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_36_3-1", "test-digest": "b37ac5d60e7f317a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c20_occurs_clauses_per_occurrence", "test-digest": "9fe5c3c211f7191d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_occurs_clauses_of_each_occurrence", "test-digest": "94e0f4715dc88dbb", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_36_3-1", "test-digest": "b37ac5d60e7f317a", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "l1c20_occurs_clauses_per_occurrence", "test-digest": "9fe5c3c211f7191d", "shows": ["format-2", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "suite14_occurs_clauses_of_each_occurrence", "test-digest": "94e0f4715dc88dbb", "shows": ["dynamic"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,11 @@
 {"rule-digest": "3bf2be40a3837199",
  "parts": [
-  {"id": "transitive", "text": "BY CONTENT and BY REFERENCE hold for the parameters that follow", "observable": "yes", "restricts": "no"},
+  {"id": "content", "text": "BY CONTENT holds for the parameters that follow", "observable": "yes", "restricts": "no"},
+  {"id": "reference", "text": "BY REFERENCE holds for the parameters that follow", "observable": "yes", "restricts": "no"},
+  {"id": "until-reference", "text": "until a BY REFERENCE phrase is encountered", "observable": "yes", "restricts": "no"},
+  {"id": "until-content", "text": "until a BY CONTENT phrase is encountered", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "with no phrase before the first parameter, BY REFERENCE is assumed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-X_5_2_4-13", "test-digest": "536f9c3d10831154", "shows": ["default"], "how": "read", "reader": "opus"},
-  {"test": "pb131_gr5_transitivity", "test-digest": "ada5961eeaabc7b3", "shows": ["transitive"], "how": "read", "reader": "opus"}]}
+  {"test": "pb131_gr5_transitivity", "test-digest": "ada5961eeaabc7b3", "shows": ["content", "reference", "until-reference"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_call_forms_85", "test-digest": "bef1a10d456f7723", "shows": ["content", "until-content", "default"], "how": "read", "reader": "opus"}]}

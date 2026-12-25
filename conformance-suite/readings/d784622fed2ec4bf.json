@@ -3,6 +3,7 @@
   {"id": "sending", "text": "identifier-1 is a numeric data item", "observable": "yes", "restricts": "yes"},
   {"id": "receiving", "text": "identifier-2 is a numeric data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2-add-sr2-cd-numeric-ws", "test-digest": "6fc22c5924829d51", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-add-receiving-alphabetic", "test-digest": "44c62af02691ee84", "shows": ["receiving"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-receiving-alphanumeric", "test-digest": "108fd0f4713206d5", "shows": ["receiving"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-receiving-alphanumeric-edited", "test-digest": "02ccc59368afa167", "shows": ["receiving"], "how": "read", "reader": "opus"},
@@ -28,4 +29,7 @@
   {"test": "suite14-add-sending-numeric-edited", "test-digest": "c873169a0f3cd1fa", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-sending-object", "test-digest": "59b19cb031b0b9d5", "shows": ["sending"], "how": "read", "reader": "opus"},
   {"test": "suite14-add-sending-pointer", "test-digest": "c2101245ec8217e3", "shows": ["sending"], "how": "read", "reader": "opus"},
-  {"test": "suite14-add-sending-program-pointer", "test-digest": "6dcca9891577b2fe", "shows": ["sending"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14-add-sending-program-pointer", "test-digest": "6dcca9891577b2fe", "shows": ["sending"], "how": "read", "reader": "opus"},
+  {"test": "suite14_add_operand_boolean_control", "test-digest": "3e44620cf36bdb59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_add_operand_classes_control", "test-digest": "2a797150bb43f6b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_add_operand_function_pointer_control", "test-digest": "e7db7ff06ec2e307", "shows": [], "how": "read", "reader": "opus"}]}

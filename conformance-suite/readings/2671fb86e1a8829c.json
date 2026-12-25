@@ -2,10 +2,12 @@
  "parts": [
   {"id": "prop", "text": "the condition is propagated as by GOBACK RAISING LAST EXCEPTION", "observable": "yes", "restricts": "no"},
   {"id": "not-exit", "text": "EC-FLOW-GLOBAL-EXIT is not propagated", "observable": "yes", "restricts": "no"},
-  {"id": "not-goback", "text": "EC-FLOW-GLOBAL-GOBACK is not propagated", "observable": "yes", "restricts": "no"}],
+  {"id": "not-goback", "text": "EC-FLOW-GLOBAL-GOBACK is not propagated", "observable": "yes", "restricts": "no"},
+  {"id": "no-directive", "text": "without an applicable PROPAGATE ON directive it is not propagated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_2-3", "test-digest": "e2ff3936ce7c2fb5", "shows": ["prop"], "how": "read", "reader": "opus"},
   {"test": "GR-14_6_13_1_3-6", "test-digest": "2735956bd6305990", "shows": ["prop"], "how": "read", "reader": "opus"},
+  {"test": "propagate_off_for_a_method", "test-digest": "5d20bb8208ff9f70", "shows": ["prop", "no-directive"], "how": "read", "reader": "opus"},
   {"test": "strong14_goback_in_a_global_declarative_is_not_propagated", "test-digest": "3d450f0888ea14b3", "shows": ["not-goback"], "how": "read", "reader": "opus"},
   {"test": "strong23_flow_global_exit_is_not_propagated", "test-digest": "aca8ad128c0cb612", "shows": ["prop", "not-exit"], "how": "read", "reader": "opus"},
   {"test": "suite02_exit_in_a_global_declarative_is_not_propagated", "test-digest": "475de953a4274b7e", "shows": ["not-exit"], "how": "read", "reader": "opus"},

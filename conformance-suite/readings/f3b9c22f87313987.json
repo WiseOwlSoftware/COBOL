@@ -1,11 +1,16 @@
 {"rule-digest": "f3b9c22f87313987",
  "parts": [
   {"id": "required", "text": "with no applicable USE procedure the statement has INVALID KEY", "observable": "yes", "restricts": "yes"},
-  {"id": "use", "text": "with an applicable USE procedure the phrase may be left out", "observable": "yes", "restricts": "no"}],
+  {"id": "use", "text": "with an applicable USE procedure the phrase may be left out", "observable": "yes", "restricts": "no"},
+  {"id": "other-file", "text": "a USE procedure that names another file is not applicable: the statement has INVALID KEY", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-IX_4_9_3-3", "test-digest": "7cd842cc5ef58884", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_4_9_3-3-control", "test-digest": "f2b448f039f4d6e6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-VIII_4_9_3-3", "test-digest": "b4c7e7297ddc7a02", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_4_9_3-3", "test-digest": "7b369b04a4743ebd", "shows": ["required"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-VIII_4_9_3-3-control", "test-digest": "258d61d2597548de", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["use"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["use"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "write-indexed-use-procedure-of-another-file-85", "test-digest": "f92306095a0599ef", "shows": ["required", "other-file"], "how": "read", "reader": "opus"},
+  {"test": "write-indexed-use-procedure-of-another-file-85-control", "test-digest": "8169cfca80ee2ca4", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "write-relative-use-procedure-of-another-file-85", "test-digest": "8e2ed23f1a734d65", "shows": ["required", "other-file"], "how": "read", "reader": "opus"},
+  {"test": "write-relative-use-procedure-of-another-file-85-control", "test-digest": "8f48ec3d1c319ba5", "shows": ["use"], "how": "read", "reader": "opus"}]}

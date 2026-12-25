@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite02_code_set_by_the_selected_description
       *> rules: [GR-13.18.13.4-4, 2014-GR-13.18.13.3-4,
-      *>    2002-GR-13.16.13.3-4]
+      *>    2002-GR-13.16.13.3-4, 2014-SR-13.18.13.2-3, SR-13.18.13.3-3, 2002-SR-13.16.13.2-3]
       *> accept: {from: 2002}
       *> requires: [A.1-129, A.3-15, A.3-27, A.3-32, A.3-35, A.4.8, A.4.13]
       *> source-format: fixed

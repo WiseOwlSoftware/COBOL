@@ -1,7 +1,12 @@
 *>--- conformance-case
 *> id: pb1121_object_propagation_boundary
-*> rules: [GR-14.6.13.1.5-L2.1, GR-14.6.13.1.5-L2.4, 2014-GR-14.2.3-12,
-*>    2014-GR-14.6.12.1.4-L2.1, 2014-GR-14.9.13.3-3]
+*> rules: [GR-14.6.13.1.5-L2.1, GR-14.6.13.1.5-L2.4,
+*>    2014-GR-14.2.3-12, 2014-GR-14.6.12.1.4-L2.1,
+*>    2014-GR-14.9.13.3-3, GR-14.2.3-12, SR-14.2.2-8,
+*>    SR-14.9.49.3-16, 2002-SR-14.1.2-9, 2002-SR-14.8.45.2-17,
+*>    2014-SR-14.2.2-9, 2014-SR-14.9.45.2-17, SR-14.2.2-9,
+*>    SR-14.9.49.3-17, 2002-GR-14.5.12.1.5-T14.46,
+*>    2014-GR-14.6.12.1.5-T14.57, GR-14.6.13.1.6-T13.82]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
@@ -62,6 +67,16 @@
       *>   raised object is an INSTANCE, so FACTORY is absent there and
       *>   present in the header: not applicable, converted.
       *>   OK  §2023:14.6.13.1.5 1) a)  (Exception objects)
+      *> L-F4 / U-ECOO EC-OO-EXCEPTION / U-AFTER -- item 1 b), the other
+      *>   side: the header of PB1121L says RAISING PB1121J, an
+      *>   interface that the class of the object does not implement:
+      *>   converted. Fails if any object passes a phrase that names an
+      *>   interface.
+      *> T-F4 / U-ECOO EC-OO-EXCEPTION / U-AFTER -- PB1121T differs from
+      *>   PB1121L in EXIT PROGRAM for GOBACK: "execution of the EXIT or
+      *>   GOBACK statement is as if EXCEPTION EC-OO-EXCEPTION were
+      *>   specified". Fails if EXIT PROGRAM passes the object on
+      *>   without the check.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1121M.
        ENVIRONMENT DIVISION.
@@ -80,6 +95,7 @@
            CALL "PB1121Y"
            CALL "PB1121Z"
            CALL "PB1121W"
+           CALL "PB1121U"
            DISPLAY "MAIN-END"
            STOP RUN.
        END PROGRAM PB1121M.
@@ -279,8 +295,91 @@
        END PROGRAM PB1121V.
 
        IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB1121U.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS CPB1121E.
+       PROCEDURE DIVISION.
+       DECLARATIVES.
+       U-F4-SEC SECTION.
+           USE AFTER EXCEPTION OBJECT CPB1121E.
+       U-F4-P.
+           DISPLAY "U-F4".
+       U-F3-SEC SECTION.
+           USE AFTER EC EC-OO-EXCEPTION.
+       U-F3-P.
+           DISPLAY "U-ECOO " FUNCTION EXCEPTION-STATUS
+           RESUME AT NEXT STATEMENT.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-P.
+           CALL "PB1121L"
+           DISPLAY "U-AFTER"
+           CALL "PB1121T"
+           DISPLAY "U-AFTER"
+           GOBACK.
+       END PROGRAM PB1121U.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB1121L.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS CPB1121E
+           INTERFACE PB1121J.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-E USAGE OBJECT REFERENCE CPB1121E.
+       PROCEDURE DIVISION RAISING PB1121J.
+       DECLARATIVES.
+       L-F4-SEC SECTION.
+           USE AFTER EXCEPTION OBJECT CPB1121E.
+       L-F4-P.
+           DISPLAY "L-F4"
+           GOBACK RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-P.
+           INVOKE CPB1121E "NEW" RETURNING W-E
+           RAISE W-E.
+       END PROGRAM PB1121L.
+
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PB1121T.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS CPB1121E
+           INTERFACE PB1121J.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W-E USAGE OBJECT REFERENCE CPB1121E.
+       PROCEDURE DIVISION RAISING PB1121J.
+       DECLARATIVES.
+       T-F4-SEC SECTION.
+           USE AFTER EXCEPTION OBJECT CPB1121E.
+       T-F4-P.
+           DISPLAY "T-F4"
+           EXIT PROGRAM RAISING LAST EXCEPTION.
+       END DECLARATIVES.
+       MAIN SECTION.
+       MAIN-P.
+           INVOKE CPB1121E "NEW" RETURNING W-E
+           RAISE W-E.
+       END PROGRAM PB1121T.
+
+       IDENTIFICATION DIVISION.
        INTERFACE-ID. PB1121I.
        END INTERFACE PB1121I.
+
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. PB1121J.
+       PROCEDURE DIVISION.
+       METHOD-ID. MJ.
+       PROCEDURE DIVISION.
+       END METHOD MJ.
+       END INTERFACE PB1121J.
 
        IDENTIFICATION DIVISION.
        CLASS-ID. CPB1121E INHERITS FROM BASE.

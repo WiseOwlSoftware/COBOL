@@ -1,6 +1,9 @@
 {"rule-digest": "6962bd5a0f6e4856",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "own", "text": "the name is the user-defined function in the program with the paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "the name is the user-defined function in a contained program", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "outside the scope the name is still the intrinsic function", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-12_3_8_4-12", "test-digest": "a2d9171aa30ab8ac", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-12_3_7_3-12", "test-digest": "2bcdc9ae4946e2ae", "shows": ["contained", "outside"], "how": "read", "reader": "opus"},
+  {"test": "GR-12_3_8_4-12", "test-digest": "a2d9171aa30ab8ac", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb1100_class_repository_function_program", "test-digest": "86c66fbd7028f674", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,15 +1,18 @@
       *>--- conformance-case
       *> id: 2014-SR-8_3_1_2_1_2-1-legal-2
-      *> rules: [2014-SR-8.3.1.2.1.2-1]
-      *> accept: [2014]
+      *> rules: [2014-SR-8.3.1.2.1.2-1, SR-8.3.3.2.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.3.1.2.1.2 SR1 (Alphanumeric literals). An output test:
-      *> the program must translate and run at 2014 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r5 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.3.1.2.1.2 SR1 (§2023:8.3.3.2.3 SR1), under ALL
+      *> FORMATS: "The length of an alphanumeric literal, excluding the
+      *> separators that delimit the literal, shall be less than or
+      *> equal to 8,191 alphanumeric character positions." Two
+      *> hexadecimal digits are one position (SR6 leaves the number to
+      *> the implementor).
+      *> The control of 2014-SR-8_3_1_2_1_2-1-2: a hexadecimal literal
+      *> of 16,382 digits, 8,191 positions, moved to an item of 8,192.
+      *> Fails if the digits of the source text are counted.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S6H1.
        DATA DIVISION.
@@ -291,5 +294,7 @@
       -    "414141414141414141414141414141414141414141414141414141414141
       -    "41414141"
            TO W
-           DISPLAY "[" W(8191:1) "]"
+           IF W(8191:1) = X"41" AND W(8192:1) = SPACE
+               DISPLAY "8191 POSITIONS"
+           END-IF
            STOP RUN.

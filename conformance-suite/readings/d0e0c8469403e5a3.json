@@ -3,10 +3,10 @@
   {"id": "independent", "text": "Each entry containing a SUM clause establishes an independent sum counter", "observable": "yes", "restricts": "no"},
   {"id": "indicator", "text": "and an independent size error indicator", "observable": "yes", "restricts": "no"},
   {"id": "integral", "text": "the number of integral digits is derived from the PICTURE clause", "observable": "yes", "restricts": "no"},
-  {"id": "fractional", "text": "and the number of fractional digits", "observable": "yes", "restricts": "no"},
   {"id": "editing", "text": "excluding insertion editing characters", "observable": "yes", "restricts": "no"},
-  {"id": "signed", "text": "The sum counter is signed, whether or not the PICTURE clause has an operational sign", "observable": "yes", "restricts": "no"}],
+  {"id": "signed", "text": "The sum counter is signed, whether or not the PICTURE clause has an operational sign", "observable": "yes", "restricts": "no"},
+  {"id": "fraction-digits", "text": "the fractional digits of the counter", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1296_sum_counter_digits_85", "test-digest": "2b181cdbe2a7256c", "shows": ["integral", "editing"], "how": "read", "reader": "opus"},
   {"test": "suite02_sum_counter_digits_and_size_error", "test-digest": "775be183441a1a8c", "shows": ["independent", "indicator", "integral", "editing", "signed"], "how": "read", "reader": "opus"},
-  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["independent", "fractional", "signed"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "37e6f36b0fc0ea39", "shows": ["independent", "signed", "fraction-digits"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: 1985-FMT-IV_4_3_8_5_2
-      *> rules: [1985-FMT-IV.4.3.8.5.2, 1985-SR-IV.4.3.8.1-4]
+      *> rules: [1985-FMT-IV.4.3.8.5.2, 1985-SR-IV.4.3.8.1-4,
+      *>    1985-SR-IV.6.3.2.1-p2, 1985-GR-IV.6.3.2.1-p5, 1985-FMT-IV.6.3.2.2.1]
       *> accept: [85]
       *> requires: [A.4.11, communication-facility-removed-2014, intrinsic-function-module]
       *> source-format: fixed

@@ -2,14 +2,17 @@
  "parts": [
   {"id": "described", "text": "as though the data description identified by type-name-1 had been coded in place of the TYPE clause", "observable": "yes", "restricts": "no"},
   {"id": "alignment", "text": "excluding the alignment", "observable": "yes", "restricts": "no"},
-  {"id": "global", "text": "excluding the GLOBAL clause", "observable": "yes", "restricts": "no"},
-  {"id": "select-when", "text": "excluding the SELECT WHEN clause", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "excluding the GLOBAL clause: the subject at level 1 is a local name", "observable": "yes", "restricts": "no"},
+  {"id": "select-when", "text": "excluding the SELECT WHEN clause, in a record of the file section", "observable": "yes", "restricts": "no"},
   {"id": "typedef", "text": "excluding the level-number, the name and the TYPEDEF clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_55_3-1", "test-digest": "22ca0226ae1c6037", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
-  {"test": "g2-type-excluded-clauses", "test-digest": "1487d1bdc97e1fa1", "shows": ["described", "global", "select-when", "typedef"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-excluded-clauses", "test-digest": "1487d1bdc97e1fa1", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-global-not-carried", "test-digest": "ae1bd14f5a4ccf45", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "g2-type-global-of-the-subject", "test-digest": "d2645c25b63ccb97", "shows": ["described"], "how": "read", "reader": "opus"},
   {"test": "pb7851_property_through_type_and_same_as", "test-digest": "db8cf586e7191921", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
   {"test": "pb7890_global_type_copies_validated_contained", "test-digest": "c4952e0c186c82cc", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
   {"test": "pb7890_type_copies_validation_clauses", "test-digest": "1dae583db77b8b97", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
   {"test": "pb7890_type_validation_beside_own_clauses", "test-digest": "9043b4e5f6637518", "shows": ["described", "typedef"], "how": "read", "reader": "opus"},
-  {"test": "suite14_type_excludes_alignment", "test-digest": "a5eab27b0799059e", "shows": ["alignment", "typedef"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_type_excludes_alignment", "test-digest": "a5eab27b0799059e", "shows": ["alignment", "typedef"], "how": "read", "reader": "opus"},
+  {"test": "type_select_when_not_given_to_a_file_record", "test-digest": "0279c21facf938e8", "shows": ["described", "select-when"], "how": "read", "reader": "opus"}]}

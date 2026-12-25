@@ -5,4 +5,4 @@
   {"id": "validation", "text": "the format validation profile", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_18_40_2", "test-digest": "438bdec48cbb3b4f", "shows": ["characteristics", "editing"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["validation"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": ["validation"], "how": "read", "reader": "opus"}]}

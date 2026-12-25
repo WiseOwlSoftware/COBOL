@@ -5,8 +5,9 @@
   {"id": "phrase", "text": "the SIZE ERROR phrase enables checking", "observable": "yes", "restricts": "no"},
   {"id": "turn", "text": "a TURN directive enables checking", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "06632650e7e375d8", "shows": ["five", "phrase"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-GR-VI_6_4_2-p2", "test-digest": "400dc1eac01513de", "shows": ["five", "phrase"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_6_4-p1", "test-digest": "746df6bb751e1f5b", "shows": ["phrase"], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-14_6_4-p2-2", "test-digest": "ceaf0fc5ce8a311b", "shows": ["turn"], "how": "read", "reader": "sonnet"},
   {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["phrase", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_size_error_in_a_generate", "test-digest": "1e3e0d45db9e61a1", "shows": ["expr", "turn"], "how": "read", "reader": "opus"},
   {"test": "strong14_size_error_of_an_expression", "test-digest": "724b9676ae1a8567", "shows": ["expr", "turn"], "how": "read", "reader": "sonnet"}]}

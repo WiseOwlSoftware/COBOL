@@ -2,7 +2,9 @@
  "parts": [
   {"id": "exists", "text": "a) the relative key names a record that is in the file: status 22", "observable": "yes", "restricts": "no"},
   {"id": "boundary", "text": "b) beyond the externally defined boundaries: status 24", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.47.3", "quote": "beyond the externally defined boundaries of the file"},
-  {"id": "digits", "text": "c) more significant digits than the relative key data item holds: status 24", "observable": "yes", "restricts": "no"}],
+  {"id": "digits", "text": "c) more significant digits than the relative key data item holds: status 24", "observable": "yes", "restricts": "no"},
+  {"id": "locked", "text": "a) the record that exists is locked by another file connector", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-GR-14_9_47_3-30", "test-digest": "207c3e3a30d8b249", "shows": ["exists", "locked"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_02", "test-digest": "ff6ffa23f8b9bbb2", "shows": ["exists"], "how": "read", "reader": "opus"},
-  {"test": "write_relative_record_number_too_large", "test-digest": "b737ed55f7e8fa3e", "shows": ["digits"], "how": "read", "reader": "sonnet"}]}
+  {"test": "write_relative_record_number_too_large", "test-digest": "b737ed55f7e8fa3e", "shows": ["digits"], "how": "read", "reader": "opus"}]}

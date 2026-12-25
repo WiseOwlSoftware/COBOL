@@ -319,8 +319,8 @@ public sealed class ReportControlModel
     public Place? Place { get; set; }
 
     /// <summary>The occurrence the operand's subscripts name: COBOL-2002 admits a subscript of any form on data-name-1 ("Data-name-1 may be
-    /// qualified", §2002:13.16.15.2 SR3; a data-name-n is a user-defined word "including qualification and subscription if needed",
-    /// §2002:5.1.3), resolved with the item (<c>ReportResolver</c>); <see cref="ClauseOccurrence.None"/> when none is written.</summary>
+    /// qualified", §2002:13.16.15.2 SR3; a data-name-n is a user-defined word
+    /// "including qualification and subscription if needed", §2002:5.1.3), resolved with the item (<c>ReportResolver</c>); <see cref="ClauseOccurrence.None"/> when none is written.</summary>
     public ClauseOccurrence Occurrence { get; set; } = ClauseOccurrence.None;
 
     /// <summary>The subscripts of <see cref="Occurrence"/> that are read at run time, each with the variable <see cref="Place"/> reads it from
@@ -493,11 +493,6 @@ public sealed class ReportLineModel(ReportLineKindModel kind, int value) : IRepo
     /// <summary>A Step line's own written integer-2 — the fallback when the first occurrence of this line was
     /// absent under a PRESENT WHEN clause, so its anchor was never seeded (§2023:13.18.41.4 GR2b).</summary>
     public int RelativeBase { get; init; }
-
-    /// <summary>A Step line's §2023:13.18.35.4 GR4c page-fit contribution: integer-3 when this line OPENS an
-    /// occurrence, 0 otherwise — "the vertical interval between successive occurrences is added into the trial
-    /// sum once for each occurrence beyond the first". Absolute and relative lines compute their own.</summary>
-    public int TrialInterval { get; init; }
 
     /// <summary>The line's LINE clause carries the NEXT PAGE phrase (ISO §2023:13.18.35.2 Format 1 — <c>integer-1 ON
     /// NEXT PAGE</c>, or the bare <c>ON NEXT PAGE</c> operand). Set on the FIRST occurrence only: §2023:13.18.35.3 SR7

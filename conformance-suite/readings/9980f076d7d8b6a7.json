@@ -5,9 +5,11 @@
   {"id": "code", "text": "a CODE identifier is evaluated in the page advance, after the page footing and before the page heading (c)", "observable": "yes", "restricts": "no"},
   {"id": "reset", "text": "PAGE-COUNTER is set to 1 after a group with NEXT GROUP NEXT PAGE WITH RESET (d)", "observable": "yes", "restricts": "no"},
   {"id": "increment", "text": "otherwise PAGE-COUNTER is incremented by 1 (d)", "observable": "yes", "restricts": "no"},
-  {"id": "line-counter", "text": "LINE-COUNTER is set to zero (e)", "observable": "yes", "restricts": "no"}],
+  {"id": "line-counter", "text": "LINE-COUNTER is set to zero (e)", "observable": "yes", "restricts": "no"},
+  {"id": "next-page-without-reset", "text": "PAGE-COUNTER is incremented after a group with NEXT GROUP NEXT PAGE without WITH RESET", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": ["first-heading", "fit-advance", "increment", "line-counter"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f29_07", "test-digest": "69278c8390dd2de4", "shows": ["first-heading", "fit-advance", "increment", "line-counter"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "generate_next_page_with_reset", "test-digest": "33b03562784d9b2c", "shows": ["first-heading", "reset", "increment"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "generate_page_advance_evaluates_code", "test-digest": "e5a74206ea984ad5", "shows": ["first-heading", "fit-advance", "code", "increment", "line-counter"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["first-heading", "increment", "next-page-without-reset"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_06", "test-digest": "831fcfb2791b373d", "shows": ["first-heading", "fit-advance", "increment", "line-counter"], "how": "read", "reader": "opus"},
+  {"test": "g85_f29_07", "test-digest": "69278c8390dd2de4", "shows": ["first-heading", "fit-advance", "increment", "line-counter"], "how": "read", "reader": "opus"},
+  {"test": "generate_next_page_with_reset", "test-digest": "33b03562784d9b2c", "shows": ["first-heading", "reset", "increment"], "how": "read", "reader": "opus"},
+  {"test": "generate_page_advance_evaluates_code", "test-digest": "e5a74206ea984ad5", "shows": ["first-heading", "fit-advance", "code", "increment", "line-counter"], "how": "read", "reader": "opus"}]}

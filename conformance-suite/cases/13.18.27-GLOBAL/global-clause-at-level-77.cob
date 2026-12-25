@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: global-clause-at-level-77
       *> rules: [SR-13.18.27.3-1, 2014-SR-13.18.27.2-1,
-      *>    2002-SR-13.16.25.2-1, 1985-SR-X.4.6.3-1]
+      *>    2002-SR-13.16.25.2-1, 1985-SR-X.4.6.3-1, 2014-SR-13.16.2-6, SR-13.16.3-6, 2002-SR-13.14.2-6, 1985-SR-X.4.3.3-4]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: global_clause_on_a_level_1_elementary_item
       *> source-format: fixed

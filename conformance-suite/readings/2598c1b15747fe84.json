@@ -1,10 +1,16 @@
 {"rule-digest": "2598c1b15747fe84",
  "parts": [
-  {"id": "destination", "text": "identifier-1 may not contain or overlap an item named in a DESTINATION clause within it", "observable": "yes", "restricts": "yes"}],
+  {"id": "contain", "text": "identifier-1 may not contain an item named in a DESTINATION clause within it", "observable": "yes", "restricts": "yes"},
+  {"id": "overlap", "text": "identifier-1 may not overlap such an item", "observable": "yes", "restricts": "yes"},
+  {"id": "clause-of-identifier-1-itself", "text": "a DESTINATION clause contained in or subordinate to the description of identifier-1 (clause of identifier 1 itself)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-14_8_46_3-9", "test-digest": "c9100be31ad23b15", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-content-stage", "test-digest": "5b4830bd670f0c0b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-format-stage", "test-digest": "60929269deaa6c15", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-other-occurrence", "test-digest": "02f0fd0a68c875e6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "validate_destination_inside_the_operand", "test-digest": "27463777df1a0adf", "shows": ["destination"], "how": "read", "reader": "sonnet"},
-  {"test": "validate_destination_inside_the_operand_control", "test-digest": "ba8ca8b11d0fd616", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "validate_destination_in_a_redefinition", "test-digest": "fb852bf591a2cc61", "shows": ["overlap"], "how": "read", "reader": "opus"},
+  {"test": "validate_destination_in_a_redefinition_control", "test-digest": "e729bb0a4c5ed43d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate_destination_inside_the_operand", "test-digest": "27463777df1a0adf", "shows": ["contain"], "how": "read", "reader": "opus"},
+  {"test": "validate_destination_inside_the_operand_control", "test-digest": "ba8ca8b11d0fd616", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate_destination_of_the_operand_itself", "test-digest": "f79fceb62a2847d1", "shows": ["clause-of-identifier-1-itself"], "how": "read", "reader": "opus"},
+  {"test": "validate_destination_of_the_operand_itself_control", "test-digest": "28a42e850c5eba25", "shows": [], "how": "read", "reader": "opus"}]}

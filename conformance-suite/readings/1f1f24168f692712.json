@@ -2,7 +2,9 @@
  "parts": [
   {"id": "procedures", "text": "control goes to the procedures and returns when they are complete", "observable": "yes", "restricts": "no"},
   {"id": "inline", "text": "imperative statements within the PERFORM are controlled", "observable": "yes", "restricts": "no"},
-  {"id": "exception", "text": "with or without exception checking", "observable": "yes", "restricts": "no"}],
+  {"id": "exception", "text": "with or without exception checking", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "control goes to more than one procedure and returns after the last", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1_perform_thru_through_equivalent", "test-digest": "47d5dbd598409836", "shows": ["procedures", "several"], "how": "read", "reader": "opus"},
   {"test": "l1_perform_until_semantics", "test-digest": "d0decef5d1607c8f", "shows": ["procedures", "inline"], "how": "read", "reader": "opus"},
   {"test": "pb442_f3_when_activation_scope", "test-digest": "bae656b145f287e0", "shows": ["procedures", "inline", "exception"], "how": "read", "reader": "opus"}]}

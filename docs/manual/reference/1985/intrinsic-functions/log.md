@@ -97,10 +97,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
+5 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/log-alphanumeric-argument`
+- `conformance-suite/cases/15.55-LOG-function/log-alphanumeric-argument`
 - `conformance-suite/cases/A.2.20@1985-LOG-FUNCTION/1989-GR-A_2_20_1-p1`
 - `conformance-suite/cases/A.2.20@1985-LOG-FUNCTION/g85_bf39_01`
 - `conformance-suite/cases/A.2.20@1985-LOG-FUNCTION/g85_f36_04`
+- `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/trig_log_arc_and_annuity_to_five_decimals`
 <!-- /generated:proven-by -->

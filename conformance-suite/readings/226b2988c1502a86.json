@@ -3,6 +3,6 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "RV-15_97_4-5", "test-digest": "988bef3809b66365", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "argument_classes_of_character_functions", "test-digest": "ba759b48de141853", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "argument_classes_of_character_functions", "test-digest": "c56719ff5580a9f5", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g85_f37_01", "test-digest": "ea260ff870637f9e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "lower_max_min_type_by_argument_class", "test-digest": "381aeaca4055d91c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

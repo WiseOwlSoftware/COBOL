@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: suite23_organization_of_a_file
 *> rules: [GR-12.4.5.10.3-1, FMT-12.4.5.10.2, 2014-GR-12.4.4.9.2-1,
-*>    2002-GR-12.3.4.9.2-1, 2014-GR-9.1.6-p1, 2002-GR-9.1.6-p1, GR-9.1.6-p1]
+*>    2002-GR-12.3.4.9.2-1, 2014-GR-9.1.6-p1, 2002-GR-9.1.6-p1, GR-9.1.6-p1, GR-9.1.7.2-p1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

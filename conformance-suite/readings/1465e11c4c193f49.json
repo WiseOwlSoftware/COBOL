@@ -3,6 +3,7 @@
   {"id": "permitted", "text": "accepted where the function permits it (LENGTH, BYTE-LENGTH)", "observable": "yes", "restricts": "no"},
   {"id": "restrict", "text": "refused where not explicitly permitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1042_external_dynamic_table", "test-digest": "d7559b15b5bdf907", "shows": ["permitted"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1042_external_dynamic_table", "test-digest": "fd0ccb98dd89b537", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "variable-length-group-as-argument", "test-digest": "3a67b74b47911d85", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
-  {"test": "variable_length_group_argument_of_length_functions", "test-digest": "7e125aa55d79c23e", "shows": ["permitted"], "how": "read", "reader": "sonnet"}]}
+  {"test": "variable_length_group_argument_of_length_functions", "test-digest": "7e125aa55d79c23e", "shows": ["permitted"], "how": "read", "reader": "sonnet"},
+  {"test": "variable_length_group_as_argument_control", "test-digest": "9c723afdd8a59f66", "shows": [], "how": "read", "reader": "opus"}]}

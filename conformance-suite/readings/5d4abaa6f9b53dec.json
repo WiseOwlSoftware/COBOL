@@ -1,5 +1,13 @@
 {"rule-digest": "5d4abaa6f9b53dec",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "options", "text": "each of the five option words, one or several of them", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "ALL written", "observable": "yes", "restricts": "no"},
+  {"id": "all-omitted", "text": "ALL left out: ON or OFF alone", "observable": "yes", "restricts": "no"},
+  {"id": "on", "text": "ON written and left out", "observable": "yes", "restricts": "no"},
+  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-7_3_14_2", "test-digest": "168494f4aba8dcc5", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "FMT-7_3_14_2", "test-digest": "168494f4aba8dcc5", "shows": ["options", "all", "on", "off"], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_14_3-1", "test-digest": "643454b67a3a9a75", "shows": ["all-omitted"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2023-flag-02-directive", "test-digest": "294f79a7a3ce4f24", "shows": ["all", "off"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2023-flag-02-directive-control", "test-digest": "c6eea7a0d5dd972b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_flag_02_between_clauses_and_statements", "test-digest": "f66908e36c67c657", "shows": ["all-omitted", "off"], "how": "read", "reader": "opus"}]}

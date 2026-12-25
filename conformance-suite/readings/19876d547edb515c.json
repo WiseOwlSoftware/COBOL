@@ -1,7 +1,10 @@
 {"rule-digest": "19876d547edb515c",
  "parts": [
   {"id": "name", "text": "the user-defined name names the function prototype in the source", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "the literal of the AS phrase is its externalized name", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "literal-1, if specified, is its externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "without-literal", "text": "without literal-1 the name itself is externalized", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-11_4_3-2", "test-digest": "afdec0e400e34126", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "GR-11_5_4-2", "test-digest": "46c8501465c11a09", "shows": ["name", "literal"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-11_5_4-2", "test-digest": "46c8501465c11a09", "shows": ["name", "literal"], "how": "read", "reader": "opus"},
+  {"test": "SR-10_6_2-1", "test-digest": "8f068380d22cefc1", "shows": ["name", "without-literal"], "how": "read", "reader": "opus"},
+  {"test": "udf_prototype", "test-digest": "2643c7b3624dedb9", "shows": ["name", "without-literal"], "how": "read", "reader": "opus"}]}

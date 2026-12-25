@@ -203,7 +203,7 @@ GRAND  750
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+20 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.2.2-Qualification/pb1456_other_report_counters_85`
 - `conformance-suite/cases/II.3.2.4@1985-REPORT-SUBDIVISIONS/g85_f01_01`
@@ -212,6 +212,7 @@ GRAND  750
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/1985-SR-XIII_1_2_4-p1`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/pb5924-line-counter-range-85`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/pb5924-page-counter-range-85`
+- `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/report-counters-as-subscripts-in-the-procedure-division-85`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-a-subscript`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-as-an-addend`
 - `conformance-suite/cases/XIII.1.2@1985-LANGUAGE-CONCEPTS/rw85-line-counter-changed`
@@ -223,4 +224,5 @@ GRAND  750
 - `conformance-suite/cases/XIII.1@1985-INTRODUCTION-TO-THE-REPORT-WRITER-MODULE/1985-GR-XIII_1_1-p1`
 - `conformance-suite/cases/XIII.2.4@1985-I-O-CONTROL-PARAGRAPH/pb7034_io_control_and_select_forms_85`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`
+- `conformance-suite/cases/XIII.4.8@1985-USE-AFTER-STANDARD-EXCEPTION-PROCEDURE-STATEMENT/1985-FMT-XIII_4_8_2`
 <!-- /generated:proven-by -->

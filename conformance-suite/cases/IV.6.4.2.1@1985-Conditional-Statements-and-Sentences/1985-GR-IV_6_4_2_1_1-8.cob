@@ -1,22 +1,27 @@
       *>--- conformance-case
       *> id: 1985-GR-IV_6_4_2_1_1-8
-      *> rules: [1985-GR-IV.6.4.2.1.1-8]
+      *> rules: [1985-GR-IV.6.4.2.1.1-8, 1985-GR-IV.6.4.2.1.1.1-7, 1985-SR-IV.6.4.2.3.1-p1]
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "the source text shows the statement and its place"}
+      *> control: 1985-GR-IV_6_4_2_1_1-8-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §1985:IV.6.4.2.1.1 GR8 (Conditional Statements and Sentences).
-      *> A refusal: the rule forbids line 9 of the program below, and
-      *> WiseOwl refuses it at 85 with COBOL2796 there; a compiler that
-      *> accepts it fails. Placed from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:IV.6.4.2.1.1 GR8: "A CALL statement that specifies the ON
+      *> OVERFLOW, ON EXCEPTION, or NOT ON EXCEPTION phrase." is a
+      *> conditional statement. An imperative statement "is a
+      *> conditional statement that is delimited by its explicit scope
+      *> terminator" (§1985:IV.6.4.2.3.1), and in an in-line PERFORM
+      *> only imperative-statement-1 may stand (§1985:VI.6.21.2). The
+      *> marked statement has the ON EXCEPTION phrase and no END-CALL,
+      *> so it is not an imperative statement. Fails if the CALL with
+      *> the ON EXCEPTION phrase is taken for one.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. T.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 X PIC 9 VALUE 9.
+       PROGRAM-ID. CLONEX.
        PROCEDURE DIVISION.
-       P1.
-           ADD 1 TO X ON SIZE ERROR
-               CALL "SUB" ON EXCEPTION DISPLAY "E"
-           END-ADD.
+       MAIN-PARA.
+           DISPLAY "START".
            STOP RUN.
+       CALL-PARA.
+           PERFORM 1 TIMES
+<<             CALL "CLNONE" ON EXCEPTION CONTINUE
+           END-PERFORM.

@@ -2,10 +2,14 @@
  "parts": [
   {"id": "procedure", "text": "PAGE-COUNTER shall be qualified each time it is referenced in the procedure division if more than one report description entry is specified in the source element.", "observable": "yes", "restricts": "yes"},
   {"id": "report-section", "text": "In the report section, an unqualified reference to PAGE-COUNTER is qualified implicitly by the name of the report in whose report description entry the reference is made.", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "to reference the PAGE-COUNTER of a different report in the report section, PAGE-COUNTER is explicitly qualified by that report-name", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "to reference the PAGE-COUNTER of a different report in the report section, PAGE-COUNTER is explicitly qualified by that report-name", "observable": "yes", "restricts": "no"},
+  {"id": "one-report", "text": "with one report description entry PAGE-COUNTER needs no qualifier in the procedure division", "observable": "yes", "restricts": "no"},
+  {"id": "second-report", "text": "in the second report description entry the unqualified PAGE-COUNTER is that of the second report", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_2_2-8", "test-digest": "e66bf875ed39be28", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_5_5-6", "test-digest": "4a9678eb786e316a", "shows": ["one-report"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_2_2-8", "test-digest": "e66bf875ed39be28", "shows": ["one-report"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_2_2_3-10", "test-digest": "65d424fa60f78e56", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["report-section", "second-report"], "how": "read", "reader": "opus"},
   {"test": "pb1049-unqualified-counter-two-reports", "test-digest": "1b86c2ebe6e48647", "shows": ["procedure"], "how": "read", "reader": "opus"},
   {"test": "pb1049-unqualified-counter-two-reports-control", "test-digest": "f3396eaa672b203f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1456_other_report_counters_85", "test-digest": "e0599788ac95d02e", "shows": ["report-section", "other"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1456_other_report_counters_85", "test-digest": "ff2139dddfcc0378", "shows": ["report-section", "other", "second-report"], "how": "read", "reader": "opus"}]}

@@ -4,7 +4,9 @@
   {"id": "procedure", "text": "procedure-division", "observable": "yes", "restricts": "no"},
   {"id": "environment", "text": "environment-division", "observable": "yes", "restricts": "no"},
   {"id": "data", "text": "data-division", "observable": "yes", "restricts": "no"},
-  {"id": "end", "text": "end-program-header", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "end-program-header", "observable": "yes", "restricts": "no"},
+  {"id": "without-procedure", "text": "the Procedure Division left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_2_3_1", "test-digest": "b7a0572a5fced360", "shows": ["id", "procedure"], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-VI_2_3_2-1", "test-digest": "e182abf2cc095061", "shows": ["id", "procedure", "environment", "data", "end"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-VI_2_3_2-1", "test-digest": "e182abf2cc095061", "shows": ["id", "procedure", "environment", "data", "end"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_1-p1", "test-digest": "452d74c85f35a480", "shows": ["id", "data", "without-procedure"], "how": "read", "reader": "opus"}]}

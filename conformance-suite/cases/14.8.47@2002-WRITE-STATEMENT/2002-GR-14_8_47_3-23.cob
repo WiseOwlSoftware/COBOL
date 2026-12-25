@@ -47,7 +47,6 @@
                END-WRITE
                ADD 1 TO AFTER-CNT
            END-PERFORM
-           CLOSE PRT-FILE
            MOVE EOP-AT TO D-OUT
            DISPLAY "EOP AT WRITE " D-OUT
            MOVE EOP-CNT TO D-OUT
@@ -56,4 +55,12 @@
            DISPLAY "NOT EOP COUNT " D-OUT
            MOVE AFTER-CNT TO D-OUT
            DISPLAY "AFTER WRITE COUNT " D-OUT
+           WRITE PRT-REC BEFORE ADVANCING 1 LINE
+               AT END-OF-PAGE GO TO EOP-PARA
+               NOT AT END-OF-PAGE DISPLAY "NOT EOP"
+           END-WRITE
+           DISPLAY "NO TRANSFER".
+       EOP-PARA.
+           DISPLAY "TRANSFERRED"
+           CLOSE PRT-FILE
            STOP RUN.

@@ -5,7 +5,10 @@
   {"id": "class-name", "text": "a parameter of a class is an exact match for the same class-name alone", "observable": "yes", "restricts": "no"},
   {"id": "class-factory", "text": "and the same presence of FACTORY", "observable": "yes", "restricts": "no"},
   {"id": "class-only", "text": "and the same presence of ONLY", "observable": "yes", "restricts": "no"},
-  {"id": "active", "text": "an ACTIVE-CLASS parameter only for a reference of the class of the invocation, or its factory with FACTORY", "observable": "yes", "restricts": "no"}],
+  {"id": "active", "text": "an ACTIVE-CLASS parameter only for a reference of the class of the invocation, or its factory with FACTORY", "observable": "yes", "restricts": "no"},
+  {"id": "returning-item", "text": "the returning item takes part under the same rules", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "exact_match_kind_of_an_object_reference", "test-digest": "2a040419da883a71", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "active"], "how": "read", "reader": "opus"},
-  {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["class-name"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7810_search_object_argument", "test-digest": "90648463052bbb3c", "shows": ["class-name"], "how": "read", "reader": "opus"},
+  {"test": "returning_item_decides_between_two_methods_of_a_class", "test-digest": "513f8449636ddb7f", "shows": ["returning-item"], "how": "read", "reader": "opus"},
+  {"test": "returning_item_universal_between_two_methods_of_a_class", "test-digest": "515f4aa1ea2c2e4c", "shows": ["returning-item"], "how": "read", "reader": "opus"}]}

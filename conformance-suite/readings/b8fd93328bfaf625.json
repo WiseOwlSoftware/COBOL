@@ -1,9 +1,10 @@
 {"rule-digest": "b8fd93328bfaf625",
  "parts": [
   {"id": "initialize", "text": "the VALUE clause of a file section item takes effect during an INITIALIZE statement", "observable": "yes", "restricts": "no"},
-  {"id": "undefined", "text": "The initial value of the data items in the file section is undefined", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR2", "quote": "The initial value of the data items in the file section is undefined"}],
+  {"id": "undefined", "text": "The initial value of the data items in the file section is undefined", "observable": "no", "restricts": "no", "clause": "§2023:13.18.63.4 GR2", "quote": "The initial value of the data items in the file section is undefined"},
+  {"id": "format-2", "text": "FORMATS 1 AND 2: a table format VALUE clause in the file section, used by INITIALIZE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_61_3-2", "test-digest": "a0fd227bdc9e8c3a", "shows": ["initialize"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_63_4-2", "test-digest": "455fce2cf36478a3", "shows": ["initialize"], "how": "read", "reader": "opus"},
-  {"test": "g2-value-file-table-initialize", "test-digest": "8a8c30b7a8c56795", "shows": ["initialize"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-file-table-initialize", "test-digest": "20978f2417434f95", "shows": ["initialize", "format-2"], "how": "read", "reader": "opus"},
   {"test": "pb576_file_section_value_initialize", "test-digest": "531a56315c503f27", "shows": ["initialize"], "how": "read", "reader": "opus"}]}

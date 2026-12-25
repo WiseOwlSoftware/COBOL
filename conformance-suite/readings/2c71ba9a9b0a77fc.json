@@ -1,6 +1,13 @@
 {"rule-digest": "2c71ba9a9b0a77fc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-1", "text": "an alphanumeric literal of format 1 has at most 8,191 positions", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "a hexadecimal-alphanumeric literal has at most 8,191 positions", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-8_3_1_2_1_2-1", "test-digest": "88c5ffdd1fb4cb97", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "alphanumeric-literal-of-8192-positions", "test-digest": "54194bfb94f3f2c4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-8_3_1_2_1_2-1", "test-digest": "88c5ffdd1fb4cb97", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_2_1_2-1-2", "test-digest": "3c4aae91f8574ceb", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_2_1_2-1-control", "test-digest": "0ab6e5a41277ec55", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_1_2_1_2-1-legal-2", "test-digest": "fa5cf53070b47b4e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric-literal-of-8192-positions", "test-digest": "54194bfb94f3f2c4", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric-literal-of-8192-positions-control", "test-digest": "888f1d15c1d537c2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1615_literal_160_positions", "test-digest": "d952b81c636caf8a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1615_literal_over_160_positions", "test-digest": "1bd0f54282d2d982", "shows": [], "how": "read", "reader": "opus"}]}

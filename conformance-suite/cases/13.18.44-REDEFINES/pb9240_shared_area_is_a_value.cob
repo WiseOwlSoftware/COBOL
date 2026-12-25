@@ -5,6 +5,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> The two lines marked 5 show a MOVE between reference-modified
+      *> parts of one item that share storage; its result is undefined
+      *> (§2002:14.5.9, §2023:14.6.10), so they are WiseOwl's own
+      *> determination and the test is not portable.
       *> kb/Work PB9240. The items of a REDEFINES clause share one
       *> storage area (§2023:13.18.44.4 GR1), and that area belongs to
       *> its own record or occurrence only.

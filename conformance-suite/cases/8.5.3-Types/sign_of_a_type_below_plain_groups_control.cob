@@ -2,7 +2,8 @@
       *> id: sign_of_a_type_below_plain_groups_control
       *> rules: [GR-8.5.3.2-p1, SR-13.18.57.3-5,
       *>    2014-GR-8.5.3.1-p1, 2014-SR-13.18.57.2-5,
-      *>    2002-GR-8.5.3.1-p1, 2002-SR-13.16.55.2-5]
+      *>    2002-GR-8.5.3.1-p1, 2002-SR-13.16.55.2-5,
+      *>    2002-GR-8.5.3-p1, 2014-GR-8.5.3-p1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

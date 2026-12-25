@@ -114,6 +114,7 @@
        MAIN.
            MOVE "ab" TO DD OF G2 (1)
            MOVE "1" TO FX OF G2 (1)
+           MOVE SPACE TO FX OF G2 (2)
            MOVE "cde" TO DD OF G2 (3)
            MOVE "3" TO FX OF G2 (3)
            MOVE "zz" TO Z OF G2

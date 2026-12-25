@@ -2,8 +2,10 @@
  "parts": [
   {"id": "first", "text": "the first record added has the number one above the highest in the file", "observable": "yes", "restricts": "no"},
   {"id": "consecutive", "text": "later records have consecutive numbers", "observable": "yes", "restricts": "no"},
-  {"id": "key", "text": "the relative key item, if any, gets the number of the record", "observable": "yes", "restricts": "no"}],
+  {"id": "key", "text": "the relative key item, if any, gets the number of the record", "observable": "yes", "restricts": "no"},
+  {"id": "no-key", "text": "a file without a RELATIVE KEY clause is extended the same way, with no item to set", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-26", "test-digest": "b70e8def252f281a", "shows": ["first", "consecutive", "key"], "how": "read", "reader": "opus"},
-  {"test": "g2_write_relative_extend_key", "test-digest": "7d7fbe79f21ce425", "shows": ["consecutive"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["first", "key"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2_write_relative_extend_key", "test-digest": "7d7fbe79f21ce425", "shows": ["first", "consecutive", "key"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["first", "key"], "how": "read", "reader": "opus"},
+  {"test": "pb318_open_extend_sequential_access", "test-digest": "5d56377ecb9f99dc", "shows": ["no-key"], "how": "read", "reader": "opus"}]}

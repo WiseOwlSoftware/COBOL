@@ -2,10 +2,14 @@
  "parts": [
   {"id": "national", "text": "in a national context the figurative constant is national", "observable": "yes", "restricts": "no"},
   {"id": "alphanumeric", "text": "otherwise it is alphanumeric", "observable": "yes", "restricts": "no"},
-  {"id": "representation", "text": "the characters themselves", "observable": "implementor", "restricts": "no", "clause": "§2002:8.3.1.2.5.3", "quote": "The implementor shall specify the unique representation"}],
+  {"id": "representation", "text": "the characters themselves", "observable": "implementor", "restricts": "no", "clause": "§2002:8.3.1.2.5.3", "quote": "The implementor shall specify the unique representation"},
+  {"id": "format-3", "text": "ALL FORMATS: HIGH-VALUE in a context requiring national characters", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "ALL FORMATS: LOW-VALUE in a context requiring national characters", "observable": "yes", "restricts": "no"},
+  {"id": "format-6", "text": "ALL FORMATS: ALL \"AB\" in a context requiring national characters", "observable": "yes", "restricts": "no"},
+  {"id": "format-7", "text": "ALL FORMATS: a symbolic-character in a context requiring national characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_4_2_2_2_3-1", "test-digest": "25eb6a82299768a8", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "figurative_constants_in_a_national_context", "test-digest": "38f72be9828b5d1d", "shows": ["national"], "how": "read", "reader": "opus"},
-  {"test": "figurative_in_national_context", "test-digest": "eef99ee196e3bec3", "shows": ["national", "alphanumeric"], "how": "read", "reader": "refute-tests-a1-c8a"},
-  {"test": "g85_bf02_03", "test-digest": "148abe6b846f58f4", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf02_05", "test-digest": "873609659c047c00", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "figurative_in_national_context", "test-digest": "eef99ee196e3bec3", "shows": ["national", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_03", "test-digest": "a5a2f5fb32f55075", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf02_05", "test-digest": "41af6ddccc37bc6a", "shows": [], "how": "read", "reader": "opus"}]}

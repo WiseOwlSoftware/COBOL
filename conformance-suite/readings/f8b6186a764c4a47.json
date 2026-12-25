@@ -1,6 +1,10 @@
 {"rule-digest": "f8b6186a764c4a47",
  "parts": [
-  {"id": "released", "text": "with single record locking a WRITE releases the lock of that file connector", "observable": "yes", "restricts": "no"}],
+  {"id": "released", "text": "with single record locking a WRITE releases the lock of that file connector", "observable": "yes", "restricts": "no"},
+  {"id": "multiple-record-locking-keeps-the-locks", "text": "If the locking mode of the write file connector is single record locking (multiple record locking keeps the locks)", "observable": "yes", "restricts": "no"},
+  {"id": "indexed-file", "text": "any record lock associated with that file connector is released by the execution of the WRITE statement (indexed file)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-7", "test-digest": "57c118fedc2ef426", "shows": ["released"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_51_4-10", "test-digest": "a6c845cc7fafd224", "shows": ["released"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_47_3-8-2", "test-digest": "94f745c565bd826a", "shows": ["multiple-record-locking-keeps-the-locks"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_51_4-10", "test-digest": "a6c845cc7fafd224", "shows": ["released"], "how": "read", "reader": "opus"},
+  {"test": "write_indexed_releases_the_single_record_lock", "test-digest": "42850a0d1cbc7ffb", "shows": ["released", "indexed-file"], "how": "read", "reader": "opus"}]}

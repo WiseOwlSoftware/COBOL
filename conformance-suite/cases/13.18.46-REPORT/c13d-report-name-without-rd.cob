@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: c13d-report-name-without-rd
       *> rules: [SR-13.18.46.3-1, 2014-SR-13.18.46.2-1,
-      *>     2002-SR-13.16.44.2-1, 1985-SR-XIII.3.3.3-1]
+      *>    2002-SR-13.16.44.2-1, 1985-SR-XIII.3.3.3-1]
       *> flag: {kind: syntax, at: {from: 85}}
       *> control: c13d-report-name-without-rd-control
       *> requires: [A.4.11]

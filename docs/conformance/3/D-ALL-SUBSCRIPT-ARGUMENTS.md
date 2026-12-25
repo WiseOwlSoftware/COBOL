@@ -27,7 +27,7 @@
   rules make the reference the list with each element specified. With a fixed OCCURS count that list is known when the program is compiled, and no
   execution of it is valid. Decided: the elements take their places in the list before any argument is checked, and the program is refused with the message of the
   list written out (COBOL1504, COBOL1627). Only when the count is a run-time value, that of an OCCURS DEPENDING ON or a dynamic-capacity
-  table, is the program accepted: a list of the wrong shape then raises EC-ARGUMENT-FUNCTION, with the result of row DOC-A.1-90, a
+  table, is the program accepted: a list of the wrong shape then raises EC-ARGUMENT-FUNCTION, with the result of A.1 item 90, a
   zero-length value, when checking is not enabled.
   Code: `ArgSchema.WrittenOut`; `IntrinsicBinder.TryBindAllArgument`, `BindSubstitute` and `BindTrim`; `IntrinsicArguments.RequireArguments`;
   `CobolIntrinsics.SubstituteFlat` and `TrimEnumerated`. Witnesses: `conformance:cases/15.3-Arguments/pb7935_all_subscript_argument_1`,

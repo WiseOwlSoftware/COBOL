@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-evaluate-consecutive-when-phrases
-      *> rules: [1985-GR-VI.6.13.4-3, 1985-GR-VI.6.13.4-2]
+      *> rules: [1985-GR-VI.6.13.4-3, 1985-GR-VI.6.13.4-2,
+      *>    1985-GR-VI.6.13.4-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

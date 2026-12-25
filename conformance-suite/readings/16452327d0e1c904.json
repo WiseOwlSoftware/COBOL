@@ -1,8 +1,10 @@
 {"rule-digest": "16452327d0e1c904",
  "parts": [
-  {"id": "other-class", "text": "when the literals are of a class other than alphanumeric or national, the value of literal-2 shall be less than the value of literal-3", "observable": "yes", "restricts": "yes"},
+  {"id": "other-class", "text": "when the literals are of a class other than alphanumeric or national, a literal-2 greater than literal-3 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-class-equal", "text": "a literal-2 equal to literal-3 is refused: it shall be less", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "when literal-2 is of class alphanumeric, and the runtime collating sequence is known, its value shall be less than the value of literal-3", "observable": "yes", "restricts": "yes"},
-  {"id": "national", "text": "so it is when literal-2 is of class national", "observable": "yes", "restricts": "yes"}],
+  {"id": "national", "text": "so it is when literal-2 is of class national", "observable": "yes", "restricts": "yes"},
+  {"id": "unknown-sequence", "text": "b) when the runtime collating sequence is unknown (an alphabet defined by a locale), the restriction does not hold: the program is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13n2-value-thru-alnum-descending", "test-digest": "d21aac4e0160bbfc", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-thru-alnum-descending-ok", "test-digest": "af8b8047b0b15d51", "shows": [], "how": "read", "reader": "opus"},
@@ -12,4 +14,9 @@
   {"test": "g2-value-sr18-thru-nat", "test-digest": "8727f75daaf1ac95", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "pb7980-range-31-digits-descending", "test-digest": "45338886abdc9db6", "shows": ["other-class"], "how": "read", "reader": "opus"},
   {"test": "pb7980-range-31-digits-descending-ok", "test-digest": "0d726d172f10efa0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-value-thru-of-equal-literals", "test-digest": "5f1e2ae77cbc6f7c", "shows": ["other-class-equal"], "how": "read", "reader": "opus"},
+  {"test": "r85-value-thru-of-equal-literals-control", "test-digest": "acbe8014c47fa715", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-second-range-descends", "test-digest": "718a9f14ccf55dd4", "shows": ["other-class"], "how": "read", "reader": "opus"},
+  {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value_range_in_a_locale_sequence", "test-digest": "47c70e80fe163aa8", "shows": ["unknown-sequence"], "how": "read", "reader": "opus"}]}

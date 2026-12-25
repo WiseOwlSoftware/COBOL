@@ -19,6 +19,7 @@
        FD F.
        01 F-REC.
           05 F-K PIC X(10).
+       01 F-REC-2 PIC X(10).
        WORKING-STORAGE SECTION.
        01 W10 PIC X(10) VALUE "EXACT-TEN!".
        PROCEDURE DIVISION.

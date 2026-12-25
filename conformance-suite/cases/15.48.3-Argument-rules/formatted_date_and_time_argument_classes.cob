@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: formatted_date_and_time_argument_classes
-*> rules: [AR-15.39.3-1, AR-15.48.3-3, AR-15.79.3-3, GR-15.3.3.7-p1]
+*> rules: [AR-15.39.3-1, AR-15.48.3-3, AR-15.79.3-3, GR-15.3.3.7-p1, RV-15.6-T21.86]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

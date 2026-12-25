@@ -1,5 +1,8 @@
 {"rule-digest": "225d70b4b925d9bf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "all-other", "text": "Sharing mode (9.1.14): sharing with all other", "observable": "yes", "restricts": "no"},
+  {"id": "no-other", "text": "Sharing mode (9.1.14): sharing with no other", "observable": "yes", "restricts": "no"},
+  {"id": "read-only", "text": "Sharing mode (9.1.14): sharing with read only", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "file_sharing_mutate", "test-digest": "f8db91c02450374f", "shows": ["all-other"], "how": "read", "reader": "opus"},
+  {"test": "sharing_clause_sets_the_mode", "test-digest": "95197d08bcf91ba6", "shows": ["all-other", "no-other", "read-only"], "how": "read", "reader": "opus"}]}

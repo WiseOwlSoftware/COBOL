@@ -1,6 +1,12 @@
 {"rule-digest": "006dea66a6ece719",
  "parts": [
-  {"id": "set", "text": "the status is set before the phrases and before the USE procedure", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "OPEN sets the status", "observable": "yes", "restricts": "no"},
+  {"id": "read", "text": "READ sets the status", "observable": "yes", "restricts": "no"},
+  {"id": "write-close", "text": "WRITE and CLOSE set the status", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "REWRITE sets the status", "observable": "yes", "restricts": "no"},
+  {"id": "before", "text": "set before the imperative statement of a phrase and before the USE procedure", "observable": "yes", "restricts": "no"},
   {"id": "available", "text": "FILE STATUS makes it available to the program", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VII_1_3_5-p1-use-85", "test-digest": "4bc197339b79e989", "shows": ["set", "available"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VII_1_3_5-L2_1", "test-digest": "6b1df9ba68058fc1", "shows": ["open", "read", "write-close", "available"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VII_1_3_5-p1-use-85", "test-digest": "4bc197339b79e989", "shows": ["open", "read", "before", "available"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_01-use-85", "test-digest": "a27bdd5ef4f8ec2c", "shows": ["rewrite", "available"], "how": "read", "reader": "opus"}]}

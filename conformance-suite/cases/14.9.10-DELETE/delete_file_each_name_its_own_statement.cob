@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: delete_file_each_name_its_own_statement
-*> rules: [GR-14.9.10.4-12, FMT-14.9.10.2, GR-14.9.10.4-21]
+*> rules: [GR-14.9.10.4-12, FMT-14.9.10.2, GR-14.9.10.4-21, SR-14.9.10.3-4, GR-14.9.10.4-20]
 *> accept: {from: 2023}
 *> requires: [A.3-31, A.4.7]
 *> source-format: free

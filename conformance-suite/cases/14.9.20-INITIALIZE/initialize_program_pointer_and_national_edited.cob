@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: initialize_program_pointer_and_national_edited
 *> rules: [2002-GR-14.8.19.3-6, 2014-GR-14.9.19.3-6, GR-14.9.20.4-6, 2002-SR-13.16.58.2-7,
-*>    2014-SR-13.18.60.2-8, SR-13.18.60.3-8]
+*>    2014-SR-13.18.60.2-8, SR-13.18.60.3-8, SR-14.9.20.3-1, 2002-SR-14.8.19.2-1, 2014-SR-14.9.19.2-1]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

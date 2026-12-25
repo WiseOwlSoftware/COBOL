@@ -1,7 +1,13 @@
 {"rule-digest": "4aedfff39c4797d9",
  "parts": [
   {"id": "directly", "text": "The description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that directly references this type definition.", "observable": "yes", "restricts": "yes"},
-  {"id": "indirectly", "text": "The description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that indirectly references this type definition.", "observable": "yes", "restricts": "yes"}],
+  {"id": "indirectly", "text": "The description of the subject of the entry, including its subordinate items, shall not contain a TYPE clause that indirectly references this type definition.", "observable": "yes", "restricts": "yes"},
+  {"id": "itself", "text": "the TYPE clause that refers back stands in the entry of the subject itself", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-typedef-indirect-reference", "test-digest": "bc5fff71b32444dc", "shows": ["indirectly"], "how": "read", "reader": "opus"},
-  {"test": "c13d-typedef-self-reference", "test-digest": "821b0ab3b2289e5d", "shows": ["directly"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-typedef-indirect-reference-control", "test-digest": "09a62d5142d01223", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-typedef-self-reference", "test-digest": "821b0ab3b2289e5d", "shows": ["directly"], "how": "read", "reader": "opus"},
+  {"test": "c13d-typedef-self-reference-control", "test-digest": "44cea6c8e5daf439", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_typedef_of_typedefs", "test-digest": "d76a573a93c4d49f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "typedef-own-type-clause-refers-back", "test-digest": "a75e88a04c996f49", "shows": ["indirectly", "itself"], "how": "read", "reader": "opus"},
+  {"test": "typedef-own-type-clause-refers-back-control", "test-digest": "75ad520de9e72507", "shows": [], "how": "read", "reader": "opus"}]}

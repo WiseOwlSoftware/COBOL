@@ -1,8 +1,17 @@
 {"rule-digest": "34a831f544337abc",
  "parts": [
   {"id": "corresponds", "text": "groups whose dynamic-length items correspond are compatible", "observable": "yes", "restricts": "no"},
-  {"id": "alone", "text": "a dynamic-length item without a corresponding one makes them incompatible", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-position", "text": "a dynamic-length item at another position than that of the other group makes them incompatible", "observable": "yes", "restricts": "yes"},
+  {"id": "only-in-receiver", "text": "so does an item of the receiving group when the sending group has none", "observable": "yes", "restricts": "yes"},
+  {"id": "only-in-sender", "text": "so does an item of the sending group when the receiving group has none", "observable": "yes", "restricts": "yes"},
+  {"id": "second-item", "text": "so does a second item when the first one has a corresponding item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb204-nested-vlg-position", "test-digest": "abf17db0b24ed23f", "shows": ["alone"], "how": "read", "reader": "opus"},
+  {"test": "call_with_compatible_variable_length_groups", "test-digest": "bd67eb381129ad76", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "dynamic-length-item-of-the-receiving-group-alone", "test-digest": "9e87a675a0fa2056", "shows": ["only-in-receiver"], "how": "read", "reader": "opus"},
+  {"test": "dynamic-length-item-of-the-sending-group-alone", "test-digest": "fbdd8aa6f35deb71", "shows": ["only-in-sender"], "how": "read", "reader": "opus"},
+  {"test": "move_of_groups_of_two_variable_length_items", "test-digest": "74c827dbb7550ad6", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "pb204-nested-returning-incompatible", "test-digest": "0b41b28faa314d73", "shows": ["other-position"], "how": "read", "reader": "opus"},
+  {"test": "pb204-nested-vlg-position", "test-digest": "abf17db0b24ed23f", "shows": ["other-position"], "how": "read", "reader": "opus"},
   {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["corresponds"], "how": "read", "reader": "opus"},
-  {"test": "pb204_vlg_invoke", "test-digest": "110be75d9555670c", "shows": ["corresponds"], "how": "read", "reader": "opus"}]}
+  {"test": "pb204_vlg_invoke", "test-digest": "110be75d9555670c", "shows": ["corresponds"], "how": "read", "reader": "opus"},
+  {"test": "second-dynamic-length-item-without-correspondence", "test-digest": "5188c7d5ef2f6a6d", "shows": ["second-item"], "how": "read", "reader": "opus"}]}

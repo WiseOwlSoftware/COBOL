@@ -8364,9 +8364,9 @@ public static class DiagnosticCatalog
 
     /// <summary>COBOL2761 — an interface's method PROTOTYPE redeclares one it inherits. ISO §2023:11.7.3
     /// SR4 b): "if this method definition is contained in an interface definition, no inherited method prototype shall
-    /// have the same method resolution signature as the method prototype declared by this method definition". SR2 forbids
-    /// OVERRIDE in a prototype, so there is no legal spelling of a redeclaration. The interface twin of the class arm's
-    /// SR4 a) (COBOL0837).</summary>
+    /// have the same method resolution signature as the method prototype declared by this method definition"; COBOL-2002 compares the
+    /// names (§2002:11.6.2 SR4 b)). SR2 forbids OVERRIDE in a prototype, so there is no legal spelling of a redeclaration. A prototype of another
+    /// signature is legal from COBOL-2014 on when it conforms (COBOL0829). The interface twin of the class arm's SR4 a) (COBOL0837).</summary>
     public static readonly DiagnosticDescriptor InterfacePrototypeRedeclaresInherited = new(
         "COBOL2761", "interface-prototype-redeclares-inherited", DiagnosticSeverity.Error,
         "An interface's method prototype has the same method resolution signature as a method prototype it inherits. "
@@ -8830,12 +8830,12 @@ public static class DiagnosticCatalog
     // a member of it. The id is retired, never reallocated.
 
     /// <summary>COBOL0829 — an overriding method's procedure division header does not conform to the overridden
-    /// method's (§2023:11.7.3 SR9, by the rules of §2023:9.3.8.2.3 asked through
+    /// method's, or that of a prototype to the one its interface inherits under the name (§2023:11.7.3 SR9, by the rules of §2023:9.3.8.2.3 asked through
     /// <c>OoConformance.MethodConformanceMismatches</c>). The message names each mismatch.</summary>
     public static readonly DiagnosticDescriptor OverrideSignatureMismatch = new(
         "COBOL0829", "override-signature-mismatch", DiagnosticSeverity.Error,
-        "An overriding method's parameter declarations, returning item or exceptions do not conform to the method it "
-        + "overrides: they shall obey the rules of conformance according to §2023:9.3.8.2.3, Conformance between "
+        "The parameter declarations, returning item or exceptions of an overriding method do not conform to the method it "
+        + "overrides, or those of an interface's method prototype to the prototype of the name the interface inherits: they shall obey the rules of conformance according to §2023:9.3.8.2.3, Conformance between "
         + "interfaces.",
         "ISO §2023:11.7.3 SR9 / §2023:9.3.8.2.3",
         No1985Rule: No1985Oo);
@@ -9909,8 +9909,8 @@ public static class DiagnosticCatalog
     /// MATCH its formal parameter under §2023:9.3.6 match rule 3 — an alphanumeric group passed to an elementary alphanumeric
     /// formal, or the reverse, which §2023:14.8.2.2 SR1 admits and match rule 3 e)'s clause identity does not. The method is
     /// located by §2023:9.3.6 at run time (§2023:14.9.23.4 GR7b), and no method of that name in the class the receiver is described with
-    /// or its superclasses matches, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491), or, when a subclass
-    /// of the compilation has another method of the name that matches, unless the object is of it (kb/Work PB7810). Through a reference described
+    /// or its superclasses matches, so the statement raises EC-OO-METHOD each time it runs (kb/Work PB7491), or, when the class of the object is not
+    /// known, unless that class has another method of the name that matches (kb/Work PB7810). Through a reference described
     /// with an interface-name it is also given for an invocation that matches the prototype and no method of a class of the compilation that implements the
     /// interface, because the class of the object binds the method (kb/Work PB7818). An advisory, never a refusal:
     /// the source conforms and does what the standard says.</summary>
@@ -9923,8 +9923,9 @@ public static class DiagnosticCatalog
         + "USAGE clauses\" (§2023:9.3.6 match rule 3 e)). An alphanumeric group has none of those clauses, so it never "
         + "matches an elementary formal parameter, and an elementary argument, a reference-modified one included, never matches an "
         + "alphanumeric group formal parameter. The "
-        + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches, "
-        + "and the EC-OO-METHOD exception condition is set to exist each time (§2023:9.3.6 resolution step 6). Through an "
+        + "method is located by those rules when the statement runs (§2023:14.9.23.4 GR7b), no method of that name matches in the class "
+        + "that the statement names, and the EC-OO-METHOD exception condition is set to exist unless the class of the object has another method of the name that "
+        + "does (§2023:9.3.6 resolution step 6). Through an "
         + "object reference described with an interface-name, the class of the object locates the method, so an argument that matches the prototype "
         + "may match no method of a class that implements the interface. Describe the "
         + "argument and the formal parameter alike (both groups, or both elementary with the same clauses), describe the formal "

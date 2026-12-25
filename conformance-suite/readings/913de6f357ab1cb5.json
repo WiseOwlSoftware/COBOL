@@ -1,6 +1,6 @@
 {"rule-digest": "913de6f357ab1cb5",
  "parts": [
-  {"id": "associate", "text": "the file is the one on the medium that literal-1 names", "observable": "yes", "restricts": "no"},
+  {"id": "associate", "text": "the file is the one on the medium that literal-1 names", "observable": "yes", "restricts": "no", "open-at": ["1985-GR-XI.2.3.4-1"], "clause": "§1985:XI.3.2.3 SR3", "quote": "no input-output statements may be executed for this sort or merge file", "reason": "file-name-1 of this row is a sort or merge file: no statement opens it, and its records reach the program only through RELEASE and RETURN, so no program sees on which medium they were."},
   {"id": "implementor-name", "text": "and the one on the medium that implementor-name-1 names", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.2.3.3 SR3", "quote": "The meaning and rules for the allowable content of implementor-name-1 and the value of literal-1 are defined by the implementor"}],
  "pairs": [
   {"test": "1985-GR-IX_2_3_4-5", "test-digest": "84e5be4ce1e688ff", "shows": ["associate"], "how": "read", "reader": "opus"},

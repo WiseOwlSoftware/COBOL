@@ -1,14 +1,20 @@
 {"rule-digest": "dd522309c7ce7ebd",
  "parts": [
   {"id": "order", "text": "The operands of the TALLYING or REPLACING phrase are considered in the order they are specified", "observable": "yes", "restricts": "no"},
-  {"id": "advance", "text": "When there is no next successive literal-1, the character position immediately to the right, or if BACKWARD is specified to the left, of the leftmost character position considered in the last comparison cycle is considered as the leftmost character position", "observable": "yes", "restricts": "no"},
+  {"id": "advance", "text": "b) without a match the next cycle begins one character position to the right", "observable": "yes", "restricts": "no"},
   {"id": "resume", "text": "The character position immediately to the right of the rightmost character position that participated in the match is now considered to be the leftmost character position", "observable": "yes", "restricts": "no"},
   {"id": "resume-backward", "text": "if BACKWARD is specified, the character position immediately to the left of the leftmost character position that participated in the match is now considered to be the leftmost character position", "observable": "yes", "restricts": "no"},
-  {"id": "end", "text": "the comparison operation continues until the rightmost (BACKWARD: the leftmost) character position has participated in a match or has been considered", "observable": "yes", "restricts": "no"},
-  {"id": "characters", "text": "If the CHARACTERS phrase is specified, an implied one character operand participates in the cycle", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "d) the comparison continues until the rightmost character position has participated in a match or has been considered", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "If the CHARACTERS phrase is specified, an implied one character operand participates in the cycle", "observable": "yes", "restricts": "no"},
+  {"id": "advance-backward", "text": "b) with BACKWARD, without a match the next cycle begins one character position to the left", "observable": "yes", "restricts": "no"},
+  {"id": "leading", "text": "a) 2. with LEADING, literal-1 matches only as a leading occurrence", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "a) 3. with FIRST, literal-1 matches only at its first occurrence", "observable": "yes", "restricts": "no"},
+  {"id": "end-backward", "text": "d) with BACKWARD, it continues until the leftmost character position has participated in a match or has been considered", "observable": "yes", "restricts": "no"},
+  {"id": "replacing-order", "text": "The operands of the TALLYING or REPLACING phrase are considered in the order they are specified (replacing order)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["resume"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c14_inspect_backward_after", "test-digest": "e03373c6e721e8e3", "shows": ["resume-backward", "end", "characters"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["order", "advance", "end", "characters"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["advance"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["resume-backward", "end"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g85_bf16_01", "test-digest": "b62f3e5e8d4a7e3e", "shows": ["advance", "resume", "characters", "leading", "first"], "how": "read", "reader": "opus"},
+  {"test": "inspect_replacing_first_repeated", "test-digest": "d4b95522c04446be", "shows": ["characters", "first", "replacing-order"], "how": "read", "reader": "opus"},
+  {"test": "l1c14_inspect_backward_after", "test-digest": "95d718bbed8992c0", "shows": ["resume-backward", "characters", "advance-backward", "first", "end-backward"], "how": "read", "reader": "opus"},
+  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["order", "advance", "end", "characters"], "how": "read", "reader": "opus"},
+  {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["advance", "end", "leading"], "how": "read", "reader": "opus"},
+  {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["resume-backward", "advance-backward", "leading", "first", "end-backward"], "how": "read", "reader": "opus"}]}

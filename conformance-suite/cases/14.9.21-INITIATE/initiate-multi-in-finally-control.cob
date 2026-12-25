@@ -1,0 +1,41 @@
+*>--- conformance-case
+*> id: initiate-multi-in-finally-control
+*> rules: [SR-14.9.21.3-3]
+*> accept: {from: 2023}
+*> requires: [A.4.11]
+*> source-format: free
+*>---
+*> The control of initiate-multi-in-finally: the marked INITIATE names
+*> one report.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. RW4C.
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE-CONTROL.
+    SELECT F ASSIGN TO "RW4C.RPT".
+DATA DIVISION.
+FILE SECTION.
+FD F REPORTS ARE R1 R2.
+WORKING-STORAGE SECTION.
+01 N PIC 9 VALUE 0.
+REPORT SECTION.
+RD R1.
+01 D1 TYPE DETAIL LINE PLUS 1.
+   05 COLUMN 1 PIC XX VALUE "A=".
+RD R2.
+01 D2 TYPE DETAIL LINE PLUS 1.
+   05 COLUMN 1 PIC XX VALUE "B=".
+PROCEDURE DIVISION.
+M1.
+    OPEN OUTPUT F
+    PERFORM
+        ADD 1 TO N
+    WHEN EC-SIZE
+        CONTINUE
+    FINALLY
+        INITIATE R1 *> <<
+    END-PERFORM
+    TERMINATE R1
+    CLOSE F
+    DISPLAY "OK"
+    STOP RUN.

@@ -1,10 +1,12 @@
 {"rule-digest": "1aee9adef35cafc1",
  "parts": [
-  {"id": "all", "text": "the state of all of the directives that a PUSH directive stored is restored", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "the state of the directives that a PUSH directive stored is restored, shown for TURN and DEFINE", "observable": "yes", "restricts": "no"},
+  {"id": "format", "text": "all of the directives: the reference format and REF-MOD-ZERO-LENGTH too", "observable": "yes", "restricts": "no"},
   {"id": "removed", "text": "except the states a POP directive has removed", "observable": "yes", "restricts": "no"},
   {"id": "instances", "text": "all instances of a directive such as DEFINE that were pushed and not popped are restored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb8026_directives_pushed_and_popped_across_copy", "test-digest": "5e4a16cdb420629e", "shows": ["all"], "how": "read", "reader": "opus"},
   {"test": "pb8340_false_path_in_library_text_and_all", "test-digest": "877c16b9fd85ae37", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb941_push_pop_directive_state", "test-digest": "c8d427e33c54a94c", "shows": ["removed"], "how": "read", "reader": "opus"},
+  {"test": "push_all_saves_the_reference_format", "test-digest": "2ccb749f8cc097e1", "shows": ["format"], "how": "read", "reader": "opus"},
   {"test": "suite23_pushed_directives_remain_active", "test-digest": "967e6493c86973dd", "shows": ["all", "instances"], "how": "read", "reader": "opus"}]}

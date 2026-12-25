@@ -4,11 +4,13 @@
   {"id": "headers", "text": "and for the procedure division headers that follow", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "with file-name-1 only for the conditions of that file", "observable": "yes", "restricts": "no"},
   {"id": "until-off", "text": "it remains enabled until a TURN directive with OFF", "observable": "yes", "restricts": "no"},
-  {"id": "implied", "text": "ON implied has the same effect", "observable": "yes", "restricts": "no"}],
+  {"id": "implied", "text": "ON implied has the same effect", "observable": "yes", "restricts": "no"},
+  {"id": "later-unit", "text": "for every qualifying statement and header that follows in the compilation group: a later compilation unit too", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2_propagate_handled_not_propagated", "test-digest": "14d14bdf91c0affa", "shows": ["enabled", "later-unit"], "how": "read", "reader": "opus"},
   {"test": "g2trn04_on_enables_following", "test-digest": "2ed3d413bafa83f4", "shows": ["enabled", "file", "until-off"], "how": "read", "reader": "opus"},
   {"test": "g2trn06_off_disables_following", "test-digest": "ce267b3e1ebf6c4d", "shows": ["enabled", "until-off"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_implied_on", "test-digest": "a300f2dd603ef1b6", "shows": ["enabled", "implied"], "how": "read", "reader": "opus"},
-  {"test": "pb1381_turn_at_procedure_header", "test-digest": "3947d159e2a55d12", "shows": ["headers"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["enabled"], "how": "read", "reader": "opus"},
+  {"test": "pb1381_turn_at_procedure_header", "test-digest": "3947d159e2a55d12", "shows": ["headers"], "how": "read", "reader": "opus"},
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "ce5e8ec8e7a095f0", "shows": ["enabled"], "how": "read", "reader": "opus"},
   {"test": "pb963_turn_file_name_arms", "test-digest": "9bccd9303093d1cc", "shows": ["enabled", "file", "until-off"], "how": "read", "reader": "opus"}]}

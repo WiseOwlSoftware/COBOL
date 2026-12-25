@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: suite02-condition-name-and-data-name-control
-      *> rules: [SR-8.3.2.2-p3, 2002-SR-8.3.1.1.1-p3]
-      *> accept: [2002]
+      *> rules: [SR-8.3.2.2-p3, 2002-SR-8.3.1.1.1-p3,
+      *>    2014-SR-8.3.1.1.1-p3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of suite02-condition-name-and-data-name-flagged:

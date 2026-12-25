@@ -1,7 +1,10 @@
 {"rule-digest": "4ad457d469a55d48",
  "parts": [
-  {"id": "rule", "text": "argument-1 of another class than alphabetic or alphanumeric is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "alphabetic", "text": "an alphabetic argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "an alphanumeric argument-1 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "argument-1 of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-AR-15_53_2-1", "test-digest": "8b811d59dc96c08c", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "national-of-a-national-item", "test-digest": "a45122ab5d6bf01c", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_53_2-1", "test-digest": "8b811d59dc96c08c", "shows": ["alphabetic", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "argument_classes_control", "test-digest": "4546dedb5f19a0cd", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "boolean_and_national_functions", "test-digest": "59c9c5c9646aad63", "shows": ["alphabetic", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "national-of-a-national-item", "test-digest": "a45122ab5d6bf01c", "shows": ["refused"], "how": "read", "reader": "opus"}]}

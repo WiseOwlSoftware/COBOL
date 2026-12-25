@@ -10,7 +10,6 @@
   {"test": "c13r-picture-minus-in-middle-flagged", "test-digest": "9e89d5d79b18b605", "shows": ["minus-place"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-sign-in-middle-flagged", "test-digest": "059c0e36cefac87b", "shows": ["plus-place"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb530_picture_editing_order_2023", "test-digest": "5e3dd3ecda723121", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb855-picture-editing-es-mid-string", "test-digest": "cbae54b2c50b70a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-minus-in-the-middle", "test-digest": "d144e72e1d493d7d", "shows": ["minus-place"], "how": "read", "reader": "opus"},
   {"test": "picture-minus-in-the-middle-control", "test-digest": "34b9d6c976762fd3", "shows": [], "how": "read", "reader": "opus"}]}

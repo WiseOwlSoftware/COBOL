@@ -1402,10 +1402,6 @@ def check_cases(reader: Reader) -> None:
                     reader.refuse(where, 1, f"{test_id}: {key}={value!r} is not a WiseOwl compile option ("
                                             + "; ".join(f"{k}: {', '.join(v)}" for k, v in options.items())
                                             + ")")
-    for case in reader.cases:
-        if case.flag is not None and case.test_id not in inputs.diagnostics:
-            reader.refuse(case.path, 1, "a flagged test needs a file wiseowl/diagnostics/<id>.json: the editions at "
-                                        "which WiseOwl COBOL refuses it or warns of it, and what it reports (§4, §9)")
 
 
 def _check_store_witnesses(reader: Reader) -> None:
@@ -2095,6 +2091,11 @@ def generate(root: Path, inputs: Inputs, problems: list[Problem], out: Path | No
     # WiseOwl's own failures (§5, §8) withdraw a test at the edition they are recorded at, before any suite is read.
     measured = measurements.load_all(root)
     measurements.withdraw(measured, reader.cases)
+    # A flagged test says where WiseOwl reports it, unless its recorded failure at every edition of its flag says that WiseOwl does not.
+    for case in reader.cases:
+        if case.flag is not None and case.test_id not in inputs.diagnostics and set(case.flag.at) - case.withdrawn_at:
+            reader.refuse(case.path, 1, "a flagged test needs a file wiseowl/diagnostics/<id>.json: the editions at "
+                                        "which WiseOwl COBOL refuses it or warns of it, and what it reports (§4, §9)")
     # The harness's configuration (§5): every adapter, profile and baseline, against what only the repository knows.
     held_suites = suite_ids(reader.cases, inputs.editions)
     recorded = config.load_baselines(root)
@@ -2736,6 +2737,20 @@ def self_test() -> int:
         check("arm: a recorded WiseOwl failure is carried by that test's wiseowl-manifest entry at its edition and by no other",
               rc_rec == 0 and carried == {("85", "unverified"): recorded}, (rc_rec, carried))
         shutil.rmtree(root / "measurements")
+        # A flagged test WiseOwl fails to report has no wiseowl/diagnostics/ file: its recorded failure stands in its place.
+        silent = root / "cases/1.1.1-Rule/unreported.cob"
+        _plant(root, {
+            "cases/1.1.1-Rule/unreported.cob": _fixed(
+                ["id: unreported", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: [85]}", "control: accepted", "source-format: fixed"],
+                _PROGRAM[:9] + ["<<         MOVE 4 TO W-A"] + _PROGRAM[9:]),
+            "measurements/wiseowl/85/unreported.json": json.dumps({**recorded, "bucket": "accepted-must-reject: x"})})
+        _, with_record = generate(root, inputs, [], None, echo=False)
+        shutil.rmtree(root / "measurements")
+        _, without = generate(root, inputs, [], None, echo=False)
+        silent.unlink()
+        check("arm: a flagged test needs a wiseowl/diagnostics/ file unless its failure is recorded at every edition of its flag",
+              not with_record.refusals and ["needs a file" in r.message for r in without.refusals] == [True],
+              ([r.message for r in with_record.refusals], [r.message for r in without.refusals]))
         # The same for a BASELINE: one naming a test the edition's suite no longer holds is a stale record (config.stale_records),
         # not a refusal, so `run.py --record-baseline` can still read the suites it brings the record up to date from (kb/Work
         # PB6903: no arm planted this, so deleting that loop in generate() left every other arm green).

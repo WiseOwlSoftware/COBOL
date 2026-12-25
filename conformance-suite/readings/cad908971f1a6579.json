@@ -1,12 +1,13 @@
 {"rule-digest": "cad908971f1a6579",
  "parts": [
-  {"id": "true-subject", "text": "a) subject TRUE or FALSE, object a boolean expression of one character: a boolean condition", "observable": "yes", "restricts": "no"},
+  {"id": "true-subject", "text": "a) subject TRUE, object a boolean expression of one character: a boolean condition", "observable": "yes", "restricts": "no"},
   {"id": "true-object", "text": "b) object TRUE or FALSE, subject a boolean expression of one character: a boolean condition", "observable": "yes", "restricts": "no"},
   {"id": "expression-object", "text": "c) another subject, object a boolean expression of one character: a boolean expression", "observable": "yes", "restricts": "no"},
   {"id": "expression-subject", "text": "d) another object, subject a boolean expression of one character: a boolean expression", "observable": "yes", "restricts": "no"},
-  {"id": "partial", "text": "e) object a partial expression, subject a boolean or numeric item: an identifier", "observable": "yes", "restricts": "no"}],
+  {"id": "partial", "text": "e) object a partial expression, subject a boolean or numeric item: an identifier", "observable": "yes", "restricts": "no"},
+  {"id": "false-subject", "text": "a) subject FALSE, object a boolean expression of one character: a boolean condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "SR-14_9_13_3-6", "test-digest": "e9402714d9eb7beb", "shows": ["true-subject", "true-object", "expression-object"], "how": "read", "reader": "opus"},
-  {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["true-subject", "true-object", "expression-object", "expression-subject"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["partial"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb400_evaluate_boolean_sr6_pair", "test-digest": "49696169a3a470d6", "shows": ["true-subject", "true-object", "expression-object", "expression-subject"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "SR-14_9_13_3-6", "test-digest": "f9db81a3312875aa", "shows": ["true-subject", "true-object", "expression-object", "false-subject"], "how": "read", "reader": "opus"},
+  {"test": "pb1412_evaluate_boolean_expression_operands", "test-digest": "e005f20d7a7f9599", "shows": ["true-subject", "true-object", "expression-subject"], "how": "read", "reader": "opus"},
+  {"test": "pb398_evaluate_partial_expression", "test-digest": "2424e21b547ebb84", "shows": ["partial"], "how": "read", "reader": "opus"},
+  {"test": "pb400_evaluate_boolean_sr6_pair", "test-digest": "49696169a3a470d6", "shows": ["true-subject", "true-object", "expression-subject"], "how": "read", "reader": "opus"}]}

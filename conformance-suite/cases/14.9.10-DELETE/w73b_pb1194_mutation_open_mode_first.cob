@@ -41,6 +41,9 @@
                ACCESS MODE RANDOM RELATIVE KEY IS RKB
                SHARING WITH ALL OTHER LOCK MODE IS AUTOMATIC
                FILE STATUS IS STRB.
+       I-O-CONTROL.
+           SAME RECORD AREA FOR FA FB
+           SAME RECORD AREA FOR RA RB.
        DATA DIVISION.
        FILE SECTION.
        FD FA.
@@ -72,7 +75,8 @@
            MOVE "K001" TO KB.
            READ FB.
            DISPLAY "IDX-READ-LOCKS=" STB.
-      *> FA is not open: GR3's '49', not GR11's '51'.
+      *> FA is not open: GR3's '49', not GR11's '51'. Its record area is
+      *> FB's, which is open.
            MOVE "K001" TO KA. MOVE "NEWA" TO DA.
            REWRITE RECA.
            DISPLAY "IDX-REWRITE-NOT-OPEN=" STA.

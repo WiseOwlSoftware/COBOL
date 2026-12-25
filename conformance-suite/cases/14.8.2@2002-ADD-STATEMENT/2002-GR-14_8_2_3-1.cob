@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_2_3-1
       *> rules: [2002-GR-14.8.2.3-1, 2014-GR-14.9.2.3-1,
-      *>    2014-DOC-A.4.2-1]
+      *>    2014-DOC-A.4.2-1, 2014-GR-14.9.2.3-2, 2014-SR-14.9.2.2-1, 2002-SR-14.8.2.2-1, 2002-GR-14.8.2.3-2]
       *> accept: [2002, 2014]
       *> requires: [arithmetic-standard-2002]
       *> source-format: fixed
@@ -24,6 +24,8 @@
        WORKING-STORAGE SECTION.
        01 C PIC S9(31) VALUE -1000000000000000000000000000000.
        01 H PIC SV99 VALUE .05.
+       01 M PIC S9(31) VALUE -1000000000000000000000000000000.
+       01 D PIC S9(31).
        01 C-E PIC -(31)9.
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -31,4 +33,12 @@
                H H H H H H H H H H TO C
            MOVE C TO C-E
            DISPLAY "C=" C-E
+           ADD 1000000000000000000000000000000 H H H H H H H H H H
+               H H H H H H H H H H TO M GIVING D
+           MOVE D TO C-E
+           DISPLAY "D=" C-E
+           ADD H H H H H H H H H H H H H H H H H H H H
+               1000000000000000000000000000000 TO M GIVING D
+           MOVE D TO C-E
+           DISPLAY "D=" C-E
            STOP RUN.

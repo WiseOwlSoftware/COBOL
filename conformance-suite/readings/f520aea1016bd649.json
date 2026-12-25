@@ -2,10 +2,12 @@
  "parts": [
   {"id": "anum", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is of type numeric: a value that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the value of the floating-point string", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_51", "test-digest": "60d3bf0d53f86b42", "shows": ["anum", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["anum", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "rv_national_argument_functions", "test-digest": "b47952f1e7897a4a", "shows": ["nat", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_numval_f_national_and_exponent_digits", "test-digest": "0fba83e6f913abd1", "shows": ["anum", "nat", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_51", "test-digest": "60d3bf0d53f86b42", "shows": ["anum", "value"], "how": "read", "reader": "opus"},
+  {"test": "numeric_functions_return_fractions", "test-digest": "2c715aaf6fdb4ad8", "shows": ["anum", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "numvalf_decimal_comma_and_spaces", "test-digest": "b803f94df89d30f2", "shows": ["anum", "value"], "how": "read", "reader": "opus"},
+  {"test": "rv_national_argument_functions", "test-digest": "5f52da96eb2f083e", "shows": ["nat", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "suite14_numval_f_national_and_exponent_digits", "test-digest": "0fba83e6f913abd1", "shows": ["anum", "nat", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_national_numeric_strings", "test-digest": "b8949218de337f6c", "shows": ["nat", "value"], "how": "read", "reader": "opus"}]}

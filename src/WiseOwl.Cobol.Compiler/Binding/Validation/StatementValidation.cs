@@ -1165,6 +1165,7 @@ internal sealed class StatementValidation(DataBinder data)
     /// <returns>The table identifier-1 names with the subscripts it wrote, or null after reporting when the statement cannot bind.</returns>
     public ReferenceResolver.TableOperand? ResolveSearchTable(Core.DataReferenceContext dref, string verb, ReferenceResolver refs)
     {
+        using var atOperand = data.Edition.At(dref);
         string written = WrittenSource.Of(dref);
         if (refs.ResolveTableOperand(dref) is not { } operand)
         {
@@ -1262,8 +1263,10 @@ internal sealed class StatementValidation(DataBinder data)
     /// only for the occurrence the statement names — in identifier-1 (SR2 permits the enclosing subscripts there) or,
     /// as GR1 says, "in the WHEN phrases". Reported when neither names one: no WHEN condition references an element of
     /// the table, so the search can neither bound itself nor test anything about the table it varies.</summary>
-    public void SearchNestedDynamicWithoutOccurrence(string verb, string written, DataItem table) =>
-        Identifier1(verb, written, $"'{table.DisplayName}' is a dynamic-capacity table inside "
+    public void SearchNestedDynamicWithoutOccurrence(string verb, Core.DataReferenceContext dref, DataItem table)
+    {
+        using var atOperand = data.Edition.At(dref);
+        Identifier1(verb, WrittenSource.Of(dref), $"'{table.DisplayName}' is a dynamic-capacity table inside "
             + $"{table.SubscriptArity - 1} enclosing table{(table.SubscriptArity == 2 ? "" : "s")}, so the search is "
             + $"bounded by the current capacity of ONE occurrence's table ({data.Edition.Edition.CiteFrom2014("§2014:8.5.1.6.3", "§2023:8.5.1.9.1")}: \"The number of occurrences "
             + "allocated at a particular time is referred to as the current capacity of the table\"), and neither "
@@ -1273,6 +1276,7 @@ internal sealed class StatementValidation(DataBinder data)
             + (IdentifierOneMayWriteEnclosingSubscripts ? "Write the enclosing subscripts on identifier-1, or reference" : "Reference")
             + $" an element of '{table.DisplayName}' in a WHEN phrase"
             + (IdentifierOneMayWriteEnclosingSubscripts ? "." : " (COBOL-2023 first lets identifier-1 write the enclosing subscripts)."));
+    }
 
     /// <summary>Whether the edition under compile lets identifier-1 of SEARCH carry its enclosing tables' subscripts
     /// (ISO §2023:14.9.37.3 SR2, a COBOL-2023 permission). The ONE reading is the construct row the parse arm of

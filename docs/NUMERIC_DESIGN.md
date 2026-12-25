@@ -137,7 +137,7 @@ NUMERIC-EDITED formatting: PORT the proven two-pass legacy `PicRuntime.FormatByE
 >   INTERMEDIATE ROUNDING mode, because §2023:8.8.1.5.2 GR1 rounds "the operand value [that] cannot be expressed
 >   exactly in an SDIDI" by 11.9.11: a COMP-2 holding 0.1 enters as
 >   0.1000000000000000055511151231257827, not 0.1, and under PROHIBITED an inexact one raises
->   EC-SIZE-TRUNCATION; Infinity ⇒ EC-SIZE-OVERFLOW, a signaling NaN ⇒ the invalid-operation EC-DATA-INCOMPATIBLE and a quiet one the quiet NaN `CobolDec.NaN` (D-FLOAT-TO-SDIDI). The
+>   EC-SIZE-TRUNCATION; an infinity ⇒ the decimal128 infinity (`CobolDec.SdidiInfinity`), over which an invalid operation is EC-DATA-INCOMPATIBLE, a signaling NaN ⇒ the invalid-operation EC-DATA-INCOMPATIBLE and a quiet one the quiet NaN `CobolDec.NaN` (D-FLOAT-TO-SDIDI). The
 >   same value is what a MOVE and a native landing see, so `COMPUTE D = F`, `COMPUTE D = F + 0` and `MOVE F TO D` store one value; a float item that is the WHOLE
 >   expression is converted at the store (`NumericStoreEmitter.StoreArith`), an operand beside an operator at
 >   `DecOperand`. An engine-produced APPROXIMATION (a floating-math function's returned value, a function of approximations only, a non-integer power) is

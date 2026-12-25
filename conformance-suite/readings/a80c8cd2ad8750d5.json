@@ -1,8 +1,12 @@
 {"rule-digest": "a80c8cd2ad8750d5",
  "parts": [
-  {"id": "defined", "text": "Each report-name-1 shall be the subject of a report description entry in the report section of the same source element.", "observable": "yes", "restricts": "yes"},
+  {"id": "defined", "text": "Each report-name-1 shall be the subject of a report description entry in the report section", "observable": "yes", "restricts": "yes"},
+  {"id": "same-source-element", "text": "of the same source element: an entry of a containing source element does not serve", "observable": "yes", "restricts": "yes"},
   {"id": "order", "text": "The order of appearance of each report-name-1 is not significant.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_44_2-1", "test-digest": "15a7980f3357f878", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_46_2-1", "test-digest": "8df04c8d9461e984", "shows": ["same-source-element"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_46_2-1-control", "test-digest": "bc91e69428758ae7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_46_3-1", "test-digest": "1b4258162f3861ba", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "c13d-report-name-without-rd", "test-digest": "3b95d8e249c03e3f", "shows": ["defined"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-report-name-without-rd", "test-digest": "3b95d8e249c03e3f", "shows": ["defined"], "how": "read", "reader": "opus"},
+  {"test": "c13d-report-name-without-rd-control", "test-digest": "2dfdd5e138cdc996", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "191282da6d9d1ed5",
  "parts": [
   {"id": "currency", "text": "it refers to the rule of equivalence and forbids nothing: the case of a currency symbol", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "the case of the other symbols", "observable": "yes", "restricts": "no"}],
+  {"id": "others", "text": "the case of the other symbols", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_2-3", "test-digest": "3210548907780a48", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1_picture_currency_equivalent", "test-digest": "2335f8f520c3ab07", "shows": ["currency"], "how": "read", "reader": "opus"},
+  {"test": "picture_locale_letters_of_either_case", "test-digest": "274fb4f7226e61d1", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "suite23_picture_letters_of_either_case", "test-digest": "9e9f1ebeb8697e2e", "shows": ["currency", "others"], "how": "read", "reader": "opus"}]}

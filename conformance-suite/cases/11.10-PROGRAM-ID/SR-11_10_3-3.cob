@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: SR-11_10_3-3
       *> rules: [SR-11.10.3-3, SR-10.2-p3, GR-10.4-p1, GR-10.4-p3,
-      *>    GR-10.3-p1]
+      *>    GR-10.3-p1, FMT-10.6.1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

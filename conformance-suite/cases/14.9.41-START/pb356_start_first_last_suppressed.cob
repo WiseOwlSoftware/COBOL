@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb356_start_first_last_suppressed
-      *> rules: [GR-14.9.41.4-18, GR-14.9.41.4-19]
+      *> rules: [GR-14.9.41.4-18, GR-14.9.41.4-19, GR-14.9.41.4-17]
       *> accept: {from: 2023}
       *> constructs: [start-first-last-2002]
       *> source-format: fixed
@@ -34,6 +34,9 @@
       *>      ('10', 14.9.30.4 GR24).
       *>   L1  START LAST then READ NEXT: GR19 positions on primary key
       *>      "03", also a suppressed one, and the read delivers it.
+      *>   Z  START KEY IS EQUAL TO SX-ALT on "ZZ": 14.9.41.4 GR17 e),
+      *>      "any record identified as being suppressed by the SUPPRESS
+      *>      WHEN phrase" is ignored, so no record satisfies it: '23'.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P356IXSP.
        ENVIRONMENT DIVISION.
@@ -103,5 +106,12 @@
            DISPLAY "LS=" ST
            READ SXF NEXT AT END DISPLAY "L1-END" END-READ
            DISPLAY "L1=" SX-PRIME "/" SX-ALT "/" ST
+      *> ---- a suppressed key is found by no START (GR17) ---------
+           MOVE "ZZ" TO SX-ALT
+           START SXF KEY IS EQUAL TO SX-ALT
+               INVALID KEY DISPLAY "Z-INV"
+               NOT INVALID KEY DISPLAY "Z-OK"
+           END-START
+           DISPLAY "Z=" ST
            CLOSE SXF
            STOP RUN.

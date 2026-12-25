@@ -1,9 +1,15 @@
 {"rule-digest": "9d1234ef13f3c2df",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "level-66", "text": "the description of D1 and D2 has no level-number 66", "observable": "yes", "restricts": "yes"},
+  {"id": "level-77", "text": "nor level-number 77", "observable": "yes", "restricts": "yes"},
+  {"id": "level-88", "text": "nor level-number 88", "observable": "yes", "restricts": "yes"},
+  {"id": "usage-index", "text": "nor the USAGE IS INDEX clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_4_3-3", "test-digest": "bd6e4d1ea62c378e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_3-3", "test-digest": "bd6e4d1ea62c378e", "shows": ["level-66"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_4_3-3-control", "test-digest": "5e8fc0e308b89ea5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_6_4_3-3-usage-index", "test-digest": "5f4ebddb770c419c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_4_3-3-usage-index", "test-digest": "5f4ebddb770c419c", "shows": ["usage-index"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_6_4_3-3-usage-index-control", "test-digest": "658cfc37917c2181", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5630-subordinate-group-of-index-group", "test-digest": "175cab69cae3f09b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5630-subordinate-group-of-index-group", "test-digest": "175cab69cae3f09b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-corresponding-into-a-level-77-item", "test-digest": "4728410d88bddb1d", "shows": ["level-77"], "how": "read", "reader": "opus"},
+  {"test": "r85-corresponding-of-a-condition-name", "test-digest": "9d3689d4b922cb65", "shows": ["level-88"], "how": "read", "reader": "opus"},
+  {"test": "r85-corresponding-operands-control", "test-digest": "88236b5f5e70816d", "shows": [], "how": "read", "reader": "opus"}]}

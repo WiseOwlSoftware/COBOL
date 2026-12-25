@@ -10,8 +10,8 @@
 *> §2002:12.2.6.3 GR15: "The content of the data item referenced by data-name-1 specifies the position of the cursor
 *> at the beginning of the execution of an ACCEPT screen statement. This content shall be updated by the execution of
 *> a successful ACCEPT screen statement to indicate the position of the visible cursor upon termination." §2002:9.2.4
-*> p1: the cursor indicates "the position on the screen at which keyboard operations will be displayed." §2002:9.2.5
-*> p2: the cursor locator is set to "the position of the visible cursor at the time the operator presses the
+*> p1: the cursor indicates "the position on the screen at which keyboard operations will be displayed." By the rule
+*> §2002:9.2.5 p2 the cursor locator is set to "the position of the visible cursor at the time the operator presses the
 *> terminator key or a function key." The item holds line 5 and column 7 before the ACCEPT, the first column of the
 *> second input item, so XY goes there. The enter key is pressed with the cursor after XY, at column 9. A compiler
 *> that ignores the content puts XY into the first item; one that does not update it shows 005007. The standard input

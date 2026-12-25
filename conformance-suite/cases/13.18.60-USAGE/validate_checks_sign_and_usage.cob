@@ -1,6 +1,8 @@
 *>--- conformance-case
 *> id: validate_checks_sign_and_usage
-*> rules: [2014-GR-13.18.60.3-3, GR-13.18.60.4-3]
+*> rules: [2014-GR-13.18.60.3-3, GR-13.18.60.4-3, 2002-GR-14.8.46.3-6,
+*>    2014-GR-14.9.46.3-6, 2014-GR-14.9.46.3-4, GR-14.9.50.4-4,
+*>    GR-14.9.50.4-6, 2002-GR-14.8.46.3-4]
 *> accept: {from: 2002}
 *> requires: [A.4.14]
 *> source-format: free

@@ -1,5 +1,11 @@
 {"rule-digest": "09ffdd3f957be40f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-name", "text": "the same data-name twice is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "other-reference", "text": "a later operand that identifies the item of an earlier one by another reference is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "different", "text": "operands that identify different data items are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb205-control-operand-not-unique", "test-digest": "4983553a91a51933", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb205-control-operand-not-unique", "test-digest": "4983553a91a51933", "shows": ["same-name"], "how": "read", "reader": "opus"},
+  {"test": "pb205-control-operand-not-unique-ok", "test-digest": "2f4d0520f021c5d2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5866_controls_distinct_items_85", "test-digest": "c5a89d91174d8c85", "shows": ["different"], "how": "read", "reader": "opus"},
+  {"test": "r85-controls-third-operand-names-the-first", "test-digest": "8cf7d7e7824e900b", "shows": ["other-reference"], "how": "read", "reader": "opus"},
+  {"test": "r85-controls-third-operand-names-the-first-control", "test-digest": "3233c4f0645b43fc", "shows": ["different"], "how": "read", "reader": "opus"}]}

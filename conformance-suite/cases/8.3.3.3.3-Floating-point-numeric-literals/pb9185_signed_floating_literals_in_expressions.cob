@@ -7,7 +7,10 @@
 *> §2023:8.3.3.3.3 SR4 (§2014:8.3.1.2.2.2 SR4, §2002:8.3.1.2.2.2 SR4) forbids a negative sign in a floating-point literal
 *> of value zero. It forbids no other one, and a unary operator, which a space follows (§2023:8.7.1), is no part of the
 *> literal after it.
+*> The rule is about a significand whose digits are all zero. That of 5 and of 6 has a zero in front and another digit, so
+*> its minus sign (5) and that of its exponent (6) are legal.
 *>   1  - 0.0E0 = 0        2  +0.0E0 = 0        3  -1.5E1 = -15        4  2 * -1.5E1 = -30
+*>   5  -0.5E1 = -5        6  05.0E-1 = 0.5
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PB9185A.
 DATA DIVISION.
@@ -28,4 +31,10 @@ MAIN.
     COMPUTE D = 2 * -1.5E1
     MOVE D TO E
     DISPLAY "4 " E
+    COMPUTE D = -0.5E1
+    MOVE D TO E
+    DISPLAY "5 " E
+    COMPUTE D = 05.0E-1
+    MOVE D TO E
+    DISPLAY "6 " E
     STOP RUN.

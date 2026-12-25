@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: pb3212-external-fd-item-relative-key
-      *> rules: [GR-13.18.22.4-4, GR-12.4.5.3-1]
+      *> rules: [GR-13.18.22.4-4, GR-12.4.5.3-1, 1985-SR-VIII.2.4.3-3,
+      *>    SR-12.4.5.13.3-3, 2014-SR-12.4.4.12.2-3,
+      *>    2002-SR-12.3.4.13.2-3]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
@@ -16,6 +18,8 @@
       *> EXTERNAL clause and type, so the program was refused COBOL1624;
       *> a key read from other storage would fetch the wrong record or
       *> take INVALID KEY.  Expected: record 5 then record 2.
+      *> KEYS-FILE is open throughout, so that its record area, which
+      *> holds RK, is available (9.1.2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB3212A.
        ENVIRONMENT DIVISION.
@@ -37,6 +41,7 @@
        01 REL-REC PIC X(10).
        PROCEDURE DIVISION.
        MAIN-P.
+           OPEN OUTPUT KEYS-FILE
            OPEN OUTPUT REL-FILE
            MOVE 2 TO RK
            MOVE "SECOND" TO REL-REC
@@ -53,4 +58,5 @@
            READ REL-FILE INVALID KEY DISPLAY "READ 2 INVALID".
            DISPLAY REL-REC
            CLOSE REL-FILE
+           CLOSE KEYS-FILE
            STOP RUN.

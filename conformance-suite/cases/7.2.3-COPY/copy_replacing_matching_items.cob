@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: copy_replacing_matching_items
       *> rules: [GR-7.2.3.4-9, 2014-GR-7.2.2.3-10, 2002-GR-7.1.2.3-10,
-      *>    FMT-7.2.3.2, 2014-FMT-7.2.2.1, 2002-FMT-7.1.2.1]
+      *>    FMT-7.2.3.2, 2014-FMT-7.2.2.1, 2002-FMT-7.1.2.1,
+      *>    SR-7.2.3.3-1, 2014-SR-7.2.2.2-1, 2002-SR-7.1.2.2-1]
       *> accept: {from: 2002}
       *> files: [CPYMATCH.cpy]
       *> source-format: fixed
@@ -28,6 +29,26 @@
       *> too (unmatched: st).
       *> 9, c) 4: the same for a national literal, N"P""Q" and N'P"Q'
       *> (unmatched: PQ is not equal to P"Q).
+      *> 7 and 8 write a separator semicolon and a separator comma in
+      *> pseudo-text-1 where the text has another separator; c) 1 makes
+      *> each of them a single space too.
+      *> 10, c) 2: one operand of a concatenation expression matches
+      *> alone (one text-word for the expression: DC).
+      *> 11, c) 3: "each lowercase letter is equivalent to its
+      *> corresponding uppercase letter" in a word (unmatched: none).
+      *> 12 and 13, c) 3: "Except when used in the non-hexadecimal
+      *> formats of alphanumeric and national literals": "abc" is not
+      *> "ABC" (folded: xyzxyz), N"ab" is not N"AB" (folded: changed).
+      *> 14, f): "The library text-word immediately following the
+      *> rightmost text-word that participated in the match is then
+      *> considered as the leftmost text-word", so the PB that replaces
+      *> PA is not compared again (compared again: cc).
+      *> 16, f): after a match the comparison starts again with the
+      *> first operand: PB matches the last operand and the PA behind
+      *> it the one before (a cycle that goes on with the next operand
+      *> after a match: ca).
+      *> 15, SR1: a COPY statement is no part of a literal; the
+      *> characters stay as they are.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CPYMATCHP.
        DATA DIVISION.
@@ -48,6 +69,11 @@
        01 S1 PIC X VALUE "s".
        01 T1 PIC X VALUE "t".
        01 PQ PIC X(2) VALUE "pq".
+       01 AA-W PIC X(4) VALUE "none".
+       01 NAB PIC N(2) VALUE N"ab".
+       01 PA PIC X VALUE "a".
+       01 PB PIC X VALUE "b".
+       01 PC PIC X VALUE "c".
        PROCEDURE DIVISION.
        MAIN-P.
            COPY CPYMATCH REPLACING
@@ -57,7 +83,14 @@
                LEADING ==LX== BY ==LA==
                TRAILING ==TX== BY ==TB==
                LEADING ==DEL-== BY ====
-               ==K5 K6== BY =="five-six"==
-               ==S1 T1== BY =="semicolon"==
-               ==N'P"Q'== BY =="pq"==.
+               ==K5; K6== BY =="five-six"==
+               ==S1, T1== BY =="semicolon"==
+               ==N'P"Q'== BY =="pq"==
+               =="C"== BY =="c"==
+               ==AA-W== BY =="word"==
+               =="ABC"== BY =="xyz"==
+               ==N"AB"== BY ==N"zz"==
+               ==PA== BY ==PB==
+               ==PB== BY ==PC==.
+           DISPLAY "15 " "COPY CPYMATCH. END".
            STOP RUN.

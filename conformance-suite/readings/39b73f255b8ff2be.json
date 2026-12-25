@@ -4,9 +4,10 @@
   {"id": "only", "text": "without PROHIBITED the condition is not set", "observable": "yes", "restricts": "no"},
   {"id": "clause", "text": "the DEFAULT ROUNDED MODE IS PROHIBITED clause has the same effect", "observable": "yes", "restricts": "no"},
   {"id": "fatal", "text": "processing follows the fatal exception rules", "observable": "yes", "restricts": "no"},
-  {"id": "notse", "text": "a NOT SIZE ERROR phrase is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "notse", "text": "a NOT SIZE ERROR phrase is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "zero", "text": "a result of zero sets no condition under PROHIBITED", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7711_float_formal_underflow", "test-digest": "564b6cade4adf342", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb7711_standard_decimal_underflow", "test-digest": "d5574494fb2e2758", "shows": ["only"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["raise", "only"], "how": "read", "reader": "sonnet"},
-  {"test": "suite23_underflow_under_default_prohibited_is_fatal", "test-digest": "556f1abbaa367766", "shows": ["clause", "fatal", "notse"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7711_float_formal_underflow", "test-digest": "564b6cade4adf342", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7711_standard_decimal_underflow", "test-digest": "d5574494fb2e2758", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb7711_standard_float_underflow", "test-digest": "8d07c38a4bebb84d", "shows": ["raise", "only"], "how": "read", "reader": "opus"},
+  {"test": "suite23_underflow_under_default_prohibited_is_fatal", "test-digest": "5cad24bb0d56792a", "shows": ["clause", "fatal", "notse", "zero"], "how": "read", "reader": "opus"}]}

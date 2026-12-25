@@ -6,4 +6,4 @@
  "pairs": [
   {"test": "pb5721-test-numval-c-class-rules-2002", "test-digest": "7b4647e5ebc1e1ed", "shows": ["same-alnum"], "how": "read", "reader": "sonnet"},
   {"test": "test-numval-c-argument-2-of-another-class", "test-digest": "38b8b415cf77e636", "shows": ["mixed"], "how": "read", "reader": "sonnet"},
-  {"test": "test_numval_c_of_national_arguments", "test-digest": "bda3f8f1a1390956", "shows": ["same-alnum", "same-national"], "how": "read", "reader": "sonnet"}]}
+  {"test": "test_numval_c_of_national_arguments", "test-digest": "2a6a395518f3d055", "shows": ["same-alnum", "same-national"], "how": "read", "reader": "sonnet"}]}

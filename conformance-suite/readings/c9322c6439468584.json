@@ -1,9 +1,11 @@
 {"rule-digest": "c9322c6439468584",
  "parts": [
-  {"id": "outside", "text": "count outside the group: only that part", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "count outside the group, group sending: only that part", "observable": "yes", "restricts": "no"},
+  {"id": "outside-receiving", "text": "count outside the group, group receiving: only that part", "observable": "yes", "restricts": "no"},
   {"id": "sending", "text": "count inside, group sending: only that part", "observable": "yes", "restricts": "no"},
   {"id": "receiving", "text": "count inside, group receiving: the maximum length", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_8_4-3", "test-digest": "f0f3665fb0500850", "shows": ["outside", "sending", "receiving"], "how": "read", "reader": "opus"},
-  {"test": "pb5776_string_odo_group_receiver_maximum_length", "test-digest": "7b32c5601eb92638", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "pb5776_string_odo_group_receiver_maximum_length", "test-digest": "1e9d9667177b5745", "shows": ["receiving"], "how": "read", "reader": "opus"},
+  {"test": "pb5777_unstring_odo_group_receiver_current_extent", "test-digest": "764dd8345f1421c4", "shows": ["outside", "outside-receiving"], "how": "read", "reader": "opus"},
   {"test": "pb7029-occurs-depending-group-operations-85", "test-digest": "26dd1d37a8e63d51", "shows": ["outside", "sending", "receiving"], "how": "read", "reader": "opus"}]}

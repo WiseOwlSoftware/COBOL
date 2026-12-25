@@ -1,5 +1,7 @@
 {"rule-digest": "29010990b9715e35",
  "parts": [
-  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_25", "test-digest": "437d0d610b2f3f70", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_25", "test-digest": "437d0d610b2f3f70", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions", "test-digest": "56e280ffded88205", "shows": ["value", "type"], "how": "read", "reader": "opus"}]}

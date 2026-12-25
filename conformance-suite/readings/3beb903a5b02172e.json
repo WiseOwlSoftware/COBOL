@@ -1,7 +1,13 @@
 {"rule-digest": "3beb903a5b02172e",
  "parts": [
-  {"id": "currency", "text": "only one currency symbol", "observable": "yes", "restricts": "yes"},
-  {"id": "sign", "text": "only one editing sign control symbol", "observable": "yes", "restricts": "yes"}],
+  {"id": "currency", "text": "two currency symbols are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "sign", "text": "two editing sign control symbols are refused where no other rule on them refuses the string", "observable": "yes", "restricts": "yes"},
+  {"id": "one-each", "text": "one of each is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_38_2-20", "test-digest": "e9b5a09fb08990f9", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_2-20-control", "test-digest": "f5ea32aa62826189", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": ["one-each"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-currency-symbols-flagged", "test-digest": "2439839999422b2a", "shows": ["currency"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-two-sign-symbols-flagged", "test-digest": "c5e045d2a5d9ba98", "shows": ["sign"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-two-sign-symbols-flagged", "test-digest": "c5e045d2a5d9ba98", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms", "test-digest": "2f746dd9e5db15e3", "shows": ["one-each"], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["one-each"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
 {"rule-digest": "ae13796b9db36108",
  "parts": [
-  {"id": "order", "text": "the records of a sequential file follow one another in the order in which they were written", "observable": "yes", "restricts": "no"}],
+  {"id": "order", "text": "the records of a sequential file follow one another in the order in which they were written", "observable": "yes", "restricts": "no"},
+  {"id": "appended", "text": "the relation of the records in the file does not change when records are added at its end", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2_write_sequential_successor", "test-digest": "79be3c275e4bc4ce", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "g2_write_sequential_successor", "test-digest": "79be3c275e4bc4ce", "shows": ["order", "appended"], "how": "read", "reader": "opus"},
   {"test": "g85_bf21_01", "test-digest": "2d576620f107d454", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf21_02", "test-digest": "87444c7840990144", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf21_02", "test-digest": "87444c7840990144", "shows": ["order", "appended"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["order", "appended"], "how": "read", "reader": "opus"}]}

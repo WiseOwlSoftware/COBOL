@@ -4,9 +4,12 @@
   {"id": "file", "text": "identifier-3 may be a data item of the file section", "observable": "yes", "restricts": "no"},
   {"id": "working-storage", "text": "identifier-3 may be a data item of the working-storage section", "observable": "yes", "restricts": "no"},
   {"id": "local-storage", "text": "identifier-3 may be a data item of the local-storage section", "observable": "yes", "restricts": "no"},
-  {"id": "linkage", "text": "identifier-3 may be a data item of the linkage section", "observable": "yes", "restricts": "no"}],
+  {"id": "linkage", "text": "identifier-3 may be a data item of the linkage section", "observable": "yes", "restricts": "no"},
+  {"id": "other-prototype", "text": "the prototype format: an identifier-3 of the report section is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_4_2-7", "test-digest": "46f32c81bed8c590", "shows": ["file", "local-storage", "linkage"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_4_3-7", "test-digest": "1179450493f53958", "shows": ["local-storage"], "how": "read", "reader": "opus"},
+  {"test": "call-nested-returning-report-item", "test-digest": "01b0aa3e7421f967", "shows": ["other-prototype"], "how": "read", "reader": "opus"},
+  {"test": "call-nested-returning-report-item-ok", "test-digest": "597524a967d7d7b5", "shows": ["working-storage"], "how": "read", "reader": "opus"},
   {"test": "s14-call-returning-report-item", "test-digest": "e4ad9c7acb818f27", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "s14-call-returning-report-item-ok", "test-digest": "cdbb0e0cd9a09bc6", "shows": ["working-storage"], "how": "read", "reader": "opus"}]}

@@ -53,6 +53,7 @@
               WHEN TV(IX) = "zzz" DISPLAY "5 BAD" END-SEARCH
            ADD 5 TO TK(4)
            IF C = 4 DISPLAY "6 OK" ELSE DISPLAY "6 BAD".
+           MOVE SPACES TO TV(4)
            INSPECT TV(4) REPLACING ALL " " BY "q"
            DISPLAY "7[" TV(4) "]".
            MOVE SPACES TO DT

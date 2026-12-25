@@ -1,8 +1,16 @@
 {"rule-digest": "d3ca7ac0b50179d0",
  "parts": [
-  {"id": "function", "text": "If identifier-1 is a function-identifier, it shall reference an alphanumeric, or national function", "observable": "yes", "restricts": "yes"},
-  {"id": "same-storage", "text": "Record-name-1 and identifier-1 shall not reference the same storage area", "observable": "yes", "restricts": "yes"}],
+  {"id": "function", "text": "a function of another class than alphanumeric and national is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric function is accepted and its value written", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national function is accepted and its value written", "observable": "yes", "restricts": "no"},
+  {"id": "same-storage", "text": "Record-name-1 and identifier-1 shall not reference the same storage area", "observable": "yes", "restricts": "yes"},
+  {"id": "another-record", "text": "the same storage area under another name: a second record description of the file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-4", "test-digest": "df34a249de649816", "shows": ["same-storage"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_47_2-4-legal", "test-digest": "ec284fbb0d183446", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "w-from-boolean-function", "test-digest": "aa250bb4b1f616ad", "shows": ["function"], "how": "read", "reader": "opus"},
-  {"test": "w-from-numeric-function", "test-digest": "4ea4087a1cba3a13", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "w-from-numeric-function", "test-digest": "4ea4087a1cba3a13", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "write-from-another-record-of-the-file", "test-digest": "91b4ab6341094e19", "shows": ["another-record"], "how": "read", "reader": "opus"},
+  {"test": "write-from-another-record-of-the-file-control", "test-digest": "127a4f21c9843924", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "write-from-operand-refusal-control", "test-digest": "34cf75b21e5b6f5c", "shows": [], "how": "read", "reader": "opus"}]}

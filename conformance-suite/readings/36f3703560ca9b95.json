@@ -1,8 +1,10 @@
 {"rule-digest": "36f3703560ca9b95",
  "parts": [
   {"id": "content", "text": "the new value becomes the content and its length the length", "observable": "yes", "restricts": "no"},
+  {"id": "refmod-receiver", "text": "not so where the receiving item is reference-modified", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a sender of length zero sets the length to zero", "observable": "yes", "restricts": "no"},
   {"id": "figurative", "text": "a figurative constant has the length of 8.3.3.6", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-8_5_1_10_4-p1-reference-modified", "test-digest": "01bb240021ac864b", "shows": ["content", "refmod-receiver"], "how": "read", "reader": "opus"},
   {"test": "dynamic_length_figurative", "test-digest": "280d994db3f5518a", "shows": ["zero", "figurative"], "how": "read", "reader": "opus"},
   {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": ["content", "zero"], "how": "read", "reader": "opus"}]}

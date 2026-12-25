@@ -10,9 +10,11 @@
   {"id": "return", "text": "e) control returns and no condition is propagated: control goes to the end of the INVOKE statement", "observable": "yes", "restricts": "no"},
   {"id": "propagated", "text": "e) a condition propagated from the invoked method exists for the INVOKE statement", "observable": "yes", "restricts": "no"},
   {"id": "declarative", "text": "f) a declarative associated with the exception condition is executed", "observable": "yes", "restricts": "no"},
-  {"id": "non-cobol", "text": "d) the execution of a method that is not a COBOL method", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.22.3 GR7d", "quote": "the execution is defined by the implementor"}],
+  {"id": "non-cobol", "text": "d) the execution of a method that is not a COBOL method", "observable": "implementor", "restricts": "no", "clause": "§2002:14.8.22.3 GR7d", "quote": "the execution is defined by the implementor"},
+  {"id": "values", "text": "a) the values of an arithmetic expression, a boolean expression and a literal reach the method", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_22_3-7", "test-digest": "0b9cf99da9710219", "shows": ["transfer", "return"], "how": "read", "reader": "opus"},
+  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["transfer", "return", "values"], "how": "read", "reader": "opus"},
   {"test": "invoke_method_that_cannot_be_activated", "test-digest": "8decd68a33bdc4d7", "shows": ["not-found", "universal", "transfer", "return", "declarative"], "how": "read", "reader": "opus"},
   {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["evaluate-first", "transfer", "return"], "how": "read", "reader": "opus"},
   {"test": "pb7491_typed_group_argument_by_name", "test-digest": "bf9b546cf4bd0ec6", "shows": ["transfer", "return"], "how": "read", "reader": "opus"},

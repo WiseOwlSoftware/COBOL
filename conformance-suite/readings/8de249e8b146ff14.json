@@ -1,11 +1,13 @@
 {"rule-digest": "8de249e8b146ff14",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "last-byte", "text": "a counter in the last byte of the record of the table is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a counter within the bytes of the table is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "last-byte", "text": "a counter in the last byte of the record of the table is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "after-the-record", "text": "a counter past the last byte of the record of the table is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-13_18_38_3-20", "test-digest": "2fc9b9078da7ecf7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-inside-range", "test-digest": "80f3c115b162b9b6", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-depending-inside-range-control", "test-digest": "f624ab80dc26c937", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-counter-after-the-record", "test-digest": "21c40d6443361430", "shows": ["after-the-record"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-counter-in-the-last-byte", "test-digest": "96fb6225171cbf89", "shows": ["last-byte"], "how": "read", "reader": "opus"},
   {"test": "occurs-depending-counter-in-the-last-byte-control", "test-digest": "0f30999b38b947ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": [], "how": "read", "reader": "opus"},

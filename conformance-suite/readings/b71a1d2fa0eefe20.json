@@ -1,8 +1,9 @@
 {"rule-digest": "b71a1d2fa0eefe20",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "indexed", "text": "The INDEXED phrase specifies that the file organization is indexed: each record is identified by the value of a key within that record", "observable": "yes", "restricts": "no"},
+  {"id": "several-keys", "text": "one or more keys: records are identified by a second key too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-12_4_5_10_3-5", "test-digest": "1d3a260ce7493cf2", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-12_4_5_10_3-5", "test-digest": "1d3a260ce7493cf2", "shows": ["indexed"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["indexed", "several-keys"], "how": "read", "reader": "opus"},
+  {"test": "pb1099_record_key_source", "test-digest": "12b2b2f127f2b2ec", "shows": ["indexed", "several-keys"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["indexed", "several-keys"], "how": "read", "reader": "opus"}]}

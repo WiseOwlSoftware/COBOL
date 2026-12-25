@@ -2,10 +2,12 @@
  "parts": [
   {"id": "name", "text": "EC-OO-EXCEPTION is an exception-name of the table", "observable": "yes", "restricts": "no"},
   {"id": "fatality", "text": "the condition is fatal", "observable": "yes", "restricts": "no"},
-  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"}],
+  {"id": "meaning", "text": "the condition exists in the situation the description states", "observable": "yes", "restricts": "no"},
+  {"id": "handled", "text": "an exception object that is handled does not raise it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_46", "test-digest": "e05ba127ffe4c29e", "shows": ["name", "meaning"], "how": "read", "reader": "sonnet"},
-  {"test": "2014-GR-14_6_12_1_5-T14_57", "test-digest": "56a9c4d1cf1a2922", "shows": ["fatality"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_6_13_1_5-L2_4", "test-digest": "46a2173c2dede9a8", "shows": ["meaning"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "sonnet"},
-  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_46", "test-digest": "e05ba127ffe4c29e", "shows": ["name", "meaning"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_6_12_1_5-T14_57", "test-digest": "56a9c4d1cf1a2922", "shows": ["fatality"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_6_13_1_5-L2_4", "test-digest": "46a2173c2dede9a8", "shows": ["meaning"], "how": "read", "reader": "opus"},
+  {"test": "l1_exit_raising_object_sending", "test-digest": "62a4c01563dac8c3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["name", "fatality"], "how": "read", "reader": "opus"}]}

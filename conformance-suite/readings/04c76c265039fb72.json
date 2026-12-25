@@ -3,8 +3,8 @@
   {"id": "first", "text": "FIRST", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "LAST", "observable": "yes", "restricts": "no"},
   {"id": "anycase", "text": "ANYCASE", "observable": "yes", "restricts": "no"},
-  {"id": "repeat", "text": "more than one argument-2 argument-3 pair", "observable": "yes", "restricts": "no"}],
+  {"id": "repeat", "text": "more than one argument-2 argument-3 pair", "observable": "yes", "restricts": "no"},
+  {"id": "later-pair", "text": "ANYCASE, FIRST or LAST before a pair other than the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7935_all_subscript_argument_1", "test-digest": "265cabf6ecb04879", "shows": ["first"], "how": "read", "reader": "sonnet"},
-  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["first", "anycase", "repeat"], "how": "read", "reader": "sonnet"},
-  {"test": "substitute", "test-digest": "7204eb9b6525c737", "shows": ["first", "last", "anycase", "repeat"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["first", "anycase", "repeat"], "how": "read", "reader": "opus"},
+  {"test": "substitute", "test-digest": "ac5bfac4ad714be6", "shows": ["first", "last", "anycase", "repeat", "later-pair"], "how": "read", "reader": "opus"}]}

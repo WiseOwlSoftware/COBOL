@@ -1,5 +1,12 @@
 {"rule-digest": "09e7680a3aca8179",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "several report-names in imperative-statement-1 of an exception-checking PERFORM are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "when-finally", "text": "several report-names in the WHEN or FINALLY phrase of an exception-checking PERFORM are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "one-name", "text": "one report-name in an exception-checking PERFORM is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "several report-names outside an exception-checking PERFORM are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c13-initiate-multi-in-exception-perform", "test-digest": "d9c6380a0ff5d12b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_21_3-3", "test-digest": "72c1269870b8632a", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "initiate-multi-in-finally", "test-digest": "4d02c627aa2ece58", "shows": ["when-finally"], "how": "read", "reader": "opus"},
+  {"test": "initiate-multi-in-finally-control", "test-digest": "06459b26961c9b37", "shows": ["one-name"], "how": "read", "reader": "opus"},
+  {"test": "l1c13-initiate-multi-in-exception-perform", "test-digest": "d9c6380a0ff5d12b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c13-initiate-multi-in-exception-perform-control", "test-digest": "8d26decd5de50d8d", "shows": ["one-name"], "how": "read", "reader": "opus"}]}

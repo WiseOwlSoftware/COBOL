@@ -1,7 +1,19 @@
 {"rule-digest": "e53186b046a2ef73",
  "parts": [
-  {"id": "indexed", "text": "The data description of identifier-1 shall contain an OCCURS clause with an INDEXED phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "subscripted", "text": "identifier-1 shall not be subscripted at the level for which the SEARCH is applicable", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-occurs", "text": "identifier-1 without an OCCURS clause is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed", "text": "Format 1: identifier-1 whose OCCURS clause has no INDEXED phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subscripted", "text": "Format 1: identifier-1 subscripted at the level of the SEARCH is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "all-indexed", "text": "Format 2: identifier-1 whose OCCURS clause has no INDEXED phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "all-subscripted", "text": "Format 2: identifier-1 subscripted at the level of the SEARCH is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb443-search-identifier-1-no-indexed-phrase", "test-digest": "3ef7f46aaf915c25", "shows": ["indexed"], "how": "read", "reader": "opus"},
-  {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"}]}
+  {"test": "pb443-search-identifier-1-no-indexed-phrase-control", "test-digest": "a21707e5bdbf1758", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-not-a-table", "test-digest": "79d91726855ae3ab", "shows": ["no-occurs"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-not-a-table-control", "test-digest": "15065f74694a0754", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-subscripted", "test-digest": "cde77179dbd9d347", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "pb443-search-identifier-1-subscripted-control", "test-digest": "8d19f5fc7dad4cb4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb443_search_identifier_1", "test-digest": "073e579cca63d6ca", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4577_search_enclosing_subscript_2023", "test-digest": "c2666aed50f94e08", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-identifier-1-control", "test-digest": "d2b85cf903e53b40", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-identifier-1-no-indexed-phrase", "test-digest": "ea52931c9164045c", "shows": ["all-indexed"], "how": "read", "reader": "opus"},
+  {"test": "search-all-identifier-1-subscripted", "test-digest": "bf58f7cdde90157c", "shows": ["all-subscripted"], "how": "read", "reader": "opus"}]}

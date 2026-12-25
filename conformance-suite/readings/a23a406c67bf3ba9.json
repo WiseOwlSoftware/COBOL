@@ -1,6 +1,9 @@
 {"rule-digest": "a23a406c67bf3ba9",
  "parts": [
   {"id": "format-1", "text": "format 1, both quotation symbols", "observable": "yes", "restricts": "no"},
-  {"id": "format-2", "text": "format 2, both quotation symbols", "observable": "yes", "restricts": "no"}],
+  {"id": "format-2", "text": "format 2, both quotation symbols", "observable": "yes", "restricts": "no"},
+  {"id": "format-2-single-digit", "text": "{hexadecimal-digit-1} …: one digit, an odd number", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "boolean-literals-of-admitted-characters", "test-digest": "543751cc68e7e4f7", "shows": ["format-2-single-digit"], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-boolean-literal-zero-length", "test-digest": "058b9a70a4995fb7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2002_boolean_literal_forms", "test-digest": "3145ce1ed502c2f3", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"}]}

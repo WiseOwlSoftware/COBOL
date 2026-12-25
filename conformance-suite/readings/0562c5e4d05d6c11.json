@@ -1,6 +1,9 @@
 {"rule-digest": "0562c5e4d05d6c11",
  "parts": [
   {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
-  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"},
+  {"id": "combining", "text": "(combining): the characters are identified as combining, so a word may not begin or end with one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-GR-B_3_1-T1_24", "test-digest": "d025d00a9645a23c", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-B_3_1-T1_24", "test-digest": "d025d00a9645a23c", "shows": ["ends", "inside"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-B_3_1-T1_24-2", "test-digest": "c7689e346cfd917c", "shows": ["combining"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-B_3_1-T1_24-3", "test-digest": "03f989a3c37eb96f", "shows": ["combining"], "how": "read", "reader": "opus"}]}

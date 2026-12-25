@@ -1,7 +1,8 @@
 {"rule-digest": "a2c96f75f1aeed9c",
  "parts": [
   {"id": "characteristics", "text": "a strongly-typed group has the characteristics of its type declaration", "observable": "yes", "restricts": "no"},
-  {"id": "restrictions", "text": "use of the group is subject to restrictions", "observable": "no", "restricts": "no", "clause": "§2023:8.5.3.3", "quote": "use of a strongly-typed group item is subject to restrictions to protect the integrity of the data"}],
+  {"id": "restrictions", "text": "use of the group is subject to restrictions that protect the integrity of the data", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_5_3_2-p1", "test-digest": "b0aa7d8265489771", "shows": ["characteristics"], "how": "read", "reader": "opus"},
-  {"test": "SR-13_18_57_3-4", "test-digest": "e7c81dd6ef11a8bc", "shows": ["characteristics"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_57_3-4", "test-digest": "e7c81dd6ef11a8bc", "shows": ["characteristics"], "how": "read", "reader": "opus"},
+  {"test": "suite14-move-alphanumeric-to-typed-group", "test-digest": "e323173bc775c56d", "shows": ["restrictions"], "how": "read", "reader": "opus"}]}

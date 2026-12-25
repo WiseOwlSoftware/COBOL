@@ -6,7 +6,7 @@
   {"id": "boolean-class-name", "text": "BOOLEAN; class-name-1", "observable": "yes", "restricts": "no"},
   {"id": "extremes", "text": "FARTHEST-FROM-ZERO; NEAREST-TO-ZERO", "observable": "yes", "restricts": "no"},
   {"id": "arithmetic-range", "text": "IN-ARITHMETIC-RANGE is true for a value within the range", "observable": "yes", "restricts": "no"},
-  {"id": "outside-arithmetic-range", "text": "IN-ARITHMETIC-RANGE is false for a value farther from zero or closer to zero than is permitted", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The usages FLOAT-DECIMAL-16 and FLOAT-DECIMAL-34 are dependent on the capabilities of the processor."},
+  {"id": "outside-arithmetic-range", "text": "IN-ARITHMETIC-RANGE is false for a value farther from zero or closer to zero than is permitted", "observable": "yes", "restricts": "no"},
   {"id": "float", "text": "FLOAT-INFINITY; FLOAT-NOT-A-NUMBER; -QUIET; -SIGNALING", "observable": "yes", "restricts": "no"},
   {"id": "numeric-display", "text": "NUMERIC, category numeric, usage display: the operational sign agrees with the description and the rest is 0 to 9", "observable": "yes", "restricts": "no"},
   {"id": "numeric-national", "text": "NUMERIC, category numeric, usage national: the operational sign agrees with the description and the rest is 0 to 9", "observable": "yes", "restricts": "no"},
@@ -21,4 +21,5 @@
   {"test": "numeric_extreme_class_conditions", "test-digest": "d9632a1a35be1a72", "shows": ["extremes", "arithmetic-range"], "how": "read", "reader": "opus"},
   {"test": "pb109_class_condition_alphabet", "test-digest": "9909be10e5962e55", "shows": ["alphabet-name"], "how": "read", "reader": "opus"},
   {"test": "pb4305_class_condition_alphabet_name_2002", "test-digest": "0e85e48cec367b23", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "set_content_limited_by_the_arithmetic", "test-digest": "3faa340a690e84c0", "shows": ["arithmetic-range", "outside-arithmetic-range"], "how": "read", "reader": "opus"},
   {"test": "standard_float_class_conditions", "test-digest": "06d3635d19b6ef12", "shows": ["float", "numeric-standard-float"], "how": "read", "reader": "opus"}]}

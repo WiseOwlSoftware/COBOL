@@ -5,4 +5,4 @@
   {"id": "contained", "text": "so are those of any program contained in it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-11_10_4-3", "test-digest": "81843627743374f7", "shows": ["data"], "how": "read", "reader": "opus"},
-  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["data", "files", "contained"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c21_initial_program_state", "test-digest": "a2b3499d6e6847ea", "shows": ["data", "files", "contained"], "how": "read", "reader": "opus"}]}

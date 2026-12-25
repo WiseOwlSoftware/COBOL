@@ -1,9 +1,11 @@
 {"rule-digest": "962c4a0eb00b19ce",
  "parts": [
-  {"id": "value", "text": "the value is argument-1 - argument-2 * INTEGER-PART(argument-1 / argument-2), truncating toward zero", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the value is argument-1 - argument-2 * the integer part of their quotient", "observable": "yes", "restricts": "no"},
+  {"id": "unlike-signs", "text": "operands of unlike sign: the quotient is truncated toward zero, not rounded down", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_60-p2", "test-digest": "ba674cc12e435050", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_64_3-1", "test-digest": "7e7191acb46f5c7b", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7932_mod_rem_rounded_past_the_dividend", "test-digest": "a2ee170c5a6d0b54", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7933_rem_31_digit_dividend", "test-digest": "16edb5d5c5de0823", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_60-p2", "test-digest": "ba674cc12e435050", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_64_3-1", "test-digest": "7e7191acb46f5c7b", "shows": ["value", "unlike-signs"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_77_3-1", "test-digest": "bddcb6dfc26f214d", "shows": ["value", "unlike-signs"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["value", "unlike-signs"], "how": "read", "reader": "opus"},
+  {"test": "pb7932_mod_rem_rounded_past_the_dividend", "test-digest": "a2ee170c5a6d0b54", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb7933_rem_31_digit_dividend", "test-digest": "16edb5d5c5de0823", "shows": ["value", "unlike-signs"], "how": "read", "reader": "opus"}]}

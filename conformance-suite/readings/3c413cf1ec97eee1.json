@@ -1,14 +1,20 @@
 {"rule-digest": "3c413cf1ec97eee1",
  "parts": [
-  {"id": "first-only", "text": "the first declarative that qualifies in the order written is executed and no other", "observable": "yes", "restricts": "no"},
-  {"id": "file-before-mode", "text": "a format 1 USE naming the file comes before one naming the open mode", "observable": "yes", "restricts": "no"},
-  {"id": "f1-before-f3", "text": "format 1 comes before format 3", "observable": "yes", "restricts": "no"},
-  {"id": "f3-file-before-none", "text": "a format 3 USE with FILE comes before one without", "observable": "yes", "restricts": "no"},
-  {"id": "level3-before-2-1", "text": "a level-3 name comes before a level-2 name, and that before EC-ALL", "observable": "yes", "restricts": "no"}],
+  {"id": "file", "text": "a format 1 USE with file-name-1 comes first (a)", "observable": "yes", "restricts": "no"},
+  {"id": "mode", "text": "then a format 1 USE without a file-name (b)", "observable": "yes", "restricts": "no"},
+  {"id": "file-ec", "text": "then a format 3 USE with file-name-2, a level-3 name before a level-2 one (c, d)", "observable": "yes", "restricts": "no"},
+  {"id": "ec", "text": "then a format 3 USE without a file-name, level 3, then level 2, then level 1 (e, f, g)", "observable": "yes", "restricts": "no"},
+  {"id": "first", "text": "of several equal ones the first is executed, and no other", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "then the USE statements with GLOBAL of a containing source element", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "if no declarative is identified, none is executed", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "FORMATS 1, 3, AND 4: an exception object was raised: the declarative is selected by general rule 14", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["first-only", "f1-before-f3", "f3-file-before-none", "level3-before-2-1"], "how": "read", "reader": "sonnet"},
-  {"test": "2014-GR-14_9_45_3-3", "test-digest": "05876de0438d6a17", "shows": ["f3-file-before-none"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_45_3-3", "test-digest": "c449d28d2147d8ee", "shows": ["mode", "ec", "first"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_45_3-3", "test-digest": "05876de0438d6a17", "shows": ["file", "file-ec"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_49_4-14", "test-digest": "8a8bcf72f11416ad", "shows": ["format-4"], "how": "read", "reader": "opus"},
   {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb367_use_procedure_is_the_section", "test-digest": "718025b8f9821f5e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb367_use_procedure_is_the_section_ec_io", "test-digest": "da30ba63b89eac40", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "use_global_and_file_name_2023", "test-digest": "73f1800860dfb338", "shows": ["file-before-mode"], "how": "read", "reader": "sonnet"}]}
+  {"test": "use_global_and_file_name_2023", "test-digest": "73f1800860dfb338", "shows": ["file", "global"], "how": "read", "reader": "opus"},
+  {"test": "use_no_declarative_qualifies", "test-digest": "cdac5d700ebf4542", "shows": ["none"], "how": "read", "reader": "opus"},
+  {"test": "use_selected_in_containing_program", "test-digest": "498f0d691fa791a7", "shows": ["global"], "how": "read", "reader": "opus"}]}

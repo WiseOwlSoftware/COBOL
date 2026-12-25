@@ -1,9 +1,8 @@
 *>--- conformance-case
 *> id: pb240_call_operand_screens
-*> rules: [SR-14.9.4.3-6, SR-14.9.4.3-11]
-*> accept: [2014]
+*> rules: [SR-14.9.4.3-6, SR-14.9.4.3-11, 2014-SR-14.9.4.2-11]
+*> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB240 - the two 14.9.4.3 operand screens, on their LEGAL
       *> side. Each CALL below is conforming source.
@@ -44,10 +43,13 @@
        MAIN.
            MOVE B"11110000" TO VB1
            MOVE B"10101010" TO VB2
-           DISPLAY "VB2=" VB2
+           IF VB2 = B"10101010" DISPLAY "VB2=10101010"
+        ELSE DISPLAY "VB2 IS NOT 10101010" END-IF
            CALL "PB240BT" AS NESTED USING BY REFERENCE VB2
-           DISPLAY "VB2=" VB2
-           DISPLAY "VB1=" VB1
+           IF VB2 = B"01010101" DISPLAY "VB2=01010101"
+        ELSE DISPLAY "VB2 IS NOT 01010101" END-IF
+           IF VB1 = B"11110000" DISPLAY "VB1=11110000"
+        ELSE DISPLAY "VB1 IS NOT 11110000" END-IF
            CALL "PB240IN" AS NESTED USING BY REFERENCE X
            DISPLAY "X=" X
            STOP RUN.

@@ -2,8 +2,8 @@
       *> id: pb7033_release_return_paths_85
       *> rules: [1985-SR-XI.4.3.3-1, 1985-SR-XI.4.3.3-2,
       *>     1985-SR-XI.4.2.3-1, 1985-SR-XI.4.2.3-3, 1985-FMT-XI.4.3.2,
-      *>    2014-FMT-14.9.32.1]
-      *> accept: [85, 2014]
+      *>    2014-FMT-14.9.32.1, FMT-14.9.34.2]
+      *> accept: {from: 85}
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
       *>---

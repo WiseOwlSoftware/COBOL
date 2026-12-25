@@ -1,5 +1,9 @@
 {"rule-digest": "6cfcc546c9bc378d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "preceded", "text": "A debugging line consists of a debugging indicator, ... preceded by one or more space characters", "observable": "yes", "restricts": "no"},
+  {"id": "not-preceded", "text": "optionally: a debugging indicator with no space character before it", "observable": "yes", "restricts": "no"},
+  {"id": "rest", "text": "followed by all successive character positions on the line", "observable": "yes", "restricts": "no"},
+  {"id": "ends", "text": "A debugging line is terminated at the end of the line", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-6_3_4-p1", "test-digest": "ab3aec3a1f7d97f9", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-6_3_4-p1", "test-digest": "ab3aec3a1f7d97f9", "shows": ["preceded", "rest"], "how": "read", "reader": "opus"},
+  {"test": "g2-floating-debugging-indicator-after-spaces-no-mode", "test-digest": "ce03d3a1ff516a3a", "shows": ["preceded", "not-preceded", "rest", "ends"], "how": "read", "reader": "opus"}]}

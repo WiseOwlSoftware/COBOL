@@ -2,8 +2,10 @@
       *> id: suite14-feature-mnemonic-in-display
       *> rules: [SR-12.3.7.3-6, 2014-SR-12.3.6.2-6,
       *>    2002-SR-12.2.6.2-6, SR-14.9.11.3-2, 2014-SR-14.9.10.2-2,
-      *>    2002-SR-14.8.10.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-14.8.10.2-2, GR-8.3.2.3.1-p3, 2014-GR-8.3.1.1.2-p3,
+      *>    2002-GR-8.3.1.1.2-p3]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the entry
+      *>     names a feature, and the statement asks for a device"}
       *> control: suite14_feature_mnemonic_in_write
       *> source-format: fixed
       *>---

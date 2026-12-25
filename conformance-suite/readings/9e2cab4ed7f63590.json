@@ -1,7 +1,10 @@
 {"rule-digest": "9e2cab4ed7f63590",
  "parts": [
   {"id": "formal", "text": "references to data-name-1 follow its linkage description", "observable": "yes", "restricts": "no"},
-  {"id": "returning", "text": "references to data-name-2 follow its linkage description", "observable": "yes", "restricts": "no"}],
+  {"id": "returning", "text": "references to data-name-2 follow its linkage description", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: references to data-name-1 and data-name-2 follow the description of the linkage section", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_1_3-11", "test-digest": "8daeba028dd61c94", "shows": ["formal"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_1_3-11", "test-digest": "8daeba028dd61c94", "shows": ["formal"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_1_3-11-3", "test-digest": "66cb54d1f652dc0a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "formal_parameters_of_a_division_with_sections", "test-digest": "32fd16a9b955f57c", "shows": ["formal", "returning", "format-1"], "how": "read", "reader": "opus"},
   {"test": "suite14_linkage_description_used", "test-digest": "5dcd0bdbe0871ec3", "shows": ["formal", "returning"], "how": "read", "reader": "sonnet"}]}

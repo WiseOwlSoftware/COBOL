@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: literal_characters_at_run_time
-*> rules: [GR-8.1.2-p17]
+*> rules: [GR-8.1.2-p17, GR-8.5.1.1-p2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

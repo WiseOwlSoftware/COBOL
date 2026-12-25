@@ -3,14 +3,19 @@
   {"id": "kind", "text": "an alphanumeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "single", "text": "of a single character", "observable": "yes", "restricts": "yes"},
   {"id": "figurative", "text": "not a figurative constant", "observable": "yes", "restricts": "yes"},
-  {"id": "value", "text": "no value twice", "observable": "yes", "restricts": "yes"}],
+  {"id": "value", "text": "no value twice", "observable": "yes", "restricts": "yes"},
+  {"id": "national-literal", "text": "a national literal-8, refused at 2002", "observable": "yes", "restricts": "yes"},
+  {"id": "same-value-same-string", "text": "one symbol twice with the same currency string, refused at 2002", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "currency-picture-symbol-control", "test-digest": "e550f2d344e54b2e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-figurative-constant", "test-digest": "b59de8de2e31ffbb", "shows": ["figurative"], "how": "read", "reader": "opus"},
+  {"test": "currency-symbol-national-literal", "test-digest": "be39e2039bf5c3aa", "shows": ["national-literal"], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-twice", "test-digest": "29d21170486826b1", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "currency-symbol-twice-control", "test-digest": "b336e23456de6195", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "currency-symbol-twice-same-string", "test-digest": "bcc67500c1148238", "shows": ["same-value-same-string"], "how": "read", "reader": "opus"},
   {"test": "pb5595-currency-hexadecimal-literal-8-2002", "test-digest": "d310a7c4fda731b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7726-picture-symbol-of-two-characters", "test-digest": "0db7a5bbc9f82993", "shows": ["single"], "how": "read", "reader": "opus"},
   {"test": "pb7726_conforming_twins", "test-digest": "2826b21dfc6d4bbd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-symbol-numeric-literal", "test-digest": "a846373dd8f150e0", "shows": ["kind"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-symbol-two-characters", "test-digest": "1b3b07fa99cdfd65", "shows": ["single"], "how": "read", "reader": "opus"},
-  {"test": "suite14_currency_string_with_symbol", "test-digest": "06ec2263d25078f8", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_currency_string_with_symbol", "test-digest": "9daa396410eb0640", "shows": [], "how": "read", "reader": "opus"}]}

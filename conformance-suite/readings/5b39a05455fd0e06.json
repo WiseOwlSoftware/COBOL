@@ -1,0 +1,11 @@
+{"rule-digest": "5b39a05455fd0e06",
+ "parts": [
+  {"id": "integer", "text": "a number that is not an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "above", "text": "100, just above the range", "observable": "yes", "restricts": "yes"},
+  {"id": "lowest", "text": "0 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "highest", "text": "99 is accepted", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XVI_3_2_3-1", "test-digest": "9b54204b96cbb720", "shows": ["above"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_2_3-1-control", "test-digest": "c0437a783cee157c", "shows": ["lowest", "highest"], "how": "read", "reader": "opus"},
+  {"test": "suite85-section-number-not-an-integer", "test-digest": "70d7e19ef1750a34", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_segment_number_range_and_declaratives", "test-digest": "ae06f6627a8db7a8", "shows": ["lowest", "highest"], "how": "read", "reader": "opus"}]}

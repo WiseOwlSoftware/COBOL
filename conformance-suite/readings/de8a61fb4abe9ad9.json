@@ -2,12 +2,16 @@
  "parts": [
   {"id": "formed", "text": "Arithmetic-expression-1 shall be formed in accordance with 7.3.6, Compile-time arithmetic expressions", "observable": "yes", "restricts": "yes"},
   {"id": "literals", "text": "all of the operands shall be literals", "observable": "yes", "restricts": "yes"},
-  {"id": "no-compilation-variable", "text": "none shall be compilation-variable-names", "observable": "yes", "restricts": "yes"}],
+  {"id": "no-compilation-variable", "text": "none shall be compilation-variable-names", "observable": "yes", "restricts": "yes"},
+  {"id": "later-operand", "text": "an operand after the first shall be a literal too, no data-name and no compilation-variable-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_10_3-7", "test-digest": "84f7d67f16157720", "shows": [], "how": "read", "reader": "opus"},
   {"test": "const-compilation-variable-operand", "test-digest": "aa6ad4b4ce0a1516", "shows": ["no-compilation-variable"], "how": "read", "reader": "opus"},
   {"test": "const-compilation-variable-operand-ok", "test-digest": "5b35be838dd066cb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "const-exponent-in-the-expression", "test-digest": "c56c1c666038d69a", "shows": ["formed"], "how": "read", "reader": "opus"},
   {"test": "const-exponent-in-the-expression-ok", "test-digest": "25762832ebf5cf52", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-expression-later-operand-compilation-variable", "test-digest": "7711acb1b267804c", "shows": ["no-compilation-variable", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "constant-expression-later-operand-data-name", "test-digest": "dc2b1fd75905d151", "shows": ["literals", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "constant-expression-later-operand-ok", "test-digest": "504a1e08b422e1ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3429-constant-qualified-operand", "test-digest": "733a32f3427c4851", "shows": ["literals"], "how": "read", "reader": "opus"},
   {"test": "pb3429-constant-qualified-operand-ok", "test-digest": "76ecd67a79fea466", "shows": [], "how": "read", "reader": "opus"}]}

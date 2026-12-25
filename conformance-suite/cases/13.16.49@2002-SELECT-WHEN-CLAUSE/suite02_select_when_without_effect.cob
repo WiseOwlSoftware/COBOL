@@ -41,8 +41,8 @@
            WRITE F-ONE
            DISPLAY "WRITTEN " W-FS
            CLOSE F
-           MOVE SPACES TO F-ONE
            OPEN INPUT F
+           MOVE SPACES TO F-ONE
            READ F
            DISPLAY "READ " W-FS " " F-ONE
            CLOSE F

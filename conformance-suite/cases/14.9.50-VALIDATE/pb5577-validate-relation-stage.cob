@@ -6,7 +6,7 @@
       *>    2014-GR-13.18.31.3-2, 2014-GR-14.9.46.3-5,
       *>    2014-GR-14.9.46.3-4, 2014-GR-14.9.46.3-6,
       *>    GR-14.6.13.1.6-T13.159, 2002-GR-13.16.29.3-1,
-      *>    2002-FMT-13.14.1, FMT-13.16.2]
+      *>    2002-FMT-13.14.1, FMT-13.16.2, 2002-GR-14.8.46.3-6]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
@@ -28,9 +28,12 @@
       *>     checked;
       *>   - G's own indicator stays valid when C is invalid, so G is
       *>     still checked (§2023:13.18.31.4 GR2).
-      *> Run 1: all valid, no exception. Run 2: C invalid on relation,
-      *> EC-VALIDATE-RELATION. Run 3: B invalid on format, B not
-      *> checked, EC-VALIDATE-FORMAT.
+      *> Run 1: all valid, no exception. Run 2: C invalid on relation
+      *> by its second INVALID clause, EC-VALIDATE-RELATION. Run 3: B
+      *> invalid on format, B not checked, EC-VALIDATE-FORMAT. Run 4: C
+      *> invalid on relation by its first INVALID clause alone: the
+      *> same as run 2, where a compiler that keeps only the last
+      *> clause of an entry finds C valid.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. TRACE4.
        DATA DIVISION.
@@ -82,6 +85,10 @@
            DISPLAY "3 format"
            MOVE "N" TO LIMIT-FLAG
            MOVE "AXC" TO G-X
+           VALIDATE G
+           DISPLAY "4 first clause"
+           MOVE "X" TO LIMIT-FLAG
+           MOVE "A1C" TO G-X
            VALIDATE G
            STOP RUN.
        END PROGRAM PB5577R.

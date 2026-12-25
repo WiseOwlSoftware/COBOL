@@ -1,7 +1,9 @@
 {"rule-digest": "f8ab6ed3b1ecdc9b",
  "parts": [
   {"id": "symbol", "text": "a string of the symbol A alone defines an alphabetic item", "observable": "yes", "restricts": "no"},
+  {"id": "only", "text": "a string of A with another symbol does not", "observable": "yes", "restricts": "no"},
   {"id": "content", "text": "its content is alphabetic characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-2", "test-digest": "a6bf06cdb77beb39", "shows": ["content"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["symbol"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf13_05", "test-digest": "5a3531f47b4e532c", "shows": ["symbol"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-alphanumeric-edited-each-symbol-alone", "test-digest": "fbe5105af3caceb6", "shows": ["symbol", "only"], "how": "read", "reader": "opus"}]}

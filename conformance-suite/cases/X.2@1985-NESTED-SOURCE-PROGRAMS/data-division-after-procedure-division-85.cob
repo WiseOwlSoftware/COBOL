@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: data-division-after-procedure-division-85
-      *> rules: [1985-SR-X.2.2-p1, 1985-SR-X.2.3-p1]
+      *> rules: [1985-SR-X.2.2-p1, 1985-SR-X.2.3-p1, 1985-SR-IV.7.1-p3, 1985-SR-IV.5.2-p1, 1985-SR-VI.2.2-p1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: [85]}
       *> control: data-division-after-procedure-division-85-control

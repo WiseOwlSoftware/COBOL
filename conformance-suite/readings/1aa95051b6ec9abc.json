@@ -2,7 +2,9 @@
  "parts": [
   {"id": "sections", "text": "ALL, or one or more of LOCAL-STORAGE and WORKING-STORAGE in any order", "observable": "yes", "restricts": "no"},
   {"id": "screen", "text": "SCREEN, alone and among the other sections", "observable": "yes", "restricts": "no"},
-  {"id": "fill", "text": "one of BINARY ZEROES, HIGH-VALUES, literal-1, LOW-VALUES, SPACES", "observable": "yes", "restricts": "no"}],
+  {"id": "fill", "text": "one of BINARY ZEROES, HIGH-VALUES, literal-1, LOW-VALUES, SPACES", "observable": "yes", "restricts": "no"},
+  {"id": "section-omitted", "text": "the optional word SECTION left out", "observable": "yes", "restricts": "no"},
+  {"id": "to-omitted", "text": "the optional word TO left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_initialize_clause_alternatives", "test-digest": "8fd56f9ab9988ffd", "shows": ["sections", "fill"], "how": "read", "reader": "opus"},
-  {"test": "suite23_initialize_clause_screen", "test-digest": "29e6b5bc7019c8b4", "shows": ["screen"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_initialize_clause_alternatives", "test-digest": "5504558d6e860d73", "shows": ["sections", "fill", "section-omitted", "to-omitted"], "how": "read", "reader": "opus"},
+  {"test": "suite23_initialize_clause_screen", "test-digest": "29e6b5bc7019c8b4", "shows": ["screen", "section-omitted"], "how": "read", "reader": "opus"}]}

@@ -1,11 +1,13 @@
 {"rule-digest": "95977c55f92d5d41",
  "parts": [
   {"id": "separator", "text": "the colon is a separator", "observable": "yes", "restricts": "no"},
-  {"id": "required", "text": "it is required when shown in the general formats", "observable": "yes", "restricts": "yes"}],
+  {"id": "required", "text": "it is required when shown in the general formats", "observable": "yes", "restricts": "yes"},
+  {"id": "invocation-operator", "text": "except as part of the invocation operator: :: is not two separators", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_4_2_4_3-1", "test-digest": "6c17dc448ae27752", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-SR-8_3_2-7", "test-digest": "446e5d6d9bf4f896", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "SR-8_3_5-7", "test-digest": "bc51f6df2ea0c589", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c17_colon_separator", "test-digest": "250786ce3be8bc55", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "reference-modifier-without-its-colon-85", "test-digest": "565f102f37ab2726", "shows": ["required"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "reference-modifier-without-its-colon-85-control", "test-digest": "660b9a5b44d52d66", "shows": ["separator"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-8_4_2_4_3-1", "test-digest": "6c17dc448ae27752", "shows": ["invocation-operator"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_2-7", "test-digest": "446e5d6d9bf4f896", "shows": ["separator"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_3_5-7", "test-digest": "bc51f6df2ea0c589", "shows": ["separator"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_colon_separator", "test-digest": "250786ce3be8bc55", "shows": ["separator"], "how": "read", "reader": "opus"},
+  {"test": "reference-modifier-without-its-colon-85", "test-digest": "565f102f37ab2726", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "reference-modifier-without-its-colon-85-control", "test-digest": "660b9a5b44d52d66", "shows": ["separator"], "how": "read", "reader": "opus"},
+  {"test": "suite14_inline_invocation_arguments", "test-digest": "2480baf20b86283a", "shows": ["invocation-operator"], "how": "read", "reader": "opus"}]}

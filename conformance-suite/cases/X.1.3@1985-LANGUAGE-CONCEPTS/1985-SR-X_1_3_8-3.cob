@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: 1985-SR-X_1_3_8-3
-      *> rules: [1985-SR-X.1.3.8-3, 1985-SR-X.1.3.8-p2]
+      *> rules: [1985-SR-X.1.3.8-3, 1985-SR-X.1.3.8-p2,
+      *>    1985-SR-IV.4.3.8.1-3, 1985-SR-IV.4.3.8.1-L2.6,
+      *>    1985-GR-VI.6.21.4-13]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "the program text shows where the procedure stands"}
       *> control: 1985-SR-X_1_3_8-3-control
       *>---
       *> §1985:X.1.3.8 p2: "may be referenced only by statements and

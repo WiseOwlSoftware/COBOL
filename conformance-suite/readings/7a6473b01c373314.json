@@ -7,4 +7,4 @@
  "pairs": [
   {"test": "pb1196_float_resultant_rounded_mode", "test-digest": "3a59fa3a8a32e12a", "shows": ["ec", "size", "unchanged", "exact"], "how": "read", "reader": "sonnet"},
   {"test": "pb1606_float_sender_exact_value", "test-digest": "ded5c86b6a65c288", "shows": ["size", "unchanged", "exact"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2638_float_edited_rounded_store", "test-digest": "9280cf14989808d2", "shows": ["ec", "size", "unchanged", "exact"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb2638_float_edited_rounded_store", "test-digest": "a1c874f11765a1f4", "shows": ["ec", "size", "unchanged", "exact"], "how": "read", "reader": "opus"}]}

@@ -2,4 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "9f9d5721bb4a399c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_l1c18_merge_key_order_ties", "test-digest": "1f7cfb5395416345", "shows": ["rule"], "how": "read", "reader": "opus"}]}

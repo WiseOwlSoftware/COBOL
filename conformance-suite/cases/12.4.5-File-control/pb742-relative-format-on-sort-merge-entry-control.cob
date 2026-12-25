@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb742-relative-format-on-sort-merge-entry-control
-*> rules: [SR-12.4.5.2-9, 2014-SR-12.4.4.2-9, 2002-SR-12.3.4.2-10]
+*> rules: [SR-12.4.5.2-9, 2014-SR-12.4.4.2-9, 2002-SR-12.3.4.2-10, 2002-SR-12.3.4.2-11, 2014-SR-12.4.4.2-10, SR-12.4.5.2-10]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

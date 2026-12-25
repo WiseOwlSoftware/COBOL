@@ -1,5 +1,7 @@
 {"rule-digest": "65bc8f3a736e760b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "keyed", "text": "the record written to an indexed or relative file is released", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "the record written to a sequential file is released", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1587_write_released_keyed_organizations", "test-digest": "b108a2f9e9e45077", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_47_3-6", "test-digest": "3484024088687b5d", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "pb1587_write_released_keyed_organizations", "test-digest": "b108a2f9e9e45077", "shows": ["keyed"], "how": "read", "reader": "opus"}]}

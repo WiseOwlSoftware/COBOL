@@ -55,14 +55,14 @@
            DISPLAY "G=[" G "]"
            MOVE G TO G2
            DISPLAY "G2=[" G2 "]"
-           MOVE G TO R
            OPEN OUTPUT F
+           MOVE G TO R
            WRITE R
            CLOSE F
-           MOVE NX"5A5A" TO RNT(1)
            OPEN INPUT F
+           MOVE NX"5A5A" TO RNT(1)
            READ F
-           CLOSE F
            DISPLAY "R=[" R "]"
            DISPLAY "LENGTH-R=" FUNCTION LENGTH(R)
+           CLOSE F
            STOP RUN.

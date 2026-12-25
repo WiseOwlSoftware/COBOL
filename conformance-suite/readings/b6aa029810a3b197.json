@@ -1,7 +1,9 @@
 {"rule-digest": "b6aa029810a3b197",
  "parts": [
-  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+  {"id": "num", "text": "an argument that is an integer is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num-fraction", "text": "an argument that is not an integer is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is of type numeric: a value that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the natural logarithm of argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_55_3-1", "test-digest": "00f9218cf27dfab8", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_55_3-1", "test-digest": "00f9218cf27dfab8", "shows": ["num", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "logarithm_of_a_number_that_is_not_positive", "test-digest": "ea917698f8344577", "shows": [], "how": "read", "reader": "opus"}]}

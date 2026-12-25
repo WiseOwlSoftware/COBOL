@@ -41,8 +41,8 @@
            MOVE "T3" TO F-T (3).
            WRITE F-R.
            CLOSE F.
-           MOVE SPACES TO F-R.
            OPEN INPUT F.
+           MOVE SPACES TO F-R.
            READ F AT END DISPLAY "EARLY END".
            DISPLAY F-R.
            CLOSE F.

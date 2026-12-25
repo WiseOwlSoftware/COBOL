@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: permissible_statements_by_access_and_open_mode
-      *> rules: [2014-GR-14.9.26.3-6]
+      *> rules: [2014-GR-14.9.26.3-6, 2014-GR-14.9.26.3-4]
       *> accept: [2014]
       *> requires: [A.3-31, A.3-32, A.3-34, A.3-35, A.4.12]
       *> source-format: fixed
@@ -150,15 +150,12 @@
            PERFORM XD-I-O
            STOP RUN.
        BEFORE-OPEN.
-           MOVE "K001" TO XD-KEY
            READ XD
            MOVE "READ" TO OP
            PERFORM ADD-STATUS
-           MOVE "K001" TO XD-KEY
            START XD KEY IS EQUAL TO XD-KEY
            MOVE "START" TO OP
            PERFORM ADD-STATUS
-           MOVE "K001V01" TO XD-REC
            WRITE XD-REC
            MOVE "WRITE" TO OP
            PERFORM ADD-STATUS

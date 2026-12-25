@@ -1,5 +1,12 @@
 {"rule-digest": "cf22257958247b74",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the rule in its plain case", "observable": "yes", "restricts": "yes"},
+  {"id": "outer-index", "text": "the index-name of an outer entry of the hierarchy subscripts its own dimension", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_2_2-4", "test-digest": "b5d7eb89135d42d5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_4_1_2_3-1", "test-digest": "433d3215a179f0e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_2_2-4", "test-digest": "b5d7eb89135d42d5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_2_2-4-control", "test-digest": "1daac93d6e22238a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_2_3_3-4", "test-digest": "bfd16c897aa08902", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-search-nested-unsubscripted", "test-digest": "eca5af010724bccc", "shows": ["outer-index"], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-index-cd-table", "test-digest": "8e1206e5653c7125", "shows": ["outer-index"], "how": "read", "reader": "opus"},
+  {"test": "pb443_search_identifier_1", "test-digest": "073e579cca63d6ca", "shows": ["outer-index"], "how": "read", "reader": "opus"}]}

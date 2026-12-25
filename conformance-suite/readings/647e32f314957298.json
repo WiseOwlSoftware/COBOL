@@ -4,10 +4,19 @@
   {"id": "position", "text": "the leftmost position in a reference modification of identifier-3 consists of only fixed-point numeric literals or arithmetic expressions in which all operands are numeric literals", "observable": "yes", "restricts": "yes"},
   {"id": "positive-integer", "text": "arithmetic expressions whose result is a positive integer", "observable": "yes", "restricts": "yes"},
   {"id": "exponent", "text": "in which the exponentiation operator is not specified", "observable": "yes", "restricts": "yes"},
-  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"}],
+  {"id": "aligned", "text": "it is aligned on a byte boundary", "observable": "yes", "restricts": "yes"},
+  {"id": "legal", "text": "aligned, with literals: accepted", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "an arithmetic expression of literals is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "the prototype format: literals accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refused-prototype", "text": "the prototype format: a variable subscript is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "SR-14_9_4_3-8", "test-digest": "8c26945922934f6e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "call-nested-returning-bit-variable-subscript", "test-digest": "c4026cd0db53b6fe", "shows": ["subscript", "refused-prototype"], "how": "read", "reader": "opus"},
+  {"test": "call-nested-returning-bit-variable-subscript-ok", "test-digest": "f8063873a8b65cb3", "shows": ["expression", "prototype"], "how": "read", "reader": "opus"},
+  {"test": "call_bit_item_of_literal_expressions_or_by_content", "test-digest": "90463d5b69204ab8", "shows": ["legal", "expression"], "how": "read", "reader": "opus"},
   {"test": "s14-bit-ret-exponent", "test-digest": "1cfd52147caa21a5", "shows": ["exponent"], "how": "read", "reader": "opus"},
   {"test": "s14-bit-ret-fraction", "test-digest": "29d787a230cc4dda", "shows": ["positive-integer"], "how": "read", "reader": "opus"},
   {"test": "s14-bit-ret-position", "test-digest": "d34eb6046163a104", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "s14-bit-ret-subscript", "test-digest": "09fcf9d051e1431c", "shows": ["subscript"], "how": "read", "reader": "opus"},
-  {"test": "s14-bit-ret-unaligned", "test-digest": "dcea484c3aaf5863", "shows": ["aligned"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-bit-ret-unaligned", "test-digest": "dcea484c3aaf5863", "shows": ["aligned"], "how": "read", "reader": "opus"},
+  {"test": "s14-bit-returning-ok", "test-digest": "44d90073216dac32", "shows": ["legal"], "how": "read", "reader": "opus"}]}

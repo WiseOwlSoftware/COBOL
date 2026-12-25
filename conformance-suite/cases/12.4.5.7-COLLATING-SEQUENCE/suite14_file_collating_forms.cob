@@ -11,7 +11,7 @@
       *> alphabet-name-2. F2, format 1: the FOR ALPHANUMERIC and FOR
       *> NATIONAL phrases together, with a national key. F3, format 2:
       *> SEQUENCE OF two data-names, the prime and the alternate key,
-      *> without the optional word COLLATING.
+      *> without the optional words COLLATING and IS.
       *> The alphabets are STANDARD-1 and UCS-4, so the order is that
       *> of the standards they name, not the implementor's: digits,
       *> then uppercase letters, then lowercase letters.
@@ -45,7 +45,7 @@
                ACCESS MODE IS DYNAMIC
                RECORD KEY IS K3
                ALTERNATE RECORD KEY IS K4
-               SEQUENCE OF K3 K4 IS A1.
+               SEQUENCE OF K3 K4 A1.
        DATA DIVISION.
        FILE SECTION.
        FD  F1.

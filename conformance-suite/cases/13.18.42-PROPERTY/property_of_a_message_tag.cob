@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: property_of_a_message_tag
-*> rules: [GR-13.18.42.4-1, GR-13.18.42.4-2]
+*> rules: [GR-13.18.42.4-1, GR-13.18.42.4-2, GR-8.8.4.2.1-9, GR-8.8.4.2.14-p2]
 *> accept: {from: 2023}
 *> requires: [A.3-4]
 *> source-format: free

@@ -40,10 +40,15 @@
            OPEN OUTPUT F1.
            MOVE W TO R1.
            WRITE R1 FROM R1 (1:5).
+           MOVE W TO R1.
            WRITE R1 FROM R1 (2:).
+           MOVE W TO R1.
            WRITE R1 FROM R1 (1:L).
+           MOVE W TO R1.
            WRITE R1 FROM R1-E (1).
+           MOVE W TO R1.
            WRITE R1 FROM R1-HALF.
+           MOVE W TO R1.
            WRITE R1 FROM R1-PART.
            WRITE R1 FROM W.
            CLOSE F1.

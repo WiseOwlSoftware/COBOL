@@ -6,9 +6,11 @@
   {"id": "use", "text": "an associated USE procedure is executed", "observable": "yes", "restricts": "no"},
   {"id": "not-open", "text": "the file must not be open when the statement starts", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XI.4.1.4", "quote": "must not be in the open mode"},
   {"id": "undefined", "text": "the DEPENDING ON item and the relative key item are undefined afterwards", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.1.4", "quote": "is undefined upon completion of the"},
-  {"id": "size-occurs", "text": "regardless of that of an OCCURS clause", "observable": "yes", "restricts": "no"}],
+  {"id": "size-occurs", "text": "regardless of that of an OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "before-procedure", "text": "a, the files are initiated before control passes to the output procedure", "observable": "yes", "restricts": "no"},
+  {"id": "at-end", "text": "b, the records are read as with the AT END phrase: the end of a file runs no USE procedure", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_1_4-7", "test-digest": "680c4dc5e31da3bb", "shows": ["transferred", "not-open"], "how": "read", "reader": "opus"},
-  {"test": "e85-merge-using-absent-file-use", "test-digest": "4317c3c38790b9e0", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "e85-merge-using-absent-file-use", "test-digest": "f5119421e17f7be2", "shows": ["closed", "use", "before-procedure", "at-end"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["size", "closed"], "how": "read", "reader": "opus"},
-  {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "cc7293d523bb7a0c", "shows": ["transferred", "size-occurs"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "a1db930ee996eebc", "shows": ["transferred", "size-occurs"], "how": "read", "reader": "opus"}]}

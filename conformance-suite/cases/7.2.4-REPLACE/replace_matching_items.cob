@@ -28,6 +28,13 @@
       *> (unmatched: PQ is not equal to P"Q).
       *> 9, c) 4 a): the same for the delimiters of a boolean literal,
       *> B"10" and B'10' (unmatched: BT is not equal to 10).
+      *> 10, c) 2: one operand of a concatenation expression matches
+      *> alone (one text-word for the expression: DC).
+      *> 11, c) 3: "each lowercase letter is equivalent to its
+      *> corresponding uppercase letter" in a word (unmatched: none).
+      *> 12, c) 3: "Except when used in the non-hexadecimal formats of
+      *> alphanumeric and national literals": N"AB" is not N"ab"
+      *> (folded: changed).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RPLMATCH.
        DATA DIVISION.
@@ -47,6 +54,8 @@
        01 K6 PIC X VALUE "6".
        01 PQ PIC X(2) VALUE "pq".
        01 BT PIC 1(2) VALUE B"01".
+       01 OLD-V PIC X(4) VALUE "none".
+       01 NAB PIC N(2) VALUE N"AB".
        PROCEDURE DIVISION.
        MAIN-P.
            REPLACE
@@ -58,7 +67,10 @@
                LEADING ==DEL-== BY ====
                ==K5 K6== BY =="five-six"==
                ==N'P"Q'== BY =="pq"==
-               ==B'10'== BY ==B"01"==.
+               ==B'10'== BY ==B"01"==
+               =="C"== BY =="c"==
+               ==old-v== BY =="word"==
+               ==N"ab"== BY ==N"zz"==.
            DISPLAY "1 " X1, Y1.
            DISPLAY "2 " "A"   &   "B".
            DISPLAY "3 " "Q""R".
@@ -72,4 +84,8 @@
            ELSE DISPLAY "8 not matched".
            IF BT = B"10" DISPLAY "9 boolean"
            ELSE DISPLAY "9 not matched".
+           DISPLAY "10 " "D" & "C".
+           DISPLAY "11 " OLD-V.
+           IF NAB = N"AB" DISPLAY "12 kept"
+           ELSE DISPLAY "12 changed".
            STOP RUN.

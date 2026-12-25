@@ -1,9 +1,8 @@
       *>--- conformance-case
       *> id: 2014-RV-15_84_3-1
-      *> rules: [2014-RV-15.84.3-1]
-      *> accept: [2014]
+      *> rules: [2014-RV-15.84.3-1, 2002-RV-15.74.3-1, RV-15.91.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:15.84.3 RV1 (TEST-DAY-YYYYDDD function). An output test:
       *> the program must translate and run at 2014 and DISPLAY exactly

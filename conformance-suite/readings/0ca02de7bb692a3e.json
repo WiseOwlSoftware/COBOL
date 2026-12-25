@@ -1,5 +1,13 @@
 {"rule-digest": "0ca02de7bb692a3e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "method", "text": "an inline invocation of a method the class does not have is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "arguments", "text": "an inline invocation whose arguments make the INVOKE statement invalid is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_2_4_2-3", "test-digest": "acf7e987d5e68306", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_4_2-3", "test-digest": "acf7e987d5e68306", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_2_4_2-3-control", "test-digest": "2ded272c4bde71fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_3_4_3-3", "test-digest": "7c59c891a8ccaba2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051-by-value-argument-alphanumeric", "test-digest": "2f1cafa325560d31", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051-by-value-argument-alphanumeric-control", "test-digest": "cfde2be48d8f5d34", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051-inline-by-value-formal-alphanumeric", "test-digest": "5a882a54e6495126", "shows": ["arguments"], "how": "read", "reader": "opus"},
+  {"test": "pb1051-inline-by-value-formal-alphanumeric-control", "test-digest": "da3d59d024fb1ac4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"}]}

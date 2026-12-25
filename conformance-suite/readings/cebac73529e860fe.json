@@ -1,9 +1,20 @@
 {"rule-digest": "cebac73529e860fe",
  "parts": [
-  {"id": "integer", "text": "Identifier-4 shall be described as an elementary numeric integer data item", "observable": "yes", "restricts": "yes"},
-  {"id": "size", "text": "of sufficient size to contain a value equal to 1 plus the size of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
-  {"id": "symbol-p", "text": "The symbol 'P' shall not be used in the picture character-string of identifier-4", "observable": "yes", "restricts": "yes"}],
+  {"id": "elementary", "text": "identifier-4 is an elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "it is numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "integer", "text": "it is an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "size", "text": "it is large enough for the size of identifier-3", "observable": "yes", "restricts": "yes"},
+  {"id": "size-plus-one", "text": "it can contain 1 plus the size of identifier-3, not only the size", "observable": "yes", "restricts": "yes"},
+  {"id": "symbol-p", "text": "The symbol 'P' shall not be used in the picture character-string of identifier-4", "observable": "yes", "restricts": "yes"},
+  {"id": "size-just-enough", "text": "a capacity of exactly 1 plus the size of identifier-3 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5607-string-pointer-too-small", "test-digest": "49b911b6b786c797", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_39_2-6", "test-digest": "ed91e0251c2be0e8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5607-string-pointer-too-small", "test-digest": "b364304aab24989d", "shows": ["size", "size-plus-one"], "how": "read", "reader": "opus"},
+  {"test": "pb5607-string-pointer-too-small-control", "test-digest": "cad114697ca145e4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5607-string-unstring-pointer-fits", "test-digest": "b0f1dad3872ba84d", "shows": ["size-just-enough"], "how": "read", "reader": "opus"},
   {"test": "pb88-string-pointer-not-integer", "test-digest": "7c8ff2918b598d85", "shows": ["integer"], "how": "read", "reader": "opus"},
-  {"test": "string-pointer-with-p-symbol", "test-digest": "96e0e649b30e5d44", "shows": ["symbol-p"], "how": "read", "reader": "opus"}]}
+  {"test": "pb88-string-pointer-not-integer-control", "test-digest": "794e660dec15a52c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "string-pointer-a-group", "test-digest": "98dfb0baeb90a862", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "string-pointer-alphanumeric", "test-digest": "6ae420cb3b98aced", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "string-pointer-with-p-symbol", "test-digest": "96e0e649b30e5d44", "shows": ["symbol-p"], "how": "read", "reader": "opus"},
+  {"test": "string-pointer-with-p-symbol-control", "test-digest": "8dceb44020032ef7", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,19 +1,30 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_23_3-7-7
-      *> rules: [2014-GR-14.9.23.3-7]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.23.3-7, GR-14.9.24.4-7,
+      *>    2002-GR-14.8.23.3-7]
+      *> accept: {from: 2002}
       *> requires: [A.4.7]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.23.3 GR7 (MERGE statement). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r18 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.24.4 GR7 b) and §2014:14.9.23.3 GR7 b): "Each record
+      *> is obtained as if a READ statement with the NEXT phrase, the
+      *> IGNORING LOCK phrase, and the AT END phrase had been executed."
+      *> LA holds a lock on the first record. A READ of IA without the
+      *> phrase is refused with 51, which shows that the lock bars
+      *> another file connector; the MERGE that reads the same file
+      *> through IA gets the record. The status after the MERGE is that
+      *> of the implicit CLOSE.
+      *> Fails if the MERGE meets the lock: A1, or everything, is
+      *> missing.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G7IGN.
        ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+      *> The sequence is named, so no order rests on the native one.
+       OBJECT-COMPUTER.
+           PROGRAM COLLATING SEQUENCE IS SUITE-SEQUENCE.
+       SPECIAL-NAMES.
+           ALPHABET SUITE-SEQUENCE IS STANDARD-1.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT LA ASSIGN TO "G7IGNa.dat"

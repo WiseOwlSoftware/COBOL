@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "a PERFORM statement transfers control", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb440_perform_empty_range_85", "test-digest": "5459d09f8dd9212a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_21_4-1", "test-digest": "f28a347a742b17b7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb440_perform_empty_range_85", "test-digest": "5459d09f8dd9212a", "shows": [], "how": "read", "reader": "opus"}]}

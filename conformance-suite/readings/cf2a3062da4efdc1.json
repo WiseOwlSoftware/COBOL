@@ -1,5 +1,14 @@
 {"rule-digest": "cf2a3062da4efdc1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: a PICTURE clause with the LOCALE phrase on a group item is refused, on an elementary item accepted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-picture-on-group-flagged", "test-digest": "502a017661cb2227", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_40_3-1", "test-digest": "20529511853574d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-on-group-flagged", "test-digest": "502a017661cb2227", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-cd-p-scaling-legal-forms-ws", "test-digest": "6708332931e8d710", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb527-picture-on-a-group", "test-digest": "1cfbc6d3db0c2851", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb527-picture-on-a-group-ok", "test-digest": "bfec4284f7b7f0e5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb527_picture_placement", "test-digest": "81462e994e97093b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-locale-on-a-group", "test-digest": "f109ec61ce3cbdbd", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "picture-locale-on-a-group-control", "test-digest": "d8b78a589f61c17d", "shows": [], "how": "read", "reader": "opus"}]}

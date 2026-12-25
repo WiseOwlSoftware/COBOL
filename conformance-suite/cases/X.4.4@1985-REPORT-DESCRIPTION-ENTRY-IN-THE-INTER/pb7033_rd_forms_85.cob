@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7033_rd_forms_85
       *> rules: [1985-FMT-X.4.4.2, 1985-SR-X.4.2.3-3, 1985-FMT-X.4.2.2,
-      *>    1985-FMT-XIII.3.7.2]
+      *>    1985-FMT-XIII.3.7.2, 1985-FMT-XIII.3.5.2, 1985-SR-XIII.3.6.3-2, 1985-FMT-XIII.3.8.2]
       *> accept: [85]
       *> requires: [A.3-27, A.4.11]
       *> source-format: fixed

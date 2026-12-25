@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: exception_status_value
 *> rules: [RV-15.6-T21.27, RV-15.33.1-p2, FMT-15.33.2, RV-15.33.3-1,
-*>    2014-RV-15.30.2-1, 2002-RV-15.28.2-1]
+*>    2014-RV-15.30.2-1, 2002-RV-15.28.2-1, 2002-RV-15.5-T22.23, 2014-RV-15.6-T22.24]
 *> accept: {from: 2002}
 *> requires: [A.3-46]
 *> source-format: free

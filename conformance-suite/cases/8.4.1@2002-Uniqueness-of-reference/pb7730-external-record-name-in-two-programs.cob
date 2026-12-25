@@ -1,6 +1,12 @@
       *>--- conformance-case
       *> id: pb7730-external-record-name-in-two-programs
-      *> rules: [2002-SR-8.4.1.1-p3, 2014-SR-8.4.1-p3]
+      *> rules: [2002-SR-8.4.1.1-p3, 2014-SR-8.4.1-p3,
+      *>    SR-8.4.2.1-p3]
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the R of
+      *>    the external file F and the external record R of the other
+      *>    program have one name"}
+      *> control:
+      *>    pb7730-external-record-name-in-two-programs-control
       *> source-format: fixed
       *>---
       *> kb/Work PB7730. §2002:8.4.1.1: "the same data-name shall not
@@ -22,7 +28,7 @@
        DATA DIVISION.
        FILE SECTION.
        FD F IS EXTERNAL.
-       01 R PIC X(4).
+<<     01 R PIC X(4).
        PROCEDURE DIVISION.
        P1.
            OPEN OUTPUT F.
@@ -36,7 +42,7 @@
        PROGRAM-ID. PB7730EB.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 R PIC X(4) EXTERNAL.
+<<     01 R PIC X(4) EXTERNAL.
        PROCEDURE DIVISION.
        P1.
            MOVE "WWWW" TO R.

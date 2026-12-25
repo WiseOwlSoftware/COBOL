@@ -1,14 +1,18 @@
       *>--- conformance-case
       *> id: 2014-SR-8_3_1_2_3_2-1-legal-2
-      *> rules: [2014-SR-8.3.1.2.3.2-1]
-      *> accept: [2014]
+      *> rules: [2014-SR-8.3.1.2.3.2-1, SR-8.3.3.4.3-1]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
-      *> §2014:8.3.1.2.3.2 SR1 (Boolean literals). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r5 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.3.1.2.3.2 SR1 (§2023:8.3.3.4.3 SR1), under ALL
+      *> FORMATS: "The length of a boolean literal, excluding the
+      *> separators that delimit the literal, shall be less than or
+      *> equal to 8,191 boolean character positions." A hexadecimal
+      *> digit stands for four of them (§2014:8.3.1.2.3.3 GR5,
+      *> §2023:8.3.3.4.4 GR5).
+      *> The control of 2014-SR-8_3_1_2_3_2-1-2: 2,047 digits F are
+      *> 8,188 positions, all 1, moved to an item of 8,192, whose last
+      *> four positions are 0. So positions 8188 and 8189 are 10.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S6BX.
        DATA DIVISION.

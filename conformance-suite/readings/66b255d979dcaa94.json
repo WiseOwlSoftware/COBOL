@@ -1,6 +1,9 @@
 {"rule-digest": "66b255d979dcaa94",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "basic", "text": "ALL FORMATS: the separators of an N literal are not in its value", "observable": "yes", "restricts": "no"},
+  {"id": "hexadecimal", "text": "ALL FORMATS: the separators of an NX literal are not in its value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_3_3_5_4-1", "test-digest": "b59e76f85c802326", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2002_national_literal_separators", "test-digest": "5b5e68d3ca1a2958", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_3_3_5_4-1", "test-digest": "b59e76f85c802326", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "g2002_national_literal_separators", "test-digest": "5b5e68d3ca1a2958", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "pb1136_invoke_selector_forms", "test-digest": "f6a776a1ebc7dece", "shows": ["basic", "hexadecimal"], "how": "read", "reader": "opus"},
+  {"test": "suite14_hexadecimal_national_literal_of_no_character", "test-digest": "d306cf460c3b3bed", "shows": ["hexadecimal"], "how": "read", "reader": "opus"}]}

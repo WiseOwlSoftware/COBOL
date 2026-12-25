@@ -352,7 +352,7 @@ public static partial class CobolIntrinsics
     /// result means "argument outside the domain" only for a function whose catalog row carries a §15.x.3 value domain
     /// (ACOS, ASIN, SQRT, LOG, LOG10, ANNUITY, PRESENT-VALUE): its screen (<see cref="DomainScaled"/> and its carrier twins)
     /// raises and returns NaN, and a NaN argument is outside every domain, since it satisfies no bound the rules state
-    /// (§2023:15.3 AR14). Every other row's NaN result is a NaN argument carried through (MAX, ABS, SIN of a NaN float item),
+    /// (§2023:15.3 AR14). Every other row's NaN result is a NaN argument carried through (MAX, EXP of a NaN float item; ABS and SIN of one below COBOL-2023, whose own check is <see cref="NoReturnedValue"/>),
     /// a value whose reference is §2023:14.6.13.2 GR3's EC-DATA-NOT-FINITE and which transfers unchanged with that checking
     /// off (DOC-A.1-70). Screening it here named the wrong condition and replaced the value by 0.</para>
     /// </summary>

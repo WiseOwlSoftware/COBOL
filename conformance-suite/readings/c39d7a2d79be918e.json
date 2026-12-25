@@ -2,14 +2,18 @@
  "parts": [
   {"id": "name", "text": "a method of the same name", "observable": "yes", "restricts": "yes"},
   {"id": "count", "text": "the same number of parameters", "observable": "yes", "restricts": "yes"},
-  {"id": "passing", "text": "consistent BY REFERENCE and BY VALUE", "observable": "yes", "restricts": "yes"}],
+  {"id": "passing", "text": "consistent BY REFERENCE and BY VALUE", "observable": "yes", "restricts": "yes"},
+  {"id": "every", "text": "For every method: a later method of the interface that is missing is refused as well", "observable": "yes", "restricts": "yes"},
+  {"id": "more", "text": "a method with more parameters than the prototype does not conform", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-1", "test-digest": "e874ff1ac3dbfa82", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_8_1_2-1", "test-digest": "bf5b5a70e70e4a05", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_8_1_2-1-control", "test-digest": "bdb023c8ef394ef6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2002-object-lacks-interface-method", "test-digest": "fcfe7d26f07509c2", "shows": ["name"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2002-object-lacks-interface-method-control", "test-digest": "05fbc6f92ed642f5", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g2002-object-lacks-interface-method", "test-digest": "fcfe7d26f07509c2", "shows": ["name"], "how": "read", "reader": "opus"},
+  {"test": "g2002-object-lacks-interface-method-control", "test-digest": "05fbc6f92ed642f5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-second-prototype-missing", "test-digest": "675ca36140508557", "shows": ["every"], "how": "read", "reader": "opus"},
   {"test": "implements-with-fewer-parameters", "test-digest": "dcae459b2ef6a6b5", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "implements-with-fewer-parameters-control", "test-digest": "cb25b1cdd7062db0", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1051-implements-by-reference-vs-prototype-by-value", "test-digest": "5d57bc9c3a876caf", "shows": ["passing"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1051-implements-by-reference-vs-prototype-by-value-control", "test-digest": "bf9cb66dc78d6c19", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "implements-with-more-parameters", "test-digest": "ea615f2e8e9a3a8b", "shows": ["more"], "how": "read", "reader": "opus"},
+  {"test": "pb1051-implements-by-reference-vs-prototype-by-value", "test-digest": "5d57bc9c3a876caf", "shows": ["passing"], "how": "read", "reader": "opus"},
+  {"test": "pb1051-implements-by-reference-vs-prototype-by-value-control", "test-digest": "bf9cb66dc78d6c19", "shows": [], "how": "read", "reader": "opus"}]}

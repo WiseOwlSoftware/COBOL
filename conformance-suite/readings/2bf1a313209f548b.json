@@ -2,9 +2,14 @@
  "parts": [
   {"id": "same", "text": "the phrases of a given IF directive shall be specified all in the same library text or all in source text", "observable": "yes", "restricts": "yes"},
   {"id": "library", "text": "all in the same library text is allowed", "observable": "yes", "restricts": "no"},
-  {"id": "nested", "text": "a nested IF directive in text-1 or text-2 is a new IF directive", "observable": "yes", "restricts": "no"}],
+  {"id": "nested", "text": "a nested IF directive in text-1 or text-2 is a new IF directive", "observable": "yes", "restricts": "no"},
+  {"id": "closed-in-library", "text": "opened in source text and closed in library text is refused too", "observable": "yes", "restricts": "yes"},
+  {"id": "copied", "text": "a nested IF that comes by COPY into text-1 or text-2 is a new IF directive", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-7_2_13_2-7", "test-digest": "22a1d6e60e49ad3b", "shows": ["library", "nested"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_2_13_2-7", "test-digest": "22a1d6e60e49ad3b", "shows": ["library", "nested", "copied"], "how": "read", "reader": "opus"},
+  {"test": "if-directive-closed-in-library-text", "test-digest": "cfd2f71b9fb5a411", "shows": ["same", "closed-in-library"], "how": "read", "reader": "opus"},
+  {"test": "if-directive-else-in-library-text", "test-digest": "114047b220767f23", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "if_directive_with_a_copy_statement_in_its_text", "test-digest": "a9c6c83ead142185", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1363-if-opened-in-library-text", "test-digest": "9789a2df7554daca", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "pb1363-if-opened-in-library-text-control", "test-digest": "01bba1a76fede175", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1363_conditional_compilation_structure_legal", "test-digest": "eb3f3f07736dc69b", "shows": ["nested"], "how": "read", "reader": "opus"},

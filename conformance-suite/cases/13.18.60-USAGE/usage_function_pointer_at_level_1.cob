@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: usage_function_pointer_at_level_1
-      *> rules: [SR-13.18.60.3-14, 2014-SR-13.18.60.2-14, FMT-11.5.2]
+      *> rules: [SR-13.18.60.3-14, 2014-SR-13.18.60.2-14, FMT-11.5.2, FMT-10.6.1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

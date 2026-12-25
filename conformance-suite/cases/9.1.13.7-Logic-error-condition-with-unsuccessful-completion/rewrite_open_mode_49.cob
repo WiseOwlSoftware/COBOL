@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: rewrite_open_mode_49
 *> rules: [GR-9.1.13.7-9, GR-14.9.35.4-3, GR-9.1.14-L2.1, 2014-GR-9.1.12.6-9, 2014-GR-14.9.33.3-2, 2014-GR-9.1.13-L2.1,
-*>    2002-GR-9.1.12.6-9, 2002-GR-14.8.33.3-2, 2002-GR-9.1.13-L2.1]
+*>    2002-GR-9.1.12.6-9, 2002-GR-14.8.33.3-2, 2002-GR-9.1.13-L2.1, GR-9.1.13.7-3, GR-14.9.35.4-5, 2002-GR-14.8.26.3-4]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-35, A.4.12]
 *> source-format: free
@@ -45,23 +45,25 @@ M1.
     MOVE "AAAA" TO R
     WRITE R
     DISPLAY "OUTPUT " FS
+    MOVE "BBBB" TO R
     PERFORM REWRITE-ONE
     CLOSE F
     DISPLAY "NOT OPEN"
     PERFORM REWRITE-ONE
     OPEN INPUT F
     DISPLAY "INPUT"
+    MOVE "BBBB" TO R
     PERFORM REWRITE-ONE
     PERFORM READ-ONE
     CLOSE F
     OPEN I-O F
     DISPLAY "I-O"
+    MOVE "BBBB" TO R
     PERFORM REWRITE-ONE
     PERFORM READ-ONE
     CLOSE F
     STOP RUN.
 REWRITE-ONE.
-    MOVE "BBBB" TO R
     REWRITE R
         INVALID KEY DISPLAY "INVALID KEY " FS
         NOT INVALID KEY DISPLAY "REWRITE " FS

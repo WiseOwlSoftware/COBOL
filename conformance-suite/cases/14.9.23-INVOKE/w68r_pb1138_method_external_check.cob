@@ -16,6 +16,9 @@
       *> declarative, and RESUME AT NEXT STATEMENT continues. Class W68RC2 has the same
       *> nonconforming EXX, but EC-EXTERNAL-FORMAT-CONFLICT is turned OFF before its
       *> method, so checking is not enabled in the activated method and it runs.
+      *> The last INVOKE stands where the program has turned the checking OFF, and the
+      *> method of W68RC1 has it ON: checking is not enabled in the activating element,
+      *> so the method runs.
       >>TURN EC-EXTERNAL-FORMAT-CONFLICT CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W68RP2.
@@ -54,6 +57,10 @@
            INVOKE W68RC1 "FPEEK".
            DISPLAY "NOT-IN-METHOD".
            INVOKE O2 "PEEK".
+      >>TURN EC-EXTERNAL-FORMAT-CONFLICT CHECKING OFF
+           DISPLAY "NOT-IN-PROGRAM".
+           INVOKE O1 "PEEK".
+      >>TURN EC-EXTERNAL-FORMAT-CONFLICT CHECKING ON
            DISPLAY "AFTER".
            STOP RUN.
        END PROGRAM W68RP2.

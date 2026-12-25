@@ -1,5 +1,7 @@
 {"rule-digest": "d7ec50f13729cdf8",
  "parts": [
-  {"id": "rule", "text": "READ updates the I-O status", "observable": "yes", "restricts": "no"}],
+  {"id": "failure", "text": "an unsuccessful READ updates the I-O status", "observable": "yes", "restricts": "no"},
+  {"id": "success-after-failure", "text": "a successful READ after another status updates the I-O status", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["failure"], "how": "read", "reader": "opus"},
+  {"test": "read_lock_phrases_run_every_format", "test-digest": "0e8bacfc52914768", "shows": ["failure", "success-after-failure"], "how": "read", "reader": "opus"}]}

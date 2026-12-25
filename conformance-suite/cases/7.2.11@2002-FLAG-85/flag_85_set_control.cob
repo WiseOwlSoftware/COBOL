@@ -4,8 +4,9 @@
 *> accept: [2002, 2014]
 *> source-format: free
 *>---
-*> The control of flag_85_set: the same program under ALL with SET OFF,
-*> so the other options are on and do not flag the statement either.
+*> The control of flag_85_set and flag_85_all_set: the group item has a
+*> fixed length, and all the options are on. The marked line draws no
+*> flag.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FL85SEC.
 DATA DIVISION.
@@ -13,13 +14,12 @@ WORKING-STORAGE SECTION.
 01 CNT PIC 9 VALUE 3.
 01 VG.
    88 VG-OK VALUE "AAA".
-   05 TB PIC X OCCURS 1 TO 5 DEPENDING ON CNT.
+   05 TB PIC X OCCURS 3.
 PROCEDURE DIVISION.
 MAIN-P.
     MOVE "BBB" TO VG
     DISPLAY VG
 >>FLAG-85 ALL ON
->>FLAG-85 SET OFF
     SET VG-OK TO TRUE *> <<
     DISPLAY VG
     STOP RUN.

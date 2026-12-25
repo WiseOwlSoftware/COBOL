@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: g2-search-nested-unsubscripted
-      *> rules: [2002-SR-14.8.34.2-1, 2014-SR-14.9.34.2-1]
+      *> rules: [2002-SR-14.8.34.2-1, 2014-SR-14.9.34.2-1,
+      *>    2014-SR-8.4.1.2.2-4, 2002-SR-8.4.1.2.2-4]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---

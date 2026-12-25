@@ -21,7 +21,7 @@
   {"test": "GR-13_18_27_4-3", "test-digest": "6b425322114040c2", "shows": ["record"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_6_2_2-p1-object-type", "test-digest": "59d05381cdd10cb8", "shows": ["object-type"], "how": "read", "reader": "opus"},
   {"test": "global_screen_name", "test-digest": "cc7f9bf79d2fe79f", "shows": ["screen"], "how": "read", "reader": "opus"},
-  {"test": "global_screen_name_in_a_contained_program", "test-digest": "aa4c542528e62ccb", "shows": ["screen"], "how": "read", "reader": "opus"},
+  {"test": "global_screen_name_in_a_contained_program", "test-digest": "203bfe5d14782605", "shows": ["screen", "subordinate-screen"], "how": "read", "reader": "opus"},
   {"test": "l1c27_global_report_counters", "test-digest": "56dfa573b1a7b979", "shows": ["file", "report", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "names_of_an_object_definition_are_global", "test-digest": "76e9b5606c9f7714", "shows": ["object-constant", "object-data-factory", "object-data-instance", "object-record", "object-file", "object-type"], "how": "read", "reader": "opus"},
   {"test": "pb1047_global_constant_nearer_data_name", "test-digest": "532bef9541c3bc51", "shows": ["constant", "subordinate"], "how": "read", "reader": "opus"},

@@ -1,6 +1,8 @@
 {"rule-digest": "1a7b9443e00341d9",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "turn", "text": "the exception of a TURN directive with LOCATION: the name of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "perform", "text": "the exception of a PERFORM statement with LOCATION: the name of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "63 characters, in uppercase letters, left-justified, filled with spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "exception_location_in_function_method_and_perform", "test-digest": "5bfbfb2957b98910", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "exception_location_and_statement_with_location", "test-digest": "6610006af0929d86", "shows": ["turn", "form"], "how": "read", "reader": "opus"},
+  {"test": "exception_location_in_function_method_and_perform", "test-digest": "5bfbfb2957b98910", "shows": ["turn", "perform"], "how": "read", "reader": "opus"}]}

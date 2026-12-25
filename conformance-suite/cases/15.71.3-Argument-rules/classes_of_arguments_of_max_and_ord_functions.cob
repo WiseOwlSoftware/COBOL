@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: classes_of_arguments_of_max_and_ord_functions
 *> rules: [AR-15.71.3-1, AR-15.71.3-3, RV-15.71.4-3, AR-15.72.3-1,
-*>    AR-15.72.3-3, AR-15.59.3-1, RV-15.59.4-3, RV-15.59.1-T1.2]
+*>    AR-15.72.3-3, AR-15.59.3-1, RV-15.59.4-3, RV-15.59.1-T1.2, RV-15.71.4-1, RV-15.72.4-1]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

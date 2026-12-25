@@ -1,6 +1,17 @@
 {"rule-digest": "7a63b7dd50664eb0",
  "parts": [
   {"id": "template", "text": "A type is a template that contains all the characteristics of a data item and its subordinates, declared by the TYPEDEF clause and referenced by the TYPE clause", "observable": "yes", "restricts": "no"},
-  {"id": "essential", "text": "The essential characteristics of a type", "observable": "no", "restricts": "no", "clause": "§2002:8.5.3", "quote": "The essential characteristics of a type, which is identified by its type-name, are the relative positions and lengths of the elementary items defined in the type declaration"}],
+  {"id": "positions", "text": "the relative positions and lengths of the elementary items", "observable": "yes", "restricts": "no"},
+  {"id": "picture", "text": "the PICTURE clause of each", "observable": "yes", "restricts": "no"},
+  {"id": "justified", "text": "the JUSTIFIED clause of each", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "the SIGN clause of each", "observable": "yes", "restricts": "no"},
+  {"id": "blank-when-zero", "text": "the BLANK WHEN ZERO clause of each", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "the USAGE clause of each", "observable": "yes", "restricts": "no"},
+  {"id": "synchronized", "text": "the SYNCHRONIZED clause of each", "observable": "implementor", "restricts": "no", "clause": "§2002:13.16.53.3 GR8", "quote": "The effect of this clause is defined by the implementor"}],
  "pairs": [
-  {"test": "2002-GR-8_5_3-p1", "test-digest": "d8b97b16c3cd0709", "shows": ["template"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_3-p1", "test-digest": "b176d1aee85d73f6", "shows": ["template", "positions", "picture", "justified", "blank-when-zero"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_5_3_1-p1", "test-digest": "a828fe8be785c6d8", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "g2-typedef-cd-record-assumes-clauses", "test-digest": "ff1e2f59eb77e15a", "shows": ["template", "justified", "usage"], "how": "read", "reader": "opus"},
+  {"test": "pb3682_typedef_picture_less_group_usage", "test-digest": "39cfa6a2454f5972", "shows": ["template", "usage"], "how": "read", "reader": "opus"},
+  {"test": "sign_of_a_type_below_plain_groups_control", "test-digest": "a39785b6dcfdb24b", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "type_declaration_template_2023", "test-digest": "04627fb38ea4989e", "shows": ["template", "positions", "picture", "justified", "sign", "blank-when-zero"], "how": "read", "reader": "opus"}]}

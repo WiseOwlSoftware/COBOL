@@ -1,10 +1,13 @@
 {"rule-digest": "d6ddbf56cc50b0be",
  "parts": [
   {"id": "constant-record", "text": "CONSTANT RECORD", "observable": "yes", "restricts": "yes"},
-  {"id": "global", "text": "GLOBAL", "observable": "yes", "restricts": "yes"}],
+  {"id": "global", "text": "GLOBAL", "observable": "yes", "restricts": "yes"},
+  {"id": "constant-record-accepted", "text": "may be specified only in data description entries whose level-number is 1 [constant record accepted]", "observable": "yes", "restricts": "no"},
+  {"id": "level-77", "text": "only in data description entries whose level-number is 1 [level 77]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_16_3-6", "test-digest": "5f315a1cf08996ad", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "constant_record", "test-digest": "4af4340ea203af05", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_record", "test-digest": "4af4340ea203af05", "shows": ["constant-record-accepted"], "how": "read", "reader": "opus"},
+  {"test": "global-clause-at-level-77", "test-digest": "9d441354168f4482", "shows": ["level-77"], "how": "read", "reader": "opus"},
   {"test": "pb518-global-below-level-1", "test-digest": "79f033bef5492d80", "shows": ["global"], "how": "read", "reader": "opus"},
   {"test": "pb518-global-below-level-1-ok", "test-digest": "53d550cfd1d3bf2b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7726-constant-record-below-level-1", "test-digest": "546139266d07b572", "shows": ["constant-record"], "how": "read", "reader": "opus"},

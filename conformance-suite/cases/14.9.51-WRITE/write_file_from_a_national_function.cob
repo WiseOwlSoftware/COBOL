@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: write_file_from_a_national_function
       *> rules: [SR-14.9.51.3-10, 2014-SR-14.9.47.2-10,
-      *>    2002-SR-14.8.47.2-10]
+      *>    2002-SR-14.8.47.2-10, 2014-GR-14.9.47.3-6, GR-14.9.51.4-8]
       *> accept: {from: 2002}
       *> requires: [A.4.13]
       *> source-format: fixed
@@ -13,7 +13,9 @@
       *> UPPER-CASE of a national argument is of the type national
       *> (§2023:15.97.1). The record is read back into a national item.
       *> Fails if the national function is refused, or the record does
-      *> not hold the national characters.
+      *> not hold the national characters. §2023:14.9.51.4 GR8 a: the
+      *> implicit record is one "having the same class, category, usage,
+      *> and length as the returned value of the intrinsic function".
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WFNATF.
        ENVIRONMENT DIVISION.

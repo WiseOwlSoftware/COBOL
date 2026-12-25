@@ -3,11 +3,16 @@
   {"id": "redefines-record", "text": "REDEFINES in a record description entry of the file", "observable": "yes", "restricts": "yes"},
   {"id": "renames-record", "text": "RENAMES in a record description entry of the file", "observable": "yes", "restricts": "yes"},
   {"id": "redefines-from", "text": "REDEFINES in the entry of the FROM identifier of a REWRITE or WRITE", "observable": "yes", "restricts": "yes"},
-  {"id": "renames-from", "text": "RENAMES in the entry of the FROM identifier of a REWRITE or WRITE", "observable": "yes", "restricts": "yes"}],
+  {"id": "renames-from", "text": "RENAMES in the entry of the FROM identifier of a REWRITE or WRITE", "observable": "yes", "restricts": "yes"},
+  {"id": "without-format", "text": "REDEFINES and RENAMES in the record of a file without FORMAT: accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_22_2-2", "test-digest": "918e2a011dd4d107", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_24_3-2", "test-digest": "74a5f0beef6fb1d0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-format-clause-legal", "test-digest": "4254cb9d04da3fb8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-format-redefines-in-record-flagged", "test-digest": "1ebbe0b71aa7124b", "shows": ["redefines-record"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-redefines-in-rewrite-from-flagged", "test-digest": "7535a4dd82d1ee08", "shows": ["redefines-from"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-redefines-in-write-from-flagged", "test-digest": "ee0c5bdb8805402b", "shows": ["redefines-from"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-renames-in-record-flagged", "test-digest": "eefd722f0a620099", "shows": ["renames-record"], "how": "read", "reader": "opus"},
   {"test": "c13r-format-renames-in-rewrite-from-flagged", "test-digest": "b365cc68e9598336", "shows": ["renames-from"], "how": "read", "reader": "opus"},
-  {"test": "c13r-format-renames-in-write-from-flagged", "test-digest": "3bf06a94aad0d828", "shows": ["renames-from"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-format-renames-in-write-from-flagged", "test-digest": "3bf06a94aad0d828", "shows": ["renames-from"], "how": "read", "reader": "opus"},
+  {"test": "record_varying_size_without_redefinitions_and_renamings", "test-digest": "c2d224587244dc38", "shows": ["without-format"], "how": "read", "reader": "opus"}]}

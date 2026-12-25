@@ -1,9 +1,20 @@
 {"rule-digest": "1ccf5e1a898df7c6",
  "parts": [
-  {"id": "balanced", "text": "parentheses may appear only in balanced pairs", "observable": "yes", "restricts": "yes"},
-  {"id": "delimiting", "text": "delimiting subscripts, a list of function or method arguments, a reference modifier, arithmetic or boolean expressions, or conditions", "observable": "yes", "restricts": "yes"}],
+  {"id": "subscripts", "text": "parentheses delimit subscripts", "observable": "yes", "restricts": "no"},
+  {"id": "arguments", "text": "a list of function arguments", "observable": "yes", "restricts": "no"},
+  {"id": "modifier", "text": "a reference modifier", "observable": "yes", "restricts": "no"},
+  {"id": "expressions", "text": "an arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "conditions", "text": "a condition", "observable": "yes", "restricts": "no"},
+  {"id": "balanced", "text": "they may appear only in balanced pairs: a left one without its right one", "observable": "yes", "restricts": "yes"},
+  {"id": "delimiting", "text": "they may appear only where they delimit one of these", "observable": "yes", "restricts": "yes"},
+  {"id": "pseudo-text", "text": "except in pseudo-text: an unbalanced parenthesis is accepted there", "observable": "yes", "restricts": "no"},
+  {"id": "balanced-right", "text": "a right one without its left one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-IV_4_2_1-4", "test-digest": "591135c3d607c6aa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_1-4", "test-digest": "591135c3d607c6aa", "shows": ["subscripts", "expressions", "conditions"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_2-4", "test-digest": "6038f624dd747b11", "shows": ["balanced"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_2-4-control", "test-digest": "84240dc54a5210dd", "shows": ["expressions"], "how": "read", "reader": "opus"},
+  {"test": "l1c17_parentheses_balanced", "test-digest": "e2cb711c3987594b", "shows": ["subscripts", "arguments", "modifier", "expressions", "conditions", "pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "parentheses-around-a-move-operand", "test-digest": "c57dc53170ddc3b3", "shows": ["delimiting"], "how": "read", "reader": "opus"},
-  {"test": "pb5793_list_separator_where_space", "test-digest": "c5530e83c1603ae6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "parentheses-around-a-move-operand-control", "test-digest": "e6b9df08eccf2a4a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5793_list_separator_where_space", "test-digest": "c5530e83c1603ae6", "shows": ["subscripts", "arguments", "modifier"], "how": "read", "reader": "opus"},
+  {"test": "r85-arithmetic-right-parenthesis-unmatched", "test-digest": "bc2f7b6d1ad5194d", "shows": ["balanced-right"], "how": "read", "reader": "opus"}]}

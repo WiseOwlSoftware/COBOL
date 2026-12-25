@@ -2,8 +2,17 @@
  "parts": [
   {"id": "variable-smaller", "text": "less than the smallest record", "observable": "yes", "restricts": "yes"},
   {"id": "variable-larger", "text": "greater than the largest record described", "observable": "yes", "restricts": "yes"},
-  {"id": "fixed-larger", "text": "fixed length records", "observable": "yes", "restricts": "yes"}],
+  {"id": "fixed-larger", "text": "fixed length records", "observable": "yes", "restricts": "yes"},
+  {"id": "fixed-smaller-ok", "text": "fixed length merge file: shorter records of a USING file are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "at-smallest", "text": "variable length records: a record of exactly the smallest size is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "at-largest", "text": "variable length records: a record of exactly the largest size is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "fixed-at-largest", "text": "fixed length records: a record of exactly the largest size is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "merge-key-described-with-occurs-control", "test-digest": "04af4b4447d213ce", "shows": ["fixed-smaller-ok", "fixed-at-largest"], "how": "read", "reader": "opus"},
   {"test": "merge-using-record-below-smallest", "test-digest": "4863e99b2c758fe2", "shows": ["variable-smaller"], "how": "read", "reader": "opus"},
+  {"test": "merge-using-record-below-smallest-control", "test-digest": "0fea2c34c2c951fe", "shows": ["at-smallest", "at-largest"], "how": "read", "reader": "opus"},
   {"test": "merge-using-record-larger-fixed", "test-digest": "bf7a19a0a36ec5d6", "shows": ["fixed-larger"], "how": "read", "reader": "opus"},
-  {"test": "merge-using-record-larger-variable", "test-digest": "80bbe23ba9485220", "shows": ["variable-larger"], "how": "read", "reader": "opus"}]}
+  {"test": "merge-using-record-larger-fixed-control", "test-digest": "08adebdc9b19e1c9", "shows": ["fixed-at-largest"], "how": "read", "reader": "opus"},
+  {"test": "merge-using-record-larger-variable", "test-digest": "80bbe23ba9485220", "shows": ["variable-larger"], "how": "read", "reader": "opus"},
+  {"test": "merge-using-record-larger-variable-control", "test-digest": "08e2f7a0267b0c82", "shows": ["at-largest"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7175_sort_merge_record_ranges", "test-digest": "a18adcc0364b118f", "shows": [], "how": "read", "reader": "opus"}]}

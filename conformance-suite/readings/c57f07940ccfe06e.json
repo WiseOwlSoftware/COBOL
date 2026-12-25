@@ -1,7 +1,15 @@
 {"rule-digest": "c57f07940ccfe06e",
  "parts": [
-  {"id": "min", "text": "shall be greater than zero", "observable": "yes", "restricts": "yes"},
-  {"id": "max", "text": "less than or equal to 160", "observable": "yes", "restricts": "yes"}],
+  {"id": "min", "text": "format 1: shall be greater than zero", "observable": "yes", "restricts": "yes"},
+  {"id": "max", "text": "format 1: less than or equal to 160", "observable": "yes", "restricts": "yes"},
+  {"id": "hexadecimal", "text": "ALL FORMATS: both limits hold for a hexadecimal-alphanumeric literal, in character positions", "observable": "yes", "restricts": "yes"},
+  {"id": "hexadecimal-min", "text": "ALL FORMATS: greater than zero for a hexadecimal-alphanumeric literal too", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2002-alnum-literal-161-positions", "test-digest": "2b33dc7fc73a3b87", "shows": ["max"], "how": "read", "reader": "opus"},
-  {"test": "g2002-alnum-literal-zero-length-quote", "test-digest": "aa4174ff399e3a6f", "shows": ["min"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-alnum-literal-161-positions-control", "test-digest": "08366282434442ab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-alnum-literal-zero-length-quote", "test-digest": "aa4174ff399e3a6f", "shows": ["min"], "how": "read", "reader": "opus"},
+  {"test": "g2002-alnum-literal-zero-length-quote-control", "test-digest": "9e4b3ed64218aba2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-alnum-literal-160-positions", "test-digest": "67c09a5e5c7571cf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-alnum-literal-161-positions", "test-digest": "0e0c01ae32c298c2", "shows": ["hexadecimal"], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-alnum-literal-zero-length", "test-digest": "a5f79363cfd839df", "shows": ["hexadecimal-min"], "how": "read", "reader": "opus"},
+  {"test": "g2002_alnum_literal_forms", "test-digest": "df1b5b1b059e9de0", "shows": [], "how": "read", "reader": "opus"}]}

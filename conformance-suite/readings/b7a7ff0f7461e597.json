@@ -1,9 +1,11 @@
 {"rule-digest": "b7a7ff0f7461e597",
  "parts": [
   {"id": "removes", "text": "the record read last is removed", "observable": "yes", "restricts": "no"},
-  {"id": "read-first", "text": "the last statement must have been a successful READ, else status 43", "observable": "yes", "restricts": "no"}],
+  {"id": "read-first", "text": "the last statement must have been a successful READ, else status 43", "observable": "yes", "restricts": "no"},
+  {"id": "other-access", "text": "a file that is not in the sequential access mode needs no READ before the DELETE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_9_3-2", "test-digest": "b4ef17dd4fe5d3c1", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"},
   {"test": "delete_removes_the_record_read", "test-digest": "b00e221f132221a8", "shows": ["removes"], "how": "read", "reader": "opus"},
-  {"test": "delete_rewrite_without_read_43", "test-digest": "e85236324401694d", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"},
-  {"test": "suite14_delete_after_rewrite_and_start", "test-digest": "6e32c0e2922d8f3d", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"}]}
+  {"test": "delete_rewrite_without_read_43", "test-digest": "a3d472808ce662a6", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"},
+  {"test": "suite14_delete_after_rewrite_and_start", "test-digest": "6e32c0e2922d8f3d", "shows": ["removes", "read-first"], "how": "read", "reader": "opus"},
+  {"test": "suite14_indexed_delete_by_key", "test-digest": "5130f9b61106a7e3", "shows": ["other-access"], "how": "read", "reader": "opus"}]}

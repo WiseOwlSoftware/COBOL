@@ -3,7 +3,8 @@
   {"id": "multiple", "text": "a file connector holds several locks at once", "observable": "yes", "restricts": "no"},
   {"id": "others", "text": "another connector gets no locked record, and gets the others", "observable": "yes", "restricts": "no"},
   {"id": "maxima", "text": "at least 15 for a connector and 255 for the run unit", "observable": "yes", "restricts": "no"},
-  {"id": "exceeded", "text": "the status beyond the maximum: the implementor may have a higher one", "observable": "implementor", "restricts": "no", "clause": "§2023:12.4.5.9.4 GR7", "quote": "The implementor shall specify the maximum number of record locks that may be held by a run unit; that maximum shall be at least 255."}],
+  {"id": "exceeded", "text": "a request for a lock that would exceed either limit is unsuccessful and has the status of that condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "run_unit_holds_255_record_locks", "test-digest": "f6dfecd725a0bbdb", "shows": ["multiple", "maxima"], "how": "read", "reader": "opus"},
-  {"test": "suite23_record_lock_maxima", "test-digest": "9d1315f2ff5a63d2", "shows": ["multiple", "others", "maxima"], "how": "read", "reader": "opus"}]}
+  {"test": "suite23_record_lock_maxima", "test-digest": "9d1315f2ff5a63d2", "shows": ["multiple", "others", "maxima"], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_lock_refusals", "test-digest": "0ba2c4fff8e098d4", "shows": ["multiple", "maxima", "exceeded"], "how": "read", "reader": "opus"}]}

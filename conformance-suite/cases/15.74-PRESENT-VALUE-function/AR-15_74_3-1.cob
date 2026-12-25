@@ -10,13 +10,15 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> WS-A has a decimal place: an amount need not be an integer
+      *> (§2023:15.6 Table 21, Num2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PVTEST.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-RATE  PIC 9V9 VALUE 1.
        01 WS-ZERO  PIC 9V9 VALUE 0.
-       01 WS-A     PIC 9(3) VALUE 100.
+       01 WS-A     PIC 9(3)V9 VALUE 100.
        01 WS-B     PIC 9(3) VALUE 200.
        01 WS-R     PIC 9(5).
        01  WS-R-E PIC ZZZZ9.

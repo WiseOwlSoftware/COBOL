@@ -9,6 +9,8 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The last line, format 4: "CA" stands at 4 and 5 of ACBCAB, so
+      *> only the last B becomes X (after the first C alone: ACXCAX).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INSP5.
        DATA DIVISION.
@@ -29,5 +31,8 @@
                AFTER INITIAL WS-ID4.
            DISPLAY WS-STR.
            INSPECT WS-STR REPLACING FIRST "BA" BY "ZZ".
+           DISPLAY WS-STR.
+           MOVE "ACBCAB" TO WS-STR.
+           INSPECT WS-STR CONVERTING "B" TO "X" AFTER INITIAL "CA".
            DISPLAY WS-STR.
            STOP RUN.

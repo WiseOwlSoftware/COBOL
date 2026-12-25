@@ -1,11 +1,11 @@
 {"rule-digest": "60df995b30517fa1",
  "parts": [
   {"id": "pseudo-text", "text": "within pseudo-text", "observable": "yes", "restricts": "yes"},
-  {"id": "library-text", "text": "within library text", "observable": "yes", "restricts": "yes"}],
+  {"id": "library-text", "text": "within library text", "observable": "yes", "restricts": "yes", "open-at": ["2023"], "clause": "§2023:8.3.3.2.3", "quote": "shall be less than or equal to 8,191 alphanumeric character positions", "reason": "at 2023 a COBOL word is not continued over lines, so only a literal can be so long, and the limit of a literal refuses it first"}],
  "pairs": [
   {"test": "2014-SR-7_2_2_2-11", "test-digest": "de2785dbd67f4bae", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-7_2_3_3-9", "test-digest": "cf8cd9cf7e055578", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2014-copy-library-text-word-65536", "test-digest": "10876111027a0000", "shows": ["library-text"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2014-copy-library-text-word-65536-control", "test-digest": "3368cfb6174ba29b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2014-copy-text-word-65536", "test-digest": "3d747ac1a40fd625", "shows": ["pseudo-text"], "how": "read", "reader": "opus"},
-  {"test": "g2014-copy-text-word-65536-control", "test-digest": "4cc9c45c630acf95", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2014-copy-library-text-word-65536", "test-digest": "9ba6f781a94ebd6a", "shows": ["library-text"], "how": "read", "reader": "opus"},
+  {"test": "g2014-copy-library-text-word-65536-control", "test-digest": "523bd905b39d5eae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2014-copy-text-word-65536", "test-digest": "8b687bc97651aaab", "shows": ["pseudo-text"], "how": "read", "reader": "opus"},
+  {"test": "g2014-copy-text-word-65536-control", "test-digest": "068c92ca9e451014", "shows": [], "how": "read", "reader": "opus"}]}

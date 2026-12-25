@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: g2opr07-instance-property-receiver-no-set
       *> rules: [2002-SR-8.4.2.9.2-4, 2014-SR-8.4.2.9.2-4,
-      *>    SR-8.4.3.9.3-4]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-8.4.3.9.3-4, GR-13.18.42.4-2]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "a syntax rule of the
+      *>    object property asks for the method that the general rule says
+      *>    is not generated"}
       *> control: g2opr07-instance-property-receiver-no-set-control
       *> source-format: fixed
       *>---

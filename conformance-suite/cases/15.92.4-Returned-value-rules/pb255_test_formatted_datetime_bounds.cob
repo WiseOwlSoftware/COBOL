@@ -3,7 +3,7 @@
 *> rules: [RV-15.92.4-1, GR-15.3.3.6.2-p4, GR-15.3.3.6.2-p3,
 *>    2014-GR-15.3.1.2.5-p3, 2014-GR-15.3.1.2.5-p4,
 *>    2014-RV-15.6-T22.79, 2014-FMT-15.85.1, 2014-RV-15.85.3-1,
-*>    2014-AR-15.85.2-2]
+*>    2014-AR-15.85.2-2, RV-15.6-T21.86, AR-15.92.3-2]
 *> accept: {from: 2014}
 *> source-format: free
 *>---
@@ -26,6 +26,8 @@
       *>   OFFM: "121500+0560" - offset-hours "05" is valid; offset-minutes "60" at positions 10-11. At '6'
       *>         the interval is [60,69] and 60 > 59, so the answer is 10 - the FIRST of the two digits.
       *>   OFF0: "121500+0530" - a wholly valid basic offset time: 0.
+      *>   OFXM and OFX0: the extended format 'hh:mm:ss+hh:mm'. In "12:15:00+05:60" the digit '6' of the
+      *>         offset-minutes stands at position 13; "12:15:00+05:59" is valid: 0.
       *>
       *> NOTE - the 15.92.4 NOTE's own examples are written in LOWERCASE ('yyyymmdd'), which 15.3.1.2 does not
       *> admit ("four uppercase 'Y' characters ...") and this compiler rejects at bind time; the formats here
@@ -53,4 +55,12 @@
                FUNCTION TEST-FORMATTED-DATETIME("hhmmss+hhmm" D-OFF0)
            MOVE W-R TO W-R-E
            DISPLAY "OFF0=" W-R-E
+           COMPUTE W-R = FUNCTION TEST-FORMATTED-DATETIME
+               ("hh:mm:ss+hh:mm" "12:15:00+05:60")
+           MOVE W-R TO W-R-E
+           DISPLAY "OFXM=" W-R-E
+           COMPUTE W-R = FUNCTION TEST-FORMATTED-DATETIME
+               ("hh:mm:ss+hh:mm" "12:15:00+05:59")
+           MOVE W-R TO W-R-E
+           DISPLAY "OFX0=" W-R-E
            STOP RUN.

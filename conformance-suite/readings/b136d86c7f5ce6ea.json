@@ -1,6 +1,8 @@
 {"rule-digest": "b136d86c7f5ce6ea",
  "parts": [
-  {"id": "rule", "text": "FUNCTION MEDIAN ( { argument-1 } ... )", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "one argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "more than one argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_48-p2", "test-digest": "31353b106ecef130", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf05_06", "test-digest": "cfcf4901fe39e0d8", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_48-p2", "test-digest": "31353b106ecef130", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "g2-median-odd-standard-arithmetic", "test-digest": "e64b63a8843b5c13", "shows": ["one", "several"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf05_06", "test-digest": "cfcf4901fe39e0d8", "shows": ["one", "several"], "how": "read", "reader": "opus"}]}

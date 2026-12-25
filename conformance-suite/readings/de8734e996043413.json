@@ -4,7 +4,10 @@
   {"id": "level-77", "text": "Has a level-number of 77", "observable": "yes", "restricts": "yes"},
   {"id": "level-66", "text": "Has a level-number of 66", "observable": "yes", "restricts": "yes"},
   {"id": "level-88", "text": "Has a level-number of 88", "observable": "yes", "restricts": "yes"},
-  {"id": "over-depending", "text": "Has a variable-occurrence data item subordinate to it.", "observable": "yes", "restricts": "yes"}],
+  {"id": "over-depending", "text": "Has a variable-occurrence data item subordinate to it.", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3-accepted", "text": "format 3: the clause of a report item at a level other than 01, with no variable-occurrence item below it, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_36_2-1-legal", "test-digest": "756f06ba0dd35f40", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-level-01", "test-digest": "2a43ba915871a09e", "shows": ["level-01"], "how": "read", "reader": "opus"},
@@ -16,4 +19,8 @@
   {"test": "c13d-occurs-level-88", "test-digest": "f41c87807da8229e", "shows": ["level-88"], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-level-88-control", "test-digest": "f792cb21b1e5bd50", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-over-depending-table", "test-digest": "713396a66a9f16cf", "shows": ["over-depending"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-depending-followed-control", "test-digest": "ee768eb5b0a949f4", "shows": ["format-3-accepted"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-level-01", "test-digest": "ef13ae5abd535da0", "shows": ["level-01", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-over-a-depending-table", "test-digest": "a31c63e97dcf8614", "shows": ["over-depending", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"}]}

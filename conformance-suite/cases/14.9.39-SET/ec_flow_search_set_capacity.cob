@@ -18,6 +18,10 @@
       *> capacity is unchanged whether or not the condition was raised. The check is on the VALUE, not on a
       *> DISPLAY of the register: an implicitly-defined CAPACITY register's picture is implementor-defined
       *> (§2023:13.18.38.3 SR30), so its rendering width is not a spec-derived expectation and must not be asserted.
+      *>
+      *> D2 is another table: "referring to the same table" does not hold for SET CAP2 in the same WHEN phrase, so it is
+      *> executed and raises nothing. A compiler that refuses every SET of a capacity during a SEARCH prints HANDLED twice
+      *> and CAP2-UNCHANGED.
       >>TURN EC-FLOW-SEARCH CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ECFLOWS.
@@ -26,6 +30,8 @@
        01 D.
           05 E PIC 9(2) OCCURS DYNAMIC CAPACITY IN CAP FROM 1 TO 8
              INDEXED BY IX.
+       01 D2.
+          05 E2 PIC 9(2) OCCURS DYNAMIC CAPACITY IN CAP2 FROM 1 TO 8.
        01 I   PIC 9(2).
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -38,14 +44,22 @@
        MAIN SECTION.
        MAIN-P.
            SET CAP TO 3.
+           SET CAP2 TO 3.
            MOVE 7 TO E (1).
+           SET IX TO 1.
            SEARCH E
                WHEN E (1) = 7
+                   SET CAP2 TO 5
                    SET CAP TO 6
            END-SEARCH.
            IF CAP = 3
                DISPLAY "CAP-UNCHANGED"
            ELSE
                DISPLAY "CAP-CHANGED"
+           END-IF.
+           IF CAP2 = 5
+               DISPLAY "CAP2-CHANGED"
+           ELSE
+               DISPLAY "CAP2-UNCHANGED"
            END-IF.
            STOP RUN.

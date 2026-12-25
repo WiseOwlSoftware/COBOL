@@ -1,13 +1,16 @@
 *>--- conformance-case
 *> id: merge_general_format_every_phrase
-*> rules: [FMT-14.9.24.2]
+*> rules: [FMT-14.9.24.2, 2002-FMT-14.8.23.1, 2014-FMT-14.9.23.1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
-*> 14.9.24.2: DESCENDING beside ASCENDING, three USING files, two GIVING files, OUTPUT PROCEDURE THRU, COLLATING SEQUENCE
-*> with FOR NATIONAL before FOR ALPHANUMERIC (the bars of 5.2.6.4: any order) and the form alphabet-name-1
-*> alphabet-name-2 with COLLATING, IS and ON left out. Alphabet AA orders C before A before B; K2 descends.
+*> §2002:14.8.23.1, §2014:14.9.23.1, §2023:14.9.24.2.
+*> First MERGE: DESCENDING beside ASCENDING, three USING files, two GIVING files, COLLATING SEQUENCE with FOR
+*> NATIONAL before FOR ALPHANUMERIC (the bars of 5.2.6.4: any order), ON and KEY left out. Alphabet AA orders C
+*> before A before B; K2 descends.
+*> Second: COLLATING and IS left out before alphabet-name-1 alphabet-name-2, and an OUTPUT PROCEDURE range without
+*> IS. Third: FOR and IS left out before ALPHANUMERIC and NATIONAL. Both order by the numeric key K2 alone; records
+*> of one key keep the order of the USING files.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. MRGFMT.
 ENVIRONMENT DIVISION.
@@ -45,7 +48,8 @@ MAINP.
     PERFORM INIT-FILES
     PERFORM TINY
     MERGE S ASCENDING K1 DESCENDING K2 COLLATING SEQUENCE FOR NATIONAL IS NN FOR ALPHANUMERIC IS AA USING FA FB FC GIVING FG FH PERFORM SHOW-G
-    MERGE S ASCENDING K1 DESCENDING K2 SEQUENCE AA NN USING FA FB FC OUTPUT PROCEDURE OP1 THRU OP2
+    MERGE S ASCENDING K2 SEQUENCE AA NN USING FA FB FC OUTPUT PROCEDURE OP1 THRU OP2
+    MERGE S ASCENDING K2 SEQUENCE ALPHANUMERIC AA NATIONAL NN USING FA FB FC OUTPUT PROCEDURE OP1 THRU OP2
     STOP RUN.
 TINY SECTION.
 T1.

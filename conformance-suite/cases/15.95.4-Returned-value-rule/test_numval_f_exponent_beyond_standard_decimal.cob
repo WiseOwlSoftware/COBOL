@@ -11,7 +11,8 @@
 *> capacity of a standard intermediate data item gives the position of
 *> the first digit of the exponent, the fourth character of 1E+9999 and
 *> the sixth of 1.5E+9999. The exponents of that data item end at 6144,
-*> so 1E+99 is correct.
+*> so 1E+99 is correct, and 1E+6000 too, whose four digits a compiler
+*> with the capacity of the standard-binary item (about 1.19E+4932) refuses.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. TNVFEXP.
 OPTIONS.
@@ -23,6 +24,7 @@ WORKING-STORAGE SECTION.
 PROCEDURE DIVISION.
 MAIN-P.
     MOVE FUNCTION TEST-NUMVAL-F("1E+99") TO P DISPLAY X
+    MOVE FUNCTION TEST-NUMVAL-F("1E+6000") TO P DISPLAY X
     MOVE FUNCTION TEST-NUMVAL-F("1E+12345") TO P DISPLAY X
     MOVE FUNCTION TEST-NUMVAL-F("1E+9999") TO P DISPLAY X
     MOVE FUNCTION TEST-NUMVAL-F("1.5E+9999") TO P DISPLAY X

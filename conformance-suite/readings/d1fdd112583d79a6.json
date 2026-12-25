@@ -1,7 +1,10 @@
 {"rule-digest": "d1fdd112583d79a6",
  "parts": [
   {"id": "ignored", "text": "the ON OVERFLOW phrase is ignored and control goes to the end of the statement", "observable": "yes", "restricts": "no"},
-  {"id": "not-phrase", "text": "imperative-statement-2 is executed, then control goes to the end of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "not-phrase", "text": "imperative-statement-2 is executed, then control goes to the end of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "transfer", "text": "an explicit transfer of control in imperative-statement-2 is made", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_44_3-17", "test-digest": "eb709c5b07c26b45", "shows": ["ignored", "not-phrase"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c35_unstring_not_on_overflow", "test-digest": "1dc9aeac00fe2d3e", "shows": ["ignored", "not-phrase"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-GR-VI_6_27_4-18", "test-digest": "cdec3139d2ec1895", "shows": ["ignored", "transfer"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_44_3-17", "test-digest": "eb709c5b07c26b45", "shows": ["ignored", "not-phrase"], "how": "read", "reader": "opus"},
+  {"test": "l1c35_unstring_not_on_overflow", "test-digest": "ce27743af285957a", "shows": ["ignored", "not-phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_unstring_forms_85", "test-digest": "42cb3f9c52eaffdc", "shows": ["ignored", "not-phrase"], "how": "read", "reader": "opus"}]}

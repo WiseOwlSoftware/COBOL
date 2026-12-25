@@ -1,7 +1,8 @@
 {"rule-digest": "ddcfee5ea6775a1f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "relative", "text": "a relative file: the lengths may differ", "observable": "yes", "restricts": "no"},
+  {"id": "indexed", "text": "an indexed file: the lengths may differ", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c25_rewrite_length_differs", "test-digest": "7bd0b1054a140be9", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "b58492aee5b74236", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "l1c25_rewrite_length_differs", "test-digest": "7bd0b1054a140be9", "shows": ["relative", "indexed"], "how": "read", "reader": "opus"},
+  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "f650e6feb9822842", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "record_varying_bounds_44", "test-digest": "335cf40fecb8c31e", "shows": ["relative"], "how": "read", "reader": "opus"}]}

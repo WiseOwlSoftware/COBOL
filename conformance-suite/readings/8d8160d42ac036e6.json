@@ -4,9 +4,11 @@
   {"id": "input", "text": "input mode: the record is in the record area after a successful READ", "observable": "yes", "restricts": "no"},
   {"id": "extend", "text": "extend mode: the record is available until a successful WRITE, so an unsuccessful one leaves it", "observable": "yes", "restricts": "no"},
   {"id": "output", "text": "output mode: the record is available until a successful WRITE, so an unsuccessful one leaves it", "observable": "yes", "restricts": "no"},
-  {"id": "io", "text": "i-o mode: the record is available after a successful READ until a READ or a successful REWRITE", "observable": "yes", "restricts": "no"}],
+  {"id": "io", "text": "i-o mode: the record is available after a successful READ until a READ or a successful REWRITE", "observable": "yes", "restricts": "no"},
+  {"id": "io-unsuccessful", "text": "i-o mode: an unsuccessful REWRITE leaves the record in the record area", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "files_9_1_2-p1", "test-digest": "50de7432ecda45fe", "shows": ["open", "input"], "how": "read", "reader": "opus"},
   {"test": "files_9_1_2-p1-2", "test-digest": "bab1a31f7acb6bf7", "shows": ["open", "input", "io"], "how": "read", "reader": "opus"},
+  {"test": "l1m8_rewrite_unsuccessful_no_update", "test-digest": "e547eb8bba6ac817", "shows": ["io-unsuccessful"], "how": "read", "reader": "opus"},
   {"test": "suite14_record_area_extend_unsuccessful_write", "test-digest": "a1d29c6480397f68", "shows": ["open", "input", "extend"], "how": "read", "reader": "opus"},
   {"test": "write_unsuccessful_keeps_record_area", "test-digest": "0564cbd8f27f8b7f", "shows": ["output"], "how": "read", "reader": "opus"}]}

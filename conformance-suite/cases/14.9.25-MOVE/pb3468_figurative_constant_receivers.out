@@ -15,3 +15,5 @@ LOW-VALUE X=filled
 LOW-VALUE XE=filled around the insertion
 LOW-VALUE XS=filled around the insertion
 LOW-VALUE N=filled
+SPACE A=[   ]
+QUOTE A=["""]

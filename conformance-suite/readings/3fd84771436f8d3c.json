@@ -1,8 +1,14 @@
 {"rule-digest": "3fd84771436f8d3c",
  "parts": [
   {"id": "several", "text": "a sentence is one or more statements", "observable": "yes", "restricts": "no"},
-  {"id": "period", "text": "the separator period ends it and every statement in it", "observable": "yes", "restricts": "no"}],
+  {"id": "period", "text": "the separator period ends it and every statement in it", "observable": "yes", "restricts": "no"},
+  {"id": "no-period", "text": "the last statement of a sentence is terminated by a separator period", "observable": "yes", "restricts": "yes"},
+  {"id": "no-statement", "text": "a sentence has at least one statement", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_4-p6", "test-digest": "a4474fcfa1216a0e", "shows": ["period"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-SR-14_4-p7", "test-digest": "f7864ae31edbb2d0", "shows": ["several"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "GR-14_5_3_3-1", "test-digest": "0e1aa6182838550b", "shows": ["several"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-SR-14_4-p6", "test-digest": "a4474fcfa1216a0e", "shows": ["period"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_4-p6-2", "test-digest": "c240134f7e4842dc", "shows": ["no-period"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_4-p6-2-control", "test-digest": "6fffa3e13af0cc0c", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_4-p7", "test-digest": "f7864ae31edbb2d0", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_5_3_3-1", "test-digest": "0e1aa6182838550b", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "pb8193-period-alone", "test-digest": "14c739e9590a8dc7", "shows": ["no-statement"], "how": "read", "reader": "opus"},
+  {"test": "pb8193-period-alone-control", "test-digest": "3d33541e0074173f", "shows": [], "how": "read", "reader": "opus"}]}

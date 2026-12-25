@@ -27,7 +27,8 @@ from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATION
 from implementor_names import (DEFAULT_LOCALES, PLACEHOLDERS, PROMISES_OF_CHAR, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME,
                                SUITE_COMPUTER, SUITE_DISPLAY_DEVICE, SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LABEL_ITEM, SUITE_LABEL_ITEM_2,
                                SUITE_LOCALE_CURRENCY, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME, SUITE_LOCALE_NATIONAL,
-                               SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL, SUITE_RECORD_DELIMITER, SUITE_SEND_FEATURE,
+                               SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_MISSING, SUITE_ORDER_TABLE_NATIONAL,
+                               SUITE_RECORD_DELIMITER, SUITE_SEND_FEATURE,
                                SUITE_SWITCH, SYSTEM_NAME)
 
 # ── the names a program defines ──────────────────────────────────────────────────────────────────────────────────────
@@ -2525,7 +2526,7 @@ _PLACEHOLDERS_OF = {_ENTRY: (SUITE_SWITCH, SUITE_FEATURE, SUITE_SEND_FEATURE, SU
                     _CODE_NAME: (SUITE_CODE_NAME,),
                     _LOCALE_OPERAND: (*DEFAULT_LOCALES, SUITE_LOCALE_NATIONAL, SUITE_LOCALE_NAME,
                                       SUITE_LOCALE_MISSING),
-                    _ORDER_OPERAND: (SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL)}
+                    _ORDER_OPERAND: (SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_MISSING, SUITE_ORDER_TABLE_NATIONAL)}
 
 #: The text of an alphanumeric or national literal of no characters.
 _NO_CHARACTERS = re.compile(r"""^[A-Za-z]*(?:""|'')$""")
@@ -2770,8 +2771,8 @@ _VERBS = frozenset(_DISPLAY_STOP - {"UPON", "WITH", "NO", "ON", "NOT", "AT", "LI
                                      "LOCK", "ELSE", "WHEN", "THEN", "OTHER", "ALSO"})
 #: The words after ASCENDING or DESCENDING KEY that end a key list: the next phrase of a SORT or MERGE statement or the
 #: next clause of an OCCURS clause.
-_KEY_LIST_END = frozenset({"ASCENDING", "DESCENDING", "ON", "WITH", "DUPLICATES", "COLLATING", "USING", "GIVING", "INPUT",
-                           "OUTPUT", "INDEXED", "DEPENDING", "VALUE", "PICTURE", "PIC", "USAGE"})
+_KEY_LIST_END = frozenset({"ASCENDING", "DESCENDING", "ON", "WITH", "DUPLICATES", "COLLATING", "SEQUENCE", "USING", "GIVING",
+                           "INPUT", "OUTPUT", "INDEXED", "DEPENDING", "VALUE", "PICTURE", "PIC", "USAGE"})
 _HIGH_LOW = frozenset({"HIGH-VALUE", "HIGH-VALUES", "LOW-VALUE", "LOW-VALUES"})
 _CHARACTER_FIGURATIVES = _HIGH_LOW | {"SPACE", "SPACES", "QUOTE", "QUOTES"}
 _ARITHMETIC = frozenset("+-*/")
@@ -3992,6 +3993,22 @@ def _judged_by_the_code_name(read: _SequenceRead, reads: list[_SequenceRead]) ->
 _RANGE_IN_PROGRAM_SEQUENCE = frozenset({"85"})
 
 
+def _condition_is_tested(proc: list[Token], entry: list[Token]) -> bool:
+    """Whether a run of `proc` tests an item against the values of the level 88 `entry`: a VALIDATE statement does, and any mention of
+    its condition-name except as the operand of a SET statement, which stores a value and reads no range."""
+    name = entry[1].upper if entry[1].kind == WORD and entry[1].upper not in ("VALUE", "VALUES") else None
+    j = 0
+    while j < len(proc):
+        t = proc[j]
+        if t.kind == WORD and t.upper == "SET":
+            j = _statement_after(proc, j)
+            continue
+        if t.kind == WORD and t.upper in ("VALIDATE", name):
+            return True
+        j += 1
+    return False
+
+
 def ordering_issues(tokens: list[Token], editions: Iterable[str] = (), runs: bool = True) -> list[PortabilityIssue]:
     """Every read of an order in the compilation group `tokens` (COPY already expanded) whose outcome the program's own text does
     not settle: an ordering relation condition of a nonnumeric operand or an index data item (`_ordering_relations`), the
@@ -4013,7 +4030,8 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = (), runs: boo
     PROGRAM COLLATING SEQUENCE clause changes. Only the statements a run can execute are judged
     (`reachable_procedure`). Of a program that never `runs` only the THRU ranges are: every other read has its outcome in a run, and the
     order of a range's two literals is a syntax rule "when ... the runtime collating sequence is known" (§2023:13.18.63.3 SR26b), so
-    the sequence decides whether the program violates it."""
+    the sequence decides whether the program violates it. A range IN an alphabet of a locale, whose sequence is unknown, is read only when the
+    run tests the condition (`_condition_is_tested`)."""
     issues: list[PortabilityIssue] = []
     own_range = set(editions) <= _RANGE_IN_PROGRAM_SEQUENCE
     units = source_units(tokens)
@@ -4038,6 +4056,8 @@ def ordering_issues(tokens: list[Token], editions: Iterable[str] = (), runs: boo
             elif level == 88:
                 own = _sequence_named(s, environment)
                 of_name = _Sequences(*(alphabet_places(environment, own),) * 2) if own else bounds
+                if (places := of_name.of(False)) is not None and places.locale is not None and not _condition_is_tested(proc, s):
+                    continue   # no run reads the range, and no syntax rule orders it: a locale's sequence is unknown (SR26b)
                 reads += _thru_ranges_of_characters(
                     s, of_name, lambda j, o=owner: values(o) if o is not None else None,
                     lambda j, o=owner: size(o) if o is not None else None, environment)

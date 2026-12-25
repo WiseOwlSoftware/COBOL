@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_vldi_reduce_regrow
 *> rules: [GR-8.5.1.11.3-6, GR-8.5.1.11.3-7, GR-8.5.1.9.4-p1,
-*>    GR-8.5.1.11.3-p4]
+*>    GR-8.5.1.11.3-p4, 2014-SR-14.9.35.2-30, SR-14.9.39.3-30]
 *> accept: {from: 2014}
 *> requires: [A.4.4, A.4.5]
 *> source-format: free

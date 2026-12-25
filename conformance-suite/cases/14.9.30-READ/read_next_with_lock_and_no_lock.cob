@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: read_next_with_lock_and_no_lock
       *> rules: [2002-FMT-14.8.29.1, 2014-FMT-14.9.29.1,
-      *>    FMT-14.9.30.2]
+      *>    FMT-14.9.30.2, 2002-GR-14.8.29.3-10, 2014-GR-14.9.29.3-11, GR-14.9.30.4-11]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed
@@ -57,5 +57,14 @@
            MOVE 2 TO RB
            READ FB WITH LOCK
            DISPLAY "FB " SB " " FB-R
+           MOVE 1 TO RB
+           READ FB NO LOCK
+           DISPLAY "FB " SB " " FB-R
+           MOVE 2 TO RB
+           READ FB LOCK
+           DISPLAY "FB " SB " " FB-R
+           MOVE 2 TO RA
+           READ FA
+           DISPLAY "FA " SA
            CLOSE FA FB
            STOP RUN.

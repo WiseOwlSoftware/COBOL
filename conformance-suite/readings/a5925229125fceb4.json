@@ -3,9 +3,11 @@
   {"id": "converted", "text": "shall process fixed-form lines as though the lines had been logically converted from fixed form to free form as described in 6.5", "observable": "yes", "restricts": "no"},
   {"id": "requirements", "text": "the equivalent free-form lines shall meet the requirements of free-form reference format", "observable": "no", "restricts": "no", "clause": "§2023:6.1", "quote": "the equivalent free-form lines shall meet the requirements of free-form reference format"},
   {"id": "longer", "text": "except that lines may be longer", "observable": "yes", "restricts": "no"},
-  {"id": "retained", "text": "all characters of the computer's coded character set shall be retained in alphanumeric and national literals. (See rule 3b.)", "observable": "implementor", "restricts": "no", "clause": "§2023:6.1", "quote": "whether such control characters may be specified in comments and in the content of alphanumeric and national literals"}],
+  {"id": "retained-alphanumeric", "text": "all characters of the computer's coded character set shall be retained in alphanumeric ... literals", "observable": "yes", "restricts": "no"},
+  {"id": "retained-national", "text": "all characters of the computer's coded character set shall be retained in ... national literals", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-6-2-2", "test-digest": "87e6ccfb5662c104", "shows": ["converted", "longer"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "logical_line_longer_than_a_free_form_line", "test-digest": "bda817c8eff199c3", "shows": ["converted", "longer"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["converted"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["converted"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-6-2-2", "test-digest": "87e6ccfb5662c104", "shows": ["converted", "longer"], "how": "read", "reader": "opus"},
+  {"test": "fixed_form_literals_keep_their_characters", "test-digest": "321d9a1b959a18f9", "shows": ["retained-alphanumeric", "retained-national"], "how": "read", "reader": "opus"},
+  {"test": "logical_line_longer_than_a_free_form_line", "test-digest": "bda817c8eff199c3", "shows": ["converted", "longer"], "how": "read", "reader": "opus"},
+  {"test": "pb1491_continued_literal_logical_line", "test-digest": "c65da7ffb70d60f9", "shows": ["converted"], "how": "read", "reader": "opus"},
+  {"test": "pb1493_floating_comment_fixed", "test-digest": "e28d13f168e106d2", "shows": ["converted"], "how": "read", "reader": "opus"}]}

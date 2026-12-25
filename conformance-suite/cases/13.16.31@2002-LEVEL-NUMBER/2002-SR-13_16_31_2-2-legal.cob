@@ -32,8 +32,8 @@
            MOVE "DEF" TO B-PART
            WRITE REC
            CLOSE F1
-           MOVE SPACES TO REC
            OPEN INPUT F1
+           MOVE SPACES TO REC
            READ F1
                AT END DISPLAY "NO RECORD"
            END-READ

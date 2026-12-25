@@ -6,6 +6,10 @@
       *> flag: {kind: syntax, at: [85]}
       *> control: rewrite-from-own-record-area-control
       *>---
+      *> §1985:VII.4.5.3 SR1: not the same storage area.
+      *> R2 is the second record description entry of the file, so it
+      *> has the storage area of the first under another name. A
+      *> compiler that compares the names alone accepts it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWSAME.
        ENVIRONMENT DIVISION.
@@ -16,6 +20,7 @@
        FILE SECTION.
        FD  F.
        01  R PIC X(4).
+       01  R2 PIC X(4).
        WORKING-STORAGE SECTION.
        01 W PIC X(4).
        PROCEDURE DIVISION.
@@ -26,7 +31,7 @@
            READ F AT END MOVE "XXXX" TO R END-READ.
            CLOSE F.
            OPEN I-O F.
-<<         REWRITE R FROM R.
+<<         REWRITE R FROM R2.
            CLOSE F.
            DISPLAY "DONE".
            STOP RUN.

@@ -6,9 +6,14 @@
   {"id": "reset", "text": "then the sum counters are reset", "observable": "yes", "restricts": "no"},
   {"id": "suppressed", "text": "a suppressed group still resets its counters", "observable": "yes", "restricts": "no"},
   {"id": "nonprintable", "text": "a group that is not printable is not presented and still resets its counters", "observable": "yes", "restricts": "no"},
-  {"id": "no-footing", "text": "a control with no footing still resets the counters of its RESET phrase", "observable": "yes", "restricts": "no"}],
+  {"id": "no-footing", "text": "a control with no footing still resets the counters of its RESET phrase", "observable": "yes", "restricts": "no"},
+  {"id": "crossfoot-first", "text": "crossfooting comes before rolling forward", "observable": "yes", "restricts": "no"},
+  {"id": "use-before-format", "text": "the USE procedure runs before the footing is formatted and presented", "observable": "yes", "restricts": "no"},
+  {"id": "suppressed-not-presented", "text": "a suppressed control footing is not presented", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_20_4-10", "test-digest": "b1aa9397a2aa4f2e", "shows": ["add", "use", "present", "reset"], "how": "read", "reader": "opus"},
+  {"test": "pb5894_crossfoot_in_definition_order_85", "test-digest": "1801676f03f89479", "shows": ["add", "use", "reset", "crossfoot-first"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_sum_counters_roll_forward_85", "test-digest": "cf0639c2a2e04e17", "shows": ["add", "use", "present", "reset", "use-before-format"], "how": "read", "reader": "opus"},
   {"test": "r85-nonprintable-footing-rolls-forward-and-resets", "test-digest": "f56bca1b0a008eda", "shows": ["add", "use", "reset", "nonprintable"], "how": "read", "reader": "opus"},
   {"test": "rw85-reset-at-a-control-with-no-footing", "test-digest": "b2c11a2f6aed2d8b", "shows": ["no-footing"], "how": "read", "reader": "opus"},
-  {"test": "rw85-suppressed-footing-is-reset", "test-digest": "d0f9dc71611cfba6", "shows": ["suppressed"], "how": "read", "reader": "opus"}]}
+  {"test": "rw85-suppressed-footing-is-reset", "test-digest": "4a8af20c277aa6bb", "shows": ["use", "suppressed", "suppressed-not-presented"], "how": "read", "reader": "opus"}]}

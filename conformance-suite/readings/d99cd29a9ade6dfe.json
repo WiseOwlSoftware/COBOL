@@ -1,9 +1,12 @@
 {"rule-digest": "d99cd29a9ade6dfe",
  "parts": [
   {"id": "read", "text": "47 for READ", "observable": "yes", "restricts": "no"},
-  {"id": "start", "text": "47 for START", "observable": "yes", "restricts": "no"}],
+  {"id": "start", "text": "47 for START", "observable": "yes", "restricts": "no"},
+  {"id": "i-o-mode", "text": "no 47 for READ and START in the I-O mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_6-7", "test-digest": "e915ca0a7191fac6", "shows": ["read"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_12_6-7-2", "test-digest": "208046d0ed28f721", "shows": ["read", "start"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12_9-1", "test-digest": "bb1537e7eeaa19a8", "shows": ["read"], "how": "read", "reader": "opus"},
+  {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["read", "start", "i-o-mode"], "how": "read", "reader": "opus"},
   {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["start"], "how": "read", "reader": "opus"},
   {"test": "read_start_open_mode_47", "test-digest": "6b5a56bfa946bc08", "shows": ["read", "start"], "how": "read", "reader": "opus"}]}

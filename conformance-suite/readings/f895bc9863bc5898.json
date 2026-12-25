@@ -1,7 +1,9 @@
 {"rule-digest": "f895bc9863bc5898",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "sum", "text": "consecutive + and - run left to right", "observable": "yes", "restricts": "no"},
+  {"id": "product", "text": "consecutive * and / run left to right", "observable": "yes", "restricts": "no"},
+  {"id": "power", "text": "consecutive ** run left to right", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb3538_chained_division_standard_decimal", "test-digest": "2b1d8702ee0516fc", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_arith_order_and_pairs_85", "test-digest": "fd58dfb4646bcb1c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb158_arith_precedence_spine", "test-digest": "c52bf6ade98582fe", "shows": ["sum", "product", "power"], "how": "read", "reader": "opus"},
+  {"test": "pb3538_chained_division_standard_decimal", "test-digest": "2b1d8702ee0516fc", "shows": ["product"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_arith_order_and_pairs_85", "test-digest": "fd58dfb4646bcb1c", "shows": ["sum", "product"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb395_goto_depending_incompatible
-*> rules: [GR-14.9.17.4-2, 2002-GR-14.8.16.3-2, 2014-GR-14.9.16.3-2]
+*> rules: [GR-14.9.17.4-2, 2002-GR-14.8.16.3-2, 2014-GR-14.9.16.3-2, 2002-SR-14.8.16.2-2, 2014-SR-14.9.16.2-2, SR-14.9.17.3-2]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

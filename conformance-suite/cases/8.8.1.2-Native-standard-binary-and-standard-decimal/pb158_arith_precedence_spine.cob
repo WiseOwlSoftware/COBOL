@@ -2,7 +2,7 @@
       *> id: pb158_arith_precedence_spine
       *> rules: [GR-8.8.1.2-1, GR-8.8.1.2-2, GR-8.8.1.2-3,
       *>    GR-8.8.1.2-4, 2014-GR-8.8.1.1-1,
-      *>    2014-GR-8.8.1.1-2, 2014-GR-8.8.1.1-3, 2014-SR-8.8.1.1-4]
+      *>    2014-GR-8.8.1.1-2, 2014-GR-8.8.1.1-3, 2014-SR-8.8.1.1-4, 2002-GR-8.8.1.1-3, 1985-GR-VI.6.2.3-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
@@ -29,6 +29,9 @@
       *> R6  2 + 3 * 4     = 14   ITS DISCRIMINATOR, SAME OPERANDS.
       *> R7  8 / 4 / 2     = 1    GR3 LEFT FOLD ON / : (8/4)/2.
       *>                          A RIGHT FOLD WOULD GIVE 4.
+      *> R13 9 - 4 - 2     = 3    GR3 LEFT FOLD ON + AND -: (9-4)-2.
+      *>                          A RIGHT FOLD WOULD GIVE 7.
+      *> R14 9 - 4 + 2     = 7    (9-4)+2. A RIGHT FOLD GIVES 3.
       *>
       *> R8/R9 ARE GR7's CONTRAST: "ARITHMETIC EXPRESSIONS ALLOW THE
       *> USER TO COMBINE ARITHMETIC OPERATIONS WITHOUT THE
@@ -94,4 +97,10 @@
            COMPUTE R = - -2
            MOVE R TO R-E
            DISPLAY "R12=" R-E
+           COMPUTE R = 9 - 4 - 2
+           MOVE R TO R-E
+           DISPLAY "R13=" R-E
+           COMPUTE R = 9 - 4 + 2
+           MOVE R TO R-E
+           DISPLAY "R14=" R-E
            STOP RUN.

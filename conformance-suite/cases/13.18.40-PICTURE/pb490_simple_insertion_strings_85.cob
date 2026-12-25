@@ -2,7 +2,7 @@
       *> id: pb490_simple_insertion_strings_85
       *> rules: [GR-13.18.40.4-7, GR-13.18.40.5-1, GR-13.18.40.5-2,
       *>    GR-13.18.40.5-3, GR-13.18.40.5-6, GR-13.18.40.5-7,
-      *>    1985-GR-VI.5.9.5-1]
+      *>    1985-GR-VI.5.9.5-1, 1985-GR-VI.5.9.5-7, 1985-GR-VI.5.9.5-8]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---
@@ -30,6 +30,8 @@
       *> BE12  ZZBZZ  <- 12, CO12 ZZ,ZZZ <- 12: the two that always worked, pinned here so the four
       *>       cannot part company again => "   12", "    12".
       *> ST12  **/**  <- 12: rule 7's other replacement character, the asterisk => "***12".
+      *> STB12 **B**  <- 12: the 'B' is embedded in the '*' string, so its position takes the asterisk
+      *>       => "***12" (a 'B' that inserts its space: "** 12"; under 'Z' the two look the same).
       *> SL00  ZZ/ZZ  <- 0, ST00 **/** <- 0: rule 7 b) - all the numeric character positions are
       *>       suppression symbols and the value is zero, so "all character positions of the item will
       *>       contain the character space" / "the character asterisk" => "     ", "*****".
@@ -57,6 +59,7 @@
        01 BE       PIC ZZBZZ.
        01 CO       PIC ZZ,ZZZ.
        01 ST       PIC **/**.
+       01 STB      PIC **B**.
        01 LD0      PIC 0ZZ9.
        01 LDS      PIC /ZZ9.
        01 LDC      PIC ,ZZ9.
@@ -69,6 +72,8 @@
            MOVE 12 TO SL ZE BE CO ST
            DISPLAY "SL12=[" SL "] ZE12=[" ZE "] BE12=[" BE "]"
            DISPLAY "CO12=[" CO "] ST12=[" ST "]"
+           MOVE 12 TO STB
+           DISPLAY "STB12=[" STB "]"
            MOVE 0 TO SL ST
            DISPLAY "SL00=[" SL "] ST00=[" ST "]"
            MOVE 1 TO LD0 LDS LDC

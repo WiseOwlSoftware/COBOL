@@ -2,9 +2,12 @@
  "parts": [
   {"id": "name", "text": "the exception-name is an exception-name", "observable": "yes", "restricts": "no"},
   {"id": "category", "text": "its category, as the Cat column gives it", "observable": "yes", "restricts": "no"},
-  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
+  {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
+  {"id": "linage", "text": "the linage references differ", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the file status references differ", "observable": "yes", "restricts": "no"},
+  {"id": "relative-key", "text": "the relative key references differ", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_13_1_6-T13_26", "test-digest": "8f19e0737b8aed33", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
-  {"test": "ec_external_data_mismatch", "test-digest": "cdccfc4ca410dd99", "shows": ["name", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "suite23_ec_external_data_mismatch_is_fatal", "test-digest": "0bfaeb95f28e9233", "shows": ["name", "category", "condition"], "how": "read", "reader": "sonnet"},
-  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_6_13_1_6-T13_26", "test-digest": "8f19e0737b8aed33", "shows": ["name", "category"], "how": "read", "reader": "opus"},
+  {"test": "ec_external_data_mismatch", "test-digest": "ddf72673ae725171", "shows": ["name", "condition", "linage", "relative-key"], "how": "read", "reader": "opus"},
+  {"test": "suite23_ec_external_data_mismatch_is_fatal", "test-digest": "0bfaeb95f28e9233", "shows": ["name", "category", "condition", "status"], "how": "read", "reader": "opus"},
+  {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

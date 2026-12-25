@@ -1,12 +1,14 @@
 {"rule-digest": "ba33f08f620a2541",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
-  {"id": "as-name", "text": "the name given by AS literal-1 is the externalized name that shall not be repeated", "observable": "yes", "restricts": "yes"}],
+  {"id": "as-name", "text": "the name given by AS literal-1 is the externalized name that shall not be repeated", "observable": "yes", "restricts": "yes"},
+  {"id": "other-source-element", "text": "In the same source element: another source element may repeat the name", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_20_2-2", "test-digest": "ea531c67813d3f58", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_22_3-2", "test-digest": "b317421222413e09", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-external-name-twice", "test-digest": "368ed3307a5f283f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "c13d-external-name-twice-control", "test-digest": "103c095381e9acbc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "external_names_of_basic_letters", "test-digest": "f8a7a5d5d2c4dc03", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb511-externalized-name-not-unique", "test-digest": "a21e16fb8e5b58fe", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb511-externalized-name-not-unique-control", "test-digest": "fd90a91a072c19e3", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["other-source-element"], "how": "read", "reader": "opus"},
+  {"test": "pb511-externalized-name-not-unique", "test-digest": "1cb882be2a692569", "shows": ["rule", "as-name"], "how": "read", "reader": "opus"},
+  {"test": "pb511-externalized-name-not-unique-control", "test-digest": "6b5ad77eaae3f2d0", "shows": [], "how": "read", "reader": "opus"}]}

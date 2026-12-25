@@ -1,7 +1,9 @@
 {"rule-digest": "49ff1fae35edb010",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "replaces", "text": "the variable is set to the value of the operand though it had another", "observable": "yes", "restricts": "no"},
+  {"id": "undeclared", "text": "unconditionally: a variable not declared before is set too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-7_3_11_4-3", "test-digest": "4c4d57b40c1777e3", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c06_define_override_rebinds", "test-digest": "69b0c72f5c4e8502", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5575-ct-arith-32-digit-truncation", "test-digest": "2ce84619bb015f4a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-7_3_11_4-3", "test-digest": "4c4d57b40c1777e3", "shows": ["replaces"], "how": "read", "reader": "opus"},
+  {"test": "l1c06_define_override_rebinds", "test-digest": "69b0c72f5c4e8502", "shows": ["replaces"], "how": "read", "reader": "opus"},
+  {"test": "pb1367_define_general_format_alternatives", "test-digest": "67e9f57d77b6e45f", "shows": ["replaces", "undeclared"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-ct-arith-32-digit-truncation", "test-digest": "2ce84619bb015f4a", "shows": ["replaces"], "how": "read", "reader": "opus"}]}

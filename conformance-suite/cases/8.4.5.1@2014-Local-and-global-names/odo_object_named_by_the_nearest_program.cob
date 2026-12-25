@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: odo_object_named_by_the_nearest_program
-      *> rules: [2014-GR-8.4.4-p5, 2014-GR-8.4.5.1-3]
-      *> accept: [2014]
+      *> rules: [2014-GR-8.4.4-p5, 2014-GR-8.4.5.1-3, GR-8.4.5-p5]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> §2014:8.4.4: the rules that find the item a name stands for

@@ -1,18 +1,18 @@
       *>--- conformance-case
       *> id: 2014-SR-13_14_2-2
-      *> rules: [2014-SR-13.14.2-2]
-      *> accept: [2014]
+      *> rules: [2002-SR-13.12.2-2, 2014-SR-13.14.2-2, SR-13.14.3-2]
+      *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.14.2 SR2 (Report description entry). An output test:
-      *> the program must translate and run at 2014 and DISPLAY exactly
-      *> the lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r10 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.14.2 SR2 (§2002:13.12.2 SR2, §2023:13.14.3 SR2): "The
+      *> clauses that follow report-name-1 may appear in any order."
+      *> The four clauses stand in the reverse of the order in which
+      *> the format prints them: PAGE, CONTROL, CODE, GLOBAL. The
+      *> report runs, and its page is page 1. Fails if one of the
+      *> clauses has a fixed place.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. P.
+       PROGRAM-ID. RDREV.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.

@@ -1,6 +1,7 @@
 {"rule-digest": "66c3efa5632ab1ab",
  "parts": [
   {"id": "basic", "text": "the digits 0030-0039 in words", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "the digits of the other scripts", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.2.1 GR4a", "quote": "if it exists in the implementor-defined compile-time coded character set"}],
+  {"id": "extended", "text": "the first and the last digit of each of the 14 further ranges in words", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "basic_digits_hyphen_and_underscore_in_words", "test-digest": "a0fb0baea6e1295a", "shows": ["basic"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-C_2_1-T1_25", "test-digest": "013ae5fa08203143", "shows": ["extended"], "how": "read", "reader": "opus"},
+  {"test": "basic_digits_hyphen_and_underscore_in_words", "test-digest": "a0fb0baea6e1295a", "shows": ["basic"], "how": "read", "reader": "opus"}]}

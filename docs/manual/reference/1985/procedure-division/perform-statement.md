@@ -345,7 +345,7 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-92 conformance-suite test(s) name a rule of this entry in their header:
+108 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by-control`
@@ -369,6 +369,7 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-by-control`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-from`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-from-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-alphanumeric-identifier`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier-control`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-varying-alphanumeric-identifier`
@@ -379,6 +380,8 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
 - `conformance-suite/cases/14.9.28-PERFORM/perform-range-across-declarative-sections`
 - `conformance-suite/cases/14.9.28-PERFORM/perform-range-across-declarative-sections-control`
+- `conformance-suite/cases/14.9.28-PERFORM/perform-thru-paragraph-of-contained-program`
+- `conformance-suite/cases/14.9.28-PERFORM/perform-thru-paragraph-of-contained-program-control`
 - `conformance-suite/cases/14.9.28-PERFORM/perform_operands_numeric_elementary`
 - `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-by-nonnumeric`
 - `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-by-zero`
@@ -408,8 +411,11 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-end-perform-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-statement`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-statement-control`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-paragraph-of-separate-program`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-paragraph-of-separate-program-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform-control`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-varying-by-alphanumeric-85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-after-with-index-names`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-in-line-without-statement`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-into-another-independent-segment`
@@ -420,10 +426,13 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paragraph-of-containing-program-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-paths-to-an-exit-paragraph`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-procedure-name-with-end-perform`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-procedure-name-with-end-perform-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-excluded-or-overlapping`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-into-declaratives`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-of-two-independent-segments`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-of-two-independent-segments-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-out-of-declaratives`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-over-a-fixed-and-its-own-segment`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-over-two-declarative-sections`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-range-with-a-declarative`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-varying-from-index-by-literal`
@@ -438,5 +447,12 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_l1_perform_test_before_default`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_l1_perform_thru_through_equivalent`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/w85_pb440_perform_range_composition`
+- `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/1985-GR-VI_6_22_4-10`
+- `conformance-suite/cases/X.1.3@1985-LANGUAGE-CONCEPTS/1985-SR-X_1_3_8-3`
 - `conformance-suite/cases/X.5.4@1985-EXIT-PROGRAM-STATEMENT/1985-GR-X_5_4_4-2`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-1`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-1-control`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_1-control`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p1-use-85`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p2-use-85`
 <!-- /generated:proven-by -->

@@ -1,7 +1,10 @@
 {"rule-digest": "2a29bc7ea75290c4",
  "parts": [
   {"id": "type", "text": "an alphanumeric character string", "observable": "yes", "restricts": "no"},
-  {"id": "io", "text": "the I-O status and file-name of the connector of the last exception status", "observable": "yes", "restricts": "no"}],
+  {"id": "io", "text": "the I-O status and file-name of the connector of the last exception status", "observable": "yes", "restricts": "no"},
+  {"id": "none", "text": "no file connector is associated: no file-name", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "of several exception statuses the last decides", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_23-p1", "test-digest": "6b0d958b0c65c2cd", "shows": ["io"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_23-p2", "test-digest": "c77f260a678761fc", "shows": ["type"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_23-p1", "test-digest": "6b0d958b0c65c2cd", "shows": ["io"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_23-p2", "test-digest": "c77f260a678761fc", "shows": ["type", "none"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_23_2-1-2", "test-digest": "76b08dddbf4a74db", "shows": ["io", "none", "last"], "how": "read", "reader": "opus"}]}

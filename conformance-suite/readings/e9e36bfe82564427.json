@@ -5,7 +5,11 @@
   {"id": "headings", "text": "a.3 the headings from major to minor, from the level of the break only", "observable": "yes", "restricts": "no"},
   {"id": "no-break", "text": "without a break no footing and no heading", "observable": "yes", "restricts": "no"},
   {"id": "data-name", "text": "b. GENERATE data-name: then the detail group is processed", "observable": "yes", "restricts": "no"},
-  {"id": "report-name", "text": "b. GENERATE report-name: the same groups, and no detail group is presented", "observable": "yes", "restricts": "no"}],
+  {"id": "report-name", "text": "b. GENERATE report-name: the same groups, and no detail group is presented", "observable": "yes", "restricts": "no"},
+  {"id": "use-procedure", "text": "a.1 the USE procedures of the control footings see the prior values", "observable": "yes", "restricts": "no"},
+  {"id": "equality", "text": "a. the control values are compared as in a relation condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_4_3_4-6", "test-digest": "a8f75258bf382a45", "shows": ["prior", "footings", "headings", "data-name"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf35_02", "test-digest": "4eba5bcee78ba562", "shows": ["prior", "footings", "headings", "no-break", "data-name", "use-procedure"], "how": "read", "reader": "opus"},
+  {"test": "pb1131_control_break_collating_85", "test-digest": "2644d4549b78b601", "shows": ["equality"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": ["prior", "no-break", "data-name", "report-name"], "how": "read", "reader": "opus"}]}

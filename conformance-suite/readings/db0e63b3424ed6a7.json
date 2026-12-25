@@ -1,7 +1,8 @@
 {"rule-digest": "db0e63b3424ed6a7",
  "parts": [
   {"id": "direct", "text": "initial at the first call after a CALL of an initial program that directly contains it", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "or indirectly contains it", "observable": "yes", "restricts": "no"}],
+  {"id": "indirect", "text": "or indirectly contains it", "observable": "yes", "restricts": "no"},
+  {"id": "first-only", "text": "only the first call after it: the next call finds the last-used state", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1c15_initial_container_resets_nested", "test-digest": "6ce96319ff0499f5", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
-  {"test": "l1c21_initial_program_state", "test-digest": "ab133495350e0098", "shows": ["direct"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c21_initial_program_state", "test-digest": "a2b3499d6e6847ea", "shows": ["direct", "first-only"], "how": "read", "reader": "opus"}]}

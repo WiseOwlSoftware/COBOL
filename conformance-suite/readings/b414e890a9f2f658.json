@@ -1,6 +1,9 @@
 {"rule-digest": "b414e890a9f2f658",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "unreferenced", "text": "a definition in a type declaration whose type-name no TYPE clause references does not count: the name needs no qualification", "observable": "yes", "restricts": "no"},
+  {"id": "referenced", "text": "a definition in a type declaration whose type-name a TYPE clause of the source unit references does count: the name shall be qualified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_1-4-legal", "test-digest": "7c2ba187b13146d5", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "SR-8_4_2_2_1-4", "test-digest": "97b8b07beee59b86", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_1_1-4-legal", "test-digest": "7c2ba187b13146d5", "shows": ["unreferenced"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_2_2_1-4", "test-digest": "97b8b07beee59b86", "shows": ["unreferenced"], "how": "read", "reader": "opus"},
+  {"test": "pb1476-type-member-lapse", "test-digest": "eaee499825b69f11", "shows": ["referenced"], "how": "read", "reader": "opus"},
+  {"test": "pb1476-type-member-lapse-control", "test-digest": "0bdfeafecd8ae851", "shows": ["unreferenced"], "how": "read", "reader": "opus"}]}

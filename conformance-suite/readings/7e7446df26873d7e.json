@@ -1,5 +1,7 @@
 {"rule-digest": "7e7446df26873d7e",
  "parts": [
-  {"id": "rule", "text": "a reference to a name is to the object which that program describes, even when it is a different type of user-defined word", "observable": "yes", "restricts": "no"}],
+  {"id": "same-type", "text": "identical words of the same type: a reference is to the object the program itself describes", "observable": "yes", "restricts": "no"},
+  {"id": "other-type", "text": "the same when the word is a different type of user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-X_1_3_8-p1", "test-digest": "1d4f623218d8607c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-X_1_3_8-p1", "test-digest": "1d4f623218d8607c", "shows": ["other-type"], "how": "read", "reader": "opus"},
+  {"test": "e85-global-names-of-the-outermost-program", "test-digest": "fe7d650061f241e5", "shows": ["same-type"], "how": "read", "reader": "opus"}]}

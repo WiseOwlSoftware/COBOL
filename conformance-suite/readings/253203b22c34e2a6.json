@@ -1,7 +1,13 @@
 {"rule-digest": "253203b22c34e2a6",
  "parts": [
   {"id": "organization", "text": "sequential organization", "observable": "yes", "restricts": "yes"},
-  {"id": "access", "text": "sequential access mode", "observable": "yes", "restricts": "yes"}],
+  {"id": "access", "text": "sequential access mode", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "the MULTIPLE phrase for a file with neither is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-12_3_4_8_2-1", "test-digest": "94b466d15b166954", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_9_3-2", "test-digest": "648b0f73ead843b6", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c17-lock-multiple-access-sequential", "test-digest": "47b74ae3105de5f0", "shows": ["access"], "how": "read", "reader": "opus"},
-  {"test": "lock-mode-multiple-sequential", "test-digest": "04931fe6d8b88dcb", "shows": ["organization"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c17-lock-multiple-access-sequential-control", "test-digest": "5d5a434d444795dc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "lock-mode-multiple-sequential", "test-digest": "04931fe6d8b88dcb", "shows": ["organization"], "how": "read", "reader": "opus"},
+  {"test": "lock-mode-multiple-sequential-control", "test-digest": "2626aa6bebe25e1a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3794_multiple_data_item_lock_on_multiple", "test-digest": "956463338b401f72", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

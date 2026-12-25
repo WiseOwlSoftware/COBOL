@@ -1,6 +1,6 @@
 {"rule-digest": "89591576267e36e1",
  "parts": [
-  {"id": "rule", "text": "implicit FILLER positions are counted", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "implicit FILLER positions that every implementation has (after a bit item) are counted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_39_3-5", "test-digest": "2ec1881848c66c33", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "lengths_of_boolean_items_and_implicit_filler", "test-digest": "4afb157355d0798a", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_39_3-5", "test-digest": "2ec1881848c66c33", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "lengths_of_boolean_items_and_implicit_filler", "test-digest": "4afb157355d0798a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

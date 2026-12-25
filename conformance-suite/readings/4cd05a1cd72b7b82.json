@@ -1,5 +1,11 @@
 {"rule-digest": "4cd05a1cd72b7b82",
  "parts": [
-  {"id": "rule", "text": "with GLOBAL, LINE-COUNTER and PAGE-COUNTER are global names", "observable": "yes", "restricts": "no"}],
+  {"id": "page-counter", "text": "with GLOBAL, PAGE-COUNTER is a global name", "observable": "yes", "restricts": "no"},
+  {"id": "line-counter", "text": "with GLOBAL, LINE-COUNTER is a global name", "observable": "yes", "restricts": "no"},
+  {"id": "line-counter-not-global", "text": "without GLOBAL, LINE-COUNTER is no name of a contained program", "observable": "yes", "restricts": "yes"},
+  {"id": "page-counter-not-global", "text": "without GLOBAL, PAGE-COUNTER is no name of a contained program", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7033_global_report_scope_85", "test-digest": "42e34615b3538e8d", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c27_global_report_counters", "test-digest": "56dfa573b1a7b979", "shows": ["page-counter", "line-counter"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_global_report_scope_85", "test-digest": "42e34615b3538e8d", "shows": ["page-counter"], "how": "read", "reader": "opus"},
+  {"test": "pb8151-line-counter-of-a-containers-local-report", "test-digest": "548dbf5e5ded340f", "shows": ["line-counter-not-global"], "how": "read", "reader": "opus"},
+  {"test": "pb8151-page-counter-of-a-containers-local-report", "test-digest": "d03af549ec2b1c3a", "shows": ["page-counter-not-global"], "how": "read", "reader": "opus"}]}

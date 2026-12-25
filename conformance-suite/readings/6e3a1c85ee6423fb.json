@@ -1,9 +1,11 @@
 {"rule-digest": "6e3a1c85ee6423fb",
  "parts": [
-  {"id": "as-literal", "text": "the content of the literal of the AS phrase is the externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "units", "text": "the literal of the AS phrase of a program, function, class, interface or method is the externalized name", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "so is that of the AS phrase of an EXTERNAL clause, for a record and for a file", "observable": "yes", "restricts": "no"},
   {"id": "mapping", "text": "the formation and mapping of these names", "observable": "implementor", "restricts": "no", "clause": "§2023:8.3.2.2", "quote": "The implementor defines the formation and mapping rules of these names."}],
  "pairs": [
-  {"test": "SR-8_3_2_2-L3_1", "test-digest": "af2a78a920be27b1", "shows": ["as-literal"], "how": "read", "reader": "opus"},
-  {"test": "class_and_interface_by_externalized_name", "test-digest": "019ab47ae6237163", "shows": ["as-literal"], "how": "read", "reader": "opus"},
-  {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": ["as-literal"], "how": "read", "reader": "opus"},
-  {"test": "pb303_as_module_name_and_invoke", "test-digest": "9efc226a24cbd8e6", "shows": ["as-literal"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-8_3_2_2-L3_1", "test-digest": "af2a78a920be27b1", "shows": ["units"], "how": "read", "reader": "opus"},
+  {"test": "class_and_interface_by_externalized_name", "test-digest": "019ab47ae6237163", "shows": ["units"], "how": "read", "reader": "opus"},
+  {"test": "pb303_as_externalized_name", "test-digest": "76e20ebd04adb469", "shows": ["units"], "how": "read", "reader": "opus"},
+  {"test": "pb303_as_module_name_and_invoke", "test-digest": "9efc226a24cbd8e6", "shows": ["units"], "how": "read", "reader": "opus"},
+  {"test": "pb7730_external_record_two_data_names", "test-digest": "ae21e47b7edaf1bc", "shows": ["external"], "how": "read", "reader": "opus"}]}

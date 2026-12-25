@@ -7,7 +7,7 @@
   {"id": "space", "text": "The last nonblank character of each line is treated as if it were followed by a space", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-6_3_1-p1", "test-digest": "9c0e14b85a0f64d1", "shows": ["statement", "space"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-6_3_2-p1", "test-digest": "ecd49e2a4a15da60", "shows": ["statement", "space"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-6_3_2-p1", "test-digest": "ecd49e2a4a15da60", "shows": ["statement"], "how": "read", "reader": "opus"},
   {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1493_floating_comment_free", "test-digest": "883872c9cf6892ae", "shows": ["entry", "clause-phrase", "space"], "how": "read", "reader": "opus"},
-  {"test": "pseudo_text_on_successive_free_form_lines", "test-digest": "100d447be030129a", "shows": ["statement", "pseudo-text", "space"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1493_floating_comment_free", "test-digest": "883872c9cf6892ae", "shows": ["entry", "clause-phrase"], "how": "read", "reader": "opus"},
+  {"test": "pseudo_text_on_successive_free_form_lines", "test-digest": "100d447be030129a", "shows": ["statement", "pseudo-text"], "how": "read", "reader": "opus"}]}

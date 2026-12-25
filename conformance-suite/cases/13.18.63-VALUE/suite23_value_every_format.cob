@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite23_value_every_format
       *> rules: [FMT-13.18.63.2, 2014-FMT-13.18.63.1,
-      *>    2002-FMT-13.16.61.1]
+      *>    2002-FMT-13.16.61.1, 2002-SR-13.16.61.2-7, 2014-SR-13.18.63.2-7]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11, A.4.14]
       *> source-format: fixed
@@ -12,8 +12,9 @@
       *> with TO; VALUE IS. 3: VALUES ARE with a literal and a THRU
       *> range, IN alphabet-name-1, WHEN SET TO FALSE IS; VALUE with
       *> THROUGH, no IN, FALSE alone. 4: VALUES ARE with three
-      *> literals, VALUE. 5: VALUES with a literal and a range, ARE
-      *> VALID; VALUE, IS INVALID, WHEN; the range IN an alphabet is
+      *> literals, VALUE IS, VALUE. 5: VALUES with a literal and a
+      *> range, ARE VALID; VALUE, IS INVALID, WHEN; the range IN an
+      *> alphabet is
       *> in suite23_content_validation_range_in_alphabet.
       *> T1 is a b, then x x (§2023:13.18.63.4 GR12, GR13).
       *> REV orders C B A before the rest: "B" is in the range C to A.
@@ -78,6 +79,7 @@
        01  D TYPE DETAIL LINE PLUS 1.
            03  COLUMN 1 PIC X OCCURS 3 TIMES STEP 2
                VALUES ARE "p" "q" "r".
+           03  COLUMN 7 PIC X VALUE IS "t".
            03  COLUMN 8 PIC X VALUE "s".
        PROCEDURE DIVISION.
        MAIN-P.

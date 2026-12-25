@@ -3,7 +3,7 @@
       *> rules: [2002-GR-14.8.26.3-23, 2014-GR-14.9.26.3-23,
       *>    GR-14.9.27.4-24, 2002-FMT-14.8.26.1]
       *> accept: {from: 2002}
-      *> requires: [A.4.7, A.4.12]
+      *> requires: [A.3-32, A.4.7, A.4.12]
       *> source-format: fixed
       *>---
       *> §2002:14.8.26.3 GR23: "The RETRY phrase is used to control
@@ -22,7 +22,10 @@
       *> the same status. How long the attempts take is not looked
       *> at: the interval between them, and the greatest number of
       *> seconds that has a meaning, which may be zero, are the
-      *> implementor's (GR1, GR2). The later texts have the same
+      *> implementor's (GR1, GR2).
+      *> FA then lets the others only read: the open mode decides, so
+      *> FB opens for INPUT, and with I-O it ends in the same 61.
+      *> The later texts have the same
       *> rules: §2014:14.9.26.3 GR23, §2023:14.9.27.4 GR24, and
       *> §2014:14.7.8.2, §2023:14.7.9.3 for the phrase.
        IDENTIFICATION DIVISION.
@@ -83,5 +86,14 @@
            OPEN INPUT SHARING WITH ALL OTHER RETRY 2 TIMES FB
            DISPLAY "RETRY 5 SECONDS"
            OPEN INPUT SHARING WITH ALL OTHER RETRY FOR 5 SECONDS FB
+           CLOSE FA
+           OPEN INPUT SHARING WITH READ ONLY FA
+           DISPLAY "HELD FOR READING " FA-ST
+           DISPLAY "OPEN MODE INPUT"
+           OPEN INPUT SHARING WITH ALL OTHER RETRY 2 TIMES FB
+           DISPLAY "SHARED FILE " FB-ST
+           CLOSE FB
+           DISPLAY "OPEN MODE I-O"
+           OPEN I-O SHARING WITH ALL OTHER RETRY 2 TIMES FB
            CLOSE FA
            STOP RUN.

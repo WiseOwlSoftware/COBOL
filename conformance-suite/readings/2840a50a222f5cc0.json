@@ -1,8 +1,10 @@
 {"rule-digest": "2840a50a222f5cc0",
  "parts": [
-  {"id": "least", "text": "the value is the position of the least argument", "observable": "yes", "restricts": "no"}],
+  {"id": "least", "text": "the value is the position of the least argument", "observable": "yes", "restricts": "no"},
+  {"id": "not-first", "text": "the same, the least argument not being the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_59_3-1", "test-digest": "e59406fd3c07db0c", "shows": ["least"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-ord-min-class-and-position", "test-digest": "0bb6a5414b0fa99c", "shows": ["least"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["least"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["least"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_59_3-1", "test-digest": "e59406fd3c07db0c", "shows": ["least", "not-first"], "how": "read", "reader": "opus"},
+  {"test": "classes_of_arguments_of_max_and_ord_functions", "test-digest": "75fb24b175191f03", "shows": ["least", "not-first"], "how": "read", "reader": "opus"},
+  {"test": "g2-ord-min-class-and-position", "test-digest": "0bb6a5414b0fa99c", "shows": ["least", "not-first"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["least"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["least", "not-first"], "how": "read", "reader": "opus"}]}

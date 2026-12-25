@@ -3,10 +3,12 @@
   {"id": "definition", "text": "a) the details of a definition earlier in the group", "observable": "yes", "restricts": "no"},
   {"id": "prototype", "text": "b) the details of a prototype definition in the group; the program called has its externalized name", "observable": "yes", "restricts": "no"},
   {"id": "scope", "text": "usable throughout the scope, in contained programs too", "observable": "yes", "restricts": "no"},
-  {"id": "external", "text": "c) the details come from the external repository", "observable": "yes", "restricts": "no"}],
+  {"id": "external", "text": "c) the details come from the external repository", "observable": "yes", "restricts": "no"},
+  {"id": "repository-ignored", "text": "differing details in the external repository are ignored", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-12_3_8_4-10", "test-digest": "f3d3b2e7f1ff779d", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "pb237_program_prototype", "test-digest": "c0eed1360630ce32", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "pb894_program_prototype_2002", "test-digest": "898375b2a734f86d", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "repository_details_of_a_program_ignored", "test-digest": "428a54b2277e1f79", "shows": ["definition", "prototype", "repository-ignored"], "how": "read", "reader": "opus"},
   {"test": "repository_names_in_a_contained_program", "test-digest": "5f8a58747a516d2b", "shows": ["definition", "scope"], "how": "read", "reader": "opus"},
   {"test": "repository_signature_of_prototype_and_definition", "test-digest": "69ef4e08aba1aff6", "shows": ["external"], "how": "read", "reader": "opus"}]}

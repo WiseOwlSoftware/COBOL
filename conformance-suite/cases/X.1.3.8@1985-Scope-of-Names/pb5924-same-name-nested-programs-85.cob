@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5924-same-name-nested-programs-85
-      *> rules: [1985-SR-X.1.3.8.1-p1]
+      *> rules: [1985-SR-X.1.3.8.1-p1, 1985-SR-X.3.1.3-2]
       *> accept: [85]
       *> source-format: fixed
       *>---

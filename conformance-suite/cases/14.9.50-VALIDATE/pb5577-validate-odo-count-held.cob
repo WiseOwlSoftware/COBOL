@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5577-validate-odo-count-held
       *> rules: [GR-14.9.50.4-7, 2014-GR-14.9.46.3-7,
-      *>    2002-GR-14.8.46.3-7]
+      *>    2002-GR-14.8.46.3-7, 2014-GR-14.9.46.3-4, GR-14.9.50.4-4]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
@@ -14,7 +14,11 @@
       *>   - REC: N-IN is 2 when stage one meets CELL, so MOVE "41234"
       *>     left REC "412" and CELL has 2 occurrences. Stage two moves
       *>     HDR (4) into N-IN before it reaches CELL, and still
-      *>     distributes 2 occurrences: OUT-G 12000, N-IN 4.
+      *>     distributes 2 occurrences: OUT-G 12999, N-IN 4.
+      *>     §2023:14.9.50.4 GR4: each stage is executed for all the
+      *>     elements before the next one. A compiler that distributes
+      *>     HDR before it checks CELL has the count 4 and stores
+      *>     something in occurrences 3 and 4 of OUT-T too.
       *>   - REC2: GRP's PRESENT WHEN is false, so stage one never meets
       *>     D's OCCURS clause and M-IN (9, past D's maximum 5) is never
       *>     evaluated: no EC-BOUND-ODO, nothing distributed (OUT-D 0).
@@ -41,7 +45,7 @@
        PROCEDURE DIVISION.
        MAIN-PARA.
            MOVE "41234" TO REC
-           MOVE ZEROS TO OUT-G
+           MOVE ALL "9" TO OUT-G
            VALIDATE REC
            MOVE N-IN TO N-IN-E
            DISPLAY "N-IN " N-IN-E " OUT-G " OUT-G

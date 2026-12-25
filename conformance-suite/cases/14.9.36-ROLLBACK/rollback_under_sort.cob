@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: rollback_under_sort
-      *> rules: [GR-14.9.36.4-2, GR-9.1.18.7-p2]
+      *> rules: [GR-14.9.36.4-2, GR-9.1.18.7-p2, RV-15.32.3-3]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.3-46, A.4.3]
       *> source-format: fixed
@@ -15,8 +15,9 @@
       *> outside its range.
       *> W is A at the COMMIT and B at the ROLLBACK. The declarative
       *> shows the condition and that W is not restored, and ends the
-      *> run.
-       >>TURN EC-FLOW-ROLLBACK CHECKING ON
+      *> run. ROLLBACK is the statement that caused the condition, by
+      *> its name in Table 12 (§2023:15.32.3 RV3).
+       >>TURN EC-FLOW-ROLLBACK CHECKING ON WITH LOCATION
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RBSORT.
        ENVIRONMENT DIVISION.
@@ -33,6 +34,7 @@
        FD G.
        01 GR PIC X.
        WORKING-STORAGE SECTION.
+       01 STM PIC X(31).
        01 W PIC X VALUE "A".
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -40,6 +42,8 @@
            USE AFTER EXCEPTION CONDITION EC-FLOW-ROLLBACK.
        U-P.
            DISPLAY FUNCTION EXCEPTION-STATUS
+           MOVE FUNCTION EXCEPTION-STATEMENT TO STM
+           DISPLAY STM
            DISPLAY "W " W
            STOP RUN.
        END DECLARATIVES.

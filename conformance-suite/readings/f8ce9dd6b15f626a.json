@@ -3,7 +3,9 @@
   {"id": "s00", "text": "00, successful with no further information", "observable": "yes", "restricts": "no"},
   {"id": "s04", "text": "04, a READ of a record whose length does not conform to the fixed file attributes", "observable": "yes", "restricts": "no"},
   {"id": "s05", "text": "05, OPEN of an optional file that is not present", "observable": "yes", "restricts": "no"},
-  {"id": "created", "text": "with I-O or extend the file has been created", "observable": "yes", "restricts": "no"}],
+  {"id": "created-i-o", "text": "with I-O the file has been created", "observable": "yes", "restricts": "no"},
+  {"id": "created-extend", "text": "with extend the file has been created", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf18_04", "test-digest": "0e97ee6a5bdf14b7", "shows": ["s00", "s05", "created"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf18_04", "test-digest": "0e97ee6a5bdf14b7", "shows": ["s00", "s05", "created-i-o"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf19_02-use-85", "test-digest": "cb37616f00d92308", "shows": ["s00", "s05", "created-i-o", "created-extend"], "how": "read", "reader": "opus"},
   {"test": "suite85_length_conflict_relative", "test-digest": "1ee26db7a6de6269", "shows": ["s04"], "how": "read", "reader": "opus"}]}

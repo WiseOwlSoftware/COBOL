@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1384-directive-within-replace
-      *> rules: [SR-7.3.3-8, 2014-SR-7.3.2-8]
+      *> rules: [SR-7.3.3-8, 2014-SR-7.3.2-8, 2002-SR-7.2.2-8]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: replace_after_a_space_without_a_directive
       *> source-format: fixed

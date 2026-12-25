@@ -4,6 +4,7 @@ NOMATCH EC-OO-METHOD
 D2 interface
  bound TI
 NOMATCH EC-OO-METHOD                   
+NOMATCH EC-OO-METHOD                   
 D3 class
  bound TK
 NOMATCH EC-OO-METHOD                   

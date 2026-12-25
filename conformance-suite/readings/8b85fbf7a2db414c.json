@@ -1,7 +1,15 @@
 {"rule-digest": "8b85fbf7a2db414c",
  "parts": [
-  {"id": "min", "text": "shall be greater than zero", "observable": "yes", "restricts": "yes"},
-  {"id": "max", "text": "less than or equal to 160", "observable": "yes", "restricts": "yes"}],
+  {"id": "min", "text": "format 1: shall be greater than zero", "observable": "yes", "restricts": "yes"},
+  {"id": "max", "text": "format 1: less than or equal to 160", "observable": "yes", "restricts": "yes"},
+  {"id": "min-format-2", "text": "format 2: shall be greater than zero", "observable": "yes", "restricts": "yes"},
+  {"id": "max-format-2", "text": "format 2: less than or equal to 160 national character positions", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_2_4_2-1", "test-digest": "dcc1f0a664cd3526", "shows": ["min"], "how": "read", "reader": "opus"},
-  {"test": "national-literal-of-161-positions", "test-digest": "80a146853f98e9ec", "shows": ["max"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_3_1_2_4_2-1-control", "test-digest": "cd83b12641cad2ae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-national-literal-160-positions", "test-digest": "ddb0fc47fb55fc26", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-national-literal-161-positions", "test-digest": "a0e996d96e5e0d77", "shows": ["max-format-2"], "how": "read", "reader": "opus"},
+  {"test": "g2002-hex-national-literal-zero-length", "test-digest": "9a24462bdb400339", "shows": ["min-format-2"], "how": "read", "reader": "opus"},
+  {"test": "g2002_national_literal_forms", "test-digest": "f3244335d122b21c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "national-literal-of-161-positions", "test-digest": "80a146853f98e9ec", "shows": ["max"], "how": "read", "reader": "opus"},
+  {"test": "national-literal-of-161-positions-control", "test-digest": "392012c8f56c5c60", "shows": [], "how": "read", "reader": "opus"}]}

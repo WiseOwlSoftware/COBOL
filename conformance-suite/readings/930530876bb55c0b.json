@@ -6,7 +6,8 @@
   {"id": "final", "text": "FINAL shall be an operand of the CONTROL clause of the current report description", "observable": "yes", "restricts": "yes"},
   {"id": "literal-position", "text": "leftmost-position shall be an integer literal", "observable": "yes", "restricts": "yes"},
   {"id": "literal-length", "text": "length shall be an integer literal", "observable": "yes", "restricts": "yes"},
-  {"id": "lower", "text": "If the current report group is a control footing, its level of control shall be a lower level than that of data-name-3", "observable": "yes", "restricts": "yes"}],
+  {"id": "lower", "text": "If the current report group is a control footing, its level of control shall be a lower level than that of data-name-3", "observable": "yes", "restricts": "yes"},
+  {"id": "not-a-control-footing", "text": "RESET in a group that is not a control footing", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "c13n2-sum-reset-final-not-a-control", "test-digest": "82b121820c8c0b57", "shows": ["final"], "how": "read", "reader": "opus"},
   {"test": "c13n2-sum-reset-final-not-a-control-ok", "test-digest": "03d1a8c3f531d2c8", "shows": [], "how": "read", "reader": "opus"},
@@ -22,4 +23,5 @@
   {"test": "pb5079-reset-own-control", "test-digest": "28e1aaf047a37bb7", "shows": ["lower"], "how": "read", "reader": "opus"},
   {"test": "pb5423_reset_on_qualified_control", "test-digest": "98a4757148f1d65b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9183_reset_on_final_in_the_final_footing", "test-digest": "38fc247d58b95a26", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "sum-reset-refmod-length-not-literal", "test-digest": "1a8b0b07a2a5f774", "shows": ["literal-length"], "how": "read", "reader": "opus"}]}
+  {"test": "sum-reset-refmod-length-not-literal", "test-digest": "1a8b0b07a2a5f774", "shows": ["literal-length"], "how": "read", "reader": "opus"},
+  {"test": "sum_counter_set_to_zero_and_reset", "test-digest": "fd7cea1dc4e325e4", "shows": ["not-a-control-footing"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,8 @@
       *> id: pb1270-page-footing-above-footing-plus-1
       *> rules: [GR-13.18.57.4-7, 2014-GR-13.18.39.3-1,
       *>    2014-GR-13.18.39.3-2, 2014-GR-13.18.57.3-7,
-      *>    2002-GR-13.16.37.3-2, GR-13.18.39.4-2]
+      *>    2002-GR-13.16.37.3-2, GR-13.18.39.4-2,
+      *>    2002-GR-13.16.55.3-7]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the LINE clause of
       *>    the footing and the PAGE clause show it"}
       *> control: pb1270-page-footing-above-footing-plus-1-control

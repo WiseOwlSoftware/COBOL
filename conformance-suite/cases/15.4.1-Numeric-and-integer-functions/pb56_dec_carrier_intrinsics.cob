@@ -5,7 +5,7 @@
 *>    RV-15.56.4-1, RV-15.74.4-1, RV-15.81.4-1,
 *>    RV-15.98.4-1, FMT-15.86.2, FMT-15.98.2, 2014-RV-15.69.3-1,
 *>    RV-15.4.1-p3, 2014-AR-15.8.2-2, 2014-RV-15.9.3-1,
-*>    2014-RV-15.76.3-1]
+*>    2014-RV-15.76.3-1, 2014-RV-15.6-T22.25]
 *> accept: {from: 2014}
 *> requires: [A.3-3]
 *> source-format: free
@@ -45,7 +45,7 @@
            DISPLAY "SG=" SG
            COMPUTE E9 = FUNCTION MAX(A9 - 0, 0)
            DISPLAY "MX=" E9
-           COMPUTE EM = FUNCTION MOD(A9 * 10 ** 40, 7)
+           COMPUTE EM = FUNCTION MOD(A9 * 1.0E+40, 7)
            DISPLAY "MO=" EM
            COMPUTE ED = FUNCTION MEDIAN(A9 * 2, A9 * 4, A9 * 9)
            DISPLAY "ME=" ED
@@ -61,24 +61,22 @@
       *> The exponent lifts from the RAW operand (e^1e-9 = 1.000000001…, §2023:15.34.4 RV1's EAE over the
       *> exact §2023:15.27.3 RV3 E), and a prose-family result converts in per §2023:8.8.1.5.1 instead of
       *> quantizing (SQRT(4e-18) ≈ 2e-9) — the two sibling arms of the same landing defect.
-           COMPUTE E9 = FUNCTION EXP(A9 - 0)
+           COMPUTE E9 ROUNDED = FUNCTION EXP(A9 - 0)
            DISPLAY "EX=" E9
-           COMPUTE E9 = FUNCTION SQRT(A9 * A9 * 4)
+           COMPUTE E9 ROUNDED = FUNCTION SQRT(A9 * A9 * 4)
            DISPLAY "SQ=" E9
-      *> The prose family's exact-valued points are exact through the conversion (ACOS(1)=0, LOG(1)=0,
-      *> LOG10(100)=2, COS(0)=1) and its approximations land through ONE final transfer at the
-      *> receiver's mode — ASIN(1)=π/2 and ATAN(1)=π/4 truncate at scale 9 (…326, …163), where the
-      *> old double-quantization rounded twice (…327).
-           COMPUTE E9 = FUNCTION ACOS(1)
+      *> The value of each function defined in prose is an approximation (§2023:15.56.4 RV1 of LOG10), so each is
+      *> ROUNDED: ACOS(1)=0, LOG(1)=0, LOG10(100)=2, COS(0)=1, ASIN(1)=π/2=1.5707963267…, ATAN(1)=π/4=0.7853981633….
+           COMPUTE E9 ROUNDED = FUNCTION ACOS(1)
            DISPLAY "AC=" E9
-           COMPUTE E9 = FUNCTION LOG(1)
+           COMPUTE E9 ROUNDED = FUNCTION LOG(1)
            DISPLAY "LG=" E9
-           COMPUTE E9 = FUNCTION LOG10(100)
+           COMPUTE E9 ROUNDED = FUNCTION LOG10(100)
            DISPLAY "L1=" E9
-           COMPUTE E9 = FUNCTION ASIN(1)
+           COMPUTE E9 ROUNDED = FUNCTION ASIN(1)
            DISPLAY "AS=" E9
-           COMPUTE E9 = FUNCTION ATAN(1)
+           COMPUTE E9 ROUNDED = FUNCTION ATAN(1)
            DISPLAY "AT=" E9
-           COMPUTE E9 = FUNCTION COS(0)
+           COMPUTE E9 ROUNDED = FUNCTION COS(0)
            DISPLAY "CO=" E9
            STOP RUN.

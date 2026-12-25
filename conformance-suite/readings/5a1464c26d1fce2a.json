@@ -3,9 +3,10 @@
   {"id": "parentheses", "text": "expressions within parentheses are evaluated first", "observable": "yes", "restricts": "no"},
   {"id": "nested-parentheses", "text": "within nested parentheses, from the least inclusive to the most inclusive", "observable": "yes", "restricts": "no"},
   {"id": "precedence", "text": "the order of the boolean operators when parentheses are not used", "observable": "yes", "restricts": "no"},
-  {"id": "shift-preceding", "text": "a shift operator beside the operators that precede it", "observable": "yes", "restricts": "no"},
+  {"id": "shift-preceding", "text": "B-SHIFT-L and B-SHIFT-R have the precedence of the preceding operation", "observable": "yes", "restricts": "no"},
   {"id": "shift-not-preceded", "text": "a shift operator beside the operators that follow it", "observable": "yes", "restricts": "no"},
-  {"id": "left-right", "text": "the same hierarchical level: from left to right", "observable": "yes", "restricts": "no"}],
+  {"id": "left-right", "text": "the same hierarchical level: from left to right", "observable": "yes", "restricts": "no"},
+  {"id": "circular-shift-preceding", "text": "B-SHIFT-LC and B-SHIFT-RC have the precedence of the preceding operation", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_8_2-7", "test-digest": "819ce069b5ded901", "shows": ["parentheses", "nested-parentheses", "precedence"], "how": "read", "reader": "opus"},
-  {"test": "gr_8_8_2_7_shift_precedence", "test-digest": "8f84049c42232307", "shows": ["parentheses", "shift-preceding", "shift-not-preceded", "left-right"], "how": "read", "reader": "opus"}]}
+  {"test": "gr_8_8_2_7_shift_precedence", "test-digest": "8b7d8e11fd8c73e5", "shows": ["parentheses", "shift-preceding", "shift-not-preceded", "left-right", "circular-shift-preceding"], "how": "read", "reader": "opus"}]}

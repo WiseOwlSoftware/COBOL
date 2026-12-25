@@ -8,5 +8,5 @@
  "pairs": [
   {"test": "initialize_spaces_fill_a_numeric_item", "test-digest": "584bbb9dcf4a94a0", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb152_options_initialize_figurative", "test-digest": "bb70afb8fb190fb4", "shows": ["zeroes", "high", "low"], "how": "read", "reader": "opus"},
-  {"test": "pb3563_options_initialize_redefined_numeric_leaf", "test-digest": "f6b9444937c0bdfa", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb3563_options_initialize_redefined_numeric_leaf", "test-digest": "f794b30fbd759697", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb6259_options_initialize_alias_index_float", "test-digest": "c44020f259d5b854", "shows": [], "how": "read", "reader": "opus"}]}

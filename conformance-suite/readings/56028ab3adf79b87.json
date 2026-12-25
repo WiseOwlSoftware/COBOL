@@ -8,4 +8,5 @@
   {"test": "1989-RV-A_2_42_4-3", "test-digest": "5f41e90adfa5f454", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_63-T1_1", "test-digest": "c1d59e62c90e1409", "shows": ["int", "follows", "value"], "how": "read", "reader": "sonnet"},
   {"test": "g85_bf40_08", "test-digest": "c7174c10f8937c27", "shows": ["int", "num", "follows", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["num", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["num", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "value"], "how": "read", "reader": "opus"}]}

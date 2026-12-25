@@ -1,9 +1,9 @@
 {"rule-digest": "528495bc66fa04ab",
  "parts": [
-  {"id": "int", "text": "an integer argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "follows", "text": "integer arguments give an integer result, a numeric argument a numeric one", "observable": "yes", "restricts": "no"},
+  {"id": "int", "text": "an integer argument is accepted and gives a result of type integer", "observable": "yes", "restricts": "no"},
+  {"id": "num", "text": "a numeric argument is accepted and gives a result of type numeric", "observable": "yes", "restricts": "no"},
+  {"id": "many", "text": "more than one argument is accepted", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the sum of the arguments", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["int", "num", "follows", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "follows", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "repeated_arguments_of_statistic_functions", "test-digest": "ac76bf89ebf66302", "shows": ["num", "many", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["int", "many", "value"], "how": "read", "reader": "opus"}]}

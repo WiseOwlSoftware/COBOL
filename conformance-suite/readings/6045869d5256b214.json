@@ -3,11 +3,14 @@
   {"id": "when", "text": "the matching WHEN phrase is executed", "observable": "yes", "restricts": "no"},
   {"id": "then", "text": "control then passes as rule 20 says", "observable": "yes", "restricts": "no"},
   {"id": "common", "text": "with WHEN COMMON imperative-statement-4 follows", "observable": "yes", "restricts": "no"},
-  {"id": "use", "text": "a USE declarative that would match is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "use", "text": "a USE declarative that would match is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "of several WHEN phrases that match, the one that ranks first in rules 3a to 3g of the USE statement is executed, not the first written", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb442_f3_when_activation_scope", "test-digest": "bae656b145f287e0", "shows": ["when", "then"], "how": "read", "reader": "opus"},
   {"test": "pb442_f3_when_io_enablement", "test-digest": "4bebe93dbb24a472", "shows": ["when", "then", "use"], "how": "read", "reader": "opus"},
   {"test": "pb442_f3_when_method_scope", "test-digest": "79fb40c3f8d5d277", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6260_f3_when_other_skips_unenabled_io", "test-digest": "e7af1d7d45cd9a73", "shows": ["when"], "how": "read", "reader": "opus"},
   {"test": "pb7243-validate-first-condition-when", "test-digest": "dcfdedcef1773637", "shows": ["when", "use"], "how": "read", "reader": "opus"},
-  {"test": "perform_exception_in_handlers_2023", "test-digest": "23580350db7ab0d7", "shows": ["common"], "how": "read", "reader": "opus"}]}
+  {"test": "perform_exception_in_handlers_2023", "test-digest": "23580350db7ab0d7", "shows": ["common"], "how": "read", "reader": "opus"},
+  {"test": "when_phrase_with_an_open_option", "test-digest": "9582b0fcdbf3864c", "shows": ["when", "then", "use"], "how": "read", "reader": "opus"},
+  {"test": "when_phrases_match_in_the_order_of_the_use_rules", "test-digest": "6df5cd437dd7cc00", "shows": ["when", "order"], "how": "read", "reader": "opus"}]}

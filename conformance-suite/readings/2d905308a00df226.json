@@ -4,9 +4,11 @@
   {"id": "date", "text": "DATE, DAY and DAY-OF-WEEK give the current date of the system", "observable": "yes", "restricts": "no"},
   {"id": "time", "text": "TIME gives the current time of the system", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_9_1_3-6", "test-digest": "0771d29606dd4356", "shows": ["move", "date", "time"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-14_9_1_3-6", "test-digest": "0771d29606dd4356", "shows": ["move", "date", "time"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_1_4-6", "test-digest": "831b5a5d50a15203", "shows": ["move"], "how": "read", "reader": "opus"},
-  {"test": "g2acp01_chronological_items", "test-digest": "7aa2bc8a3e877522", "shows": ["move", "date"], "how": "read", "reader": "sonnet"},
+  {"test": "accept_date_to_an_alphanumeric_item", "test-digest": "d40725a02ed22fe4", "shows": ["move"], "how": "read", "reader": "opus"},
+  {"test": "g2acp01_chronological_items", "test-digest": "7aa2bc8a3e877522", "shows": ["move", "date"], "how": "read", "reader": "opus"},
   {"test": "g85_f12_01", "test-digest": "7c852bdfa3009e89", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f12_02", "test-digest": "3ea0cdc2215c8d32", "shows": ["move"], "how": "read", "reader": "opus"},
+  {"test": "pb139-accept-alphabetic-temporal", "test-digest": "f7c6998d61dc4fce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_dynamic_length_receivers", "test-digest": "0e274c5f1c9aa90e", "shows": [], "how": "read", "reader": "opus"}]}

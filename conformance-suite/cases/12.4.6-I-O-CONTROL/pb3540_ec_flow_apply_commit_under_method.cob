@@ -5,7 +5,11 @@
 *> accept: {from: 2023}
 *> requires: [A.3-6, A.3-46, A.4.3, A.4.12]
 *> source-format: free
+*> portable: unverified
 *>---
+*> NOT PORTABLE: the line B W=Z rests on WiseOwl's determination of what an APPLY COMMIT clause does when the
+*> condition's checking is off at the CALL (docs/CONFORMANCE.md 5, A.4.3 determination (d)). The rules themselves are
+*> shown portably by suite23_apply_commit_under_a_recursive_program.
 *> kb/Work PB3540 - the activation arm of 12.4.6.3.4 GR3 for a METHOD: "If a runtime element that contains an APPLY
 *> COMMIT clause is attempted to be activated under the control of a recursive runtime element, then the EC-FLOW-APPLY
 *> exception condition is set to exist." 9.1.18.7 words it as "an APPLY COMMIT clause is attempted to be activated in a

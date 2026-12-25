@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g85_bf15_07
       *> rules: [1985-GR-VI.6.22.4-8, 1985-FMT-VI.6.22.2,
-      *>    2002-FMT-14.8.34.1]
+      *>    2002-FMT-14.8.34.1, 1985-SR-VI.5.14.3-5,
+      *>    1985-GR-VI.6.22.4-10]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---
@@ -13,7 +14,8 @@
       *> V3 VARYING JX (another table's index): IA, the first index of
       *>    E1, is used; JX "is incremented by the same amount as,
       *>    and at the same time as" IA: IA 1 -> 4, JX 2 -> 5; IB
-      *>    untouched 03
+      *>    untouched 03. An E2 has two characters and an E1 one: a
+      *>    compiler that adds the size of an E1 to JX gives another JX
       *> V4 VARYING XD (index data item, set from IA at occurrence 2):
       *>    incremented with IA: IA 1 -> 4, XD from 2 -> 5, read back
       *>    through SET IB TO XD
@@ -27,9 +29,9 @@
        01  T1-VALS PIC X(5) VALUE "12345".
        01  T1 REDEFINES T1-VALS.
            05  E1 PIC 9 OCCURS 5 TIMES INDEXED BY IA IB.
-       01  T2-VALS PIC X(5) VALUE "00000".
+       01  T2-VALS PIC X(10) VALUE "0000000000".
        01  T2 REDEFINES T2-VALS.
-           05  E2 PIC 9 OCCURS 5 TIMES INDEXED BY JX.
+           05  E2 PIC XX OCCURS 5 TIMES INDEXED BY JX.
        01  XD  USAGE IS INDEX.
        01  N   PIC 99 VALUE 0.
        01  KA  PIC 99 VALUE 0.

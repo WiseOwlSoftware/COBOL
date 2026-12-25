@@ -14,13 +14,15 @@
   {"id": "s47-start", "text": "47 for START of such a file", "observable": "yes", "restricts": "no"},
   {"id": "s48", "text": "48 for WRITE of a file not open in the I-O, output or extend mode", "observable": "yes", "restricts": "no"},
   {"id": "s49-delete", "text": "49 for DELETE of a file not open in the I-O mode", "observable": "yes", "restricts": "no"},
-  {"id": "s49-rewrite", "text": "49 for REWRITE of such a file", "observable": "yes", "restricts": "no"}],
+  {"id": "s49-rewrite", "text": "49 for REWRITE of such a file", "observable": "yes", "restricts": "no"},
+  {"id": "s47-other-mode", "text": "47 for READ and START of a file that is open in the output or extend mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IX_1_3_4-L2_5", "test-digest": "22c81001fcc02776", "shows": ["s41", "s42"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IX_4_5_4-11-use-85", "test-digest": "8a6a108d12b7e5ec", "shows": ["s47-read"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IX_4_5_4-12-use-85", "test-digest": "ceb91d8a952e4ca7", "shows": ["s46-read"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-IX_4_9_4-1-use-85", "test-digest": "960aaf7573ea93e4", "shows": ["s48"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-rewrite-size-not-allowed", "test-digest": "f22d3ac6f2808619", "shows": ["s44-rewrite"], "how": "read", "reader": "opus"},
+  {"test": "e85-idx-statement-not-permitted-in-mode", "test-digest": "4fb8e45a63ca5f5f", "shows": ["s47-read", "s47-start", "s48", "s49-delete", "s49-rewrite", "s47-other-mode"], "how": "read", "reader": "opus"},
   {"test": "e85-idx-write-size-not-allowed", "test-digest": "713cb11bc3fb5484", "shows": ["s44-write"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_07-use-85", "test-digest": "e8176b08cc86d9da", "shows": ["s49-rewrite"], "how": "read", "reader": "opus"},
   {"test": "g85_bf30_04-use-85", "test-digest": "bdd702bb80254616", "shows": ["s49-delete"], "how": "read", "reader": "opus"},
@@ -28,5 +30,5 @@
   {"test": "g85_f25_01-use-85", "test-digest": "0801d5a706aeaf6e", "shows": ["s43-delete"], "how": "read", "reader": "opus"},
   {"test": "g85_f25_04-use-85", "test-digest": "59e991cae8e55d96", "shows": ["s43-rewrite"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-max-indexed-use-85", "test-digest": "43e5aaf1fc3a78d9", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["s46-start"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["s46-start"], "how": "read", "reader": "opus"},
   {"test": "pb810_read_46_takes_no_at_end-indexed-use-85", "test-digest": "87c68ee9a9722e92", "shows": ["s46-at-end"], "how": "read", "reader": "opus"}]}

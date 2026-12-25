@@ -1,10 +1,15 @@
 {"rule-digest": "bd5fb57a6c04d926",
  "parts": [
-  {"id": "search", "text": "SEARCH ALL uses the key order", "observable": "yes", "restricts": "no"},
+  {"id": "search", "text": "SEARCH ALL uses the order of the key of a fixed table", "observable": "yes", "restricts": "no"},
   {"id": "sort", "text": "SORT of a table without KEY uses the keys", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "several keys in descending order of significance", "observable": "yes", "restricts": "no"},
-  {"id": "descending", "text": "DESCENDING", "observable": "yes", "restricts": "no"}],
+  {"id": "descending", "text": "DESCENDING", "observable": "yes", "restricts": "no"},
+  {"id": "search-all-descending", "text": "SEARCH ALL in a table of a DESCENDING key", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "the KEY phrase of an occurs-depending table", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "the KEY phrase of a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "no", "open-at": ["2002"], "clause": "§2002:13.16.36.3", "quote": "The KEY phrase indicates the order of key data items used during execution of a SEARCH statement", "reason": "the rule stands under FORMATS 1 AND 2 at 2002, which has no dynamic-capacity table"}],
  "pairs": [
-  {"test": "2002-GR-13_16_36_3-3", "test-digest": "bcf9478f58101176", "shows": ["search", "sort"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["search", "sort", "several", "descending"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["sort", "several", "descending"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_36_3-3", "test-digest": "bcf9478f58101176", "shows": ["search", "sort"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_38_3-2", "test-digest": "3ba3efabd20dbc57", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": ["search", "sort", "several", "descending", "search-all-descending"], "how": "read", "reader": "opus"},
+  {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["sort", "several", "descending"], "how": "read", "reader": "opus"},
+  {"test": "suite23_dynamic_table_with_keys_and_indexes", "test-digest": "8b3a7c9840b97783", "shows": ["sort", "format-4"], "how": "read", "reader": "opus"}]}

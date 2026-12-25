@@ -4,4 +4,7 @@
   {"id": "literal-2", "text": "nor literal-2 shall be zero-length literals", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb445-search-all-zero-length-literal", "test-digest": "77f54cf6ee8ca6f9", "shows": ["literal-1"], "how": "read", "reader": "opus"},
-  {"test": "search-all-second-literal-zero-length", "test-digest": "0deeee11c7700a39", "shows": ["literal-2"], "how": "read", "reader": "opus"}]}
+  {"test": "pb445-search-all-zero-length-literal-control", "test-digest": "84bd4620cc224637", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-literal-zero-length", "test-digest": "0deeee11c7700a39", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "search-all-second-literal-zero-length-control", "test-digest": "a220174706c6357a", "shows": [], "how": "read", "reader": "opus"}]}

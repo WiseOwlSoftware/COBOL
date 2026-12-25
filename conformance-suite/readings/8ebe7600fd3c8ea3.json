@@ -1,12 +1,18 @@
 {"rule-digest": "8ebe7600fd3c8ea3",
  "parts": [
   {"id": "basic-letters", "text": "the pairs of the basic letters, 0041-005A with 0061-007A", "observable": "yes", "restricts": "no"},
-  {"id": "latin", "text": "the pairs of the Latin letters, 00C0-024F and 1E00-1EF9", "observable": "yes", "restricts": "no"},
-  {"id": "greek", "text": "the pairs of the Greek and Coptic letters, 0386-03EF and 1F08-1FFC", "observable": "yes", "restricts": "no"},
-  {"id": "cyrillic-armenian", "text": "the pairs of the Cyrillic and the Armenian letters", "observable": "yes", "restricts": "no"},
+  {"id": "latin-1", "text": "the pairs of 00C0-00DE", "observable": "yes", "restricts": "no"},
+  {"id": "latin", "text": "the other pairs of the Latin letters, 0100-0232 and 1E00-1EF8", "observable": "yes", "restricts": "no"},
+  {"id": "latin-irregular", "text": "the pairs of 0181-01B7, whose distance varies", "observable": "yes", "restricts": "no"},
+  {"id": "greek", "text": "the pairs of 0386, 03DA-03EE, 1F08-1F0F, 1F88-1F8F and 1FFC", "observable": "yes", "restricts": "no"},
+  {"id": "greek-main", "text": "the pairs of 0388-038F and 0391-03AB", "observable": "yes", "restricts": "no"},
+  {"id": "greek-extended", "text": "the pairs of 1F18-1F6F and 1F98-1FFB", "observable": "yes", "restricts": "no"},
+  {"id": "cyrillic-armenian", "text": "the pairs of 0400-040F, 048C-04F8 and 0531-0556", "observable": "yes", "restricts": "no"},
+  {"id": "cyrillic-main", "text": "the pairs of 0410-042F and 0460-0480", "observable": "yes", "restricts": "no"},
   {"id": "compatibility", "text": "the pairs of the ohm and angstrom signs and of the Roman numerals", "observable": "yes", "restricts": "no"},
   {"id": "basic-letter", "text": "the pairs whose lower-case letter is a basic one, (0130,0069) and (212A,006B): the rule on words folds to an extended letter only", "observable": "no", "restricts": "no", "clause": "§2014:8.1.2.1 GR4c", "quote": "An uppercase extended letter is treated as though it were folded to its corresponding lowercase extended letter, if any"}],
  "pairs": [
   {"test": "2014-GR-C_2-p1", "test-digest": "6474379f54315f5b", "shows": ["latin", "greek", "cyrillic-armenian", "compatibility"], "how": "read", "reader": "opus"},
   {"test": "pb4420-dotted-capital-i-name-is-a-word-of-its-own", "test-digest": "e51632a3dd012224", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": ["basic-letters"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": ["basic-letters"], "how": "read", "reader": "opus"},
+  {"test": "uppercase_folds_to_lowercase_2014", "test-digest": "0a5b58d134a3f79e", "shows": ["basic-letters", "latin-1", "latin", "latin-irregular", "greek", "greek-main", "greek-extended", "cyrillic-armenian", "cyrillic-main", "compatibility"], "how": "read", "reader": "opus"}]}

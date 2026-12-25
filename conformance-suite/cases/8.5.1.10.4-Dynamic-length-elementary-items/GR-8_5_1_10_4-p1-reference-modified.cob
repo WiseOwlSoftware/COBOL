@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: GR-8_5_1_10_4-p1-reference-modified
-      *> rules: [GR-8.5.1.10.4-p1, 2014-GR-8.5.1.7.3-p1]
+      *> rules: [GR-8.5.1.10.4-p1, 2014-GR-8.5.1.7.3-p1,
+      *>    GR-8.5.1.10.4-p2]
       *> accept: {from: 2014}
       *> requires: [A.4.5]
       *> source-format: fixed
@@ -26,4 +27,11 @@
            MOVE "XYZ" TO D
            MOVE FUNCTION LENGTH (D (2:)) TO L-E
            DISPLAY L-E " [" D (2:) "]"
+           MOVE "ABCDEFGH" TO D
+           MOVE "xyz" TO D (2:2)
+           MOVE FUNCTION LENGTH (D) TO L-E
+           DISPLAY L-E " [" D "]"
+           MOVE "Q" TO D (3:)
+           MOVE FUNCTION LENGTH (D) TO L-E
+           DISPLAY L-E " [" D "]"
            STOP RUN.

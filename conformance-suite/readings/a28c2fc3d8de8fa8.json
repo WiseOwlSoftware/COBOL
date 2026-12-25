@@ -17,11 +17,12 @@
   {"id": "default-words", "text": "DEFAULT without THEN and TO", "observable": "yes", "restricts": "no"},
   {"id": "names", "text": "the category names other than FUNCTION-POINTER and MESSAGE-TAG", "observable": "yes", "restricts": "no"},
   {"id": "message-tag", "text": "MESSAGE-TAG", "observable": "yes", "restricts": "no"},
-  {"id": "function-pointer", "text": "FUNCTION-POINTER", "observable": "yes", "restricts": "no"}],
+  {"id": "function-pointer", "text": "FUNCTION-POINTER", "observable": "yes", "restricts": "no"},
+  {"id": "categories-in-one-item", "text": "several category names before one BY of the REPLACING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["one-identifier", "more-identifiers", "no-phrase", "filler", "all-value", "category-value", "replacing", "more-categories", "by-identifier", "by-literal", "default", "names"], "how": "read", "reader": "opus"},
   {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["one-identifier", "no-phrase", "filler", "all-value", "default", "message-tag"], "how": "read", "reader": "opus"},
-  {"test": "initialize_without_the_optional_words", "test-digest": "f61fd8db287dc288", "shows": ["one-identifier", "filler-word", "value-word", "replacing-words", "more-categories", "by-literal", "default-words"], "how": "read", "reader": "opus"},
+  {"test": "initialize_without_the_optional_words", "test-digest": "974589f36157f502", "shows": ["one-identifier", "filler-word", "value-word", "replacing-words", "more-categories", "by-literal", "default-words", "categories-in-one-item"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["one-identifier", "no-phrase", "all-value", "replacing", "by-identifier", "function-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["by-identifier"], "how": "read", "reader": "opus"},
   {"test": "suite14_initialize_replacing_function_pointer_control", "test-digest": "2f5092f403ccaaac", "shows": ["function-pointer"], "how": "read", "reader": "opus"}]}

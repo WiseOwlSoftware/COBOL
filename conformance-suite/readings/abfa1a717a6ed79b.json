@@ -1,10 +1,12 @@
 {"rule-digest": "abfa1a717a6ed79b",
  "parts": [
   {"id": "elements", "text": "identifier-1 and the items subordinate to it are the elements that are checked", "observable": "yes", "restricts": "no"},
-  {"id": "except", "text": "items of class index, object and pointer are not elements", "observable": "yes", "restricts": "no"}],
+  {"id": "except-index", "text": "an item of class index is not an element", "observable": "yes", "restricts": "no"},
+  {"id": "except-object", "text": "an item of class object is not an element", "observable": "yes", "restricts": "no"},
+  {"id": "except-pointer", "text": "an item of class pointer is not an element", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_46_3-2", "test-digest": "65d52d56b522b601", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-14_8_46_3-9", "test-digest": "c9100be31ad23b15", "shows": ["elements"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5577-validate-format-stage", "test-digest": "2582ed780f3fa051", "shows": ["elements"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_46_3-9", "test-digest": "c9100be31ad23b15", "shows": ["elements"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-redefines-boolean", "test-digest": "633a18d9f6a8e845", "shows": ["elements"], "how": "read", "reader": "opus"},
-  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f02180f6f49f8650", "shows": ["except"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_validate_ignores_index_and_pointer", "test-digest": "f3a14b7057fa319e", "shows": ["except-index", "except-object", "except-pointer"], "how": "read", "reader": "opus"},
+  {"test": "validate_passes_over_pointers_and_references", "test-digest": "a12c79fbbcc1d3f2", "shows": ["except-object", "except-pointer"], "how": "read", "reader": "opus"}]}

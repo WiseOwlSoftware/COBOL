@@ -1,9 +1,19 @@
 {"rule-digest": "46473a817afe0872",
  "parts": [
-  {"id": "name", "text": "data-name-1, alone and with INITIALIZED and RETURNING", "observable": "yes", "restricts": "no"},
-  {"id": "characters", "text": "arithmetic-expression-1 CHARACTERS with RETURNING, with and without INITIALIZED", "observable": "yes", "restricts": "no"}],
+  {"id": "name", "text": "ALLOCATE data-name-1", "observable": "yes", "restricts": "no"},
+  {"id": "characters", "text": "ALLOCATE arithmetic-expression-1 CHARACTERS", "observable": "yes", "restricts": "no"},
+  {"id": "initialized", "text": "with the INITIALIZED phrase", "observable": "yes", "restricts": "no"},
+  {"id": "initialized-omitted", "text": "without it", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "with the RETURNING phrase", "observable": "yes", "restricts": "no"},
+  {"id": "returning-omitted", "text": "without it", "observable": "yes", "restricts": "no"},
+  {"id": "expression", "text": "arithmetic-expression-1 written as an expression with an operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-14_9_3_2", "test-digest": "5791d9b62fb4519e", "shows": ["name"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_9_3_4-7", "test-digest": "34bfc0007bd75c55", "shows": ["name"], "how": "read", "reader": "sonnet"},
-  {"test": "allocate_fill_beside_a_pointer_and_an_object_reference_2023", "test-digest": "0366186283852b4e", "shows": ["name"], "how": "read", "reader": "opus"},
-  {"test": "pb151_options_fill", "test-digest": "fd76bca18bbd2981", "shows": ["characters"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_8_3_3-1", "test-digest": "1276dfb49ebd400b", "shows": ["characters", "initialized-omitted", "returning", "expression"], "how": "read", "reader": "opus"},
+  {"test": "FMT-14_9_3_2", "test-digest": "5791d9b62fb4519e", "shows": ["name", "initialized", "returning"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_3_4-7", "test-digest": "34bfc0007bd75c55", "shows": ["name", "initialized", "returning-omitted"], "how": "read", "reader": "opus"},
+  {"test": "allocate-chars-no-returning", "test-digest": "f1722993787c5b84", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "allocate-chars-no-returning-ok", "test-digest": "2fa7145d10c416cc", "shows": ["characters", "initialized-omitted", "returning"], "how": "read", "reader": "opus"},
+  {"test": "allocate-non-based", "test-digest": "426622175fdbb91a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "allocate-non-based-ok", "test-digest": "dd3edfd20c40e83d", "shows": ["name", "initialized-omitted", "returning"], "how": "read", "reader": "opus"},
+  {"test": "allocate_fill_beside_a_pointer_and_an_object_reference_2023", "test-digest": "0366186283852b4e", "shows": ["name", "initialized-omitted", "returning-omitted"], "how": "read", "reader": "opus"},
+  {"test": "pb151_options_fill", "test-digest": "ef492d78fab45a22", "shows": ["characters", "initialized", "initialized-omitted", "returning"], "how": "read", "reader": "opus"}]}

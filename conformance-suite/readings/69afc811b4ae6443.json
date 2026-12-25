@@ -8,11 +8,13 @@
   {"id": "use", "text": "an associated USE procedure is executed", "observable": "yes", "restricts": "no"},
   {"id": "boundaries", "text": "what happens beyond the externally defined boundaries", "observable": "implementor", "restricts": "no", "clause": "§1985:VIII.1.3.4", "quote": "The implementor specifies the manner in which these boundaries are defined."},
   {"id": "depending", "text": "the DEPENDING ON item of the sort-merge file is undefined afterwards", "observable": "no", "restricts": "no", "clause": "§1985:XI.4.4.4", "quote": "is undefined upon completion of the"},
-  {"id": "size-occurs", "text": "regardless of that of an OCCURS clause", "observable": "yes", "restricts": "no"}],
+  {"id": "size-occurs", "text": "regardless of that of an OCCURS clause", "observable": "yes", "restricts": "no"},
+  {"id": "after-input-procedure", "text": "This initiation is performed after the execution of any input procedure.", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XI_4_4_4-12", "test-digest": "8fe8888ff8e6936e", "shows": ["written", "closed"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-giving-invalid-key-use", "test-digest": "56eeac42ec346a70", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "e85-sort-merge-keep-record-sizes", "test-digest": "b99d20ccdc643b56", "shows": ["size"], "how": "read", "reader": "opus"},
   {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": ["series"], "how": "read", "reader": "opus"},
   {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": ["relative-key"], "how": "read", "reader": "opus"},
-  {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "cc7293d523bb7a0c", "shows": ["written", "size-occurs"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-sort-merge-keep-sizes-occurs-depending", "test-digest": "a1db930ee996eebc", "shows": ["written", "closed", "size-occurs"], "how": "read", "reader": "opus"},
+  {"test": "suite14_sort_giving_opened_after_input", "test-digest": "43303517931263ff", "shows": ["written", "closed", "after-input-procedure"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,11 @@
 {"rule-digest": "d1acedf746aa177d",
  "parts": [
   {"id": "pairs", "text": "the results are those of separate MOVE statements for each corresponding pair", "observable": "yes", "restricts": "no"},
-  {"id": "subscript", "text": "a subscript of identifier-3 or identifier-4 keeps the value it had at the start of the statement", "observable": "yes", "restricts": "no"}],
+  {"id": "subscript", "text": "a subscript of identifier-3 or identifier-4 keeps the value it had at the start of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "conversion", "text": "the move of a pair converts and aligns as a separate MOVE statement does", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_6_5-p1", "test-digest": "a0d7ef0d8baff28a", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_24_3-6", "test-digest": "58698af231b1cf0d", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_24_2-11", "test-digest": "d43d9aecc3bfa183", "shows": ["pairs", "conversion"], "how": "read", "reader": "opus"},
   {"test": "l1_move_corr_equivalence", "test-digest": "209dda5d4fdf6766", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "pb5185_move_corresponding_subscript_frozen", "test-digest": "d23a90cfb216e28a", "shows": ["pairs", "subscript"], "how": "read", "reader": "opus"}]}

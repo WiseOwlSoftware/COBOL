@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: l1-allocate-returning-program-pointer
 *> rules: [SR-13.18.60.3-8, SR-14.9.3.3-3, 2014-SR-13.18.60.2-8,
-*>    2014-SR-14.9.3.2-3]
+*>    2014-SR-14.9.3.2-3,
+*>    2002-SR-14.8.3.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: allocate_by_name_returning_a_data_pointer
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 14.9.3.3 SR3 - "Data-name-2 shall reference a data item of category data-pointer."  FORMAT-2 arm
 *> (ALLOCATE data-name-1 ... RETURNING data-name-2, 14.9.3.2), and the SIBLING-CATEGORY leg: L1B satisfies
@@ -20,5 +22,5 @@ WORKING-STORAGE SECTION.
 01 L1PP USAGE PROGRAM-POINTER.
 PROCEDURE DIVISION.
 MAIN.
-    ALLOCATE L1B RETURNING L1PP.
+    ALLOCATE L1B RETURNING L1PP. *> <<
     STOP RUN.

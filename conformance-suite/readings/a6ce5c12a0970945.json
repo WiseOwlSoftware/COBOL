@@ -1,7 +1,17 @@
 {"rule-digest": "a6ce5c12a0970945",
  "parts": [
-  {"id": "place", "text": "may be specified only in a declarative or in an imperative statement in a WHEN phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "next-statement", "text": "the NEXT STATEMENT phrase shall be specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "place", "text": "refused outside a declarative and outside a WHEN phrase of an exception-checking PERFORM", "observable": "yes", "restricts": "yes"},
+  {"id": "next-statement", "text": "in the WHEN phrase the NEXT STATEMENT phrase shall be specified", "observable": "yes", "restricts": "yes"},
+  {"id": "declarative", "text": "accepted in a declarative", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase", "text": "accepted in an imperative statement in a WHEN phrase, with NEXT STATEMENT", "observable": "yes", "restricts": "no"},
+  {"id": "outside-the-when-phrase", "text": "refused inside an exception-checking PERFORM but outside its WHEN phrases", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_31_2-1", "test-digest": "295468c9529df065", "shows": ["place"], "how": "read", "reader": "opus"},
-  {"test": "pb1154-resume-at-in-f3-when", "test-digest": "73eb0c7a84b8c50f", "shows": ["next-statement"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_31_2-1-control", "test-digest": "b17a5f8ddf70f8c6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_33_3-1", "test-digest": "64a8dd2533c90275", "shows": ["declarative"], "how": "read", "reader": "opus"},
+  {"test": "pb1154-resume-at-in-f3-when", "test-digest": "73eb0c7a84b8c50f", "shows": ["next-statement"], "how": "read", "reader": "opus"},
+  {"test": "pb1154-resume-at-in-f3-when-control", "test-digest": "0c29b31b6de09353", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
+  {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": ["declarative"], "how": "read", "reader": "opus"},
+  {"test": "resume-in-the-body-of-an-exception-checking-perform", "test-digest": "3f7364d68da02127", "shows": ["outside-the-when-phrase"], "how": "read", "reader": "opus"},
+  {"test": "resume-in-the-finally-phrase", "test-digest": "1b8502926bf8a4f6", "shows": ["outside-the-when-phrase"], "how": "read", "reader": "opus"},
+  {"test": "resume_in_the_when_phrase_only", "test-digest": "e193b39ec1edfff2", "shows": ["when-phrase"], "how": "read", "reader": "opus"}]}

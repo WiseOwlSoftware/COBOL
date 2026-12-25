@@ -1,13 +1,14 @@
 *>--- conformance-case
 *> id: external_file_control_entries_that_differ
-*> rules: [GR-12.4.5.3-1, GR-14.8.4.2-p1, FMT-12.4.5.1]
+*> rules: [GR-12.4.5.3-1, GR-14.8.4.2-p1, FMT-12.4.5.1, GR-14.8.1-p3]
 *> accept: {from: 2023}
 *> requires: [A.3-40, A.3-41, A.3-46, A.4.7]
 *> files: [S23XFSAM.cbl, S23XFOPT.cbl, S23XFRES.cbl, S23XFORG.cbl, S23XFACC.cbl, S23XFCOL.cbl, S23XFRLK.cbl, S23XFSTA.cbl,
-*>    S23XFKEY.cbl, S23XFALT.cbl, S23XFDUP.cbl, S23XFSUP.cbl, S23XFSHA.cbl, S23XFLCK.cbl, S23XFMUL.cbl]
+*>    S23XFKEY.cbl, S23XFALT.cbl, S23XFDUP.cbl, S23XFSUP.cbl, S23XFSHA.cbl, S23XFLCK.cbl, S23XFMUL.cbl,
+*>    S23XFKDS.cbl, S23XFADS.cbl]
 *> compilations: ["S23XFSAM.cbl", "S23XFOPT.cbl", "S23XFRES.cbl", "S23XFORG.cbl", "S23XFACC.cbl", "S23XFCOL.cbl",
 *>    "S23XFRLK.cbl", "S23XFSTA.cbl", "S23XFKEY.cbl", "S23XFALT.cbl", "S23XFDUP.cbl", "S23XFSUP.cbl", "S23XFSHA.cbl",
-*>    "S23XFLCK.cbl", "S23XFMUL.cbl", "{self}"]
+*>    "S23XFLCK.cbl", "S23XFMUL.cbl", "S23XFKDS.cbl", "S23XFADS.cbl", "{self}"]
 *> source-format: free
 *>---
 *> §2023:12.4.5.3 GR1: "all file control entries in the run unit that reference this file connector shall have" the same
@@ -17,7 +18,8 @@
 *> Each called program is a compilation of its own, and its entry differs from the one here in one specification, which its
 *> line of output names: a) OPTIONAL, d) RESERVE, e) ORGANIZATION, f) ACCESS MODE, g) COLLATING SEQUENCE, h) RELATIVE KEY,
 *> i) FILE STATUS, j) RECORD KEY, k) ALTERNATE RECORD KEY, DUPLICATES and SUPPRESS WHEN, l) SHARING, m) LOCK MODE and LOCK ON
-*> MULTIPLE. The entries of the first program agree in all of them, so it is called.
+*> MULTIPLE. j) and k) ask for the same data description entry of a key as well as the same location: S23XFKDS and S23XFADS
+*> have a key of 3 characters where the others have 4, at the same position. The entries of the first program agree in all of them, so it is called.
 *> Another item for the relative key or the file status is also a violation of §2023:14.8.4.2, whose condition is
 *> EC-EXTERNAL-DATA-MISMATCH; so for these two, and for ORGANIZATION, the output does not say which condition it is.
 *> Fails if a difference is not detected (the program is called), or if entries that agree are taken for different ones.
@@ -123,6 +125,14 @@ MAIN-P.
     CALL "S23XFMUL"
         ON EXCEPTION MOVE "LOCK ON MULTIPLE" TO WHAT PERFORM NAMED-P
         NOT ON EXCEPTION DISPLAY "LOCK ON MULTIPLE: CALLED"
+    END-CALL
+    CALL "S23XFKDS"
+        ON EXCEPTION MOVE "RECORD KEY SIZE" TO WHAT PERFORM NAMED-P
+        NOT ON EXCEPTION DISPLAY "RECORD KEY SIZE: CALLED"
+    END-CALL
+    CALL "S23XFADS"
+        ON EXCEPTION MOVE "ALTERNATE KEY SIZE" TO WHAT PERFORM NAMED-P
+        NOT ON EXCEPTION DISPLAY "ALTERNATE KEY SIZE: CALLED"
     END-CALL
     STOP RUN.
 NAMED-P.

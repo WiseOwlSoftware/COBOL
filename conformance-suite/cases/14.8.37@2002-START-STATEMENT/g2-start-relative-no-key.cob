@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-start-relative-no-key
       *> rules: [2002-GR-14.8.37.3-8, 2014-GR-14.9.37.3-8,
-      *>    2014-FMT-14.9.37.1]
+      *>    2014-FMT-14.9.37.1, 2002-FMT-14.8.37.1]
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
@@ -60,6 +60,21 @@
                INVALID KEY DISPLAY "B1 IK S=" FS
                NOT INVALID KEY DISPLAY "B1 S=" FS
            END-START.
+           MOVE 4 TO RK.
+           START RELF
+               NOT INVALID KEY DISPLAY "C1 S=" FS
+           END-START.
+           READ RELF NEXT.
+           DISPLAY "C2 " RREC.
+           MOVE 2 TO RK.
+           START RELF
+               INVALID DISPLAY "D1 IK S=" FS
+               NOT INVALID DISPLAY "D1 S=" FS
+           END-START.
+           MOVE 1 TO RK.
+           START RELF.
+           READ RELF NEXT.
+           DISPLAY "E1 " RREC.
            CLOSE RELF.
            DISPLAY "DONE".
            STOP RUN.

@@ -6,11 +6,14 @@
   {"id": "low", "text": "a subscript below one raises EC-BOUND-SUBSCRIPT", "observable": "yes", "restricts": "no"},
   {"id": "high", "text": "a subscript above the highest raises EC-BOUND-SUBSCRIPT", "observable": "yes", "restricts": "no"},
   {"id": "odo-maximum", "text": "for an occurs-depending table the highest is the OCCURS maximum, not the current count", "observable": "yes", "restricts": "no"},
-  {"id": "dynamic", "text": "the highest occurrence number of a dynamic-capacity table", "observable": "implementor", "restricts": "no", "clause": "§2023:8.4.2.3.4 GR2", "quote": "is implementor-defined and may be affected by the availability of runtime resources"}],
+  {"id": "dynamic", "text": "the highest occurrence number of a dynamic-capacity table", "observable": "implementor", "restricts": "no", "clause": "§2023:8.4.2.3.4 GR2", "quote": "is implementor-defined and may be affected by the availability of runtime resources"},
+  {"id": "each-dimension", "text": "the bound of each dimension of a table of two dimensions is tested on its own", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "accept_identifies_its_receiver_first", "test-digest": "c121cf8fd9e3312d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "ec_bound_subscript", "test-digest": "0083cddfab23e16e", "shows": ["high"], "how": "read", "reader": "opus"},
-  {"test": "g2-subscript-bound-each-side", "test-digest": "2ad5ce461c33ee20", "shows": ["order", "highest", "not-integer", "low", "high"], "how": "read", "reader": "opus"},
+  {"test": "g2-subscript-bound-each-side", "test-digest": "e7034e32d832625c", "shows": ["order", "highest", "not-integer", "low", "high", "each-dimension"], "how": "read", "reader": "opus"},
   {"test": "pb201_position_operand_carriers", "test-digest": "1fe496648ad354c7", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb7522-record-depending-subscript-bound", "test-digest": "8467ea9166f3c230", "shows": ["high"], "how": "read", "reader": "opus"},
   {"test": "pb8290_bounds_are_tested_at_identification", "test-digest": "bec537f6d7e6d3c4", "shows": ["highest", "high"], "how": "read", "reader": "opus"},
+  {"test": "search_cancel_operands_identified_first", "test-digest": "b7ace59373990b28", "shows": [], "how": "read", "reader": "opus"},
   {"test": "subscript_past_the_current_count", "test-digest": "95c43b9d55ac5d33", "shows": ["highest", "high", "odo-maximum"], "how": "read", "reader": "opus"}]}

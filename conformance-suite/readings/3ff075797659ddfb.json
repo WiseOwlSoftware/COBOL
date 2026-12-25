@@ -3,9 +3,21 @@
   {"id": "content", "text": "If a BY CONTENT", "observable": "yes", "restricts": "yes"},
   {"id": "reference", "text": "BY REFERENCE phrase is specified for an argument", "observable": "yes", "restricts": "yes"},
   {"id": "value", "text": "If a BY VALUE phrase is specified for an argument", "observable": "yes", "restricts": "yes"},
-  {"id": "conformance", "text": "The rules for conformance as specified in", "observable": "yes", "restricts": "yes"}],
+  {"id": "conformance", "text": "The rules for conformance as specified in", "observable": "yes", "restricts": "yes"},
+  {"id": "returning-item", "text": "The rules for conformance as specified in 14.8.2, Parameters and 14.8.3, Returning items apply (returning item)", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_7_2_2-L2_1-2", "test-digest": "600881686c5b9291", "shows": ["returning-item"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_22_2-5", "test-digest": "0af92958bc5674d0", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_22_2-5-control", "test-digest": "434d9ab21d5064dd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_22_2-5", "test-digest": "43383c0e09f10ec6", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_22_2-5-control", "test-digest": "875043924a3108b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_23_3-5", "test-digest": "ab5984802babe7a0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-by-reference-of-another-class", "test-digest": "ad92816db786d90f", "shows": ["conformance"], "how": "read", "reader": "opus"},
-  {"test": "invoke-by-reference-to-by-value-formal", "test-digest": "47a71f6da2707e67", "shows": ["reference"], "how": "read", "reader": "opus"}]}
+  {"test": "invoke-by-reference-of-another-class-control", "test-digest": "6b75b46a2e691c6e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "invoke-by-reference-to-by-value-formal", "test-digest": "47a71f6da2707e67", "shows": ["reference"], "how": "read", "reader": "opus"},
+  {"test": "invoke-by-reference-to-by-value-formal-control", "test-digest": "55083eb0d54ebca9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051-by-value-argument-by-reference-formal", "test-digest": "07e66c2053594e87", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051-by-value-argument-by-reference-formal-control", "test-digest": "a3d9c6ca81227f91", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": [], "how": "read", "reader": "opus"}]}

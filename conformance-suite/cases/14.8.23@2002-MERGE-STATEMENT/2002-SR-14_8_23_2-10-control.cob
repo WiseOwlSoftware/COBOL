@@ -7,7 +7,10 @@
       *>---
       *> The control of
       *> 2002-SR-14_8_23_2-10:
-      *> the same program with the violation removed.
+      *> the same program with the violation removed. The rule is of
+      *> the first data-name-1 alone: SW-KEY is ASCENDING and at the
+      *> place of the prime record key. The second, SW-REST, is
+      *> neither.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGIDXB-C.
        ENVIRONMENT DIVISION.
@@ -35,7 +38,7 @@
        01  SW-REC.
            05 SW-DATA  PIC X(3).
            05 SW-KEY   PIC 9(3).
-           05 SW-REST  PIC X(2).
+           05 SW-REST  PIC 9(2).
        WORKING-STORAGE SECTION.
        01  EOF-SW PIC X VALUE "N".
        PROCEDURE DIVISION.
@@ -50,7 +53,7 @@
            MOVE "BBB20022" TO IN2-REC
            WRITE IN2-REC
            CLOSE IN2
-           MERGE SW ON ASCENDING KEY SW-KEY
+           MERGE SW ON ASCENDING KEY SW-KEY DESCENDING KEY SW-REST
                USING IN1 IN2
                GIVING OUTF
            OPEN INPUT OUTF

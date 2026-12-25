@@ -1,7 +1,13 @@
 {"rule-digest": "27eb1191ab725fa3",
  "parts": [
   {"id": "definition", "text": "in a function definition", "observable": "yes", "restricts": "yes"},
-  {"id": "prototype", "text": "in a function prototype definition", "observable": "yes", "restricts": "yes"}],
+  {"id": "prototype", "text": "in a function prototype definition", "observable": "yes", "restricts": "yes"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: a function definition without the RETURNING phrase is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_1_2-3", "test-digest": "dd6529c9b140b1ef", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_1_2-3-2", "test-digest": "f485f1129e372e68", "shows": ["definition"], "how": "read", "reader": "opus"},
-  {"test": "2014-SR-14_2_2-3", "test-digest": "461df4c3b65afadd", "shows": ["prototype"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_2_2-3", "test-digest": "461df4c3b65afadd", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_2_2-3", "test-digest": "7a4af9b2b9395c81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "function-with-sections-returning-control", "test-digest": "8bc09087d1d4d286", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "function-with-sections-without-returning", "test-digest": "8b49fc5e070e95a0", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "strong14-pd-returning-legal", "test-digest": "f4c48d39322a746a", "shows": [], "how": "read", "reader": "opus"}]}

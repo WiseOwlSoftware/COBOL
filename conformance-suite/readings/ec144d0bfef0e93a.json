@@ -1,9 +1,16 @@
 {"rule-digest": "ec144d0bfef0e93a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "ALL FORMATS: an identifier inside the arguments of a function-identifier", "observable": "yes", "restricts": "no"},
+  {"id": "format-4", "text": "ALL FORMATS: an identifier of another format before the invocation operator", "observable": "yes", "restricts": "no"},
+  {"id": "format-5", "text": "ALL FORMATS: an identifier of another format before an object-view", "observable": "yes", "restricts": "no"},
+  {"id": "format-7", "text": "ALL FORMATS: an identifier of another format as the object of an object-property", "observable": "yes", "restricts": "no"},
+  {"id": "format-9", "text": "ALL FORMATS: an identifier of another format in an address-identifier", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_4_2_1_2-1", "test-digest": "0fb2e46a62f5c3b0", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_3_1_3-1", "test-digest": "1c3e5edd24ad9393", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1407_address_of_reference_modified", "test-digest": "27fc80876ce82eee", "shows": ["format-9"], "how": "read", "reader": "opus"},
+  {"test": "pb1425_object_property_identifier", "test-digest": "ffeca94f4e5d3f34", "shows": ["rule", "format-4", "format-5", "format-7"], "how": "read", "reader": "opus"},
   {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1455_qualified_subscripted_subscript", "test-digest": "59794158731cc70c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb7920-call-address-of-program", "test-digest": "4414a616db22f2dc", "shows": [], "how": "read", "reader": "opus"},

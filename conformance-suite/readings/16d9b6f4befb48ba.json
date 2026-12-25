@@ -1,8 +1,10 @@
 {"rule-digest": "16d9b6f4befb48ba",
  "parts": [
-  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the returned value is as the table describes", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-GR-A_2_34_1-p1", "test-digest": "edcf84b8cc27006a", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_f32_06", "test-digest": "92b3635baf309f88", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1000_present_value_rate_near_minus_one", "test-digest": "70253ed301ceb62e", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-GR-A_2_34_1-p1", "test-digest": "edcf84b8cc27006a", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "g85_f32_06", "test-digest": "92b3635baf309f88", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "numeric_type_functions_return_fractions_2", "test-digest": "b1cdeeeaf16e724c", "shows": ["value", "type"], "how": "read", "reader": "opus"},
+  {"test": "pb1000_present_value_rate_near_minus_one", "test-digest": "70253ed301ceb62e", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["value"], "how": "read", "reader": "opus"}]}

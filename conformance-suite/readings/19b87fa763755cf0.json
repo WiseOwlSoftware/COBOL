@@ -1,5 +1,9 @@
 {"rule-digest": "19b87fa763755cf0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-4", "text": "the same character appears more than once in literal-4", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-6", "text": "the same character appears more than once in the data item referenced by identifier-6, a content at execution", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:VI.6.18.3", "quote": "The same character must not appear more than once either in literal-4 or in the data item referenced by identifier-6"}],
  "pairs": [
-  {"test": "inspect-converting-repeated-character", "test-digest": "db15fcc7c78d194a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "inspect-converting-repeated-character", "test-digest": "db15fcc7c78d194a", "shows": ["literal-4"], "how": "read", "reader": "opus"},
+  {"test": "inspect-converting-repeated-character-control", "test-digest": "5fcc268ed4a43601", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_inspect_tallying_replacing_85", "test-digest": "ac161e0a6d365df8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-inspect-converting-before-an-identifier", "test-digest": "bff0753418abc5c0", "shows": ["identifier-6"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 {"rule-digest": "b960977e81bd7b3c",
  "parts": [
-  {"id": "time", "text": "the value is the date and time of compilation, not of the run", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value is the date and time of the compilation, not later than the run", "observable": "yes", "restricts": "no"},
+  {"id": "time", "text": "it is not the date and time of the reference", "observable": "yes", "restricts": "no"},
   {"id": "contained", "text": "a contained unit gets the compilation date and time of its containing unit", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_80-p1", "test-digest": "7c639f1a4793fb8d", "shows": ["time"], "how": "read", "reader": "sonnet"},
-  {"test": "RV-15_99_3-2", "test-digest": "600356c42ba78352", "shows": ["contained"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb7035_when_compiled_contained_program", "test-digest": "f7e019e2c1cad4bc", "shows": ["contained"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_80-p1", "test-digest": "7c639f1a4793fb8d", "shows": ["time"], "how": "read", "reader": "opus"},
+  {"test": "RV-15_99_3-2", "test-digest": "600356c42ba78352", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "g85_f40_01", "test-digest": "ed11124b72bb8774", "shows": ["value", "time"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_when_compiled_contained_program", "test-digest": "f7e019e2c1cad4bc", "shows": ["contained"], "how": "read", "reader": "opus"}]}

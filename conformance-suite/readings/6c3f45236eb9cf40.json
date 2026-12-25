@@ -1,5 +1,10 @@
 {"rule-digest": "6c3f45236eb9cf40",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a CLOSE of more than one file-name is refused in imperative-statement-1 of an exception-checking PERFORM", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "it is accepted as a plain statement", "observable": "yes", "restricts": "no"},
+  {"id": "perform-and-when", "text": "it is accepted in an in-line PERFORM without WHEN and in the WHEN phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1154-close-multi-in-f3", "test-digest": "af909280415ffd3e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_6_3-3", "test-digest": "a209974baca3d308", "shows": ["perform-and-when"], "how": "read", "reader": "opus"},
+  {"test": "l1_close_multi_file", "test-digest": "a5fe5daae0bd118f", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "pb1154-close-multi-in-f3", "test-digest": "af909280415ffd3e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1154-close-multi-in-f3-ok", "test-digest": "58c570bb49d06e10", "shows": [], "how": "read", "reader": "opus"}]}

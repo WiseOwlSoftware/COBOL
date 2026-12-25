@@ -1,7 +1,16 @@
 {"rule-digest": "a436e3be20bd4b42",
  "parts": [
-  {"id": "function", "text": "it shall reference an alphanumeric or national function", "observable": "yes", "restricts": "yes"},
-  {"id": "storage", "text": "shall not reference the same storage area", "observable": "yes", "restricts": "yes"}],
+  {"id": "function", "text": "a numeric function is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric", "text": "an alphanumeric function is accepted and its value released", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "a national function is accepted and its value released", "observable": "yes", "restricts": "no"},
+  {"id": "storage", "text": "identifier-1 is the record-name itself: refused", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-function", "text": "a boolean function is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "storage-other-name", "text": "identifier-1 names the same storage area under another name: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_30_2-2-legal", "test-digest": "778f32934efd1073", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "release-from-boolean-function", "test-digest": "6f4c4fd202f46b21", "shows": ["boolean-function"], "how": "read", "reader": "opus"},
   {"test": "release-from-numeric-function", "test-digest": "c746bd2496acd410", "shows": ["function"], "how": "read", "reader": "opus"},
-  {"test": "release-from-own-record-area", "test-digest": "6a8b4b4083317aa9", "shows": ["storage"], "how": "read", "reader": "opus"}]}
+  {"test": "release-from-numeric-function-control", "test-digest": "9d39aab68c73093d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "release-from-own-record-area", "test-digest": "883f38da3894e1a0", "shows": ["storage-other-name"], "how": "read", "reader": "opus"},
+  {"test": "release-from-own-record-area-control", "test-digest": "ad7f32ef270f028c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "strong02_from_a_national_or_a_boolean_function", "test-digest": "29c26782d3a039f1", "shows": ["national"], "how": "read", "reader": "opus"}]}

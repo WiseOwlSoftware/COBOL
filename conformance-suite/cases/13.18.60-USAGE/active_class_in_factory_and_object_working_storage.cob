@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: active_class_in_factory_and_object_working_storage
       *> rules: [SR-13.18.60.3-16, 2014-SR-13.18.60.2-16,
-      *>    2002-SR-13.16.58.2-15]
+      *>    2002-SR-13.16.58.2-15, GR-13.18.60.4-22]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

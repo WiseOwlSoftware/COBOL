@@ -1,10 +1,16 @@
 {"rule-digest": "9ea3ce3ecba98ac9",
  "parts": [
   {"id": "legal", "text": "the four divisions in this order are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "exceptions", "text": "COPY, REPLACE and the end program header stand outside them", "observable": "yes", "restricts": "no"},
-  {"id": "order", "text": "another order is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "exceptions", "text": "REPLACE and the end program header stand outside them", "observable": "yes", "restricts": "no"},
+  {"id": "copy", "text": "so does COPY", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the ENVIRONMENT DIVISION after the DATA DIVISION is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "data-last", "text": "the DATA DIVISION after the PROCEDURE DIVISION is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_2_2-p2", "test-digest": "a649ff862b4d09d8", "shows": ["legal", "exceptions"], "how": "read", "reader": "opus", "places": 2},
   {"test": "1985-SR-IV_5_2-p1", "test-digest": "d9b0c62d71bfa978", "shows": ["legal", "exceptions"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-X_2_2-p1", "test-digest": "87e6a7e836b30fa0", "shows": ["order"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "1985-SR-X_2_2-p1-control", "test-digest": "d659e3ed470e0734", "shows": ["legal"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "data-division-after-procedure-division-85", "test-digest": "200f4bdf4e58adea", "shows": ["data-last"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "data-division-after-procedure-division-85-control", "test-digest": "35ca84c3ab1900da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "e85-copy-and-replace-outside-the-divisions", "test-digest": "5d05a9614b3f9cab", "shows": ["copy"], "how": "read", "reader": "opus", "places": 3},
   {"test": "pb7033_scope_of_names_85", "test-digest": "5a06eba21aaa499b", "shows": ["legal"], "how": "read", "reader": "opus"}]}

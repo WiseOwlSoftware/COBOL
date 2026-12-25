@@ -1,8 +1,11 @@
 {"rule-digest": "a11d9b2295cbbaa2",
  "parts": [
   {"id": "up-to-999", "text": "columns up to 999 may be used", "observable": "yes", "restricts": "no"},
-  {"id": "beyond", "text": "a column beyond 999 is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "beyond", "text": "a column beyond 999 is refused where there is no PAGE clause", "observable": "yes", "restricts": "yes"},
+  {"id": "page-clause-without-integer-2", "text": "a column beyond 999 is refused where a PAGE clause gives only the lines", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "GR-13_18_39_4-5", "test-digest": "6ebdca779c2e97eb", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite02-column-past-page-width-control", "test-digest": "9b93b8b357551e52", "shows": ["up-to-999"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite02-column-past-page-width-flagged", "test-digest": "9ce1ab2bba9504c7", "shows": ["beyond"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-13_18_39_4-5", "test-digest": "ca14e959a4a28467", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1059-column-beyond-assumed-page-width", "test-digest": "99be9395531b3437", "shows": ["page-clause-without-integer-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1059-column-beyond-assumed-page-width-control", "test-digest": "7a06221189de41f3", "shows": ["up-to-999"], "how": "read", "reader": "opus"},
+  {"test": "suite02-column-past-page-width-control", "test-digest": "9b93b8b357551e52", "shows": ["up-to-999"], "how": "read", "reader": "opus"},
+  {"test": "suite02-column-past-page-width-flagged", "test-digest": "9ce1ab2bba9504c7", "shows": ["beyond"], "how": "read", "reader": "opus"}]}

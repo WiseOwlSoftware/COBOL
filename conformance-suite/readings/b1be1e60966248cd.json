@@ -5,6 +5,9 @@
   {"id": "optional", "text": "the same when an optional file is not present", "observable": "yes", "restricts": "no"},
   {"id": "at-end", "text": "b, AT END is executed, no USE procedure, NOT AT END is ignored", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "c, without AT END the USE procedure is executed and returns to the next statement", "observable": "yes", "restricts": "no"},
-  {"id": "transfer", "text": "an explicit transfer of control in imperative-statement-1 follows its own rules", "observable": "no", "restricts": "no", "clause": "§1985:VIII.4.5.4", "quote": "control is transferred in accordance with the rules of that statement"}],
+  {"id": "transfer", "text": "an explicit transfer of control in imperative-statement-1 follows its own rules", "observable": "yes", "restricts": "no"},
+  {"id": "neither", "text": "c, neither AT END nor an associated USE procedure: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VIII_4_5_4-10", "test-digest": "1909ec9345dcda8a", "shows": ["no-next", "key-size", "optional", "at-end", "use"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VIII_4_5_4-10", "test-digest": "1909ec9345dcda8a", "shows": ["no-next", "key-size", "optional", "at-end", "use"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_4_5_3-5", "test-digest": "7f6e861a146338ef", "shows": ["neither"], "how": "read", "reader": "opus"},
+  {"test": "g85_f22_06", "test-digest": "911d4659fe057dd1", "shows": ["transfer"], "how": "read", "reader": "opus"}]}

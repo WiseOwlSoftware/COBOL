@@ -558,9 +558,11 @@ FactoryImplements (the factory SINGLETON classes make factory IMPLEMENTS emittab
 A REPEATED interface-name in either IMPLEMENTS clause is legal and absorbed into the set:
 §2023:11.8.3 / §2023:11.4.3 carry no repetition rule, unlike §2023:11.3.3 SR7 and §2023:11.6.3 SR6 for the two INHERITS clauses.
 INTERFACE INHERITS (CONFORMANCE.md D-INH1): SR6 is keyed on the WRITTEN interface-name (two REPOSITORY aliases
-of one externalized interface are one base); §2023:11.7.3 SR4b refuses a prototype that matches one anywhere in
-`OoInterfaceSymbol.InheritedClosure()` (pass-1, the roster key); §2023:11.6.3 SR5 is `OoConformance.ValidateInterfaceInheritance`
-(after the formals bind): a name inherited from several interfaces needs ONE inherited prototype that conforms to the rest,
+of one externalized interface are one base); `OverrideResolver.CheckPrototypes` compares a declared prototype with each of its name in
+`OoInterfaceSymbol.InheritedClosure()`: the same method resolution signature is refused (§2023:11.7.3 SR4b, COBOL2761; at 2002 the
+same name), another one is legal and conforms (§2023:11.7.3 SR9, §2023:9.3.10, COBOL0829), and is the one the interface presents,
+emitted as a hiding member; §2023:11.6.3 SR5 is `OoConformance.ValidateInterfaceInheritance`
+(after the formals bind): a name inherited from several interfaces, which the interface does not declare, needs ONE inherited prototype that conforms to the rest,
 recorded as the interface's presentation (`ChooseInheritedPrototype`) — `AllPrototypes()` and the IMPLEMENTS pass read it,
 and `EmitInterfaceUnit` declares it as a hiding `new` member of the C# interface (two base-interface members of one name
 are ambiguous at every call, CS0121).
@@ -697,10 +699,14 @@ the method the class of the object at run time gives it: the factory half for a 
 6. Otherwise EC-OO-METHOD.
 
 SUPER runs the same steps over a restricted set of classes (§2023:8.4.3.8.4 GR3, GR4). An interface is never searched: the object's class is.
+For a reference described with an interface, the compiler asks which prototype of the name the invocation matches (`MethodRoster.Candidates`: the one the
+interface presents, then every inherited one of another signature), because the interface "has all the method specifications" it inherits (§2023:9.3.10).
 A match is match rules 1 to 7. An exact match adds the three criteria, and "a method invocation is considered to match exactly if all
 parameters match exactly": an argument passed by reference or omitted always does, one passed by content or by value does when it is
 described as its formal is, an alphanumeric, boolean or national literal counts as an item with no PICTURE clause (a group's description),
-and a numeric literal as an unedited DISPLAY item of its digits, sign and decimal point. The returning item takes part in the match, and in
+and a numeric literal as an unedited DISPLAY item of its digits, sign and decimal point. An alphanumeric, boolean or national literal is "equivalent to a data item
+with no PICTURE clause and a VALUE clause that specifies that literal", an elementary item whose PICTURE clause is implied: X(n), 1(n) or N(n) (§2023:13.16.3 SR9), so
+`"ABCD"` is an exact match of a `PIC X(4)` parameter and of no group (`ActivationDescriptions.OfLiteral`). The returning item takes part in the match, and in
 the exactness only between two methods of one class.
 
 COBOL-2002 asks the name alone (§2002:9.3.5): the class of the object, then the inherited classes in the same order. What the bound method's
@@ -721,7 +727,9 @@ there: it is declared without the phrase (SR4 a)), conforms by SR9, and is a sec
 signature without the phrase, COBOL0839 for a method of the signature of an inherited FINAL one ("this method shall not be overridden", GR3; a method of
 another signature overrides nothing).
 
-**What can differ.** Two methods of one name in one lineage conform to each other (SR9), so their signatures can differ in two places only: a parameter
+**What can differ.** Two methods of one name that a class inherits from two superclasses can differ in everything, from COBOL-2014 on: §2002:11.2.2 SR7, which asked the class for a
+method of its own, has no counterpart there, and resolution tells the two apart. Two that do not conform to each other are two CLR members ("Reaching the method"). Two methods of which one is
+declared in a class below the other conform to each other (SR9), so their signatures can differ in two places only: a parameter
 or a returning item that is an alphanumeric group in one and an elementary alphanumeric item in the other, which the conformance between interfaces compares by the same
 clauses, and a returning item that is an object reference (rule 5's covariance). Both kinds of item cross as one C# type. `ActivationDescriptions.KindOf` is the one
 statement of the first: the method ABI (`OoMethodSymbol.ParameterKinds`, `ReturningVaries`) and the match with the other kind (`OfOtherKind`) ask it, and
@@ -740,8 +748,25 @@ one has; `MethodRoster.Resolve` states the steps. Its askers:
 - **A universal INVOKE** (`OoClassTable.UniversalAnswer`, `OoUniversalDispatch.CobolInvokeMembers`). Every argument is passed by reference, so each is an
   exact match and the first method that matches is the answer. The object's class asks its candidates in order in one switch section.
 
-**Reaching the method.** C# has one member of a name and parameter types, so the methods of one name share one slot, whatever their signatures
-(`OverrideOf` is that C# relation).
+**Reaching the method.** A CLR member has one description (`MethodSignatureKey`, whose digest is part of its name). `OoMethodSymbol.Slot` is the member: the method-name, the half and the
+digest of the method at the root of the override chain. Methods that conform to each other have one key and share one member, whatever their signatures (`OverrideOf` is that C# relation);
+methods of one name that do not are members of two names, each inherited, overridden, copied and implemented for itself.
+
+- **The class of the object chooses the member.** A call on the member the described class resolves to dispatches over that member's overrides only. An object of a class that inherits a method of
+  another member too can resolve the invocation to that one ("it is the class of the actual object referenced at runtime that is used", §2023:9.3.6), and that class can be compiled after
+  the statement. So the statement names no other class. It asks the object whether its class resolves the name by a search no one CLR member leads through (`CobolObject.ResolvesApart`, which each such
+  class overrides from `OoClassSymbol.SearchedApart`). If not, which is the answer of every object whose class has one member of the name, the call is the CLR's own virtual dispatch. If so, the
+  statement invokes by the name (`OoEmitter.EmitByClassOfObject`), through the switch a universal INVOKE goes to, `__CobolInvoke` of the object's class. The two arms evaluate the operands once each.
+  An unqualified SUPER asks by a key of its own (`NamingConvention.SuperSearchKey`), for the restricted search in the runtime class (§2023:8.4.3.8.4 GR3). A reference to an object property asks the
+  same question: its accessor is invoked "in accordance with the rules of the INVOKE statement" (§2023:8.4.3.9.4 GR1), and the description of temp-1 and temp-2 is the described class's.
+- **An invocation by the name states its operands, not the parameters** (`BoundInvoke.ByName`, `CobolInvokeArg.Passed`, `CobolInvokeArg.Receiving`): the statement does not see the method. Each
+  argument crosses with its description, by reference as a universal one's does, and by content or by value as the sending operand a CALL states to a program it does not see. The arm of the class
+  asks `UniversalInvocation.BindsOneOfSeveral` whether the method matches in the step at hand (exact, then match, then a match that truncates a literal: `MethodMatchStep`), and lands each sending
+  operand in its own parameter's record by the MOVE or SET the rules name (`OoEmitter.LandedValue`, the adapters a program's formals are read through). The result returns by a MOVE when the
+  item is described otherwise (match rule 7, `CobolInvokeArg.Deliver`). When no arm of a step binds, the class goes on to the next step (`CobolInvokeArg.Searched`), and the last raises EC-OO-METHOD.
+- **One member returns one C# type.** Two methods of the same parameters that return object references of two classes have one key and one member. Where neither class conforms to the other, the member
+  returns the objects of the first only (`OoConformance.MembersHoldResults`), so the class that inherits the two resolves the name apart, as it does for two members, and an invocation finds each by its
+  returning item (match rule 6). The class interface of the second superclass is implemented there by an adapter (`OoClassMembers.ClassInterfaceAdapters`).
 
 - **The member takes the invocation.** Every method whose name can have a second signature (`OoMethodSymbol.TakesInvocation`: an alphanumeric group or
   elementary parameter or returning item, or an object reference returned) has a last parameter `MethodInvocation? __invocation = null`, at every edition, so a class of one
@@ -1322,8 +1347,8 @@ definitions"):
   there (`OoClassSymbol.SelfCallReach`), so dispatch runs the object's override, and casts the result to the member's
   type. §2002:11.6.2 SR9 (§2023:11.7.3 SR9) makes that cast an upcast, and `ValidateMultipleInheritance` asks it
   (`pb7483_sr7_override_through_each_superclass`, `pb7483_inherited_prototypes_override_2023`).
-- **Rules.** §2023:11.3.3 SR6 (two different same-named inherited methods, one FINAL) and §2002:11.2.2 SR7 (inherited
-  prototypes no one method conforms to) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
+- **Rules.** §2023:11.3.3 SR6 (two different same-named inherited methods, one FINAL) and, at COBOL-2002 alone, §2002:11.2.2 SR7 (inherited
+  prototypes no one method conforms to; "Method resolution" above has what later editions do) are COBOL2791 (`OoConformance.ValidateMultipleInheritance`), with every own
   method held to every inherited method it shadows; §2023:8.4.3.8.3 SR5 (a bare SUPER in a class of several
   superclasses) is COBOL8990.
 - **The repository.** A class's record lists every superclass in INHERITS order, the class of its lineage its type

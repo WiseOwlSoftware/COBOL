@@ -1,7 +1,8 @@
 {"rule-digest": "065be3bf48b7393e",
  "parts": [
-  {"id": "unique", "text": "a name that is not unique after the implied qualifiers does not correspond", "observable": "yes", "restricts": "no"}],
+  {"id": "unique-1", "text": "a name that is not unique in D1 after the implied qualifiers does not correspond", "observable": "yes", "restricts": "no"},
+  {"id": "unique-2", "text": "a name that is not unique in D2 after the implied qualifiers does not correspond", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf15_03", "test-digest": "c65e4dccbe320c8e", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb1111_corresponding_unique_name_counts_ineligible_namesakes", "test-digest": "669c2159476fa507", "shows": ["unique"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5185_add_corresponding_subscript_frozen", "test-digest": "143c8e251a87cfb0", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf15_03", "test-digest": "c65e4dccbe320c8e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1111_corresponding_unique_name_counts_ineligible_namesakes", "test-digest": "fbe1820a4945140c", "shows": ["unique-1", "unique-2"], "how": "read", "reader": "opus"},
+  {"test": "pb5185_add_corresponding_subscript_frozen", "test-digest": "143c8e251a87cfb0", "shows": [], "how": "read", "reader": "opus"}]}

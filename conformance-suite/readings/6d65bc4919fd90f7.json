@@ -1,5 +1,9 @@
 {"rule-digest": "6d65bc4919fd90f7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "never", "text": "two national spaces for a connector never opened, attempted to be opened or accessed", "observable": "yes", "restricts": "no"},
+  {"id": "opened", "text": "the status and the file-name of a file that was only opened with success, no exception having occurred on it", "observable": "yes", "restricts": "no"},
+  {"id": "open-attempted", "text": "the status and the file-name after an OPEN that failed", "observable": "yes", "restricts": "no"},
+  {"id": "accessed", "text": "the status and the file-name after another statement on a file never opened", "observable": "yes", "restricts": "no"},
+  {"id": "named", "text": "the status and the file-name, as the SELECT clause writes it, of the file named, not of the last exception", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "abac28e0cfc969b9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "exception_file_of_last_exception_and_of_named_file", "test-digest": "2b98622979856359", "shows": ["never", "opened", "open-attempted", "accessed", "named"], "how": "read", "reader": "opus"}]}

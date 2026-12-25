@@ -1,7 +1,8 @@
 {"rule-digest": "f20d4cdb19c18619",
  "parts": [
-  {"id": "switched", "text": "SET locale makes the new locale current for the switched categories", "observable": "yes", "restricts": "no"},
+  {"id": "switched", "text": "the new locale is current for a switched category", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "each category of a list of several is switched", "observable": "yes", "restricts": "no"},
   {"id": "unchanged", "text": "the other categories keep theirs", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_6-3", "test-digest": "26350523eacaae0f", "shows": [], "how": "mutation", "reader": "sonnet"},
-  {"test": "locale_date_time_and_category_switch", "test-digest": "e5887593d5ff4de8", "shows": ["switched", "unchanged"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_6-3", "test-digest": "26350523eacaae0f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "locale_date_time_and_category_switch", "test-digest": "427027dabb227b73", "shows": ["switched", "several", "unchanged"], "how": "read", "reader": "opus"}]}

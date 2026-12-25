@@ -124,6 +124,7 @@ the program ([§1985:VI.5.8.3 SR14](../../../../standard/1985/section-vi-5/#vi-5
 <!-- generated:specifics -->
 The conformance statement records these entries for this entry's COBOL-85 rules:
 
+- **D-85-FORMAT3-KEY-MINIMUM** (determination): at COBOL-85 a format 3 RECORD clause's "minimum record size specified for the file" is the smaller of integer-4 and the smallest record described
 - **D-DEBUG-DATA** (determination): when a data-name, ALL REFERENCES OF or cd-name USE FOR DEBUGGING section runs
 
 These entries decide a point of the 2023 rules this entry's rules became. Each applies at `--std 85` only where the entry says so:
@@ -262,7 +263,7 @@ a receiver it takes only `XXYY` of the six characters sent.
 ## Proven by
 
 <!-- generated:proven-by -->
-85 conformance-suite test(s) name a rule of this entry in their header:
+105 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-depending-external-outer-control`
@@ -303,9 +304,21 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-over-depending-table`
 - `conformance-suite/cases/13.18.38-OCCURS/c13d-occurs-over-depending-table-control`
 - `conformance-suite/cases/13.18.38-OCCURS/l1c20_occurs_clauses_per_occurrence`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-counter-after-the-record`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-entry-after-its-group`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-entry-after-its-group-ok`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-on-the-counter-of-a-container`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-key-outside-the-table`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-key-with-a-subscript`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-key-with-occurs`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-later-key-is-the-table`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-level-01`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-over-a-depending-table`
+- `conformance-suite/cases/13.18.38-OCCURS/occurs-depending-table-rules-kept`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1261_depending_attributes_and_area`
 - `conformance-suite/cases/13.18.38-OCCURS/pb1263_occurs_key_items_admitted`
 - `conformance-suite/cases/13.18.38-OCCURS/suite14_odo_ends_the_record`
+- `conformance-suite/cases/14.9.48-UNSTRING/pb5777_unstring_odo_group_receiver_current_extent`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-FMT-VI_5_8_2`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-GR-VI_5_8_4-2`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/1985-GR-VI_5_8_4-3`
@@ -322,7 +335,12 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f07_05`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f07_06`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/g85_f08_01`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/occurs-depending-on-the-last-position-of-the-range-85`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/occurs-depending-on-the-last-position-of-the-range-85-control`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb2041-occurs-key-subscripted-cites-1985`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5073-index-name-declared-twice-85`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5073-index-name-declared-twice-85-ok`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-after-the-keys-1985`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-between-subject-and-key-1985`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-between-two-keys-1985`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb5192-occurs-group-between-subject-and-key-1985`
@@ -343,9 +361,12 @@ a receiver it takes only `XXYY` of the six characters sent.
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/pb9231-occurs-variable-subordinate-85`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-index-name-of-a-record`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-index-name-of-a-record-control`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-indexing-without-indexed-by-subordinate-item`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-indexing-without-indexed-by-subordinate-item-ok`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-an-item-of-the-table`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-item-not-external`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-on-item-not-global`
+- `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/r85-occurs-depending-rewrite-and-release`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/w85_1985-SR-VI_5_8_3-legal`
 - `conformance-suite/cases/VI.5.8@1985-OCCURS-CLAUSE/w85_pb1018_occurs_key_qualified`
 - `conformance-suite/cases/VI.5@1985-DATA-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_5_2-p1`

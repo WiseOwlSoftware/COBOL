@@ -4,6 +4,10 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
+      *> BY and ON are optional words of the formats: BY is left out
+      *> before REFERENCE, CONTENT and VALUE in calls 1 and 3 and written
+      *> before REFERENCE and CONTENT in call 3; ON is left out before
+      *> OVERFLOW, before EXCEPTION and after NOT.
       *> §2014:14.9.4.1 and §2002:14.8.4.1, the three general formats
       *> in the same symbols. Format 1: USING BY REFERENCE and BY
       *> CONTENT, RETURNING, ON OVERFLOW, END-CALL. Format 2: the same
@@ -25,21 +29,21 @@
        01 E PIC ZZ9.
        PROCEDURE DIVISION.
        MAIN-P.
-<<         CALL "W14CF1" USING BY REFERENCE A BY CONTENT B RETURNING M
-               ON OVERFLOW DISPLAY "NOT FOUND"
+<<         CALL "W14CF1" USING REFERENCE A CONTENT B RETURNING M
+               OVERFLOW DISPLAY "NOT FOUND"
            END-CALL
            MOVE M TO E
            DISPLAY "1 " A " " B E
            MOVE "AAA" TO A
            MOVE 0 TO M
            CALL "W14CF1" USING A CONTENT B RETURNING M
-               ON EXCEPTION DISPLAY "NOT FOUND"
-               NOT ON EXCEPTION DISPLAY "FOUND"
+               EXCEPTION DISPLAY "NOT FOUND"
+               NOT EXCEPTION DISPLAY "FOUND"
            END-CALL
            MOVE M TO E
            DISPLAY "2 " A " " B E
            CALL "W14CF3" AS NESTED USING BY REFERENCE A OMITTED
-               BY CONTENT N + 1 BY VALUE N
+               BY CONTENT N + 1 VALUE N
            END-CALL
            DISPLAY "3 " A
            STOP RUN.

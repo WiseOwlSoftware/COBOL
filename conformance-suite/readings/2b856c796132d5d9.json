@@ -1,9 +1,12 @@
 {"rule-digest": "2b856c796132d5d9",
  "parts": [
   {"id": "low", "text": "argument-1 at least 1", "observable": "yes", "restricts": "no"},
-  {"id": "high", "text": "argument-1 at most 3,067,671", "observable": "yes", "restricts": "no"}],
+  {"id": "high", "text": "argument-1 at most 3,067,671", "observable": "yes", "restricts": "no"},
+  {"id": "integer", "text": "an argument-1 that is no integer is not permitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-AR-15_16_2-1", "test-digest": "269917d27f31c674", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
-  {"test": "combined_datetime_range_of_arguments", "test-digest": "39cef9821c231b4e", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
-  {"test": "pb6266_combined_datetime_unsigned_wide_comp5", "test-digest": "91f908aafd80dcf0", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-AR-15_16_2-1", "test-digest": "269917d27f31c674", "shows": ["low", "high"], "how": "read", "reader": "opus"},
+  {"test": "2014-AR-15_16_2-1-2", "test-digest": "1fbfb31bacea6c58", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "2014-AR-15_16_2-1-2-control", "test-digest": "c4cfa5872408f080", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "combined_datetime_range_of_arguments", "test-digest": "39cef9821c231b4e", "shows": ["low", "high"], "how": "read", "reader": "opus"},
+  {"test": "pb6266_combined_datetime_unsigned_wide_comp5", "test-digest": "91f908aafd80dcf0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": [], "how": "read", "reader": "opus"}]}

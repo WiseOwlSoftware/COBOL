@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7907_record_key_name_beside_other_own_item
-      *> rules: [GR-8.4.6.2.1-3]
+      *> rules: [GR-8.4.6.2.1-3, FMT-12.4.5.1]
       *> accept: {from: 2002}
       *> requires: [A.3-40]
       *> source-format: fixed

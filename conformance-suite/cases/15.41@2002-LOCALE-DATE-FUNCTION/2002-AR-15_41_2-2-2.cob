@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-AR-15_41_2-2-2
-      *> rules: [2002-AR-15.41.2-2, 2014-AR-15.48.2-2]
-      *> accept: [2002, 2014]
+      *> rules: [2002-AR-15.41.2-2, 2014-AR-15.48.2-2, AR-15.52.3-2]
+      *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.9, A.4.12]
       *> source-format: fixed
       *>---
@@ -12,7 +12,9 @@
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
       *> draft: 2002-AR-15.41.2-2 (§2002:15.41.2 AR2; §2002:15.2 sets
       *> EC-ARGUMENT-FUNCTION). Month 13 is not a valid returned value of
-      *> CURRENT-DATE positions 5-6 (01 through 12).
+      *> CURRENT-DATE positions 5-6 (01 through 12), and the days 32 and
+      *> 00 are none of positions 7-8 (01 through 31). A compiler that
+      *> checks the year and the month only prints no ARG-ERROR for them.
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D4122.
@@ -35,4 +37,10 @@
            DISPLAY "GOOD-OK"
            MOVE FUNCTION LOCALE-DATE(BAD) TO R
            DISPLAY "AFTER-BAD"
+           MOVE "20021232" TO BAD
+           MOVE FUNCTION LOCALE-DATE(BAD) TO R
+           DISPLAY "AFTER-DAY-32"
+           MOVE "20021200" TO BAD
+           MOVE FUNCTION LOCALE-DATE(BAD) TO R
+           DISPLAY "AFTER-DAY-00"
            STOP RUN.

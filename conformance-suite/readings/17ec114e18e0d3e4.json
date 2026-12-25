@@ -8,15 +8,11 @@
   {"id": "release", "text": "during a RELEASE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_43_4-8", "test-digest": "9f752cb65ae01480", "shows": ["c", "write"], "how": "read", "reader": "opus"},
-  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["a", "write", "rewrite", "release"], "how": "read", "reader": "opus"},
+  {"test": "g85_f18_03-use-85", "test-digest": "39773a212dc3a241", "shows": ["a", "write", "rewrite", "release"], "how": "read", "reader": "opus"},
   {"test": "pb339_into_current_record_2002", "test-digest": "c91a4bc17ff47662", "shows": ["a", "b", "write", "release"], "how": "read", "reader": "opus"},
   {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["a", "b", "write", "release"], "how": "read", "reader": "opus"},
   {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb6993_record_depending_subscripted", "test-digest": "1213dc5dbd4113e2", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "pb721_zero_length_record", "test-digest": "4797bad27bb5b6fc", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-division-subscript", "test-digest": "1e96c5f545125427", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-function-subscript", "test-digest": "5561831283b3768a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7522-record-depending-subscript-bound", "test-digest": "8467ea9166f3c230", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7522-record-depending-varying-subscript", "test-digest": "a42c91c3fdb8f913", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb8135_write_file_operand_size_depending", "test-digest": "bc1b033a6794bf26", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite23_record_size_placed_before_output", "test-digest": "300d8dcf0b8be369", "shows": ["a", "write", "rewrite", "release"], "how": "read", "reader": "opus"}]}

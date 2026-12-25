@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: record_format_3_size_of_each_description
-*> rules: [GR-13.18.43.4-18, 2014-GR-13.18.43.3-18, 2002-GR-13.16.41.3-18]
+*> rules: [GR-13.18.43.4-18, 2014-GR-13.18.43.3-18, 2002-GR-13.16.41.3-18, 2002-GR-13.16.41.3-2, 2014-GR-13.18.43.3-2, GR-13.18.43.4-2]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free

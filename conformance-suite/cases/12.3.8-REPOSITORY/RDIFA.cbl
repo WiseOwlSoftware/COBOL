@@ -1,0 +1,11 @@
+       IDENTIFICATION DIVISION.
+       FUNCTION-ID. RDIFA.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  N PIC 9(4).
+       01  R PIC 9(4).
+       PROCEDURE DIVISION USING N RETURNING R.
+       MAIN-P.
+           COMPUTE R = N * 2
+           GOBACK.
+       END FUNCTION RDIFA.

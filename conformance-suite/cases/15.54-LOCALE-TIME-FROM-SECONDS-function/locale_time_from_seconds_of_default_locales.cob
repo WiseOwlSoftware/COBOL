@@ -17,10 +17,9 @@
       *> formatted time is shown. LOCALE-TIME returns the time of a
       *> string hhmmss in the t_fmt of the same locale (§2014:15.49.3
       *> RV2): the two functions give one value, of one length, for one
-      *> time. 45296 seconds are 12:34:56. SECONDS and MINUTES: a time
-      *> one second or one minute later is another value, since the
-      *> value holds both. CURRENT: the value follows SET LOCALE to the
-      *> other default locale and back.
+      *> time. 45296 seconds are 12:34:56. SECONDS and MINUTES: so they
+      *> do of a time one second and one minute later. CURRENT: the
+      *> value follows SET LOCALE to the other default locale and back.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C14E15.
        DATA DIVISION.
@@ -35,7 +34,7 @@
            SET LOCALE LC_ALL TO SYSTEM-DEFAULT.
            DISPLAY "SYSTEM DEFAULT".
            PERFORM COMPARE-BOTH.
-           MOVE T-A TO T-SYS.
+           MOVE FUNCTION LOCALE-TIME-FROM-SECONDS (45296) TO T-SYS.
            SET LOCALE LC_ALL TO USER-DEFAULT.
            DISPLAY "USER DEFAULT".
            PERFORM COMPARE-BOTH.
@@ -61,13 +60,15 @@
                DISPLAY "LENGTH OK"
            ELSE
                DISPLAY "LENGTH WRONG".
-           MOVE FUNCTION LOCALE-TIME-FROM-SECONDS (45297) TO T-B.
+           MOVE FUNCTION LOCALE-TIME-FROM-SECONDS (45297) TO T-A.
+           MOVE FUNCTION LOCALE-TIME ("123457") TO T-B.
            IF T-A = T-B
-               DISPLAY "SECONDS WRONG"
+               DISPLAY "SECONDS OK"
            ELSE
-               DISPLAY "SECONDS OK".
-           MOVE FUNCTION LOCALE-TIME-FROM-SECONDS (45356) TO T-B.
+               DISPLAY "SECONDS WRONG".
+           MOVE FUNCTION LOCALE-TIME-FROM-SECONDS (45356) TO T-A.
+           MOVE FUNCTION LOCALE-TIME ("123556") TO T-B.
            IF T-A = T-B
-               DISPLAY "MINUTES WRONG"
+               DISPLAY "MINUTES OK"
            ELSE
-               DISPLAY "MINUTES OK".
+               DISPLAY "MINUTES WRONG".

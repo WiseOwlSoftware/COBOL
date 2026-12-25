@@ -1,6 +1,6 @@
 {"rule-digest": "7eb26bd7373dd70e",
  "parts": [
   {"id": "x", "text": "at least one X", "observable": "yes", "restricts": "no"},
-  {"id": "mixed", "text": "two different symbols, no X", "observable": "yes", "restricts": "no"}],
+  {"id": "mixed", "text": "at least two different symbols from the set, without an X: alphanumeric, not alphabetic or numeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_38_3-6", "test-digest": "be6db052c14471e8", "shows": ["x", "mixed"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_38_3-6", "test-digest": "968fd22f1b3a9cab", "shows": ["x", "mixed"], "how": "read", "reader": "opus"}]}

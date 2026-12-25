@@ -1,5 +1,12 @@
 {"rule-digest": "b295a397e29c97c1",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "own", "text": "the word as a user-defined word in the program with the paragraph", "observable": "yes", "restricts": "yes"},
+  {"id": "contained", "text": "the word as a user-defined word in a contained program", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "outside the scope of the paragraph the word is free", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1083-alphabet-name-intrinsic", "test-digest": "c3781943c09901f8", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-12_2_7_2-12", "test-digest": "3828a70217c42ca4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1083-alphabet-name-intrinsic", "test-digest": "c3781943c09901f8", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb1083-alphabet-name-intrinsic-control", "test-digest": "79fcf63c759d8c74", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1083-contained-program-intrinsic-name", "test-digest": "02d47042f8f6a0dc", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "pb1083-contained-program-intrinsic-name-control", "test-digest": "23bce8657fce3592", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_named_intrinsic_scope", "test-digest": "a96022f0d72351c7", "shows": ["outside"], "how": "read", "reader": "opus"}]}

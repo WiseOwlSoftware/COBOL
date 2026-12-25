@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4919_rerun_optional_words_85
-      *> rules: [FMT-12.4.6.2, 1985-FMT-VII.2.10.2]
+      *> rules: [FMT-12.4.6.2, 1985-FMT-VII.2.10.2, 1985-FMT-VII.2.12.2]
       *> accept: [85]
       *> requires: [A.3-28]
       *> source-format: fixed

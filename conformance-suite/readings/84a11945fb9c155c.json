@@ -1,11 +1,14 @@
 {"rule-digest": "84a11945fb9c155c",
  "parts": [
-  {"id": "write", "text": "execution of a WRITE statement is unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite", "text": "execution of the REWRITE statement is unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "logic-error", "text": "the EC-I-O-LOGIC-ERROR exception condition is set to exist", "observable": "yes", "restricts": "no"},
-  {"id": "release", "text": "If a RELEASE statement is being executed, the EC-SORT-MERGE-RELEASE exception condition is set to exist", "observable": "yes", "restricts": "no"}],
+  {"id": "write", "text": "a) WRITE, less and greater: unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "a) REWRITE, less and greater: unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "logic-error", "text": "a) the EC-I-O-LOGIC-ERROR exception condition is set to exist", "observable": "yes", "restricts": "no"},
+  {"id": "release-less", "text": "b) RELEASE of less than integer-2: EC-SORT-MERGE-RELEASE", "observable": "yes", "restricts": "no"},
+  {"id": "release-greater", "text": "b) RELEASE of more than integer-3: EC-SORT-MERGE-RELEASE", "observable": "yes", "restricts": "no"},
+  {"id": "at-bounds", "text": "exactly integer-2 and exactly integer-3 bytes are neither less nor greater: successful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_110", "test-digest": "4ae85f6f32e39970", "shows": ["release"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-13_18_43_3-14", "test-digest": "e4589d7383cb69c5", "shows": ["write", "rewrite", "logic-error"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb5760-release-resume-ends-sort", "test-digest": "c2b5a0f2393ec25e", "shows": ["release"], "how": "read", "reader": "opus"},
-  {"test": "suite23_record_size_out_of_range", "test-digest": "1f06aaac28b98f6c", "shows": ["write", "rewrite", "logic-error", "release"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_5_12_1_5-T14_110", "test-digest": "4ae85f6f32e39970", "shows": ["release-less"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_41_2-3", "test-digest": "d5f7f39a6a13cb46", "shows": ["at-bounds"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_43_3-14", "test-digest": "e4589d7383cb69c5", "shows": ["write", "rewrite", "logic-error"], "how": "read", "reader": "opus"},
+  {"test": "pb5760-release-resume-ends-sort", "test-digest": "c2b5a0f2393ec25e", "shows": ["release-greater"], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_size_out_of_range", "test-digest": "1f06aaac28b98f6c", "shows": ["write", "rewrite", "logic-error", "release-less", "release-greater"], "how": "read", "reader": "opus"}]}

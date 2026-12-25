@@ -1,5 +1,10 @@
 {"rule-digest": "85ac3f40151ff0dc",
  "parts": [
-  {"id": "file-first", "text": "USE naming the file is taken before USE naming the open mode", "observable": "yes", "restricts": "no"}],
+  {"id": "input", "text": "a USE with the file-name takes precedence over USE ON INPUT", "observable": "yes", "restricts": "no"},
+  {"id": "output", "text": "over USE ON OUTPUT", "observable": "yes", "restricts": "no"},
+  {"id": "i-o", "text": "over USE ON I-O", "observable": "yes", "restricts": "no"},
+  {"id": "extend", "text": "over USE ON EXTEND", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "use_global_and_file_name_2023", "test-digest": "73f1800860dfb338", "shows": ["file-first"], "how": "read", "reader": "opus"}]}
+  {"test": "pb344_use_mode_invalid_key_2023", "test-digest": "dd8fa4aa1a627692", "shows": ["i-o"], "how": "read", "reader": "opus"},
+  {"test": "use_file_name_before_output_and_extend", "test-digest": "f7dadc854e2c3c6c", "shows": ["output", "extend"], "how": "read", "reader": "opus"},
+  {"test": "use_global_and_file_name_2023", "test-digest": "73f1800860dfb338", "shows": ["input"], "how": "read", "reader": "opus"}]}

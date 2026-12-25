@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: case_functions_without_a_locale
-*> rules: [RV-15.57.4-4, RV-15.97.4-4, 2014-RV-15.53.3-4, 2014-RV-15.90.3-4]
-*> accept: {from: 2014}
+*> rules: [RV-15.57.4-4, RV-15.97.4-4, 2014-RV-15.53.3-4, 2014-RV-15.90.3-4,
+*>    2002-RV-15.45.3-2, 2002-RV-15.78.3-2]
+*> accept: {from: 2002}
 *> requires: [A.4.9]
 *> source-format: free
 *>---
@@ -11,9 +12,18 @@
 *> (§2014:8.2), and NOLOCMAP uses none.
 *> So its results for the 52 letters are the same before and after another program makes the system default locale and then
 *> the user default locale the current one. An implementation whose functions follow the current locale fails where one of the
-*> two maps a letter in another way (Turkish: the letter I). Not shown, because it is the implementor's: the map itself.
+*> two maps a letter in another way (Turkish: the letter I). The same for LC_CTYPE of L1 and then of L2, which do map a letter
+*> of the basic alphabet differently, so one of the two differs from the first result if the functions follow it.
+*> §2002:15.45.3 RV2 and §2002:15.78.3 RV2 name the locale's correspondence only "When a locale is in effect for character
+*> classification", and NOLOCMAP has no CHARACTER CLASSIFICATION clause.
+*> Not shown, because it is the implementor's: the map itself.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NOLOC.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    LOCALE L1 IS SUITE-LOCALE
+    LOCALE L2 IS SUITE-OTHER-LC-CTYPE.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 SAME-RESULT PIC X.
@@ -24,6 +34,12 @@ M1.
     CALL "NOLOCMAP" USING SAME-RESULT
     IF SAME-RESULT = "Y" DISPLAY "SAME" ELSE DISPLAY "CHANGED" END-IF
     SET LOCALE LC_ALL TO USER-DEFAULT
+    CALL "NOLOCMAP" USING SAME-RESULT
+    IF SAME-RESULT = "Y" DISPLAY "SAME" ELSE DISPLAY "CHANGED" END-IF
+    SET LOCALE LC_CTYPE TO L1
+    CALL "NOLOCMAP" USING SAME-RESULT
+    IF SAME-RESULT = "Y" DISPLAY "SAME" ELSE DISPLAY "CHANGED" END-IF
+    SET LOCALE LC_CTYPE TO L2
     CALL "NOLOCMAP" USING SAME-RESULT
     IF SAME-RESULT = "Y" DISPLAY "SAME" ELSE DISPLAY "CHANGED" END-IF
     STOP RUN.

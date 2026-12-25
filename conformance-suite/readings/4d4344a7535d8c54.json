@@ -1,5 +1,7 @@
 {"rule-digest": "4d4344a7535d8c54",
  "parts": [
-  {"id": "rule", "text": "FUNCTION MIN ( { argument-1 } ... )", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "FUNCTION MIN with a single argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "many", "text": "argument-1 repeated", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "max_min_leftmost_tie", "test-digest": "fd0468bdcdcf1017", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "index_function_is_an_index_data_item", "test-digest": "e657eab8f3136c71", "shows": ["one"], "how": "read", "reader": "opus"},
+  {"test": "max_min_leftmost_tie", "test-digest": "fd0468bdcdcf1017", "shows": ["many"], "how": "read", "reader": "opus"}]}

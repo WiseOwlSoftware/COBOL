@@ -5,12 +5,16 @@
   {"id": "replacing", "text": "b) the operand of the REPLACING phrase", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "c) SPACES for alphabetic, alphanumeric, alphanumeric-edited and national, ZEROES for boolean, numeric and numeric-edited", "observable": "yes", "restricts": "no"},
   {"id": "default-object", "text": "c) NULL for an object reference", "observable": "yes", "restricts": "no"},
-  {"id": "default-pointer", "text": "c) NULL for a data-pointer and a program-pointer; SPACES for national-edited", "observable": "yes", "restricts": "no"}],
+  {"id": "default-pointer", "text": "c) NULL for a data-pointer and a program-pointer; SPACES for national-edited", "observable": "yes", "restricts": "no"},
+  {"id": "value-before-replacing", "text": "b) an item that qualifies by VALUE and by REPLACING takes its VALUE", "observable": "yes", "restricts": "no"},
+  {"id": "value-image", "text": "a) 3 an edited or justified item gets the same result as its initial value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_19_3-4", "test-digest": "770a2fb2cf35f9b1", "shows": ["default", "default-pointer"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_19_3-4", "test-digest": "770a2fb2cf35f9b1", "shows": ["default", "default-pointer"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_19_3-6", "test-digest": "e4aa3f2f49684efb", "shows": ["value-literal"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-cd-initial-image", "test-digest": "5baadd58e099fbf8", "shows": ["value-literal", "value-image"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases", "test-digest": "4f2eef2f81a16ecc", "shows": ["value-literal", "replacing", "default"], "how": "read", "reader": "opus"},
   {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["value-literal", "replacing", "default"], "how": "read", "reader": "opus"},
   {"test": "g2ini03_initialize_objref_default", "test-digest": "83f483697be82558", "shows": ["default-object"], "how": "read", "reader": "opus"},
-  {"test": "initialize_program_pointer_and_national_edited", "test-digest": "a3388c4c7eafc3f3", "shows": ["default-pointer"], "how": "read", "reader": "sonnet"},
-  {"test": "pb418_initialize_value_categorical", "test-digest": "b1e78d33dc7110d4", "shows": ["value-null", "default-pointer"], "how": "read", "reader": "sonnet"}]}
+  {"test": "initialize_program_pointer_and_national_edited", "test-digest": "a3388c4c7eafc3f3", "shows": ["default-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb418_initialize_table_value_arms", "test-digest": "66f6a73e4390812c", "shows": ["value-literal", "replacing", "default", "value-before-replacing"], "how": "read", "reader": "opus"},
+  {"test": "pb418_initialize_value_categorical", "test-digest": "b1e78d33dc7110d4", "shows": ["value-null", "default-pointer"], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,11 @@
 {"rule-digest": "292d5779fe9b8d7f",
  "parts": [
-  {"id": "transfer", "text": "the intermediate value is transferred to the resultant by the alignment rules", "observable": "yes", "restricts": "no"}],
+  {"id": "decimal", "text": "standard-decimal: the intermediate value is transferred to the resultant by the alignment rules", "observable": "yes", "restricts": "no"},
+  {"id": "add", "text": "ADD is evaluated as an arithmetic expression in standard-decimal arithmetic", "observable": "yes", "restricts": "no"},
+  {"id": "subtract", "text": "SUBTRACT is evaluated as an arithmetic expression in standard-decimal arithmetic", "observable": "yes", "restricts": "no"},
+  {"id": "binary", "text": "standard-binary arithmetic in effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": ["transfer"], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": ["decimal"], "how": "read", "reader": "opus"},
+  {"test": "arithmetic_is_standard_binary", "test-digest": "34c925e767f04b5c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["add"], "how": "read", "reader": "opus"},
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["subtract"], "how": "read", "reader": "opus"}]}

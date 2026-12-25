@@ -1,7 +1,10 @@
 {"rule-digest": "44f547d701fa11f6",
  "parts": [
-  {"id": "num", "text": "a numeric argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+  {"id": "num", "text": "integer arguments are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num1-fraction", "text": "an argument-1 that is not an integer is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "num2-fraction", "text": "an argument-2 that is not an integer is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is of type numeric: a value that is no integer keeps its fraction", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the remainder of the division", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_77_3-1", "test-digest": "bddcb6dfc26f214d", "shows": ["num", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_77_3-1", "test-digest": "bddcb6dfc26f214d", "shows": ["num", "num1-fraction", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["num", "value"], "how": "read", "reader": "opus"}]}

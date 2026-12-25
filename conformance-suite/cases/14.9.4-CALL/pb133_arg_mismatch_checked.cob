@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb133_arg_mismatch_checked
 *> rules: [GR-14.9.4.4-3, GR-14.8.1-p2, 2014-GR-14.9.4.3-3,
-*>    SR-14.8.2.1-p1, 2014-SR-14.8.1-p1, 2014-GR-14.8-p2]
+*>    SR-14.8.2.1-p1, 2014-SR-14.8.1-p1, 2014-GR-14.8-p2, FMT-14.9.4.2]
 *> accept: {from: 2014}
 *> requires: [A.3-46]
 *> source-format: free

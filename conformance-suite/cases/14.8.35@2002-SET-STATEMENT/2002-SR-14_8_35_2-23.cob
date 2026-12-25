@@ -4,15 +4,14 @@
       *> accept: [2002]
       *> source-format: fixed
       *>---
-      *> §2002:14.8.35.2 SR23 (SET statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by the review pass of the suite-2002 stage
-      *> 1 (kb/Work PB7257), its verdict on the earlier test WEAK: SR23
-      *> governs identifier-9 of Format 9 (SET identifier-9 UP/DOWN BY
-      *> arithmetic-expression-3); the test never executes data-pointer
-      *> arithmetic, so its output does not depend on SR23; by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.35.2 SR23: identifier-9 "shall not be a data-pointer
+      *> restricted to a type described with the STRONG phrase". P1 and
+      *> P2 have no restriction, so they may be moved.
+      *> Format 9 (§2002:14.8.35.1) repeats identifier-9,
+      *> so one statement moves P1, or P1 and P2: a character up, where
+      *> both differ from P0, and down again, where both equal it.
+      *> Fails if a data-pointer is refused, or if only the first of
+      *> several receivers is moved.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SETPTR.
        DATA DIVISION.
@@ -20,6 +19,7 @@
        01 WS-X      PIC X(5) VALUE "HELLO".
        01 P0        USAGE POINTER.
        01 P1        USAGE POINTER.
+       01 P2        USAGE POINTER.
        01 B-ITEM    PIC X(5) BASED.
        PROCEDURE DIVISION.
        MAIN-PARA.
@@ -39,4 +39,17 @@
            END-IF
            SET ADDRESS OF B-ITEM TO P1
            DISPLAY B-ITEM
+           SET P1 P2 TO P0
+           SET P1 P2 UP BY 1
+           IF P1 = P2 AND P1 NOT = P0
+               DISPLAY "BOTH MOVED"
+           ELSE
+               DISPLAY "NOT BOTH MOVED"
+           END-IF
+           SET P1 P2 DOWN BY 1
+           IF P1 = P0 AND P2 = P0
+               DISPLAY "BOTH BACK"
+           ELSE
+               DISPLAY "NOT BOTH BACK"
+           END-IF
            STOP RUN.

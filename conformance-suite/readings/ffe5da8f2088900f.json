@@ -3,9 +3,13 @@
   {"id": "object", "text": "index, object, pointer: by SET", "observable": "yes", "restricts": "no"},
   {"id": "tag", "text": "message-tag: by SET", "observable": "yes", "restricts": "no"},
   {"id": "edited", "text": "edited items: by MOVE of the whole of the item, without editing again", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "other items: by MOVE", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "other items: by MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "redefines", "text": "the subject of the entry has a REDEFINES clause: the parameter of the SET method has none, and the value reaches the subject", "observable": "yes", "restricts": "no"},
+  {"id": "set-specified", "text": "If the SET phrase is not specified: with NO SET no method is defined", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["object", "edited", "other"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "message-tag-property", "test-digest": "1bdb9ecb415d3ec9", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1275_property_set_formats", "test-digest": "1201a5a989adb91d", "shows": ["object"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "property_of_a_message_tag", "test-digest": "34094d8588f710d5", "shows": ["tag"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["object", "edited", "other"], "how": "read", "reader": "opus"},
+  {"test": "g2opr07-instance-property-receiver-no-set", "test-digest": "5390090104754244", "shows": ["set-specified"], "how": "read", "reader": "opus"},
+  {"test": "message-tag-property", "test-digest": "1bdb9ecb415d3ec9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1275_property_set_formats", "test-digest": "4117cef5524cff6a", "shows": ["object", "other"], "how": "read", "reader": "opus"},
+  {"test": "property_of_a_message_tag", "test-digest": "34094d8588f710d5", "shows": ["tag"], "how": "read", "reader": "opus"},
+  {"test": "property_of_a_redefining_item", "test-digest": "69c69cda731178bc", "shows": ["other", "redefines"], "how": "read", "reader": "opus"}]}

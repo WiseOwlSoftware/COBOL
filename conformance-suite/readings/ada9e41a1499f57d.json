@@ -1,7 +1,12 @@
 {"rule-digest": "ada9e41a1499f57d",
  "parts": [
   {"id": "data-name", "text": "every data-name appearing in identifier-1 shall be a global name", "observable": "yes", "restricts": "yes"},
-  {"id": "subscript", "text": "every data-name: one in a subscript", "observable": "yes", "restricts": "yes"}],
+  {"id": "subscript", "text": "every data-name: one in a subscript", "observable": "yes", "restricts": "yes"},
+  {"id": "not-global", "text": "a subject that is not a global name may have a destination that is not global", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_17_2-3", "test-digest": "b9bc083904dabd0e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "destination_names_a_global_item", "test-digest": "f19956fb6f90eb16", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "destination_subscript_is_global", "test-digest": "a1bf41af0005995f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "destination_that_a_move_accepts", "test-digest": "d620315cf2f09c70", "shows": ["not-global"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-global-subject", "test-digest": "92035d855b7f7551", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "pb5577-destination-global-subscript", "test-digest": "ade61448ac9daf1d", "shows": ["subscript"], "how": "read", "reader": "opus"}]}

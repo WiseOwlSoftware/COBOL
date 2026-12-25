@@ -5,7 +5,8 @@
       *>    1985-GR-VI.6.18.4-11, 1985-GR-VI.6.18.4-14,
       *>    1985-GR-VI.6.18.4-18, 2014-GR-14.9.21.3-16,
       *>    2014-GR-14.9.21.3-10, 2014-GR-14.9.21.3-1, GR-14.9.22.4-8,
-      *>    GR-14.9.22.4-16, 1985-FMT-VI.6.18.2]
+      *>    GR-14.9.22.4-16, 1985-FMT-VI.6.18.2, GR-14.9.22.4-10,
+      *>    GR-14.9.22.4-1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
@@ -31,6 +32,9 @@
       *>   G3 refill, GC=1, TALLYING FOR ALL "A" over "1A"  -> 01
       *>      (positions beyond the count are undefined by
       *>      §1985:VI.5.8.4 GR2, so none is displayed)
+      *>   G4 format 4: refill "5AABAA", GC=2, CONVERTING "A" TO "B"
+      *>      BEFORE INITIAL "AB": no "AB" in "2AA"        -> [2BB]
+      *>      (the maximum "2AABAA" has "AB" at 3-4: [2BA])
       *> GR4 identifier-3..7 act as literal-1..5 with their whole
       *>   content (the trailing space is a character).
       *>   I1 "A A AA" ALL PAT ("A ", identifier-3): 1-2, 3-4  -> 02
@@ -111,6 +115,10 @@
            INSPECT G TALLYING N FOR ALL "A".
            MOVE N TO N-E
            DISPLAY "G3=" N-E.
+           MOVE "5AABAA" TO G.
+           MOVE 2 TO GC.
+           INSPECT G CONVERTING "A" TO "B" BEFORE INITIAL "AB".
+           DISPLAY "G4=[" G "]".
       * GR4
            MOVE "A A AA" TO Q.
            MOVE 0 TO N.

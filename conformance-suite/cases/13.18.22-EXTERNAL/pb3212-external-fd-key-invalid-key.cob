@@ -43,6 +43,7 @@
        01 FS IS EXTERNAL PIC XX.
        PROCEDURE DIVISION.
        MAIN-P.
+           OPEN OUTPUT KEYS-FILE
            OPEN OUTPUT REL-FILE
            MOVE 2 TO RK
            MOVE "SECOND" TO REL-REC
@@ -58,4 +59,5 @@
                INVALID KEY DISPLAY "READ 2 INVALID " FS
                NOT INVALID KEY DISPLAY "READ 2 " REL-REC " " FS.
            CLOSE REL-FILE
+           CLOSE KEYS-FILE
            STOP RUN.

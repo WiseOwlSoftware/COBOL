@@ -1,5 +1,7 @@
 {"rule-digest": "327735efaaff8673",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the value of the arithmetic expression, with its sign, determines the value of the function", "observable": "yes", "restricts": "no"},
+  {"id": "must", "text": "an argument that is no arithmetic expression is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g85_f32_01", "test-digest": "cba9e35631481475", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "g85_f32_01", "test-digest": "cba9e35631481475", "shows": ["value"], "how": "read", "reader": "opus"},
+  {"test": "sqrt-alphanumeric-argument", "test-digest": "6fe0b7cccb11e94c", "shows": ["must"], "how": "read", "reader": "opus"}]}

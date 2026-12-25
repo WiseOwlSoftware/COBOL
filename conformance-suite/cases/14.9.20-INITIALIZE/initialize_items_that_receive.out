@@ -1,9 +1,10 @@
-1 AB|xx|xx|E1|E2|xx|
-2 AB|  |xx|E1|E2|  |
-3 AB|  |FF|E1|E2|  |
-4 zz|zz|xx|zz|zz|zz|
-5 AB|zz|xx|E1|E2|zz|
-6 xx|xx|xx|xx|xx|xx|
-7   |  |xx|  |  |  |
+1 AB|xx|xx|E1|E2|xx|xx|
+2 AB|  |xx|E1|E2|  |xx|
+3 AB|  |FF|E1|E2|  |UU|
+4 zz|zz|xx|zz|zz|zz|xx|
+5 AB|zz|xx|E1|E2|zz|xx|
+6 xx|xx|xx|xx|xx|xx|xx|
+7   |  |xx|  |  |  |xx|
+8 AB|zz|xx|E1|E2|zz|xx|
 [  ]
 INDEX DATA ITEM UNCHANGED

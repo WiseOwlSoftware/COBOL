@@ -1,6 +1,9 @@
 {"rule-digest": "d30b9e677997390a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the rule in its plain case", "observable": "yes", "restricts": "no"},
+  {"id": "identical", "text": "a name that another name of identical spelling makes ambiguous is refused without qualification", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_4_1_1-1", "test-digest": "999221bbdf1294cb", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["identical"], "how": "read", "reader": "opus"},
+  {"test": "pb919-index-name-ambiguous", "test-digest": "96774a474c5c2cf4", "shows": ["identical"], "how": "read", "reader": "opus"},
   {"test": "pb919_index_name_qualified", "test-digest": "b01268fed76bc77f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

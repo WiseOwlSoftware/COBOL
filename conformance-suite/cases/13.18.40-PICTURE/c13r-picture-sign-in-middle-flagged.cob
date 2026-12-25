@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: c13r-picture-sign-in-middle-flagged
       *> rules: [2002-SR-13.16.38.2-21, 2014-SR-13.18.40.2-22,
-      *>     SR-13.18.40.3-25, 1985-GR-VI.5.9.5-6,
-      *>    2002-SR-13.16.38.5-p2, 2014-SR-13.18.40.5-p2,
-      *>    SR-13.18.40.6-p2]
+      *>    SR-13.18.40.3-25, 1985-GR-VI.5.9.5-6, 2002-SR-13.16.38.5-p2,
+      *>    2014-SR-13.18.40.5-p2, SR-13.18.40.6-p2,
+      *>    1985-SR-VI.5.9.6-p1]
       *> flag: {kind: syntax, at: {from: 85}, why: "The picture character-string shows the violation"}
       *> control: c13r-picture-strings-legal
       *> source-format: fixed

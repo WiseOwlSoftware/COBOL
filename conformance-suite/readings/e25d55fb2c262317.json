@@ -1,5 +1,7 @@
 {"rule-digest": "e25d55fb2c262317",
  "parts": [
-  {"id": "key", "text": "in random access the record key data item selects the record", "observable": "yes", "restricts": "no"}],
+  {"id": "prime", "text": "in random access the value of the prime record key selects the record", "observable": "yes", "restricts": "no"},
+  {"id": "alternate", "text": "in random access the value of an alternate record key selects the record", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["key"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_bf21_07", "test-digest": "573a4dfb1a6e8fa6", "shows": ["prime", "alternate"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": ["prime"], "how": "read", "reader": "opus"}]}

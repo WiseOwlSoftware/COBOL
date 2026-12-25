@@ -1,5 +1,14 @@
 {"rule-digest": "b1371dc1aac2cb50",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "data-name-2 with a subscript is refused, in an occurs-depending table (format 2)", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "data-name-2 with a subscript is refused, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes", "open-at": ["2002"], "clause": "§2002:13.16.36.3 GR7", "quote": "The value of the data item referenced by data-name-1 represents the current number of occurrences of the subject of the entry.", "reason": "The dynamic-capacity table (format 4) is of 2014. At 2002 a table whose number of occurrences varies is of format 2, and rules 3 to 8 stand under FORMATS 1 AND 2."}],
  "pairs": [
-  {"test": "c13d-occurs-key-subscripted", "test-digest": "7041b9512774fdef", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-13_18_38_3-5", "test-digest": "14c054766a7c28b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-subscripted", "test-digest": "7041b9512774fdef", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-subscripted-control", "test-digest": "18041320c731daf6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-key-with-a-subscript", "test-digest": "8f44222820365160", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-key-with-a-subscript", "test-digest": "1d87f269ee61811e", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs_keys_indexes_and_depending_on", "test-digest": "2d23981bb063e167", "shows": [], "how": "read", "reader": "opus"}]}

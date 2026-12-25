@@ -1,9 +1,14 @@
 {"rule-digest": "ec0f8aa17a79f2ec",
  "parts": [
-  {"id": "either", "text": "the paired symbols are apostrophes or quotation marks", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "the delimiters of an alphanumeric literal are quotation marks or apostrophes", "observable": "yes", "restricts": "no"},
+  {"id": "boolean", "text": "the delimiters of a boolean literal are quotation marks or apostrophes", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "the delimiters of a national literal are quotation marks or apostrophes", "observable": "yes", "restricts": "no"},
   {"id": "both", "text": "both forms may stand in one source unit", "observable": "yes", "restricts": "no"},
-  {"id": "empty", "text": "contiguous delimiters give a literal of length zero", "observable": "yes", "restricts": "no"}],
+  {"id": "empty", "text": "contiguous delimiters give an alphanumeric or a national literal of length zero", "observable": "yes", "restricts": "no"},
+  {"id": "empty-boolean", "text": "contiguous delimiters give a boolean literal of length zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "alphanumeric_literal_forms_compared", "test-digest": "6f54cfebc9794991", "shows": ["either", "both", "empty"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5160_apostrophe_quotation_symbol", "test-digest": "046a0a4c472461a1", "shows": ["either", "both"], "how": "read", "reader": "opus"},
-  {"test": "zero_length_literals", "test-digest": "2965d47966657503", "shows": ["empty"], "how": "read", "reader": "opus"}]}
+  {"test": "alphanumeric_literal_forms_compared", "test-digest": "6f54cfebc9794991", "shows": ["alphanumeric", "both"], "how": "read", "reader": "opus"},
+  {"test": "pb5160_apostrophe_quotation_symbol", "test-digest": "046a0a4c472461a1", "shows": ["alphanumeric", "both"], "how": "read", "reader": "opus"},
+  {"test": "pb895_zero_length_literal", "test-digest": "a500b380a25b3ffe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_boolean_literal_forms", "test-digest": "f30ad2ded23feeba", "shows": ["boolean", "both", "empty-boolean"], "how": "read", "reader": "opus"},
+  {"test": "zero_length_literals", "test-digest": "2965d47966657503", "shows": ["alphanumeric", "national", "both", "empty"], "how": "read", "reader": "opus"}]}

@@ -22,6 +22,11 @@
       *> characters at least one is not NULL. Each leg is counted
       *> once for each tag that is not NULL. In the WHEN leg the USE
       *> procedure is applicable as well, and is not executed.
+      *> GR5 a): "If the ON EXCEPTION phrase is specified in the
+      *> RECEIVE statement, control is transferred to
+      *> imperative-statement-1." The last RECEIVE of the programs
+      *> with the USE procedure has the phrase: the phrase is
+      *> executed and the procedure is not, so USES stays TAGS.
        >>TURN EC-MCS CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RCVNOPH.
@@ -35,6 +40,7 @@
           02 ENDS PIC 9 VALUE 0.
           02 NONE-TAGS PIC 9 VALUE 0.
           02 NONE-ENDS PIC 9 VALUE 0.
+          02 PHRASES PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-P.
            CALL "RCVNOPHA" USING CNT
@@ -51,6 +57,11 @@
                DISPLAY "USE PROCEDURE EXECUTED"
            ELSE
                DISPLAY "USE PROCEDURE IS WRONG"
+           END-IF
+           IF PHRASES = TAGS AND USES = TAGS
+               DISPLAY "ON EXCEPTION PHRASE EXECUTED"
+           ELSE
+               DISPLAY "ON EXCEPTION PHRASE IS WRONG"
            END-IF
            IF NONE-TAGS = TAGS AND NONE-ENDS = TAGS
                DISPLAY "END OF THE STATEMENT"
@@ -77,6 +88,7 @@
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
           02 NONE-ENDS PIC 9.
+          02 PHRASES PIC 9.
        PROCEDURE DIVISION USING CNT.
        DECLARATIVES.
        D-1 SECTION.
@@ -97,6 +109,9 @@
                END-PERFORM
                RECEIVE FROM T GIVING BUF LEN END-RECEIVE
                ADD 1 TO ENDS
+               RECEIVE FROM T GIVING BUF LEN
+                   ON EXCEPTION ADD 1 TO PHRASES
+               END-RECEIVE
            END-IF
            GOBACK.
        END PROGRAM RCVNOPHA.
@@ -118,6 +133,7 @@
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
           02 NONE-ENDS PIC 9.
+          02 PHRASES PIC 9.
        PROCEDURE DIVISION USING CNT.
        DECLARATIVES.
        D-1 SECTION.
@@ -138,6 +154,9 @@
                END-PERFORM
                RECEIVE FROM T GIVING BUF LEN END-RECEIVE
                ADD 1 TO ENDS
+               RECEIVE FROM T GIVING BUF LEN
+                   ON EXCEPTION ADD 1 TO PHRASES
+               END-RECEIVE
            END-IF
            GOBACK.
        END PROGRAM RCVNOPHB.
@@ -159,6 +178,7 @@
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
           02 NONE-ENDS PIC 9.
+          02 PHRASES PIC 9.
        PROCEDURE DIVISION USING CNT.
        MAIN-P.
            ALLOCATE T
@@ -187,6 +207,7 @@
           02 ENDS PIC 9.
           02 NONE-TAGS PIC 9.
           02 NONE-ENDS PIC 9.
+          02 PHRASES PIC 9.
        PROCEDURE DIVISION USING CNT.
        MAIN-P.
            ALLOCATE T

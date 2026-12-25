@@ -3,7 +3,8 @@
   {"id": "string", "text": "literal-7 is the currency string of any length, literal-8 the symbol", "observable": "yes", "restricts": "no"},
   {"id": "nonspace", "text": "a) at least one nonspace character", "observable": "yes", "restricts": "yes"},
   {"id": "digits", "text": "b) no digit", "observable": "yes", "restricts": "yes"},
-  {"id": "characters", "text": "b) none of + - , . *", "observable": "yes", "restricts": "yes"}],
+  {"id": "characters", "text": "b) none of + - , . *", "observable": "yes", "restricts": "yes"},
+  {"id": "space-beside-others", "text": "a currency string that has a space beside other characters", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-12_2_6_2-20", "test-digest": "720c6a63ed0aeb9d", "shows": ["string"], "how": "read", "reader": "opus"},
   {"test": "currency-string-with-digit-nine", "test-digest": "0eb1ac26569e98c3", "shows": ["digits"], "how": "read", "reader": "opus"},
@@ -16,4 +17,4 @@
   {"test": "suite14-currency-string-of-spaces", "test-digest": "b4b659444ec77949", "shows": ["nonspace"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-string-period", "test-digest": "d4a45be1ccbfafea", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "suite14-currency-string-plus", "test-digest": "73bd966fb089abf1", "shows": ["characters"], "how": "read", "reader": "opus"},
-  {"test": "suite14_currency_string_with_symbol", "test-digest": "06ec2263d25078f8", "shows": ["string"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_currency_string_with_symbol", "test-digest": "9daa396410eb0640", "shows": ["string", "space-beside-others"], "how": "read", "reader": "opus"}]}

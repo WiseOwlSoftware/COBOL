@@ -2,7 +2,8 @@
  "parts": [
   {"id": "once", "text": "a file-name has one file control entry only", "observable": "yes", "restricts": "yes"},
   {"id": "specified", "text": "a file-name of the Data Division has a file control entry", "observable": "yes", "restricts": "yes"},
-  {"id": "described", "text": "a file of a SELECT clause has an FD with a REPORT clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "described", "text": "a file of a SELECT clause has an FD with a REPORT clause", "observable": "yes", "restricts": "yes"},
+  {"id": "same-program", "text": "of the same program: an entry of a containing program does not count", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1238_fd_formats_admitted", "test-digest": "22c4f14b254cbd03", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},
@@ -11,4 +12,6 @@
   {"test": "r85-report-file-without-description", "test-digest": "0c6e4da9717f3e1e", "shows": ["described"], "how": "read", "reader": "opus"},
   {"test": "r85-report-file-without-description-control", "test-digest": "7ed55522684f8e62", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-report-file-without-entry", "test-digest": "5ec7a8791df94e8d", "shows": ["specified"], "how": "read", "reader": "opus"},
-  {"test": "r85-report-file-without-entry-control", "test-digest": "8474db161605d261", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-report-file-without-entry-control", "test-digest": "8474db161605d261", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report-file-described-in-the-container-only-85", "test-digest": "5c1d19dc29490039", "shows": ["same-program"], "how": "read", "reader": "opus"},
+  {"test": "report-file-described-in-the-container-only-85-control", "test-digest": "754587858330f459", "shows": [], "how": "read", "reader": "opus"}]}

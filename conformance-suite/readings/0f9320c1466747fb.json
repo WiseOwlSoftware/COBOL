@@ -1,7 +1,13 @@
 {"rule-digest": "0f9320c1466747fb",
  "parts": [
   {"id": "report", "text": "the report description entry in which data-name-1 is specified shall contain a GLOBAL clause", "observable": "yes", "restricts": "yes"},
-  {"id": "file", "text": "the file description entry associated with that report description entry shall contain a GLOBAL clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "file", "text": "the file description entry associated with that report description entry shall contain a GLOBAL clause", "observable": "yes", "restricts": "yes"},
+  {"id": "same-program", "text": "a detail defined in the program itself needs no GLOBAL clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_15_2-3", "test-digest": "66ee41d6c888f3fa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_16_3-3", "test-digest": "bea886b24eba536d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-generate-non-detail-group-ok", "test-digest": "3e03c882930cc6e4", "shows": ["same-program"], "how": "read", "reader": "opus"},
   {"test": "generate-contained-detail-file-not-global", "test-digest": "534640f9b57d6fcf", "shows": ["file"], "how": "read", "reader": "opus"},
-  {"test": "generate-contained-detail-report-not-global", "test-digest": "d6ae31bba9df7472", "shows": ["report"], "how": "read", "reader": "opus"}]}
+  {"test": "generate-contained-detail-file-not-global-ok", "test-digest": "a7511b27f2bd25ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "generate-contained-detail-report-not-global", "test-digest": "dd9ede8f67040c3a", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "generate-contained-detail-report-not-global-ok", "test-digest": "93ca9d57691b8839", "shows": [], "how": "read", "reader": "opus"}]}

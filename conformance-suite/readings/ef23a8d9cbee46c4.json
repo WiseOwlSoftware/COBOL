@@ -1,6 +1,10 @@
 {"rule-digest": "ef23a8d9cbee46c4",
  "parts": [
   {"id": "permitted", "text": "debugging lines are permitted in pseudo-text", "observable": "yes", "restricts": "no"},
-  {"id": "match", "text": "their words take part in matching as if there were no D", "observable": "yes", "restricts": "no"}],
+  {"id": "match", "text": "their words take part in matching as if there were no D", "observable": "yes", "restricts": "no"},
+  {"id": "pseudo-2", "text": "a debugging line in pseudo-text-2", "observable": "yes", "restricts": "no"},
+  {"id": "source", "text": "words on a debugging line of the source program take part in the matching", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XII_3_4-8", "test-digest": "08b25d60f216d299", "shows": ["permitted", "match"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XII_3_4-8", "test-digest": "08b25d60f216d299", "shows": ["permitted", "match"], "how": "read", "reader": "opus"},
+  {"test": "pb5382-replace-match-crossing-debugging-lines", "test-digest": "0d1d35f16edc4aea", "shows": ["match", "source"], "how": "read", "reader": "opus"},
+  {"test": "replace-debugging-line-in-pseudo-text-2-85", "test-digest": "fa5e9d73e22ec85a", "shows": ["permitted", "pseudo-2"], "how": "read", "reader": "opus"}]}

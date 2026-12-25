@@ -2,8 +2,10 @@
  "parts": [
   {"id": "not", "text": "NOT and the next key word are one sign condition", "observable": "yes", "restricts": "no"},
   {"id": "values", "text": "positive is greater than zero, negative less than zero, zero equal to zero", "observable": "yes", "restricts": "no"},
-  {"id": "variable", "text": "arithmetic-expression-1 contains at least one reference to a variable", "observable": "yes", "restricts": "yes"}],
+  {"id": "variable", "text": "arithmetic-expression-1 contains at least one reference to a variable", "observable": "yes", "restricts": "yes"},
+  {"id": "not-negative", "text": "NOT NEGATIVE is true of a zero value", "observable": "yes", "restricts": "no"},
+  {"id": "not-false", "text": "NOT ZERO is false of zero, NOT POSITIVE of a positive value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_3_1_5-p1", "test-digest": "264e81d9babbbc05", "shows": ["not", "values"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_3_1_5-p1", "test-digest": "d899a8661bd79d63", "shows": ["not", "values", "not-negative", "not-false"], "how": "read", "reader": "opus"},
   {"test": "r85-sign-condition-without-a-variable", "test-digest": "dffe3934bdabded0", "shows": ["variable"], "how": "read", "reader": "opus"},
   {"test": "r85-sign-condition-without-a-variable-control", "test-digest": "fae6288e9a89a600", "shows": [], "how": "read", "reader": "opus"}]}

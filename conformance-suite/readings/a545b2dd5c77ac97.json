@@ -3,9 +3,16 @@
   {"id": "duplicated", "text": "If explicitly referenced, a paragraph-name shall not be duplicated within a section.", "observable": "yes", "restricts": "yes"},
   {"id": "same-section", "text": "A paragraph-name need not be qualified when referred to from within the same section.", "observable": "yes", "restricts": "no"},
   {"id": "word-section", "text": "When a paragraph-name is qualified by a section-name, the word SECTION must not appear.", "observable": "yes", "restricts": "yes"},
-  {"id": "other-program", "text": "A paragraph-name or section-name appearing in a program may not be referenced from any other program.", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-program-paragraph", "text": "a paragraph-name may not be referenced from any other program", "observable": "yes", "restricts": "yes"},
+  {"id": "other-program-section", "text": "a section-name may not be referenced from any other program", "observable": "yes", "restricts": "yes"},
+  {"id": "not-referenced", "text": "a duplicated paragraph-name that nothing references is legal", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program", "test-digest": "5c78b75a9ba7ee7a", "shows": ["other-program"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program", "test-digest": "5c78b75a9ba7ee7a", "shows": ["other-program-paragraph"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-3-paragraph-of-other-program-control", "test-digest": "22bf0e2231fee4e2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_1_3_8-3", "test-digest": "ea5d1a8f2ee3b42a", "shows": ["other-program-section"], "how": "read", "reader": "opus"},
   {"test": "pb466-paragraph-name-duplicated-in-section", "test-digest": "cb8e3b2cb874f423", "shows": ["duplicated"], "how": "read", "reader": "opus"},
+  {"test": "pb466-paragraph-name-duplicated-in-section-control", "test-digest": "15d61a8e9d4b0b06", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb466_procedure_name_uniqueness", "test-digest": "705d64a6fe134528", "shows": ["same-section", "not-referenced"], "how": "read", "reader": "opus"},
   {"test": "pb7028_uniqueness_of_reference_85", "test-digest": "d79c3db8d29a00ac", "shows": ["same-section"], "how": "read", "reader": "opus"},
-  {"test": "section-word-in-a-qualifier", "test-digest": "d210e1ebf2ef4a63", "shows": ["word-section"], "how": "read", "reader": "opus"}]}
+  {"test": "section-word-in-a-qualifier", "test-digest": "d210e1ebf2ef4a63", "shows": ["word-section"], "how": "read", "reader": "opus"},
+  {"test": "section-word-in-a-qualifier-control", "test-digest": "972fac540338e49c", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,9 +3,13 @@
   {"id": "insertion-national", "text": "an insertion character, usage national", "observable": "yes", "restricts": "no"},
   {"id": "replacement-national", "text": "a replacement character, usage national", "observable": "yes", "restricts": "no"},
   {"id": "insertion-alphanumeric", "text": "an insertion character, otherwise", "observable": "yes", "restricts": "no"},
-  {"id": "replacement-alphanumeric", "text": "a replacement character, otherwise", "observable": "yes", "restricts": "no"}],
+  {"id": "replacement-alphanumeric", "text": "a replacement character, otherwise", "observable": "yes", "restricts": "no"},
+  {"id": "locale-national", "text": "format 2, usage national", "observable": "yes", "restricts": "no"},
+  {"id": "locale-display", "text": "format 2, usage display", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-2", "test-digest": "c5869271b71ea26b", "shows": ["insertion-national", "insertion-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb490_editing_simple_insertion", "test-digest": "482430c7f79ea9cd", "shows": ["insertion-alphanumeric", "replacement-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["insertion-national"], "how": "read", "reader": "opus"},
-  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["insertion-national", "replacement-national", "insertion-alphanumeric", "replacement-alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["insertion-national", "replacement-national", "insertion-alphanumeric", "replacement-alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "suite14_locale_picture_current", "test-digest": "1a8fa8a4ea1ecdc3", "shows": ["locale-display"], "how": "read", "reader": "opus"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "957f701a546c9f91", "shows": ["locale-national"], "how": "read", "reader": "opus"}]}

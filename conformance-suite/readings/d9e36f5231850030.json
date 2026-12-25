@@ -3,10 +3,15 @@
   {"id": "write", "text": "WRITE FILE writes a record from an operand outside the file", "observable": "yes", "restricts": "no"},
   {"id": "identifier-record", "text": "the implicit record for an identifier has the description and size of that identifier", "observable": "yes", "restricts": "no"},
   {"id": "function-record", "text": "the implicit record for a function has the length of its value", "observable": "yes", "restricts": "no"},
-  {"id": "literal-record", "text": "the implicit record for a literal has the class and length of the literal", "observable": "yes", "restricts": "no"}],
+  {"id": "literal-record", "text": "the implicit record for a literal has the class and length of the literal", "observable": "yes", "restricts": "no"},
+  {"id": "usage-of-the-identifier", "text": "having the same description as identifier-1 (usage of the identifier)", "observable": "yes", "restricts": "no"},
+  {"id": "national-literal", "text": "having the same class, category, usage, and length as literal-1 (national literal)", "observable": "yes", "restricts": "no"},
+  {"id": "national-function", "text": "having the same class, category, usage, and length as the returned value of the intrinsic function (national function)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_same_record_area", "test-digest": "7cb8bd51d75a828a", "shows": ["write"], "how": "read", "reader": "opus"},
   {"test": "pb5579_write_file_sequential", "test-digest": "9a2dbcefee50efb2", "shows": ["write"], "how": "read", "reader": "opus"},
-  {"test": "pb8135_write_file_operand_size_depending", "test-digest": "bc1b033a6794bf26", "shows": ["identifier-record", "literal-record"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_write_file_function_length", "test-digest": "f664adcc66b6fd08", "shows": ["function-record"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8135_write_file_operand_size_depending", "test-digest": "bc1b033a6794bf26", "shows": ["identifier-record", "literal-record"], "how": "read", "reader": "opus"},
+  {"test": "suite14_write_file_function_length", "test-digest": "f664adcc66b6fd08", "shows": ["function-record"], "how": "read", "reader": "opus"},
+  {"test": "write_file_from_a_binary_item_and_a_national_literal", "test-digest": "9add8834a75b6bbe", "shows": ["write", "usage-of-the-identifier", "national-literal"], "how": "read", "reader": "opus"},
+  {"test": "write_file_from_a_national_function", "test-digest": "2a844789dcc4aaf2", "shows": ["write", "national-function"], "how": "read", "reader": "opus"}]}

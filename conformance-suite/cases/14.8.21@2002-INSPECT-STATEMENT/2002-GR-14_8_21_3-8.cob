@@ -9,6 +9,10 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The last line: AFTER INITIAL "BA" begins "immediately to the
+      *> right of the rightmost character position of the first
+      *> occurrence", at position 5, and 6 characters are left (one
+      *> position after the B: 7).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INSPGR8.
        DATA DIVISION.
@@ -19,11 +23,13 @@
        01 CNT3 PIC 99 VALUE 0.
        01 CNT4 PIC 99 VALUE 0.
        01 CNT5 PIC 99 VALUE 0.
+       01 CNT6 PIC 99 VALUE 0.
        01  CNT1-E PIC Z9.
        01  CNT2-E PIC Z9.
        01  CNT3-E PIC Z9.
        01  CNT4-E PIC Z9.
        01  CNT5-E PIC Z9.
+       01  CNT6-E PIC Z9.
        PROCEDURE DIVISION.
            INSPECT WS-TEXT TALLYING CNT1 FOR ALL "A"
                BEFORE INITIAL "B".
@@ -35,6 +41,8 @@
                BEFORE INITIAL "X".
            INSPECT WS-TEXT TALLYING CNT5 FOR CHARACTERS
                BEFORE INITIAL "B".
+           INSPECT WS-TEXT TALLYING CNT6 FOR CHARACTERS
+               AFTER INITIAL "BA".
            MOVE CNT1 TO CNT1-E
            DISPLAY CNT1-E.
            MOVE CNT2 TO CNT2-E
@@ -45,4 +53,6 @@
            DISPLAY CNT4-E.
            MOVE CNT5 TO CNT5-E
            DISPLAY CNT5-E.
+           MOVE CNT6 TO CNT6-E
+           DISPLAY CNT6-E.
            STOP RUN.

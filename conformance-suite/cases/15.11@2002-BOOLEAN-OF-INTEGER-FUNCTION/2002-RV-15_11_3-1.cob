@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-RV-15_11_3-1
-      *> rules: [2002-FMT-15.11.1, 2002-RV-15.11.3-1]
-      *> accept: [2002]
+      *> rules: [2002-FMT-15.11.1, 2002-RV-15.11.3-1,
+      *>    2014-RV-15.12.3-1]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
       *> §2002:15.11.1: FUNCTION BOOLEAN-OF-INTEGER ( argument-1

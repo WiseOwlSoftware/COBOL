@@ -1,8 +1,17 @@
 {"rule-digest": "f445782095b138f0",
  "parts": [
   {"id": "ascending", "text": "the first specification of data-name-1 must be associated with an ASCENDING phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "location", "text": "must occupy the same character positions in its record as the data item associated with the prime record key for that file", "observable": "yes", "restricts": "yes"}],
+  {"id": "location", "text": "must occupy the same character positions in its record as the data item associated with the prime record key for that file", "observable": "yes", "restricts": "yes"},
+  {"id": "later-descending", "text": "the first specification of data-name-1: a later KEY phrase may be DESCENDING", "observable": "yes", "restricts": "no"},
+  {"id": "permitted", "text": "an indexed file-name-3 with an ASCENDING first key at the character positions of the prime record key is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "not-indexed", "text": "if file-name-3 references an indexed file: with a file-name-3 that is not indexed the first key may be DESCENDING", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-14_9_36_2-9-2", "test-digest": "27d43ade38489947", "shows": ["location"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_36_2-9-2-control", "test-digest": "de935e247cb79f7e", "shows": ["later-descending", "permitted"], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-giving-indexed-descending-first-key", "test-digest": "4a6390247f4791d2", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "pb994-sort-giving-indexed-descending-first-key-control", "test-digest": "f18fa2148e228c2d", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "pb994-sort-giving-indexed-key-not-prime-bytes", "test-digest": "f1667479d65371e5", "shows": ["location"], "how": "read", "reader": "opus"},
-  {"test": "sort-giving-indexed-key-other-size", "test-digest": "b1be3e8d7c22092c", "shows": ["location"], "how": "read", "reader": "opus"}]}
+  {"test": "pb994-sort-giving-indexed-key-not-prime-bytes-control", "test-digest": "d7bd7b0a4b17c648", "shows": ["permitted"], "how": "read", "reader": "opus"},
+  {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": ["permitted", "not-indexed"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-indexed-key-other-size", "test-digest": "b1be3e8d7c22092c", "shows": ["location"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-indexed-key-other-size-control", "test-digest": "5913e636b0e51b5b", "shows": ["permitted"], "how": "read", "reader": "opus"}]}

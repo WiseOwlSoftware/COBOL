@@ -1,6 +1,8 @@
 {"rule-digest": "561d5bb10324613f",
  "parts": [
-  {"id": "rule", "text": "FUNCTION MEAN ( { argument-1 } ... )", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "one argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "several", "text": "more than one argument-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_48-p2", "test-digest": "31353b106ecef130", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "g85_bf05_05", "test-digest": "cc3bc610f0654d54", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_48-p2", "test-digest": "31353b106ecef130", "shows": ["several"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf05_05", "test-digest": "cc3bc610f0654d54", "shows": ["one", "several"], "how": "read", "reader": "opus"},
+  {"test": "mean_and_present_value_of_one_two_and_three", "test-digest": "818aeb87de42de0d", "shows": ["one", "several"], "how": "read", "reader": "opus"}]}

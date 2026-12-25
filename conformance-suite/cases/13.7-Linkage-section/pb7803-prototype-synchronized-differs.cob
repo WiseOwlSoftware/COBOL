@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7803-prototype-synchronized-differs
-      *> rules: [SR-13.7.3-2, 2014-SR-13.7.2-2, 2002-SR-13.6.2-2]
+      *> rules: [SR-13.7.3-2, 2014-SR-13.7.2-2, 2002-SR-13.6.2-2, 2002-SR-10.5.2-2, 2014-SR-10.6.2-2, SR-10.6.2-2]
       *> flag: {kind: syntax, at: {from: 2002}, conflict: "the formal parameter's entry in the prototype PB7803P (L-A) and its entry in the definition (D-A), which describe it differently"}
       *> control: pb7803_prototype_synchronized_same
       *> source-format: fixed

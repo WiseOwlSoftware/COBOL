@@ -1,8 +1,17 @@
 {"rule-digest": "0623ce078eceff8b",
  "parts": [
-  {"id": "delete", "text": "DELETE", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite", "text": "REWRITE", "observable": "yes", "restricts": "no"},
-  {"id": "start", "text": "START", "observable": "yes", "restricts": "no"}],
+  {"id": "delete", "text": "the DELETE statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "rewrite", "text": "the REWRITE statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "start", "text": "the START statement with such a phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "invalid-key", "text": "a statement with the INVALID KEY phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "not-invalid-key", "text": "a statement with the NOT INVALID KEY phrase is conditional: refused, without its explicit scope terminator, where an imperative statement is required", "observable": "yes", "restricts": "no"},
+  {"id": "form", "text": "the statement ended by its explicit scope terminator is imperative and accepted there", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1-4", "test-digest": "f4394b0ea143a66d", "shows": ["delete"], "how": "read", "reader": "opus"},
-  {"test": "g85_x39", "test-digest": "74df64accaa27bb5", "shows": ["delete", "rewrite", "start"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1-4", "test-digest": "f4394b0ea143a66d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_x16", "test-digest": "bfd1cfae4829e50d", "shows": ["delete", "invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_x17", "test-digest": "72982a081136d373", "shows": ["delete", "not-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_x18", "test-digest": "52551b9e4add4ba9", "shows": ["rewrite", "invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_x19", "test-digest": "18e650dde7e49727", "shows": ["rewrite", "not-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_x20", "test-digest": "eb3377c57083ded8", "shows": ["start", "invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_x21", "test-digest": "1cebfc570aed8fcf", "shows": ["start", "not-invalid-key"], "how": "read", "reader": "opus"},
+  {"test": "g85_x39", "test-digest": "68f3e106779e9ca2", "shows": ["form"], "how": "read", "reader": "opus"}]}

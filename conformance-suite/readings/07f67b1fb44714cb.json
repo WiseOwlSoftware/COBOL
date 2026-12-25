@@ -2,14 +2,15 @@
  "parts": [
   {"id": "position", "text": "the insertion character appears in the item in the same position as in the character-string and represents the decimal point for alignment", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "the insertion character is counted in the size of the item", "observable": "yes", "restricts": "no"},
-  {"id": "last", "text": "as the last symbol it is followed by the separator period, giving two consecutive periods, or ',.' with DECIMAL-POINT IS COMMA", "observable": "yes", "restricts": "no"},
+  {"id": "last", "text": "a last period gives two consecutive periods", "observable": "yes", "restricts": "no"},
+  {"id": "last-comma-mode", "text": "with DECIMAL-POINT IS COMMA the last symbol gives ',.'", "observable": "yes", "restricts": "no"},
   {"id": "not-with-v", "text": "the symbol V and the insertion character in the same character-string is disallowed", "observable": "yes", "restricts": "yes"},
   {"id": "clause-last", "text": "if the insertion character is the last symbol, the PICTURE clause must be the last clause of the entry and be followed by the separator period", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-VI_5_9_5-5", "test-digest": "3a64d8771af776ed", "shows": ["position"], "how": "read", "reader": "opus"},
-  {"test": "g85_f08_02", "test-digest": "49bca458e2f28381", "shows": ["position", "size"], "how": "read", "reader": "opus"},
-  {"test": "g85_f08_03", "test-digest": "96d736a24627600a", "shows": ["position", "size", "last"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-final-period-not-last-clause", "test-digest": "241511f4931ee427", "shows": ["clause-last"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-final-period-not-last-clause-control", "test-digest": "d9ce8d7cdc98459b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_5_9_5-5", "test-digest": "3a64d8771af776ed", "shows": ["position", "last"], "how": "read", "reader": "opus"},
+  {"test": "g85_f08_02", "test-digest": "49bca458e2f28381", "shows": ["position", "size", "last"], "how": "read", "reader": "opus"},
+  {"test": "g85_f08_03", "test-digest": "96d736a24627600a", "shows": ["position", "size", "last-comma-mode"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-final-period-not-last-clause", "test-digest": "589258fadf96b708", "shows": ["clause-last"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-final-period-not-last-clause-control", "test-digest": "d9ce8d7cdc98459b", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-with-period", "test-digest": "a2fafe7e7edb4763", "shows": ["not-with-v"], "how": "read", "reader": "opus"},
   {"test": "r85-picture-v-with-period-control", "test-digest": "be88d262b84bb22d", "shows": [], "how": "read", "reader": "opus"}]}

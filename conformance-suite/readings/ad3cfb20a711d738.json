@@ -1,8 +1,13 @@
 {"rule-digest": "ad3cfb20a711d738",
  "parts": [
   {"id": "area", "text": "The implicit or explicit RECORD clause specifies the size of records in the record area", "observable": "yes", "restricts": "no"},
-  {"id": "medium", "text": "The size of records on physical storage media may be different", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.43.4 GR2", "quote": "The implementor shall specify the calculations necessary for the user to derive the size for records on the storage medium"}],
+  {"id": "medium", "text": "The size of records on physical storage media may be different", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.43.4 GR2", "quote": "The implementor shall specify the calculations necessary for the user to derive the size for records on the storage medium"},
+  {"id": "format-2", "text": "ALL FORMATS: RECORD IS VARYING gives the size of the records", "observable": "yes", "restricts": "no"},
+  {"id": "format-3", "text": "ALL FORMATS: RECORD CONTAINS n TO m gives the bounds of the size of the records", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_41_3-2", "test-digest": "7262a56e43b4eef6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_41_3-7", "test-digest": "62911b94aa626b32", "shows": ["format-2"], "how": "read", "reader": "opus"},
   {"test": "pb1276_record_contains_sizes_file", "test-digest": "3a0512701b7f06bf", "shows": ["area"], "how": "read", "reader": "opus"},
-  {"test": "pb6070_rewrite_line_sequential_past_description", "test-digest": "538c52cbd9bb4b24", "shows": ["area"], "how": "read", "reader": "opus"}]}
+  {"test": "pb6070_rewrite_line_sequential_past_description", "test-digest": "538c52cbd9bb4b24", "shows": ["area"], "how": "read", "reader": "opus"},
+  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "f650e6feb9822842", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "record_format_3_size_of_each_description", "test-digest": "71e371dbd70f676f", "shows": ["format-3"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,11 @@
       *> id: pb7269-group-formal-shorter
       *> rules: [GR-9.3.8.2.3-3, GR-9.3.7-p1, GR-9.3.8.2.3-p3,
       *>    GR-9.3.8.1-p1, 2014-GR-9.3.7-p1, 2014-GR-9.3.8.1.1-p1,
-      *>    2014-GR-9.3.8.1.2-p2]
+      *>    2014-GR-9.3.8.1.2-p2, 2002-GR-9.3.7.1.2-p2]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "the conformance
+      *>    rules between interfaces are among those the warning
+      *>    mechanism checks (§2023:4.2.2)"}
+      *> control: pb7269_group_formal_conforms
       *> source-format: fixed
       *>---
       *> ISO §2023:9.3.8.2.3 (§2002:9.3.7.1.2): "An alphanumeric group
@@ -39,8 +43,7 @@
        IDENTIFICATION DIVISION.
        OBJECT. IMPLEMENTS PB69SI.
        PROCEDURE DIVISION.
-       IDENTIFICATION DIVISION.
-       METHOD-ID. SHOW.
+<<     METHOD-ID. SHOW.
        DATA DIVISION.
        LINKAGE SECTION.
        01 P.

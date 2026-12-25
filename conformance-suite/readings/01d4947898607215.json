@@ -1,10 +1,12 @@
 {"rule-digest": "01d4947898607215",
  "parts": [
   {"id": "intrinsic", "text": "the left parenthesis after an intrinsic-function-name-1 whose definition permits arguments begins its argument list", "observable": "yes", "restricts": "no"},
-  {"id": "prototype", "text": "the left parenthesis after a function-prototype-name-1 whose definition permits arguments begins its argument list", "observable": "yes", "restricts": "no"}],
+  {"id": "prototype", "text": "the left parenthesis after a function-prototype-name-1 whose definition permits arguments begins its argument list", "observable": "yes", "restricts": "no"},
+  {"id": "no-arguments", "text": "a left parenthesis after a function that permits no arguments does not begin arguments: CURRENT-DATE (1:2) is a reference modification", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_4_3_2_4-7", "test-digest": "1c717ff4c932da2f", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_3_2_3-6", "test-digest": "770c9e16fcbf45c3", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
+  {"test": "current_date_is_the_date_and_time_of_the_system", "test-digest": "0465f7a375c14f8a", "shows": ["no-arguments"], "how": "read", "reader": "opus"},
   {"test": "g2fni01_paren_after_function_is_its_argument_list", "test-digest": "b1376a3904209b5b", "shows": ["intrinsic"], "how": "read", "reader": "opus"},
   {"test": "omitted_in_function_method_and_program", "test-digest": "6775cd1a719a3ba9", "shows": ["prototype"], "how": "read", "reader": "opus"},
-  {"test": "pb8_refmod_function_result", "test-digest": "f30fc5e34b10da00", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb8_refmod_function_result", "test-digest": "f30fc5e34b10da00", "shows": ["no-arguments"], "how": "read", "reader": "opus"}]}

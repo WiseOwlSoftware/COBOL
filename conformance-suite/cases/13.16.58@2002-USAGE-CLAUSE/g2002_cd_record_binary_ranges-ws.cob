@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002_cd_record_binary_ranges-ws
       *> rules: [2002-GR-13.16.58.3-11, 2014-GR-13.18.60.3-11,
-      *>    GR-13.18.60.4-12]
+      *>    GR-13.18.60.4-12, 2002-FMT-13.16.58.1]
       *> accept: {from: 2002}
       *> requires: [A.3-16]
       *> source-format: fixed

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: locale_date_time_and_category_switch
       *> rules: [GR-14.6.6-8, GR-14.6.6-3, GR-14.9.39.4-25,
-      *>    2014-GR-14.6.6-3, 2002-GR-14.5.6-3]
+      *>    2014-GR-14.6.6-3, 2002-GR-14.5.6-3, FMT-14.9.39.2,
+      *>    2014-FMT-14.9.35.1, 2014-GR-8.2-p8, 2002-GR-8.2-p8]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
@@ -22,6 +23,9 @@
       *> Fails if the argument or the SET statement is ignored (CURRENT
       *> BAD or ARGUMENT BAD), or if the switch of LC_COLLATE and
       *> LC_MONETARY changes LC_TIME (OTHER CATEGORIES LEAK).
+      *> The last two SET statements name two categories, LC_TIME once
+      *> as the second and once as the first. A compiler that switches
+      *> only the first, or only the last, leaves LC_TIME as it was.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. LOCTIME.
        ENVIRONMENT DIVISION.
@@ -65,6 +69,16 @@
            PERFORM GET-CURRENT
            IF DCUR = D1 AND TCUR = T1 DISPLAY "CURRENT=L1"
            ELSE DISPLAY "CURRENT BAD" END-IF
+           SET LOCALE LC_COLLATE LC_TIME TO L2
+           PERFORM GET-CURRENT
+           IF DCUR = D2 AND TCUR = T2
+               DISPLAY "SECOND CATEGORY SWITCHED"
+           ELSE DISPLAY "SECOND CATEGORY NOT SWITCHED" END-IF
+           SET LOCALE LC_TIME LC_MONETARY TO L1
+           PERFORM GET-CURRENT
+           IF DCUR = D1 AND TCUR = T1
+               DISPLAY "FIRST CATEGORY SWITCHED"
+           ELSE DISPLAY "FIRST CATEGORY NOT SWITCHED" END-IF
            STOP RUN.
        GET-CURRENT.
            MOVE FUNCTION LOCALE-DATE("20021231") TO DCUR

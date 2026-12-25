@@ -1,7 +1,13 @@
 {"rule-digest": "c0d45183aa49cd67",
  "parts": [
-  {"id": "numeric", "text": "Identifier-1 shall reference a numeric elementary data item", "observable": "yes", "restricts": "yes"},
-  {"id": "integer", "text": "that is an integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "integer", "text": "that is an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric", "text": "identifier-1 references a numeric data item", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary", "text": "identifier-1 references an elementary data item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_16_2-1", "test-digest": "506f4ad4bead9fad", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "s14-go-to-depending-noninteger", "test-digest": "bc5ce3b8b8a0c910", "shows": ["integer"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_16_2-1-3", "test-digest": "abcbce48b982c012", "shows": ["elementary"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_16_2-1-3-ok", "test-digest": "1dfd581a7872a4bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_16_2-1-ok", "test-digest": "82c81703d7c50b26", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_go_to_forms_and_alter_85", "test-digest": "27e7573d5ef27703", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "s14-go-to-depending-noninteger", "test-digest": "bc5ce3b8b8a0c910", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "s14-go-to-depending-noninteger-ok", "test-digest": "63fe43deb10f3b1a", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,15 +1,18 @@
 {"rule-digest": "d0766da55c7ddf17",
  "parts": [
-  {"id": "letter", "text": "each user-defined word shall contain at least one basic letter or extended letter", "observable": "yes", "restricts": "yes"},
+  {"id": "variable", "text": "a compilation-variable-name shall contain at least one letter", "observable": "yes", "restricts": "yes"},
+  {"id": "letter", "text": "so shall the user-defined words of the source units, a data-name among them", "observable": "yes", "restricts": "yes"},
   {"id": "extended", "text": "one extended letter is enough: a user-defined word without a basic letter", "observable": "yes", "restricts": "no"},
   {"id": "exempt", "text": "section-names, paragraph-names and level-numbers need no letter", "observable": "yes", "restricts": "no"},
   {"id": "level", "text": "a level-number may be identical to any other level-number", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-8_3_1_1_1-p5", "test-digest": "52afb0856d8d94bd", "shows": ["letter"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_3_1_1_1-p5-legal", "test-digest": "c3d7393c5948f1a0", "shows": ["exempt"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-C-p1", "test-digest": "0b1b183f01a15611", "shows": ["extended"], "how": "read", "reader": "opus"},
   {"test": "l1c03_level_number_as_procedure_name", "test-digest": "9519bea64bd25536", "shows": ["exempt"], "how": "read", "reader": "opus"},
   {"test": "letterless_procedure_names_and_repeated_level_numbers", "test-digest": "7bd90355909d8fac", "shows": ["exempt", "level"], "how": "read", "reader": "opus"},
   {"test": "pb1402_extended_letters_2023", "test-digest": "d9226e717e6af087", "shows": ["extended"], "how": "read", "reader": "opus"},
-  {"test": "pb7950_compilation_variable_name_digits_only", "test-digest": "c8ca75d4b2cfc2cf", "shows": ["letter"], "how": "read", "reader": "opus"},
-  {"test": "pb7950_compilation_variable_name_no_letter", "test-digest": "ab127f17335a7cc9", "shows": ["letter"], "how": "read", "reader": "opus"},
+  {"test": "pb7950_compilation_variable_name_digits_only", "test-digest": "c8ca75d4b2cfc2cf", "shows": ["variable"], "how": "read", "reader": "opus"},
+  {"test": "pb7950_compilation_variable_name_no_letter", "test-digest": "ab127f17335a7cc9", "shows": ["variable"], "how": "read", "reader": "opus"},
   {"test": "pb7950_compilation_variable_name_with_a_letter", "test-digest": "1ef2150382e729a0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8147_names_with_a_letter", "test-digest": "3b228afb9cae8c56", "shows": [], "how": "read", "reader": "opus"}]}

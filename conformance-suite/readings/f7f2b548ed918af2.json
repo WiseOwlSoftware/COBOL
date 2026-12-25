@@ -1,7 +1,17 @@
 {"rule-digest": "f7f2b548ed918af2",
  "parts": [
   {"id": "template", "text": "A type is a template that contains all the characteristics of a data item and its subordinates, declared by the TYPEDEF clause and referenced by the TYPE clause", "observable": "yes", "restricts": "no"},
-  {"id": "essential", "text": "The essential characteristics of a type", "observable": "no", "restricts": "no", "clause": "§2002:8.5.3", "quote": "The essential characteristics of a type, which is identified by its type-name, are the relative positions and lengths of the elementary items defined in the type declaration"}],
+  {"id": "essential", "text": "The essential characteristics of a type", "observable": "no", "restricts": "no", "clause": "§2002:8.5.3", "quote": "The essential characteristics of a type, which is identified by its type-name, are the relative positions and lengths of the elementary items defined in the type declaration"},
+  {"id": "blank", "text": "an item of the type has its BLANK WHEN ZERO clause", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "an item of the type has its SIGN clause", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "an item of the type has its USAGE clause", "observable": "yes", "restricts": "no"},
+  {"id": "picture-justified", "text": "an item of the type has its PICTURE and JUSTIFIED clauses", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "an item of the type has its DYNAMIC LENGTH clause (2014)", "observable": "yes", "restricts": "no"},
+  {"id": "synchronized", "text": "an item of the type has its SYNCHRONIZED clause", "observable": "implementor", "restricts": "no", "clause": "§2014:13.18.55.3 GR8", "quote": "The effect of this clause is defined by the implementor"}],
  "pairs": [
-  {"test": "2002-GR-8_5_3-p1", "test-digest": "d8b97b16c3cd0709", "shows": ["template"], "how": "read", "reader": "opus"},
-  {"test": "pb574_typedef_dynamic_length_composes", "test-digest": "39edd4fa437bfae8", "shows": ["template"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_3-p1", "test-digest": "b176d1aee85d73f6", "shows": ["template", "blank", "picture-justified"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_5_3_1-p1", "test-digest": "a828fe8be785c6d8", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "pb3682_typedef_picture_less_group_usage", "test-digest": "39cfa6a2454f5972", "shows": ["template", "usage"], "how": "read", "reader": "opus"},
+  {"test": "pb574_typedef_dynamic_length_composes", "test-digest": "39edd4fa437bfae8", "shows": ["template", "dynamic"], "how": "read", "reader": "opus"},
+  {"test": "sign_of_a_type_below_plain_groups_control", "test-digest": "a39785b6dcfdb24b", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "type_declaration_template_2023", "test-digest": "04627fb38ea4989e", "shows": ["template", "blank", "sign", "picture-justified"], "how": "read", "reader": "opus"}]}

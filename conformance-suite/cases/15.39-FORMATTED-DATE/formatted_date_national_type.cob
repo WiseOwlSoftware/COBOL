@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: formatted_date_national_type
-      *> rules: [RV-15.39.1-T1.2, 2014-RV-15.35-T1.2]
+      *> rules: [RV-15.39.1-T1.2, 2014-RV-15.35-T1.2,
+      *>    2014-AR-15.35.2-1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

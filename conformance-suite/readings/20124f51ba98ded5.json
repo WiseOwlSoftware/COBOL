@@ -1,5 +1,7 @@
 {"rule-digest": "20124f51ba98ded5",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a delimiter of one character, as a literal and as an identifier; SIZE moves the whole item or literal", "observable": "yes", "restricts": "no"},
+  {"id": "several-characters", "text": "a delimiter of more than one character", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_39_3-1", "test-digest": "7ad2b6846655ab88", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_39_3-1", "test-digest": "7ad2b6846655ab88", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_8_39_3-3-2", "test-digest": "0244dc8e51047806", "shows": ["several-characters"], "how": "read", "reader": "opus"}]}

@@ -1,10 +1,17 @@
 {"rule-digest": "57e33df6571e3e89",
  "parts": [
-  {"id": "index", "text": "Identifier-1 shall not reference a data item of class index", "observable": "yes", "restricts": "yes"},
-  {"id": "object", "text": "Identifier-1 shall not reference a data item of class object", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer", "text": "Identifier-1 shall not reference a data item of class pointer", "observable": "yes", "restricts": "yes"}],
+  {"id": "index", "text": "identifier-1 shall not reference a data item of class index", "observable": "yes", "restricts": "yes"},
+  {"id": "object", "text": "identifier-1 shall not reference a data item of class object", "observable": "yes", "restricts": "yes"},
+  {"id": "pointer", "text": "identifier-1 shall not reference a data item of class pointer", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_46_2-2", "test-digest": "13046bd3930eeb13", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_8_4_1_3_2-1", "test-digest": "a99260676fa47f59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "class-condition-of-an-object-reference", "test-digest": "9b172acaf96d5172", "shows": ["object"], "how": "read", "reader": "opus"},
+  {"test": "class-condition-on-an-index-data-item", "test-digest": "02adb28945dc5932", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "class_condition_operand_classes_control", "test-digest": "067961bfc9269b39", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3568-validate-index-operand", "test-digest": "c0c4a6f84d687717", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "pb3568-validate-object-operand", "test-digest": "3bc391ba2964c371", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "pb3568-validate-pointer-operand", "test-digest": "49738e423122eec8", "shows": ["pointer"], "how": "read", "reader": "opus"},
-  {"test": "pb8103-class-condition-class-list", "test-digest": "40fe06b63f621b46", "shows": ["index", "object", "pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8103-class-condition-class-list", "test-digest": "40fe06b63f621b46", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb8103-class-condition-class-list-control", "test-digest": "65fdb7e55ac4bcbe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "validate-operand-class-refusal-control", "test-digest": "9ccc1387cdb1cd8d", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,12 +1,15 @@
 {"rule-digest": "690f7df3983a1e53",
  "parts": [
   {"id": "currency", "text": "only one currency symbol", "observable": "yes", "restricts": "yes"},
-  {"id": "sign", "text": "only one editing sign control symbol", "observable": "yes", "restricts": "yes"},
-  {"id": "extended", "text": "either one or two extended editing sign control symbols", "observable": "yes", "restricts": "yes"}],
+  {"id": "sign", "text": "only one editing sign control symbol: the same symbol twice is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "extended-allowed", "text": "one or two extended editing sign control symbols are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "extended", "text": "more than two extended editing sign control symbols are refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_2-20", "test-digest": "e9b5a09fb08990f9", "shows": ["sign"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_2-20-control", "test-digest": "f5ea32aa62826189", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-editing-legal", "test-digest": "5b437b2fe372833a", "shows": ["extended-allowed"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-editing-three-extended-flagged", "test-digest": "f46d7a6587facefd", "shows": ["extended"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-currency-symbols-flagged", "test-digest": "2439839999422b2a", "shows": ["currency"], "how": "read", "reader": "opus"},
-  {"test": "c13r-picture-two-sign-symbols-flagged", "test-digest": "c5e045d2a5d9ba98", "shows": ["sign"], "how": "read", "reader": "opus"},
-  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "4295736c98202b3e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-two-sign-symbols-flagged", "test-digest": "c5e045d2a5d9ba98", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb528_picture_editing_transparency_2023", "test-digest": "4295736c98202b3e", "shows": ["extended-allowed"], "how": "read", "reader": "opus"}]}

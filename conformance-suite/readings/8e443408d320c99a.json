@@ -1,17 +1,19 @@
 {"rule-digest": "8e443408d320c99a",
  "parts": [
   {"id": "own", "text": "control goes behind the statement in which the condition was raised", "observable": "yes", "restricts": "no"},
-  {"id": "propagated-call", "text": "for a condition propagated by a CALL or INVOKE statement, behind that statement", "observable": "yes", "restricts": "no"},
-  {"id": "propagated-invocation", "text": "for a condition propagated by an inline or function invocation, behind the statement in which it was specified", "observable": "yes", "restricts": "no"},
+  {"id": "call", "text": "a condition propagated from a called program: behind the CALL statement", "observable": "yes", "restricts": "no"},
+  {"id": "invoke", "text": "a condition propagated from a method: behind the INVOKE statement", "observable": "yes", "restricts": "no"},
+  {"id": "inline-invocation", "text": "a condition propagated from a method: behind the statement with the inline invocation", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a condition propagated from a function: behind the statement with the function invocation", "observable": "yes", "restricts": "no"},
   {"id": "lowest", "text": "the statement is the lowest level one, not the one that contains it", "observable": "yes", "restricts": "no"},
-  {"id": "performed", "text": "in a declarative executed by a PERFORM, behind the last statement of the performed procedure", "observable": "yes", "restricts": "no"}],
+  {"id": "performed", "text": "in a declarative executed by a PERFORM: behind the last statement of the performed procedure", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "leave_the_element_from_a_when_phrase", "test-digest": "247b598f2ee9bee7", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb141_resume_io", "test-digest": "028e04bac94bf668", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb6070_rewrite_line_sequential_past_description", "test-digest": "538c52cbd9bb4b24", "shows": ["own"], "how": "read", "reader": "opus"},
-  {"test": "pb6070_rewrite_record_relative_past_description", "test-digest": "b58492aee5b74236", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "pb7243-validate-resume-next-statement", "test-digest": "affba41d2aa81709", "shows": ["own"], "how": "read", "reader": "opus"},
-  {"test": "pb892_operand_activation_resume", "test-digest": "83b6dc72cff1577e", "shows": ["propagated-invocation", "lowest"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb892_operand_activation_resume", "test-digest": "83b6dc72cff1577e", "shows": ["function", "lowest"], "how": "read", "reader": "opus"},
   {"test": "pb892_performed_declarative_resume", "test-digest": "562ad47334c93c50", "shows": ["performed"], "how": "read", "reader": "opus"},
   {"test": "pb9162_checked_statements_in_a_loop", "test-digest": "87daf91e27496a75", "shows": ["own", "lowest"], "how": "read", "reader": "opus"},
-  {"test": "resume_after_a_propagated_condition", "test-digest": "299e129c18fc19b1", "shows": ["propagated-call"], "how": "read", "reader": "opus"}]}
+  {"test": "resume_after_a_condition_propagated_by_a_method", "test-digest": "cd926a78bbcc1b7e", "shows": ["invoke", "inline-invocation"], "how": "read", "reader": "opus"},
+  {"test": "resume_after_a_propagated_condition", "test-digest": "299e129c18fc19b1", "shows": ["call"], "how": "read", "reader": "opus"}]}

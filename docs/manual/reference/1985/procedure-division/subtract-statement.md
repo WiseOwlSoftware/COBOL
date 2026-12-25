@@ -179,7 +179,7 @@ BALANCE=-50.00
 ## Proven by
 
 <!-- generated:proven-by -->
-26 conformance-suite test(s) name a rule of this entry in their header:
+38 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-format2-minuend-alphanumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr2-receiver-numeric-edited`
@@ -187,7 +187,9 @@ BALANCE=-50.00
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal1-nonnumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr3-literal2-nonnumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/l1-subtract-sr4-giving-alphanumeric`
+- `conformance-suite/cases/14.9.44-SUBTRACT/l1_subtract_format1_initial_evaluation`
 - `conformance-suite/cases/14.9.44-SUBTRACT/pb6096-subtract-corr-two-receivers`
+- `conformance-suite/cases/14.9.44-SUBTRACT/subtract-giving-literal1-nonnumeric`
 - `conformance-suite/cases/14.9.44-SUBTRACT/subtract-operand-refusal-control`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-FMT-VI_6_26_2`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/1985-FMT-VI_6_26_2-function-operand-s3`
@@ -202,9 +204,19 @@ BALANCE=-50.00
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/g85_f14_03`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/pb5814_subtract_corresponding_subscript_once_85`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/pb7030_subtract_size_error_forms_85`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-1985-second-giving-alphanumeric`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-1985-second-literal-nonnumeric`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-1985-second-receiving-edited`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-1985-second-sending-alphanumeric`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-a-group-item`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-a-group-item-control`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-each-format-85-control`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-format-2-85`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-composite-of-format-3-85`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-corresponding-elementary-receiver-85`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-corresponding-elementary-sender-85`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-corresponding-groups-refusal-control-85`
+- `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/subtract-operand-lists-85-control`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/w85_1985-SR-VI_6_26_3-2-3`
 - `conformance-suite/cases/VI.6.26@1985-SUBTRACT-STATEMENT/w85_l1_subtract_corr_word_equivalence`
 <!-- /generated:proven-by -->

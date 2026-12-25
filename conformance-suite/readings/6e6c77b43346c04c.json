@@ -3,5 +3,4 @@
   {"id": "test", "text": "the CHARACTER CLASSIFICATION locale's LC_CTYPE classifies in the class test", "observable": "yes", "restricts": "no"},
   {"id": "case", "text": "and in UPPER-CASE and LOWER-CASE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_6-2", "test-digest": "1bfbbcb15cb50d43", "shows": [], "how": "mutation", "reader": "sonnet"},
   {"test": "strong14_character_classification_of_a_locale", "test-digest": "0d662b6341032193", "shows": ["test", "case"], "how": "read", "reader": "sonnet"}]}

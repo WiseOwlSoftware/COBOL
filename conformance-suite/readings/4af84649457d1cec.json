@@ -3,7 +3,8 @@
   {"id": "each", "text": "as if each element were specified", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "left to right, rightmost ALL subscript varying fastest", "observable": "yes", "restricts": "no"},
   {"id": "odo", "text": "ODO range from the DEPENDING object", "observable": "yes", "restricts": "no"},
-  {"id": "atleastone", "text": "ALL must give at least one argument, else the result is undefined", "observable": "no", "restricts": "no", "clause": "§2002:15.2", "quote": "otherwise the result of the reference to the function-identifier is undefined"}],
+  {"id": "atleastone", "text": "ALL must give at least one argument, else the result is undefined", "observable": "no", "restricts": "no", "clause": "§2002:15.2", "quote": "otherwise the result of the reference to the function-identifier is undefined"},
+  {"id": "additional", "text": "the process is repeated for each additional ALL subscript: three ALL subscripts", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-AR-A_2_2-p4", "test-digest": "f0c8c70b3e3f5eda", "shows": ["each", "order", "odo"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7934_present_value_run_time_count", "test-digest": "2396e86b1d5f7c5e", "shows": ["each", "order", "odo"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1989-AR-A_2_2-p4", "test-digest": "d13efa201d36cced", "shows": ["each", "order", "odo", "additional"], "how": "read", "reader": "opus"},
+  {"test": "table-all-as-the-repeated-argument", "test-digest": "f15c22ecf20f68d1", "shows": ["each", "odo"], "how": "read", "reader": "opus"}]}

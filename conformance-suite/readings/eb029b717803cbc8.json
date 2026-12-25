@@ -1,6 +1,8 @@
 {"rule-digest": "eb029b717803cbc8",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "SEARCH: the comparison follows the rules for conditional expressions", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "SEARCH ALL: the comparison follows the rules for conditional expressions", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_34_3-2", "test-digest": "24e08fd7ed9dd7c5", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1_search_when_comparison_rules", "test-digest": "dff1d2b3a325982e", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_34_3-2", "test-digest": "24e08fd7ed9dd7c5", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "l1_search_when_comparison_rules", "test-digest": "dff1d2b3a325982e", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "pb445_search_all_format2_legal", "test-digest": "a56498a3136e8417", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

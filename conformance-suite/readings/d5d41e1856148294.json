@@ -1,11 +1,13 @@
 {"rule-digest": "d5d41e1856148294",
  "parts": [
   {"id": "own", "text": "available in the record area when file-name-1 is specified in a SAME RECORD AREA clause", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "also available as a record of other file-names referenced in the same SAME RECORD AREA clause", "observable": "yes", "restricts": "no"}],
+  {"id": "others", "text": "also available as a record of other file-names referenced in the same SAME RECORD AREA clause", "observable": "yes", "restricts": "no"},
+  {"id": "file-name-1", "text": "the same after REWRITE FILE file-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2rw06_same_record_area", "test-digest": "1f13e9f6e3feb43e", "shows": ["own", "others"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf07_06", "test-digest": "3e7eae1211ea3897", "shows": ["others"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf07_08", "test-digest": "cc62a534cff535ff", "shows": ["own", "others"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["own", "others"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["others"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2rw06_same_record_area", "test-digest": "24c10b1763c1b045", "shows": ["own", "others", "file-name-1"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_06", "test-digest": "3e7eae1211ea3897", "shows": ["others"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_08", "test-digest": "08064cc075e3ef2b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_09", "test-digest": "3141c08cd468eb19", "shows": ["own", "others"], "how": "read", "reader": "opus"},
+  {"test": "pb7031_same_clause_forms_85", "test-digest": "c51fc86e55b0d0d8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_same_record_area_after_output", "test-digest": "e8e46ca120bc399f", "shows": ["others"], "how": "read", "reader": "opus"}]}

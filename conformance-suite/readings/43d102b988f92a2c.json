@@ -1,7 +1,12 @@
 {"rule-digest": "43d102b988f92a2c",
  "parts": [
   {"id": "ascending", "text": "associated with an ASCENDING phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "position", "text": "must occupy the same character positions", "observable": "yes", "restricts": "yes"}],
+  {"id": "position", "text": "must occupy the same character positions", "observable": "yes", "restricts": "yes"},
+  {"id": "later-key-ok", "text": "a second key under DESCENDING is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "not-indexed-ok", "text": "DESCENDING is accepted when the GIVING file is not indexed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_23_2-10", "test-digest": "32a947c592a0f2fc", "shows": ["position"], "how": "read", "reader": "opus"},
-  {"test": "pb994-merge-giving-indexed-first-key-descending", "test-digest": "92093732ac56e2e3", "shows": ["ascending"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_23_2-10", "test-digest": "14cb1fbe973c5e4b", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_23_2-10-control", "test-digest": "c97de5c438625801", "shows": ["later-key-ok"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb994-merge-giving-indexed-first-key-descending", "test-digest": "8e0047cdc7f0e01f", "shows": ["ascending"], "how": "read", "reader": "opus"},
+  {"test": "pb994-merge-giving-indexed-first-key-descending-control", "test-digest": "6ea03b424994eb34", "shows": ["later-key-ok", "not-indexed-ok"], "how": "read", "reader": "opus"}]}

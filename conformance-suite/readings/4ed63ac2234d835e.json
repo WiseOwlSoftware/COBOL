@@ -4,4 +4,4 @@
   {"id": "fatal", "text": "the condition is fatal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "strong14_ec_i_o_linage_is_fatal", "test-digest": "3be32d70c34c1079", "shows": ["fatal"], "how": "read", "reader": "opus"},
-  {"test": "suite14_linage_exception_name", "test-digest": "0f3d688a9e7d4a20", "shows": ["condition"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "suite14_linage_exception_name", "test-digest": "128c455a20a7387e", "shows": ["condition"], "how": "read", "reader": "opus"}]}

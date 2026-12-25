@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-start-on-part-of-alternate-key
-      *> rules: [1985-GR-IX.4.7.4-10, 1985-GR-IX.4.7.4-4]
+      *> rules: [1985-GR-IX.4.7.4-10, 1985-GR-IX.4.7.4-4, 1985-SR-IX.4.7.3-4]
       *> accept: [85]
       *> source-format: fixed
       *>---

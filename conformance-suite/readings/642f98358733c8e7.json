@@ -1,7 +1,9 @@
 {"rule-digest": "642f98358733c8e7",
  "parts": [
-  {"id": "result", "text": "the quotient goes to identifier-3, then the remainder to identifier-4", "observable": "yes", "restricts": "no"},
-  {"id": "late", "text": "identifier-4's subscript is evaluated immediately before the remainder is stored", "observable": "yes", "restricts": "no"}],
+  {"id": "late", "text": "identifier-4's subscript is evaluated immediately before the remainder is stored", "observable": "yes", "restricts": "no"},
+  {"id": "literal", "text": "literals: the quotient goes to identifier-3, then the remainder to identifier-4", "observable": "yes", "restricts": "no"},
+  {"id": "identifier", "text": "the same with identifier-1 and identifier-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf14_04", "test-digest": "c45028346fb9de59", "shows": ["result", "late"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5386_arith_receiver_identified_at_store", "test-digest": "ec32a0d9b600d6df", "shows": ["late"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-GR-VI_6_11_4-6", "test-digest": "f86753eca378bb6c", "shows": ["identifier"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf14_04", "test-digest": "c45028346fb9de59", "shows": ["late", "literal"], "how": "read", "reader": "opus"},
+  {"test": "pb5386_arith_receiver_identified_at_store", "test-digest": "ec32a0d9b600d6df", "shows": ["late"], "how": "read", "reader": "opus"}]}

@@ -16,9 +16,9 @@
   {"test": "2002-GR-8_1_4-p2", "test-digest": "0f8d070ec5638829", "shows": ["program-alphabet"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_69_3-5-2", "test-digest": "688a699beb362eb5", "shows": ["standard-compare"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_6_4-13", "test-digest": "7a5fad4c56817fcc", "shows": ["program-alphabet", "sort-alphabet"], "how": "read", "reader": "opus"},
-  {"test": "alphanumeric_and_national_order", "test-digest": "5f8857fb96a99ea2", "shows": ["program-alphabet", "sort-alphabet", "merge-alphabet"], "how": "read", "reader": "opus"},
+  {"test": "alphanumeric_and_national_order", "test-digest": "7d02024503f3ee79", "shows": ["program-alphabet", "sort-alphabet", "merge-alphabet"], "how": "read", "reader": "opus"},
   {"test": "g2col01_one_file_level_clause", "test-digest": "4677ad90da497b25", "shows": ["indexed-alphabet"], "how": "read", "reader": "opus"},
   {"test": "locale_categories_at_run_time", "test-digest": "210e26263ecb0a4b", "shows": ["locale-compare"], "how": "read", "reader": "opus"},
   {"test": "order_of_indexed_file_keys", "test-digest": "36f0bf27b690dafe", "shows": ["indexed-alphabet"], "how": "read", "reader": "opus"},
   {"test": "order_selected_by_a_locale", "test-digest": "2a5f3317a3f1e06d", "shows": ["program-locale", "sort-locale", "merge-locale", "indexed-locale", "locale-compare", "standard-compare"], "how": "read", "reader": "opus"},
-  {"test": "pb7695_national_literal_key_sequence", "test-digest": "58115184e46d8ba4", "shows": ["indexed-alphabet"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7695_national_literal_key_sequence", "test-digest": "4c062b89a744a407", "shows": ["indexed-alphabet"], "how": "read", "reader": "opus"}]}

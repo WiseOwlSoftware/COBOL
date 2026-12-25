@@ -1,9 +1,12 @@
 {"rule-digest": "358b5dc65429a1eb",
  "parts": [
   {"id": "two", "text": "consist of the two contiguous COBOL characters ==", "observable": "yes", "restricts": "no"},
-  {"id": "contiguous", "text": "the two contiguous COBOL characters", "observable": "yes", "restricts": "yes"}],
+  {"id": "opening-contiguous", "text": "the two characters of the opening pseudo-text delimiter are contiguous", "observable": "yes", "restricts": "yes"},
+  {"id": "closing-contiguous", "text": "the two characters of the closing pseudo-text delimiter are contiguous", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["two"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7028_pseudo_text_delimiter_85", "test-digest": "0c0cf80da3b213cb", "shows": ["two"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pseudo-text-delimiter-on-two-lines", "test-digest": "f9a5e87048197ae0", "shows": ["contiguous"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pseudo_text_delimiter_on_one_line", "test-digest": "03453a404ce3cafd", "shows": ["two"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1354_copy_header_2002", "test-digest": "17bc5e26895c7750", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_pseudo_text_delimiter_85", "test-digest": "0c0cf80da3b213cb", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "pseudo-text-closing-delimiter-on-two-lines", "test-digest": "f3010f49d18c4839", "shows": ["closing-contiguous"], "how": "read", "reader": "opus"},
+  {"test": "pseudo-text-delimiter-on-two-lines", "test-digest": "f9a5e87048197ae0", "shows": ["opening-contiguous"], "how": "read", "reader": "opus"},
+  {"test": "pseudo-text-delimiter-on-two-lines-control", "test-digest": "fdbf45bcabce156b", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "pseudo_text_delimiter_on_one_line", "test-digest": "03453a404ce3cafd", "shows": ["two"], "how": "read", "reader": "opus"}]}

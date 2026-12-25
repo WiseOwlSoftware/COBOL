@@ -5,11 +5,16 @@
   {"id": "reference", "text": "the method invoked with an object reference described with the ACTIVE-CLASS phrase", "observable": "yes", "restricts": "no"},
   {"id": "invoked", "text": "the method to be activated shall be invoked with SELF or SUPER, or with an object reference described with the ACTIVE-CLASS phrase", "observable": "yes", "restricts": "yes"},
   {"id": "argument", "text": "a SET statement shall be valid with the argument as the sending operand and an object reference described with the ACTIVE-CLASS phrase as the receiving operand", "observable": "yes", "restricts": "yes"},
-  {"id": "factory", "text": "the presence or absence of the FACTORY phrase is the same as in the formal parameter", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory", "text": "the presence or absence of the FACTORY phrase is the same as in the formal parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "factory-both", "text": "the FACTORY phrase in the argument and in the formal parameter", "observable": "yes", "restricts": "no"},
+  {"id": "factory-formal", "text": "the FACTORY phrase in the formal parameter alone", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_2_2-1", "test-digest": "00d42fd4ff45c627", "shows": ["self"], "how": "read", "reader": "opus"},
+  {"test": "active-class-factory-formal-by-content-of-an-instance", "test-digest": "ec69868b0b199d90", "shows": ["factory-formal"], "how": "read", "reader": "opus"},
+  {"test": "active_class_factory_formal_by_content", "test-digest": "c1f2c0b3939af77a", "shows": ["self", "factory-both"], "how": "read", "reader": "opus"},
   {"test": "argument_of_active_class_each_invocation", "test-digest": "b318357582fc857d", "shows": ["super", "reference"], "how": "read", "reader": "opus"},
+  {"test": "content-argument-without-factory-for-a-factory-formal", "test-digest": "782034bce7ea7cd6", "shows": ["factory-formal"], "how": "read", "reader": "opus"},
   {"test": "s14-active-class-argument", "test-digest": "1230bdf2870567dc", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "s14-active-class-factory", "test-digest": "02963f1cac90a982", "shows": ["factory"], "how": "read", "reader": "opus"},
   {"test": "s14-active-class-invoked", "test-digest": "1fffbcd34e9e4e0b", "shows": ["invoked"], "how": "read", "reader": "opus"},
-  {"test": "s14-active-class-ok", "test-digest": "dbd7b6e795e0fa3b", "shows": ["self"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-active-class-ok", "test-digest": "53dbf84e6fc39c27", "shows": ["self", "factory-both"], "how": "read", "reader": "opus"}]}

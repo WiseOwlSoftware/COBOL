@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb443_search_identifier_1
       *> rules: [SR-14.9.37.3-1, SR-14.9.37.3-2, SR-14.9.37.3-3,
-      *>    SR-14.9.37.3-9, SR-14.9.37.3-11, SR-8.4.2.3.3-5]
+      *>    SR-14.9.37.3-9, SR-14.9.37.3-11, SR-8.4.2.3.3-5,
+      *>    SR-8.4.2.3.3-4]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

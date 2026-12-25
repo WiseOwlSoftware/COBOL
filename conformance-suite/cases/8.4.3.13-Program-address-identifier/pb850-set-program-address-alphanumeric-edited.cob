@@ -1,22 +1,24 @@
-*>--- conformance-case
-*> id: pb850-set-program-address-alphanumeric-edited
-*> rules: [SR-8.4.3.13.3-1, 2014-SR-8.4.2.13.2-1]
-*> source-format: free
-*> portable: unverified
-*>---
-*> ISO 1989:2023 8.4.3.13.3 SR1 (the program-address-identifier): "Identifier-1 shall be of category
-*> alphanumeric or national." AE (PIC XXXBXX) is category ALPHANUMERIC-EDITED (8.5.2.4), a category of
-*> its own in 8.5.2.1 Table 2, so it cannot name the program. A REFERENCE-MODIFIED view of it would be
-*> legal: 8.4.3.3.4 GR6 a) makes that view category alphanumeric (the positive golden
-*> pb850_edited_category_screens). The screen read the category alone and accepted it (kb/Work PB850).
-IDENTIFICATION DIVISION.
-PROGRAM-ID. PB850SPAE.
-DATA DIVISION.
-WORKING-STORAGE SECTION.
-01 PP USAGE PROGRAM-POINTER.
-01 AE PIC XXXBXX VALUE "PB8 50".
-PROCEDURE DIVISION.
-MAIN.
-    SET PP TO ADDRESS OF PROGRAM AE
-    STOP RUN.
-END PROGRAM PB850SPAE.
+      *>--- conformance-case
+      *> id: pb850-set-program-address-alphanumeric-edited
+      *> rules: [2002-SR-8.4.2.12.2-1, 2014-SR-8.4.2.13.2-1,
+      *>    SR-8.4.3.13.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control:
+      *>    program-address-identifier-numeric-operand-control
+      *> source-format: fixed
+      *>---
+      *> §2023:8.4.3.13.3 SR1 (§2014:8.4.2.13.2 SR1, §2002:8.4.2.12.2
+      *> SR1): "Identifier-1 shall be of category alphanumeric or
+      *> national." N is of the category alphanumeric-edited, which
+      *> belongs to the class alphanumeric.
+      *> A compiler that asks for the class and not the category fails.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. PAIDEDI.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 PP USAGE PROGRAM-POINTER.
+       01 N PIC X(3)/X(3) VALUE "NOS/UCH".
+       PROCEDURE DIVISION.
+<<         SET PP TO ADDRESS OF PROGRAM N
+           DISPLAY "OK"
+           STOP RUN.

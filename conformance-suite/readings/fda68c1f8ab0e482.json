@@ -1,9 +1,10 @@
 {"rule-digest": "fda68c1f8ab0e482",
  "parts": [
   {"id": "one", "text": "with one LINAGE clause in the program no qualifier is needed", "observable": "yes", "restricts": "no"},
-  {"id": "required", "text": "with more than one it must be qualified", "observable": "yes", "restricts": "yes"}],
+  {"id": "required", "text": "with more than one it must be qualified", "observable": "yes", "restricts": "yes"},
+  {"id": "each-time", "text": "each reference: an unqualified one after a qualified one is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-IV_4_3_8_1-L2_8", "test-digest": "6ad08959e92dedea", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_3_8_1-L2_8", "test-digest": "7b5eccab4929a0ed", "shows": ["required", "each-time"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IV_4_3_8_1-L2_8-control", "test-digest": "658de29029a03a8a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5166-linage-counter-own-entries-1985", "test-digest": "2ff58ab7bbd33c38", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "pb5787-linage-counter-nearest-container-1985", "test-digest": "1e26f4f4be24d857", "shows": ["one"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,11 @@
 {"rule-digest": "c41b5d68ed369681",
  "parts": [
-  {"id": "anywhere", "text": "a REPLACE statement is accepted where a character-string or a separator may appear, also after another sentence on a line and in a statement", "observable": "yes", "restricts": "no"}],
+  {"id": "source-text", "text": "a REPLACE statement may be specified in source text where a character-string or a separator may appear", "observable": "yes", "restricts": "no"},
+  {"id": "library-text", "text": "a REPLACE statement may be specified in library text", "observable": "yes", "restricts": "no"},
+  {"id": "not-in-a-literal", "text": "the word REPLACE where only the closing delimiter of a literal may appear, in a literal, is no REPLACE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-7_1-p3", "test-digest": "2d08af7dad877f06", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-SR-7_1_3_2-1", "test-digest": "8d4d30c4979150a3", "shows": ["anywhere"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2-replace-debugging-line-no-mode", "test-digest": "353481945a80c393", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1358_replace_anywhere", "test-digest": "079cc6157c431d53", "shows": ["anywhere"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-7_1-p3", "test-digest": "2d08af7dad877f06", "shows": ["library-text"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_1_3_2-1", "test-digest": "8d4d30c4979150a3", "shows": ["source-text"], "how": "read", "reader": "opus"},
+  {"test": "g2-replace-debugging-line-no-mode", "test-digest": "353481945a80c393", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1358_replace_anywhere", "test-digest": "5565eff4902bd3c8", "shows": ["source-text", "not-in-a-literal"], "how": "read", "reader": "opus"},
+  {"test": "replace-incorrect-after-copy-replacing-control", "test-digest": "44eb0d8dca49edbf", "shows": ["library-text"], "how": "read", "reader": "opus"}]}

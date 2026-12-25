@@ -3,7 +3,9 @@
   {"id": "set", "text": "the associated exception condition is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "at-end", "text": "with AT END no USE procedure is executed", "observable": "yes", "restricts": "no"},
   {"id": "invalid-key", "text": "with INVALID KEY no USE procedure is executed", "observable": "yes", "restricts": "no"},
-  {"id": "use", "text": "otherwise the applicable USE procedure is executed", "observable": "yes", "restricts": "no"}],
+  {"id": "use", "text": "without the phrase the applicable USE procedure is executed", "observable": "yes", "restricts": "no"},
+  {"id": "other-condition", "text": "with an AT END or INVALID KEY phrase and another exception condition the applicable USE procedure is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12-p5", "test-digest": "aea54322598d6790", "shows": ["at-end"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-9_1_12-p5-2", "test-digest": "bc721927f6390883", "shows": ["set", "at-end", "invalid-key", "use"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-9_1_12-p5-2", "test-digest": "bc721927f6390883", "shows": ["set", "at-end", "invalid-key", "use"], "how": "read", "reader": "opus"},
+  {"test": "pb810_read_46_takes_no_at_end-use-85", "test-digest": "5a3c316ae3f98e15", "shows": ["at-end", "other-condition"], "how": "read", "reader": "opus"}]}

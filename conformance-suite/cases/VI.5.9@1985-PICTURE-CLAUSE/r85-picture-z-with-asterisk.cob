@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-picture-z-with-asterisk
-      *> rules: [1985-GR-VI.5.9.5-3, 1985-GR-VI.5.9.5-9]
+      *> rules: [1985-GR-VI.5.9.5-3, 1985-GR-VI.5.9.5-9,
+      *>    1985-SR-VI.5.9.6-p1]
       *> flag: {kind: syntax, at: [85],
       *>    why: "the PICTURE character-string alone shows it"}
       *> control: r85-picture-z-with-asterisk-control

@@ -4,4 +4,4 @@
   {"id": "literal", "text": "PADDING CHARACTER IS literal-1", "observable": "yes", "restricts": "no"},
   {"id": "words-omitted", "text": "the clause without CHARACTER and IS", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "every_clause_of_the_four_formats", "test-digest": "5e8a726ab3d7a5f8", "shows": ["data-name", "literal", "words-omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "every_clause_of_the_four_formats", "test-digest": "bbf0eb6ab73fcae2", "shows": ["data-name", "literal", "words-omitted"], "how": "read", "reader": "opus"}]}

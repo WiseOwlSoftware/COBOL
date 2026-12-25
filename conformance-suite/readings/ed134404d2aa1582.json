@@ -1,7 +1,9 @@
 {"rule-digest": "ed134404d2aa1582",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "called-program", "text": "executed in a called program it terminates the run unit, not only that program", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_42_4-6", "test-digest": "6e46eeb5ba4c3ab5", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1c30_stop_run_from_called_program", "test-digest": "56ee65840e653e09", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "w85_l1c30_stop_run_from_called_program", "test-digest": "5d63db9993af976a", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_42_4-6", "test-digest": "6e46eeb5ba4c3ab5", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "l1c30_stop_run_from_called_program", "test-digest": "56ee65840e653e09", "shows": ["rule", "called-program"], "how": "read", "reader": "opus"},
+  {"test": "stop_run_in_called_program_ends_run_unit", "test-digest": "577aaacf97c61439", "shows": ["rule", "called-program"], "how": "read", "reader": "opus"},
+  {"test": "w85_l1c30_stop_run_from_called_program", "test-digest": "5d63db9993af976a", "shows": ["rule", "called-program"], "how": "read", "reader": "opus"}]}

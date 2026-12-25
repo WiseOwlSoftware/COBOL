@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 1985-GR-IV_4_3_2_1-1-renames
-      *> rules: [1985-GR-IV.4.3.2.1-1]
-      *> accept: [85]
+      *> rules: [1985-GR-IV.4.3.2.1-1, 1985-FMT-VI.5.3.2,
+      *>    GR-8.5.1.3.2-1]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> §1985:IV.4.3.2.1: level-number 66 is for "Entries that specify

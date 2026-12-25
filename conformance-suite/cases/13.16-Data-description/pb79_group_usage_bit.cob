@@ -159,11 +159,11 @@
       *> the packed byte image against a boolean literal).
            IF XO = B"11101010" DISPLAY "ODO5=OK"
               ELSE DISPLAY "ODO5=WRONG [" XO "]" END-IF.
-      *> GR8 a) receiving, WITHIN the extent: the whole-group bit receiver stores at the current extent and the
-      *> unused table area is untouched (NN back to 4 shows the tail survived).
+      *> GR8 a) receiving, WITHIN the extent: the whole-group bit receiver stores at the current extent, 8
+      *> positions; the content of the unused table area is undefined (13.18.38.4 GR7) and not shown.
            MOVE B"00000000" TO XO.
-           MOVE 4 TO NN.
            DISPLAY "ODO6=[" XO "]".
+           MOVE 4 TO NN.
       *> ===== kb/Work PB173 - CONVERT's ANY raw-storage channel over a BIT SLICE =====
       *> 15.19.3 r7 asks for argument-1's STORAGE ("It is not necessary for the contents to be valid according
       *> to the usage"), and 8.4.3.3.4 GR5a makes a usage-bit operand's positions BIT positions while GR6 keeps

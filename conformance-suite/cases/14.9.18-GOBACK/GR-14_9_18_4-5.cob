@@ -1,14 +1,15 @@
       *>--- conformance-case
       *> id: GR-14_9_18_4-5
-      *> rules: [GR-14.9.18.4-5, GR-14.9.18.1-p1, 2014-GR-14.9.17.3-3]
-      *> accept: {from: 2014}
+      *> rules: [GR-14.9.18.4-5, GR-14.9.18.1-p1, 2014-GR-14.9.17.3-3,
+      *>    2002-GR-14.8.17.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2023:14.9.18.4 GR5 (GOBACK statement). An output test: the
-      *> program must translate and run at 2023 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.18.4 GR5 (§2014:14.9.17.3 GR3, §2002:14.8.17.3 GR3):
+      *> a GOBACK without a RAISING phrase within a function ends the
+      *> function, control returns to the activating statement, and the
+      *> RETURNING item, 42, is the result. Fails if the statement ends
+      *> the run unit, if the function goes on, or if the result is lost.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. DBL.
        DATA DIVISION.

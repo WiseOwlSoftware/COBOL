@@ -1,7 +1,15 @@
 {"rule-digest": "92340bb8b474364b",
  "parts": [
-  {"id": "numeric", "text": "represents a numeric elementary item", "observable": "yes", "restricts": "yes"},
-  {"id": "integer", "text": "identifier-1 must be described as a numeric integer", "observable": "yes", "restricts": "yes"}],
+  {"id": "numeric", "text": "the VARYING identifier represents a numeric elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "integer", "text": "identifier-1 must be described as a numeric integer", "observable": "yes", "restricts": "yes"},
+  {"id": "a-later-identifier-that-is-not-numeric", "text": "a later identifier that is not numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "times-not-numeric", "text": "identifier-1 of format 2 (TIMES) that is not numeric", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "perform-times-noninteger-identifier", "test-digest": "bc0c09b01b938f6f", "shows": ["integer"], "how": "read", "reader": "opus"},
-  {"test": "perform-varying-alphanumeric-identifier", "test-digest": "37429adea9e543d9", "shows": ["numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "perform-times-alphanumeric-identifier", "test-digest": "a44837a8bf333010", "shows": ["times-not-numeric"], "how": "read", "reader": "opus"},
+  {"test": "perform-times-noninteger-identifier", "test-digest": "2378223101b47d20", "shows": ["integer"], "how": "read", "reader": "opus"},
+  {"test": "perform-times-noninteger-identifier-control", "test-digest": "50d8e78c6a9eb0e4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-varying-alphanumeric-identifier", "test-digest": "37429adea9e543d9", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "perform-varying-alphanumeric-identifier-control", "test-digest": "861c791f443b86ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-varying-by-alphanumeric-85", "test-digest": "25032193f2c64fa4", "shows": ["a-later-identifier-that-is-not-numeric"], "how": "read", "reader": "opus"},
+  {"test": "perform_operands_numeric_elementary", "test-digest": "0e9d662732edb106", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-VI_6_21_3-legal", "test-digest": "04292a037073a31e", "shows": [], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,7 @@
       *> rules: [FMT-15.14.2, AR-15.14.3-1, RV-15.14.4-5,
       *>    RV-15.14.4-6, RV-15.14.4-7, 2014-FMT-15.13.1,
       *>    2014-AR-15.13.2-1, 2014-RV-15.13.3-5, 2014-RV-15.13.3-6,
-      *>    2014-RV-15.13.3-7]
+      *>    2014-RV-15.13.3-7, RV-15.6-T21.8, 2014-RV-15.6-T22.7]
       *> accept: {from: 2014}
       *> requires: [A.3-15, A.4.4, A.4.5]
       *> source-format: fixed
@@ -20,7 +20,10 @@
       *> the sum of its fixed items, the current lengths of its
       *> dynamic-length items and the lengths of its dynamic-capacity
       *> tables at their current capacity: 4 + 3 * 2 + 3 = 13, then 4
-      *> + 1 * 2 + 5 = 11.
+      *> + 1 * 2 + 5 = 11. H has two items of each kind, one of them in
+      *> a subordinate group: 3 + 2 fixed, 2 + 4 of dynamic length, and
+      *> the tables 2 * 2 + 3 * 3, which is 24. One item of a kind left
+      *> out, or the subordinate group, gives another sum.
       *> §2014:15.13.3 RV7: with PHYSICAL the value is either that of
       *> the function without it or the length of the implementor's
       *> pointer. Before and after the group changes, one of the two
@@ -42,6 +45,14 @@
           05 GF PIC X(4).
           05 GT PIC X(2) OCCURS DYNAMIC CAPACITY IN GC.
           05 GD PIC X DYNAMIC LENGTH.
+       01 H.
+          05 HA PIC X(3).
+          05 HG.
+             10 HB PIC X(2).
+             10 HD1 PIC X DYNAMIC LENGTH.
+          05 HD2 PIC X DYNAMIC LENGTH.
+          05 HT PIC X(2) OCCURS DYNAMIC CAPACITY IN HC.
+          05 HU PIC X(3) OCCURS DYNAMIC CAPACITY IN HE.
        01 XB PIC 9(4).
        01 NB PIC 9(4).
        01 L1 PIC 9(4).
@@ -89,4 +100,13 @@
            IF (P1 = L1 AND P2 = L2) OR (P1 = P2 AND P1 > 0)
                DISPLAY "PHYSICAL"
            ELSE DISPLAY "PHYSICAL DIFFERS" END-IF
+           MOVE "F" TO HA
+           MOVE "G" TO HB
+           MOVE "ab" TO HD1
+           MOVE "wxyz" TO HD2
+           SET HC TO 2
+           SET HE TO 3
+           IF FUNCTION BYTE-LENGTH (H) = 24 * XB
+               DISPLAY "TWO OF EACH KIND 24"
+           ELSE DISPLAY "TWO OF EACH KIND DIFFER" END-IF
            STOP RUN.

@@ -471,10 +471,13 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-125 conformance-suite test(s) name a rule of this entry in their header:
+139 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
+- `conformance-suite/cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings`
 - `conformance-suite/cases/8.7.5-Relational-operators/pb1034_printed_relational_operator_set`
+- `conformance-suite/cases/8.8.4.11-Complex-Combined-conditions/suite14-condition-surplus-right-parenthesis`
+- `conformance-suite/cases/8.8.4.11-Complex-Combined-conditions/suite14_condition_parentheses_control`
 - `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-88`
 - `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-and-first`
 - `conformance-suite/cases/8.8.4.11.3-Combined-conditions-rules/SR-8_8_4_11_3-T5-and-rp`
@@ -519,6 +522,8 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb7030_index_data_item_compare_85`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb7030_relation_numeric_alnum_85`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb9103_numeric_item_with_space_85`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-index-name-compared-with-alphanumeric`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-index-name-compared-with-alphanumeric-control`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-noninteger-compared-with-alphanumeric`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-noninteger-compared-with-alphanumeric-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-1`
@@ -552,6 +557,8 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb7030_condition_name_and_switch_85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-relation-of-two-literals`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-relation-of-two-literals-control`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-relational-operator-after-a-parenthesis`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-relational-operator-after-a-parenthesis-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-sign-condition-without-a-variable`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-sign-condition-without-a-variable-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-switch-status-is-a-simple-condition`
@@ -574,6 +581,7 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_2-T1_1`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_3-L2_2`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_3-p3`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_3-p3-control`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-GR-VI_6_3_3-p5`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-SR-VI_6_3_3-2`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/g85_bf15_02`
@@ -585,10 +593,16 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/pb5924-logop-space-required-85-control`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/pb5924-logop-spaced-runs-85`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/pb7030_abbreviated_relations_85`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-abbreviated-first-relation`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-abbreviated-first-relation-control`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-abbreviated-relation-after-a-class-condition`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-abbreviated-relation-after-a-new-subject`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-abbreviated-relation-with-parentheses`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-abbreviated-relation-with-parentheses-control`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-logical-not-before-a-parenthesis`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-logical-not-before-a-parenthesis-control`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-logical-or-after-a-parenthesis`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85-logical-or-after-a-parenthesis-control`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/r85_nonnumeric_comparison_by_character_positions`
 - `conformance-suite/cases/VI.6@1985-PROCEDURE-DIVISION-IN-THE-NUCLEUS-MODULE/1985-GR-VI_6_3-p1`
 - `conformance-suite/wiseowl/cases/8.4.3.3-Reference-modification/pb297_figurative_pair_relation`

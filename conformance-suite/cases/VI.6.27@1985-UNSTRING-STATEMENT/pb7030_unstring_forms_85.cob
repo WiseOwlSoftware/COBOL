@@ -9,7 +9,7 @@
       *>    1985-GR-VI.6.27.4-13, 1985-GR-VI.6.27.4-14,
       *>    1985-GR-VI.6.27.4-15, 1985-GR-VI.6.27.4-16,
       *>    1985-GR-VI.6.27.4-20, 1985-FMT-VI.6.27.2,
-      *>    2014-FMT-14.9.44.1, FMT-14.9.48.2]
+      *>    2014-FMT-14.9.44.1, FMT-14.9.48.2, 2002-FMT-14.8.44.1]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
@@ -39,6 +39,10 @@
       *> U6 more data than receivers: overflow; U7 data exhausted: no
       *> overflow. U9 POINTER 4 examines from the fourth character:
       *> BBB, CC, pointer 10, delimiters as identifiers (ALL).
+      *> GR13b - U11 a signed receiver whose sign takes no position of its
+      *> own: PIC S9(3) examines three characters of "123ABC", so R1 has
+      *> ABC. Fails if one character less is examined for every signed
+      *> item (12 and 3ABC).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7030W1.
        DATA DIVISION.
@@ -85,6 +89,8 @@
        01  Q3 PIC XXX.
        01  W1 PIC X(5).
        01  S7 PIC X VALUE "A".
+       01  S11 PIC X(6) VALUE "123ABC".
+       01  SN PIC S9(3).
        01  DL1 PIC X VALUE ";".
        01  DL2 PIC X VALUE ",".
        01  AL1 PIC AAA.
@@ -164,4 +170,9 @@
            DISPLAY "U9 " R1 "|" R2 "|P" E1.
            UNSTRING S3 DELIMITED BY "," INTO AL1.
            DISPLAY "U10 " AL1.
+           UNSTRING S11 INTO SN R1.
+           IF SN = 123 AND R1 = "ABC"
+               DISPLAY "U11 OK"
+           ELSE
+               DISPLAY "U11 WRONG".
            STOP RUN.

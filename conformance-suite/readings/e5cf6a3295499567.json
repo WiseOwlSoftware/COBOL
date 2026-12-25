@@ -1,5 +1,7 @@
 {"rule-digest": "e5cf6a3295499567",
  "parts": [
-  {"id": "rule", "text": "the clauses after the report-name are in any order", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the clauses after the report-name are in any order", "observable": "yes", "restricts": "no"},
+  {"id": "code", "text": "the CODE clause after another clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb7034_code_and_control_clauses_85", "test-digest": "492872afc206b5db", "shows": ["rule", "code"], "how": "read", "reader": "opus"},
   {"test": "pb7034_report_clause_and_rd_forms_85", "test-digest": "713a2a49b84c2da3", "shows": ["rule"], "how": "read", "reader": "opus"}]}

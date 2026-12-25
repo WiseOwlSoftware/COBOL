@@ -1,6 +1,9 @@
 {"rule-digest": "b7e3963a0fcf8aee",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "fixed", "text": "the rest of a fixed-capacity receiver is space filled", "observable": "yes", "restricts": "no"},
+  {"id": "depending", "text": "so is that of an occurs-depending receiver", "observable": "yes", "restricts": "no"},
+  {"id": "all", "text": "all the remaining elements, not only the next one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_6_9_2-2", "test-digest": "14290a2a2ae77009", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "GR-14_6_9_2-2", "test-digest": "14290a2a2ae77009", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "pb393_move_varlen_table", "test-digest": "816773ea65b0a01b", "shows": ["fixed"], "how": "read", "reader": "opus"},
+  {"test": "strong14_tables_moved_between_the_kinds", "test-digest": "dac7be15265a41ae", "shows": ["depending", "all"], "how": "read", "reader": "opus"}]}

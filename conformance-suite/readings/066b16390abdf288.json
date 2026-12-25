@@ -11,5 +11,5 @@
  "pairs": [
   {"test": "2002-GR-8_4_5_1_1-p2", "test-digest": "d936faed14ede465", "shows": ["data"], "how": "read", "reader": "opus"},
   {"test": "local-screen-name-in-a-contained-program", "test-digest": "473659db7a0a3ec3", "shows": ["screen"], "how": "read", "reader": "opus"},
-  {"test": "local_name_in_three_nested_programs", "test-digest": "dba11f66977d8e16", "shows": ["data", "condition", "constant", "file", "record", "type"], "how": "read", "reader": "opus"},
+  {"test": "local_name_in_three_nested_programs", "test-digest": "6c7093e2da7a9b7b", "shows": ["data", "condition", "constant", "file", "record", "type"], "how": "read", "reader": "opus"},
   {"test": "local_report_name", "test-digest": "ba41013306442dc8", "shows": ["report"], "how": "read", "reader": "opus"}]}

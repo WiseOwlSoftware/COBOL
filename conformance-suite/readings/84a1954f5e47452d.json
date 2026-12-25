@@ -5,4 +5,4 @@
  "pairs": [
   {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["nine"], "how": "read", "reader": "opus"},
-  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "412ac335a75056e6", "shows": ["nine", "others"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_picture_symbols_size_and_value", "test-digest": "e6e6088bc4bad8c6", "shows": ["nine", "others"], "how": "read", "reader": "opus"}]}

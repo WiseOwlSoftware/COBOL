@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-SR-7_2_13_2-7
-      *> rules: [2002-SR-7.2.13.2-7, 2014-SR-7.3.14.2-7]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-7.2.13.2-7, 2014-SR-7.3.14.2-7,
+      *>    SR-7.3.16.3-7]
+      *> accept: {from: 2002}
       *> files: [INNER.cpy]
       *> source-format: fixed
       *>---

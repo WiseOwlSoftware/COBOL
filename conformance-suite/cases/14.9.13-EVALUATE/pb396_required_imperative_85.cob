@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb396_required_imperative_85
       *> rules: [GR-14.9.13.4-5, FMT-14.9.13.2, 1985-GR-VI.6.13.4-3,
-      *>    2014-GR-14.9.12.3-5, 2014-FMT-14.9.12.1, 2002-FMT-14.8.12.1]
+      *>    2014-GR-14.9.12.3-5, 2002-GR-14.8.12.3-5, 2014-FMT-14.9.12.1,
+      *>    2002-FMT-14.8.12.1, 1985-GR-VI.6.16.4-2]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
@@ -23,6 +24,9 @@
       *> 14.9.13.4 GR4 d) + GR5 a) - the WHEN phrases are analysed left to right and the selected phrase's
       *>                 imperative-statement-1 runs; consecutive WHEN phrases share the ONE imperative that
       *>                 follows them, so WHEN 7 / WHEN 1 both select it => EVAL-SHARED.
+      *>                 In the EVALUATE after it the FIRST of the two phrases is selected and has no
+      *>                 statement of its own: the first imperative-statement-1 after it, the one of
+      *>                 WHEN 7, runs => EVAL-FIRST-OF-TWO.
       *> 14.9.13.4 GR5 b) - no WHEN phrase selected and a WHEN OTHER phrase specified => imperative-statement-2
       *>                 => EVAL-OTHER.
       *> 14.9.13.4 GR5 c) - the statement is terminated "when no WHEN phrase is selected and no WHEN OTHER
@@ -63,6 +67,13 @@
                WHEN 7
                WHEN 1
                    DISPLAY "EVAL-SHARED"
+               WHEN OTHER
+                   DISPLAY "EVAL-NOT-TAKEN"
+           END-EVALUATE
+           EVALUATE X
+               WHEN 1
+               WHEN 7
+                   DISPLAY "EVAL-FIRST-OF-TWO"
                WHEN OTHER
                    DISPLAY "EVAL-NOT-TAKEN"
            END-EVALUATE

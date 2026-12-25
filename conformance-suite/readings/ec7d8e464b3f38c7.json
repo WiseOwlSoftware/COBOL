@@ -1,7 +1,9 @@
 {"rule-digest": "ec7d8e464b3f38c7",
  "parts": [
-  {"id": "rule", "text": "a given character must not be specified more than once in the literal phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a given character must not be specified more than once in the literal phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "other-clause", "text": "the same character in two ALPHABET clauses is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "r85-alphabet-duplicate-character", "test-digest": "1caddea701a9d4f1", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "r85-alphabet-duplicate-character-control", "test-digest": "d23d351e78a9b1c6", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "r85-alphabet-duplicate-character", "test-digest": "1caddea701a9d4f1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-alphabet-duplicate-character-control", "test-digest": "d23d351e78a9b1c6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_collating_relations_sort", "test-digest": "eb06e326aecb9486", "shows": ["other-clause"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7024_program_collating_sequence", "test-digest": "f10307ba3ca5088d", "shows": [], "how": "read", "reader": "opus"}]}

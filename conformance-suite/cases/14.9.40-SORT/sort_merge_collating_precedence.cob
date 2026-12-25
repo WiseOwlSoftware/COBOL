@@ -2,7 +2,8 @@
 *> id: sort_merge_collating_precedence
 *> rules: [GR-14.9.24.4-5, GR-14.9.40.4-5, GR-12.3.6.4-13,
 *>    2014-GR-12.3.5.3-13, 2002-GR-12.2.5.3-13, 2014-GR-14.9.23.3-5,
-*>    2002-GR-14.8.23.3-5, FMT-14.9.40.2, 2014-FMT-14.9.36.1]
+*>    2002-GR-14.8.23.3-5, FMT-14.9.40.2, 2014-FMT-14.9.36.1, 2002-FMT-14.8.36.1, 2002-GR-14.8.36.3-5, 2014-GR-14.9.36.3-5,
+*>    GR-14.9.34.4-3]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
@@ -13,7 +14,9 @@
 *> The program's sequences are P-A (B C A) and P-N (C A B); the statements name S-A (C B A) and S-N (B A C).
 *> Each line shows the order of the records A, B and C by the key named: X the alphanumeric one, N the national one.
 *>   1 no phrase: both of the program's.  2 S-A alone: X by the phrase, N by the program's.  3 S-N alone: N by the phrase, X
-*>   by the program's.  4 both.  5 no phrase after a statement that had one: the program's again.
+*>   by the program's.  4 both.  5 no phrase after a statement that had one: the program's again.  6 and 7, SORT only: both
+*>   by FOR phrases, ALPHANUMERIC first and NATIONAL first; §2023:14.9.40.2 encloses the two in choice indicators, so either
+*>   order is allowed (§2023:5.2.6.4).
 *> Fails if a phrase for one class also orders the keys of the other, if the program's sequence is not used where the phrase
 *> names none, or if a statement keeps the sequence of the one before it.
 IDENTIFICATION DIVISION.
@@ -91,6 +94,18 @@ MAIN-P.
         USING FA FB FC OUTPUT PROCEDURE IS SHOW-P
     MOVE "SORT 5 N" TO LEG
     SORT SW ON ASCENDING KEY KN USING FA FB FC OUTPUT PROCEDURE IS SHOW-P
+    MOVE "SORT 6 X" TO LEG
+    SORT SW ON ASCENDING KEY KX COLLATING SEQUENCE FOR ALPHANUMERIC IS S-A FOR NATIONAL IS S-N
+        USING FA FB FC OUTPUT PROCEDURE IS SHOW-P
+    MOVE "SORT 6 N" TO LEG
+    SORT SW ON ASCENDING KEY KN COLLATING SEQUENCE FOR ALPHANUMERIC IS S-A FOR NATIONAL IS S-N
+        USING FA FB FC OUTPUT PROCEDURE IS SHOW-P
+    MOVE "SORT 7 X" TO LEG
+    SORT SW ON ASCENDING KEY KX COLLATING SEQUENCE FOR NATIONAL IS S-N FOR ALPHANUMERIC IS S-A
+        USING FA FB FC OUTPUT PROCEDURE IS SHOW-P
+    MOVE "SORT 7 N" TO LEG
+    SORT SW ON ASCENDING KEY KN COLLATING SEQUENCE FOR NATIONAL IS S-N FOR ALPHANUMERIC IS S-A
+        USING FA FB FC OUTPUT PROCEDURE IS SHOW-P
     MOVE "MERGE 1 X" TO LEG
     MERGE SW ON ASCENDING KEY KX USING FA FB FC OUTPUT PROCEDURE IS SHOW-P
     MOVE "MERGE 1 N" TO LEG

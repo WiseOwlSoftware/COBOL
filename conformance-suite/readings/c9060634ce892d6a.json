@@ -1,8 +1,16 @@
 {"rule-digest": "c9060634ce892d6a",
  "parts": [
-  {"id": "own", "text": "procedure-name-1 and -2 must not name procedures of another program", "observable": "yes", "restricts": "yes"},
-  {"id": "call", "text": "statements of another program are obeyed when the range has CALL and EXIT PROGRAM", "observable": "yes", "restricts": "no"}],
+  {"id": "own", "text": "procedure-name-1 must not name a paragraph of a contained or a containing program", "observable": "yes", "restricts": "yes"},
+  {"id": "call", "text": "statements of another program are obeyed when the range has CALL and EXIT PROGRAM", "observable": "yes", "restricts": "no"},
+  {"id": "procedure-name-2-of-another-program", "text": "procedure-name-2 of another program", "observable": "yes", "restricts": "yes"},
+  {"id": "a-section-of-another-program", "text": "a section of another program", "observable": "yes", "restricts": "yes"},
+  {"id": "a-program-that-neither-contains-nor-is-contained", "text": "a program that neither contains nor is contained", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "1985-SR-X_1_3_8-3", "test-digest": "ea5d1a8f2ee3b42a", "shows": ["a-section-of-another-program"], "how": "read", "reader": "opus"},
+  {"test": "perform-paragraph-of-separate-program", "test-digest": "d7342637e1561773", "shows": ["a-program-that-neither-contains-nor-is-contained"], "how": "read", "reader": "opus"},
+  {"test": "perform-paragraph-of-separate-program-control", "test-digest": "d38ec253dde6450b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-thru-paragraph-of-contained-program", "test-digest": "1d79957c3833116f", "shows": ["procedure-name-2-of-another-program"], "how": "read", "reader": "opus"},
+  {"test": "perform-thru-paragraph-of-contained-program-control", "test-digest": "90e34c829edea482", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-perform-paragraph-of-contained-program", "test-digest": "7ac730388eb633ca", "shows": ["own"], "how": "read", "reader": "opus"},
   {"test": "r85-perform-paragraph-of-contained-program-control", "test-digest": "c630fd176feaa93f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-perform-paragraph-of-containing-program", "test-digest": "6efb2842cc8eb0a3", "shows": ["own"], "how": "read", "reader": "opus"},

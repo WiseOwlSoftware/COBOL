@@ -1,8 +1,14 @@
 {"rule-digest": "43dea22023300c73",
  "parts": [
   {"id": "subject", "text": "a SAME AS clause that references the subject of the entry", "observable": "yes", "restricts": "yes"},
-  {"id": "group", "text": "or any group item to which this entry is subordinate", "observable": "yes", "restricts": "yes"}],
+  {"id": "group", "text": "or any group item to which this entry is subordinate", "observable": "yes", "restricts": "yes"},
+  {"id": "subordinate", "text": "the SAME AS clause stands in a data item subordinate to data-name-1, which is of another record", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_47_2-3", "test-digest": "1a3972074141a6e4", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_47_2-3-legal", "test-digest": "1e224bcd5f52271c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-same-as-cycle-ancestor", "test-digest": "62adcd5039cb2964", "shows": ["group", "subordinate"], "how": "read", "reader": "opus"},
   {"test": "g2-same-as-cycle-subject", "test-digest": "956595ab14fd4ca7", "shows": ["subject"], "how": "read", "reader": "opus"},
-  {"test": "same-as-cycle-through-a-third-entry", "test-digest": "747b18c03cfad9f1", "shows": ["subject"], "how": "read", "reader": "opus"}]}
+  {"test": "same-as-cycle-through-a-third-entry", "test-digest": "747b18c03cfad9f1", "shows": ["subject"], "how": "read", "reader": "opus"},
+  {"test": "same_as_chain_of_three_entries", "test-digest": "8b607a3692ca5304", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same_as_not_the_enclosing_group", "test-digest": "203c7ae1ce4f685f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same_as_without_a_cycle", "test-digest": "eb33c4a94f17ed7e", "shows": [], "how": "read", "reader": "opus"}]}

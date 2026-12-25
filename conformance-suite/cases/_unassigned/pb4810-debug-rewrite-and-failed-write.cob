@@ -14,7 +14,7 @@
       *> a WRITE whose key is a duplicate takes its INVALID KEY phrase
       *> (ISO/IEC 1989:2023 section 9.1.13.5 2): I-O status 22) and its section
       *> has already run; a REWRITE of a relative record runs it before the
-      *> record is replaced; a WRITE to a file that is not open fails with
+      *> record is replaced; a WRITE to a file open for INPUT fails with
       *> I-O status 48 (section 9.1.13.7 8)) and its section has already run, once.
       *> Why each leg can fail: a section run after the WRITE would not run
       *> for the failed one at all or would run after INVALID2; the FROM
@@ -83,6 +83,10 @@
            END-REWRITE.
            DISPLAY "STATUS " RS.
            CLOSE RLF.
+           OPEN OUTPUT SF.
+           CLOSE SF.
+           OPEN INPUT SF.
            WRITE SF-REC FROM SRC.
            DISPLAY "STATUS " SS.
+           CLOSE SF.
            STOP RUN.

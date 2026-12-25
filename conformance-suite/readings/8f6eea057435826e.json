@@ -1,11 +1,13 @@
 {"rule-digest": "8f6eea057435826e",
  "parts": [
-  {"id": "limit", "text": "PAGE alone, LIMIT IS, LIMITS ARE", "observable": "yes", "restricts": "no"},
+  {"id": "limit", "text": "PAGE without LIMIT, LIMIT IS, LIMITS ARE", "observable": "yes", "restricts": "no"},
   {"id": "lines", "text": "integer-1 alone, with LINE, with LINES", "observable": "yes", "restricts": "no"},
   {"id": "columns", "text": "integer-2 with COLS, with COLUMNS, and without the lines", "observable": "yes", "restricts": "no"},
   {"id": "edges", "text": "HEADING, FOOTING", "observable": "yes", "restricts": "no"},
   {"id": "detail", "text": "FIRST DETAIL, FIRST DE, LAST DETAIL, LAST DE", "observable": "yes", "restricts": "no"},
-  {"id": "control", "text": "LAST CONTROL HEADING, LAST CH", "observable": "yes", "restricts": "no"}],
+  {"id": "control", "text": "LAST CONTROL HEADING, LAST CH", "observable": "yes", "restricts": "no"},
+  {"id": "limit-without-its-verb", "text": "LIMIT without IS and LIMITS without ARE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "page_regions_of_each_group_type", "test-digest": "ca12547bc2cbb20e", "shows": ["limit", "lines", "columns", "edges", "detail", "control"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_page_clause_every_word", "test-digest": "6c2bee73f9ebddf7", "shows": ["limit", "lines", "columns", "edges", "detail", "control"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "page_regions_of_each_group_type", "test-digest": "ca12547bc2cbb20e", "shows": ["limit", "lines", "columns", "edges", "detail", "control"], "how": "read", "reader": "opus"},
+  {"test": "pb3751_page_limit_optional_words", "test-digest": "b777196ebc4b14aa", "shows": ["limit", "limit-without-its-verb"], "how": "read", "reader": "opus"},
+  {"test": "suite23_page_clause_every_word", "test-digest": "6c2bee73f9ebddf7", "shows": ["limit", "lines", "columns", "edges", "detail", "control"], "how": "read", "reader": "opus"}]}

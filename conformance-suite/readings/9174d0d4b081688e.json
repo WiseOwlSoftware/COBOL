@@ -3,11 +3,12 @@
   {"id": "any-program", "text": "declaratives may stand in a program that contains, and in one contained in, another program", "observable": "yes", "restricts": "no"},
   {"id": "invoked", "text": "a declarative is invoked when its condition occurs", "observable": "yes", "restricts": "no"},
   {"id": "own", "text": "only a declarative within the separately compiled program that contains the statement is invoked", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "with no qualifying declarative none is executed; what then happens is the action after a critical error", "observable": "implementor", "restricts": "no", "clause": "§1985:VII.4.6.4", "quote": "the implementor determines what action is taken"}],
+  {"id": "none", "text": "with no qualifying declarative none is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VIII_4_8_4-1", "test-digest": "434f587c3c6521a1", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-XIII_4_8_4-1", "test-digest": "a3da5a75e9b8819b", "shows": ["invoked"], "how": "read", "reader": "opus"},
-  {"test": "e85-report-file-use-of-own-program", "test-digest": "648522c8f3937dec", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "sonnet"},
+  {"test": "e85-report-file-use-of-own-program", "test-digest": "648522c8f3937dec", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"},
   {"test": "g85_bf10_08", "test-digest": "c694866d7ec9158d", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"},
   {"test": "g85_bf10_10", "test-digest": "7f76dfa1e9bd5839", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf10_12", "test-digest": "32a5bac6ccc809d8", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf10_12", "test-digest": "32a5bac6ccc809d8", "shows": ["any-program", "invoked", "own"], "how": "read", "reader": "opus"},
+  {"test": "r85-no-qualifying-exception-declarative-none-executed", "test-digest": "23063dce800052b1", "shows": ["none"], "how": "read", "reader": "opus", "places": 4}]}

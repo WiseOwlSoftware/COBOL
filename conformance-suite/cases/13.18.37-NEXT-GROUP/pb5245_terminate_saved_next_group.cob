@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5245_terminate_saved_next_group
-      *> rules: [GR-13.18.37.4-4, 2014-GR-13.18.37.3-4]
+      *> rules: [GR-13.18.37.4-4, 2014-GR-13.18.37.3-4, 2002-GR-13.16.35.3-4]
       *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed

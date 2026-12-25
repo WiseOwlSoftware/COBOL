@@ -2,7 +2,8 @@
 *> id: exception_file_of_last_exception_and_of_named_file
 *> rules: [RV-15.28.1-p1, AR-15.28.3-1, RV-15.28.4-1, RV-15.29.1-p1,
 *>    RV-15.29.1-p2, RV-15.29.1-p3, AR-15.29.3-1, RV-15.29.4-1,
-*>    RV-15.29.4-2, RV-15.6-T21.23, FMT-15.28.2, FMT-15.29.2, GR-9.1.13.1-p1]
+*>    RV-15.29.4-2, RV-15.6-T21.23, FMT-15.28.2, FMT-15.29.2, GR-9.1.13.1-p1,
+*>    RV-15.28.4-2, RV-15.28.1-p2]
 *> accept: {from: 2023}
 *> requires: [A.4.12, A.3-46]
 *> source-format: free
@@ -16,10 +17,15 @@
 *> PROGRAM whose RAISING phrase names an EC-I-O exception-name: two
 *> spaces. c) Otherwise the I-O status and the file-name as the SELECT
 *> clause writes it: 10 at the end of Short-File, 35 for the missing
-*> Miss-F.
+*> Miss-F. That OPEN stands before the GOBACK and before the EXIT too, so
+*> the two spaces of each are not those of the statement before.
 *> §2023:15.29.4 RV2, a file named in an FD: two spaces for a file
 *> never accessed, else the status and name of that file, whichever
-*> file the last exception belongs to.
+*> file the last exception belongs to: Miss-F, whose OPEN failed, and
+*> Shut-F, which was never opened and of which a READ was attempted, with
+*> the I-O status 47 (§2023:9.1.13.7 item 7). Short-File after its first
+*> OPEN, which succeeds, has been opened: 00 and the name, though no
+*> exception has occurred.
 *> Fails if the value is the name in capitals, if a file of the
 *> argument is not told from the last one, or if a condition only named
 *> gives the last status.
@@ -32,6 +38,7 @@ FILE-CONTROL.
     SELECT Short-File ASSIGN TO "excshort.dat".
     SELECT Miss-F ASSIGN TO "excmiss.dat".
     SELECT Idle-F ASSIGN TO "excidle.dat".
+    SELECT Shut-F ASSIGN TO "excshut.dat".
 DATA DIVISION.
 FILE SECTION.
 FD Short-File.
@@ -40,6 +47,8 @@ FD Miss-F.
 01 MISS-REC PIC X(5).
 FD Idle-F.
 01 IDLE-REC PIC X(5).
+FD Shut-F.
+01 SHUT-REC PIC X(5).
 WORKING-STORAGE SECTION.
 01 N1 PIC 9 VALUE 9.
 01 NX PIC X(20).
@@ -67,6 +76,10 @@ MAIN-S SECTION.
 MAIN-P.
     PERFORM SHOW-LAST
     OPEN OUTPUT Short-File
+    MOVE FUNCTION DISPLAY-OF(FUNCTION EXCEPTION-FILE-N(Short-File))
+        TO NX
+    DISPLAY "OPENED [" FUNCTION EXCEPTION-FILE(Short-File)
+        "] [" NX "]"
     MOVE "HELLO" TO SHORT-REC
     WRITE SHORT-REC
     CLOSE Short-File
@@ -76,6 +89,8 @@ MAIN-P.
     READ Short-File
     DISPLAY "OPEN OF NO FILE"
     OPEN INPUT Miss-F
+    DISPLAY "READ OF A FILE NOT OPEN"
+    READ Shut-F
     DISPLAY "FILES NAMED"
     MOVE FUNCTION DISPLAY-OF(FUNCTION EXCEPTION-FILE-N(Short-File))
         TO NX
@@ -85,12 +100,16 @@ MAIN-P.
     MOVE FUNCTION DISPLAY-OF(FUNCTION EXCEPTION-FILE-N(Idle-F)) TO NX
     MOVE FUNCTION LENGTH(FUNCTION EXCEPTION-FILE-N(Idle-F)) TO LNE
     DISPLAY "[" FUNCTION EXCEPTION-FILE(Idle-F) "] [" NX "]" LNE
+    MOVE FUNCTION DISPLAY-OF(FUNCTION EXCEPTION-FILE-N(Shut-F)) TO NX
+    DISPLAY "[" FUNCTION EXCEPTION-FILE(Shut-F) "] [" NX "]"
     DISPLAY "RAISE"
     RAISE EXCEPTION EC-I-O-AT-END
     DISPLAY "OPEN OF NO FILE"
     OPEN INPUT Miss-F
     DISPLAY "GOBACK"
     CALL "EXCFGOB"
+    DISPLAY "OPEN OF NO FILE"
+    OPEN INPUT Miss-F
     DISPLAY "EXIT"
     CALL "EXCFEXI"
     DISPLAY "SIZE ERROR"

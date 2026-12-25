@@ -1,9 +1,13 @@
 {"rule-digest": "abecdd210bd26065",
  "parts": [
-  {"id": "value", "text": "lowercase letters set to uppercase", "observable": "yes", "restricts": "no"},
-  {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "alphabetic", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "alph", "text": "an alphabetic argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "anum", "text": "an alphanumeric argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the result is alphanumeric for an argument that is not national", "observable": "yes", "restricts": "no"},
+  {"id": "type-nat", "text": "the result is national for a national argument", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the lowercase letters set to uppercase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_73", "test-digest": "ab1172734c1aa77b", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_78-T1_1", "test-digest": "f23b4ff45e6f4d5a", "shows": ["value", "alphabetic"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_78_3-4", "test-digest": "c7071ed7d2612545", "shows": ["value", "national"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_5-T22_73", "test-digest": "ab1172734c1aa77b", "shows": ["anum", "value"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_78-T1_1", "test-digest": "f23b4ff45e6f4d5a", "shows": ["alph", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_78_3-4", "test-digest": "5ab1a4a7901e4ad1", "shows": ["nat", "value"], "how": "read", "reader": "opus"},
+  {"test": "lower_max_min_type_by_argument_class", "test-digest": "381aeaca4055d91c", "shows": ["alph", "anum", "nat", "type", "type-nat", "value"], "how": "read", "reader": "opus"}]}

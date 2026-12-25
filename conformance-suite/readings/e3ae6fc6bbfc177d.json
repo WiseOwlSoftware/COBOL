@@ -1,7 +1,8 @@
 {"rule-digest": "e3ae6fc6bbfc177d",
  "parts": [
   {"id": "basic", "text": "the 26 basic letters: a word is the same in either case", "observable": "yes", "restricts": "no"},
-  {"id": "extended", "text": "the pairs of the other letters", "observable": "implementor", "restricts": "no", "clause": "§2002:8.1.2.1 GR4a", "quote": "if it exists in the implementor-defined compile-time coded character set"}],
+  {"id": "extended", "text": "the pairs of the extended Latin letters, by a sample of the blocks", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-D_2_1-1", "test-digest": "0c21b9f2430eadb5", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "basic_letters_a_to_z_are_one_in_both_cases", "test-digest": "e30fd8ed09857544", "shows": ["basic"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-D_2_1-1", "test-digest": "0c21b9f2430eadb5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-D_2_1-1-2", "test-digest": "dc7bbd8136f184f9", "shows": ["extended"], "how": "read", "reader": "opus"},
+  {"test": "basic_letters_a_to_z_are_one_in_both_cases", "test-digest": "e30fd8ed09857544", "shows": ["basic"], "how": "read", "reader": "opus"}]}

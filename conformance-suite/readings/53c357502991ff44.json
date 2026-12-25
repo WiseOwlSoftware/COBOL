@@ -1,10 +1,13 @@
 {"rule-digest": "53c357502991ff44",
  "parts": [
   {"id": "combinations", "text": "conditions and logical operators combined and parenthesized as in table 1", "observable": "yes", "restricts": "no"},
-  {"id": "pairs", "text": "one-to-one correspondence between left and right parentheses, the left one first", "observable": "yes", "restricts": "yes"}],
+  {"id": "pairs", "text": "one-to-one correspondence between left and right parentheses, the left one first", "observable": "yes", "restricts": "yes"},
+  {"id": "surplus-right", "text": "no right parenthesis without a left one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5924-paren-nested-conditions-85", "test-digest": "837dbb7e1b50409a", "shows": ["combinations"], "how": "read", "reader": "opus"},
   {"test": "r85-condition-left-parenthesis-unmatched", "test-digest": "96ac02d4e9e6bdb7", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "r85-condition-left-parenthesis-unmatched-control", "test-digest": "a2fef1d9928a3c2b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-condition-right-parenthesis-first", "test-digest": "496da40ea126cfbe", "shows": ["pairs"], "how": "read", "reader": "opus"},
-  {"test": "r85-condition-right-parenthesis-first-control", "test-digest": "c3fe8d963c35157e", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-condition-right-parenthesis-first-control", "test-digest": "c3fe8d963c35157e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14-condition-surplus-right-parenthesis", "test-digest": "228f8a9cd236ea2f", "shows": ["surplus-right"], "how": "read", "reader": "opus"},
+  {"test": "suite14_condition_parentheses_control", "test-digest": "462d9e4918f88733", "shows": [], "how": "read", "reader": "opus"}]}

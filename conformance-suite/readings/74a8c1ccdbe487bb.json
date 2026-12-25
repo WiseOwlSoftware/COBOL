@@ -1,7 +1,17 @@
 {"rule-digest": "74a8c1ccdbe487bb",
  "parts": [
-  {"id": "integer", "text": "Identifier-2 must reference a data item described as USAGE IS INDEX or as a numeric elementary data item without any positions to the right of the assumed decimal point", "observable": "yes", "restricts": "yes"},
-  {"id": "subscript", "text": "Identifier-2 may not be subscripted by the first (or only) index-name", "observable": "yes", "restricts": "yes"}],
+  {"id": "subscript", "text": "Identifier-2 may not be subscripted by the only index-name", "observable": "yes", "restricts": "yes"},
+  {"id": "subscript-first", "text": "Identifier-2 may not be subscripted by the first of several index-names", "observable": "yes", "restricts": "yes"},
+  {"id": "other-index", "text": "a subscript that is another index-name of the table is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "identifier-2 that is neither USAGE IS INDEX nor numeric is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "integer", "text": "a numeric identifier-2 with positions to the right of the assumed decimal point is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "accepted", "text": "an index data item and an integer item are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb211-search-varying-noninteger", "test-digest": "879fe750dfaba9e2", "shows": ["integer"], "how": "read", "reader": "opus"},
-  {"test": "pb211-search-varying-self-subscript", "test-digest": "198519ff81da8bc7", "shows": ["subscript"], "how": "read", "reader": "opus"}]}
+  {"test": "pb211-search-varying-noninteger-control", "test-digest": "4d053a92a2ecf29b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb211-search-varying-self-subscript", "test-digest": "198519ff81da8bc7", "shows": ["subscript"], "how": "read", "reader": "opus"},
+  {"test": "pb211-search-varying-self-subscript-control", "test-digest": "971fe5b98cb6ac41", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "search-varying-an-alphanumeric-item", "test-digest": "28b6da3893782377", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "search-varying-subscripted-by-first-of-two-indexes", "test-digest": "5474266991ce3659", "shows": ["subscript-first"], "how": "read", "reader": "opus"},
+  {"test": "search-varying-subscripted-by-first-of-two-indexes-control", "test-digest": "0a111efe5bcb2d18", "shows": ["other-index"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb212_operand_class_screens", "test-digest": "f5468ddef2289c21", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: GR-8_4_3_13_4-4
-      *> rules: [GR-8.4.3.13.4-4, 2014-GR-8.4.2.13.3-4]
-      *> accept: {from: 2014}
+      *> rules: [GR-8.4.3.13.4-4, 2014-GR-8.4.2.13.3-4,
+      *>    2002-GR-8.4.2.12.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.13.4 GR4 (Program-address-identifier). An output

@@ -1,5 +1,7 @@
 {"rule-digest": "f4fd70f67aa7c5c0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "quotient", "text": "a) a size error on the quotient leaves identifier-3 and identifier-4 unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "remainder", "text": "b) a size error in the remainder leaves identifier-4 unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "format-5", "text": "the same in format 5", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f04_04", "test-digest": "702957184d80e4b2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f04_04", "test-digest": "fdd4a503599960cd", "shows": ["quotient", "remainder", "format-5"], "how": "read", "reader": "opus"}]}

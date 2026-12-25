@@ -1,5 +1,7 @@
 {"rule-digest": "e25ad6f6c0bb9029",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "neither", "text": "a PAGE clause with neither integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-2-alone-and-both", "text": "integer-2 alone, and integer-1 and integer-2 both, are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-page-no-integer-flagged", "test-digest": "aeb50a2a5100f7eb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-page-no-integer-flagged", "test-digest": "aeb50a2a5100f7eb", "shows": ["neither"], "how": "read", "reader": "opus"},
+  {"test": "page_regions_of_each_group_type", "test-digest": "ca12547bc2cbb20e", "shows": ["integer-2-alone-and-both"], "how": "read", "reader": "opus"}]}

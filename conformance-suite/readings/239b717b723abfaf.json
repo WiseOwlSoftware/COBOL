@@ -2,12 +2,14 @@
  "parts": [
   {"id": "required", "text": "If neither option for specifying the interface area is used, a level 01 data description entry must follow the CD entry", "observable": "yes", "restricts": "yes"},
   {"id": "after-clauses", "text": "a level 01 data description entry may follow the first option, the clauses", "observable": "yes", "restricts": "no"},
-  {"id": "after-series", "text": "a level 01 data description entry may follow the second option, the series of data-names", "observable": "yes", "restricts": "no"}],
+  {"id": "after-series", "text": "a level 01 data description entry may follow the second option, the series of data-names, in format 1", "observable": "yes", "restricts": "no"},
+  {"id": "after-series-io", "text": "and in format 3", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["after-clauses"], "how": "read", "reader": "opus"},
   {"test": "cd-input-record-required-refusal-control", "test-digest": "1ac9e3d6b3eacc13", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-input-without-record", "test-digest": "a48485ea15a27fc0", "shows": ["required"], "how": "read", "reader": "opus"},
-  {"test": "cd-io-record-required-refusal-control", "test-digest": "d88b2e0dd3cc46e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-io-record-required-refusal-control", "test-digest": "a46ca10aa3222238", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-io-without-record", "test-digest": "76c9f85ba2dcf795", "shows": ["required"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "2e1b0d07e0bded62", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": ["after-clauses", "after-series"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "59f6f491c293427e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": ["after-clauses", "after-series"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "e0d4591599aacc81", "shows": ["after-clauses", "after-series-io"], "how": "read", "reader": "opus"}]}

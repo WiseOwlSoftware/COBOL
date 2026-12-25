@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: numval_separators_and_currency_string
 *> rules: [AR-15.67.3-5, AR-15.68.3-2, 2002-AR-15.54.2-3,
-*>    2014-AR-15.62.2-5, 2002-AR-15.55.2-2, 2014-AR-15.63.2-2]
+*>    2014-AR-15.62.2-5, 2002-AR-15.55.2-2, 2014-AR-15.63.2-2, AR-15.67.3-1]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
@@ -17,7 +17,7 @@
 *> are ignored, not one inside it. It "shall contain at least one non-
 *> space character" and shall not contain a digit, one of * + - , . or
 *> the letters CR or DB in either case: each is an incorrect argument
-*> (SPACES to DB lines).
+*> (SPACES to SMALL DB lines).
 *> Fails if a separator is taken for the other, if the spaces around
 *> the currency string count, or if an excluded currency string is
 *> taken.
@@ -59,6 +59,8 @@ MAIN-P.
     DISPLAY "PERIOD" MOVE "U." TO CUR PERFORM TRY-CUR
     DISPLAY "CR" MOVE "UCR" TO CUR PERFORM TRY-CUR
     DISPLAY "DB" MOVE "dBU" TO CUR PERFORM TRY-CUR
+    DISPLAY "SMALL CR" MOVE "cru" TO CUR PERFORM TRY-CUR
+    DISPLAY "SMALL DB" MOVE "udb" TO CUR PERFORM TRY-CUR
     DISPLAY "NONE" MOVE "UC" TO CUR PERFORM TRY-CUR
     STOP RUN.
 TRY-CUR.

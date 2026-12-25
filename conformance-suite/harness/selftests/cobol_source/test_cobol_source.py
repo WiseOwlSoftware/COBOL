@@ -700,6 +700,22 @@ def case_a_read_of_a_locales_sequence_is_settled_by_locale_compare_of_the_same_o
                  [[(ordering, "native")], [(sorting, "native")]])
 
 
+def case_a_range_in_a_locales_sequence_is_read_when_the_condition_is_tested(expect):
+    """No syntax rule orders the literals of a range in a locale's sequence (§2023:13.18.63.3 SR26b), so only a run that tests the
+    condition reads it."""
+    def reads(alphabet, *statements):
+        got = cobol_text.tokenize(cobol_text.read_lines("\n".join([
+            "ENVIRONMENT DIVISION.", "CONFIGURATION SECTION.", "SPECIAL-NAMES.", f"    ALPHABET LOC IS {alphabet}.",
+            "DATA DIVISION.", "WORKING-STORAGE SECTION.", "01 X PIC X.", "88 C VALUE \"Z\" THRU \"A\" IN LOC WHEN SET TO FALSE \"B\".",
+            "01 V PIC X.", "88 VALUES \"Z\" THRU \"A\" IN LOC VALID.", "PROCEDURE DIVISION.", "P1.", *statements]), "free"))
+        return len(T.ordering_issues(got, ["2002"]))
+
+    expect.equal("a SET stores the FALSE value and reads no range; a condition reads its own; VALIDATE reads every one",
+                 [reads("LOCALE", *s) for s in ((), ("SET C TO FALSE.",), ("IF C DISPLAY \"Y\".",), ("SET C TO FALSE.", "IF C DISPLAY \"Y\"."),
+                                                ("VALIDATE V.",))], [0, 0, 1, 1, 2])
+    expect.equal("the native sequence is known when the program is compiled", reads("NATIVE"), 2)
+
+
 def case_a_screen_display_is_not_judged_by_the_device_form_of_its_items(expect):
     def operands(*statements):
         return _operands(cobol_text.tokenize(cobol_text.read_lines("\n".join([
@@ -968,6 +984,11 @@ def case_ordering_reads_of_the_native_sequence_are_refused_unless_the_program_fi
                  [sort, "a MERGE on a nonnumeric key"])
     alphabets = ["       ENVIRONMENT DIVISION.", "       CONFIGURATION SECTION.", "       SPECIAL-NAMES.",
                  "           ALPHABET S1 IS STANDARD-1 ALPHABET AL IS 'C' 'B' 'A'."]
+    expect.equal("the word COLLATING is optional (§2002:14.8.36.1): SEQUENCE ends the list of keys",
+                 found("SORT F ON ASCENDING KEY RK SEQUENCE IS S1 USING F GIVING F.",
+                       "MERGE F ON ASCENDING KEY RK SEQUENCE S1 USING F GIVING F.",
+                       environment=alphabets[:4] + ["       INPUT-OUTPUT SECTION.", "       FILE-CONTROL.",
+                                                    "           SELECT F ASSIGN TO 'F'."], declared=file[4:]), [])
     expect.equal("a COLLATING SEQUENCE phrase naming STANDARD-1 fixes the key; one naming an alphabet of literals does not",
                  found("SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS S1 USING F GIVING F.",
                        "SORT F ON ASCENDING KEY RK COLLATING SEQUENCE IS AL USING F GIVING F.",
@@ -1715,7 +1736,8 @@ def case_a_locale_or_an_ordering_table_written_out_is_refused(expect):
         return [i.operand for i in T.written_out_names(_environment(*clauses))]
     expect.equal("the placeholders pass", written(
         "LOCALE L1 IS SUITE-LOCALE", "LOCALE L2 SUITE-LOCALE-2", "LOCALE L3 IS SUITE-LOCALE-NAME",
-        "LOCALE L4 IS SUITE-LOCALE-MISSING", "ORDER TABLE OT IS SUITE-ORDER-TABLE."), [])
+        "LOCALE L4 IS SUITE-LOCALE-MISSING", "ORDER TABLE O2 IS SUITE-ORDER-TABLE-MISSING",
+        "ORDER TABLE OT IS SUITE-ORDER-TABLE."), [])
     expect.equal("nor are the placeholders of the national literals and of a partial order", written(
         "LOCALE L1 IS SUITE-LOCALE-NATIONAL", "LOCALE L2 IS SUITE-PARTIAL-LC-COLLATE", "LOCALE L3 IS SUITE-LONGER-LC-TIME",
         "ORDER TABLE OT IS SUITE-ORDER-TABLE-NATIONAL."), [])

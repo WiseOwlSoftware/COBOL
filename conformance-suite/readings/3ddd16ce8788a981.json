@@ -1,7 +1,8 @@
 {"rule-digest": "3ddd16ce8788a981",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "innermost", "text": "control passes to the point before the END-PERFORM of the innermost inline PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "unterminated", "text": "an inner PERFORM that precedes the statement and is already terminated is passed over", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_13_3-10", "test-digest": "be73be9cf75f5866", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "exit_perform_cycle", "test-digest": "4b785ac117e64a04", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite14_exit_perform_cycle_after_and_times", "test-digest": "94ef0ff0fa517e16", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_13_3-10", "test-digest": "be5b8234c6bf4565", "shows": ["innermost", "unterminated"], "how": "read", "reader": "opus"},
+  {"test": "exit_perform_cycle", "test-digest": "4b785ac117e64a04", "shows": ["innermost"], "how": "read", "reader": "opus"},
+  {"test": "suite14_exit_perform_cycle_after_and_times", "test-digest": "94ef0ff0fa517e16", "shows": ["innermost"], "how": "read", "reader": "opus"}]}

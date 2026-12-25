@@ -1,5 +1,7 @@
 {"rule-digest": "6e115e02c1130391",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "use", "text": "the USE procedure is executed and the INVALID KEY phrase is not", "observable": "yes", "restricts": "no"},
+  {"id": "after", "text": "after the USE procedure control is transferred according to the rules of the USE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb6888-rel-exception-not-invalid-key-85", "test-digest": "72b6bd576043d94f", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "1985-GR-VIII_4_8_4-7", "test-digest": "96b8451382709f83", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "pb6888-rel-exception-not-invalid-key-85", "test-digest": "72b6bd576043d94f", "shows": ["use"], "how": "read", "reader": "opus"}]}

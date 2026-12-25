@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The last line: with AFTER INITIAL "B" the first cycle in which
+      *> "A" is eligible begins at position 4, so the two A there are
+      *> leading. Taken from position 1, none is replaced.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INSPR16.
        DATA DIVISION.
@@ -20,6 +23,7 @@
        01 WS-D PIC X(10) VALUE "AABAACAADA".
        01 WS-E PIC X(10) VALUE "AABAACAADA".
        01 WS-F PIC X(3) VALUE "BAA".
+       01 WS-G PIC X(10) VALUE "AABAACAADA".
        PROCEDURE DIVISION.
        MAIN-PARA.
            INSPECT WS-A REPLACING LEADING "A" BY "X"
@@ -29,10 +33,13 @@
            INSPECT WS-E REPLACING FIRST "A" BY "1"
                                   FIRST "A" BY "2"
            INSPECT WS-F REPLACING LEADING "A" BY "X"
+           INSPECT WS-G REPLACING LEADING "A" BY "X"
+               AFTER INITIAL "B"
            DISPLAY WS-A
            DISPLAY WS-B
            DISPLAY WS-C
            DISPLAY WS-D
            DISPLAY WS-E
            DISPLAY WS-F
+           DISPLAY WS-G
            STOP RUN.

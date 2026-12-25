@@ -4,12 +4,15 @@
   {"id": "position", "text": "otherwise the position of the first character in error", "observable": "yes", "restricts": "no"},
   {"id": "spaces", "text": "embedded space: the first non-space after it", "observable": "yes", "restricts": "no"},
   {"id": "native-cap", "text": "native arithmetic: the 32nd digit", "observable": "yes", "restricts": "no"},
-  {"id": "std-cap", "text": "standard-binary/decimal: the 36th/35th digit", "observable": "yes", "restricts": "no"},
-  {"id": "incomplete", "text": "otherwise LENGTH + 1", "observable": "yes", "restricts": "no"}],
+  {"id": "cap-binary", "text": "standard-binary arithmetic: the 36th digit", "observable": "yes", "restricts": "no"},
+  {"id": "cap-decimal", "text": "standard-decimal arithmetic: the 35th digit", "observable": "yes", "restricts": "no"},
+  {"id": "incomplete", "text": "otherwise LENGTH + 1", "observable": "yes", "restricts": "no"},
+  {"id": "prior-error", "text": "more digits than the limit after an earlier error: the position of the earlier error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "numval_family_35_digits_standard_decimal", "test-digest": "adaf889448a828bf", "shows": ["zero", "position", "std-cap"], "how": "read", "reader": "sonnet"},
-  {"test": "pb256_test_numval_leg_c_and_national", "test-digest": "68047b8db358c19b", "shows": ["zero", "position", "spaces", "incomplete"], "how": "read", "reader": "sonnet"},
-  {"test": "pb33_numval_family_digit_cap", "test-digest": "7258c67dce3647ec", "shows": ["zero", "native-cap"], "how": "read", "reader": "sonnet"},
-  {"test": "pb4511_test_numval_incomplete_cr_db", "test-digest": "e4fb127ed0bd5162", "shows": ["zero", "position", "incomplete"], "how": "read", "reader": "sonnet"},
-  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["position"], "how": "read", "reader": "sonnet"},
-  {"test": "pb7654_test_numval_lone_point", "test-digest": "14db6d3cccdf7ab6", "shows": ["position", "spaces", "incomplete"], "how": "read", "reader": "sonnet"}]}
+  {"test": "numval_family_35_digits_standard_decimal", "test-digest": "adaf889448a828bf", "shows": ["zero", "position", "cap-decimal"], "how": "read", "reader": "opus"},
+  {"test": "pb256_test_numval_leg_c_and_national", "test-digest": "68047b8db358c19b", "shows": ["zero", "position", "spaces", "incomplete"], "how": "read", "reader": "opus"},
+  {"test": "pb33_numval_family_digit_cap", "test-digest": "e68677c6a55974f2", "shows": ["zero", "position", "spaces", "native-cap", "prior-error"], "how": "read", "reader": "opus"},
+  {"test": "pb4511_test_numval_incomplete_cr_db", "test-digest": "e4fb127ed0bd5162", "shows": ["zero", "position", "incomplete"], "how": "read", "reader": "opus"},
+  {"test": "pb60_numval_one_scan", "test-digest": "5d893a875e95830c", "shows": ["position"], "how": "read", "reader": "opus"},
+  {"test": "pb7654_test_numval_lone_point", "test-digest": "14db6d3cccdf7ab6", "shows": ["position", "spaces", "incomplete"], "how": "read", "reader": "opus"},
+  {"test": "test_numval_family_36_digits_standard_binary", "test-digest": "75a5e0e0e3340dad", "shows": ["zero", "cap-binary"], "how": "read", "reader": "opus"}]}

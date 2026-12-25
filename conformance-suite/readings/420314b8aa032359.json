@@ -1,7 +1,8 @@
 {"rule-digest": "420314b8aa032359",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "no file-name is specified more than once for one exception condition", "observable": "yes", "restricts": "yes"},
+  {"id": "one-condition", "text": "for one exception condition: the same file-name may stand under two exception-names", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-7_2_19_2-4-legal", "test-digest": "7f033afe5a10c789", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_2_19_2-4-legal", "test-digest": "4315bcee39365d5f", "shows": ["one-condition"], "how": "read", "reader": "opus"},
   {"test": "turn-one-file-name-twice", "test-digest": "2674caa5b883ee20", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "turn_directive_with_a_file_name", "test-digest": "2205ae00650e6c37", "shows": [], "how": "read", "reader": "opus"}]}

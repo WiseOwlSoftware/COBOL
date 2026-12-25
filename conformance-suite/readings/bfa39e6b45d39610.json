@@ -1,12 +1,13 @@
 {"rule-digest": "bfa39e6b45d39610",
  "parts": [
-  {"id": "value", "text": "value of a string with optional commas and a currency sign", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the value of a string with optional commas and a currency sign", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "currency", "text": "argument-2 gives the currency sign", "observable": "yes", "restricts": "no"},
   {"id": "locale", "text": "LOCALE with its locale", "observable": "yes", "restricts": "no"},
   {"id": "anycase", "text": "the argument-3 keyword ANYCASE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_2-6-2", "test-digest": "16930c20e6e30b86", "shows": ["value", "anycase"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_5-T22_50", "test-digest": "4b98746ace194a70", "shows": ["value"], "how": "read", "reader": "sonnet"},
-  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "56eed3288dc36386", "shows": ["value", "locale", "anycase"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-numval-c-alphanumeric-or-national", "test-digest": "ebd828d515c3f525", "shows": ["value", "national"], "how": "read", "reader": "sonnet"},
-  {"test": "table_national_numeric_strings", "test-digest": "b8949218de337f6c", "shows": ["value", "national", "anycase"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_2-6-2", "test-digest": "16930c20e6e30b86", "shows": ["value", "currency", "anycase"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_5-T22_50", "test-digest": "4b98746ace194a70", "shows": ["value", "currency"], "how": "read", "reader": "opus"},
+  {"test": "anycase_finds_the_currency_code_of_a_locale", "test-digest": "c6a8785e26a0b2c6", "shows": ["value", "locale", "anycase"], "how": "read", "reader": "opus"},
+  {"test": "g2-numval-c-alphanumeric-or-national", "test-digest": "ebd828d515c3f525", "shows": ["value", "national"], "how": "read", "reader": "opus"},
+  {"test": "table_national_numeric_strings", "test-digest": "b8949218de337f6c", "shows": ["value", "national", "currency", "anycase"], "how": "read", "reader": "opus"}]}

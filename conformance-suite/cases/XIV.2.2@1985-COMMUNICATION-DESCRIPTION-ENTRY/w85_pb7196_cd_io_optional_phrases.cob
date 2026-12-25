@@ -3,21 +3,22 @@
       *> rules: [1985-FMT-XIV.2.2.2, 1985-SR-XIV.2.2.3-2,
       *>    1985-SR-XIV.2.2.3-3, 1985-SR-XIV.2.2.3-14,
       *>    1985-SR-XIV.2.2.3-15, 1985-GR-XIV.2.2.4-24,
-      *>    2002-FMT-A.1.2.1]
+      *>    2002-FMT-A.1.2.1, 2002-SR-A.1.2.2-2, 1985-SR-XIV.2.2.3-4,
+      *>    2002-SR-A.1.2.2-3]
       *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> 85-only witness (kb/Work PB7196): the phrases of format 3 of
-      *> the communication description entry (§1985:XIV.2.2.2, CD
+      *> Witness (kb/Work PB7196): the phrases of format 3 of the
+      *> communication description entry (§1985:XIV.2.2.2, CD
       *> cd-name-1 FOR [INITIAL] I-O) written without their optional
       *> words and in an order other than the printed one, in three
       *> CDs of one program.
       *>   XA is FOR I-O with all six clauses and no optional word:
       *>     IS and SYMBOLIC before TERMINAL are left out. A level
       *>     01 record follows it.
-      *>   XB is FOR I-O with two clauses, SYMBOLIC TERMINAL IS and
-      *>     STATUS KEY IS, written in that order, the reverse of
+      *>   XB is FOR I-O with two clauses, STATUS KEY IS and
+      *>     SYMBOLIC TERMINAL IS, written in that order, the reverse of
       *>     the printed one ("Except for the INITIAL clause, the
       *>     optional clauses may be written in any order."). A
       *>     level 01 record follows it.
@@ -70,8 +71,8 @@
            STATUS KEY XA-STAT.
        01  XA-REC PIC X(33).
        CD  XB FOR I-O
-           SYMBOLIC TERMINAL IS XB-TERM
-           STATUS KEY IS XB-STAT.
+           STATUS KEY IS XB-STAT
+           SYMBOLIC TERMINAL IS XB-TERM.
        01  XB-REC PIC X(33).
        CD  XC I-O
            XC-DATE XC-TIME XC-TERM XC-LEN XC-END XC-STAT.

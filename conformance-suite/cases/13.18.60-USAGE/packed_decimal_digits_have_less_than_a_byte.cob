@@ -14,6 +14,8 @@
 *> A digit of radix 10 needs four bits and not a byte: the item of 15
 *> digits has fewer bytes than the item of usage display with the same
 *> picture. It keeps all its digits.
+*> Each digit has a position, so 18 digits of four bits have at least 9
+*> bytes. A binary number (radix 2) of 18 digits fits in 8.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. PACKEDSZ.
 DATA DIVISION.
@@ -21,6 +23,7 @@ WORKING-STORAGE SECTION.
 01  P PIC S9(15) USAGE PACKED-DECIMAL.
 01  D PIC S9(15) USAGE DISPLAY.
 01  E PIC -(15)9.
+01  Q PIC 9(18) USAGE PACKED-DECIMAL.
 PROCEDURE DIVISION.
 MAIN-P.
     IF FUNCTION BYTE-LENGTH (P) < FUNCTION BYTE-LENGTH (D)
@@ -31,4 +34,9 @@ MAIN-P.
     MOVE -999999999999999 TO P
     MOVE P TO E
     DISPLAY "[" E "]"
+    IF FUNCTION BYTE-LENGTH (Q) < 9
+        DISPLAY "NO POSITION FOR EACH DIGIT"
+    ELSE
+        DISPLAY "A POSITION FOR EACH DIGIT"
+    END-IF
     STOP RUN.

@@ -1,6 +1,11 @@
 {"rule-digest": "b5a27df2acda671d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "bare", "text": "the file-name twice without an exception-name is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "cross-form", "text": "once with and once without an exception-name is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "licensed", "text": "the file-name twice, each time with an exception-name, is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1-perform-f3-sr14-file-repeat-bare", "test-digest": "f95e1f12931b485d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1-perform-f3-sr14-file-repeat-cross-form", "test-digest": "03ae6ba9df38be4b", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1-perform-f3-sr14-file-repeat-bare", "test-digest": "f95e1f12931b485d", "shows": ["bare"], "how": "read", "reader": "opus"},
+  {"test": "l1-perform-f3-sr14-file-repeat-bare-control", "test-digest": "148e4b5f61fb0d59", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1-perform-f3-sr14-file-repeat-cross-form", "test-digest": "03ae6ba9df38be4b", "shows": ["cross-form"], "how": "read", "reader": "opus"},
+  {"test": "l1-perform-f3-sr14-file-repeat-cross-form-control", "test-digest": "4cec8988a42d6109", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1_perform_f3_when_file_repeat_licensed", "test-digest": "c4df52ada28b5b7b", "shows": ["licensed"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb370_start_relative_reverse
       *> rules: [GR-14.9.41.4-9, 2002-GR-14.8.37.3-9,
-      *>     2014-DOC-A.3-33, 2014-GR-14.9.37.3-9]
+      *>     2014-DOC-A.3-33, 2014-GR-14.9.37.3-9, FMT-14.9.41.2, SR-14.9.41.3-3, 2002-SR-14.8.37.2-3, 2014-SR-14.9.37.2-3]
       *> accept: {from: 2002}
       *> requires: [A.3-39]
       *> source-format: fixed
@@ -37,12 +37,20 @@
       *>        which is what a forward search would find. This is the
       *>        leg that tells b) from a).
       *>   NG5  KEY NOT GREATER 5: the same reverse search, 4.
+      *>   NG4  KEY NOT GREATER 4: 4 itself is not greater than 4 (LESS
+      *>        would give 2).
       *>   LE4  KEY LESS OR EQUAL 4: reverse, and 4 itself satisfies <=.
       *>   GT4  KEY > 4: forward (a), the first number above 4 is 6.
       *>   NL5  KEY NOT LESS 5: forward, 6.
+      *>   NL4  KEY NOT LESS 4: 4 itself is not less than 4 (GREATER would
+      *>        give 6).
       *>   EQ3  KEY = 3: no record 3, so c): INVALID KEY and '23' (the
       *>        one §2023:9.1.13.5 invalid-key value a START can produce).
       *>   LT2  KEY < 2: no record numbered below 2 - c) again.
+      *>   EQ4  KEY = 4: the record 4 is there (a), NOT INVALID KEY alone.
+      *>   GE4  KEY >= 4: 4 itself satisfies it, INVALID and NOT INVALID
+      *>        without the optional word KEY.
+      *>   GE5  KEY >= 5: no record 5, the first number above it is 6.
       *>   NUM  RK is COMP: KEY > RK with RK = 4 compares the NUMBER 4,
       *>        never a character image - 6 again.
        IDENTIFICATION DIVISION.
@@ -101,6 +109,13 @@
            MOVE RK TO RK-E
            DISPLAY "NG5 " ST " " RK-E " " R-REC
            MOVE 4 TO RK
+           START FR KEY IS NOT GREATER THAN RK
+               INVALID KEY DISPLAY "NG4 INVALID"
+           END-START
+           READ FR NEXT AT END DISPLAY "NG4 AT END" END-READ
+           MOVE RK TO RK-E
+           DISPLAY "NG4 " ST " " RK-E " " R-REC
+           MOVE 4 TO RK
            START FR KEY IS LESS THAN OR EQUAL TO RK
                INVALID KEY DISPLAY "LE4 INVALID"
            END-START
@@ -121,6 +136,13 @@
            READ FR NEXT AT END DISPLAY "NL5 AT END" END-READ
            MOVE RK TO RK-E
            DISPLAY "NL5 " ST " " RK-E " " R-REC
+           MOVE 4 TO RK
+           START FR KEY IS NOT LESS THAN RK
+               INVALID KEY DISPLAY "NL4 INVALID"
+           END-START
+           READ FR NEXT AT END DISPLAY "NL4 AT END" END-READ
+           MOVE RK TO RK-E
+           DISPLAY "NL4 " ST " " RK-E " " R-REC
            MOVE 3 TO RK
            START FR KEY = RK
                INVALID KEY DISPLAY "EQ3 INVALID"
@@ -133,6 +155,28 @@
                NOT INVALID KEY DISPLAY "LT2 FOUND"
            END-START
            DISPLAY "LT2 " ST
+           MOVE 4 TO RK
+           START FR KEY = RK
+               NOT INVALID KEY DISPLAY "EQ4 FOUND"
+           END-START
+           READ FR NEXT AT END DISPLAY "EQ4 AT END" END-READ
+           MOVE RK TO RK-E
+           DISPLAY "EQ4 " ST " " RK-E " " R-REC
+           MOVE 4 TO RK
+           START FR KEY >= RK
+               INVALID DISPLAY "GE4 INVALID"
+               NOT INVALID DISPLAY "GE4 FOUND"
+           END-START
+           READ FR NEXT AT END DISPLAY "GE4 AT END" END-READ
+           MOVE RK TO RK-E
+           DISPLAY "GE4 " ST " " RK-E " " R-REC
+           MOVE 5 TO RK
+           START FR KEY IS GREATER THAN OR EQUAL TO RK
+               INVALID KEY DISPLAY "GE5 INVALID"
+           END-START
+           READ FR NEXT AT END DISPLAY "GE5 AT END" END-READ
+           MOVE RK TO RK-E
+           DISPLAY "GE5 " ST " " RK-E " " R-REC
            CLOSE FR
            OPEN INPUT FB
            MOVE 4 TO BK

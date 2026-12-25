@@ -2,6 +2,8 @@
  "parts": [
   {"id": "object", "text": "index, object, pointer: by SET", "observable": "yes", "restricts": "no"},
   {"id": "edited", "text": "edited items: by MOVE of the whole of the item, without editing again", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "other items: by MOVE", "observable": "yes", "restricts": "no"}],
+  {"id": "other", "text": "other items: by MOVE", "observable": "yes", "restricts": "no"},
+  {"id": "redefines", "text": "the subject of the entry has a REDEFINES clause: the parameter of the SET method has none, and the value reaches the subject", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["object", "edited", "other"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2-property-implicit-accessor-arms", "test-digest": "a1ddaaf61a6b6f69", "shows": ["object", "edited", "other"], "how": "read", "reader": "opus"},
+  {"test": "property_of_a_redefining_item", "test-digest": "69c69cda731178bc", "shows": ["other", "redefines"], "how": "read", "reader": "opus"}]}

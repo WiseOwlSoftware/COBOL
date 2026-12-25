@@ -1,18 +1,24 @@
 LAST [00] [00] 2 2
+OPENED [00Short-File] [00Short-File        ]
 AT END
 LAST [10Short-File] [10Short-File]1212
 OPEN OF NO FILE
 LAST [35Miss-F] [35Miss-F] 8 8
+READ OF A FILE NOT OPEN
+LAST [47Shut-F] [47Shut-F] 8 8
 FILES NAMED
 [10Short-File] [10Short-File        ]
 [35Miss-F] [35Miss-F            ]
 [  ] [                    ] 2
+[47Shut-F] [47Shut-F            ]
 RAISE
 LAST [  ] [  ] 2 2
 OPEN OF NO FILE
 LAST [35Miss-F] [35Miss-F] 8 8
 GOBACK
 LAST [  ] [  ] 2 2
+OPEN OF NO FILE
+LAST [35Miss-F] [35Miss-F] 8 8
 EXIT
 LAST [  ] [  ] 2 2
 SIZE ERROR

@@ -3,7 +3,9 @@
   {"id": "both", "text": "the record is moved to identifier-1 by the rules of MOVE and is available in both places", "observable": "yes", "restricts": "no"},
   {"id": "size", "text": "the size of the current record is that of the RECORD clause; with RECORD IS VARYING the move is a group move", "observable": "yes", "restricts": "no"},
   {"id": "unsuccessful", "text": "no move when the READ is unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "subscript", "text": "a subscript of identifier-1 is evaluated after the record has been read", "observable": "yes", "restricts": "no"}],
+  {"id": "subscript", "text": "a subscript of identifier-1 is evaluated after the record has been read", "observable": "yes", "restricts": "no"},
+  {"id": "elementary", "text": "without RECORD IS VARYING the implied move follows the rules of an elementary MOVE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf25_08", "test-digest": "c5c8b41f80ebd17b", "shows": ["both", "size", "unsuccessful", "subscript"], "how": "read", "reader": "opus"},
-  {"test": "g85_f16_06", "test-digest": "f2a646607e1a7fbf", "shows": ["both", "size", "unsuccessful", "subscript"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf25_08", "test-digest": "c5c8b41f80ebd17b", "shows": ["both", "size", "unsuccessful", "subscript", "elementary"], "how": "read", "reader": "opus"},
+  {"test": "g85_f16_06", "test-digest": "f2a646607e1a7fbf", "shows": ["both", "size", "unsuccessful", "subscript"], "how": "read", "reader": "opus"},
+  {"test": "idx85-read-into-elementary-move", "test-digest": "ee3b01e6eede6521", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

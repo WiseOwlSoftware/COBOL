@@ -1,21 +1,24 @@
-*>--- conformance-case
-*> id: pb1363-evaluate-closed-in-library-text
-*> rules: [SR-7.3.13.3-9, FMT-7.3.13.2, 2014-SR-7.3.10.2-9]
-*> files: [PB1363EV.cpy]
-*> source-format: free
-*> portable: unverified
-*>---
-*> ISO/IEC 1989:2023 7.3.13.2 general format: >> EVALUATE, one or more >> WHEN, an optional
-*> >> WHEN OTHER, then >> END-EVALUATE (cite.py --check 7.3.13.2 "END-EVALUATE" -> OK).
-*> Fixed form. kb/Work PB1363.
-*> 7.3.13.3 SR9 (cite.py --check 7.3.13.3 "the phrases of a given EVALUATE directive shall all be specified
-*> in the same library text or all in source-text" -> OK 9)): the EVALUATE opens in source text, closes in the copybook.
+      *>--- conformance-case
+      *> id: pb1363-evaluate-closed-in-library-text
+      *> rules: [SR-7.3.13.3-9, 2014-SR-7.3.10.2-9,
+      *>    2002-SR-7.2.10.2-9, FMT-7.3.13.2]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: evaluate_directive_with_a_copy_statement_in_its_text
+      *> files: [P3BEVE.cpy]
+      *> source-format: fixed
+      *>---
+      *> §2023:7.3.13.3 SR9 (§2014:7.3.10.2, §2002:7.2.10.2): without
+      *> text-1 and text-2 the phrases of an EVALUATE directive "shall
+      *> all be specified in the same library text or all in
+      *> source-text". The directive begins in the source text, and the
+      *> marked line of the library text ends it.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. PB1363N14.
+       PROGRAM-ID. P3BEVL.
        PROCEDURE DIVISION.
-       >>DEFINE V AS 1
-       >>EVALUATE V
-       >>WHEN 1
-           DISPLAY "W1".
-           COPY PB1363EV.
+       MAIN-P.
+       >>EVALUATE 2
+       >>WHEN 2
+           DISPLAY "TWO"
+           COPY P3BEVE.
            STOP RUN.

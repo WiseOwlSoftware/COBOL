@@ -1,5 +1,7 @@
 {"rule-digest": "e949b039994f23d4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "placed", "text": "the reference is placed into each data item referenced by identifier-3", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "in the order specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-10", "test-digest": "93e5ac4f2dd5e28d", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2014-GR-14_9_35_3-9", "test-digest": "99b31e17a731c1ee", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-10", "test-digest": "93e5ac4f2dd5e28d", "shows": ["placed"], "how": "read", "reader": "opus"}]}

@@ -30,8 +30,10 @@
       *> exact matches of the same methods. EJ (JUSTIFIED) by
       *> content matches both and neither exactly, so the first
       *> class in the INHERITS order is bound. "ABCD" is
-      *> "equivalent to a data item with no PICTURE clause", the
-      *> group's method, in either order.
+      *> "equivalent to a data item with no PICTURE clause and a
+      *> VALUE clause that specifies that literal", an elementary
+      *> item of the implied PICTURE X(4) (§2023:13.16.3 SR9): the
+      *> PIC X(4) method, in either order.
       *> "It is the class of the actual object referenced at
       *> runtime that is used in resolving a method invocation":
       *> the Q1G reference that holds a Q1D, a Q1DD or a Q1GE, and

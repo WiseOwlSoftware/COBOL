@@ -1,5 +1,8 @@
 {"rule-digest": "aa9535280471b17c",
  "parts": [
-  {"id": "actual", "text": "without a default value the actual content is moved", "observable": "yes", "restricts": "no"}],
+  {"id": "actual", "text": "without a default value the actual content is moved", "observable": "yes", "restricts": "no"},
+  {"id": "default-written", "text": "an item with a DEFAULT clause to which no default was assigned: its actual content is moved", "observable": "yes", "restricts": "no"},
+  {"id": "default-assigned", "text": "a default was assigned: not the actual content", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_16_3-2", "test-digest": "18d403fe58559f42", "shows": ["default-written", "default-assigned"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_17_3-2", "test-digest": "06e60cbd2568069e", "shows": ["actual"], "how": "read", "reader": "opus"}]}

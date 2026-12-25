@@ -1,8 +1,10 @@
 {"rule-digest": "a341f27706e7ea58",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "format-1", "text": "a literal of format 1 is of the class and category alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "a hexadecimal-alphanumeric literal is of the class and category alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_3_1_2_1_3-2", "test-digest": "55f03b802ac2d4dd", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "da3_hex_literal_operand", "test-digest": "b4d45b0df24381e5", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1078_assign_hex_and_concat_literal", "test-digest": "6a2fdddbe30116c2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1663_inspect_hexadecimal_alphanumeric_literal", "test-digest": "80b978a8f9313252", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_3_1_2_1_3-2", "test-digest": "55f03b802ac2d4dd", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "da3_hex_literal_operand", "test-digest": "b4d45b0df24381e5", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1078_assign_hex_and_concat_literal", "test-digest": "6a2fdddbe30116c2", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "pb1663_inspect_hexadecimal_alphanumeric_literal", "test-digest": "80b978a8f9313252", "shows": ["format-1", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "suite14_hexadecimal_literal_in_expressions", "test-digest": "956ecff16a1e0c17", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

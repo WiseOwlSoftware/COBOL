@@ -13,17 +13,22 @@
       *> of 4 characters (G-M); Q41EG inherits Q41E then Q41G,
       *> Q41GE the reverse.
       *> "ABCD" is alphanumeric, as both formals are, and
-      *> "equivalent to a data item with no PICTURE clause", so the
-      *> group's method is the exact match in either order: G-M
-      *> twice.
-      *> B"1010" has no PICTURE clause either, and is of class
+      *> "equivalent to a data item with no PICTURE clause and a
+      *> VALUE clause that specifies that literal". That item is an
+      *> elementary one, for which "A PICTURE clause is implied":
+      *> PICTURE X(4) (§2023:13.16.3 SR9), so the method of Q41E is
+      *> the exact match in either order: E-M twice.
+      *> B"1010" has the implied picture 1(4), and is of class
       *> boolean: it is an exact match of neither, both match (it
       *> could be moved to each), and step 4 takes the first in the
       *> order of the INHERITS clause: E-M, then G-M. The numeric
       *> literal 1234 is of class numeric with the implied picture
-      *> 9999, and binds the same two. A search that compared the
-      *> clauses and not the class would bind G-M for the boolean
-      *> literal in both orders.
+      *> 9999, and binds the same two. Both differ from the formal of
+      *> Q41E in the class and in the PICTURE, and from the group in
+      *> the class and in having a PICTURE. A search that takes a
+      *> literal for an item with no PICTURE clause, as a group is,
+      *> binds G-M for "ABCD", and one that does not compare the class
+      *> either binds G-M for all three in both orders.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. Q41MN.
        ENVIRONMENT DIVISION.

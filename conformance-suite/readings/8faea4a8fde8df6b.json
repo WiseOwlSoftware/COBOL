@@ -13,6 +13,6 @@
   {"test": "archaic-2002-next-sentence-if", "test-digest": "f1dccc3804fdcaf4", "shows": ["then-next", "else-statement", "archaic"], "how": "read", "reader": "opus"},
   {"test": "l1_if_format1_arms", "test-digest": "9cf7a5709a77375e", "shows": ["format-1"], "how": "read", "reader": "opus"},
   {"test": "l1_if_format2_arms", "test-digest": "bdf1390d35d00f51", "shows": ["then-statement", "else-statement", "format-2-no-else", "no-then"], "how": "read", "reader": "opus"},
-  {"test": "l1_if_nested_else_endif_match", "test-digest": "ddb33503f063d87d", "shows": ["format-1", "format-1-no-else", "then-statement", "else-statement", "format-2-no-else", "no-then"], "how": "read", "reader": "opus"},
+  {"test": "l1_if_nested_else_endif_match", "test-digest": "64dc79f5bd6ef623", "shows": ["format-1", "format-1-no-else", "then-statement", "else-statement", "format-2-no-else", "no-then"], "how": "read", "reader": "opus"},
   {"test": "pb492_national_edited_2014", "test-digest": "f2db6d0aaa3e1f9c", "shows": ["format-1", "then-statement", "else-statement", "no-then"], "how": "read", "reader": "opus"},
   {"test": "pb5723_if_next_sentence_archaic", "test-digest": "5963ae4582f756a5", "shows": ["then-statement", "then-next", "else-statement", "else-next", "no-then"], "how": "read", "reader": "opus"}]}

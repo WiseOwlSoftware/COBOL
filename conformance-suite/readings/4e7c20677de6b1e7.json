@@ -1,10 +1,14 @@
 {"rule-digest": "4e7c20677de6b1e7",
  "parts": [
-  {"id": "accept", "text": "a data item of category numeric is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "refuse", "text": "another category, a non-data-item, or an integer or numeric function is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "accept", "text": "a data item of category numeric", "observable": "yes", "restricts": "no"},
+  {"id": "category", "text": "a data item of another category is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "literal", "text": "a literal is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-function", "text": "a numeric function is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "integer-function", "text": "an integer function is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "intrinsics_smallest_algebraic", "test-digest": "0005adcc19e8146f", "shows": ["accept"], "how": "read", "reader": "sonnet"},
-  {"test": "smallest-algebraic-of-a-literal", "test-digest": "eb1f5cc8f4eb0e32", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
-  {"test": "smallest-algebraic-of-a-numeric-edited-item", "test-digest": "d0077c45403dee2e", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
-  {"test": "smallest-algebraic-of-a-numeric-function", "test-digest": "e6462d99c0b8ea0e", "shows": ["refuse"], "how": "read", "reader": "sonnet"},
-  {"test": "smallest-algebraic-of-an-integer-function", "test-digest": "27f79e44e17378f3", "shows": ["refuse"], "how": "read", "reader": "sonnet"}]}
+  {"test": "intrinsics_smallest_algebraic", "test-digest": "0005adcc19e8146f", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "numeric_data_items_of_smallest_algebraic", "test-digest": "d06ad0e98107b75a", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "smallest-algebraic-of-a-literal", "test-digest": "eb1f5cc8f4eb0e32", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "smallest-algebraic-of-a-numeric-edited-item", "test-digest": "d0077c45403dee2e", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "smallest-algebraic-of-a-numeric-function", "test-digest": "e6462d99c0b8ea0e", "shows": ["numeric-function"], "how": "read", "reader": "opus"},
+  {"test": "smallest-algebraic-of-an-integer-function", "test-digest": "27f79e44e17378f3", "shows": ["integer-function"], "how": "read", "reader": "opus"}]}

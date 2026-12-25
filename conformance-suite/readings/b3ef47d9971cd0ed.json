@@ -1,6 +1,8 @@
 {"rule-digest": "b3ef47d9971cd0ed",
  "parts": [
   {"id": "begin", "text": "a) neither EXTEND nor NO REWIND: positioned at the beginning", "observable": "yes", "restricts": "no"},
-  {"id": "no-rewind", "text": "b) NO REWIND does not reposition", "observable": "no", "restricts": "no", "clause": "§2002:14.8.26.3", "quote": "the physical file shall be already positioned at its beginning prior to execution of the OPEN statement"}],
+  {"id": "no-rewind", "text": "b) NO REWIND does not reposition", "observable": "no", "restricts": "no", "clause": "§2002:14.8.26.3", "quote": "the physical file shall be already positioned at its beginning prior to execution of the OPEN statement"},
+  {"id": "extend", "text": "a) with EXTEND the file is not positioned at its beginning", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_26_3-10", "test-digest": "33b9e4a9e23c7044", "shows": ["begin"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_26_3-10", "test-digest": "33b9e4a9e23c7044", "shows": ["begin"], "how": "read", "reader": "opus"},
+  {"test": "g2opn-format-io-extend-sharing", "test-digest": "cab98abb29b4a62a", "shows": ["begin", "extend"], "how": "read", "reader": "opus"}]}

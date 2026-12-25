@@ -1,10 +1,12 @@
 {"rule-digest": "c72612c9518c29ad",
  "parts": [
   {"id": "level", "text": "whose level-number is 1", "observable": "yes", "restricts": "yes"},
-  {"id": "data-name", "text": "for which the data-name format of the entry-name clause is specified", "observable": "yes", "restricts": "yes"}],
+  {"id": "data-name", "text": "for which the data-name format of the entry-name clause is specified", "observable": "yes", "restricts": "yes"},
+  {"id": "no-entry-name", "text": "for which the data-name format of the entry-name clause is specified [no entry name]", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2-dde-typedef-level-1", "test-digest": "bd3e58ad8e91c944", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-dde-typedef-level-1-ws", "test-digest": "48f8976d9f97c3bc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-dde-typedef-unnamed", "test-digest": "84da29df5723a0c2", "shows": ["no-entry-name"], "how": "read", "reader": "opus"},
   {"test": "pb488-typedef-filler", "test-digest": "5f840d8a40ea6dce", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "pb488-typedef-filler-ok", "test-digest": "7590cf46142d2279", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb488-typedef-subordinate", "test-digest": "238ff7818bbd8c80", "shows": ["level"], "how": "read", "reader": "opus"},

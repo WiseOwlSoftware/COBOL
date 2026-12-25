@@ -3,8 +3,8 @@
  "rule-digest": "642763c20adc",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Frontend/Preprocessor/ReplacingOperandReader.cs#ScreenOperandPair",
- "test-ref": "conformance:cases/7.2.4-REPLACE/pb1353-replace-operand-content",
- "notes": "§1985:XII.3.3 SR3: \"Pseudo-text-1 must contain one or more text words.\" Observed at --std 85: one and more text words accepted; the empty one refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-7.2.4.3-3).",
+ "test-ref": "conformance:cases/XII.3@1985-REPLACE-STATEMENT/1985-SR-XII_3_3-3",
+ "notes": "§1985:XII.3.3 SR3: \"Pseudo-text-1 must contain one or more text words.\" Observed at --std 85: one and more text words accepted; the empty one refused by the test-ref. The test-ref cases were run at 85 and pass. The code location is that of the linked rule (SR-7.2.4.3-3). retired-witness: conformance:cases/7.2.4-REPLACE/pb1353-replace-operand-content (the case does not run at COBOL-85: it is a test of the later editions, and the 1985 suite has its own)",
  "next": {
   "kind": "KEPT",
   "to": [

@@ -1,5 +1,11 @@
 {"rule-digest": "9b300da4a9480dcf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "over", "text": "a composite of operands of more than 18 digits is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "first-over", "text": "a composite of 19 digits, the first beyond the limit, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "limit", "text": "a composite of 18 digits is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "the-composite-holds-the-receiving-items-only-not", "text": "the composite holds the receiving items only, not the senders", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "multiply-composite-over-18-digits", "test-digest": "aacc3f629a16d7fa", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "multiply-composite-over-18-digits", "test-digest": "5e53fa94411bcd75", "shows": ["over", "first-over"], "how": "read", "reader": "opus"},
+  {"test": "multiply-composite-over-18-digits-control", "test-digest": "4ee7664ccefb7784", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "pb5075_composite_receivers_only_85", "test-digest": "b3bbff616421a701", "shows": ["limit", "the-composite-holds-the-receiving-items-only-not"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_multiply_operands_and_forms_85", "test-digest": "72286416751fa9c9", "shows": ["limit"], "how": "read", "reader": "opus"}]}

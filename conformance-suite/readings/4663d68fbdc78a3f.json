@@ -2,7 +2,9 @@
  "parts": [
   {"id": "sum", "text": "determining the sum of the operands preceding the word GIVING", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "This value is stored as the new value of each data item referenced by identifier-3", "observable": "yes", "restricts": "no"},
-  {"id": "standard", "text": "When standard arithmetic is in effect, equivalent to the arithmetic expression (operand-1 + ... + operand-2)", "observable": "yes", "restricts": "no"}],
+  {"id": "standard", "text": "When standard arithmetic is in effect, equivalent to the arithmetic expression (operand-1 + ... + operand-2)", "observable": "yes", "restricts": "no"},
+  {"id": "standard-order", "text": "the values of operand-1 in the order in which they are specified, then operand-2, as standard arithmetic shows it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["sum", "each"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_8_2_3-1", "test-digest": "c46aa89b3f0a18f5", "shows": ["standard", "standard-order"], "how": "read", "reader": "opus"},
+  {"test": "g2-add-three-formats", "test-digest": "ef741ce65883eb8d", "shows": ["sum", "each"], "how": "read", "reader": "opus"},
   {"test": "pb5575-std-arith-function-values", "test-digest": "0909750a49742d04", "shows": ["sum", "standard"], "how": "read", "reader": "opus"}]}

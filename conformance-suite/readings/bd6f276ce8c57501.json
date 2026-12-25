@@ -8,13 +8,15 @@
   {"id": "key-data", "text": "format 2: OF data-name-1 ...", "observable": "yes", "restricts": "no"},
   {"id": "key-name", "text": "format 2: OF record-key-name-1", "observable": "yes", "restricts": "no"},
   {"id": "collating-omitted", "text": "the optional word COLLATING left out", "observable": "yes", "restricts": "no"},
-  {"id": "is-omitted", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"}],
+  {"id": "is-omitted", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"},
+  {"id": "for-omitted", "text": "the optional word FOR left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-FMT-12_4_4_6_1-5", "test-digest": "ad2dcc101b5a914c", "shows": ["for-alphanumeric", "collating-omitted", "is-omitted", "for-omitted"], "how": "read", "reader": "opus"},
   {"test": "FMT-12_4_5_7_2", "test-digest": "f7c9f9e38ec74457", "shows": ["for-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "GR-12_4_5_6_4-2", "test-digest": "adaa03ebd5a530a6", "shows": ["one"], "how": "read", "reader": "opus"},
   {"test": "l1-file-collating-key-subscripted", "test-digest": "bdfa8432c99210e1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1-file-collating-key-subscripted-control", "test-digest": "160d591e7d5a0abb", "shows": ["key-data"], "how": "read", "reader": "opus"},
   {"test": "national_file_key_sequence", "test-digest": "4452c5ccb80d7f37", "shows": ["for-national", "key-data"], "how": "read", "reader": "opus"},
   {"test": "record_key_name_collating_sequence", "test-digest": "18af9519a6c53ee8", "shows": ["key-name"], "how": "read", "reader": "opus"},
-  {"test": "suite14_file_collating_forms", "test-digest": "f5c88ac6cac4b2b6", "shows": ["two", "for-both", "key-data", "collating-omitted"], "how": "read", "reader": "opus"},
+  {"test": "suite14_file_collating_forms", "test-digest": "a9cb841d577cd102", "shows": ["two", "for-both", "key-data", "collating-omitted", "is-omitted"], "how": "read", "reader": "opus"},
   {"test": "write_indexed_key_collating_uniqueness", "test-digest": "8877a62e5405f1b7", "shows": ["one", "collating-omitted", "is-omitted"], "how": "read", "reader": "opus"}]}

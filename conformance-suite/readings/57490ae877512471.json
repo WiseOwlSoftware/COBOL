@@ -1,6 +1,7 @@
 {"rule-digest": "57490ae877512471",
  "parts": [
   {"id": "one", "text": "data-name-1 is described in one record description only", "observable": "yes", "restricts": "no"},
-  {"id": "implicit", "text": "the same positions of the other record descriptions are the key", "observable": "yes", "restricts": "no"}],
+  {"id": "implicit", "text": "the same positions of the other record descriptions are the key", "observable": "yes", "restricts": "no"},
+  {"id": "not-first", "text": "the entry that describes data-name-1 is not the first one", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f17_07", "test-digest": "420a8a600d794293", "shows": ["one", "implicit"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f17_07", "test-digest": "f710512caadea5a7", "shows": ["one", "implicit", "not-first"], "how": "read", "reader": "opus"}]}

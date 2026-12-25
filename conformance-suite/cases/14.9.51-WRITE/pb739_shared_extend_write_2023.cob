@@ -325,7 +325,7 @@
            PERFORM UNTIL N < 0
              READ VS AT END EXIT PERFORM END-READ
              ADD 1 TO N
-             DISPLAY "V-R" N (1:) "=" V-LEN (1:) " " VS-REC
+             DISPLAY "V-R" N (1:) "=" V-LEN (1:) " " VS-REC (1:V-LEN)
            END-PERFORM
            CLOSE VS
            DISPLAY "V-COUNT=" N (1:).

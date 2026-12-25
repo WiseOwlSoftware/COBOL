@@ -1,9 +1,12 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_35_3-6
-      *> rules: [2014-GR-14.9.35.3-6, 2014-GR-14.9.35.3-7]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.35.3-6, 2014-GR-14.9.35.3-7,
+      *>    2002-GR-14.8.35.3-6, GR-14.9.39.4-6, GR-14.9.39.4-7]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
+      *> §2002:14.8.35.3 GR5 and GR6 and §2023:14.9.39.4 GR6 and GR7 say
+      *> the same of the TRUE and of the FALSE phrase.
       *> §2014:14.9.35.3 GR6; §2014:14.9.35.3 GR7 (SET statement). An
       *> output test: the program must translate and run at 2014 and
       *> DISPLAY exactly the lines its .out holds, the outcome the rule

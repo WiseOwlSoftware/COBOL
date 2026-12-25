@@ -30,14 +30,16 @@
       *>    GR2), so it may be SET into U28 (§2002:14.8.35.2 SR19);
       *>  - a G2USGC object is created and reached through the interface
       *>    reference U21 (HELLO) and the class reference U22, whose method
-      *>    MK holds ACTIVE-CLASS and FACTORY OF ACTIVE-CLASS references.
+      *>    MK holds ACTIVE-CLASS and FACTORY OF ACTIVE-CLASS references,
+      *>    and one without the optional word OF.
+      *> SIGNED is optional: each binary usage is written without it too.
       *> The program prototype G2USGPR comes first in the compilation
       *> group (§2002:10.5.2 SR1 "function-prototypes and
       *> program-prototypes shall precede all other types of source
       *> units").
       *> DERIVATION: each IF prints its OK line; "INDEX D"; "HELLO" from
       *> the interface invocation; "ACTIVE-CLASS OK" (R1 SET TO SELF is
-      *> not null, R2 untouched is null). A leg fails if any 2002 form is
+      *> not null, R2 and R3 are null). A leg fails if any 2002 form is
       *> refused or an item does not hold or compare to its value.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2USGPR IS PROTOTYPE.
@@ -68,10 +70,12 @@
        01  U03 USAGE BINARY-CHAR SIGNED VALUE -6.
        01  U04 BINARY-CHAR UNSIGNED VALUE 250.
        01  U05 USAGE IS BINARY-SHORT SIGNED VALUE -300.
+       01  U5N USAGE BINARY-SHORT VALUE -301.
        01  U06 BINARY-SHORT UNSIGNED VALUE 60000.
        01  U07 USAGE BINARY-LONG VALUE -70000.
        01  U08 BINARY-LONG UNSIGNED VALUE 4000000000.
        01  U09 USAGE IS BINARY-DOUBLE SIGNED VALUE -9.
+       01  U9N BINARY-DOUBLE VALUE -10.
        01  U10 BINARY-DOUBLE UNSIGNED VALUE 9.
        01  U11 PIC 1(4) USAGE IS BIT VALUE B"1010".
        01  U12 PIC S9(4) USAGE IS COMPUTATIONAL VALUE 12.
@@ -104,6 +108,7 @@
            IF U01 = -7 AND U02 = -5 AND U03 = -6 AND U04 = 250
               AND U05 = -300 AND U06 = 60000 AND U07 = -70000
               AND U08 = 4000000000 AND U09 = -9 AND U10 = 9
+              AND U5N = -301 AND U9N = -10
                DISPLAY "BINARY OK"
            ELSE
                DISPLAY "BINARY BAD"
@@ -169,9 +174,10 @@
        LOCAL-STORAGE SECTION.
        01  R1 USAGE OBJECT REFERENCE ACTIVE-CLASS.
        01  R2 USAGE OBJECT REFERENCE FACTORY OF ACTIVE-CLASS.
+       01  R3 USAGE OBJECT REFERENCE FACTORY ACTIVE-CLASS.
        PROCEDURE DIVISION.
            SET R1 TO SELF.
-           IF R1 NOT = NULL AND R2 = NULL
+           IF R1 NOT = NULL AND R2 = NULL AND R3 = NULL
                DISPLAY "ACTIVE-CLASS OK"
            END-IF.
        END METHOD MK.

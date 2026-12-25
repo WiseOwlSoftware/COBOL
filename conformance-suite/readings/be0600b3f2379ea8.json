@@ -3,12 +3,17 @@
   {"id": "heading", "text": "Following CONTROL HEADING, may be omitted only if the CONTROL clause contains exactly one operand", "observable": "yes", "restricts": "yes"},
   {"id": "footing", "text": "Following CONTROL FOOTING, may be omitted only if the CONTROL clause contains exactly one operand", "observable": "yes", "restricts": "yes"},
   {"id": "heading-ok", "text": "with one operand it may be omitted after CONTROL HEADING", "observable": "yes", "restricts": "no"},
-  {"id": "footing-ok", "text": "with one operand it may be omitted after CONTROL FOOTING", "observable": "yes", "restricts": "no"}],
+  {"id": "footing-ok", "text": "with one operand it may be omitted after CONTROL FOOTING", "observable": "yes", "restricts": "no"},
+  {"id": "final-ok", "text": "FINAL may be omitted when it is the one operand of the CONTROL clause", "observable": "yes", "restricts": "no"},
+  {"id": "no-operand", "text": "without a CONTROL clause, no operand, it may not be omitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_57_2-11-2", "test-digest": "579b43fc86945cee", "shows": ["heading-ok", "footing-ok", "final-ok"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operand-footing-omitted-flagged", "test-digest": "c4a6e840ef56becf", "shows": ["footing"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operand-heading-omitted-flagged", "test-digest": "3f1db2db02dc7423", "shows": ["heading"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-operands-legal", "test-digest": "0c92d8b80b781919", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5116_control_operand_forms_2002", "test-digest": "9b24188a8037010e", "shows": ["heading-ok"], "how": "read", "reader": "opus"},
   {"test": "pb5602-control-subscripted-2002", "test-digest": "ccaedc3eed824f43", "shows": [], "how": "read", "reader": "opus"},
   {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["heading-ok", "footing-ok"], "how": "read", "reader": "opus"},
-  {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["heading-ok"], "how": "read", "reader": "opus"}]}
+  {"test": "rw_suppress", "test-digest": "c2f173185400c97f", "shows": ["heading-ok"], "how": "read", "reader": "opus"},
+  {"test": "type-operand-omitted-with-no-control-clause-flagged", "test-digest": "6823d9ebcf7e7529", "shows": ["no-operand"], "how": "read", "reader": "opus"},
+  {"test": "type-operand-omitted-with-one-control", "test-digest": "cc4309ec4d5ec9ec", "shows": ["footing-ok"], "how": "read", "reader": "opus"}]}

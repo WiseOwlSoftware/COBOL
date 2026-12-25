@@ -1,5 +1,8 @@
 {"rule-digest": "e5cf1ad47aecc8c9",
  "parts": [
-  {"id": "rule", "text": "the first body group is on FIRST DETAIL", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the first body group is on FIRST DETAIL", "observable": "yes", "restricts": "no"},
+  {"id": "absolute-above", "text": "a body group with an absolute line before FIRST DETAIL is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_10_8-1", "test-digest": "0b3f7f0b7fcb911e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_10_8-1", "test-digest": "0b3f7f0b7fcb911e", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "r85-control-heading-above-the-first-detail", "test-digest": "a6b79e88adcbbe0e", "shows": ["absolute-above"], "how": "read", "reader": "opus"},
+  {"test": "r85-control-heading-above-the-first-detail-control", "test-digest": "dbd2c018d609e416", "shows": [], "how": "read", "reader": "opus"}]}

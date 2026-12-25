@@ -1,9 +1,12 @@
 {"rule-digest": "eb04da5cf3858c27",
  "parts": [
-  {"id": "algebraic", "text": "the algebraic value, regardless of usage and length", "observable": "yes", "restricts": "no"},
+  {"id": "algebraic", "text": "the value, regardless of usage and length", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "an operand having the value zero is equal to any other operand having the value zero", "observable": "yes", "restricts": "no"},
   {"id": "native", "text": "the comparison proceeds by the rules of native arithmetic", "observable": "implementor", "restricts": "no", "clause": "§2002:8.8.1.2", "quote": "The implementor shall specify techniques used for native arithmetic."},
-  {"id": "rounding", "text": "the digits and the rounding of standard arithmetic as specified in 8.8.1.3.1.3", "observable": "yes", "restricts": "no"}],
+  {"id": "rounding", "text": "the digits and the rounding of standard arithmetic as specified in 8.8.1.3.1.3", "observable": "yes", "restricts": "no"},
+  {"id": "sign", "text": "the algebraic value: the sign of an operand counts", "observable": "yes", "restricts": "no"},
+  {"id": "native-regardless", "text": "with an operand for which native arithmetic applies the comparison is the same whatever the mode of arithmetic in effect", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_8_4_1_1_3-p1", "test-digest": "c61a9b05982a3060", "shows": ["algebraic", "zero"], "how": "read", "reader": "opus"},
-  {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": ["rounding"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_8_4_1_1_3-p1", "test-digest": "508fea888bf47aec", "shows": ["algebraic", "zero", "sign"], "how": "read", "reader": "opus"},
+  {"test": "pb5575-rt-std-arith-32-digit-truncation", "test-digest": "84fee97a64c39c51", "shows": ["rounding"], "how": "read", "reader": "opus"},
+  {"test": "standard_native_operand_as_native", "test-digest": "f9bf715ec3447a07", "shows": ["native-regardless"], "how": "read", "reader": "opus"}]}

@@ -2,10 +2,10 @@
 *> id: pb1136_invoke_selector_forms
 *> rules: [GR-8.3.3.5.4-4, SR-14.9.23.3-2, SR-14.9.23.3-7,
 *>    SR-14.9.23.3-8, 2014-SR-14.9.22.2-2, 2014-SR-14.9.22.2-7,
-*>    2014-SR-14.9.22.2-8]
-*> accept: [2002, 2014]
+*>    2014-SR-14.9.22.2-8, 2002-SR-14.8.22.2-8, GR-8.3.3.5.4-1, 2014-GR-8.3.1.2.4.3-1, 2002-GR-8.3.1.2.4.3-1,
+*>    GR-8.3.3.5.4-2, 2014-GR-8.3.1.2.4.3-2, 2002-GR-8.3.1.2.4.3-2]
+*> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> ISO 1989:2023 §2023:14.9.23 — the INVOKE method SELECTOR in every class the standard admits (kb/Work PB1136).
       *>   SR2: "Literal-1 shall be of class alphanumeric or national and shall not be a zero-length literal."
@@ -28,6 +28,9 @@
       *>   6 HI        a concatenation as the INVOKE statement's literal-1 ("GR" & "EET"), the twin of 5.
       *>   7 HI        identifier-2 an ALPHANUMERIC GROUP ("class and category alphanumeric", §2023:8.5.2.1) holding
       *>               "GREET" - its content is the group's character positions.
+      *>   8 HI        a concatenation of N"GR" and NX"004500450054": both operands "shall be of the same class" (§2023:8.8.3.2
+      *>               SR1), and a hexadecimal-national literal is of class national (§2023:8.3.3.5.4 GR2). Its value is its
+      *>               three characters, without the separators (GR1), so the name is GREET.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1136SF.
        ENVIRONMENT DIVISION.
@@ -64,6 +67,8 @@
            INVOKE O "GR" & "EET".
            DISPLAY "7=" WITH NO ADVANCING.
            INVOKE U MA.
+           DISPLAY "8=" WITH NO ADVANCING.
+           INVOKE O N"GR" & NX"004500450054".
            STOP RUN.
        END PROGRAM PB1136SF.
 

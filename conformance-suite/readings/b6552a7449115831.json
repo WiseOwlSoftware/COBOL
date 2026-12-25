@@ -1,7 +1,11 @@
 {"rule-digest": "b6552a7449115831",
  "parts": [
-  {"id": "feature", "text": "the feature-name of the mnemonic-name", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.6.2 SR5", "quote": "the name is associated with a feature-name specified by the implementor"},
-  {"id": "defined", "text": "the mnemonic-name is one defined in SPECIAL-NAMES for a feature-name", "observable": "yes", "restricts": "yes"}],
+  {"id": "feature", "text": "which feature-names there are", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.6.2 SR5", "quote": "the name is associated with a feature-name specified by the implementor"},
+  {"id": "accepted", "text": "the mnemonic-name of a feature-name that SEND takes is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "defined", "text": "a name that is no mnemonic-name is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "device", "text": "a mnemonic-name of a device-name is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "send_advancing_a_name_of_no_feature", "test-digest": "1ed5fdbf7975687a", "shows": ["defined"], "how": "read", "reader": "sonnet"},
-  {"test": "send_advancing_a_name_of_no_feature_control", "test-digest": "3cc3d156e3a91775", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-SR-A_2_6_2-5-legal", "test-digest": "a33874e489017681", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "send_advancing_a_name_of_no_feature", "test-digest": "1ed5fdbf7975687a", "shows": ["defined"], "how": "read", "reader": "opus"},
+  {"test": "send_advancing_a_name_of_no_feature_control", "test-digest": "3cc3d156e3a91775", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "send_advancing_device_mnemonic", "test-digest": "81ec24caa38ace4d", "shows": ["device"], "how": "read", "reader": "opus"}]}

@@ -1,11 +1,13 @@
 {"rule-digest": "8fd9a1b3356664de",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "five", "text": "not an EVALUATE, IF, PAGE, POP, or PUSH directive", "observable": "yes", "restricts": "yes"},
+  {"id": "name", "text": "the name of a compiler directive, not another word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-7_3_22_3-1", "test-digest": "cb6b17aaf0da24ed", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite23-push-directive-name-evaluate", "test-digest": "eeda38f094261a3d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite23-push-directive-name-if", "test-digest": "62cd6ecd721fad8a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite23-push-directive-name-page", "test-digest": "7bdf66c3c1ce8fba", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite23-push-directive-name-pop", "test-digest": "cc66d2bf01136668", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite23-push-directive-name-push", "test-digest": "a363e1cb1ce69141", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "suite23-push-directive-name-evaluate", "test-digest": "eeda38f094261a3d", "shows": ["five"], "how": "read", "reader": "opus"},
+  {"test": "suite23-push-directive-name-if", "test-digest": "62cd6ecd721fad8a", "shows": ["five"], "how": "read", "reader": "opus"},
+  {"test": "suite23-push-directive-name-page", "test-digest": "7bdf66c3c1ce8fba", "shows": ["five"], "how": "read", "reader": "opus"},
+  {"test": "suite23-push-directive-name-pop", "test-digest": "cc66d2bf01136668", "shows": ["five"], "how": "read", "reader": "opus"},
+  {"test": "suite23-push-directive-name-push", "test-digest": "a363e1cb1ce69141", "shows": ["five"], "how": "read", "reader": "opus"},
+  {"test": "suite23-push-directive-name-unknown", "test-digest": "1ee757b4df02dab5", "shows": ["name"], "how": "read", "reader": "opus"},
   {"test": "suite23_push_and_pop_of_named_directives", "test-digest": "b6edd81da89baa9b", "shows": [], "how": "read", "reader": "opus"}]}

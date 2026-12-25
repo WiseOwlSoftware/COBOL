@@ -4,7 +4,6 @@
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO/IEC 1989:2002 13.16.36.2 SR9 (2014 13.18.38.2 SR10, 2023 13.18.38.3 SR10), headed "FORMATS 1 AND 3" (format 3 is
       *> report-writer): "If the DEPENDING ON phrase is not specified, an OCCURS clause may be subordinate to a data description
@@ -27,7 +26,7 @@
        FD  PRT REPORT IS R1.
        WORKING-STORAGE SECTION.
        01  WS-A PIC 9 VALUE 7.
-       01  WS-R PIC 9.
+       01  WS-R PIC X.
        REPORT SECTION.
        RD  R1.
        01  D1 TYPE DE LINE PLUS 1.

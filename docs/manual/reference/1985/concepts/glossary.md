@@ -323,15 +323,18 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 ## Proven by
 
 <!-- generated:proven-by -->
-117 conformance-suite test(s) name a rule of this entry in their header:
+138 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.7-SPECIAL-NAMES/l1c01_native_ordinal_positions`
 - `conformance-suite/cases/13.18.54-SUM/pb5022_report_sum_crossfoot_same_group`
 - `conformance-suite/cases/13.18.57-TYPE/pb1299_report_summary_control_footing_only`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier`
 - `conformance-suite/cases/5.5-Integer-operands/occurs-signed-integer`
 - `conformance-suite/cases/5.5-Integer-operands/pb859-occurs-zero-times`
+- `conformance-suite/cases/5.5-Integer-operands/pb859_integer_n_zero_permitted`
 - `conformance-suite/cases/7.2.2.5-Text-words/pb1350_text_words_85`
 - `conformance-suite/cases/A.2.40@1985-SQRT-FUNCTION/g85_bf42_05`
+- `conformance-suite/cases/A.2.46@1985-WHEN-COMPILED-FUNCTION/1989-RV-A_2_46_3-1`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-L2_2`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-L4_1`
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-L4_3`
@@ -404,11 +407,16 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p83`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142-not-integer-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142-not-literal-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p142-not-literal-85-control`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p212`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p213`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p213-other-header-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p230`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p275`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p275-no-period-85`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p275-no-period-85-control`
+- `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p275-other-header-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279-control-85`
 - `conformance-suite/cases/III@1985-section-preamble/1985-SR-III_2-p279-letter-85`
@@ -435,11 +443,24 @@ The glossary defines terms; it has no behavior of its own to show. The pages of 
 - `conformance-suite/cases/III@1985-section-preamble/pb7028_variable_in_arithmetic_85`
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_character_set`
 - `conformance-suite/cases/III@1985-section-preamble/w85_pb7024_text_word`
+- `conformance-suite/cases/IV.4.3.8.2@1985-Subscripting/subscript-literal-that-is-negative-control`
 - `conformance-suite/cases/IX.1@1985-INTRODUCTION-TO-THE-INDEXED-I-O/1985-GR-IX_1_1-p1`
 - `conformance-suite/cases/VI.2.3@1985-STRUCTURE/g85_f05_01`
 - `conformance-suite/cases/VI.2.4@1985-END-PROGRAM-HEADER/pb7029-end-program-header-85`
+- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period`
+- `conformance-suite/cases/VI.3.2.1@1985-Structure/pb5168-comment-entry-header-without-period-control`
+- `conformance-suite/cases/VI.6.27@1985-UNSTRING-STATEMENT/1985-GR-VI_6_27_4-10`
+- `conformance-suite/cases/VII.2.5@1985-FILE-STATUS-CLAUSE/1985-SR-VII_2_5_3-1`
+- `conformance-suite/cases/VII.3.3@1985-BLOCK-CONTAINS-CLAUSE/g85_f18_01`
+- `conformance-suite/cases/VII.3.8@1985-RECORD-CLAUSE/1985-GR-VII_3_8_4-1`
+- `conformance-suite/cases/VII.4.2@1985-CLOSE-STATEMENT/pb140_close_status-use-85`
 - `conformance-suite/cases/VII.4.5@1985-REWRITE-STATEMENT/pb6752-seq-write-rewrite-status-use-85`
 - `conformance-suite/cases/VIII.1.3@1985-LANGUAGE-CONCEPTS/g85_bf29_01`
+- `conformance-suite/cases/X.4.2@1985-FILE-DESCRIPTION-ENTRY-IN-THE-INTER/pb7033_fd_forms_85`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/copy-replacing-ignores-the-case-of-words-85`
+- `conformance-suite/cases/XII.2@1985-COPY-STATEMENT/pb6963-pseudo-text-2-separator-space`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/pb5422-replace-library-text-after-period`
+- `conformance-suite/cases/XII.3@1985-REPLACE-STATEMENT/replace-order-and-case-of-the-comparison-85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-GR-XIV_3_6_4-10`
 - `conformance-suite/wiseowl/cases/III@1985-section-preamble/w85_pb7024_pin_native_character_set`
 <!-- /generated:proven-by -->

@@ -86,6 +86,9 @@
 
       *> ---- L3/L4: the complement - a non-zero extent is still a group move
            MOVE 3 TO N
+           MOVE 1 TO ZE(1)
+           MOVE 2 TO ZE(2)
+           MOVE 5 TO ZE(3)
            MOVE ZG TO R-NUM
            MOVE ZG TO R-ALPH
            DISPLAY "L3NUM=" R-NUM

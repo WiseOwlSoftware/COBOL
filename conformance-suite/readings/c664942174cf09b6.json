@@ -4,12 +4,15 @@
   {"id": "edited", "text": "For items of category numeric-edited, 1 through 31 digit positions", "observable": "yes", "restricts": "yes"},
   {"id": "numeric-zero", "text": "no digit position at all is refused for category numeric", "observable": "yes", "restricts": "yes"},
   {"id": "edited-zero", "text": "no digit position at all is refused for category numeric-edited", "observable": "yes", "restricts": "yes"},
-  {"id": "limits", "text": "31 digit positions are accepted, numeric and numeric-edited", "observable": "yes", "restricts": "no"}],
+  {"id": "limits", "text": "31 digit positions are accepted, numeric and numeric-edited", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2-accepted", "text": "format 2: 31 digit positions are accepted with the LOCALE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_38_3-11", "test-digest": "7cb919fe06e26573", "shows": ["numeric-zero"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_2-9", "test-digest": "4763fc5d2d418f56", "shows": ["edited-zero"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_2-9-control", "test-digest": "ccb5b15253bcd16d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-32-digits-edited-flagged", "test-digest": "c1d15fde444249b0", "shows": ["edited"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-32-digits-numeric-flagged", "test-digest": "050e9a61397455dd", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-locale-legal", "test-digest": "1630f5eedf55a2f9", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-strings-2002-legal", "test-digest": "a3f0157adc880b68", "shows": ["limits"], "how": "read", "reader": "opus"},
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": [], "how": "read", "reader": "opus"}]}

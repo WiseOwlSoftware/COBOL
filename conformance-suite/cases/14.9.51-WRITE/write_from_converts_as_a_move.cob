@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: write_from_converts_as_a_move
-*> rules: [2002-GR-14.8.47.3-3, 2014-GR-14.9.47.3-3, GR-14.9.51.4-5]
+*> rules: [2002-GR-14.8.47.3-3, 2014-GR-14.9.47.3-3, GR-14.9.51.4-5, FMT-14.9.51.2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

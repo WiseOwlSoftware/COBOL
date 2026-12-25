@@ -1,6 +1,14 @@
 {"rule-digest": "dcc57fd1a47a46cc",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "sender-integer", "text": "a numeric identifier-1 that is no integer is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "sender-p", "text": "a numeric identifier-1 with the symbol P is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "delimiter", "text": "a numeric identifier-2 that is no integer, or has the symbol P, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1182-string-non-integer-sender", "test-digest": "4f1a0365847a6253", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "string-sender-with-p-symbol", "test-digest": "8b61b1b41bfc2953", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1182-string-non-integer-sender", "test-digest": "4f1a0365847a6253", "shows": ["sender-integer"], "how": "read", "reader": "opus"},
+  {"test": "pb1182-string-non-integer-sender-control", "test-digest": "a02cf5a3468fd3af", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "string-delimiter-with-p-symbol", "test-digest": "0dd5d390a1ec9467", "shows": ["sender-integer", "sender-p", "delimiter"], "how": "read", "reader": "opus"},
+  {"test": "string-non-integer-delimiter", "test-digest": "271d98dcdce61300", "shows": ["sender-integer", "sender-p", "delimiter"], "how": "read", "reader": "opus"},
+  {"test": "string-non-integer-delimiter-control", "test-digest": "83231c736c99977b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "string-sender-with-p-symbol", "test-digest": "8b61b1b41bfc2953", "shows": ["sender-p"], "how": "read", "reader": "opus"},
+  {"test": "string-sender-with-p-symbol-control", "test-digest": "29940d6b493a7f1c", "shows": [], "how": "read", "reader": "opus"}]}

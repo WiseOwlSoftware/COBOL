@@ -1,7 +1,10 @@
 {"rule-digest": "7d2060ddf3b6321a",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "larger-item", "text": "the length is that of the larger of two items", "observable": "yes", "restricts": "no"},
+  {"id": "not-longer", "text": "the length is no more than that of the items, whatever the receiver: seen after B-NOT", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_8_2-8", "test-digest": "a2ab53bad453274d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_8_2-10", "test-digest": "0f1bd2fa6b444aee", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8b"},
+  {"test": "2002-GR-14_8_7_3-3", "test-digest": "6493238357ef47a7", "shows": ["larger-item", "not-longer"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_8_2-8", "test-digest": "a2ab53bad453274d", "shows": ["larger-item"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_2-10", "test-digest": "0f1bd2fa6b444aee", "shows": ["larger-item", "not-longer"], "how": "read", "reader": "opus"},
+  {"test": "boolean_operation_on_zero_length_operands", "test-digest": "0999dbde100bb6d6", "shows": ["larger-item", "not-longer"], "how": "read", "reader": "opus"},
   {"test": "g2_relation_formats", "test-digest": "0440704efba5e975", "shows": [], "how": "read", "reader": "opus"}]}

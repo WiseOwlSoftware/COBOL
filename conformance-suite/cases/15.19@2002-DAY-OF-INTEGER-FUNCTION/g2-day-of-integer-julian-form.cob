@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-day-of-integer-julian-form
       *> rules: [2002-RV-15.19.3-2, 2014-RV-15.21.3-1,
-      *>    2014-RV-15.21.3-2, 2014-FMT-15.21.1, 2002-RV-15.19.3-1]
-      *> accept: [2002, 2014]
+      *>    2014-RV-15.21.3-2, 2014-FMT-15.21.1, 2002-RV-15.19.3-1, 2014-RV-15.5-p1,
+      *>    RV-15.24.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.19.3 RV2 - "The returned value is an integer of the

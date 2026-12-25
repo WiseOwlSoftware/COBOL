@@ -1,8 +1,10 @@
 {"rule-digest": "86eba0d0fe499744",
  "parts": [
-  {"id": "free", "text": "the word is no longer reserved and may be used as a user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "free", "text": "the word is no longer reserved and may be used as a data-name", "observable": "yes", "restricts": "no"},
+  {"id": "function-name", "text": "may be used as a user-defined intrinsic name", "observable": "yes", "restricts": "no"},
   {"id": "withdrawn", "text": "any syntax requiring the word is not available", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "cobol_words_undefine_function_name", "test-digest": "000b92cb91edd27d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cobol_words_undefine_picture_leaves_pic", "test-digest": "21889a7e0ad9699f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1372-cobol-words-undefined-picture-syntax-withdrawn", "test-digest": "8669656ec97e134c", "shows": ["withdrawn"], "how": "read", "reader": "opus"},
   {"test": "pb1372_cobol_words_lexer_keywords", "test-digest": "7d0764a621149e67", "shows": ["free"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-perform-after-with-index-names
-      *> rules: [1985-FMT-VI.6.21.2]
+      *> rules: [1985-FMT-VI.6.21.2, 1985-GR-IV.4.4.1-p1,
+      *>    1985-GR-VI.6.21.4-2]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -11,6 +12,10 @@
       *> identifier I: 1 1, 1 2, 1 3, then 2 2, 2 3. Then the
       *> identifier J is varied by AFTER, FROM the index-name IX BY the
       *> identifier K, which is 2: 1 1, 1 3, then 2 2, 2 4.
+      *> §1985:VI.6.21.4 GR2: an index-name of the AFTER phrase with an
+      *> identifier in "the associated FROM phrase", whose value is
+      *> positive each time, 1 and then 2. Fails if the identifier is
+      *> read once only or not at all: 2 1 would be shown.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85PFAX.
        DATA DIVISION.

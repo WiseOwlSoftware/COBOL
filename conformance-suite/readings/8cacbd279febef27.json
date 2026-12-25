@@ -2,12 +2,16 @@
  "parts": [
   {"id": "all", "text": "every operand that is not left out is in the composite", "observable": "yes", "restricts": "yes"},
   {"id": "giving", "text": "b) the items after GIVING are left out", "observable": "yes", "restricts": "no"},
-  {"id": "pairs", "text": "c) the two operands of each pair, not of all pairs together", "observable": "yes", "restricts": "no"}],
+  {"id": "pairs", "text": "c) the two operands of each pair, not of all pairs together", "observable": "yes", "restricts": "no"},
+  {"id": "pair-over", "text": "c) a pair whose own composite is too long is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "standard", "text": "under standard arithmetic no composite limits the operands", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "add-composite-of-all-operands", "test-digest": "8dbb3e7c098363f6", "shows": ["all"], "how": "read", "reader": "sonnet"},
-  {"test": "add-giving-composite-before-giving", "test-digest": "815f13e166842fed", "shows": ["all"], "how": "read", "reader": "sonnet"},
-  {"test": "add_composite_of_31_digits", "test-digest": "7aae2b7ae6078b18", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "add_corresponding_composite_for_each_pair", "test-digest": "6b8cb5bc023c47a0", "shows": ["pairs"], "how": "read", "reader": "sonnet"},
-  {"test": "add_giving_composite_without_receiver", "test-digest": "ab3fdb38cfaa30cb", "shows": ["giving"], "how": "read", "reader": "sonnet"},
+  {"test": "add-composite-of-all-operands", "test-digest": "8dbb3e7c098363f6", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "add-corresponding-pair-over-31-digits", "test-digest": "ff24732a0d79e388", "shows": ["pair-over"], "how": "read", "reader": "opus"},
+  {"test": "add-giving-composite-before-giving", "test-digest": "815f13e166842fed", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "add_composite_of_31_digits", "test-digest": "7aae2b7ae6078b18", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "add_corresponding_composite_for_each_pair", "test-digest": "6b8cb5bc023c47a0", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "add_giving_composite_without_receiver", "test-digest": "ab3fdb38cfaa30cb", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "ca4_giving_composite", "test-digest": "1540bd805dde1b78", "shows": ["giving"], "how": "read", "reader": "opus"},
-  {"test": "pb155_composite_edges", "test-digest": "03b8b7e68f9b4117", "shows": ["giving"], "how": "read", "reader": "opus"}]}
+  {"test": "pb155_composite_edges", "test-digest": "03b8b7e68f9b4117", "shows": ["giving"], "how": "read", "reader": "opus"},
+  {"test": "pb228_add_standard_decimal", "test-digest": "9ccec662f999baf5", "shows": ["standard"], "how": "read", "reader": "opus"}]}

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "record", "text": "of a SAME RECORD AREA clause", "observable": "yes", "restricts": "yes"},
   {"id": "sort", "text": "of a SAME SORT AREA clause", "observable": "yes", "restricts": "yes"},
-  {"id": "sort-merge", "text": "of a SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "sort-merge", "text": "of a SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "same-program", "text": "a file specified only in the FILE-CONTROL paragraph of another program is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-same-record-area-names-no-file", "test-digest": "e20db72350509583", "shows": ["record"], "how": "read", "reader": "opus"},
@@ -10,4 +11,6 @@
   {"test": "r85-same-sort-area-names-no-file", "test-digest": "9622535235b7f225", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "r85-same-sort-area-names-no-file-control", "test-digest": "07b54256a71aa0f4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-same-sort-merge-area-names-no-file", "test-digest": "3b48fe900cbf60d6", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
-  {"test": "r85-same-sort-merge-area-names-no-file-control", "test-digest": "506d62ca6287e2d4", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-same-sort-merge-area-names-no-file-control", "test-digest": "506d62ca6287e2d4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "same-sort-area-global-file-of-the-container-85", "test-digest": "0762689d1398c90d", "shows": ["same-program"], "how": "read", "reader": "opus"},
+  {"test": "same-sort-area-global-file-of-the-container-85-ok", "test-digest": "9ea53b6c6e32a2ae", "shows": [], "how": "read", "reader": "opus"}]}

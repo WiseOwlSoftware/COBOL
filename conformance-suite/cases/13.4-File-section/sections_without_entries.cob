@@ -2,7 +2,8 @@
       *> id: sections_without_entries
       *> rules: [FMT-13.4.2, FMT-13.5.2, FMT-13.7.2, 2014-FMT-13.4.1,
       *>    2014-FMT-13.5.1, 2014-FMT-13.7.1, 2002-FMT-13.3.1,
-      *>    2002-FMT-13.4.1, 2002-FMT-13.6.1, 2014-FMT-13.2.1]
+      *>    2002-FMT-13.4.1, 2002-FMT-13.6.1, 2014-FMT-13.2.1,
+      *>    FMT-13.2.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

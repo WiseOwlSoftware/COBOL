@@ -4,5 +4,5 @@
   {"id": "line", "text": "the condition arises in the last item of a line: execution resumes at the next line of the report group", "observable": "yes", "restricts": "no"},
   {"id": "group", "text": "the condition arises in the last item of a report group: execution resumes at the next report group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "374016eb6cd8434b", "shows": ["item"], "how": "read", "reader": "opus"},
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "ce5e8ec8e7a095f0", "shows": ["item"], "how": "read", "reader": "opus"},
   {"test": "strong02_generate_resumes_at_the_next_line_and_group", "test-digest": "cd4be9c3ab755d4f", "shows": ["line", "group"], "how": "read", "reader": "opus"}]}

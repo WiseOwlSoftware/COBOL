@@ -1,13 +1,15 @@
 {"rule-digest": "31baf02e31dc93b4",
  "parts": [
   {"id": "variable", "text": "Format 2 is used to specify variable-length records", "observable": "yes", "restricts": "no"},
-  {"id": "min", "text": "Integer-2 specifies the minimum number of bytes to be contained in any record of the file", "observable": "yes", "restricts": "no"},
-  {"id": "max", "text": "Integer-3 specifies the maximum number of bytes in any record of the file", "observable": "yes", "restricts": "no"}],
+  {"id": "min", "text": "Integer-2 is the minimum: a shorter record is refused", "observable": "yes", "restricts": "no"},
+  {"id": "max", "text": "Integer-3 is the maximum: a longer record is refused or cut", "observable": "yes", "restricts": "no"},
+  {"id": "at-bounds", "text": "a record of exactly integer-2 and one of exactly integer-3 bytes is in the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_41_3-7", "test-digest": "62911b94aa626b32", "shows": ["variable"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-13_18_43_3-14", "test-digest": "e4589d7383cb69c5", "shows": ["min"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_41_3-7", "test-digest": "62911b94aa626b32", "shows": ["variable", "at-bounds"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_41_2-3", "test-digest": "d5f7f39a6a13cb46", "shows": ["variable", "at-bounds"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_43_3-14", "test-digest": "e4589d7383cb69c5", "shows": ["min", "max"], "how": "read", "reader": "opus"},
+  {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": ["max"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["min"], "how": "read", "reader": "opus"},
   {"test": "pb6070_line_sequential_varying_max_above_descriptions", "test-digest": "1f20eb1a645b7dee", "shows": ["variable", "max"], "how": "read", "reader": "opus"},
-  {"test": "record_varying_maximum_above_the_record", "test-digest": "8ec98fd889bf520f", "shows": ["variable", "max"], "how": "read", "reader": "opus"},
-  {"test": "suite23_record_size_out_of_range", "test-digest": "1f06aaac28b98f6c", "shows": ["min"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "record_varying_maximum_above_the_record", "test-digest": "1b1d769b1c1c1cba", "shows": ["variable", "max", "at-bounds"], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_size_out_of_range", "test-digest": "1f06aaac28b98f6c", "shows": ["min", "max"], "how": "read", "reader": "opus"}]}

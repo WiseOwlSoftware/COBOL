@@ -16,6 +16,9 @@
       *> IF the statement after END-STRING belongs to the IF (E-IN-IF) and
       *> ELSE pairs with the IF; without END-STRING, C-AFTER would be part
       *> of imperative-statement-2 and would not be shown.
+      *> §1985:VI.6.25.4 GR9 - F: a "procedure branching" statement in
+      *> imperative-statement-1 transfers control: the GO TO skips
+      *> F-SKIPPED, and NOT ON OVERFLOW is ignored.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF0204.
        DATA DIVISION.
@@ -61,4 +64,12 @@
                DISPLAY "E-ELSE"
            END-IF
            DISPLAY "E-END".
+           MOVE SPACES TO WS-R.
+           STRING "ABCDE" DELIMITED BY SIZE INTO WS-R
+               ON OVERFLOW DISPLAY "F-OVF" GO TO F-PARA
+               NOT ON OVERFLOW DISPLAY "F-NOOVF"
+           END-STRING
+           DISPLAY "F-SKIPPED".
+       F-PARA.
+           DISPLAY "F-PARA [" WS-R "]".
            STOP RUN.

@@ -1,12 +1,14 @@
 {"rule-digest": "191f9f3ddcd5b540",
  "parts": [
   {"id": "data-name-1", "text": "data-name-1 is written with a qualifier", "observable": "yes", "restricts": "no"},
-  {"id": "data-name-2", "text": "data-name-2 is written with a qualifier", "observable": "yes", "restricts": "no"}],
+  {"id": "data-name-2", "text": "data-name-2 is written with a qualifier", "observable": "yes", "restricts": "no"},
+  {"id": "report-occurs", "text": "data-name-1 of the report-writer format of the OCCURS clause is written with a qualifier", "observable": "yes", "restricts": "no", "open-at": ["1985-SR-VI.5.8.3-2", "2002-SR-12.3.4.5.2-1", "2002-SR-12.3.4.12.2-1", "2002-SR-13.9.2-3"], "clause": "§2002:12.3.4.12.2 SR1", "quote": "Data-name-1 and data-name-2 may be qualified", "reason": "The rows of the other clauses have no report-writer format."}],
  "pairs": [
   {"test": "1985-SR-VI_5_8_3-2", "test-digest": "cf8b6129e1d8ab11", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_3_4_12_2-1", "test-digest": "d2f65df17c3c8374", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_3_4_5_2-1", "test-digest": "636dc452e7d45756", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_36_2-2", "test-digest": "fcfb58a762f097c6", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
+  {"test": "g2-occurs-report-depending-qualified", "test-digest": "db7d180886c41137", "shows": ["report-occurs"], "how": "read", "reader": "opus"},
   {"test": "g2002_constant_entries_under_cd", "test-digest": "1f6acdfd50fd73c7", "shows": ["data-name-1"], "how": "read", "reader": "opus"},
   {"test": "g2akq01_qualified_key_names", "test-digest": "396c6c4ea667b233", "shows": ["data-name-1", "data-name-2"], "how": "read", "reader": "opus", "places": 2},
   {"test": "g85_bf10_04", "test-digest": "6e5e063b68aa21fe", "shows": ["data-name-1", "data-name-2"], "how": "read", "reader": "opus"},

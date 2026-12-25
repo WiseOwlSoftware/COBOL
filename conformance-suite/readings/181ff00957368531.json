@@ -2,11 +2,13 @@
  "parts": [
   {"id": "effect", "text": "as though the data description identified by data-name-1 had been coded in place of the SAME AS clause", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "excluding the EXTERNAL clause", "observable": "yes", "restricts": "no"},
-  {"id": "global", "text": "excluding the GLOBAL clause", "observable": "yes", "restricts": "no"},
+  {"id": "global", "text": "excluding the GLOBAL clause: the subject at level 1 is a local name", "observable": "yes", "restricts": "no"},
   {"id": "redefines", "text": "excluding the REDEFINES clause", "observable": "yes", "restricts": "no"},
   {"id": "select-when", "text": "excluding the SELECT WHEN clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["external", "global", "redefines", "select-when"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["external", "redefines", "select-when"], "how": "read", "reader": "opus"},
+  {"test": "g2-same-as-global-excluded", "test-digest": "9e7955727e40e588", "shows": ["global"], "how": "read", "reader": "opus"},
+  {"test": "g2-same-as-global-excluded-control", "test-digest": "0f70d6698b0d3181", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5658_same_as_subscripted", "test-digest": "332e0cf90cb7142a", "shows": ["effect"], "how": "read", "reader": "opus"},
   {"test": "pb7522-same-as-varying-subscript-2002", "test-digest": "0be3897869eca9a7", "shows": ["effect"], "how": "read", "reader": "opus"},
   {"test": "pb7851_property_through_type_and_same_as", "test-digest": "db8cf586e7191921", "shows": ["effect"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: perform_checking_off_within_and_in_handlers
-      *> rules: [GR-14.9.28.4-14]
+      *> rules: [GR-14.9.28.4-14, GR-14.9.28.4-20]
       *> accept: {from: 2023}
       *> requires: [A.3-46]
       *> source-format: fixed

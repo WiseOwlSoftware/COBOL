@@ -47,8 +47,8 @@
            MOVE "HELLO042" TO CS-REC.
            WRITE CS-REC.
            CLOSE CS-FILE.
-           MOVE SPACES TO CS-REC.
            OPEN INPUT CS-FILE.
+           MOVE SPACES TO CS-REC.
            READ CS-FILE AT END DISPLAY "EOF?".
            DISPLAY "[" CS-REC "]".
            READ CS-FILE AT END DISPLAY "EOF?".

@@ -1,10 +1,11 @@
 {"rule-digest": "26302de7a14dafd6",
  "parts": [
   {"id": "numeric", "text": "it is an unsigned integer of category numeric", "observable": "yes", "restricts": "no"},
-  {"id": "size", "text": "its size is that of the page size", "observable": "yes", "restricts": "no"}],
+  {"id": "size", "text": "its size is that of the page size: the size of the item shows", "observable": "yes", "restricts": "no"},
+  {"id": "size-varies", "text": "the size differs with the page size of the LINAGE clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-8_4_2_14_3-1", "test-digest": "1dd5f264dffa2910", "shows": ["size"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_4_2_14_3-1", "test-digest": "1dd5f264dffa2910", "shows": ["size", "size-varies"], "how": "read", "reader": "opus"},
   {"test": "GR-8_4_3_14_4-1", "test-digest": "050585d530826873", "shows": ["numeric"], "how": "read", "reader": "opus"},
-  {"test": "counter_holds_every_line_of_the_page", "test-digest": "9a93b8fec166c6da", "shows": ["numeric", "size"], "how": "read", "reader": "opus"},
+  {"test": "counter_holds_every_line_of_the_page", "test-digest": "9a93b8fec166c6da", "shows": ["numeric"], "how": "read", "reader": "opus"},
   {"test": "pb7925-linage-counter-argument", "test-digest": "f4cef16d98cb3dcb", "shows": ["numeric", "size"], "how": "read", "reader": "opus"},
   {"test": "pb7925-linage-counter-several-receivers", "test-digest": "6941ddefe9946164", "shows": ["size"], "how": "read", "reader": "opus"}]}

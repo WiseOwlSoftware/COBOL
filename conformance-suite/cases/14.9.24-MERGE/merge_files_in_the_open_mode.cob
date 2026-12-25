@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: merge_files_in_the_open_mode
       *> rules: [2014-GR-14.9.23.3-7, GR-14.9.24.4-7,
-      *>    2014-GR-14.9.23.3-12, GR-14.9.24.4-12]
+      *>    2014-GR-14.9.23.3-12, GR-14.9.24.4-12,
+      *>    2002-GR-14.8.23.3-7, 2002-GR-14.8.23.3-12]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
@@ -14,9 +15,11 @@
       *> 1: IN1 is open. The USE procedure displays the name of the
       *> condition and resumes at the next statement. The statement has
       *> written nothing: OUT1 still has its record OLD.
-      *> 2: OUT2 is open. The condition is the same and OUT1, the other
+      *> 2: IN2, the second USING file, is open and IN1 is not. The
+      *> condition is the same, and OUT1 still has its record.
+      *> 3: OUT2 is open. The condition is the same and OUT1, the other
       *> GIVING file, still has its record.
-      *> 3: no file is open, and the merged records are in OUT1.
+      *> 4: no file is open, and the merged records are in OUT1.
        >>TURN EC-SORT-MERGE-FILE-OPEN CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGMODE.
@@ -72,12 +75,18 @@
            CLOSE IN1
            PERFORM SHOW-OUT1
            DISPLAY "2"
+           OPEN INPUT IN2
+           MERGE SW ON ASCENDING KEY SW-R
+               USING IN1 IN2 GIVING OUT1
+           CLOSE IN2
+           PERFORM SHOW-OUT1
+           DISPLAY "3"
            OPEN OUTPUT OUT2
            MERGE SW ON ASCENDING KEY SW-R
                USING IN1 IN2 GIVING OUT1 OUT2
            CLOSE OUT2
            PERFORM SHOW-OUT1
-           DISPLAY "3"
+           DISPLAY "4"
            MERGE SW ON ASCENDING KEY SW-R
                USING IN1 IN2 GIVING OUT1
            PERFORM SHOW-OUT1

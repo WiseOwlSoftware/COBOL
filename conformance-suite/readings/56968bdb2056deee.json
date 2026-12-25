@@ -1,12 +1,19 @@
 {"rule-digest": "56968bdb2056deee",
  "parts": [
   {"id": "as-move", "text": "passed by content, the argument is converted and padded as by a MOVE statement", "observable": "yes", "restricts": "no"},
-  {"id": "not-a-move", "text": "an argument that no MOVE statement could send does not conform", "observable": "yes", "restricts": "yes"}],
+  {"id": "not-a-move", "text": "an argument that no MOVE statement could send does not conform", "observable": "yes", "restricts": "yes"},
+  {"id": "group-argument-not-a-move", "text": "a group argument does not conform to a formal parameter to which no MOVE statement could send it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_7_1_1-2", "test-digest": "72a9e1d8ab5396a6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3139_strong_vlg_objref_invoke", "test-digest": "d1ff216018c100fe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3139_strong_vlg_pointer_call", "test-digest": "2cf4a4f61b5b9fcd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb427-strong-group-argument-not-same-type", "test-digest": "565198ef1a8a74cf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7651-noninteger-numeric-to-group", "test-digest": "2c7de13165ad113d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8202-group-by-content-to-index-formal", "test-digest": "f805760a5ecf8b88", "shows": ["not-a-move", "group-argument-not-a-move"], "how": "read", "reader": "opus"},
   {"test": "pb8202_group_and_index_by_content", "test-digest": "bab2e5bf31da6861", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb878_invoke_content_move_rules", "test-digest": "35e07500e33519f4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb965-fixed-table-off-position", "test-digest": "fa22a4e4d4a1490d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb965_odo_group_argument_length", "test-digest": "b60e95abe0ebe422", "shows": ["as-move"], "how": "read", "reader": "opus"},
+  {"test": "pb965_vlg_into_fixed_boundary", "test-digest": "e4641264a9a66e14", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-group-formal-pointer-by-content", "test-digest": "e6da552b1c4913e0", "shows": ["not-a-move"], "how": "read", "reader": "opus"},
   {"test": "suite14_group_formal_by_content", "test-digest": "12c86cc158abff63", "shows": ["as-move"], "how": "read", "reader": "opus"}]}

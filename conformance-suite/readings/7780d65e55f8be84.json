@@ -1,8 +1,13 @@
 {"rule-digest": "7780d65e55f8be84",
  "parts": [
   {"id": "content", "text": "If the BY CONTENT phrase is specified for an argument, the BY REFERENCE phrase shall be specified for the corresponding formal parameter", "observable": "yes", "restricts": "yes"},
-  {"id": "reference", "text": "If the BY REFERENCE phrase is specified for an argument, the BY REFERENCE phrase shall be specified for the corresponding formal parameter", "observable": "yes", "restricts": "yes"}],
+  {"id": "reference", "text": "If the BY REFERENCE phrase is specified for an argument, the BY REFERENCE phrase shall be specified for the corresponding formal parameter", "observable": "yes", "restricts": "yes"},
+  {"id": "specified", "text": "a formal parameter with BY REFERENCE written is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "implied", "text": "a formal parameter whose BY REFERENCE is implied is accepted for a BY CONTENT argument", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "pb131_gr9_formal_mode", "test-digest": "f7d4a51c3f4a309b", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "s14-call-content-to-value-formal", "test-digest": "83cb3e66b9ddb8af", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-content-to-value-formal-ok", "test-digest": "846dbe78b4ec843c", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "s14-call-reference-to-value-formal", "test-digest": "76c72b2bb2353790", "shows": ["reference"], "how": "read", "reader": "opus"},
-  {"test": "s14-call-reference-to-value-formal-ok", "test-digest": "5692a193236d2349", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "s14-call-reference-to-value-formal-ok", "test-digest": "5692a193236d2349", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "s14-call-value-to-reference-formal-ok", "test-digest": "83cc13acb4cf6ee9", "shows": ["implied"], "how": "read", "reader": "opus"}]}

@@ -2,11 +2,10 @@
       *> id: pb8127_default_established_in_order
       *> rules: [GR-13.18.17.4-1, 2002-GR-13.16.16.3-1,
       *>    2014-GR-13.18.17.3-1, GR-14.9.50.4-6, 2002-GR-14.8.46.3-6,
-      *>    2014-GR-14.9.46.3-6]
+      *>    2014-GR-14.9.46.3-6, 2002-GR-14.8.46.3-4]
       *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8127. ISO 13.18.17.4 GR1 (2002 13.16.16.3 GR1,
       *> 2014 13.18.17.3 GR1): where format validation establishes a

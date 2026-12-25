@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_24_3-4-legs
-      *> rules: [2002-GR-14.8.24.3-4, 2014-GR-14.9.24.3-6]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-14.8.24.3-4, 2014-GR-14.9.24.3-6,
+      *>    GR-14.9.25.4-6]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.24.3 GR4, the legs the other cases of the rule leave

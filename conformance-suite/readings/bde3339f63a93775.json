@@ -1,8 +1,12 @@
 {"rule-digest": "bde3339f63a93775",
  "parts": [
-  {"id": "not", "text": "NOT ON EXCEPTION", "observable": "yes", "restricts": "no"},
-  {"id": "exception", "text": "ON EXCEPTION", "observable": "yes", "restricts": "no"},
-  {"id": "overflow", "text": "ON OVERFLOW", "observable": "yes", "restricts": "no"}],
+  {"id": "overflow", "text": "the ON OVERFLOW phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "exception", "text": "the ON EXCEPTION phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-exception", "text": "the NOT ON EXCEPTION phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1_1-7", "test-digest": "84ab327ab454f4c1", "shows": ["not"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_call_conditional_phrases_85", "test-digest": "3b86fe6d7469ed0e", "shows": ["exception", "overflow"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1-8", "test-digest": "c089f1084f3cd632", "shows": ["exception"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_6_4_2_1_1-8-control", "test-digest": "f5beedbd253aa0fd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-IV_6_4_2_1_1_1-7", "test-digest": "84ab327ab454f4c1", "shows": ["not-exception"], "how": "read", "reader": "opus"},
+  {"test": "call-with-not-on-exception-in-an-in-line-perform-85", "test-digest": "1699f89b9f4fdf26", "shows": ["not-exception"], "how": "read", "reader": "opus"},
+  {"test": "call-with-on-overflow-in-an-in-line-perform-85", "test-digest": "916ff2f7193a5496", "shows": ["overflow"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_call_conditional_phrases_85", "test-digest": "3b86fe6d7469ed0e", "shows": ["overflow", "exception", "not-exception"], "how": "read", "reader": "opus"}]}

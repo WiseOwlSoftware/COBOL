@@ -1,5 +1,12 @@
 {"rule-digest": "31722cb47ddd59ea",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "over", "text": "no OCCURS clause on a group that contains the key", "observable": "yes", "restricts": "yes"},
+  {"id": "between", "text": "no entry with an OCCURS clause between the subject and the key", "observable": "yes", "restricts": "yes"},
+  {"id": "between-keys", "text": "no entry with an OCCURS clause between two keys", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13d-occurs-key-under-occurs-group", "test-digest": "f84b5d27566b2706", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-key-under-occurs-group", "test-digest": "f84b5d27566b2706", "shows": ["over"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-key-under-occurs-group-control", "test-digest": "4f715e36be7ad4a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5192-occurs-after-the-keys-1985", "test-digest": "d2c333ec92d0bf47", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5192-occurs-between-subject-and-key-1985", "test-digest": "8e742de00bf520eb", "shows": ["between"], "how": "read", "reader": "opus"},
+  {"test": "pb5192-occurs-between-two-keys-1985", "test-digest": "edc66099dfb609c1", "shows": ["between-keys"], "how": "read", "reader": "opus"},
+  {"test": "w85_1985-SR-VI_5_8_3-legal", "test-digest": "5459c1f2df9ce5ec", "shows": [], "how": "read", "reader": "opus"}]}

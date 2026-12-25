@@ -22,6 +22,9 @@
       *> characters only. DB takes two positions and is spaces for a
       *> positive value; S is not counted unless the SIGN clause has
       *> SEPARATE; each 1 is one boolean position.
+      *> R1: the V of 99V stands to the right of the rightmost digit
+      *> position, where "the symbol 'V' is redundant" (§2023:13.18.40.4
+      *> GR14): R1 is a legal item of 2 positions with the value 12.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WJ1M439.
        DATA DIVISION.
@@ -40,6 +43,7 @@
        01 S2 PIC S99 SIGN IS LEADING SEPARATE.
        01 B1 PIC 1(3) VALUE B"101".
        01 A1 PIC A(3).
+       01 R1 PIC 99V VALUE 12.
        01 L PIC 9/.
        PROCEDURE DIVISION.
        MAIN-P.
@@ -79,4 +83,7 @@
            DISPLAY A1
            MOVE "XYZ" TO A1
            DISPLAY A1
+           MOVE FUNCTION LENGTH(R1) TO L
+           DISPLAY L
+           IF R1 = 12 DISPLAY "REDUNDANT" END-IF
            STOP RUN.

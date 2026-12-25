@@ -2,8 +2,17 @@
  "parts": [
   {"id": "object", "text": "Identifier-1 shall be an object reference", "observable": "yes", "restricts": "yes"},
   {"id": "null", "text": "NULL", "observable": "yes", "restricts": "yes"},
-  {"id": "super", "text": "SUPER", "observable": "yes", "restricts": "yes"}],
+  {"id": "super", "text": "SUPER", "observable": "yes", "restricts": "yes"},
+  {"id": "super-in-a-method", "text": "SUPER is refused inside a method too, where SUPER itself may stand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "GR-14_9_29_4-2", "test-digest": "62e107a861cf670d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_29_3-2", "test-digest": "d7527e0ef2d73728", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2rai01_raise_object_and_name", "test-digest": "73c3549cda8f814d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2rai03_raise_super", "test-digest": "a1e623b4fb7f16e1", "shows": ["super", "super-in-a-method"], "how": "read", "reader": "opus"},
+  {"test": "g2rai03_raise_super_control", "test-digest": "1e585306932d3343", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4652-raise-super-position", "test-digest": "1d5b2ea54deaaf8b", "shows": ["super"], "how": "read", "reader": "opus"},
+  {"test": "pb4652-raise-super-position-control", "test-digest": "9b331e8d62247f33", "shows": [], "how": "read", "reader": "opus"},
   {"test": "raise-alphanumeric-item", "test-digest": "407d04023f97944d", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "raise-null-object", "test-digest": "d6d5c1cbc5d8f914", "shows": ["null"], "how": "read", "reader": "opus"}]}
+  {"test": "raise-alphanumeric-item-control", "test-digest": "ea89152208acbe63", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "raise-null-object", "test-digest": "d6d5c1cbc5d8f914", "shows": ["null"], "how": "read", "reader": "opus"},
+  {"test": "raise-null-object-control", "test-digest": "af68c23a29af060e", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,13 @@
       *>--- conformance-case
       *> id: 1985-GR-VIII_4_9_4-9
-      *> rules: [1985-GR-VIII.4.9.4-9]
+      *> rules: [1985-GR-VIII.4.9.4-9, 1985-GR-VIII.1.3.5-p3]
       *> accept: [85, 2002]
       *> source-format: fixed
       *>---
+      *> §1985:VIII.1.3.5: with no invalid key condition "the INVALID KEY
+      *> phrase is ignored, if specified" and the I-O status is updated:
+      *> the third WRITE displays no INVALID line and sets the status 22
+      *> of the WRITE before it to 00.
       *> §1985:VIII.4.9.4 GR9 (THE WRITE STATEMENT). An output test: the
       *> program must translate and run at 85 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed

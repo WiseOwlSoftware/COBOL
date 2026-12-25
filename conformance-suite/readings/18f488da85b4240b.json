@@ -1,1 +1,14 @@
-{"rule-digest": "18f488da85b4240b", "parts": [{"id": "ignored", "text": "the INVALID KEY phrase is not executed", "observable": "yes", "restricts": "no"}, {"id": "status", "text": "the I-O status is updated", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["ignored", "status"], "how": "read", "reader": "opus"}, {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["ignored"], "how": "read", "reader": "opus"}, {"test": "1985-GR-VIII_4_9_4-9", "test-digest": "201c3522743def0a", "shows": ["ignored", "status"], "how": "read", "reader": "opus"}, {"test": "g85_bf26_05", "test-digest": "8b49c71e83dc0660", "shows": ["ignored", "status"], "how": "read", "reader": "opus"}, {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["ignored", "status"], "how": "read", "reader": "opus"}, {"test": "l1c11_invalid_key_no_phrase_no_use", "test-digest": "b5e62339ed407bcc", "shows": ["ignored", "status"], "how": "read", "reader": "opus"}, {"test": "pb1120_handled_warning_by_use_declarative_skips_not_invalid_key", "test-digest": "4180a266e1097a75", "shows": ["ignored", "status"], "how": "read", "reader": "opus"}, {"test": "pb1120_unhandled_warning_still_runs_not_invalid_key", "test-digest": "797950ed21c5fa7c", "shows": ["ignored", "status"], "how": "read", "reader": "opus"}, {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": [], "how": "read", "reader": "opus"}]}
+{"rule-digest": "18f488da85b4240b",
+ "parts": [
+  {"id": "ignored", "text": "the INVALID KEY phrase is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "status", "text": "the I-O status is updated", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-GR-IX_1_1-p1", "test-digest": "0c4e271036f9ebcb", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["ignored"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VIII_4_9_4-9", "test-digest": "3b502de4f5ffad6b", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf26_05", "test-digest": "8b49c71e83dc0660", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
+  {"test": "l1_delete_invalid_key_transfer_2023", "test-digest": "bfefba1e3eb14818", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
+  {"test": "l1c11_invalid_key_no_phrase_no_use", "test-digest": "b5e62339ed407bcc", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
+  {"test": "pb1120_handled_warning_by_use_declarative_skips_not_invalid_key", "test-digest": "4180a266e1097a75", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
+  {"test": "pb1120_unhandled_warning_still_runs_not_invalid_key", "test-digest": "797950ed21c5fa7c", "shows": ["ignored", "status"], "how": "read", "reader": "opus"},
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": [], "how": "read", "reader": "opus"}]}

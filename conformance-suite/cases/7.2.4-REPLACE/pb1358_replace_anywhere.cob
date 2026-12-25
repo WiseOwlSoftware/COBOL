@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb1358_replace_anywhere
-      *> rules: [SR-7.2.4.3-1, 2014-SR-7.2.3.2-1]
+      *> rules: [SR-7.2.4.3-1, 2014-SR-7.2.3.2-1, 2002-SR-7.1.3.2-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -18,6 +18,9 @@
       *>   [B-C]  a REPLACE INSIDE a DISPLAY statement vanishes; the
       *>         word after it is replaced: DISPLAY "[" "B-C" "]".
       *>   [Y]    REPLACE-FLAG is one text-word, not a REPLACE.
+      *>   The last line is a literal: no statement begins inside one,
+      *>         so its characters stay (as a statement it would vanish
+      *>         from the literal).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1358RA85.
        DATA DIVISION.
@@ -30,4 +33,5 @@
            DISPLAY "[" XX1 "]".
            DISPLAY "[" REPLACE ==XX2== BY =="B-C"==. XX2 "]".
            DISPLAY "[" REPLACE-FLAG "]".
+           DISPLAY "REPLACE ==AAA== BY ==Q==. X".
            STOP RUN.

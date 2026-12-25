@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g85_bf40_03
-      *> rules: [1989-RV-A.2.25.4-1, 1989-RV-A.2.25.4-3]
+      *> rules: [1989-RV-A.2.25.4-1, 1989-RV-A.2.25.4-3, 1989-GR-A.2.25.1-p1]
       *> accept: [85, 2002]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed

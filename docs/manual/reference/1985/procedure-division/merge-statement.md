@@ -302,13 +302,14 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-88 conformance-suite test(s) name a rule of this entry in their header:
+94 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9`
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-2`
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-control`
+- `conformance-suite/cases/14.9.23@2014-MERGE-statement/merge-using-sort-file-second`
 - `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge`
 - `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge-control`
 - `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-in-using-and-giving`
@@ -344,6 +345,7 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-area-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-merge-area`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-files-in-same-sort-merge-area-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-files-in-same-area`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-below-smallest`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-below-smallest-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-giving-record-larger-fixed`
@@ -364,6 +366,8 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-key-subordinate-to-occurs-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-multiple-file-reel`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-multiple-file-reel-control`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-and-giving-file-on-one-reel`
+- `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-and-giving-in-same-record-area`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-area`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-area-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/merge-using-files-in-same-record-area`
@@ -390,6 +394,8 @@ ends, so the program opens it to read the result.
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6767-critical-using-open-terminates-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-keep-sizes-occurs-depending`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/r85-sort-merge-range-by-call-and-exit`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-1`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-1-control`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_1`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_3-L2_1-control`
 <!-- /generated:proven-by -->

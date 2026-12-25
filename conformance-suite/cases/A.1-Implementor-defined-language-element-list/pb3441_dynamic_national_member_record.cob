@@ -73,8 +73,8 @@
            MOVE "" TO FC
            WRITE FR
            CLOSE FF
-           MOVE N"zzzzz" TO QA QC
            OPEN INPUT QF
+           MOVE N"zzzzz" TO QA QC
            READ QF
            MOVE FUNCTION BYTE-LENGTH (QA) TO FN-BYTE-LENGTH-E1
            MOVE FUNCTION BYTE-LENGTH (QC) TO FN-BYTE-LENGTH-E2
@@ -87,9 +87,9 @@
            DISPLAY "Q2 " FN-BYTE-LENGTH-E1 " " FN-BYTE-LENGTH-E2 " " QK
            IF QA = NX"006100620063" DISPLAY "QA-OK" ELSE DISPLAY "QA-BAD" END-IF
            CLOSE QF
+           OPEN INPUT FF
            MOVE N"zzzzz" TO FA
            MOVE "WWWW" TO FC
-           OPEN INPUT FF
            READ FF
            MOVE FUNCTION BYTE-LENGTH (FA) TO FN-BYTE-LENGTH-E3
            MOVE FUNCTION BYTE-LENGTH (FC) TO FN-BYTE-LENGTH-E4

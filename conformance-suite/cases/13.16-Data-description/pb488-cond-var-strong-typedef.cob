@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb488-cond-var-strong-typedef
-*> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24]
+*> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24,
+*>    SR-13.16.3-24]
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb488-cond-var-strong-typedef-ok
 *> source-format: free

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: standard_float_not_finite_sending
-*> rules: [GR-14.6.13.2-3, 2014-GR-14.6.12.2-3]
+*> rules: [GR-14.6.13.2-3, 2014-GR-14.6.12.2-3, 2014-GR-14.6.12.1.5-T14.18, GR-14.6.13.1.6-T13.22]
 *> accept: {from: 2014}
 *> requires: [A.3-17, A.3-46, A.4.12]
 *> source-format: free

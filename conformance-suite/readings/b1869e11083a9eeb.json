@@ -4,11 +4,21 @@
   {"id": "at-end", "text": "AT END", "observable": "yes", "restricts": "yes"},
   {"id": "next", "text": "NEXT", "observable": "yes", "restricts": "yes"},
   {"id": "not-at-end", "text": "NOT AT END", "observable": "yes", "restricts": "yes"},
-  {"id": "previous", "text": "PREVIOUS", "observable": "yes", "restricts": "yes"}],
+  {"id": "previous", "text": "PREVIOUS", "observable": "yes", "restricts": "yes"},
+  {"id": "other-access-accepted", "text": "the phrases are accepted for a file of another access mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-14_8_29_2-6", "test-digest": "2ca93656c54e005f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_30_3-6", "test-digest": "b60bca8f54777c00", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["other-access-accepted"], "how": "read", "reader": "opus"},
   {"test": "read-phrase-random-access", "test-digest": "bd3a332679a9a80a", "shows": ["next"], "how": "read", "reader": "opus"},
+  {"test": "read-phrase-random-access-control", "test-digest": "9e24fcef052d5fdd", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-random-access-advancing", "test-digest": "5af154481ae39059", "shows": ["advancing"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-advancing-control", "test-digest": "d39a4d51323c2a0f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-random-access-at-end", "test-digest": "99d4b8da42ff0e66", "shows": ["at-end"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-at-end-control", "test-digest": "cd1198bd5a694a33", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-random-access-next", "test-digest": "8949d221e4c2fb1d", "shows": ["next"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-next-control", "test-digest": "5a5a48a39396c47a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "read-random-access-not-at-end", "test-digest": "523471071aa4373d", "shows": ["not-at-end"], "how": "read", "reader": "opus"},
-  {"test": "read-random-access-previous", "test-digest": "7a95ffb9c690c908", "shows": ["previous"], "how": "read", "reader": "opus"}]}
+  {"test": "read-random-access-not-at-end-control", "test-digest": "1d96bbf41acc5abc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-previous", "test-digest": "7a95ffb9c690c908", "shows": ["previous"], "how": "read", "reader": "opus"},
+  {"test": "read-random-access-previous-control", "test-digest": "f8b3203a8779ad7e", "shows": [], "how": "read", "reader": "opus"}]}

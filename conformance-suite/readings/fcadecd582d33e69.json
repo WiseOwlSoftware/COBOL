@@ -4,6 +4,6 @@
   {"id": "nine", "text": "9 may not", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_5-T12_5-legal", "test-digest": "07ad967622fae2b1", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_locale_picture_every_pair", "test-digest": "49dfe9017b056629", "shows": ["pairs"], "how": "read", "reader": "opus"},
+  {"test": "suite23_locale_picture_every_pair", "test-digest": "957f701a546c9f91", "shows": ["pairs"], "how": "read", "reader": "opus"},
   {"test": "table11_5_accepted_neighbour", "test-digest": "e5d5c9fec6c5351a", "shows": [], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "table11_z_9_refused", "test-digest": "649da36ddec2380e", "shows": ["pairs", "nine"], "how": "read", "reader": "claude-sonnet-5-6"}]}

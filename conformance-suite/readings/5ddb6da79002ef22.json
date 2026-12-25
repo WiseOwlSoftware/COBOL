@@ -2,8 +2,10 @@
  "parts": [
   {"id": "exact", "text": "native arithmetic: a single fixed-point data item gives its exact value", "observable": "yes", "restricts": "no"},
   {"id": "exact-literal", "text": "a single fixed-point literal gives its exact value, under standard-decimal arithmetic", "observable": "yes", "restricts": "no"},
-  {"id": "expression", "text": "an expression is evaluated, then stored", "observable": "yes", "restricts": "no"}],
+  {"id": "expression", "text": "an expression is evaluated, then stored", "observable": "yes", "restricts": "no"},
+  {"id": "all-digits", "text": "the exact value holds for a single operand of 31 digits", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_7_7-3", "test-digest": "a3f92ef818ab7047", "shows": ["exact-literal", "expression"], "how": "read", "reader": "opus"},
   {"test": "compute-numeric-receiver", "test-digest": "ad16adb6e70d632e", "shows": ["expression"], "how": "read", "reader": "opus"},
+  {"test": "compute_single_operand_keeps_every_digit", "test-digest": "80329b1daefec934", "shows": ["exact", "all-digits"], "how": "read", "reader": "opus"},
   {"test": "rounded_modes", "test-digest": "bbd1f2e1d284d8b2", "shows": ["exact"], "how": "read", "reader": "opus"}]}

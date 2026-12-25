@@ -1,8 +1,8 @@
 *>--- conformance-case
 *> id: l1m8_rewrite_format_phrases
 *> rules: [FMT-14.7.9.2, FMT-14.9.35.2, SR-8.10-T3.12, SR-8.10-T2.4,
-*>    GR-14.9.35.4-19]
-*> accept: {from: 2023}
+*>    GR-14.9.35.4-19, 2014-FMT-14.9.33.1, SR-14.9.35.3-5, GR-14.9.35.4-23]
+*> accept: {from: 2014}
 *> requires: [A.3-32, A.3-35, A.4.7]
 *> source-format: free
 *>---
@@ -46,7 +46,8 @@
       *>      KEY then NOT INVALID KEY                     -> 00 N
       *>   R3 RETRY FOREVER NO LOCK (no WITH), both key phrases, key K9
       *>      absent                                        -> 23 I
-      *>   R4 LOCK alone (no WITH), no key phrase, no END  -> 00 -
+      *>   R4 RETRY 1 SECONDS (no FOR), LOCK (no WITH), no key
+      *>      phrase, no END                               -> 00 -
       *>   R5 bare REWRITE record-name                      -> 00 -
       *>   R6 RECORD, NOT INVALID KEY alone                 -> 00 N
       *>   R7 INVALID KEY alone, key K8 absent              -> 23 I
@@ -108,7 +109,7 @@
            DISPLAY "R3 " F-ST " " W-BR.
            MOVE "-" TO W-BR.
            MOVE "K3LOCK-003" TO F-REC.
-           REWRITE F-REC LOCK.
+           REWRITE F-REC RETRY 1 SECONDS LOCK.
            DISPLAY "R4 " F-ST " " W-BR.
            MOVE "K4BARE-004" TO F-REC.
            REWRITE F-REC.
@@ -124,6 +125,12 @@
                INVALID KEY MOVE "I" TO W-BR
            END-REWRITE.
            DISPLAY "R7 " F-ST " " W-BR.
+           MOVE "-" TO W-BR.
+           REWRITE F-REC
+               INVALID MOVE "I" TO W-BR
+               NOT INVALID MOVE "N" TO W-BR
+           END-REWRITE.
+           DISPLAY "R8 " F-ST " " W-BR.
            CLOSE F.
            OPEN INPUT F.
            PERFORM UNTIL W-EOF = 1

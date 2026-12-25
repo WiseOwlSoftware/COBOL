@@ -1,10 +1,17 @@
 {"rule-digest": "76b431b070df79c1",
  "parts": [
-  {"id": "literal", "text": "a numeric literal which is an integer", "observable": "yes", "restricts": "yes"},
+  {"id": "literal", "text": "a numeric literal which is an integer: a literal with a fraction is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "numeric-literal", "text": "must be a numeric literal: a data-name is refused", "observable": "yes", "restricts": "yes"},
   {"id": "unsigned", "text": "not signed", "observable": "yes", "restricts": "yes"},
-  {"id": "zero", "text": "not zero", "observable": "yes", "restricts": "yes"}],
+  {"id": "zero", "text": "not zero", "observable": "yes", "restricts": "yes"},
+  {"id": "allowed-zero", "text": "unless the rules for the format explicitly allow it: a zero integer is accepted there", "observable": "yes", "restricts": "no"},
+  {"id": "allowed-signed", "text": "unless the rules for the format explicitly allow it: a signed integer is accepted there", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-III_2-p142-not-integer-85", "test-digest": "63223c5c455243f8", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p142-not-literal-85", "test-digest": "ecee10bc7e22769f", "shows": ["numeric-literal"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-III_2-p142-not-literal-85-control", "test-digest": "5546dedac50aba07", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-signed-integer", "test-digest": "e2dc53f6906d6bd6", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "pb7028_integer_forms_85", "test-digest": "974f774bbda4e66c", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb859-occurs-zero-times", "test-digest": "cd208ad13425bf30", "shows": ["zero"], "how": "read", "reader": "opus"}]}
+  {"test": "pb859-occurs-zero-times", "test-digest": "cd208ad13425bf30", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "pb859_integer_n_zero_permitted", "test-digest": "6ace0d8dffc45d42", "shows": ["allowed-zero"], "how": "read", "reader": "opus"},
+  {"test": "subscript-literal-that-is-negative-control", "test-digest": "6058d70301c02e55", "shows": ["allowed-signed"], "how": "read", "reader": "opus"}]}

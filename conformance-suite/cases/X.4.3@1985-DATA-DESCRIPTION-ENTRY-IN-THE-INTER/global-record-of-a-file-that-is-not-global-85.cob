@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: global-record-of-a-file-that-is-not-global-85
-      *> rules: [1985-GR-X.4.3.1-p1]
+      *> rules: [1985-GR-X.4.3.1-p1, 1985-SR-X.4.6.3-1]
       *> accept: [85]
       *> source-format: fixed
       *>---

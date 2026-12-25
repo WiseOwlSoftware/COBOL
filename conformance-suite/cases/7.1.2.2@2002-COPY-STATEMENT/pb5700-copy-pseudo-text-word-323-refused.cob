@@ -6,14 +6,17 @@
       *> files: [PB5700A.cpy]
       *> source-format: fixed
       *>---
-      *> §2002:7.1.2.2 SR11 - "The length of a text-word within
+      *> §2002:7.1.2.2 SR11: "The length of a text-word within
       *> pseudo-text and within library text shall be from 1 through 322
       *> character positions".
-      *> Pseudo-text-1 holds ONE text-word of 323 character positions
-      *> (an alphanumeric literal of 321 characters with its quotation
-      *> marks), one more than 2002 allows, so the program is refused at
-      *> 2002. COBOL-2014 and 2023 allow 65,535 (§2014:7.2.2.2 SR11,
-      *> §2023:7.2.3.3 SR9).
+      *> Pseudo-text-1 holds ONE text-word of 323 character positions:
+      *> the letter N and a literal of 322 with its quotation symbols, a
+      *> national literal. The literal is written with 160 pairs of
+      *> quotation symbols, each pair one character of its content, so
+      *> it has the 160 characters that §2002:8.3.1.2.4.2 allows and no
+      *> other rule limits it. COBOL-2014 and 2023 allow 65,535
+      *> (§2014:7.2.2.2 SR11, §2023:7.2.3.3 SR9).
+      *> Fails if the marked statement is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5700B.
        ENVIRONMENT DIVISION.
@@ -21,10 +24,13 @@
        WORKING-STORAGE SECTION.
        PROCEDURE DIVISION.
        MAIN-P.
-<<         COPY PB5700A REPLACING =="AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA
-      -    "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"== BY ==S==.
+<<         COPY PB5700A REPLACING ==N""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""""""""""""""""""""""""""""""""""-
+           """"""""""== BY ==S==.
            STOP RUN.

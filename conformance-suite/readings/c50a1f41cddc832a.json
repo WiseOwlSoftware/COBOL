@@ -7,11 +7,13 @@
   {"id": "continued", "text": "between the lines of a continued character-string", "observable": "yes", "restricts": "yes"},
   {"id": "debugging-line", "text": "on a debugging line", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-7_2_2-8", "test-digest": "d88b3cf777098133", "shows": ["source-text"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "debugging_line_without_a_directive", "test-digest": "7bd17d4ef2f97860", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "directive-between-the-lines-of-a-literal", "test-digest": "b61a79f8911fea60", "shows": ["continued"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "directive-on-a-debugging-line", "test-digest": "6bad7ffa2672b696", "shows": ["debugging-line"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "directive_after_a_continued_literal", "test-digest": "a58018fcdb89e845", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1353-source-format-in-copy-pseudo-text", "test-digest": "6a019f492b17833f", "shows": ["statement"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1353-source-format-in-replace-pseudo-text", "test-digest": "0467a2247a3f69c4", "shows": ["statement"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_evaluate_all_in_library_text", "test-digest": "84572063a9c7771e", "shows": ["library-text"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-7_2_2-8", "test-digest": "d88b3cf777098133", "shows": ["source-text"], "how": "read", "reader": "opus"},
+  {"test": "debugging_line_without_a_directive", "test-digest": "7bd17d4ef2f97860", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "directive-between-the-lines-of-a-literal", "test-digest": "b61a79f8911fea60", "shows": ["continued"], "how": "read", "reader": "opus"},
+  {"test": "directive-on-a-debugging-line", "test-digest": "6bad7ffa2672b696", "shows": ["debugging-line"], "how": "read", "reader": "opus"},
+  {"test": "directive_after_a_continued_literal", "test-digest": "a58018fcdb89e845", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1353-source-format-in-copy-pseudo-text", "test-digest": "6a019f492b17833f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1353-source-format-in-replace-pseudo-text", "test-digest": "0467a2247a3f69c4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1384-directive-within-copy", "test-digest": "23f55e16051d56e0", "shows": ["statement"], "how": "read", "reader": "opus"},
+  {"test": "pb1384-directive-within-replace", "test-digest": "656ca0f70b2a9f21", "shows": ["statement"], "how": "read", "reader": "opus"},
+  {"test": "suite14_evaluate_all_in_library_text", "test-digest": "84572063a9c7771e", "shows": ["library-text"], "how": "read", "reader": "opus"}]}

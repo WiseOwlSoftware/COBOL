@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: s14-call-value-to-reference-formal-ok
       *> rules: [2002-SR-14.8.4.2-18, 2014-SR-14.9.4.2-21,
-      *>    SR-14.9.4.3-21]
+      *>    SR-14.9.4.3-21, SR-14.9.4.3-19]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

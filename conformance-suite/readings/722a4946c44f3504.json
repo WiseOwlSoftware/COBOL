@@ -1,6 +1,14 @@
 {"rule-digest": "722a4946c44f3504",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "relative", "text": "a relative file with ACCESS MODE RANDOM is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "indexed", "text": "an indexed file with ACCESS MODE RANDOM is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "file-3", "text": "the rule holds of file-name-3 as of file-name-2", "observable": "yes", "restricts": "yes"},
+  {"id": "sequential", "text": "ACCESS MODE SEQUENTIAL is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "dynamic", "text": "ACCESS MODE DYNAMIC is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-SR-14_9_23_2-13", "test-digest": "cdec29ec78d4cd3f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb994-merge-using-random-access", "test-digest": "f47147b023bbdde5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_23_2-13", "test-digest": "cdec29ec78d4cd3f", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_23_2-13-control", "test-digest": "dace55de32d56317", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_24_3-13", "test-digest": "9c744561ceb89440", "shows": ["sequential", "dynamic"], "how": "read", "reader": "opus"},
+  {"test": "pb994-merge-using-random-access", "test-digest": "f47147b023bbdde5", "shows": ["indexed", "file-3"], "how": "read", "reader": "opus"},
+  {"test": "pb994-merge-using-random-access-control", "test-digest": "641a808b18e2ca3a", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "pb994_sort_merge_keyed_using_giving", "test-digest": "5d347731379b441e", "shows": [], "how": "read", "reader": "opus"}]}

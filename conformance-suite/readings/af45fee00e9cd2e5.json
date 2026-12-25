@@ -5,10 +5,10 @@
   {"id": "default-file", "text": "without literal-1 the name is that of the file description entry", "observable": "yes", "restricts": "no"},
   {"id": "default-record", "text": "without literal-1 the name is the data-name of the entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_20_3-2", "test-digest": "eb32b8614791d011", "shows": ["default-file"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-GR-13_16_20_3-4", "test-digest": "539c19f6042fa518", "shows": ["default-record"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "GR-13_18_22_4-5", "test-digest": "b885821c3fccd1ae", "shows": ["literal-record"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["default-record"], "how": "read", "reader": "sonnet"},
-  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["default-file"], "how": "read", "reader": "sonnet"},
-  {"test": "pb511_external_as_name", "test-digest": "aedd362cae0a688b", "shows": ["literal-file", "literal-record"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7730_external_record_two_data_names", "test-digest": "ae21e47b7edaf1bc", "shows": ["literal-file", "literal-record"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_20_3-2", "test-digest": "eb32b8614791d011", "shows": ["default-file"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_20_3-4", "test-digest": "539c19f6042fa518", "shows": ["default-record"], "how": "read", "reader": "opus"},
+  {"test": "GR-13_18_22_4-5", "test-digest": "b885821c3fccd1ae", "shows": ["literal-record"], "how": "read", "reader": "opus"},
+  {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["default-record"], "how": "read", "reader": "opus"},
+  {"test": "oo_external_file_shared", "test-digest": "bc0286b6f827b966", "shows": ["default-file"], "how": "read", "reader": "opus"},
+  {"test": "pb511_external_as_name", "test-digest": "aedd362cae0a688b", "shows": ["literal-record"], "how": "read", "reader": "opus"},
+  {"test": "pb7730_external_record_two_data_names", "test-digest": "ae21e47b7edaf1bc", "shows": ["literal-file", "literal-record"], "how": "read", "reader": "opus"}]}

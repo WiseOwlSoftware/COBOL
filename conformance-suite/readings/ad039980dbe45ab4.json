@@ -2,10 +2,14 @@
  "parts": [
   {"id": "all-literal", "text": "ALL literal has the category of its literal", "observable": "yes", "restricts": "no"},
   {"id": "all-symbolic", "text": "ALL symbolic-character has the category of the symbolic character", "observable": "yes", "restricts": "no"},
-  {"id": "high-low-quote", "text": "HIGH-VALUE, LOW-VALUE and QUOTE are alphanumeric or national as the receiver is", "observable": "yes", "restricts": "no"},
+  {"id": "quote", "text": "QUOTE is alphanumeric or national as the receiver is", "observable": "yes", "restricts": "no"},
+  {"id": "high-value", "text": "HIGH-VALUE is alphanumeric or national as the receiver is", "observable": "yes", "restricts": "no"},
+  {"id": "low-value", "text": "LOW-VALUE is alphanumeric or national as the receiver is", "observable": "yes", "restricts": "no"},
   {"id": "high-low-quote-numeric", "text": "HIGH-VALUE, LOW-VALUE and QUOTE are alphanumeric for a numeric receiver, and follow the usage of a numeric-edited one", "observable": "no", "restricts": "no", "clause": "§2023:14.9.25.3 SR5", "quote": "In all other cases, the move of an alphanumeric figurative constant"},
   {"id": "space", "text": "SPACE is alphanumeric or national as the receiver is", "observable": "yes", "restricts": "no"},
+  {"id": "space-alphabetic", "text": "SPACE is alphanumeric for an alphabetic receiver", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "ZERO is alphanumeric, boolean, national or numeric as the receiver is", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "move_all_symbolic_character", "test-digest": "ac976f495623e90b", "shows": ["all-symbolic"], "how": "read", "reader": "opus"},
-  {"test": "move_figurative_constant_categories", "test-digest": "2691c5bbe4f4abe7", "shows": ["all-literal", "high-low-quote", "space", "zero"], "how": "read", "reader": "opus"}]}
+  {"test": "move_figurative_constant_categories", "test-digest": "0f85ad94646cf8cf", "shows": ["all-literal", "quote", "space", "space-alphabetic", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb3468_figurative_constant_receivers", "test-digest": "40b2981e738e8caa", "shows": ["all-literal", "quote", "high-value", "low-value", "space", "space-alphabetic", "zero"], "how": "read", "reader": "opus"}]}

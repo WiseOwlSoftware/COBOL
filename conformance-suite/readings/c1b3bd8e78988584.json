@@ -2,6 +2,8 @@
  "parts": [
   {"id": "footing", "text": "without RESET the counter is zero after its control footing", "observable": "yes", "restricts": "no"},
   {"id": "reset", "text": "with RESET it is zero after the named level", "observable": "yes", "restricts": "no"},
-  {"id": "initiate", "text": "INITIATE sets it to zero", "observable": "yes", "restricts": "no"}],
+  {"id": "initiate", "text": "INITIATE sets it to zero", "observable": "yes", "restricts": "no"},
+  {"id": "reset-data-name", "text": "RESET that names a control data-name: zero after that level", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["footing", "reset", "initiate"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf09_09", "test-digest": "9aae915ea31ebd07", "shows": ["footing", "reset", "initiate"], "how": "read", "reader": "opus"},
+  {"test": "rw85-reset-at-a-control-with-no-footing", "test-digest": "b2c11a2f6aed2d8b", "shows": ["reset", "reset-data-name"], "how": "read", "reader": "opus"}]}

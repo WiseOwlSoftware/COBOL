@@ -1,7 +1,9 @@
 {"rule-digest": "daa856eb63144713",
  "parts": [
-  {"id": "reference", "text": "the key of reference of this retrieval", "observable": "yes", "restricts": "no"},
+  {"id": "data-name", "text": "KEY data-name-1 is the key of reference of this retrieval", "observable": "yes", "restricts": "no"},
+  {"id": "record-key-name", "text": "KEY record-key-name-1 is the key of reference of this retrieval", "observable": "yes", "restricts": "no"},
   {"id": "subsequent", "text": "it is used by the following sequential READ statements", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf29_05", "test-digest": "359ce44f0cd5249d", "shows": ["reference", "subsequent"], "how": "read", "reader": "opus"},
-  {"test": "l1_read_key_of_reference", "test-digest": "3560823677e7a4a2", "shows": ["reference", "subsequent"], "how": "read", "reader": "opus"}]}
+  {"test": "g2rd-format-arms", "test-digest": "1459678166644d45", "shows": ["data-name", "record-key-name"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf29_05", "test-digest": "359ce44f0cd5249d", "shows": ["data-name", "subsequent"], "how": "read", "reader": "opus"},
+  {"test": "l1_read_key_of_reference", "test-digest": "3560823677e7a4a2", "shows": ["data-name", "subsequent"], "how": "read", "reader": "opus"}]}

@@ -26,7 +26,7 @@
        PROCEDURE DIVISION.
        P1.
            MOVE LOW-VALUES TO X.
-           IF X = LOW-VALUE
+           IF X = ALL LOW-VALUE
                DISPLAY "ALL-LOW"
            ELSE
                DISPLAY "NOT-ALL-LOW".

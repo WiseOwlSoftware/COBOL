@@ -1,9 +1,12 @@
 {"rule-digest": "509bd396927d586d",
  "parts": [
-  {"id": "before", "text": "may be specified only before the first IDENTIFICATION DIVISION within a compilation group", "observable": "yes", "restricts": "yes"},
+  {"id": "before", "text": "not after the first IDENTIFICATION DIVISION, inside a program", "observable": "yes", "restricts": "yes"},
+  {"id": "first-of-the-group", "text": "not between the first program and a later IDENTIFICATION DIVISION of the compilation group", "observable": "yes", "restricts": "yes"},
   {"id": "no-limit", "text": "There is no limit to the number of COBOL-WORDS directives", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1373_cobol_words_separators_header_populations", "test-digest": "08f60918f73115b6", "shows": ["no-limit"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb6439-cobol-words-before-spaced-header", "test-digest": "9f87f95a9a76c8ee", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23-cobol-words-inside-the-program", "test-digest": "c45683254a6e26c2", "shows": ["before"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite23_cobol_words_undefine_and_reserve", "test-digest": "bd68552eddb3010c", "shows": ["no-limit"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb1373_cobol_words_separators_header_populations", "test-digest": "08f60918f73115b6", "shows": ["no-limit"], "how": "read", "reader": "opus"},
+  {"test": "pb6439-cobol-words-before-spaced-header", "test-digest": "9f87f95a9a76c8ee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23-cobol-words-before-the-second-program", "test-digest": "791132473d29d013", "shows": ["first-of-the-group"], "how": "read", "reader": "opus"},
+  {"test": "suite23-cobol-words-inside-the-program", "test-digest": "c45683254a6e26c2", "shows": ["before"], "how": "read", "reader": "opus"},
+  {"test": "suite23_cobol_words_before_the_first_program", "test-digest": "47fc14e7be5a5eee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_cobol_words_undefine_and_reserve", "test-digest": "bd68552eddb3010c", "shows": ["no-limit"], "how": "read", "reader": "opus"}]}

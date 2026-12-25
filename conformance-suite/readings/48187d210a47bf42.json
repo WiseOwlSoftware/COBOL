@@ -1,8 +1,9 @@
 {"rule-digest": "48187d210a47bf42",
  "parts": [
   {"id": "sending", "text": "a sending dynamic-length item has its current length", "observable": "yes", "restricts": "no"},
-  {"id": "refmod", "text": "a reference-modified one is a fixed-length item of its current length", "observable": "yes", "restricts": "no"}],
+  {"id": "refmod-sender", "text": "a reference-modified sending item is a fixed-length item of its current length", "observable": "yes", "restricts": "no"},
+  {"id": "refmod-receiver", "text": "a reference-modified receiving item is a fixed-length item of its current length", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_19_4-1", "test-digest": "4282bbcb31b18faf", "shows": ["sending"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_1_10_4-p1-reference-modified", "test-digest": "ffe3220e82a441db", "shows": ["refmod"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_10_4-p1-reference-modified", "test-digest": "01bb240021ac864b", "shows": ["sending", "refmod-sender", "refmod-receiver"], "how": "read", "reader": "opus"},
   {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": ["sending"], "how": "read", "reader": "opus"}]}

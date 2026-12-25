@@ -39,6 +39,7 @@
       *> CY nor a subclass of it), the USE statements are analyzed again, and GR14 b) finds IF-SEC because CX's
       *> OBJECT paragraph is described with IMPLEMENTS IZ -> IFACE, then AFTER-2.  Expected, in order:
       *> CLASS-CY, AFTER-1, IFACE, AFTER-2.
+      *> AFTER is not underlined in Format 4, so it is an optional word: CL-SEC leaves it out, IF-SEC has it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB365F4.
        ENVIRONMENT DIVISION.
@@ -58,7 +59,7 @@
        IF-P.
            DISPLAY "IFACE".
        CL-SEC SECTION.
-           USE AFTER EO CY365.
+           USE EO CY365.
        CL-P.
            DISPLAY "CLASS-CY".
        END DECLARATIVES.

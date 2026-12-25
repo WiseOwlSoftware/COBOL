@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb1089_currency_literal7_class_pairings
-*> rules: [SR-12.3.7.3-28, 2014-SR-12.3.6.2-28]
+*> rules: [SR-12.3.7.3-28, 2014-SR-12.3.6.2-28, 2002-SR-12.2.6.2-18, 2002-SR-12.2.6.2-24]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---

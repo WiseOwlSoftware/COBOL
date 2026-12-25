@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7917_call_returning_one_side_checked
-      *> rules: [SR-14.8.3.1-p1, GR-14.9.4.4-3]
+      *> rules: [SR-14.8.3.1-p1, GR-14.9.4.4-3, GR-14.8.1-p2]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: inspect_formats_with_identifiers
-      *> rules: [2002-FMT-14.8.21.1, 2014-FMT-14.9.21.1, FMT-14.9.22.2]
+      *> rules: [2002-FMT-14.8.21.1, 2014-FMT-14.9.21.1, FMT-14.9.22.2, 2002-GR-14.8.21.3-4, 2014-GR-14.9.21.3-5, 1985-SR-VI.6.18.3-5, 1985-GR-VI.6.18.4-4, GR-14.9.22.4-5]
       *> accept: {from: 85}
       *> source-format: fixed
       *>---

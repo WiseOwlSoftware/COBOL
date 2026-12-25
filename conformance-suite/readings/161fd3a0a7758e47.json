@@ -3,4 +3,4 @@
   {"id": "record", "text": "a statement refers to one logical record", "observable": "yes", "restricts": "no"},
   {"id": "concept", "text": "what the conceptual characteristics are", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.3.1.2", "quote": "The conceptual characteristics of a file are the explicit definition of each logical entity within the file itself"}],
  "pairs": [
-  {"test": "pb5924-logical-records-in-blocks-85", "test-digest": "cc1fa7fabe634cc0", "shows": ["record"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5924-logical-records-in-blocks-85", "test-digest": "bfc63ed7b43a8edd", "shows": ["record"], "how": "read", "reader": "opus"}]}

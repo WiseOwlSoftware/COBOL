@@ -2,10 +2,11 @@
       *> id: l1c25_rewrite_record_lock_release
       *> rules: [GR-14.9.35.4-12, 2014-GR-12.4.4.8.3-7,
       *>    2014-GR-12.4.4.8.3-5, 2014-GR-12.4.4.8.3-6,
-      *>    2014-GR-14.9.33.3-11, 2014-GR-9.1.15-p1, 2014-GR-9.1.15-p3,
-      *>    2014-FMT-14.9.33.1, 2002-GR-12.3.4.8.3-5,
-      *>    2002-GR-12.3.4.8.3-7, GR-9.1.16-p1, 2002-GR-9.1.15-p1,
-      *>    2002-GR-9.1.15-p3, GR-9.1.16-p3, GR-9.1.16-p5]
+      *>    2014-GR-14.9.33.3-11, 2014-GR-9.1.15-p1,
+      *>    2014-GR-9.1.15-p3, 2014-FMT-14.9.33.1,
+      *>    2002-GR-12.3.4.8.3-5, 2002-GR-12.3.4.8.3-7, GR-9.1.16-p1,
+      *>    2002-GR-9.1.15-p1, 2002-GR-9.1.15-p3, GR-9.1.16-p3,
+      *>    GR-9.1.16-p5, 2002-GR-12.3.4.8.3-6, 2002-GR-14.8.33.3-10]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.3-35, A.4.7]
       *> source-format: fixed
@@ -73,6 +74,9 @@
       *>      other than the one to be replaced, released "at the
       *>      beginning" (a) 2.; also §2023:12.4.5.9.4 GR6: ANY I-O statement
       *>      releases it) -> Q3=00 although the REWRITE failed.
+      *>  S4W: P READ 3 WITH LOCK -> Q3=51. P WRITE 5, a record that is
+      *>      not there yet -> 00; a WRITE is an I-O statement other
+      *>      than START, so by GR6 the lock on 3 is released -> Q3=00.
       *>  S5: M READ 1 WITH LOCK, READ 2 WITH LOCK (both kept, GR7).
       *>      M REWRITE 1 (no phrase) -> b): released only with WITH NO
       *>      LOCK -> Q1=51; nothing releases the lock on 2 -> Q2=51.
@@ -179,6 +183,16 @@
            DISPLAY "S4 REW=" P-ST.
            MOVE 3 TO Q-KEY. READ Q-FILE.
            DISPLAY "S4 Q3=" Q-ST " " Q-REC.
+      *> S4W: a WRITE of another record releases the single lock.
+           MOVE 3 TO P-KEY.
+           READ P-FILE WITH LOCK.
+           MOVE 3 TO Q-KEY. READ Q-FILE.
+           DISPLAY "S4W Q3=" Q-ST.
+           MOVE 5 TO P-KEY.
+           WRITE P-REC FROM "P5-WRITTEN".
+           DISPLAY "S4W WRI=" P-ST.
+           MOVE 3 TO Q-KEY. READ Q-FILE.
+           DISPLAY "S4W Q3=" Q-ST " " Q-REC.
            CLOSE P-FILE.
       *> S5: multiple locking, no phrase: kept.
            OPEN I-O M-FILE.

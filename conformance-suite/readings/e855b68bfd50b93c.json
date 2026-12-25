@@ -1,10 +1,15 @@
 {"rule-digest": "e855b68bfd50b93c",
  "parts": [
-  {"id": "equal", "text": "The value of literal-4 shall not be equal to the value of any occurrence of literal-2", "observable": "yes", "restricts": "yes"},
-  {"id": "range-other-class", "text": "when literal-2 is of a class other than alphanumeric or national, nor to any value in the range of literal-2 through literal-3", "observable": "yes", "restricts": "yes"},
+  {"id": "equal", "text": "The value of literal-4 shall not be equal to the value of literal-2: the only occurrence", "observable": "yes", "restricts": "yes"},
+  {"id": "equal-any", "text": "so it is for any occurrence of literal-2: a later value of the list", "observable": "yes", "restricts": "yes"},
+  {"id": "range-other-class", "text": "when literal-2 is of a class other than alphanumeric or national, nor to any value in the range of literal-2 through literal-3: a value between them", "observable": "yes", "restricts": "yes"},
+  {"id": "range-end", "text": "so it is for a value equal to an end of the range", "observable": "yes", "restricts": "yes"},
   {"id": "range-alphanumeric", "text": "when literal-2 is of class alphanumeric and the runtime collating sequence is known, nor to any value in the range", "observable": "yes", "restricts": "yes"},
-  {"id": "range-national", "text": "so it is when literal-2 is of class national", "observable": "yes", "restricts": "yes"}],
+  {"id": "range-national", "text": "so it is when literal-2 is of class national", "observable": "yes", "restricts": "yes"},
+  {"id": "unknown-sequence", "text": "b) when the runtime collating sequence is unknown (an alphabet defined by a locale), the restriction does not hold: the program is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_63_2-22", "test-digest": "46fc1b22b78c8bb1", "shows": ["equal-any"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_63_2-22-ok", "test-digest": "7495f8d65757479e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-false-in-numeric-range", "test-digest": "86aa2f1cc40e47c9", "shows": ["range-other-class"], "how": "read", "reader": "opus"},
   {"test": "c13n2-value-false-in-numeric-range-ok", "test-digest": "ae88abdda231a51b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-value-sr18-sr19-cd-legal-ws", "test-digest": "dbcb2f441acbd0c1", "shows": [], "how": "read", "reader": "opus"},
@@ -13,4 +18,7 @@
   {"test": "pb555-false-equals-value-ok", "test-digest": "ba06d57c829583ce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb555-false-in-collated-range", "test-digest": "515b1be35df89891", "shows": ["range-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb555-false-in-collated-range-ok", "test-digest": "58d817ffc5ac4f91", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "value-false-equals-lower-end-of-range", "test-digest": "c28c3eae93aa535a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-false-equals-upper-end-of-range", "test-digest": "dcb7a0116c6f5942", "shows": ["range-end"], "how": "read", "reader": "opus"},
+  {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value_range_in_a_locale_sequence", "test-digest": "47c70e80fe163aa8", "shows": ["unknown-sequence"], "how": "read", "reader": "opus"}]}

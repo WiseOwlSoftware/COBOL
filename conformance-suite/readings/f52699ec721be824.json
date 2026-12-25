@@ -1,7 +1,9 @@
 {"rule-digest": "f52699ec721be824",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "arg1", "text": "uppercase letters of argument-1 match as lowercase", "observable": "yes", "restricts": "no"},
+  {"id": "arg2", "text": "uppercase letters of argument-2 match as lowercase", "observable": "yes", "restricts": "no"},
+  {"id": "without", "text": "without ANYCASE uppercase and lowercase letters do not match", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "find_string", "test-digest": "005c19057ac52292", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "substitute", "test-digest": "7204eb9b6525c737", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "find_string", "test-digest": "005c19057ac52292", "shows": ["arg1", "arg2", "without"], "how": "read", "reader": "opus"},
+  {"test": "pb81_substitute_table_all", "test-digest": "23ebe21b61ae31b7", "shows": ["arg1", "arg2"], "how": "read", "reader": "opus"},
+  {"test": "substitute", "test-digest": "ac5bfac4ad714be6", "shows": ["arg1", "without"], "how": "read", "reader": "opus"}]}

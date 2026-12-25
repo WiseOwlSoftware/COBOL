@@ -6,4 +6,4 @@
  "pairs": [
   {"test": "1985-GR-VI_6_15_4-3", "test-digest": "cb45d202c9c667d5", "shows": ["select", "outside"], "how": "read", "reader": "opus"},
   {"test": "pb3491_go_to_depending_out_of_perform_range", "test-digest": "bc9f7a5011edfbe9", "shows": ["select", "outside"], "how": "read", "reader": "opus"},
-  {"test": "r85-go-to-depending-on-a-negative-value", "test-digest": "408561270a9cb2ac", "shows": ["negative"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-go-to-depending-on-a-negative-value", "test-digest": "7194fc41a3d3a583", "shows": ["negative"], "how": "read", "reader": "opus"}]}

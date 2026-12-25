@@ -1,5 +1,10 @@
 {"rule-digest": "dedbfd72b73f7005",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "sender-identifier", "text": "format 1: identifier-1 is the sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "sender-literal", "text": "format 1: literal-1 is the sending operand", "observable": "yes", "restricts": "no"},
+  {"id": "one-receiver", "text": "format 1: one identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "receivers", "text": "format 1: identifier-2 repeated", "observable": "yes", "restricts": "no"},
+  {"id": "corresponding", "text": "format 2: CORRESPONDING", "observable": "yes", "restricts": "no"},
+  {"id": "corr", "text": "format 2: CORR", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb421_move_general_formats", "test-digest": "db40513e3e612747", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb421_move_general_formats", "test-digest": "db40513e3e612747", "shows": ["sender-identifier", "sender-literal", "one-receiver", "receivers", "corresponding", "corr"], "how": "read", "reader": "opus"}]}

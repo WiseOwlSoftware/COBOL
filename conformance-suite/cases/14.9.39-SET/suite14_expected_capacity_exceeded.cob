@@ -12,7 +12,8 @@
       *> new capacity above 6, the expected maximum, sets the nonfatal
       *> EC-BOUND-SET, and the capacity is changed all the same
       *> (§2023:14.9.39.4 GR30, §2014:14.9.35.3 GR30): 9, 10 and again 9
-      *> raise it; 4 does not.
+      *> raise it; 4 does not, and 6, which is that maximum and does not
+      *> exceed it, does not.
       *> DOWN BY 100 gives the minimum, 2. The capacity seen inside the
       *> declarative is not shown, because no rule gives the order of the
       *> change and the condition.
@@ -61,4 +62,8 @@
            DISPLAY "S6=" FUNCTION EXCEPTION-STATUS.
            MOVE WS-CAP TO WS-CAP-E
            DISPLAY "C6=" WS-CAP-E.
+           SET WS-CAP TO 6.
+           DISPLAY "S7=" FUNCTION EXCEPTION-STATUS.
+           MOVE WS-CAP TO WS-CAP-E
+           DISPLAY "C7=" WS-CAP-E.
            STOP RUN.

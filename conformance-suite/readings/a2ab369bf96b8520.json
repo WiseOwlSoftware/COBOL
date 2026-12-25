@@ -1,5 +1,7 @@
 {"rule-digest": "a2ab369bf96b8520",
  "parts": [
-  {"id": "rule", "text": "without a segment-number the number is 0: the section is fixed", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "without a segment-number the number is 0: the section is fixed", "observable": "yes", "restricts": "no"},
+  {"id": "after-numbered", "text": "also where the section before it has a segment-number, which is not taken over", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-XVI_3_2_3-2", "test-digest": "d6be4e327cb4f398", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-XVI_3_2_3-2", "test-digest": "d6be4e327cb4f398", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb5084_independent_segment_initial_state_85", "test-digest": "64a8b6a33c386d2b", "shows": [], "how": "read", "reader": "opus"}]}

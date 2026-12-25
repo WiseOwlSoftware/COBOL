@@ -1,8 +1,11 @@
 {"rule-digest": "be1e550183ebc5c0",
  "parts": [
   {"id": "last", "text": "the last program needs no end program header", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "every other one must have it", "observable": "yes", "restricts": "yes"}],
+  {"id": "others", "text": "every other one must have it", "observable": "yes", "restricts": "yes"},
+  {"id": "middle", "text": "all ... except for the last: a program after the first and before the last must have it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_2_3_3-2-control-85", "test-digest": "75a680472fee891d", "shows": ["last"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_2_3_3-2-middle-program-85", "test-digest": "0098655e4847dc44", "shows": ["middle"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_2_3_3-2-middle-program-control-85", "test-digest": "0806eca289715feb", "shows": ["last"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_2_3_3-2-no-end-header-85", "test-digest": "4aa18bac62d32a4b", "shows": ["others"], "how": "read", "reader": "opus"},
   {"test": "g85_f05_01", "test-digest": "b735f485c37ad939", "shows": ["last"], "how": "read", "reader": "opus"}]}

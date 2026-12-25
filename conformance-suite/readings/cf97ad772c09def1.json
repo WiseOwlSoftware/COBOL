@@ -2,8 +2,12 @@
  "parts": [
   {"id": "format1", "text": "format 1 with ASCENDING, DESCENDING and INDEXED", "observable": "yes", "restricts": "no"},
   {"id": "format2", "text": "format 2 with the same phrases", "observable": "yes", "restricts": "no"},
+  {"id": "format2-bare", "text": "format 2 without a KEY phrase and without INDEXED", "observable": "yes", "restricts": "no"},
+  {"id": "format2-times", "text": "format 2 without the optional word TIMES", "observable": "yes", "restricts": "no"},
   {"id": "integer", "text": "an integer follows OCCURS", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-FMT-VI_5_8_2", "test-digest": "4790b07691333660", "shows": ["format1"], "how": "read", "reader": "opus"},
-  {"test": "pb7029-occurs-clause-forms-85", "test-digest": "8ddc28f944367c5c", "shows": ["format2"], "how": "read", "reader": "opus"},
+  {"test": "1985-FMT-VI_5_8_2", "test-digest": "4790b07691333660", "shows": ["format1", "format2"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-over-depending-table-control", "test-digest": "5e29c865bc62725e", "shows": ["format2-bare", "format2-times"], "how": "read", "reader": "opus"},
+  {"test": "g85_f07_06", "test-digest": "e0bc90db0c0b8a4b", "shows": ["format2-bare"], "how": "read", "reader": "opus"},
+  {"test": "pb7029-occurs-clause-forms-85", "test-digest": "8ddc28f944367c5c", "shows": ["format1", "format2"], "how": "read", "reader": "opus"},
   {"test": "pb7773-occurs-integer-due-85", "test-digest": "561dd7bcfd5731a5", "shows": ["integer"], "how": "read", "reader": "opus"}]}

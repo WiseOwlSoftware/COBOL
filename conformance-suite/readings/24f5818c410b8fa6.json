@@ -1,7 +1,14 @@
 {"rule-digest": "24f5818c410b8fa6",
  "parts": [
   {"id": "literal-1", "text": "Neither literal-1", "observable": "yes", "restricts": "yes"},
-  {"id": "expression", "text": "nor any of the literals in arithmetic-expression-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "expression", "text": "nor any of the literals in arithmetic-expression-1", "observable": "yes", "restricts": "yes"},
+  {"id": "later-literal", "text": "a literal of the expression after the first shall be no figurative constant either", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-13_9_2-6-legal", "test-digest": "2ac35724eeb636e2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "const-figurative-arithmetic-operand", "test-digest": "4846a34ceb9e064c", "shows": ["expression"], "how": "read", "reader": "opus"},
-  {"test": "constant-figurative", "test-digest": "c3093bc35dbef1aa", "shows": ["literal-1"], "how": "read", "reader": "opus"}]}
+  {"test": "const-figurative-arithmetic-operand-ok", "test-digest": "89a4d273453ef86c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-expression-later-operand-figurative", "test-digest": "3612188e672699f6", "shows": ["later-literal"], "how": "read", "reader": "opus"},
+  {"test": "constant-expression-later-operand-ok", "test-digest": "504a1e08b422e1ab", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-figurative", "test-digest": "c3093bc35dbef1aa", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "constant-figurative-ok", "test-digest": "fe7dc4ddb1def123", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant_literal_expression_and_duplicate", "test-digest": "1ef53f11a96d12e9", "shows": [], "how": "read", "reader": "opus"}]}

@@ -1,5 +1,13 @@
 {"rule-digest": "5ffb02e3ed3cee01",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "dynamic-table", "text": "a group with a dynamic-capacity table is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "prototype", "text": "outside the restriction: a variable-length group is accepted in the prototype format", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "s14-call-variable-length-group", "test-digest": "8bdc55033b562c8c", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-14_9_4_2-12-2", "test-digest": "1bde29314280db21", "shows": ["dynamic-table"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-14_9_4_2-12-2-ok", "test-digest": "d883e2e5f951819f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_4_3-12", "test-digest": "3ddca86c0265e471", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "call_with_compatible_variable_length_groups", "test-digest": "bd67eb381129ad76", "shows": ["prototype"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-variable-length-group", "test-digest": "8bdc55033b562c8c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-variable-length-group-ok", "test-digest": "62ae50a001409777", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite14_call_operands_fixed_length", "test-digest": "3526ec05dae27386", "shows": [], "how": "read", "reader": "opus"}]}

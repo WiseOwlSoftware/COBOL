@@ -1,8 +1,9 @@
 {"rule-digest": "6daec1890357f5be",
  "parts": [
   {"id": "anum", "text": "alphanumeric format and data arguments are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "nat", "text": "national format and data arguments are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "t-num", "text": "the function is of type numeric", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the numeric time of argument-2 as argument-1 describes it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": ["anum", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["anum", "nat", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb65_wide_values", "test-digest": "c067dcd4137866aa", "shows": ["anum", "t-num", "value"], "how": "read", "reader": "opus"},
+  {"test": "table_national_functions_from_2014", "test-digest": "c78ff52c15131633", "shows": ["anum", "nat", "value"], "how": "read", "reader": "opus"}]}

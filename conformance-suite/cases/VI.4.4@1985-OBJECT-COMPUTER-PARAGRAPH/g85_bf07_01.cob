@@ -5,24 +5,28 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
-      *> §1985:VI.4.4.4 GR6 - no PROGRAM COLLATING SEQUENCE clause, so
-      *> the program collating sequence is the native one: "If the
-      *> PROGRAM COLLATING SEQUENCE clause is not specified, the program
-      *> collating sequence is the native collating sequence."
-      *> The OBJECT-COMPUTER paragraph is written, with no clause.
-      *> The native sequence is the implementor's: WiseOwl documents it
-      *> as code-unit order (docs/CONFORMANCE.md DOC-A.1-8).
-      *> REL legs (§1985:VI.4.4.4 GR7a, the program sequence decides a
-      *> nonnumeric relation condition): "a"(X61) > "B"(X42) and
-      *> "0"(X30) < "A"(X41) are TRUE in code-unit order (both FALSE in
-      *> EBCDIC, so a non-native default fails them).
-      *> SORT legs (§1985:VI.4.4.4 GR8, §1985:XI.4.4.4 GR5b): SORT with
-      *> no COLLATING SEQUENCE phrase takes the program sequence, here
-      *> native: keys "a" "B" "0" return 0 B a. The second SORT names
-      *> ALPHABET NAT IS NATIVE (§1985:VI.4.5.4 GR4b) in its phrase
-      *> (§1985:XI.4.4.4 GR5a); the two orders must agree whatever the
-      *> native sequence is, so S1 = S2 fails if the default is not
-      *> the native sequence.
+      *> §1985:VI.4.4.4 GR6: "If the PROGRAM COLLATING SEQUENCE clause
+      *> is not specified, the program collating sequence is the native
+      *> collating sequence."
+      *> G85BF0701 has the OBJECT-COMPUTER paragraph without the clause.
+      *> G85BF07N names it with NAT, the "native collating sequence"
+      *> (§1985:VI.4.5.4 GR4b). Which characters come first is the
+      *> implementor's, so no order is shown, only that the two programs
+      *> agree.
+      *> RELATIONS (GR7a): each program evaluates the same six relations
+      *> and notes T or F. In a sequence by culture a < B, b > A and
+      *> a < Z; ASCII has the first and the third the other way, EBCDIC
+      *> the second. The other relations tell a digit from a letter and
+      *> the two cases of a letter.
+      *> SORT (GR8, §1985:XI.4.4.4 GR5): a SORT without the COLLATING
+      *> SEQUENCE phrase orders its keys by the program collating
+      *> sequence, one with the phrase by NAT; the two orders agree.
+      *> Fails if the default is another sequence than the native one:
+      *> one that orders letters by culture or without regard to case.
+      *> Not cleared: the lint refuses each relation and sort by the
+      *> native sequence, and does not see that only their agreement
+      *> with NAT is shown. w85_pb7024_native_sequence_figuratives has
+      *> the ends of the sequence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF0701.
        ENVIRONMENT DIVISION.
@@ -40,41 +44,56 @@
        01  SREC.
            05  SKEY PIC X.
        WORKING-STORAGE SECTION.
-       01  RESULT-LINE PIC X(3) VALUE SPACES.
+       01  LETTERS.
+           05  C-LOW-A PIC X VALUE "a".
+           05  C-LOW-B PIC X VALUE "b".
+           05  C-UP-A PIC X VALUE "A".
+           05  C-UP-B PIC X VALUE "B".
+           05  C-UP-Z PIC X VALUE "Z".
+           05  C-ZERO PIC X VALUE "0".
+       01  R1 PIC X(6) VALUE ALL "F".
+       01  R2 PIC X(6) VALUE SPACES.
+       01  RESULT-LINE PIC X(6) VALUE SPACES.
+       01  FIRST-LINE PIC X(6) VALUE SPACES.
        01  IX PIC 9 VALUE 0.
        01  EOF-FLAG PIC X VALUE "N".
-       01  C-LOW-A PIC X VALUE "a".
-       01  C-UP-A PIC X VALUE "A".
-       01  C-UP-B PIC X VALUE "B".
-       01  C-ZERO PIC X VALUE "0".
        PROCEDURE DIVISION.
        MAIN-SEC SECTION.
        MAIN-PARA.
-           IF C-LOW-A > C-UP-B
-               DISPLAY "REL1=T"
-           ELSE
-               DISPLAY "REL1=F".
-           IF C-ZERO < C-UP-A
-               DISPLAY "REL2=T"
-           ELSE
-               DISPLAY "REL2=F".
+           IF C-LOW-A > C-UP-B MOVE "T" TO R1 (1:1).
+           IF C-LOW-B > C-UP-A MOVE "T" TO R1 (2:1).
+           IF C-LOW-A > C-UP-Z MOVE "T" TO R1 (3:1).
+           IF C-ZERO < C-UP-A MOVE "T" TO R1 (4:1).
+           IF C-LOW-A > C-UP-A MOVE "T" TO R1 (5:1).
+           IF C-LOW-A = C-UP-A MOVE "T" TO R1 (6:1).
+           CALL "G85BF07N" USING LETTERS R2.
+           IF R1 = R2 DISPLAY "RELATIONS SAME"
+           ELSE DISPLAY "RELATIONS DIFFER".
            SORT SFILE ON ASCENDING KEY SKEY
                INPUT PROCEDURE IS IN-PROC
                OUTPUT PROCEDURE IS OUT-PROC.
-           DISPLAY "S1=" RESULT-LINE.
+           MOVE RESULT-LINE TO FIRST-LINE.
+           IF IX = 6 DISPLAY "SIX RETURNED".
            SORT SFILE ON ASCENDING KEY SKEY
                COLLATING SEQUENCE IS NAT
                INPUT PROCEDURE IS IN-PROC
                OUTPUT PROCEDURE IS OUT-PROC.
-           DISPLAY "S2=" RESULT-LINE.
+           IF RESULT-LINE = FIRST-LINE DISPLAY "SORT SAME"
+           ELSE DISPLAY "SORT DIFFERS".
            STOP RUN.
        IN-PROC SECTION.
        IN-PARA.
-           MOVE "a" TO SKEY.
+           MOVE C-LOW-A TO SKEY.
            RELEASE SREC.
-           MOVE "B" TO SKEY.
+           MOVE C-UP-B TO SKEY.
            RELEASE SREC.
-           MOVE "0" TO SKEY.
+           MOVE C-ZERO TO SKEY.
+           RELEASE SREC.
+           MOVE C-LOW-B TO SKEY.
+           RELEASE SREC.
+           MOVE C-UP-Z TO SKEY.
+           RELEASE SREC.
+           MOVE C-UP-A TO SKEY.
            RELEASE SREC.
        OUT-PROC SECTION.
        OUT-PARA.
@@ -90,3 +109,33 @@
                MOVE SKEY TO RESULT-LINE (IX:1).
        OUT-EXIT.
            EXIT.
+       END PROGRAM G85BF0701.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. G85BF07N.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       OBJECT-COMPUTER. SUITE-COMPUTER
+           PROGRAM COLLATING SEQUENCE IS NAT.
+       SPECIAL-NAMES.
+           ALPHABET NAT IS NATIVE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01  LETTERS.
+           05  C-LOW-A PIC X.
+           05  C-LOW-B PIC X.
+           05  C-UP-A PIC X.
+           05  C-UP-B PIC X.
+           05  C-UP-Z PIC X.
+           05  C-ZERO PIC X.
+       01  R2 PIC X(6).
+       PROCEDURE DIVISION USING LETTERS R2.
+       SUB-PARA.
+           MOVE ALL "F" TO R2.
+           IF C-LOW-A > C-UP-B MOVE "T" TO R2 (1:1).
+           IF C-LOW-B > C-UP-A MOVE "T" TO R2 (2:1).
+           IF C-LOW-A > C-UP-Z MOVE "T" TO R2 (3:1).
+           IF C-ZERO < C-UP-A MOVE "T" TO R2 (4:1).
+           IF C-LOW-A > C-UP-A MOVE "T" TO R2 (5:1).
+           IF C-LOW-A = C-UP-A MOVE "T" TO R2 (6:1).
+           EXIT PROGRAM.
+       END PROGRAM G85BF07N.

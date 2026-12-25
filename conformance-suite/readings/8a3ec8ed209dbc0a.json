@@ -1,10 +1,13 @@
 {"rule-digest": "8a3ec8ed209dbc0a",
  "parts": [
-  {"id": "before", "text": "a space may precede a separator", "observable": "yes", "restricts": "no"},
+  {"id": "before", "text": "a space may precede a separator: comma, semicolon, period, parenthesis", "observable": "yes", "restricts": "no"},
   {"id": "closing", "text": "a space before a closing quotation mark is part of the literal", "observable": "yes", "restricts": "no"},
   {"id": "format", "text": "except as the reference format rules say", "observable": "no", "restricts": "no", "clause": "§1985:IV.4.2.1", "quote": "As specified by reference format rules"},
-  {"id": "pseudo", "text": "the opening pseudo-text delimiter must have a space before it", "observable": "yes", "restricts": "yes"}],
+  {"id": "pseudo", "text": "the opening pseudo-text delimiter must have a space before it", "observable": "yes", "restricts": "yes"},
+  {"id": "before-colon-pseudo", "text": "a space may precede the colon and the closing pseudo-text delimiter", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IV_4_2_1-8", "test-digest": "8266025f745cb101", "shows": ["before"], "how": "read", "reader": "opus"},
   {"test": "g85_f03_01", "test-digest": "8e8f78f523ea69fe", "shows": ["before", "closing"], "how": "read", "reader": "opus"},
-  {"test": "opening-pseudo-text-delimiter-without-a-space-85", "test-digest": "0edadaf0838f2a12", "shows": ["pseudo"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c17_separator_spaces", "test-digest": "0f4dddadc450eec2", "shows": ["before-colon-pseudo"], "how": "read", "reader": "opus"},
+  {"test": "opening-pseudo-text-delimiter-without-a-space-85", "test-digest": "0edadaf0838f2a12", "shows": ["pseudo"], "how": "read", "reader": "opus"},
+  {"test": "opening-pseudo-text-delimiter-without-a-space-85-control", "test-digest": "8848d8725e2550e2", "shows": [], "how": "read", "reader": "opus"}]}

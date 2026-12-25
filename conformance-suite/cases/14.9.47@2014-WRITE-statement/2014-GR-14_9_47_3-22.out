@@ -1,3 +1,4 @@
-NOLINAGE=/AAA^BBB///CCC/                         
+NO LINAGE=A^BC^D
 LC=1
-LINAGE=/AAA////BBB/                            
+LC=1
+LINAGE=A////BC/////D

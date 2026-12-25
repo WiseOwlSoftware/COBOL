@@ -1,5 +1,7 @@
 {"rule-digest": "c7bf016b7d89ec5a",
  "parts": [
-  {"id": "no-io", "text": "no input-output statement refers to the file between INITIATE and TERMINATE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.3.3.4", "quote": "no input-output statement may be executed which references that report file"}],
+  {"id": "no-io", "text": "no input-output statement refers to the file between INITIATE and TERMINATE", "observable": "yes", "restricts": "yes", "distinguishable": "no", "clause": "§1985:XIII.3.3.4", "quote": "no input-output statement may be executed which references that report file"},
+  {"id": "after", "text": "after TERMINATE an input-output statement may refer to the file again", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_3_4-2", "test-digest": "bd1b411d83d17961", "shows": ["no-io"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_3_4-2", "test-digest": "bd1b411d83d17961", "shows": ["no-io"], "how": "read", "reader": "opus"},
+  {"test": "pb7034_report_files_open_close_use_85", "test-digest": "1bf0914b138e93e8", "shows": ["after"], "how": "read", "reader": "opus"}]}

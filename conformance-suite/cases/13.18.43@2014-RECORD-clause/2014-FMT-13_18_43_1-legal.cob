@@ -29,8 +29,8 @@
            MOVE "ABCDEFGHIJ" TO R.
            WRITE R.
            CLOSE F.
-           MOVE SPACES TO R.
            OPEN INPUT F.
+           MOVE SPACES TO R.
            READ F.
            DISPLAY R.
            CLOSE F.

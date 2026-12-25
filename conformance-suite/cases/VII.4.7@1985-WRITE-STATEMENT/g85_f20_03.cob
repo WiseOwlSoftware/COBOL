@@ -39,7 +39,6 @@
        01 ST PIC XX.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           MOVE "XXXX" TO F-REC
            WRITE F-REC
            DISPLAY "NOTOPEN-WRITE=" ST
            OPEN OUTPUT F

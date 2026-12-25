@@ -1,7 +1,11 @@
 {"rule-digest": "fc1cc1a53249e572",
  "parts": [
-  {"id": "omit", "text": "SPECIAL-NAMES without a clause is accepted with one period", "observable": "yes", "restricts": "no"}],
+  {"id": "omit", "text": "SPECIAL-NAMES without a clause is accepted with one period", "observable": "yes", "restricts": "no"},
+  {"id": "both", "text": "no clause: both separator periods written are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "with-clause", "text": "a clause is specified: no separator period may be omitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-12_2_6_2-27", "test-digest": "cabbc93018f48ec0", "shows": ["omit"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1090_empty_special_names_two_periods", "test-digest": "907c1850f20fb682", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-12_2_6_2-27", "test-digest": "cabbc93018f48ec0", "shows": ["omit"], "how": "read", "reader": "opus"},
+  {"test": "pb1090_empty_special_names_two_periods", "test-digest": "907c1850f20fb682", "shows": ["both"], "how": "read", "reader": "opus"},
+  {"test": "pb2727-special-names-period-missing", "test-digest": "6d366afcafe1cd83", "shows": ["with-clause"], "how": "read", "reader": "opus"},
+  {"test": "pb2727-special-names-period-missing-control", "test-digest": "38f8d9dbed0cf92d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5170_lone_second_period_2002", "test-digest": "85cf97f452351d55", "shows": ["both"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_27_3-2
       *> rules: [2002-GR-14.8.27.3-2, 2014-GR-14.9.27.3-2,
-      *>    2014-GR-14.9.27.3-6]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.27.3-6, 2002-GR-14.8.27.3-6,
+      *>    2002-FMT-14.8.27.1, 2014-FMT-14.9.27.1, FMT-14.9.28.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.27.3 GR2 (PERFORM statement). An output test: the

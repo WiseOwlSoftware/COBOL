@@ -1,5 +1,8 @@
 {"rule-digest": "4eb546cca296ecf0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "sum", "text": "the operands before TO are added into a temporary data item", "observable": "yes", "restricts": "no"},
+  {"id": "each-receiver", "text": "that value is added to each identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "left-to-right", "text": "in the left-to-right order in which identifier-2 is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf14_03", "test-digest": "70ea665c4d35ca98", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf14_03", "test-digest": "70ea665c4d35ca98", "shows": ["sum", "each-receiver"], "how": "read", "reader": "opus"},
+  {"test": "l1c04_arith_multiple_receivers", "test-digest": "6c878fc13389e410", "shows": ["each-receiver", "left-to-right"], "how": "read", "reader": "opus"}]}

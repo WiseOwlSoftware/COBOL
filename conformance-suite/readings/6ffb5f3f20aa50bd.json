@@ -3,8 +3,10 @@
   {"id": "close", "text": "an implicit CLOSE is executed for an open internal file", "observable": "yes", "restricts": "no"},
   {"id": "use", "text": "the USE procedures of these files are not executed", "observable": "yes", "restricts": "no"},
   {"id": "each", "text": "for each of several open files", "observable": "yes", "restricts": "no"},
-  {"id": "implicit", "text": "the same on an implicit CANCEL", "observable": "yes", "restricts": "no"}],
+  {"id": "implicit", "text": "the same on an implicit CANCEL", "observable": "yes", "restricts": "no"},
+  {"id": "external", "text": "a file associated with an external file connector is not closed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "cancel-executes-no-use-procedure-of-a-file-85", "test-digest": "344d6c4ae2fe308d", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "cancel-leaves-a-file-of-an-external-connector-open-85", "test-digest": "5547fdcc9ba1a4f3", "shows": ["external"], "how": "read", "reader": "opus"},
   {"test": "g85_f02_08", "test-digest": "9f14aeae7ea18357", "shows": ["close", "use", "each"], "how": "read", "reader": "opus"},
-  {"test": "g85_f02_09", "test-digest": "3ded7a6d78858c63", "shows": ["close", "implicit"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f02_09", "test-digest": "47c42c33a86a86cd", "shows": ["close", "implicit"], "how": "read", "reader": "opus"}]}

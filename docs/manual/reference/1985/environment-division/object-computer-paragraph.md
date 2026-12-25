@@ -171,11 +171,13 @@ Z COLLATES BEFORE 1
 ## Proven by
 
 <!-- generated:proven-by -->
-39 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb3428_memory_size_modules_85`
+- `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb4919_memory_without_size_85`
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5920-object-computer-literal-name`
 - `conformance-suite/cases/12.3.6-OBJECT-COMPUTER/pb5985-object-computer-reserved-word-name`
+- `conformance-suite/cases/14.9.11-DISPLAY/ca3_figurative_display_pcs`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/1985-GR-VI_4_3_1-p1`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5795-computer-name-is-implementor-name-85`
 - `conformance-suite/cases/VI.4.3@1985-SOURCE-COMPUTER-PARAGRAPH/pb5884-computer-name-is-assign-or-delimiter-name-85`
@@ -202,6 +204,8 @@ Z COLLATES BEFORE 1
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_native_sequence_figuratives`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7024_program_collating_sequence`
 - `conformance-suite/cases/VI.4.4@1985-OBJECT-COMPUTER-PARAGRAPH/w85_pb7151_computer_name_placeholder`
+- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/w85_ca3_figurative_display_pcs`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/g85_bf07_03`
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-FMT-XVI_2_2_2`
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-XVI_2_2_4-2`
 - `conformance-suite/cases/XVI.2.2@1985-OBJECT-COMPUTER-PARAGRAPH/1985-GR-XVI_2_2_4-3`

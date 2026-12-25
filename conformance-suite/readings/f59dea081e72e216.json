@@ -1,5 +1,16 @@
 {"rule-digest": "f59dea081e72e216",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "record-name", "text": "record-name-1 shall be the name of a logical record, not of an item of it", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-merge", "text": "the record shall be one of a sort-merge file description entry", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "record-name-1 may be qualified", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "release-subordinate-item-of-sort-record", "test-digest": "d695fad96495c9a5", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_8_30_2-1", "test-digest": "026623037c09d680", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "l1_release_from_sender_available", "test-digest": "cc41ef7909408f53", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb347_record_name_identity", "test-digest": "a6f503fd9c14be42", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "pb7033_release_return_paths_85", "test-digest": "f5dd9b63b187913e", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "pb7684_release_global_sort_record_contained", "test-digest": "460a81195fc0e150", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7684_release_global_sort_record_contained_2002", "test-digest": "51aa40d490d09adb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "release-record-of-an-fd-file", "test-digest": "09c0050b33f3f6c1", "shows": ["sort-merge"], "how": "read", "reader": "opus"},
+  {"test": "release-record-of-an-fd-file-control", "test-digest": "4007668cf3fb5b44", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "release-subordinate-item-of-sort-record", "test-digest": "d695fad96495c9a5", "shows": ["record-name"], "how": "read", "reader": "opus"},
+  {"test": "release-subordinate-item-of-sort-record-control", "test-digest": "b17a929c1ea23b4f", "shows": [], "how": "read", "reader": "opus"}]}

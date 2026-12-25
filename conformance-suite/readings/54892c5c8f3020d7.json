@@ -1,9 +1,10 @@
 {"rule-digest": "54892c5c8f3020d7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "null", "text": "NULL is a predefined address that a data item of class pointer takes and is compared with", "observable": "yes", "restricts": "no"},
+  {"id": "distinct", "text": "the address NULL is not the address of a data item, a program or a function", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_4_2_10-p1", "test-digest": "5323b05250f2f5c6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-8_4_2_10_2-1", "test-digest": "5793f31786121dbb", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "ec_program_ptr_null", "test-digest": "b4796883abdbcc49", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_4_2_10-p1", "test-digest": "5323b05250f2f5c6", "shows": ["null"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_2_10_2-1", "test-digest": "5793f31786121dbb", "shows": ["null", "distinct"], "how": "read", "reader": "opus"},
+  {"test": "ec_program_ptr_null", "test-digest": "b4796883abdbcc49", "shows": ["null"], "how": "read", "reader": "opus"},
+  {"test": "pb452_function_address_runtime", "test-digest": "42fec5bab09ad17f", "shows": ["null"], "how": "read", "reader": "opus"},
+  {"test": "program_pointer", "test-digest": "279307545a1476e3", "shows": ["null", "distinct"], "how": "read", "reader": "opus"}]}

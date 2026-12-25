@@ -7,6 +7,8 @@
  "pairs": [
   {"test": "2002-GR-9_1_12_4-3", "test-digest": "1b3e813b69e2b860", "shows": ["absent-record"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_12_4-3-2", "test-digest": "a60be8485c62ea66", "shows": ["absent-file", "length", "sequential"], "how": "read", "reader": "opus"},
+  {"test": "g2_read_selection_fpi", "test-digest": "59edc3d92a462764", "shows": ["absent-record"], "how": "read", "reader": "opus"},
   {"test": "pb344_use_mode_invalid_key_2023", "test-digest": "dd8fa4aa1a627692", "shows": ["absent-file"], "how": "read", "reader": "opus"},
+  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["absent-file", "sequential"], "how": "read", "reader": "opus"},
   {"test": "pb357_start_length_not_integer", "test-digest": "0e1dafdd22cb7522", "shows": ["length"], "how": "read", "reader": "opus"},
-  {"test": "pb4597_relative_key_zero_23", "test-digest": "b32a718e6da9c9bd", "shows": ["absent-record"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4597_relative_key_zero_23", "test-digest": "b32a718e6da9c9bd", "shows": [], "how": "read", "reader": "opus"}]}

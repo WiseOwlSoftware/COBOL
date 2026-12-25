@@ -1,21 +1,26 @@
       *>--- conformance-case
       *> id: 2014-SR-8_3_1_2_1_2-1-2
-      *> rules: [2014-SR-8.3.1.2.1.2-1]
+      *> rules: [2014-SR-8.3.1.2.1.2-1, SR-8.3.3.2.3-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-8_3_1_2_1_2-1-legal-2
       *>---
-      *> §2014:8.3.1.2.1.2 SR1 (Alphanumeric literals). A refusal: the
-      *> rule forbids line 7 of the program below, and WiseOwl refuses
-      *> it at 2014 with COBOL0814 there; a compiler that accepts it
-      *> fails. Placed from written and run by inventory-2014 r5 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.3.1.2.1.2 SR1 (§2023:8.3.3.2.3 SR1), under ALL
+      *> FORMATS: "The length of an alphanumeric literal, excluding the
+      *> separators that delimit the literal, shall be less than or
+      *> equal to 8,191 alphanumeric character positions." Two
+      *> hexadecimal digits are one position (SR6 leaves the number to
+      *> the implementor).
+      *> The marked statement has a hexadecimal literal of 16,384
+      *> digits, 8,192 positions; its control has 8,191.
+      *> Fails if the limit is kept for format 1 only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S6H1.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC X(8192).
        PROCEDURE DIVISION.
-           MOVE X"414141414141414141414141414141414141414141414141414141
+<<         MOVE X"414141414141414141414141414141414141414141414141414141
       -    "414141414141414141414141414141414141414141414141414141414141
       -    "414141414141414141414141414141414141414141414141414141414141
       -    "414141414141414141414141414141414141414141414141414141414141
@@ -290,5 +295,7 @@
       -    "414141414141414141414141414141414141414141414141414141414141
       -    "4141414141"
            TO W
-           DISPLAY "[" W(8191:1) "]"
+           IF W(8191:1) = X"41" AND W(8192:1) = SPACE
+               DISPLAY "8191 POSITIONS"
+           END-IF
            STOP RUN.

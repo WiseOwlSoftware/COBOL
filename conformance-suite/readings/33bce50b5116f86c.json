@@ -1,10 +1,11 @@
 {"rule-digest": "33bce50b5116f86c",
  "parts": [
   {"id": "prime", "text": "the key does not begin where the prime key begins", "observable": "yes", "restricts": "yes"},
-  {"id": "alternate", "text": "the key does not begin where another alternate key begins", "observable": "yes", "restricts": "yes"}],
+  {"id": "alternate", "text": "the key does not begin where another alternate key begins", "observable": "yes", "restricts": "yes"},
+  {"id": "other-start", "text": "a key that shares positions with another key but begins elsewhere is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IX_2_5_3-4", "test-digest": "5cf6854d6db287d0", "shows": ["prime"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-IX_2_5_3-4-control", "test-digest": "e522afd99dd6f9cc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-alternate-key-on-another-alternate-key", "test-digest": "a9bc4c0a9c5b847b", "shows": ["alternate"], "how": "read", "reader": "opus"},
-  {"test": "r85-alternate-key-on-another-alternate-key-control", "test-digest": "2851a787f8a13c7d", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "r85-alternate-key-on-another-alternate-key-control", "test-digest": "881a8389d0184ffc", "shows": ["other-start"], "how": "read", "reader": "opus"}]}

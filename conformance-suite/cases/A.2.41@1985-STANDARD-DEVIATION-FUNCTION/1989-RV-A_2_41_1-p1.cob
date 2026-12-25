@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: 1989-RV-A_2_41_1-p1
-      *> rules: [1989-RV-A.2.41.1-p1]
+      *> rules: [1989-RV-A.2.41.1-p1, 1989-RV-A.2.41.4-1, 1989-RV-A.2.41.4-2]
       *> accept: [85, 2002]
       *> requires: [intrinsic-function-module]
       *> source-format: fixed
@@ -11,6 +11,7 @@
       *> requires. Placed from written and run by the PB5453 reader of
       *> lineage-reads-1985/s-21.json by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> The value is an approximation, so the result is rounded.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S21SDEV.
        DATA DIVISION.
@@ -24,11 +25,11 @@
        01 E PIC 9 VALUE 0.
        PROCEDURE DIVISION.
        P-1.
-           COMPUTE R =
+           COMPUTE R ROUNDED =
                FUNCTION STANDARD-DEVIATION(2 4 4 4 5 5 7 9).
            IF NOT (R = 2)
                DISPLAY "BAD SD1" MOVE 1 TO E.
-           COMPUTE R = FUNCTION STANDARD-DEVIATION(1 2).
+           COMPUTE R ROUNDED = FUNCTION STANDARD-DEVIATION(1 2).
            IF NOT (R = 0.5)
                DISPLAY "BAD SD2" MOVE 1 TO E.
            COMPUTE W = FUNCTION STANDARD-DEVIATION(1 3) + 0.

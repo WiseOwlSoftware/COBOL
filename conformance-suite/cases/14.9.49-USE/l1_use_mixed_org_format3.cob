@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: l1_use_mixed_org_format3
 *> rules: [SR-14.9.49.3-5, 2014-SR-14.9.45.2-5, 2014-FMT-14.9.45.1,
-*>    FMT-14.9.49.2, 2002-FMT-14.8.45.1]
+*>    FMT-14.9.49.2, 2002-FMT-14.8.45.1, 2002-SR-14.8.45.2-5]
 *> accept: {from: 2002}
 *> requires: [A.4.12]
 *> source-format: free
@@ -55,6 +55,8 @@
       *>    the "implicitly referenced" half of SR5's subject: F3 and F4 are named nowhere in
       *>    any USE statement, and SR5 still requires them to be served despite differing in
       *>    organization and access.
+      *>  · AFTER is not underlined in Format 3 (§2023:14.9.49.2), so it is an optional word: the
+      *>    declarative of arm 4 leaves it out, the one of arm 3 has it.
       *>  · Control returns by §2023:14.9.33.4 GR2a (RESUME AT NEXT STATEMENT) in every leg, so the
       *>    DISPLAY after each CLOSE reports the status that CLOSE left.
        >>TURN EC-I-O CHECKING ON
@@ -112,7 +114,7 @@
       *> ARM 4 — Format 3 IMPLICIT: a bare exception-name-1, naming no file, serving a
       *> SEQUENTIAL file and an INDEXED / ACCESS DYNAMIC file at once (§2023:14.9.49.4 GR3f).
        F3-IMPL-SECT SECTION.
-           USE AFTER EXCEPTION CONDITION EC-I-O.
+           USE EXCEPTION CONDITION EC-I-O.
        F3-IMPL-PARA.
            DISPLAY "FORMAT3-IMPLICIT-USE-FIRED"
            RESUME AT NEXT STATEMENT.

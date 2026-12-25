@@ -1,5 +1,9 @@
 {"rule-digest": "4101d78fcdcfb969",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "state", "text": "after OPEN INPUT the file is in the input mode", "observable": "yes", "restricts": "no"},
+  {"id": "until", "text": "the CLOSE without REEL or UNIT ends it", "observable": "yes", "restricts": "no"},
+  {"id": "reel", "text": "a CLOSE with REEL does not", "observable": "yes", "restricts": "no"},
+  {"id": "unit", "text": "a CLOSE with UNIT does not", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-III_2-p136-use-85", "test-digest": "ae179fe4b06cd707", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-III_2-p136-use-85", "test-digest": "ae179fe4b06cd707", "shows": ["state", "until", "reel"], "how": "read", "reader": "opus"},
+  {"test": "pb140_close_status-use-85", "test-digest": "a2e75c8ecc772557", "shows": ["state", "until", "unit"], "how": "read", "reader": "opus"}]}

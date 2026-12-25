@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: e85-global-names-of-the-outermost-program
       *> rules: [1985-GR-X.1.3.6-2, 1985-GR-X.1.3.7-2,
-      *>    1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-3]
+      *>    1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-3, 1985-GR-X.1.3.8-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

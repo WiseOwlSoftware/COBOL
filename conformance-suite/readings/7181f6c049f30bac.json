@@ -6,5 +6,6 @@
   {"id": "first", "text": "When the adjective FIRST is specified, the leftmost occurrence of literal-1 matched is replaced by literal-3", "observable": "yes", "restricts": "no"},
   {"id": "first-each", "text": "This rule applies to each successive specification of the FIRST phrase regardless of the value of literal-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-16", "test-digest": "5903da48796fdbad", "shows": ["characters", "all", "leading", "first", "first-each"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["leading"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-14_8_21_3-16", "test-digest": "feb46846bfd210c7", "shows": ["characters", "all", "leading", "first", "first-each"], "how": "read", "reader": "opus"},
+  {"test": "pb1124_inspect_leading_anchor_at_first_eligible_cycle", "test-digest": "f62be767e41ee8d6", "shows": ["leading"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb8184_inspect_signed_national_characters", "test-digest": "c2129226a7d6dc5f", "shows": ["all"], "how": "read", "reader": "opus"}]}

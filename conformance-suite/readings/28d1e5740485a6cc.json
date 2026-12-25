@@ -18,7 +18,8 @@
   {"id": "on-exception", "text": "not called, ON EXCEPTION written: imperative-statement-1, then the end of the CALL; NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"},
   {"id": "declarative", "text": "not called, no phrase, checking enabled: the declarative; NOT ON EXCEPTION is ignored", "observable": "yes", "restricts": "no"},
   {"id": "success", "text": "called: ON EXCEPTION is ignored; the end of the CALL, or imperative-statement-2 of NOT ON EXCEPTION", "observable": "yes", "restricts": "no"},
-  {"id": "propagated", "text": "an exception condition is propagated from the called program: NOT ON EXCEPTION is not executed", "observable": "yes", "restricts": "no"}],
+  {"id": "propagated", "text": "an exception condition is propagated from the called program: NOT ON EXCEPTION is not executed", "observable": "yes", "restricts": "no"},
+  {"id": "external-declarative", "text": "h) an EC-EXTERNAL condition without ON EXCEPTION, checking enabled: the declarative", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_66", "test-digest": "6bf68bf21e073709", "shows": ["recursive"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_4_3-3", "test-digest": "1b08c00547e43b02", "shows": ["zero-length", "on-exception"], "how": "read", "reader": "opus"},
@@ -43,4 +44,5 @@
   {"test": "pb8292_condition_in_an_argument", "test-digest": "7af70b17136d8928", "shows": ["evaluated", "propagated"], "how": "read", "reader": "opus"},
   {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["evaluated"], "how": "read", "reader": "opus"},
   {"test": "pb8570_literal_reaches_contained_program", "test-digest": "18236066db469163", "shows": ["literal", "prototype", "mismatch"], "how": "read", "reader": "opus"},
-  {"test": "strong02_call_of_a_zero_length_name", "test-digest": "3421102fd11fbf7b", "shows": ["success"], "how": "read", "reader": "opus"}]}
+  {"test": "strong02_call_of_a_zero_length_name", "test-digest": "3421102fd11fbf7b", "shows": ["success"], "how": "read", "reader": "opus"},
+  {"test": "suite23_ec_external_data_mismatch_is_fatal", "test-digest": "0bfaeb95f28e9233", "shows": ["external-declarative"], "how": "read", "reader": "opus"}]}

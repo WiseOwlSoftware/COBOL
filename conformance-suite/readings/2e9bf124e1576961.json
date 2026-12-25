@@ -1,5 +1,9 @@
 {"rule-digest": "2e9bf124e1576961",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "end-search", "text": "An END-SEARCH phrase ends the scope", "observable": "yes", "restricts": "no"},
+  {"id": "nesting", "text": "the END-SEARCH phrase ends the SEARCH statement at the same level of nesting", "observable": "yes", "restricts": "no"},
+  {"id": "period", "text": "A separator period", "observable": "yes", "restricts": "no"},
+  {"id": "else", "text": "An ELSE phrase associated with a previous IF statement", "observable": "yes", "restricts": "no"},
+  {"id": "end-if", "text": "An END-IF phrase associated with a previous IF statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "46fddab38a2092fb", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_22_4-1", "test-digest": "dbd5db398f349401", "shows": ["end-search", "nesting", "period", "else", "end-if"], "how": "read", "reader": "opus"}]}

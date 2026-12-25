@@ -1,5 +1,9 @@
 {"rule-digest": "6aaf61ae2d94ad55",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "own", "text": "the clauses apply to the program in which they are specified", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "and to any program contained within it", "observable": "yes", "restricts": "no"},
+  {"id": "separate", "text": "the clauses do not apply to a program that is neither the one that specifies them nor contained in it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1088_dbg_contained", "test-digest": "79ffdbd1ad9cf5a4", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_4_3_4-4", "test-digest": "86225c9cf4bc37a1", "shows": ["own"], "how": "read", "reader": "opus"},
+  {"test": "pb1088_dbg_contained", "test-digest": "79ffdbd1ad9cf5a4", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "pb1705_debugging_lines_per_unit", "test-digest": "f366e2058711349e", "shows": ["own", "contained", "separate"], "how": "read", "reader": "opus"}]}

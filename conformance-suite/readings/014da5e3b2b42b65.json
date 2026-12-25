@@ -1,7 +1,14 @@
 {"rule-digest": "014da5e3b2b42b65",
  "parts": [
   {"id": "elementary", "text": "The ALIGNED clause may be specified only for an elementary bit data item: not for another elementary item", "observable": "yes", "restricts": "yes"},
-  {"id": "group", "text": "The ALIGNED clause may be specified only for a bit group item: not for another group item", "observable": "yes", "restricts": "yes"}],
+  {"id": "group", "text": "The ALIGNED clause may be specified only for a bit group item: not for another group item", "observable": "yes", "restricts": "yes"},
+  {"id": "elementary-accepted", "text": "it may be specified for an elementary bit data item", "observable": "yes", "restricts": "no"},
+  {"id": "group-accepted", "text": "it may be specified for a bit group item", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-SR-13_18_1_2-1", "test-digest": "52d9415ec63e1694", "shows": ["group-accepted"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_1_3-1", "test-digest": "5edc6ab8caea1108", "shows": ["elementary-accepted"], "how": "read", "reader": "opus"},
   {"test": "c13d-aligned-alphanumeric", "test-digest": "cee2331848deb946", "shows": ["elementary"], "how": "read", "reader": "opus"},
-  {"test": "c13d-aligned-alphanumeric-group", "test-digest": "5a00ed6eeb78202e", "shows": ["group"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-aligned-alphanumeric-control", "test-digest": "443f59d1c87d3526", "shows": ["elementary-accepted"], "how": "read", "reader": "opus"},
+  {"test": "c13d-aligned-alphanumeric-group", "test-digest": "5a00ed6eeb78202e", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "c13d-aligned-alphanumeric-group-control", "test-digest": "925406b5a79c885f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-aligned-cd-record-bit-items", "test-digest": "01da861215ee3c6d", "shows": ["elementary-accepted", "group-accepted"], "how": "read", "reader": "opus"}]}

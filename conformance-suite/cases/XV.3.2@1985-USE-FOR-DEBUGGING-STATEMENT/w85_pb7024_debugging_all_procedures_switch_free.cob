@@ -23,6 +23,9 @@
       *> provides a basic debugging capability including the ability
       *> to specify selective procedure monitoring." (§1985:XV.1.2
       *> p1).
+      *> DBG3 leaves out the optional words of the format: FOR and ON,
+      *> and of ALL REFERENCES OF the word OF (W-1), the word REFERENCES
+      *> (W-2) and both (W-3).
       *> Whether the debugging sections run is the object time
       *> switch's, which "cannot be addressed in the program; it is
       *> controlled outside the COBOL environment" (§1985:XV.1.3.4).
@@ -39,6 +42,9 @@
        WORKING-STORAGE SECTION.
        01  SEEN  PIC X(30) VALUE SPACES.
        01  OUT-E PIC Z9.
+       01  W-1 PIC X VALUE "A".
+       01  W-2 PIC X VALUE "B".
+       01  W-3 PIC X VALUE "C".
        01  TB.
            05 EL PIC 9 OCCURS 2 TIMES VALUE 0.
        PROCEDURE DIVISION.
@@ -51,10 +57,15 @@
            USE FOR DEBUGGING ON ALL REFERENCES OF EL.
        D2-BODY.
            MOVE DEBUG-NAME TO SEEN.
+       DBG3 SECTION.
+           USE DEBUGGING ALL REFERENCES W-1 ALL OF W-2 ALL W-3.
+       D3-BODY.
+           MOVE DEBUG-NAME TO SEEN.
        END DECLARATIVES.
        MAIN SECTION.
        P1.
            MOVE 7 TO EL(1).
            MOVE EL(1) TO OUT-E.
            DISPLAY OUT-E.
+           DISPLAY W-1 W-2 W-3.
            STOP RUN.

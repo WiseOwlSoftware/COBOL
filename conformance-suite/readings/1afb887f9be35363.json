@@ -1,7 +1,7 @@
 {"rule-digest": "1afb887f9be35363",
  "parts": [
   {"id": "invalid", "text": "a1: an item that is no valid receiving operand of MOVE is excluded", "observable": "yes", "restricts": "no"},
-  {"id": "filler", "text": "a2: elementary FILLER items are excluded unless FILLER is specified", "observable": "yes", "restricts": "no"},
+  {"id": "filler", "text": "a2: elementary items written FILLER are excluded unless FILLER is specified", "observable": "yes", "restricts": "no"},
   {"id": "redefines", "text": "a3: a subordinate item with a REDEFINES clause is excluded", "observable": "yes", "restricts": "no"},
   {"id": "redefines-subordinate", "text": "a3: an item subordinate to one with a REDEFINES clause is excluded", "observable": "yes", "restricts": "no"},
   {"id": "renames", "text": "a3: an item with a RENAMES clause is excluded", "observable": "yes", "restricts": "no"},
@@ -14,9 +14,13 @@
   {"id": "value-table", "text": "c1c: a table element whose occurrence has a value under the VALUE phrase", "observable": "yes", "restricts": "no"},
   {"id": "replacing", "text": "c2: the items of the categories in the REPLACING phrase", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "c3: every other item when DEFAULT is specified", "observable": "yes", "restricts": "no"},
-  {"id": "neither", "text": "c4: every item when neither REPLACING nor VALUE is specified", "observable": "yes", "restricts": "no"}],
+  {"id": "neither", "text": "c4: every item when neither REPLACING nor VALUE is specified", "observable": "yes", "restricts": "no"},
+  {"id": "filler-implicit", "text": "a2: an item without a name (implicit FILLER) is excluded unless FILLER is specified", "observable": "yes", "restricts": "no"},
+  {"id": "value-category-receives", "text": "c1: an item of a category named in the VALUE phrase, other than by ALL, receives", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_19_3-5", "test-digest": "2420154ced7d80b1", "shows": ["filler", "redefines", "renames", "neither"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_18_2-1", "test-digest": "70338a49132f5de9", "shows": ["neither", "filler-implicit"], "how": "read", "reader": "opus"},
+  {"test": "g2ini01_cd_initialize_phrases-ws", "test-digest": "602e8028ac7928b1", "shows": ["filler", "redefines", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither", "value-category-receives"], "how": "read", "reader": "opus"},
   {"test": "g85_bf13_04", "test-digest": "dc1e2f2aa10d790e", "shows": ["redefines-subordinate", "redefining-identifier", "neither"], "how": "read", "reader": "opus"},
   {"test": "initialize_index_item_and_redefining_item", "test-digest": "81a141699a37ab0c", "shows": ["invalid", "redefines-subordinate", "renames", "redefining-identifier", "redefining-subordinate", "neither"], "how": "read", "reader": "opus"},
   {"test": "initialize_items_that_receive", "test-digest": "f06b288cb38e6e4d", "shows": ["invalid", "filler", "occurrences", "value-category", "value-item", "value-table", "replacing", "default", "neither"], "how": "read", "reader": "opus"},

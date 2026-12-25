@@ -1,5 +1,11 @@
 {"rule-digest": "dc52658376771129",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "a GO TO statement represented by format 1 that is not the last statement of its sequence is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "a format 2 GO TO that is not the last statement of its sequence is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "s14-go-to-not-last", "test-digest": "a0874580b2dfbc28", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_17_3-2", "test-digest": "dcec0e072477dfce", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-goto-last-before-conditional", "test-digest": "1dce56b9767a5b5e", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb2610_go_to_before_conditional", "test-digest": "787430bb1dcc51d5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb395_goto_depending_incompatible", "test-digest": "6faae7287d422158", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "s14-go-to-not-last", "test-digest": "a0874580b2dfbc28", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "s14-go-to-not-last-ok", "test-digest": "e3c8ca35af4aa662", "shows": [], "how": "read", "reader": "opus"}]}

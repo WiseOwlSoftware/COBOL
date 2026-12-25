@@ -1,5 +1,7 @@
 {"rule-digest": "137710025432bd81",
  "parts": [
-  {"id": "rule", "text": "the approximation of the standard deviation of the series", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the approximation of the standard deviation of the series", "observable": "yes", "restricts": "no"},
+  {"id": "series", "text": "a series of more than two values, where other measures of spread differ", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1989-RV-A_2_41_1-p1", "test-digest": "5b0d05ebb4b4401f", "shows": ["rule", "series"], "how": "read", "reader": "opus"},
   {"test": "pb1565_variadic_exact_argument_list", "test-digest": "0b4c5630ee1a3883", "shows": ["rule"], "how": "read", "reader": "opus"}]}

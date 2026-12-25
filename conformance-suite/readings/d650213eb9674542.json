@@ -1,9 +1,15 @@
 {"rule-digest": "d650213eb9674542",
  "parts": [
-  {"id": "factory", "text": "the data item shall be described with the FACTORY phrase", "observable": "yes", "restricts": "yes"},
-  {"id": "only", "text": "class-name-1 shall be the class-name specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"},
-  {"id": "subclass", "text": "class-name-1 shall reference the same class or a subclass of the class specified in the description of the data item referenced by identifier-3", "observable": "yes", "restricts": "yes"}],
+  {"id": "factory", "text": "identifier-3 without the FACTORY phrase is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "only", "text": "identifier-3 with ONLY and another class-name-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "subclass", "text": "identifier-3 without ONLY and a class-name-1 that is no subclass is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "same-class", "text": "the same class is admitted", "observable": "yes", "restricts": "no"},
+  {"id": "a-subclass", "text": "a subclass is admitted when ONLY is left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb451-classname-sender-only-receiver-subclass", "test-digest": "08d596cef1bb4859", "shows": ["only"], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-only-receiver-subclass-control", "test-digest": "9636e0cd86a7ffe5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb451-classname-sender-receiver-without-factory", "test-digest": "f17c06bcb9a48a88", "shows": ["factory"], "how": "read", "reader": "opus"},
-  {"test": "pb451-classname-sender-superclass-name", "test-digest": "aaa86849edd27722", "shows": ["subclass"], "how": "read", "reader": "opus"}]}
+  {"test": "pb451-classname-sender-receiver-without-factory-control", "test-digest": "056575f27ff242aa", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-superclass-name", "test-digest": "ea0ce61e0a867a5b", "shows": ["subclass"], "how": "read", "reader": "opus"},
+  {"test": "pb451-classname-sender-superclass-name-control", "test-digest": "217677ef1470db67", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb451_set_format5_class_name_sender", "test-digest": "97cf4ad3616a60ec", "shows": ["same-class", "a-subclass"], "how": "read", "reader": "opus"}]}

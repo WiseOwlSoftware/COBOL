@@ -12,7 +12,9 @@
   {"id": "period", "text": "period symbols likewise", "observable": "yes", "restricts": "yes"},
   {"id": "locale-size", "text": "LOCALE phrases match only with the same SIZE", "observable": "yes", "restricts": "yes"},
   {"id": "locale-name", "text": "and with the same external identification", "observable": "yes", "restricts": "yes"},
-  {"id": "locale-none", "text": "a LOCALE phrase without a locale-name matches only another without one", "observable": "yes", "restricts": "yes"}],
+  {"id": "locale-none", "text": "a LOCALE phrase without a locale-name matches only another without one", "observable": "yes", "restricts": "yes"},
+  {"id": "currency-other-symbol", "text": "two different currency symbols of one currency string conform", "observable": "yes", "restricts": "no"},
+  {"id": "locale-other-name", "text": "two different locale-names of one external identification conform", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-3", "test-digest": "5e2229f0b1087c31", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-any-length-differs", "test-digest": "68cd827d4bf42c43", "shows": ["any-length"], "how": "read", "reader": "opus"},
@@ -41,6 +43,10 @@
   {"test": "implements-parameter-sign-differs-control", "test-digest": "478a57060783d858", "shows": [], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-usage-differs", "test-digest": "df4977195dd3845a", "shows": ["usage"], "how": "read", "reader": "opus"},
   {"test": "implements-parameter-usage-differs-control", "test-digest": "3d05abccecbb384f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements_currency_symbol_differs", "test-digest": "53647706c80d6611", "shows": ["currency-other-symbol"], "how": "read", "reader": "opus"},
+  {"test": "implements_locale_name_differs", "test-digest": "a53747b2c71cdf43", "shows": ["locale-other-name"], "how": "read", "reader": "opus"},
+  {"test": "implements_with_another_currency_symbol_of_the_same_string", "test-digest": "8591fe042779c356", "shows": ["currency-other-symbol"], "how": "read", "reader": "opus"},
+  {"test": "implements_with_another_locale_name_of_the_same_locale", "test-digest": "cc1678f8ddf4d472", "shows": ["locale-other-name"], "how": "read", "reader": "opus"},
   {"test": "l1c09-factory-implements-nonconforming-method", "test-digest": "06db0f6e5d5ad925", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c09-factory-implements-nonconforming-method-control", "test-digest": "7c9e0e89c05043ce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_any_length_parameter_of_a_method", "test-digest": "84e1e6c4486c0a0d", "shows": [], "how": "read", "reader": "opus"}]}

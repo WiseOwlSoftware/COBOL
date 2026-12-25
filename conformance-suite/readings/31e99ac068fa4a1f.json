@@ -2,9 +2,11 @@
  "parts": [
   {"id": "positive", "text": "a positive integer level is accepted and used", "observable": "yes", "restricts": "no"},
   {"id": "integer", "text": "a non-integer argument-4 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "value", "text": "zero or negative is an incorrect value: EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
+  {"id": "zero", "text": "zero is an incorrect value: EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"},
+  {"id": "negative", "text": "a negative level is an incorrect value: EC-ARGUMENT-FUNCTION", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_69_2-5", "test-digest": "9903a347434975fe", "shows": ["positive", "value"], "how": "read", "reader": "opus"},
-  {"test": "AR-15_85_3-6", "test-digest": "9d03a0dea8e21df0", "shows": ["positive"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-AR-15_69_2-5", "test-digest": "0b9bdf5e5d6d2d15", "shows": ["positive", "zero", "negative"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_85_3-6", "test-digest": "9d03a0dea8e21df0", "shows": ["positive"], "how": "read", "reader": "opus"},
+  {"test": "character_arguments_of_the_compare_functions", "test-digest": "16fc429ed456ffb2", "shows": ["positive"], "how": "read", "reader": "opus"},
   {"test": "standard-compare-level-with-decimals", "test-digest": "99b7993b6595269f", "shows": ["integer"], "how": "read", "reader": "opus"},
-  {"test": "standard_compare_level_of_zero", "test-digest": "c5e48e61b2168da5", "shows": ["positive", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "standard_compare_level_of_zero", "test-digest": "c5e48e61b2168da5", "shows": ["positive", "zero", "negative"], "how": "read", "reader": "opus"}]}

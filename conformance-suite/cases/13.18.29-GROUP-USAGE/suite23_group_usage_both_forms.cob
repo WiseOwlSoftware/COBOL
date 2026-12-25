@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: suite23_group_usage_both_forms
       *> rules: [FMT-13.18.29.2, SR-13.18.29.3-2, SR-13.18.29.3-3,
-      *>    FMT-13.16.2]
-      *> accept: {from: 2023}
+      *>    FMT-13.16.2, GR-13.18.29.4-3, 2014-SR-13.18.29.2-2,
+      *>    2014-SR-13.18.29.2-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:13.18.29.2: GROUP-USAGE IS BIT or NATIONAL, IS left out

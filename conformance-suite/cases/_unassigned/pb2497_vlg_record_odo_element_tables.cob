@@ -126,8 +126,8 @@
            MOVE "z" TO QD(1) MOVE "9" TO QX(1)
            WRITE QREC
            CLOSE QF
-           MOVE 3 TO QK MOVE "q" TO QD(3)
            OPEN INPUT QF
+           MOVE 3 TO QK MOVE "q" TO QD(3)
            READ QF
            DISPLAY "A " QK " [" QD(1) "][" QX(1) "][" QD(2) "]["
                QX(2) "]"
@@ -153,8 +153,8 @@
            MOVE "cde" TO FD1(2) MOVE "2" TO FX(2)
            WRITE FREC
            CLOSE FF
-           MOVE 3 TO FK MOVE "zz" TO FD1(3)
            OPEN INPUT FF
+           MOVE 3 TO FK MOVE "zz" TO FD1(3)
            READ FF
            DISPLAY "C " FK " [" FD1(1) "][" FX(1) "][" FD1(2) "]["
                FX(2) "]"
@@ -166,10 +166,8 @@
            MOVE "c" TO OD(2) MOVE "2" TO OX(2)
            WRITE OREC
            CLOSE OF2
-           MOVE 1 TO WS-N
            OPEN INPUT OF2
            READ OF2
-           MOVE 2 TO WS-N
            DISPLAY "D [" OD(1) "][" OX(1) "][" OD(2) "][" OX(2) "]"
            CLOSE OF2
       *> E: the sort store.
@@ -199,8 +197,8 @@
            MOVE "cde" TO ED(2) MOVE "2" TO EX(2)
            WRITE EREC
            CLOSE EF
-           MOVE "x" TO EPD MOVE 1 TO EK
            OPEN INPUT EF
+           MOVE "x" TO EPD MOVE 1 TO EK
            READ EF
            DISPLAY "G " EPD " " EK " [" ED(1) "][" EX(1) "][" ED(2) "]["
                EX(2) "]"

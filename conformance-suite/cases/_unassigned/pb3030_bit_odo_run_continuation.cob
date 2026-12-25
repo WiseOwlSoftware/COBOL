@@ -6,6 +6,10 @@
       *> source-format: fixed
       *> portable: unverified
       *>---
+      *> Some of the bits shown have an undefined content (the filler
+      *> after the bit items, §2014:13.18.38.3 GR7 and 8.5.1.6.3, and the
+      *> occurrences above the count): those characters are WiseOwl's own
+      *> determination, so the test is not portable.
       *> kb/Work PB3030 sibling (wave-1074 branch review R1-1): an
       *> OCCURS DEPENDING table of USAGE BIT items that CONTINUES a
       *> bit run - a DIRECT member of a variable-length group, after a

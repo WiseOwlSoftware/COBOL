@@ -9,7 +9,8 @@
   {"id": "s44-smaller", "text": "44, an attempt to write a record smaller than the smallest allowed", "observable": "yes", "restricts": "no"},
   {"id": "s47", "text": "47 for a READ of a file not open in the input or I-O mode", "observable": "yes", "restricts": "no"},
   {"id": "s48", "text": "48 for a WRITE of a file not open in the output or extend mode", "observable": "yes", "restricts": "no"},
-  {"id": "s49", "text": "49 for a REWRITE of a file not open in the I-O mode", "observable": "yes", "restricts": "no"}],
+  {"id": "s49", "text": "49 for a REWRITE of a file not open in the I-O mode", "observable": "yes", "restricts": "no"},
+  {"id": "s48-i-o", "text": "48 for a WRITE to a sequential file open in the I-O mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-VII_1_3_5-L2_4", "test-digest": "ef17a70d21935398", "shows": ["s42"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VII_4_3_4-4-use-47-85", "test-digest": "7d99af64a1cd37da", "shows": ["s47"], "how": "read", "reader": "opus"},
@@ -18,7 +19,8 @@
   {"test": "1985-GR-VII_4_4_4-12-use-85", "test-digest": "f370c6969bf6b6f8", "shows": ["s46"], "how": "read", "reader": "opus"},
   {"test": "e85-seq-open-of-open-file", "test-digest": "df086d6261a136bf", "shows": ["s41"], "how": "read", "reader": "opus"},
   {"test": "g85_bf26_01-use-85", "test-digest": "a27bdd5ef4f8ec2c", "shows": ["s43"], "how": "read", "reader": "opus"},
-  {"test": "g85_f18_03-use-85", "test-digest": "7df849a9bc79c4cc", "shows": ["s44-size"], "how": "read", "reader": "opus"},
+  {"test": "g85_f18_03-use-85", "test-digest": "39773a212dc3a241", "shows": ["s44-size"], "how": "read", "reader": "opus"},
+  {"test": "g85_f20_03-io-use-85", "test-digest": "c96bcdb8023842dd", "shows": ["s48-i-o"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-max-use-85", "test-digest": "310d16a253d254db", "shows": ["s44-larger"], "how": "read", "reader": "opus"},
   {"test": "pb1190_varying_advancing_bounds-min-use-85", "test-digest": "4cadff665040eb07", "shows": ["s44-smaller"], "how": "read", "reader": "opus"},
   {"test": "pb5197_record_contains_range_documents_1985", "test-digest": "a4db12466d2fecdc", "shows": [], "how": "read", "reader": "opus"}]}

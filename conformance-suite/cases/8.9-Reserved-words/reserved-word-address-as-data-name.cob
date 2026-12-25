@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: reserved-word-address-as-data-name
-      *> rules: [SR-8.9-p1, 2002-SR-8.9-T1, 2014-SR-8.9-T1]
+      *> rules: [SR-8.9-p1, 2002-SR-8.9-T1, 2014-SR-8.9-T1,
+      *>    SR-8.3.2.1-1, 2014-SR-8.3.1.1-1, 2002-SR-8.3.1.1-1,
+      *>    2014-SR-8.3.1.1.3-p1, 2002-SR-8.3.1.1.3-p1]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: words_that_begin_like_reserved_words_control
       *> source-format: fixed

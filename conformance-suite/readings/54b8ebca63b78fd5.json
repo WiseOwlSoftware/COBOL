@@ -1,10 +1,14 @@
 {"rule-digest": "54b8ebca63b78fd5",
  "parts": [
-  {"id": "anum", "text": "alphabetic or alphanumeric arguments are accepted", "observable": "yes", "restricts": "no"},
-  {"id": "nat", "text": "a national argument is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "loc", "text": "argument-3, a locale, is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the character indicating the result", "observable": "yes", "restricts": "no"}],
+  {"id": "alph1", "text": "an alphabetic argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "anum1", "text": "an alphanumeric argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "nat1", "text": "a national argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "alph2", "text": "an alphabetic argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "anum2", "text": "an alphanumeric argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "nat2", "text": "a national argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "loc3", "text": "argument-3, a locale-name", "observable": "yes", "restricts": "no"},
+  {"id": "type", "text": "the function is alphanumeric", "observable": "yes", "restricts": "no"},
+  {"id": "value", "text": "the character that indicates the result of the comparison", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_5-T22_35-2", "test-digest": "f7447db358484285", "shows": ["anum", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["anum", "nat", "loc", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "AR-15_51_3-1", "test-digest": "d02616e075b9cf04", "shows": ["alph1"], "how": "read", "reader": "opus"},
+  {"test": "locale_compare_in_every_locale", "test-digest": "a81ae5d28101b06c", "shows": ["anum1", "nat1", "alph2", "anum2", "nat2", "loc3", "type", "value"], "how": "read", "reader": "opus"}]}

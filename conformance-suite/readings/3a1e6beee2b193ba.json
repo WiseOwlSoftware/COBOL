@@ -3,9 +3,15 @@
   {"id": "rh", "text": "REPORT HEADING no more than once", "observable": "yes", "restricts": "yes"},
   {"id": "ph", "text": "PAGE HEADING no more than once", "observable": "yes", "restricts": "yes"},
   {"id": "rf", "text": "REPORT FOOTING no more than once", "observable": "yes", "restricts": "yes"},
-  {"id": "pf", "text": "PAGE FOOTING no more than once", "observable": "yes", "restricts": "yes"}],
+  {"id": "pf", "text": "PAGE FOOTING no more than once", "observable": "yes", "restricts": "yes"},
+  {"id": "each-report", "text": "each type may appear once in each of two report descriptions", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_55_2-13", "test-digest": "e4808020e795a1c1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_57_3-13", "test-digest": "7fb6c85e658fac9c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-type-report-groups-legal", "test-digest": "30151a4399a47568", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-page-footings-flagged", "test-digest": "572823ac427307e7", "shows": ["pf"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-page-headings-flagged", "test-digest": "5dbbc1d2d2db398a", "shows": ["ph"], "how": "read", "reader": "opus"},
   {"test": "c13r-type-report-two-report-footings-flagged", "test-digest": "4b28bd45253f2081", "shows": ["rf"], "how": "read", "reader": "opus"},
-  {"test": "c13r-type-report-two-report-headings-flagged", "test-digest": "9c40b70b088bbea4", "shows": ["rh"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-type-report-two-report-headings-flagged", "test-digest": "9c40b70b088bbea4", "shows": ["rh"], "how": "read", "reader": "opus"},
+  {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["each-report"], "how": "read", "reader": "opus"}]}

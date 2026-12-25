@@ -5,11 +5,14 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:14.8.13.3 GR9 (EXIT statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.13.3 GR9: control passes behind the END-PERFORM
+      *> "that matches the most closely preceding, and as yet
+      *> unterminated, inline PERFORM statement". In the first loop the
+      *> EXIT PERFORM leaves the inner PERFORM alone. In the second loop
+      *> the inner PERFORM is terminated when EXIT PERFORM is executed,
+      *> with I = 2, so the outer one is left: one line, for I = 1. A
+      *> compiler that still takes the inner one shows more lines, or
+      *> does not end.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. EXITP.
        DATA DIVISION.
@@ -34,4 +37,14 @@
            END-PERFORM
            MOVE CNT TO CNT-E
            DISPLAY "CNT=" CNT-E
+           PERFORM VARYING I FROM 1 BY 1 UNTIL I > 3
+               PERFORM 2 TIMES
+                   CONTINUE
+               END-PERFORM
+               IF I = 2
+                   EXIT PERFORM
+               END-IF
+               MOVE I TO I-E
+               DISPLAY "AFTER THE INNER ONE " I-E
+           END-PERFORM
            STOP RUN.

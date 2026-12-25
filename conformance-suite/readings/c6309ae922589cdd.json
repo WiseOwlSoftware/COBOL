@@ -1,7 +1,14 @@
 {"rule-digest": "c6309ae922589cdd",
  "parts": [
   {"id": "depending-alone", "text": "The TO and DEPENDING phrases shall either be both absent or both present: DEPENDING without TO", "observable": "yes", "restricts": "yes"},
-  {"id": "to-alone", "text": "The TO and DEPENDING phrases shall either be both absent or both present: TO without DEPENDING", "observable": "yes", "restricts": "yes"}],
+  {"id": "to-alone", "text": "The TO and DEPENDING phrases shall either be both absent or both present: TO without DEPENDING", "observable": "yes", "restricts": "yes"},
+  {"id": "both-present", "text": "TO and DEPENDING both present in a report group entry", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2014-FMT-13_18_38_1-3", "test-digest": "0a7e8c1dd9869eae", "shows": ["both-present"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_38_2-24-legal", "test-digest": "674cbf81e56ad28b", "shows": ["both-present"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_38_3-24", "test-digest": "a3ead7bc1f7f11da", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-report-depending-without-to", "test-digest": "299eb4b9acaff9be", "shows": ["depending-alone"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-report-to-without-depending", "test-digest": "4e20354367f3af3b", "shows": ["to-alone"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-report-depending-without-to-control", "test-digest": "eb1a6602cc23146a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-to-without-depending", "test-digest": "4e20354367f3af3b", "shows": ["to-alone"], "how": "read", "reader": "opus"},
+  {"test": "c13d-occurs-report-to-without-depending-control", "test-digest": "3ce5897357aba69b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report_occurs_intervals", "test-digest": "193fe1b97649e1ab", "shows": ["both-present"], "how": "read", "reader": "opus"}]}

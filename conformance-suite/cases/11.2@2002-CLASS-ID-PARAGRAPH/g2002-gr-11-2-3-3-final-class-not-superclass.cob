@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-gr-11-2-3-3-final-class-not-superclass
       *> rules: [2002-GR-11.2.3-3, 2014-SR-11.3.2-5, 2014-GR-11.3.3-3,
-      *>    2002-FMT-11.2.1, 2014-FMT-11.3.1, FMT-11.3.2]
+      *>    2002-FMT-11.2.1, 2014-FMT-11.3.1, FMT-11.3.2, 2002-FMT-10.5.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

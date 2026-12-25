@@ -1,10 +1,12 @@
       *>--- conformance-case
       *> id: SR-14_9_40_3-11
-      *> rules: [SR-14.9.40.3-11]
-      *> accept: {from: 2023}
+      *> rules: [SR-14.9.40.3-11, 2014-SR-14.9.36.2-11,
+      *>    2002-SR-14.8.36.2-11]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2023:14.9.40.3 SR11, its fixed-length arm: "If the file description
+      *> §2023:14.9.40.3 SR11 (§2014:14.9.36.2 SR11, §2002:14.8.36.2
+      *> SR11), its fixed-length arm: "If the file description
       *> entry for file-name-3 describes fixed-length records, the file
       *> description entry for file-name-1 shall not describe a record that is
       *> larger than the record described for file-name-3." SORT-FILE's record

@@ -1,8 +1,10 @@
 {"rule-digest": "5fb7fe1f30aec622",
  "parts": [
-  {"id": "rule", "text": "the procedures may lie wholly in a single independent segment", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the procedures may lie wholly in a single independent segment", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "a procedure in two independent segments is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-XVI_3_3_3-2", "test-digest": "3d710fe9045a469f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "1985-SR-XVI_3_3_3-2-control", "test-digest": "a866723d6ebeba1f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-2", "test-digest": "3d710fe9045a469f", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XVI_3_3_3-2-control", "test-digest": "a866723d6ebeba1f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "e85-sort-procs-two-independent-segments", "test-digest": "41118b2c58eaea4a", "shows": ["two"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7035_merge_output_procedure_segments", "test-digest": "bb77c15e2cc5b216", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7035_sort_procedure_segments", "test-digest": "99403f2f50f867ab", "shows": ["rule"], "how": "read", "reader": "opus"}]}

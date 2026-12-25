@@ -2,9 +2,11 @@
  "parts": [
   {"id": "items", "text": "specified at a group level, it applies to each elementary item in the group", "observable": "yes", "restricts": "no"},
   {"id": "not-group", "text": "and not to the group itself", "observable": "yes", "restricts": "no"},
-  {"id": "group-usage", "text": "unless the GROUP-USAGE clause is also specified or implied", "observable": "yes", "restricts": "no"}],
+  {"id": "group-usage", "text": "unless the GROUP-USAGE clause is also specified or implied", "observable": "yes", "restricts": "no"},
+  {"id": "group-usage-implied", "text": "unless the GROUP-USAGE clause is implied for the group", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "group_usage_reaches_the_items_only", "test-digest": "331c5deb8a64952f", "shows": ["group-usage"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "group_usage_implied_for_subordinate_groups", "test-digest": "60e831496c1dc7fb", "shows": ["group-usage-implied"], "how": "read", "reader": "opus"},
+  {"test": "group_usage_reaches_the_items_only", "test-digest": "331c5deb8a64952f", "shows": ["group-usage"], "how": "read", "reader": "opus"},
   {"test": "pb3682_global_typedef_picture_less_group_usage", "test-digest": "a4bf9bcf5e78e76f", "shows": ["items"], "how": "read", "reader": "opus"},
   {"test": "pb3682_same_as_after_length_constant", "test-digest": "27d5cb601b76f700", "shows": ["items"], "how": "read", "reader": "opus"},
   {"test": "pb3682_same_as_leaf_under_group_usage", "test-digest": "44ff4b3a1d64be19", "shows": ["items"], "how": "read", "reader": "opus"},

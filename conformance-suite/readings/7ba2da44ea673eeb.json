@@ -1,8 +1,13 @@
 {"rule-digest": "7ba2da44ea673eeb",
  "parts": [
-  {"id": "numeric", "text": "numeric comparison", "observable": "yes", "restricts": "no"},
-  {"id": "forward", "text": "EQUAL, GREATER, NOT LESS, GREATER OR EQUAL: the first record searching forward", "observable": "yes", "restricts": "no"},
-  {"id": "reverse", "text": "LESS, NOT GREATER, LESS OR EQUAL: the first searching in reverse", "observable": "yes", "restricts": "no"},
-  {"id": "invalid", "text": "no record satisfies it: the invalid key condition", "observable": "yes", "restricts": "no"}],
+  {"id": "numeric", "text": "the relative record numbers are compared as numbers", "observable": "yes", "restricts": "no"},
+  {"id": "equal", "text": "EQUAL", "observable": "yes", "restricts": "no"},
+  {"id": "greater", "text": "GREATER", "observable": "yes", "restricts": "no"},
+  {"id": "not-less", "text": "NOT LESS", "observable": "yes", "restricts": "no"},
+  {"id": "greater-or-equal", "text": "GREATER OR EQUAL", "observable": "yes", "restricts": "no"},
+  {"id": "less", "text": "LESS", "observable": "yes", "restricts": "no"},
+  {"id": "not-greater", "text": "NOT GREATER", "observable": "yes", "restricts": "no"},
+  {"id": "less-or-equal", "text": "LESS OR EQUAL", "observable": "yes", "restricts": "no"},
+  {"id": "invalid", "text": "no record satisfies: the invalid key condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb370_start_relative_reverse", "test-digest": "244b37a472190006", "shows": ["numeric", "forward", "reverse", "invalid"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["numeric", "equal", "greater", "not-less", "greater-or-equal", "less", "not-greater", "less-or-equal", "invalid"], "how": "read", "reader": "opus"}]}

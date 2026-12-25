@@ -2,10 +2,11 @@
  "parts": [
   {"id": "raised", "text": "the condition is raised in the element with the CANCEL statement when a program in the active state, or one that contains such a program, is referenced", "observable": "yes", "restricts": "no"},
   {"id": "not-canceled", "text": "the referenced program is not canceled", "observable": "yes", "restricts": "no"},
-  {"id": "unchecked", "text": "the result when checking is not enabled", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.5.4 GR5", "quote": "the results of such a reference are defined by the implementor"}],
+  {"id": "unchecked", "text": "the result when checking is not enabled", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.5.4 GR5", "quote": "the results of such a reference are defined by the implementor"},
+  {"id": "caller", "text": "the program is active because it called the one with the CANCEL statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_5-T14_62", "test-digest": "6ab196271359a7e4", "shows": ["raised"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_5_12_1_5-T14_62", "test-digest": "6ab196271359a7e4", "shows": ["raised", "caller"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_5_3-5", "test-digest": "8f274fdcfb674e15", "shows": ["raised", "not-canceled"], "how": "read", "reader": "opus"},
   {"test": "pb154_cancel_active", "test-digest": "81e3ac8637897f5f", "shows": ["raised", "not-canceled"], "how": "read", "reader": "opus"},
   {"test": "pb5241_cancel_main_program_active", "test-digest": "e84671f5fb3bae4b", "shows": ["raised", "not-canceled"], "how": "read", "reader": "opus"},
-  {"test": "r02_cancel_of_a_program_that_contains_an_active_program", "test-digest": "0478b363c3a79ed1", "shows": ["raised", "not-canceled"], "how": "read", "reader": "opus"}]}
+  {"test": "r02_cancel_of_a_program_that_contains_an_active_program", "test-digest": "a82d6240aaef1fdd", "shows": ["raised", "not-canceled", "caller"], "how": "read", "reader": "opus"}]}

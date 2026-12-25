@@ -3,7 +3,10 @@
   {"id": "item-item", "text": "an elementary bit item after an elementary bit item is at the next bit", "observable": "yes", "restricts": "no"},
   {"id": "item-group", "text": "an elementary bit item after a bit group", "observable": "yes", "restricts": "no"},
   {"id": "group-group", "text": "a bit group after a bit group", "observable": "yes", "restricts": "no"},
-  {"id": "group-item", "text": "a bit group after an elementary bit item", "observable": "yes", "restricts": "no"}],
+  {"id": "group-item", "text": "a bit group after an elementary bit item", "observable": "yes", "restricts": "no"},
+  {"id": "clause-specified", "text": "not at the next bit when a SYNCHRONIZED or an ALIGNED clause is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_5_1_5_3-p1", "test-digest": "c6f8a9e8ca18e3dc", "shows": ["item-item"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_5_1_6_3-p1", "test-digest": "174866928f7527ed", "shows": ["item-group", "group-group", "group-item"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_5_1_5_4-1", "test-digest": "880739426e8554f5", "shows": ["item-item", "clause-specified"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_5_1_6_3-p1", "test-digest": "174866928f7527ed", "shows": ["item-group", "group-group", "group-item"], "how": "read", "reader": "opus"},
+  {"test": "implicit_filler_of_bit_items", "test-digest": "a463f008d5458062", "shows": ["clause-specified"], "how": "read", "reader": "opus"}]}

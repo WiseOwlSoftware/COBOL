@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: positions_of_current_date_and_when_compiled
 *> rules: [RV-15.21.3-1, 2014-RV-15.18.2-1, 2002-RV-15.16.2-1, RV-15.99.3-1,
-*>    2014-RV-15.92.2-1, 2002-RV-15.80.2-1]
+*>    2014-RV-15.92.2-1, 2002-RV-15.80.2-1, RV-15.6-T21.93]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

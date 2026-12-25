@@ -1,5 +1,9 @@
 {"rule-digest": "9a60c4cb9446fe77",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "formation", "text": "a content that is no system-name (spaces) is not a destination", "observable": "yes", "restricts": "no"},
+  {"id": "unknown-name", "text": "a well-formed name that the MCS does not know is reported", "observable": "yes", "restricts": "no"},
+  {"id": "each-occurrence", "text": "the second and later occurrences are checked as the first is", "observable": "yes", "restricts": "no"},
+  {"id": "known", "text": "a name known to the MCS is taken", "observable": "implementor", "restricts": "no", "clause": "§2002:A.1.2.3 GR4", "quote": "previously defined to the message control system"}],
  "pairs": [
-  {"test": "2002-GR-A_1_2_3-20", "test-digest": "264f44459a0616b9", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-A_1_2_3-20", "test-digest": "264f44459a0616b9", "shows": ["formation"], "how": "read", "reader": "opus"},
+  {"test": "communication_status_and_error_keys_output", "test-digest": "17e52703e6369709", "shows": ["unknown-name", "each-occurrence"], "how": "read", "reader": "opus"}]}

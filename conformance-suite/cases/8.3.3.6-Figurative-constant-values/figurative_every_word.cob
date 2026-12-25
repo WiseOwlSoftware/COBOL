@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: figurative_every_word
       *> rules: [FMT-8.3.3.6.2, GR-8.3.3.6.4-2,
-      *>    2002-FMT-8.3.1.2.5.1, 2014-FMT-8.3.1.2.5.1, GR-8.3.3.1-p1]
+      *>    2002-FMT-8.3.1.2.5.1, 2014-FMT-8.3.1.2.5.1, GR-8.3.3.1-p1,
+      *>    2014-GR-8.3.1.2.5.3-2, 2002-GR-8.3.1.2.5.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

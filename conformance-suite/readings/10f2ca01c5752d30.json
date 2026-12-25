@@ -1,8 +1,21 @@
 {"rule-digest": "10f2ca01c5752d30",
  "parts": [
-  {"id": "literals", "text": "All literals must be described as nonnumeric literals", "observable": "yes", "restricts": "yes"},
-  {"id": "usage", "text": "all identifiers, except identifier-4, must be described implicitly or explicitly as USAGE IS DISPLAY", "observable": "yes", "restricts": "yes"}],
+  {"id": "literal-1", "text": "a numeric literal-1 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-2", "text": "a numeric literal-2 is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-1", "text": "an identifier-1 whose usage is not DISPLAY is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-2", "text": "an identifier-2 whose usage is not DISPLAY is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-3", "text": "an identifier-3 whose usage is not DISPLAY is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "identifier-4", "text": "identifier-4 is exempt: another usage is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "da7-string-into-binary", "test-digest": "417202f4d2abd62b", "shows": ["usage"], "how": "read", "reader": "opus"},
-  {"test": "g2str02-usage-packed", "test-digest": "2169ab74bd27718e", "shows": ["usage"], "how": "read", "reader": "opus"},
-  {"test": "pb664-string-numeric-literal", "test-digest": "60c2ff9528f7b770", "shows": ["literals"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-SR-VI_6_25_3-2", "test-digest": "c361d4b23d5ca59f", "shows": ["literal-1"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VI_6_25_3-2-control", "test-digest": "103dcb1a65b21062", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "da7-string-into-binary", "test-digest": "417202f4d2abd62b", "shows": ["identifier-3"], "how": "read", "reader": "opus"},
+  {"test": "da7-string-into-binary-control", "test-digest": "5d0cbda3386373f7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2str02-usage-packed", "test-digest": "2169ab74bd27718e", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "g2str02-usage-packed-control", "test-digest": "6035545d775773ee", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb664-string-numeric-literal", "test-digest": "60c2ff9528f7b770", "shows": ["literal-2"], "how": "read", "reader": "opus"},
+  {"test": "pb664-string-numeric-literal-control", "test-digest": "f3356ad0f99b5903", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb664_string_operand_screen", "test-digest": "32c324513192bdd7", "shows": ["identifier-4"], "how": "read", "reader": "opus"},
+  {"test": "pb7030_string_forms_85", "test-digest": "80ca649ff1fd863d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "string-delimited-by-a-computational-item", "test-digest": "46cd5eb2009cf125", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
+  {"test": "string-delimited-by-a-computational-item-control", "test-digest": "98582fa817d3fd17", "shows": [], "how": "read", "reader": "opus"}]}

@@ -6,7 +6,8 @@
       *>    1985-SR-XIV.2.2.3-10, 1985-SR-XIV.2.2.3-11,
       *>    1985-SR-XIV.2.2.3-12, 1985-SR-XIV.2.2.3-15,
       *>    1985-FMT-XIV.2.2.2, 1985-SR-XIV.2.1.1-p1,
-      *>    1985-SR-XIV.2.1.2-p2]
+      *>    1985-SR-XIV.2.1.2-p2, 1985-GR-VI.5.3.4-3,
+      *>    1985-GR-VI.5.7.4-3]
       *> accept: [85]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
@@ -39,7 +40,11 @@
       *>     level 01 entry that has no VALUE clause ("Multiple
       *>     redefinitions of this record are permitted; however,
       *>     only the first redefinition may contain VALUE clauses."),
-      *>     so the second shows the first's VALUE, 0001.
+      *>     so the second shows the first's VALUE, 0001. A third record
+      *>     has an entry with no name, one with a data-name and one
+      *>     with FILLER ("a level-number followed by the data-name or
+      *>     FILLER clause, if specified", §1985:XIV.2.1.2): its
+      *>     O1-STAT-C is positions 9 and 10, where O1-STAT is.
       *>   COUT2, FOR OUTPUT with DESTINATION TABLE OCCURS 2 TIMES,
       *>     references its error key and symbolic destination only
       *>     with a subscript ("data-name-4 and data-name-5 may be
@@ -53,9 +58,9 @@
       *> of independent clauses": each CD above is a level indicator,
       *> a cd-name and its clauses. The record descriptions that
       *> follow (O1-REC-A with its subordinate items, CBARE-REC,
-      *> O1-REC-B) are the §1985:XIV.2.1.2 p2 "set of data description
-      *> entries which describe the characteristics of a particular
-      *> record", each item moved to and displayed.
+      *> O1-REC-B, O1-REC-C) are the §1985:XIV.2.1.2 p2 "set of data
+      *> description entries which describe the characteristics of a
+      *> particular record", each item moved to and displayed.
       *> Expected: each MOVE is read back from its own data item (the
       *> queue and source areas, wider than the text, by their first
       *> positions).
@@ -92,6 +97,10 @@
            05 O1-DEST  PIC X(12).
        01  O1-REC-B.
            05 O1-ALL   PIC X(23).
+       01  O1-REC-C.
+           05 PIC X(8).
+           05 O1-STAT-C PIC XX.
+           05 FILLER   PIC X(13).
        CD  CIO FOR I-O
            MESSAGE DATE IS IO-DATE
            MESSAGE TIME IS IO-TIME
@@ -125,6 +134,8 @@
            MOVE "TERM1" TO O1-DEST.
            MOVE "E" TO O1-ERR.
            DISPLAY "COUT1 " O1-DEST (1:5) " " O1-ERR " " O1-ALL (1:4).
+           MOVE "SX" TO O1-STAT.
+           DISPLAY "COUT1 C " O1-STAT-C.
            MOVE "TERM2" TO O2-DEST (2).
            MOVE "F" TO O2-ERR (1).
            MOVE 2 TO O2-COUNT.

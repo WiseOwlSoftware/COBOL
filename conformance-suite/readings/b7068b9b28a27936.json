@@ -1,5 +1,18 @@
 {"rule-digest": "b7068b9b28a27936",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-3", "text": "the rule in format 3", "observable": "yes", "restricts": "yes"},
+  {"id": "format-4", "text": "the rule in format 4", "observable": "yes", "restricts": "yes"},
+  {"id": "format-5", "text": "the rule in format 5", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb3567-value-plus-literal-unsigned-subject", "test-digest": "75b43f26dff0f53a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-value-sr3-signed-cd-ws", "test-digest": "edb7b0538492b4de", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3567-value-plus-literal-unsigned-subject", "test-digest": "75b43f26dff0f53a", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3567-value-plus-literal-unsigned-subject-ok", "test-digest": "b45d00f0b5901136", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-literal-fits-content-entry-ok", "test-digest": "488bd241849a488d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-literal-fits-report-item-ok", "test-digest": "669bede62fd4ada1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-literal-fits-table-and-condition-ok", "test-digest": "f550ac1ac226e846", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-signed-literal-unsigned-condition", "test-digest": "452f414fb18d565b", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "value-signed-literal-unsigned-content-entry", "test-digest": "6562933eea69ef1c", "shows": ["format-5"], "how": "read", "reader": "opus"},
+  {"test": "value-signed-literal-unsigned-report-item", "test-digest": "deb8f1fecf4de50b", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "value-signed-literal-unsigned-table", "test-digest": "b55659d17624273d", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

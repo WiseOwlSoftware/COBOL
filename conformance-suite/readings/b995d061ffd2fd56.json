@@ -1,5 +1,10 @@
 {"rule-digest": "b995d061ffd2fd56",
  "parts": [
-  {"id": "rule", "text": "a fatal condition that the statement's conditional phrase handles is processed as non-fatal", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a fatal condition that the statement's conditional phrase handles is processed as non-fatal", "observable": "yes", "restricts": "no"},
+  {"id": "before-declarative", "text": "the phrase comes before an applicable declarative", "observable": "yes", "restricts": "no"},
+  {"id": "other-condition", "text": "a fatal condition that the statement does not process by the phrase is not handled by it", "observable": "yes", "restricts": "no"},
+  {"id": "not-alone", "text": "a NOT phrase alone does not handle the condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_5_12_1_2-1", "test-digest": "d153c68f6989685f", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_5_12_1_2-1", "test-digest": "d153c68f6989685f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_6_4-p2-2", "test-digest": "ceaf0fc5ce8a311b", "shows": ["rule", "before-declarative", "other-condition"], "how": "read", "reader": "opus"},
+  {"test": "suite02_size_error_condition_names", "test-digest": "9e170ded1dddb495", "shows": ["not-alone"], "how": "read", "reader": "opus"}]}

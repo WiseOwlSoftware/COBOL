@@ -1,10 +1,15 @@
 {"rule-digest": "fd423e3f94f59eb4",
  "parts": [
-  {"id": "begin", "text": "condition-2 is evaluated once, at the beginning", "observable": "yes", "restricts": "no"},
-  {"id": "true", "text": "a) true: the item is processed", "observable": "yes", "restricts": "no"},
-  {"id": "false", "text": "b) false: not processed at any stage", "observable": "yes", "restricts": "no"},
-  {"id": "subordinate", "text": "b) nor its subordinates", "observable": "yes", "restricts": "no"}],
+  {"id": "begin", "text": "Condition-2 is evaluated at the beginning of the execution of the format validation stage, once", "observable": "yes", "restricts": "no"},
+  {"id": "true", "text": "a) true: the item is processed during further execution", "observable": "yes", "restricts": "no"},
+  {"id": "false-format", "text": "b) false: not processed at the format validation stage", "observable": "yes", "restricts": "no"},
+  {"id": "false-distribution", "text": "b) false: not processed at the input distribution stage", "observable": "yes", "restricts": "no"},
+  {"id": "false-content", "text": "b) false: not processed at the content validation stage", "observable": "yes", "restricts": "no"},
+  {"id": "false-relation", "text": "b) false: not processed at the relation validation stage", "observable": "yes", "restricts": "no"},
+  {"id": "false-indication", "text": "b) false: not processed at the error indication stage", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate", "text": "b) nor the data items subordinate to it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_39_3-5", "test-digest": "d81c5a278a421578", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["begin", "subordinate"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["true", "false"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_39_3-5", "test-digest": "d81c5a278a421578", "shows": ["true", "false-distribution"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_41_3-4", "test-digest": "60b0ceabf4538a88", "shows": ["true", "false-distribution"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["begin", "true", "false-format", "false-content", "false-relation", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["true", "false-format", "false-indication"], "how": "read", "reader": "opus"}]}

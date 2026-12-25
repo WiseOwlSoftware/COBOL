@@ -2,7 +2,7 @@
       *> id: 2014-GR-13_18_63_3-20
       *> rules: [GR-13.18.63.4-23, SR-13.18.63.3-35,
       *>    2014-GR-13.18.63.3-20, 2002-GR-13.16.61.3-19,
-      *>    2002-SR-13.16.61.2-26]
+      *>    2002-SR-13.16.61.2-26, 2014-SR-13.18.63.2-29]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
@@ -19,6 +19,12 @@
       *> Fails if the operands are not given to the items horizontally,
       *> then vertically, begun again when they run out, and counted for
       *> the line that is not printed.
+      *> The entry with S and T does not repeat, and is subordinate to
+      *> one that does (SR35: "shall be subordinate to a repeating
+      *> entry"). The entry with A to L has 3 repetitions in 2 groups
+      *> on 2 lines, and 12 operands: the product over two higher
+      *> levels. A compiler that multiplies by one level only refuses
+      *> them.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S44GR20.
        ENVIRONMENT DIVISION.
@@ -57,6 +63,15 @@
            02  LINE PLUS 1 OCCURS 2 TIMES VARYING K PRESENT WHEN K = 2.
                03  COLUMN 1 PIC X OCCURS 3 TIMES STEP 2
                    VALUE "M" "N" "O" "P" "Q" "R".
+      *> the entry itself does not repeat
+           02  LINE PLUS 1 OCCURS 2 TIMES.
+               03  COLUMN 1 PIC X VALUES "S" "T".
+      *> two higher levels
+           02  LINE PLUS 1 OCCURS 2 TIMES.
+               03  OCCURS 2 TIMES STEP 6.
+                   04  COLUMN 1 PIC X OCCURS 3 TIMES STEP 2
+                       VALUES "A" "B" "C" "D" "E" "F"
+                              "G" "H" "I" "J" "K" "L".
        PROCEDURE DIVISION.
        MAIN.
            OPEN OUTPUT PRT.

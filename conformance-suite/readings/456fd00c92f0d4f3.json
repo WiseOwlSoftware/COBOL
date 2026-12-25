@@ -4,11 +4,12 @@
   {"id": "alphabet-name", "text": "alphabet-name-1", "observable": "yes", "restricts": "no"},
   {"id": "boolean", "text": "BOOLEAN", "observable": "yes", "restricts": "no"},
   {"id": "extremes", "text": "FARTHEST-FROM-ZERO, NEAREST-TO-ZERO, IN-ARITHMETIC-RANGE", "observable": "yes", "restricts": "no"},
-  {"id": "float", "text": "FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, FLOAT-NOT-A-NUMBER-SIGNALING", "observable": "yes", "restricts": "no"}],
+  {"id": "float", "text": "FLOAT-INFINITY, FLOAT-NOT-A-NUMBER, FLOAT-NOT-A-NUMBER-QUIET, FLOAT-NOT-A-NUMBER-SIGNALING", "observable": "yes", "restricts": "no"},
+  {"id": "is-left-out", "text": "the optional word IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-8_8_4_4_2", "test-digest": "8439439a7d47d5fb", "shows": ["words"], "how": "read", "reader": "opus"},
+  {"test": "FMT-8_8_4_4_2", "test-digest": "4ce5aeeb8a76d749", "shows": ["words", "is-left-out"], "how": "read", "reader": "opus"},
   {"test": "g2_class_truth_values", "test-digest": "2ed68ab291d4b372", "shows": ["words", "alphabet-name", "boolean"], "how": "read", "reader": "opus"},
   {"test": "numeric_extreme_class_conditions", "test-digest": "d9632a1a35be1a72", "shows": ["extremes"], "how": "read", "reader": "opus"},
-  {"test": "pb109_class_condition_alphabet", "test-digest": "9909be10e5962e55", "shows": ["alphabet-name"], "how": "read", "reader": "opus"},
+  {"test": "pb109_class_condition_alphabet", "test-digest": "74787b6d7f4aab0f", "shows": ["alphabet-name"], "how": "read", "reader": "opus"},
   {"test": "pb590_boolean_class_condition", "test-digest": "f1f0bca0fbc481f3", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "standard_float_class_conditions", "test-digest": "06d3635d19b6ef12", "shows": ["float"], "how": "read", "reader": "opus"}]}

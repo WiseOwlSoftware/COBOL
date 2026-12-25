@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: call_argument_corresponds_by_position
-      *> rules: [GR-14.9.4.4-2]
+      *> rules: [GR-14.9.4.4-2, FMT-14.9.4.2]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

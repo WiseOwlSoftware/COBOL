@@ -3,10 +3,12 @@
   {"id": "entry-global", "text": "any entry containing the clause GLOBAL", "observable": "yes", "restricts": "yes"},
   {"id": "entry-external", "text": "any entry containing the clause EXTERNAL", "observable": "yes", "restricts": "yes"},
   {"id": "file-external", "text": "record descriptions associated with a file description entry that contains the clause EXTERNAL", "observable": "yes", "restricts": "yes"},
-  {"id": "file-global", "text": "record descriptions associated with a file description entry that contains the clause GLOBAL", "observable": "yes", "restricts": "yes"}],
+  {"id": "file-global", "text": "record descriptions associated with a file description entry that contains the clause GLOBAL", "observable": "yes", "restricts": "yes"},
+  {"id": "file-without-the-clause", "text": "for record descriptions associated with a file description entry that contains the EXTERNAL or GLOBAL clause [file without the clause]", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_14_2-7-legal", "test-digest": "2e4744802b75ebd0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_16_3-7", "test-digest": "5f4951a9c498eb55", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "filler_record_of_a_local_file", "test-digest": "eaca0588ba35c24e", "shows": ["file-without-the-clause"], "how": "read", "reader": "opus"},
   {"test": "g2-dde-fd-external-filler-record", "test-digest": "a2987be7929d7a68", "shows": ["file-external"], "how": "read", "reader": "opus"},
   {"test": "g2-dde-fd-external-filler-record-ok", "test-digest": "bd6f4b27f7750805", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-dde-fd-global-unnamed-record", "test-digest": "888e0955730117ec", "shows": ["file-global"], "how": "read", "reader": "opus"},

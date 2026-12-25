@@ -4,9 +4,11 @@
   {"id": "year", "text": "a year after 1600", "observable": "yes", "restricts": "no"},
   {"id": "month", "text": "a month from 1 to 12", "observable": "yes", "restricts": "no"},
   {"id": "day", "text": "a day valid for the month and year", "observable": "yes", "restricts": "no"},
+  {"id": "leap-day", "text": "day 29 of February in a leap year", "observable": "yes", "restricts": "no"},
   {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "outside", "text": "a date that is not valid makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
  "pairs": [
-  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "fn85-integer-of-date-argument-with-a-fraction", "test-digest": "fbce72973743ee6b", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "fn85-integer-of-date-argument-with-a-fraction", "test-digest": "fbce72973743ee6b", "shows": ["integer-only"], "how": "read", "reader": "opus"},
+  {"test": "l1_integer_date_form_returned", "test-digest": "0fbb6012c0507178", "shows": ["form", "year", "month", "day", "leap-day"], "how": "read", "reader": "opus"},
   {"test": "pb5130_integer_date_year_10000_85", "test-digest": "144a897326d421af", "shows": ["form", "year", "month", "day"], "how": "read", "reader": "opus"}]}

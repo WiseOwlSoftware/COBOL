@@ -1,16 +1,21 @@
 {"rule-digest": "6a50e0bd91acd881",
  "parts": [
-  {"id": "default", "text": "without ADVANCING the line is written as with AFTER ADVANCING 1 LINE", "observable": "yes", "restricts": "no"},
+  {"id": "default", "text": "without ADVANCING the page advances one line", "observable": "yes", "restricts": "no"},
+  {"id": "default-after", "text": "without ADVANCING the line is presented after the advance, as with AFTER", "observable": "yes", "restricts": "no"},
   {"id": "count", "text": "a positive count advances that number of lines", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "a count of zero does not move the page", "observable": "yes", "restricts": "no"},
   {"id": "order", "text": "BEFORE presents the line and then advances, AFTER advances and then presents the line", "observable": "yes", "restricts": "no"},
   {"id": "page-linage", "text": "PAGE with LINAGE goes to the first line of the next logical page", "observable": "yes", "restricts": "no"},
+  {"id": "page-side", "text": "PAGE with LINAGE: BEFORE presents the line before the page is repositioned, AFTER after it", "observable": "yes", "restricts": "no"},
+  {"id": "page-no-linage", "text": "PAGE without LINAGE advances before or after the line, by the phrase", "observable": "yes", "restricts": "no"},
   {"id": "page-physical", "text": "PAGE without LINAGE goes to the next physical page", "observable": "implementor", "restricts": "no", "clause": "§2014:14.9.47.3 GR22h", "quote": "If physical page has no meaning in conjunction with a specific device, advancing will be provided as if the user had specified BEFORE or AFTER (depending on the phrase used) ADVANCING 1 LINE"},
   {"id": "mnemonic", "text": "the advance for a mnemonic-name is defined by the implementor", "observable": "implementor", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "advanced according to the rules specified by the implementor for that hardware device"},
   {"id": "negative", "text": "the results of a negative count are not defined", "observable": "no", "restricts": "no", "clause": "§2023:14.9.51.4", "quote": "If the value of the data item referenced by identifier-2 is negative, the results are undefined"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-21", "test-digest": "0a5e1bf646ec5079", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_47_3-22", "test-digest": "cffc9315c82c83dd", "shows": ["page-linage", "page-side", "page-no-linage"], "how": "read", "reader": "opus"},
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["count", "zero"], "how": "read", "reader": "opus"},
+  {"test": "pb1027_plain_write_is_after_advancing_85", "test-digest": "9f45c4825d779693", "shows": ["default", "default-after"], "how": "read", "reader": "opus"},
   {"test": "pb7031_write_advancing_forms_85", "test-digest": "3ed9897f7d5488c8", "shows": ["count", "zero", "page-linage"], "how": "read", "reader": "opus"},
-  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "3daf4ca1be864fbb", "shows": ["count", "order"], "how": "read", "reader": "sonnet"},
-  {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "sonnet"}]}
+  {"test": "write_advancing_bytes_between_the_lines", "test-digest": "3daf4ca1be864fbb", "shows": ["count", "order"], "how": "read", "reader": "opus"},
+  {"test": "write_before_after_line_counter", "test-digest": "f8cc8585fe1d228c", "shows": ["default", "count", "zero", "page-linage"], "how": "read", "reader": "opus"}]}

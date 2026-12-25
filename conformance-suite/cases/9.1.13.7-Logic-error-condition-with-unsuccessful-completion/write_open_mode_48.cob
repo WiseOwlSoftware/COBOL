@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: write_open_mode_48
 *> rules: [GR-9.1.13.7-8, GR-14.9.51.4-3, 2014-GR-9.1.12.6-8, 2014-GR-14.9.47.3-1, 2002-GR-9.1.12.6-8,
-*>    2002-GR-14.8.47.3-1]
+*>    2002-GR-14.8.47.3-1, GR-14.9.27.4-6, GR-14.9.51.4-1]
 *> accept: {from: 2002}
 *> requires: [A.3-32, A.3-34, A.4.12]
 *> source-format: free
@@ -46,7 +46,6 @@ END DECLARATIVES.
 MAIN-S SECTION.
 M1.
     DISPLAY "SEQUENTIAL NOT OPEN"
-    MOVE "S-NO" TO T
     WRITE T
     OPEN OUTPUT S
     MOVE "S-OU" TO T
@@ -69,7 +68,6 @@ M1.
     DISPLAY "SEQUENTIAL EXTEND " FS
     CLOSE S
     DISPLAY "RANDOM NOT OPEN"
-    MOVE "F-NO" TO R
     WRITE R
     OPEN OUTPUT F
     MOVE "F-OU" TO R

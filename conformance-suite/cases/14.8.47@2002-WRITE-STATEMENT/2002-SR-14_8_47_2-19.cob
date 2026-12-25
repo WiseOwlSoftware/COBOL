@@ -53,5 +53,13 @@
                AT EOP DISPLAY "P2 END OF PAGE"
                NOT AT EOP DISPLAY "P2 NOT END OF PAGE"
            END-WRITE
+           WRITE P1-R AFTER ADVANCING 1 LINE
+               END-OF-PAGE DISPLAY "P1 END OF PAGE"
+               NOT END-OF-PAGE DISPLAY "P1 NOT END OF PAGE"
+           END-WRITE
+           WRITE P1-R AFTER ADVANCING 9 LINES
+               END-OF-PAGE DISPLAY "P1 END OF PAGE"
+               NOT END-OF-PAGE DISPLAY "P1 NOT END OF PAGE"
+           END-WRITE
            CLOSE P1 P2
            STOP RUN.

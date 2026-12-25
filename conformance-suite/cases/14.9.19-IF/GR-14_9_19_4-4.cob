@@ -9,6 +9,9 @@
       *> its .out holds, the outcome the rule requires. Placed from the
       *> audit's draft, confirmed by scripts/spec/place_witnesses.py
       *> (kb/Work PB4995).
+      *> "the ELSE phrase, if specified, is ignored": the second and the
+      *> third IF have none, and control goes to the next sentence. Fails
+      *> if a compiler asks for ELSE after NEXT SENTENCE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NXTSEN.
        DATA DIVISION.
@@ -20,4 +23,8 @@
            ELSE DISPLAY "ELSE-TAKEN"
                 DISPLAY "STILL-ELSE".
            DISPLAY "AFTER".
+           IF WS-A = 1 NEXT SENTENCE.
+           DISPLAY "NO ELSE, TRUE".
+           IF WS-A = 2 NEXT SENTENCE.
+           DISPLAY "NO ELSE, FALSE".
            STOP RUN.

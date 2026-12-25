@@ -1,7 +1,19 @@
 {"rule-digest": "0c9183697a3c422c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-1", "text": "FORMATS 1 AND 2: in a division with sections: RAISING interface-name-1 that is in the REPOSITORY paragraph is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "format-1-refused", "text": "FORMATS 1 AND 2: in a division with sections: RAISING interface-name-1 that is not in the REPOSITORY paragraph is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_2_2-9", "test-digest": "79101466071f3e73", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2use02-eo-interface-not-in-repository", "test-digest": "0dd3cc78529a4d36", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "strong14-pd-raising-class-legal", "test-digest": "45bafea472b9ceb6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_2_2-9", "test-digest": "2cd9abf9bdeb17b4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_49_3-17", "test-digest": "25ca378f32cd8f58", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2use01-eo-interface-in-repository", "test-digest": "776589b2167cad3f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2use02-eo-interface-not-in-repository", "test-digest": "0dd3cc78529a4d36", "shows": ["rule", "format-1-refused"], "how": "read", "reader": "opus"},
+  {"test": "interface_conforms_to_itself_2023", "test-digest": "f6fc785ec99b94dd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1121_object_propagation_boundary", "test-digest": "7a6a677b4a8f8555", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "pb365_use_eo_interface_two_pass", "test-digest": "33bd73b3bdebd7a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb815_raising_factory_interface", "test-digest": "2737000fb77589ea", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pd-raising-interface-not-in-repository-with-sections", "test-digest": "7b64d8a474f02c10", "shows": ["rule", "format-1-refused"], "how": "read", "reader": "opus"},
+  {"test": "pd-raising-with-sections-control", "test-digest": "43b03af096195f4c", "shows": ["format-1"], "how": "read", "reader": "opus"},
+  {"test": "strong14-pd-raising-class-legal", "test-digest": "45bafea472b9ceb6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use-exception-object-refusal-control", "test-digest": "ab3f1c15b6d8183a", "shows": [], "how": "read", "reader": "opus"}]}

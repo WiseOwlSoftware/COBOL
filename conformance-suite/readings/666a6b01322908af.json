@@ -1,7 +1,10 @@
 {"rule-digest": "666a6b01322908af",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "form", "text": "YYnnn becomes YYYYnnn, on each side of the end of the interval", "observable": "yes", "restricts": "no"},
+  {"id": "argument-2", "text": "argument-2 defines the ending year: a value other than 50 gives another year", "observable": "yes", "restricts": "no"},
+  {"id": "argument-3", "text": "argument-3 is the year to which argument-2 is added", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-RV-15_20-p1", "test-digest": "ed56b71c4927ff88", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "AR-15_25_3-2", "test-digest": "aa74ac94f2f0ac3a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "pb65_date_windowing", "test-digest": "5bc58bc5bb97c59c", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-RV-15_20-p1", "test-digest": "ed56b71c4927ff88", "shows": ["form", "argument-3"], "how": "read", "reader": "opus"},
+  {"test": "2002-RV-15_20_3-1", "test-digest": "98d6eae76317510b", "shows": ["form", "argument-2", "argument-3"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_25_3-2", "test-digest": "aa74ac94f2f0ac3a", "shows": ["form", "argument-2", "argument-3"], "how": "read", "reader": "opus"},
+  {"test": "pb65_date_windowing", "test-digest": "5bc58bc5bb97c59c", "shows": [], "how": "read", "reader": "opus"}]}

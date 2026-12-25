@@ -1,5 +1,7 @@
 {"rule-digest": "7fc63da32f4a579b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "equal-and-false", "text": "true when the operands are equal, false when the subject is greater", "observable": "yes", "restricts": "no"},
+  {"id": "less", "text": "true when the subject is less", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c26_relational_operator_spellings", "test-digest": "28c6b72aff4ff5f7", "shows": ["equal-and-false", "less"], "how": "read", "reader": "opus"},
+  {"test": "pb1034_printed_relational_operator_set", "test-digest": "7cdd4e12e6c2c016", "shows": ["equal-and-false"], "how": "read", "reader": "opus"}]}

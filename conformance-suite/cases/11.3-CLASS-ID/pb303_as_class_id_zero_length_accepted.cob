@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: pb303_as_class_id_zero_length_accepted
-*> rules: [SR-11.3.3-1, GR-11.3.4-1, 2014-SR-11.3.2-1]
+*> rules: [SR-11.3.3-1, 2014-SR-11.3.2-1]
 *> accept: {from: 2014}
 *> source-format: free
 *>---
@@ -18,6 +18,9 @@
        *> on PROGRAM-ID.  Without this golden the shared screen could silently reject it
        *> everywhere and every other test would stay green - the rejecting side is the
        *> side tests naturally cover.
+       *>
+       *> The program does not name the class: how a class specifier finds a class whose
+       *> externalized name has no characters is the implementor's (12.3.8.4 GR6).
 
        IDENTIFICATION DIVISION.
        CLASS-ID. PB303CZ AS "" INHERITS FROM BASE.
@@ -32,7 +35,6 @@
        METHOD-ID. PB303CZM.
        PROCEDURE DIVISION.
        CZ-P.
-           DISPLAY "CLASS-ID-ZERO-LENGTH-AS-ACCEPTED".
            GOBACK.
        END METHOD PB303CZM.
        END OBJECT.
@@ -40,16 +42,8 @@
 
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB303CZP.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS PB303CZ.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01  WS-OBJ USAGE OBJECT REFERENCE PB303CZ.
        PROCEDURE DIVISION.
        MAIN-P.
-           INVOKE PB303CZ "NEW" RETURNING WS-OBJ.
-           INVOKE WS-OBJ "PB303CZM".
+           DISPLAY "CLASS-ID-ZERO-LENGTH-AS-ACCEPTED".
            STOP RUN.
        END PROGRAM PB303CZP.

@@ -2,8 +2,10 @@
  "parts": [
   {"id": "alnum-edited", "text": "an alphanumeric edited item takes simple insertion of 0, B and /", "observable": "yes", "restricts": "no"},
   {"id": "num-edited", "text": "a numeric edited item takes all types of editing", "observable": "yes", "restricts": "no"},
-  {"id": "none", "text": "an alphabetic, a numeric and an alphanumeric item take none", "observable": "yes", "restricts": "no"}],
+  {"id": "none", "text": "an alphabetic, a numeric and an alphanumeric item take none", "observable": "yes", "restricts": "no"},
+  {"id": "alnum-edited-only", "text": "an alphanumeric edited item takes no other insertion: a comma is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-VI_5_9_4-1", "test-digest": "588777cdecf7d373", "shows": ["none"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VI_5_9_5-2", "test-digest": "146ba1703fdc24f4", "shows": ["alnum-edited"], "how": "read", "reader": "opus"},
-  {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["alnum-edited", "num-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-picture-edited-with-each-symbol", "test-digest": "af3a6f7b46936308", "shows": ["alnum-edited", "num-edited"], "how": "read", "reader": "opus"},
+  {"test": "r85-picture-x-with-comma", "test-digest": "d6fd5a483e572bb4", "shows": ["alnum-edited-only"], "how": "read", "reader": "opus"}]}

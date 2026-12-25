@@ -1,5 +1,8 @@
 {"rule-digest": "f9c58c34d7342065",
  "parts": [
-  {"id": "status", "text": "a WRITE gives the I-O status its value", "observable": "yes", "restricts": "no"}],
+  {"id": "status", "text": "a WRITE gives the I-O status its value", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful-value", "text": "to be updated to a value given in 9.1.13 (unsuccessful value)", "observable": "yes", "restricts": "no"},
+  {"id": "relative-and-indexed-files", "text": "The execution of a WRITE statement causes the value of the I-O status of the write file connector to be updated (relative and indexed files)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_51_4-1", "test-digest": "821dcfe24f443f9b", "shows": ["status"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_51_4-1", "test-digest": "821dcfe24f443f9b", "shows": ["status"], "how": "read", "reader": "opus"},
+  {"test": "pb5579_write_file_indexed_relative", "test-digest": "55210023f9e665e1", "shows": ["status", "unsuccessful-value", "relative-and-indexed-files"], "how": "read", "reader": "opus"}]}

@@ -54,7 +54,8 @@
       *>   OP-START THRU OP-END.
       *> MERGE 2: ON ASCENDING KEY S-A DESCENDING KEY S-B DESCENDING
       *>   KEY S-C -- the same key list divided into three KEY
-      *>   phrases, so by GR3 the same sequence -- with THROUGH.
+      *>   phrases, so by GR3 the same sequence -- with THROUGH, and
+      *>   USING F3 F1 F2, not the order of the file entries.
       *> Derivation of the 11 lines each merge shows:
       *>   A-group first (S-A ascending, GR3 a).  Within it S-B
       *>   descending (GR3 b): 9s, then 5, then 1, then -3 (algebraic,
@@ -64,6 +65,8 @@
       *>   every key: GR4 a) F1 before F2 before F3; GR4 b) F2's two
       *>   records both precede F3-1 (never interleaved).  B-group:
       *>   three B 5 A ties -> F1-4, then F3-3, F3-4 (GR4 a/b).
+      *>   In MERGE 2 the records of F3 come first among the equal ones:
+      *>   F3-1, F1-1, F2-1, F2-2, and F3-3, F3-4, F1-4.
       *> The RETURN loop lives in OP-MID, strictly inside the range
       *> OP-START THRU/THROUGH OP-END, so a range that did not span
       *> all three paragraphs would show no records (SR8 + GR9).
@@ -137,7 +140,7 @@
            MERGE SM ASCENDING KEY S-A
                     DESCENDING KEY S-B
                     DESCENDING KEY S-C
-               USING F1 F2 F3
+               USING F3 F1 F2
                OUTPUT PROCEDURE IS OP-START THROUGH OP-END.
            MOVE CNT TO CNT-E
            DISPLAY "COUNT=" CNT-E.

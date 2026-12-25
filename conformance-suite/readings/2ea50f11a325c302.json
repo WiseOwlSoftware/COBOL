@@ -1,6 +1,6 @@
 {"rule-digest": "2ea50f11a325c302",
  "parts": [
-  {"id": "float", "text": "GR1: the value of a float item is an approximation", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.63.4 GR1", "quote": "the actual value given to the item is an approximation of the arithmetic value of the literal"},
+  {"id": "float", "text": "GR1: the value of a float item approximates the literal", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "GR2: file section, at INITIALIZE", "observable": "yes", "restricts": "no"},
   {"id": "linkage", "text": "GR3: linkage section, only at INITIALIZE", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "GR4 a) external items, at INITIALIZE", "observable": "yes", "restricts": "no"},
@@ -17,6 +17,7 @@
  "pairs": [
   {"test": "GR-13_18_63_4-11", "test-digest": "9021d7f987a003a3", "shows": ["other", "align", "justified"], "how": "read", "reader": "opus"},
   {"test": "g2-value-ext-based-initialize", "test-digest": "4245410227e67077", "shows": ["external", "based"], "how": "read", "reader": "opus"},
+  {"test": "g2-value-ws-float-table", "test-digest": "6c95caa1aebb7eec", "shows": ["float", "other"], "how": "read", "reader": "opus"},
   {"test": "pb499_table_value_by_section_2002", "test-digest": "c001c05cc2aedf84", "shows": ["external", "other", "other-initialize"], "how": "read", "reader": "opus"},
   {"test": "table_value_in_the_linkage_and_file_sections", "test-digest": "96e34c21c68ecadd", "shows": ["file", "linkage"], "how": "read", "reader": "opus"},
-  {"test": "table_value_of_a_group_a_variable_table_and_a_blank_zero", "test-digest": "d4e73fa31f6cc1c8", "shows": ["other", "group", "odo", "no-editing", "bwz"], "how": "read", "reader": "opus"}]}
+  {"test": "table_value_of_a_group_a_variable_table_and_a_blank_zero", "test-digest": "4341a64bd25e7c37", "shows": ["other", "group", "odo", "no-editing", "bwz"], "how": "read", "reader": "opus"}]}

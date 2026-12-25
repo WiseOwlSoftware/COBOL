@@ -2,9 +2,13 @@
  "parts": [
   {"id": "accepted", "text": "an allowable combination is accepted", "observable": "yes", "restricts": "no"},
   {"id": "other", "text": "a character that is no picture symbol is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "order", "text": "a combination that the precedence rules do not allow is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "order", "text": "a combination that the precedence rules do not allow is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2-accepted", "text": "format 2: an allowable combination is accepted with the LOCALE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["order"], "how": "read", "reader": "claude-sonnet-5-6"},
-  {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8167-semicolon-in-picture", "test-digest": "c83e9294b2ca020a", "shows": ["other"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8167_semicolon_separator_after_picture", "test-digest": "767bcdbe4149ebc7", "shows": ["accepted"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-SR-13_16_38_5-T12_2", "test-digest": "f81481516f87f1ac", "shows": ["accepted", "format-2-accepted"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_5-p9-2", "test-digest": "5b5238ba1c14454a", "shows": ["format-2"], "how": "read", "reader": "opus"},
+  {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["order"], "how": "read", "reader": "opus"},
+  {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": ["accepted"], "how": "read", "reader": "opus"},
+  {"test": "pb8167-semicolon-in-picture", "test-digest": "c83e9294b2ca020a", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "pb8167_semicolon_separator_after_picture", "test-digest": "767bcdbe4149ebc7", "shows": ["accepted"], "how": "read", "reader": "opus"}]}

@@ -2,9 +2,12 @@
  "parts": [
   {"id": "native", "text": "native arithmetic: dividend - subsidiary quotient * divisor", "observable": "yes", "restricts": "no"},
   {"id": "standard-decimal", "text": "standard-decimal arithmetic: the same as an arithmetic expression", "observable": "yes", "restricts": "no"},
-  {"id": "standard-binary", "text": "standard-binary arithmetic: the same as an arithmetic expression", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The ARITHMETIC IS STANDARD-BINARY clause in the OPTIONS paragraph is dependent on the capabilities of the processor."}],
+  {"id": "standard-binary", "text": "standard-binary arithmetic: the same as an arithmetic expression", "observable": "yes", "restricts": "no"},
+  {"id": "standard-decimal-mode", "text": "standard-decimal arithmetic told from native arithmetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "082c72cf922dc61e", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_11_3-7", "test-digest": "097922117427311c", "shows": ["standard-decimal", "standard-decimal-mode"], "how": "read", "reader": "opus"},
+  {"test": "divide_standard_binary", "test-digest": "e3034735442afc07", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
+  {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "16545a6a4ca8b429", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["native"], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited_standard_decimal", "test-digest": "990169fdc9123114", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb84_sdidi_intermediate_consumers", "test-digest": "617f32954a664232", "shows": ["native"], "how": "read", "reader": "opus"},

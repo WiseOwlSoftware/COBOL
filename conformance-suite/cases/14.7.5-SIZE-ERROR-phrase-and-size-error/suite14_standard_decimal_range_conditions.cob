@@ -14,6 +14,10 @@
       *> conditions exist and the declarative runs; NOT ON SIZE ERROR is
       *> ignored and the resultant keeps 7. 10 ** 4000 / 10 ** 4000
       *> stays in the range and gives 1.
+      *> 10 ** 4000 * 0 has a value of zero: the condition asks for a
+      *> "new nonzero value", so no exception condition exists and R is
+      *> zero. A compiler that takes the zero for an underflow displays
+      *> EC-SIZE-UNDERFLOW and leaves the 1.
        >>TURN EC-SIZE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W1SZMKU4.
@@ -24,6 +28,7 @@
        01 R PIC 9(4) VALUE 7.
        01 E PIC 9(4)/.
        01 T PIC 9(4) VALUE 4000.
+       01 Z PIC 9 VALUE 0.
        01 ST PIC X(31).
        PROCEDURE DIVISION.
        DECLARATIVES.
@@ -45,6 +50,9 @@
            MOVE R TO E
            DISPLAY E
            COMPUTE R = 10 ** T / 10 ** T
+           MOVE R TO E
+           DISPLAY E
+           COMPUTE R = 10 ** T * Z
            MOVE R TO E
            DISPLAY E
            STOP RUN.

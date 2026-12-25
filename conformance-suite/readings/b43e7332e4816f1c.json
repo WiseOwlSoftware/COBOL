@@ -1,5 +1,7 @@
 {"rule-digest": "b43e7332e4816f1c",
  "parts": [
-  {"id": "repeat", "text": "UNTIL EXIT repeats the statements as with a condition that never is true, until a statement leaves the PERFORM", "observable": "yes", "restricts": "no"}],
+  {"id": "repeat", "text": "an inline PERFORM UNTIL EXIT repeats its statements as with a condition that never is true, until a statement leaves the PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "out-of-line", "text": "an out-of-line PERFORM UNTIL EXIT repeats the procedure until a statement leaves it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "perform_until_exit", "test-digest": "b933fc2abacc5f70", "shows": ["repeat"], "how": "read", "reader": "opus"}]}
+  {"test": "perform_until_exit", "test-digest": "b933fc2abacc5f70", "shows": ["repeat"], "how": "read", "reader": "opus"},
+  {"test": "perform_until_exit_out_of_line", "test-digest": "375459d78e322fd6", "shows": ["out-of-line"], "how": "read", "reader": "opus"}]}

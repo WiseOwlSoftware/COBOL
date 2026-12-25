@@ -1,6 +1,7 @@
 {"rule-digest": "3b8d1b48a3e7656a",
  "parts": [
-  {"id": "largest", "text": "integer-1 shall be the record size of the largest record description entry; integer-3 shall be the largest record description entry", "observable": "yes", "restricts": "no"},
-  {"id": "smallest", "text": "If format 2 is implied, integer-2 shall be the record size of the smallest record description entry", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.43.4 GR5", "quote": "This implicit RECORD clause is defined by the implementor with the following characteristics"}],
+  {"id": "largest", "text": "integer-1 or integer-3 is the size of the largest record description entry, not of the first", "observable": "yes", "restricts": "no"},
+  {"id": "largest-not-last", "text": "nor of the last", "observable": "yes", "restricts": "no"},
+  {"id": "smallest", "text": "a record of the size of the smallest record description entry can be written", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "record_size_in_bytes_and_implicit_clause", "test-digest": "369d29f2362090cd", "shows": ["largest"], "how": "read", "reader": "opus"}]}
+  {"test": "record_size_in_bytes_and_implicit_clause", "test-digest": "d8afd851266a6371", "shows": ["largest", "largest-not-last", "smallest"], "how": "read", "reader": "opus"}]}

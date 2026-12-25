@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: picture_order_of_precedence_sample
       *> rules: [2002-SR-13.16.38.5-p2, 2014-SR-13.18.40.5-p2,
-      *>    SR-13.18.40.6-p2]
+      *>    SR-13.18.40.6-p2, SR-13.18.40.3-16, SR-13.18.40.3-19]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

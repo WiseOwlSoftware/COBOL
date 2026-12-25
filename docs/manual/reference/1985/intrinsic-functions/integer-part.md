@@ -102,7 +102,7 @@ No diagnostic's descriptor cites a rule of this entry.
 <!-- generated:proven-by -->
 4 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/integer-part-alphanumeric-argument`
+- `conformance-suite/cases/15.49-INTEGER-PART/integer-part-alphanumeric-argument`
 - `conformance-suite/cases/A.2.15@1985-INTEGER-FUNCTION/w85_l1_integer_floor_85`
 - `conformance-suite/cases/A.2.18@1985-INTEGER-PART-FUNCTION/1989-GR-A_2_18_1-p1`
 - `conformance-suite/cases/A.2.18@1985-INTEGER-PART-FUNCTION/g85_bf38_04`

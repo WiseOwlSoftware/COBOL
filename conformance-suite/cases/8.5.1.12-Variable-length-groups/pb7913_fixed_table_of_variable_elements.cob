@@ -110,6 +110,5 @@
            MOVE 1 TO N5
            MOVE "u" TO F6(1)
            MOVE G6 TO G5
-           MOVE 2 TO N5
-           DISPLAY "13 " F5(1) "[" D5(1) "]" F5(2) "[" D5(2) "]"
+           DISPLAY "13 " F5(1) "[" D5(1) "]"
            STOP RUN.

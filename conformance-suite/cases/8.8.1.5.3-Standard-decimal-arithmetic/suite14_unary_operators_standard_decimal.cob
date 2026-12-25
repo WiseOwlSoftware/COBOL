@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: suite14_unary_operators_standard_decimal
-      *> rules: [2014-GR-8.8.1.5.2-p1, GR-8.8.1.5.3-p1]
+      *> rules: [2014-GR-8.8.1.5.2-p1, GR-8.8.1.5.3-p1, GR-8.8.1.5.2-p1]
       *> accept: {from: 2014}
       *> requires: [A.3-3]
       *> source-format: fixed

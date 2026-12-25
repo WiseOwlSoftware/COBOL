@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb7197-comment-entries-on-two-lines-85
-      *> rules: [1985-FMT-VI.3.2.1.1]
+      *> rules: [1985-FMT-VI.3.2.1.1, 1985-FMT-IV.6.1.3.1]
       *> accept: [85]
       *> source-format: fixed
       *>---

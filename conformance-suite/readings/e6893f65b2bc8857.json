@@ -3,9 +3,13 @@
   {"id": "redefinition", "text": "Record description entries subordinate to an output CD entry implicitly redefine the record area established by the output CD entry", "observable": "yes", "restricts": "no"},
   {"id": "multiple", "text": "Multiple redefinitions of this record are permitted", "observable": "yes", "restricts": "no"},
   {"id": "first-value", "text": "only the first redefinition may contain VALUE clauses", "observable": "yes", "restricts": "yes"},
-  {"id": "mcs", "text": "The MCS always references the record according to the data description defined in general rule 16", "observable": "implementor", "restricts": "no", "clause": "§2002:A.2.5.3 GR5", "quote": "The conditions under which data is not made available are defined by the implementor"}],
+  {"id": "mcs", "text": "The MCS always references the record according to the data description defined in general rule 16", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-A_1_2_2-9", "test-digest": "358791219e596417", "shows": ["multiple"], "how": "read", "reader": "opus"},
   {"test": "cd-entry-refusal-control", "test-digest": "61179076ffc56c79", "shows": ["multiple"], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control-input-names", "test-digest": "a6b72fa1ebc1553a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control-io-names", "test-digest": "24c55b4090099086", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-entry-refusal-control-output-names", "test-digest": "ab9afc7f053c2aec", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-mcs-uses-the-positions-of-the-general-rules", "test-digest": "7824a8e4148352a4", "shows": ["mcs"], "how": "read", "reader": "opus"},
   {"test": "cd-output-second-value", "test-digest": "b02e83f3f6b96cb5", "shows": ["first-value"], "how": "read", "reader": "opus"},
   {"test": "cd-record-area-redefinition", "test-digest": "5910ef8db264219b", "shows": ["redefinition"], "how": "read", "reader": "opus"}]}

@@ -19,6 +19,8 @@
       *>      (N is 3 and R2 is stored again first: what was above the count is undefined.)
       *>   3  N = 3 (in bounds): DISPLAY UX(2) -> B, no condition: a bound test, not a raise on every reference.
       *>   4  CNT = 02.
+      *>   5  N = 2 (= integer-1): DISPLAY UX(2) -> B, no condition: integer-1 itself is within the bounds.
+      *>   6  CNT = 02 still.
        >>TURN EC-BOUND-ODO CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB5605F02.
@@ -50,6 +52,7 @@
        END DECLARATIVES.
        MAIN SECTION.
        M1.
+           OPEN OUTPUT F
            MOVE "HA1B2C3D4E5" TO R2
            MOVE 7 TO N
            DISPLAY "1 " UX(1)
@@ -60,4 +63,9 @@
            DISPLAY "3 " UX(2)
            MOVE CNT TO CNT-E
            DISPLAY "4 CNT=" CNT-E
+           MOVE 2 TO N
+           DISPLAY "5 " UX(2)
+           MOVE CNT TO CNT-E
+           DISPLAY "6 CNT=" CNT-E
+           CLOSE F
            STOP RUN.

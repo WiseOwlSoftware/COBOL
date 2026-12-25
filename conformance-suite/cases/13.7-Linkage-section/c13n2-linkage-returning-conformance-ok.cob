@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: c13n2-linkage-returning-conformance-ok
-      *> rules: [SR-13.7.3-3, 2014-SR-13.7.2-3, 2002-SR-13.6.2-3]
+      *> rules: [SR-13.7.3-3, 2014-SR-13.7.2-3, 2002-SR-13.6.2-3, 2002-SR-13.6.2-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

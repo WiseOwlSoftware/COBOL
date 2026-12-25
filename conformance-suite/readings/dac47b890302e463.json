@@ -1,8 +1,11 @@
 {"rule-digest": "dac47b890302e463",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "argument-1 alone", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "argument-1 and argument-2", "observable": "yes", "restricts": "no"},
+  {"id": "three", "text": "argument-1, argument-2 and argument-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_18_2-1", "test-digest": "98ed7d67b370e99d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-FMT-15_18_1-legal", "test-digest": "1608f8df8b415331", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "2002-FMT-15_18_1-legal-2", "test-digest": "52958e345b630f9c", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "AR-15_23_3-3", "test-digest": "b5140f59e7465bb1", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-AR-15_18_2-1", "test-digest": "98ed7d67b370e99d", "shows": ["three"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-15_18_1-legal", "test-digest": "1608f8df8b415331", "shows": ["three"], "how": "read", "reader": "opus"},
+  {"test": "2002-FMT-15_18_1-legal-2", "test-digest": "52958e345b630f9c", "shows": ["one", "two"], "how": "read", "reader": "opus"},
+  {"test": "2014-AR-15_20_2-6", "test-digest": "82aba7e177d753b7", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "AR-15_23_3-3", "test-digest": "b5140f59e7465bb1", "shows": ["one", "two"], "how": "read", "reader": "opus"}]}

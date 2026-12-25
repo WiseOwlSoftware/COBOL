@@ -1,6 +1,7 @@
 {"rule-digest": "8dc02c66482440e8",
  "parts": [
-  {"id": "zero", "text": "a length of zero: EC-MCS-MESSAGE-LENGTH, unsuccessful", "observable": "yes", "restricts": "no"},
-  {"id": "large", "text": "larger than the message server allows", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other"}],
+  {"id": "zero", "text": "format 1: a length of zero: EC-MCS-MESSAGE-LENGTH, unsuccessful", "observable": "yes", "restricts": "no"},
+  {"id": "large", "text": "larger than the message server allows", "observable": "implementor", "restricts": "no", "clause": "§2023:A.3", "quote": "The asynchronous messaging facility is dependent on the capability of a processor to allow run units to communicate with each other"},
+  {"id": "zero-format-2", "text": "format 2: a length of zero: EC-MCS-MESSAGE-LENGTH, unsuccessful", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "send_zero_length_message", "test-digest": "1d6ced0117580c39", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "send_zero_length_message", "test-digest": "55124c98a039abeb", "shows": ["zero"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,9 @@
 {"rule-digest": "c08a8a2929067ff9",
  "parts": [
   {"id": "name", "text": "a) a non-fatal exception-name and no applicable declarative", "observable": "yes", "restricts": "no"},
-  {"id": "object", "text": "b) identifier-1 and no applicable declarative", "observable": "yes", "restricts": "no"}],
+  {"id": "object", "text": "b) identifier-1 and no applicable declarative", "observable": "yes", "restricts": "no"},
+  {"id": "fatal", "text": "a) with a fatal exception-name and no applicable declarative RAISE is no CONTINUE", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_28_3-3", "test-digest": "d13502e652cfaa26", "shows": ["name"], "how": "read", "reader": "opus"},
-  {"test": "g2rai01_raise_object_and_name", "test-digest": "73c3549cda8f814d", "shows": ["name", "object"], "how": "read", "reader": "opus"}]}
+  {"test": "g2rai01_raise_object_and_name", "test-digest": "73c3549cda8f814d", "shows": ["name", "object"], "how": "read", "reader": "opus"},
+  {"test": "table14-fatal", "test-digest": "ce3d89e60ae3667b", "shows": ["fatal"], "how": "read", "reader": "opus"}]}

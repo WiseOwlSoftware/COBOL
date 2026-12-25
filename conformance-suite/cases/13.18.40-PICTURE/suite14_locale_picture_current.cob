@@ -5,7 +5,7 @@
       *>    2014-GR-13.18.40.4-13, 2002-GR-13.16.38.4-13,
       *>    SR-13.18.40.3-36, 2014-SR-13.18.40.2-33,
       *>    2002-SR-13.16.38.2-30, GR-13.18.40.5-14,
-      *>    2014-GR-13.18.40.4-14, 2002-GR-13.16.38.4-14]
+      *>    2014-GR-13.18.40.4-14, 2002-GR-13.16.38.4-14, 2002-GR-13.16.38.3-2, 2014-GR-13.18.40.3-2, GR-13.18.40.4-2]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
@@ -30,16 +30,18 @@
       *> another locale, or by a fixed picture, need not. For the
       *> negative value the test asks that NUMVAL-C and de-editing
       *> agree, because a locale may give the negative sign no
-      *> character. Both steps are made under the system default and
-      *> the user default locale.
+      *> character. The amount has no decimals, because a locale may
+      *> give the decimal separator none. Both steps are made under
+      *> the system default and the user default locale; that these two
+      *> differ is not promised.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14LOCCU.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01  L PIC +$9(6).99 LOCALE SIZE IS 60.
+       01  L PIC +$9(6) LOCALE SIZE IS 60.
        01  X PIC X(60).
-       01  N PIC S9(6)V99 VALUE 0.
-       01  M PIC S9(6)V99 VALUE 0.
+       01  N PIC S9(6) VALUE 0.
+       01  M PIC S9(6) VALUE 0.
        01  W PIC X(7).
        PROCEDURE DIVISION.
        MAIN-P.
@@ -51,21 +53,21 @@
            PERFORM TRY-P
            STOP RUN.
        TRY-P.
-           MOVE 123456.5 TO L
+           MOVE 123456 TO L
            MOVE L TO N
            MOVE L TO X
            COMPUTE M ROUNDED = FUNCTION NUMVAL-C(X LOCALE)
-           IF N = 123456.5
+           IF N = 123456
                DISPLAY W " DE-EDITED OK"
            ELSE
                DISPLAY W " DE-EDITED ?"
            END-IF
-           IF M = 123456.5
+           IF M = 123456
                DISPLAY W " NUMVAL-C OK"
            ELSE
                DISPLAY W " NUMVAL-C ?"
            END-IF
-           MOVE -123456.5 TO L
+           MOVE -123456 TO L
            MOVE L TO N
            MOVE L TO X
            COMPUTE M ROUNDED = FUNCTION NUMVAL-C(X LOCALE)

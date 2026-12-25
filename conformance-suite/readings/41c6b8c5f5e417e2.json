@@ -1,9 +1,11 @@
 {"rule-digest": "41c6b8c5f5e417e2",
  "parts": [
-  {"id": "same", "text": "a strongly-typed group corresponds only to an item of the same type", "observable": "yes", "restricts": "yes"}],
+  {"id": "same", "text": "a strongly-typed group corresponds only to an item of the same type", "observable": "yes", "restricts": "yes"},
+  {"id": "strong-in-interface-1-only", "text": "a strongly typed item of interface-1 does not correspond to a plain group of interface-2", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-9_3_7_1_2-7", "test-digest": "e6c78df797122b77", "shows": [], "how": "read", "reader": "opus"},
   {"test": "GR-9_3_8_2_3-7", "test-digest": "740183d7bd0ad7e2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "implements-strong-type-for-a-plain-group", "test-digest": "834f82a4c4cd8b94", "shows": ["strong-in-interface-1-only"], "how": "read", "reader": "opus"},
   {"test": "l1c05-oo-strong-type-other-name", "test-digest": "7f6dd081d44ae010", "shows": ["same"], "how": "read", "reader": "opus"},
   {"test": "l1c05-oo-strong-type-other-name-control", "test-digest": "61b573c1aa90f277", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c05-oo-strong-type-returning-other", "test-digest": "20df0ea91d72b423", "shows": ["same"], "how": "read", "reader": "opus"},

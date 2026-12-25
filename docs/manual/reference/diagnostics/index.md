@@ -56,7 +56,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL0826](cobol0826/) | error | An INVOKE of a method of the standard class BASE passes arguments the method does not take, omits the RETURNING item… |
 | [COBOL0827](cobol0827/) | error | An EXIT statement stands where its form is not permitted. |
 | [COBOL0828](cobol0828/) | error | An argument of an INVOKE statement does not conform to the formal parameter of the invoked method: its description… |
-| [COBOL0829](cobol0829/) | error | An overriding method's parameter declarations, returning item or exceptions do not conform to the method it overrides… |
+| [COBOL0829](cobol0829/) | error | The parameter declarations, returning item or exceptions of an overriding method do not conform to the method it… |
 | [COBOL0830](cobol0830/) | error | INITIALIZE WITH FILLER |
 | [COBOL0831](cobol0831/) | error | INITIALIZE TO VALUE |
 | [COBOL0832](cobol0832/) | error | INITIALIZE TO DEFAULT |

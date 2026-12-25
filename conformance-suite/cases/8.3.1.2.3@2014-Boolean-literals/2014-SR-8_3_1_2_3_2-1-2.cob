@@ -1,21 +1,27 @@
       *>--- conformance-case
       *> id: 2014-SR-8_3_1_2_3_2-1-2
-      *> rules: [2014-SR-8.3.1.2.3.2-1]
+      *> rules: [2014-SR-8.3.1.2.3.2-1, SR-8.3.3.4.3-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-8_3_1_2_3_2-1-legal-2
       *>---
-      *> §2014:8.3.1.2.3.2 SR1 (Boolean literals). A refusal: the rule
-      *> forbids line 7 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0814 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r5 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:8.3.1.2.3.2 SR1 (§2023:8.3.3.4.3 SR1), under ALL
+      *> FORMATS: "The length of a boolean literal, excluding the
+      *> separators that delimit the literal, shall be less than or
+      *> equal to 8,191 boolean character positions." A hexadecimal
+      *> digit stands for four of them (§2014:8.3.1.2.3.3 GR5,
+      *> §2023:8.3.3.4.4 GR5).
+      *> The marked statement has a literal of 2,048 digits, 8,192
+      *> positions; its control has 2,047 digits.
+      *> Fails if the digits of the source text are counted, or if the
+      *> limit is kept for format 1 only.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S6BX.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 W PIC 1(8192) USAGE DISPLAY.
        PROCEDURE DIVISION.
-           MOVE BX"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
+<<         MOVE BX"FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
       -    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
       -    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
       -    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
@@ -50,5 +56,9 @@
       -    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
       -    "FFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFFF
       -    "FFFFFFFFFFFFFFF" TO W
-           DISPLAY "[" W(8188:2) "]"
+           IF W(8188:2) = B"10"
+               DISPLAY "[10]"
+           ELSE
+               DISPLAY "?"
+           END-IF
            STOP RUN.

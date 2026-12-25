@@ -7,7 +7,7 @@
       *>    2002-GR-13.16.36.3-11, 2002-GR-13.16.36.3-12,
       *>    2002-GR-13.13.3-3, GR-13.15.4-3, 2002-FMT-13.16.36.1,
       *>    2002-GR-13.16.61.3-18, FMT-13.18.38.2, GR-13.18.38.4-12,
-      *>    2014-GR-13.18.38.3-12]
+      *>    2014-GR-13.18.38.3-12, SR-13.18.38.3-24]
       *> accept: {from: 2002}
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed
@@ -30,7 +30,8 @@
       *> 19, I 21, J 22.
       *> DEPENDING ON W-N, the last entry of the group: the first
       *> GENERATE has W-N 2, the second 3: that many K, two columns
-      *> apart.
+      *> apart. D3 leaves the optional words TIMES and ON out: with
+      *> W-N 2 it prints two L.
       *> Fails if a repetition is printed in place of the one
       *> before it, if the interval of a group is that of its last
       *> item, or if W-N is not read.
@@ -101,6 +102,10 @@
            03  LINE PLUS 1.
                05  COLUMN 1 PIC X VALUE "K"
                    OCCURS 1 TO 3 TIMES DEPENDING ON W-N STEP 2.
+       01  D3 TYPE DETAIL.
+           03  LINE PLUS 1.
+               05  COLUMN 1 PIC X VALUE "L"
+                   OCCURS 1 TO 3 DEPENDING W-N STEP 2.
        PROCEDURE DIVISION.
        MAIN-PARA.
            OPEN OUTPUT PRT.
@@ -109,6 +114,8 @@
        GENERATE D2.
        MOVE 3 TO W-N.
        GENERATE D2.
+       MOVE 2 TO W-N.
+       GENERATE D3.
            TERMINATE R.
            CLOSE PRT.
            OPEN INPUT CHK.

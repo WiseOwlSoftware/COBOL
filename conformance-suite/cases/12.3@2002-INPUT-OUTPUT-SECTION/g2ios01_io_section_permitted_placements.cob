@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2ios01_io_section_permitted_placements
-      *> rules: [2002-SR-12.3.2-1, 2014-SR-12.4.2-1, SR-12.4.3-1]
+      *> rules: [2002-SR-12.3.2-1, 2014-SR-12.4.2-1, SR-12.4.3-1, FMT-10.6.1, 2014-FMT-10.6.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

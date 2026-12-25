@@ -2,23 +2,27 @@
 *> id: numval_c_anycase_and_the_currency_code_of_a_locale
 *> rules: [AR-15.68.3-5]
 *> accept: {from: 2023}
-*> requires: [A.4.9]
+*> requires: [A.3-46, A.4.9, A.4.12]
 *> source-format: free
 *>---
 *> Argument-1 may hold the first three characters of the locale field
 *> int_curr_symbol (§2023:15.68.3 AR5b3), the three capital letters of a
-*> currency. The program does not know them, so it looks for them: it is
+*> currency; the locale named has such a code (the harness promises it).
+*> The program does not know the letters, so it looks for them: they are
 *> the one combination of three letters, before or behind the number,
 *> that TEST-NUMVAL-C takes. In small letters the string matches with
 *> ANYCASE only (§2023:15.68.3 AR5b1). A compiler that ignores the case
 *> always prints ANYCASE NOT NEEDED, one that ignores the word ANYCASE
-*> prints NOT TAKEN.
+*> prints NOT TAKEN. NUMVAL-C itself raises EC-ARGUMENT-FUNCTION for the
+*> small letters without ANYCASE (§2023:15.3): one that folds the case with
+*> every LOCALE prints no INCORRECT.
+>>TURN EC-ARGUMENT-FUNCTION CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NVCANYC.
 ENVIRONMENT DIVISION.
 CONFIGURATION SECTION.
 SPECIAL-NAMES.
-    LOCALE L1 IS SUITE-LOCALE.
+    LOCALE L1 IS SUITE-OTHER-LC-MONETARY.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 ABC PIC X(26) VALUE "ABCDEFGHIJKLMNOPQRSTUVWXYZ".
@@ -30,6 +34,14 @@ WORKING-STORAGE SECTION.
 01 FOUND PIC X(5) VALUE SPACES.
 01 E PIC -(5)9.99.
 PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-ARGUMENT-FUNCTION.
+H-P.
+    DISPLAY "  INCORRECT".
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
 MAIN-P.
     PERFORM VARYING I FROM 1 BY 1 UNTIL I > 26 OR F = 1
         PERFORM VARYING J FROM 1 BY 1 UNTIL J > 26 OR F = 1
@@ -51,6 +63,7 @@ MAIN-P.
     ELSE
         DISPLAY "SMALL LETTERS ARE IN ERROR"
     END-IF
+    MOVE FUNCTION NUMVAL-C(S LOCALE L1) TO E
     IF FUNCTION TEST-NUMVAL-C(S LOCALE L1 ANYCASE) = 0
         MOVE FUNCTION NUMVAL-C(S LOCALE L1 ANYCASE) TO E
         DISPLAY "ANYCASE         " E

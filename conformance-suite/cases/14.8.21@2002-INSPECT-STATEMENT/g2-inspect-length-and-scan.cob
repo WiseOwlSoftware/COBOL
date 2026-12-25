@@ -2,8 +2,10 @@
       *> id: g2-inspect-length-and-scan
       *> rules: [2002-GR-14.8.21.3-1, 2002-GR-14.8.21.3-2,
       *>    2014-GR-14.9.21.3-1, 2014-GR-14.9.21.3-11,
-      *>    2014-GR-14.9.21.3-3]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.21.3-3, 2002-FMT-14.8.21.1,
+      *>    2014-FMT-14.9.21.1, 2002-GR-14.8.21.3-8, GR-14.9.22.4-1,
+      *>    2014-GR-14.9.21.3-12]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.21.3 GR1 - "For the purpose of determining its
@@ -39,7 +41,9 @@
       *>   is at 2-3 (§2002:14.8.21.3 GR8b "from its leftmost character
       *>   position up to, but not including, the first occurrence of
       *>   literal-2"), so one character (a right-to-left scan would
-      *>   find the "12" at 8-9 first and count 2)          -> L1=01
+      *>   find the "12" at 8-9 first and count 7). T1 is 3
+      *>   before: "incremented by one for each character matched"
+      *>   (§2014:14.9.21.3 GR12c)                          -> L1=04
       *>  GR2, FIRST from the left: "AAAA" REPLACING FIRST "AA" BY "XY"
       *>   (GR16d the leftmost occurrence)                  -> L2=[XYAA]
       *>  GR2 with AFTER, format 3 (GR18 tally then replace): "ABABA"
@@ -48,7 +52,9 @@
       *>   is at 2, region 3-5 (§2002:14.8.21.3 GR8), leftmost "A" in
       *>   it is at 3                                 -> L3=02 [ABQBA]
       *>  GR2, LEADING from the left: "AABA" TALLYING LEADING "A": the
-      *>   leading run starts at position 1                 -> L4=02
+      *>   leading run starts at position 1; T4 is 3 before -> L4=05
+      *>  §2014:14.9.21.3 GR12a, TALLYING ALL "A" of the same item adds
+      *>   3 to those 5; a counter set to the count is 3    -> L5=08
       *> A leg fails if a zero-length item is inspected, if the length
       *> of H is taken as a receiving item's, or if any scan starts
       *> anywhere but the leftmost position.
@@ -68,9 +74,9 @@
        01  S2 PIC X(4) VALUE "AAAA".
        01  S3 PIC X(5) VALUE "ABABA".
        01  S4 PIC X(4) VALUE "AABA".
-       01  T1 PIC 99 VALUE 0.
+       01  T1 PIC 99 VALUE 3.
        01  T3 PIC 99 VALUE 0.
-       01  T4 PIC 99 VALUE 0.
+       01  T4 PIC 99 VALUE 3.
        01  T-E PIC Z9.
        01  T1-E PIC Z9.
        01  T3-E PIC Z9.
@@ -109,4 +115,7 @@
            INSPECT S4 TALLYING T4 FOR LEADING "A".
            MOVE T4 TO T4-E
            DISPLAY "L4=" T4-E.
+           INSPECT S4 TALLYING T4 FOR ALL "A".
+           MOVE T4 TO T4-E
+           DISPLAY "L5=" T4-E.
            STOP RUN.

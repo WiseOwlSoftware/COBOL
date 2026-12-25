@@ -1,9 +1,15 @@
 {"rule-digest": "960269ce62b4d59c",
  "parts": [
-  {"id": "open", "text": "The opening delimiter shall be immediately preceded by a space, left parenthesis, or opening pseudo-text delimiter.", "observable": "yes", "restricts": "yes"},
-  {"id": "close", "text": "The closing delimiter shall be immediately followed by one of the separators space, comma, semicolon, period, right parenthesis, or closing pseudo-text delimiter.", "observable": "yes", "restricts": "yes"}],
+  {"id": "open-accepted", "text": "an opening quotation mark after a space, a left parenthesis and an opening pseudo-text delimiter is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "open", "text": "an opening quotation mark after anything else is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "close-accepted", "text": "a closing quotation mark before a space, comma, semicolon, period, right parenthesis and closing pseudo-text delimiter is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "close", "text": "a closing quotation mark before anything else is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "the separators before the opening and after the closing quotation mark are not part of it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-SR-IV_4_2_1-5", "test-digest": "f76a23d92aa62d3a", "shows": ["open"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IV_4_2_1-5-control", "test-digest": "391cc91c5f570900", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2014-SR-8_3_2-5", "test-digest": "2b29fb6cfeb94486", "shows": ["open"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-8_3_2-5-control", "test-digest": "6f843d8937c72fba", "shows": [], "how": "read", "reader": "opus"},
   {"test": "literal-closing-delimiter-not-separated", "test-digest": "16d5156d92e41807", "shows": ["close"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_quotation_mark_separator_85", "test-digest": "0f29f4246bb651f6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "literal-closing-delimiter-not-separated-control", "test-digest": "c4e1192666efed20", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7028_quotation_mark_separator_85", "test-digest": "0f29f4246bb651f6", "shows": ["open-accepted", "close-accepted", "outside"], "how": "read", "reader": "opus"}]}

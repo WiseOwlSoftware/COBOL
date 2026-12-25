@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: picture-order-v-after-p-and-digits-flagged
       *> rules: [2002-SR-13.16.38.5-p2, 2014-SR-13.18.40.5-p2,
-      *>    SR-13.18.40.6-p2]
+      *>    SR-13.18.40.6-p2, 2002-SR-13.16.38.2-15, 2014-SR-13.18.40.2-16, SR-13.18.40.3-19]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The picture
       *>    character-string shows the violation"}
       *> control: picture_order_of_precedence_sample

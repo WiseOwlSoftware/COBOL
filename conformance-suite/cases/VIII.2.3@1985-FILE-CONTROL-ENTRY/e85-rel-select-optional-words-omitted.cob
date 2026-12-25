@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: e85-rel-select-optional-words-omitted
-      *> rules: [1985-FMT-VIII.2.3.2, 1985-FMT-VIII.2.4.2]
+      *> rules: [1985-FMT-VIII.2.3.2, 1985-FMT-VIII.2.4.2, 1985-SR-VIII.2.4.3-5]
       *> accept: [85]
       *> source-format: fixed
       *>---

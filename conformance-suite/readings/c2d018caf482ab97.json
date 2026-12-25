@@ -2,6 +2,11 @@
  "parts": [
   {"id": "neither", "text": "without BEFORE or AFTER the whole item takes part", "observable": "yes", "restricts": "no"},
   {"id": "before", "text": "BEFORE: up to the first occurrence of literal-2, found before the first cycle; all when there is none", "observable": "yes", "restricts": "no"},
-  {"id": "after", "text": "AFTER: from behind the first occurrence of literal-2; nothing when there is none", "observable": "yes", "restricts": "no"}],
+  {"id": "after", "text": "AFTER: from behind the first occurrence of literal-2; nothing when there is none", "observable": "yes", "restricts": "no"},
+  {"id": "characters-with-a-before-operand-that-does-not-o", "text": "CHARACTERS with a BEFORE operand that does not occur", "observable": "yes", "restricts": "no"},
+  {"id": "characters-with-an-after-operand-that-does-not-o", "text": "CHARACTERS with an AFTER operand that does not occur", "observable": "yes", "restricts": "no"},
+  {"id": "characters-without-before-and-after", "text": "CHARACTERS without BEFORE and AFTER", "observable": "yes", "restricts": "no"},
+  {"id": "after-the-position-is-determined-before-the-firs", "text": "AFTER: the position is determined before the first cycle", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_18_4-8", "test-digest": "043f9cf0c3ae8a04", "shows": ["neither", "before", "after"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_6_18_4-12", "test-digest": "3ed30531a78e93da", "shows": ["neither", "characters-without-before-and-after"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-VI_6_18_4-8", "test-digest": "107205b6ff1d02c3", "shows": ["neither", "before", "after", "characters-with-a-before-operand-that-does-not-o", "characters-with-an-after-operand-that-does-not-o", "after-the-position-is-determined-before-the-firs"], "how": "read", "reader": "opus"}]}

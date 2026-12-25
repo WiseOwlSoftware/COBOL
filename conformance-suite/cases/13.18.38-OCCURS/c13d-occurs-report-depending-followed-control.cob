@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: c13d-occurs-report-depending-followed-control
       *> rules: [SR-13.18.38.3-27, 2014-SR-13.18.38.2-27,
-      *>     2002-SR-13.16.36.2-24]
+      *>     2002-SR-13.16.36.2-24, 2002-SR-13.16.36.2-1]
       *> accept: {from: 2002}
       *> requires: [A.4.11]
       *> source-format: fixed

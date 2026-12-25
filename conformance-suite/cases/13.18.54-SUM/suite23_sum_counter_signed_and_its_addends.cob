@@ -7,13 +7,20 @@
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---
+      *> §2023:13.18.54.3 SR4 c: a data-name-1 of another report group
+      *> "either shall not reference a repeating item or shall reference
+      *> a repeating item that is subject to at least the same number of
+      *> levels": T-7 repeats and its addend D-V does not, so each of the
+      *> two occurrences holds the sum of D-V, 8.
       *> §2023:13.18.54.4 GR1: each entry with a SUM clause has a sum
       *> counter of its own, signed even where the PICTURE is not,
       *> with the integral and fractional digits of the PICTURE. T-1,
       *> PIC 99, sums -5 and 8: -5 after the first GENERATE, 3 after
       *> the second (8 or 13 without the sign). T-2 has the same
       *> addend; a USE procedure adds 50 to it, and T-1 keeps 3. T-3,
-      *> PIC Z9.99, sums 0.25 and 0.50: two decimals.
+      *> PIC Z9.99, sums 0.25 and 0.50: two decimals. T-8, PIC Z9.9,
+      *> has the same addend and one decimal: 0.2 and then 0.7, as each
+      *> addition truncates (0.75 with the decimals of the addend).
       *> GR6: the value added is that of the sum counter for T-6 (C-1,
       *> the sums 1 and 2 of two control groups), of the SOURCE
       *> operand for T-5 (1 and 2), of the VALUE operand for T-4 (4
@@ -49,6 +56,9 @@
            03  T-4 COLUMN 15 PIC 99 SUM D-V.
            03  T-5 COLUMN 19 PIC 99 SUM D-S.
            03  T-6 COLUMN 23 PIC 99 SUM C-1.
+           03  T-7 COLUMN 27 PIC 99 OCCURS 2 TIMES STEP 3
+                  SUM D-V.
+           03  T-8 COLUMN 35 PIC Z9.9 SUM W-D.
        PROCEDURE DIVISION.
        DECLARATIVES.
        F-S SECTION.
@@ -67,6 +77,12 @@
            DISPLAY "SOURCE OPERANDS           " E.
            MOVE T-6 TO E.
            DISPLAY "SUM COUNTERS              " E.
+           MOVE T-7 (1) TO E.
+           DISPLAY "REPEATED, OCCURRENCE 1    " E.
+           MOVE T-7 (2) TO E.
+           DISPLAY "REPEATED, OCCURRENCE 2    " E.
+           MOVE T-8 TO E.
+           DISPLAY "ONE DECIMAL               " E.
        END DECLARATIVES.
        MAIN-S SECTION.
        MAIN-P.

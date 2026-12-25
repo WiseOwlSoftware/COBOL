@@ -7,8 +7,10 @@
   {"id": "intermediate-result", "text": "b) in association with an intermediate result it takes the size of the result", "observable": "yes", "restricts": "no"},
   {"id": "justified", "text": "b) independent of a JUSTIFIED clause of the item", "observable": "yes", "restricts": "no"},
   {"id": "single", "text": "a figurative constant other than ALL literal has one character where nothing else gives a length", "observable": "yes", "restricts": "no"},
-  {"id": "all-literal", "text": "the length is that of literal-1 for ALL literal where nothing else gives one", "observable": "yes", "restricts": "no"}],
+  {"id": "all-literal", "text": "the length is that of literal-1 for ALL literal where nothing else gives one", "observable": "yes", "restricts": "no"},
+  {"id": "zero-length-item", "text": "b) equal to 1 where the associated item has no character position, whichever is greater", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_3_1_2_5_3-2", "test-digest": "c4f57b597e99d996", "shows": ["value-clause", "data-item", "justified", "single", "all-literal"], "how": "read", "reader": "opus"},
   {"test": "all_literal_beside_a_boolean_literal_and_a_result", "test-digest": "6e005a427357f6f7", "shows": ["literal", "intermediate-result"], "how": "read", "reader": "opus"},
+  {"test": "figurative_constant_beside_a_group_of_no_positions", "test-digest": "840e16d016a00abf", "shows": ["zero-length-item"], "how": "read", "reader": "opus"},
   {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["concat", "value-clause", "data-item", "justified", "single", "all-literal"], "how": "read", "reader": "opus"}]}

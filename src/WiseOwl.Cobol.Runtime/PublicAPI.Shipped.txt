@@ -1614,8 +1614,7 @@ WiseOwl.Cobol.Runtime.IO.ReportGroupLine.Kind.get -> WiseOwl.Cobol.Runtime.IO.Re
 WiseOwl.Cobol.Runtime.IO.ReportGroupLine.NextPage.get -> bool
 WiseOwl.Cobol.Runtime.IO.ReportGroupLine.PresentSlot.get -> int
 WiseOwl.Cobol.Runtime.IO.ReportGroupLine.RelativeBase.get -> int
-WiseOwl.Cobol.Runtime.IO.ReportGroupLine.ReportGroupLine(WiseOwl.Cobol.Runtime.IO.ReportLineKind kind, int value, System.Func<string!>! compose, int present = -1, int anchor = 0, int relativeBase = 0, int trialInterval = 0, bool nextPage = false) -> void
-WiseOwl.Cobol.Runtime.IO.ReportGroupLine.TrialInterval.get -> int
+WiseOwl.Cobol.Runtime.IO.ReportGroupLine.ReportGroupLine(WiseOwl.Cobol.Runtime.IO.ReportLineKind kind, int value, System.Func<string!>! compose, int present = -1, int anchor = 0, int relativeBase = 0, bool nextPage = false) -> void
 WiseOwl.Cobol.Runtime.IO.ReportGroupLine.Value.get -> int
 WiseOwl.Cobol.Runtime.IO.ReportLineImage
 WiseOwl.Cobol.Runtime.IO.ReportLineKind

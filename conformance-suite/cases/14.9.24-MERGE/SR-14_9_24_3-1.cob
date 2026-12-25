@@ -11,8 +11,9 @@
       *> SORT or another MERGE, or in a declarative procedure. M1 stands in
       *> an IF statement of the main procedure, M2 in the WHEN phrase of an
       *> exception-checking PERFORM statement, which is not its
-      *> imperative-statement-1.
-      *> Fails if the compiler refuses a MERGE statement in either place, or
+      *> imperative-statement-1. M3 stands in the body of an in-line
+      *> PERFORM statement that is not an exception-checking one.
+      *> Fails if the compiler refuses a MERGE statement in one of them, or
       *> runs it there without returning the four records in key order.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MRGTST.
@@ -64,6 +65,13 @@
 
            WHEN EC-USER-M
                DISPLAY "M2"
+               MERGE SW ON ASCENDING KEY SW-KEY
+                   USING IN1 IN2
+                   OUTPUT PROCEDURE IS OUT-PROC
+           END-PERFORM
+           MOVE "N" TO WS-EOF
+           PERFORM 1 TIMES
+               DISPLAY "M3"
                MERGE SW ON ASCENDING KEY SW-KEY
                    USING IN1 IN2
                    OUTPUT PROCEDURE IS OUT-PROC

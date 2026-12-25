@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: unrelated_units_in_one_group
-      *> rules: [GR-10.2-p4]
+      *> rules: [GR-10.2-p4, FMT-10.6.1]
       *> accept: {from: 2023}
       *> source-format: fixed
       *>---

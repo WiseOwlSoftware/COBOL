@@ -1,6 +1,8 @@
 {"rule-digest": "ab7ea3d02d4a1e13",
  "parts": [
-  {"id": "anum", "text": "ALPHANUMERIC and ANUM are equivalent", "observable": "yes", "restricts": "no"},
-  {"id": "nat", "text": "NATIONAL and NAT are equivalent", "observable": "yes", "restricts": "no"}],
+  {"id": "anum", "text": "ALPHANUMERIC and ANUM are equivalent, as source-format and as destination-format", "observable": "yes", "restricts": "no"},
+  {"id": "nat-source", "text": "NATIONAL and NAT are equivalent as source-format", "observable": "yes", "restricts": "no"},
+  {"id": "national-destination", "text": "NATIONAL and NAT are equivalent as destination-format", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "argument_rule_equivalences_batch1", "test-digest": "7fb7b0e5298dc776", "shows": ["anum", "nat"], "how": "read", "reader": "sonnet"}]}
+  {"test": "argument_rule_equivalences_batch1", "test-digest": "7fb7b0e5298dc776", "shows": ["anum", "nat-source"], "how": "read", "reader": "opus"},
+  {"test": "convert_formats_types_and_digits", "test-digest": "7c0993320f72064b", "shows": ["anum", "nat-source", "national-destination"], "how": "read", "reader": "opus"}]}

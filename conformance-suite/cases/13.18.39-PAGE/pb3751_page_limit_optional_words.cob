@@ -2,7 +2,7 @@
       *> id: pb3751_page_limit_optional_words
       *> rules: [FMT-13.18.39.2, GR-13.18.39.4-3, 2014-FMT-13.18.39.1,
       *>    2014-FMT-13.14.1, 2002-FMT-13.16.37.1, 2002-FMT-13.12.1]
-      *> accept: [85, 2002, 2014]
+      *> accept: {from: 85}
       *> requires: [A.4.11]
       *> source-format: fixed
       *>---

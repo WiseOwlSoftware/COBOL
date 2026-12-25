@@ -2,4 +2,4 @@
  "parts": [
   {"id": "xfer", "text": "control goes by the presence or absence of the INVALID KEY and NOT INVALID KEY phrases", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["xfer"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["xfer"], "how": "read", "reader": "opus"}]}

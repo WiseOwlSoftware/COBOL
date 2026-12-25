@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: open_shared_with_read_only
-      *> rules: [GR-14.9.27.4-4]
+      *> rules: [GR-14.9.27.4-4, GR-14.9.27.4-22]
       *> accept: {from: 2002}
       *> requires: [A.3-32, A.4.7]
       *> source-format: fixed

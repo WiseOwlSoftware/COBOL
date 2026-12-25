@@ -1,11 +1,11 @@
 {"rule-digest": "ecd2ef07a4bfdf7d",
  "parts": [
   {"id": "text-1", "text": "Text-1 may hold compiler directives and consist of multiple lines", "observable": "yes", "restricts": "no"},
-  {"id": "text-2", "text": "Text-2 may hold compiler directives and consist of multiple lines", "observable": "yes", "restricts": "no"}],
+  {"id": "text-2", "text": "Text-2, when it is included, may hold compiler directives and consist of multiple lines", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_2_10_2-8", "test-digest": "db8a1e822c37d2ce", "shows": ["text-1"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-7_2_13_2-6", "test-digest": "fd46dfc921311e0d", "shows": ["text-1", "text-2"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_2_13_2-6", "test-digest": "fd46dfc921311e0d", "shows": ["text-1"], "how": "read", "reader": "opus"},
   {"test": "SR-7_3_13_3-8", "test-digest": "e3204be47bd9b03f", "shows": ["text-1"], "how": "read", "reader": "opus"},
-  {"test": "SR-7_3_16_3-6", "test-digest": "a765f838913eb9ad", "shows": ["text-1", "text-2"], "how": "read", "reader": "opus"},
+  {"test": "SR-7_3_16_3-6", "test-digest": "a765f838913eb9ad", "shows": ["text-1"], "how": "read", "reader": "opus"},
   {"test": "gl2m2_evaldir_directives_in_text", "test-digest": "05486300197e7f9f", "shows": ["text-1", "text-2"], "how": "read", "reader": "opus"},
   {"test": "l1c13_if_directive_multiline_texts", "test-digest": "79030def397af3a4", "shows": ["text-1", "text-2"], "how": "read", "reader": "opus"}]}

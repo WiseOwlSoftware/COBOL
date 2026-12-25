@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb714_sort_using_sharing_read_only
 *> rules: [GR-14.9.40.4-12, 2014-FMT-12.4.4.1, 2014-GR-14.9.26.3-2,
-*>    2014-GR-14.9.36.3-12, 2002-GR-14.8.36.3-11]
+*>    2014-GR-14.9.36.3-12, 2002-GR-14.8.36.3-11, GR-14.9.27.4-4]
 *> accept: {from: 2002}
 *> requires: [A.3-34, A.4.7, A.4.12]
 *> source-format: free

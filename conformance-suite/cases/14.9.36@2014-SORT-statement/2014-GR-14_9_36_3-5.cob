@@ -1,9 +1,9 @@
       *>--- conformance-case
       *> id: 2014-GR-14_9_36_3-5
-      *> rules: [2014-GR-14.9.36.3-5]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.9.36.3-5, 2002-GR-14.8.36.3-5,
+      *>    GR-14.9.40.4-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:14.9.36.3 GR5 (SORT statement). An output test: the
       *> program must translate and run at 2014 and DISPLAY exactly the
@@ -14,7 +14,7 @@
        PROGRAM-ID. GR5A.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
-       OBJECT-COMPUTER. X
+       OBJECT-COMPUTER. SUITE-COMPUTER
            PROGRAM COLLATING SEQUENCE IS REV2.
        SPECIAL-NAMES.
            ALPHABET REV IS "CBA"

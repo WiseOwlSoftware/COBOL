@@ -31,8 +31,8 @@
            MOVE "HELLO" TO OUT-REC
            WRITE OUT-REC
            CLOSE OUT-FILE
-           MOVE SPACES TO OUT-REC
            OPEN INPUT OUT-FILE
+           MOVE SPACES TO OUT-REC
            READ OUT-FILE
                AT END DISPLAY "NO RECORD"
                NOT AT END DISPLAY OUT-REC

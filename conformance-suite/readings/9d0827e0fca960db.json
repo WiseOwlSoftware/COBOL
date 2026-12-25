@@ -4,4 +4,5 @@
   {"id": "separate", "text": "the results are those of a separate ADD statement for each pair", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_9_2_4-5", "test-digest": "316ab733d754b869", "shows": ["selected"], "how": "read", "reader": "opus"},
-  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["selected", "separate"], "how": "read", "reader": "opus"}]}
+  {"test": "pb229_corresponding_size_error_per_pair", "test-digest": "074e06e77a39c6b3", "shows": ["selected", "separate"], "how": "read", "reader": "opus"},
+  {"test": "pb8042_corresponding_dynamic_table", "test-digest": "d9ca5783ee6f3221", "shows": ["selected"], "how": "read", "reader": "opus"}]}

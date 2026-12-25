@@ -1,7 +1,8 @@
 {"rule-digest": "d81d0d55419013ab",
  "parts": [
-  {"id": "minimum", "text": "integer-4 is the minimum capacity", "observable": "yes", "restricts": "no"},
-  {"id": "absent", "text": "without it zero", "observable": "yes", "restricts": "no"}],
+  {"id": "minimum", "text": "integer-4 is the initial minimum capacity", "observable": "yes", "restricts": "no"},
+  {"id": "absent", "text": "without it zero", "observable": "yes", "restricts": "no"},
+  {"id": "lower-limit", "text": "the capacity does not go below integer-4 when it is decreased", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_38_4-16", "test-digest": "0492a1d1458786af", "shows": ["minimum", "absent"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": ["minimum"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-13_18_38_4-16", "test-digest": "0492a1d1458786af", "shows": ["minimum", "absent"], "how": "read", "reader": "opus"},
+  {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": ["minimum", "lower-limit"], "how": "read", "reader": "opus"}]}

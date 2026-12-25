@@ -2,8 +2,11 @@
  "parts": [
   {"id": "order", "text": "the receivers in the order written, each located immediately before its move", "observable": "yes", "restricts": "no"},
   {"id": "once", "text": "subscript, reference modifier and length of identifier-1 are evaluated once, before the first move", "observable": "yes", "restricts": "no"},
-  {"id": "function", "text": "a function-identifier is evaluated once, before the first move", "observable": "yes", "restricts": "no"}],
+  {"id": "function", "text": "a function-identifier is evaluated once, before the first move", "observable": "yes", "restricts": "no"},
+  {"id": "the-length-of-a-sending-group-with-depending-on", "text": "the length of a sending group with DEPENDING ON", "observable": "yes", "restricts": "no"},
+  {"id": "the-length-of-a-receiving-group-with-depending-o", "text": "the length of a receiving group with DEPENDING ON", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf05_02", "test-digest": "11e7c54e93bf14cd", "shows": ["order", "once"], "how": "read", "reader": "opus"},
   {"test": "pb5767_move_corresponding_redefined_subscript_per_pair_85", "test-digest": "fea3a19bd4cf2382", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-move-function-to-several-receivers", "test-digest": "8b2bcd962c03f419", "shows": ["function"], "how": "read", "reader": "opus"}]}
+  {"test": "r85-move-function-to-several-receivers", "test-digest": "8b2bcd962c03f419", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "r85-move-odo-lengths", "test-digest": "3058752430f2e2b2", "shows": ["order", "the-length-of-a-sending-group-with-depending-on", "the-length-of-a-receiving-group-with-depending-o"], "how": "read", "reader": "opus"}]}

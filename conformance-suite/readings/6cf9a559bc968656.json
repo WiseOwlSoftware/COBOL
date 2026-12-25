@@ -1,6 +1,10 @@
 {"rule-digest": "6cf9a559bc968656",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "accept", "text": "a system-name is accepted as the computer-name", "observable": "yes", "restricts": "no"},
+  {"id": "refuse", "text": "a reserved word is no system-name: it is refused as the computer-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "w85_pb7151_computer_name_placeholder", "test-digest": "dd4ef0a4da99d596", "shows": ["rule"], "how": "read", "reader": "opus", "places": 2},
-  {"test": "w85_pb7151_segment_limit_placeholder", "test-digest": "563958a5c08c2ee6", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5985-object-computer-reserved-word-name", "test-digest": "f011fad138e8d8f4", "shows": ["refuse"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb6714-length-as-computer-name-85", "test-digest": "81d7ee180c7d16d3", "shows": ["refuse"], "how": "read", "reader": "opus"},
+  {"test": "pb6714-length-as-computer-name-85-control", "test-digest": "d617da4a5f7d4092", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7151_computer_name_placeholder", "test-digest": "dd4ef0a4da99d596", "shows": ["accept"], "how": "read", "reader": "opus", "places": 2},
+  {"test": "w85_pb7151_segment_limit_placeholder", "test-digest": "563958a5c08c2ee6", "shows": ["accept"], "how": "read", "reader": "opus"}]}

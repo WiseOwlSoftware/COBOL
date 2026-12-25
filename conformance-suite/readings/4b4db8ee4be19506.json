@@ -2,12 +2,17 @@
  "parts": [
   {"id": "start-value", "text": "the sending value is used as it was at the beginning of the statement for each receiver", "observable": "yes", "restricts": "no"},
   {"id": "identified", "text": "item identification of identifier-1 immediately before its value is changed", "observable": "yes", "restricts": "no"},
-  {"id": "expression", "text": "index-name TO an arithmetic expression: the occurrence of that number; unsuccessful: unchanged", "observable": "yes", "restricts": "no"},
-  {"id": "copy", "text": "index-name TO identifier-2 or to an index of the same table: the value as it is", "observable": "yes", "restricts": "no"},
-  {"id": "other-table", "text": "index-name TO an index of another table: the same occurrence number", "observable": "yes", "restricts": "no"},
-  {"id": "item", "text": "identifier-1: an index data item takes the value, a numeric item the occurrence number", "observable": "yes", "restricts": "no"}],
+  {"id": "expression", "text": "a)1 index-name TO an arithmetic expression: the occurrence of that number", "observable": "yes", "restricts": "no"},
+  {"id": "unsuccessful", "text": "a)1 the evaluation is unsuccessful: the receiver is unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "copy-item", "text": "a)2 index-name TO an index data item: the content as it is", "observable": "yes", "restricts": "no"},
+  {"id": "copy-index", "text": "a)3a index-name TO an index of the same table: the content as it is", "observable": "yes", "restricts": "no"},
+  {"id": "other-table", "text": "a)3b index-name TO an index of another table: the same occurrence number", "observable": "yes", "restricts": "no"},
+  {"id": "item-from-index", "text": "b) an index data item takes the content of an index-name", "observable": "yes", "restricts": "no"},
+  {"id": "item-from-item", "text": "b) an index data item takes the content of an index data item", "observable": "yes", "restricts": "no"},
+  {"id": "numeric", "text": "c) a numeric item takes the occurrence number", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": ["identified", "other-table", "item"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["start-value", "identified", "expression"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "set-index-outside-table-checked", "test-digest": "8bbf8238f5bfbda8", "shows": ["expression", "item"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14_set_index_expression_unsuccessful", "test-digest": "a062cbf77ece600d", "shows": ["expression", "copy"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "1985-GR-VI_6_23_4-3", "test-digest": "50334034133ad76e", "shows": ["identified", "copy-item", "other-table", "item-from-index", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "g2set03-set-receiver-index-or-integer", "test-digest": "158b22d5f3e22b1b", "shows": ["expression", "copy-item", "item-from-index", "item-from-item", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "l1_set_format1_once_and_itemid", "test-digest": "049891c937668253", "shows": ["start-value", "identified", "expression", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "set-index-outside-table-checked", "test-digest": "8bbf8238f5bfbda8", "shows": ["expression", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "suite14_set_index_expression_unsuccessful", "test-digest": "a062cbf77ece600d", "shows": ["expression", "unsuccessful", "copy-index"], "how": "read", "reader": "opus"}]}

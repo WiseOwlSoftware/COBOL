@@ -7,7 +7,9 @@
   {"id": "national-literals", "text": "national literals shall be correct", "observable": "yes", "restricts": "yes"},
   {"id": "fixed-indicators", "text": "fixed indicators shall be correct", "observable": "yes", "restricts": "yes"},
   {"id": "floating-indicators", "text": "floating indicators shall be correct", "observable": "yes", "restricts": "yes"},
-  {"id": "constants", "text": "constant entries with FROM shall be correct", "observable": "yes", "restricts": "yes"}],
+  {"id": "constants", "text": "constant entries with FROM shall be correct", "observable": "yes", "restricts": "yes"},
+  {"id": "library-text", "text": "the elements shall be correct in library text too", "observable": "yes", "restricts": "yes"},
+  {"id": "separators", "text": "the separators required to distinguish the elements shall be correct", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-7_1-p2", "test-digest": "e6a41827f91d2a44", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-7_1-p2-falsepath-constant-flagged", "test-digest": "2d500f3e87ac2fe7", "shows": ["constants"], "how": "read", "reader": "opus"},
@@ -23,4 +25,10 @@
   {"test": "false-path-national-literal-not-closed", "test-digest": "8c8866ab4fb374bf", "shows": ["national-literals"], "how": "read", "reader": "opus"},
   {"test": "false_path_correct_directive", "test-digest": "79b1dc5265cca749", "shows": [], "how": "read", "reader": "opus"},
   {"test": "false_path_literals_of_each_class", "test-digest": "94e5aa7ff1d5f8ac", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8235-if-branch-unknown-directive", "test-digest": "ccdf14c7a3359c90", "shows": ["directives"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7908-copy-replacing-constant-entry-refused", "test-digest": "e4b8f8fe38eba35a", "shows": ["constants", "library-text"], "how": "read", "reader": "opus"},
+  {"test": "pb7908-copy-replacing-constant-entry-refused-control", "test-digest": "0935f32fac99d9bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8146-replaced-literal", "test-digest": "2b9f2b21c7b09d4b", "shows": ["separators"], "how": "read", "reader": "opus"},
+  {"test": "pb8146-replaced-literal-control", "test-digest": "6d6229c1be3cb40f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8235-if-branch-unknown-directive", "test-digest": "ccdf14c7a3359c90", "shows": ["directives"], "how": "read", "reader": "opus"},
+  {"test": "pb8235-library-text-unknown-directive", "test-digest": "d838698784c2b727", "shows": ["directives", "library-text"], "how": "read", "reader": "opus"},
+  {"test": "pb8235-library-text-unknown-directive-control", "test-digest": "3fb0313604f7eccd", "shows": [], "how": "read", "reader": "opus"}]}

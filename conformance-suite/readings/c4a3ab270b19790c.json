@@ -4,6 +4,6 @@
   {"id": "comma", "text": "under DECIMAL-POINT IS COMMA the comma replaces the period", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "numval_argument_formats", "test-digest": "bce629615605223f", "shows": ["period"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_separators_and_currency_string", "test-digest": "071f3c01936aa52e", "shows": ["period", "comma"], "how": "read", "reader": "sonnet"},
-  {"test": "numval_signs_and_letters", "test-digest": "92a6ba2bd09a7857", "shows": ["period"], "how": "read", "reader": "sonnet"},
+  {"test": "numval_separators_and_currency_string", "test-digest": "dd957b792114cad9", "shows": ["period", "comma"], "how": "read", "reader": "opus"},
+  {"test": "numval_signs_and_letters", "test-digest": "44d9000e4135d33d", "shows": ["period"], "how": "read", "reader": "sonnet"},
   {"test": "w85_pb7035_numval_decimal_point_comma", "test-digest": "c5fca68cca6c1e38", "shows": ["comma"], "how": "read", "reader": "sonnet"}]}

@@ -4,6 +4,11 @@
   {"id": "alphanumeric-group", "text": "an alphanumeric group with a subordinate table: its length is the one of the OCCURS clause", "observable": "yes", "restricts": "no"},
   {"id": "bit-group", "text": "the same for a bit group", "observable": "yes", "restricts": "no"},
   {"id": "national-group", "text": "the same for a national group", "observable": "yes", "restricts": "no"},
-  {"id": "zero", "text": "length zero: the variable is unchanged", "observable": "no", "restricts": "no", "clause": "§2002:13.16.36.3", "quote": "The content of a data item whose occurrence number exceeds the value of the data item referenced by data-name-1 is undefined"}],
+  {"id": "zero", "text": "length zero: the variable is unchanged", "observable": "yes", "restricts": "no"},
+  {"id": "count-within", "text": "the group holds the count of its table: the maximum length is used", "observable": "yes", "restricts": "no"},
+  {"id": "length-of-the-count", "text": "a count outside the group, between zero and the maximum: only that part of the table area is used", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb455_set_false_group_length", "test-digest": "5bbafa377bff7005", "shows": ["literal", "alphanumeric-group"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-14_9_35_3-6", "test-digest": "94618bdf53af8fe9", "shows": ["literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"},
+  {"test": "pb455_set_false_group_length", "test-digest": "db03538d810e1697", "shows": ["literal", "alphanumeric-group", "bit-group", "national-group"], "how": "read", "reader": "opus"},
+  {"test": "set-condition-name-of-a-group-of-no-occurrence", "test-digest": "89e3c4a61023d1a3", "shows": ["literal", "alphanumeric-group", "zero", "length-of-the-count"], "how": "read", "reader": "opus"},
+  {"test": "set_condition_group_holds_its_count", "test-digest": "4f1cd7de97263456", "shows": ["literal", "alphanumeric-group", "national-group", "count-within"], "how": "read", "reader": "opus"}]}

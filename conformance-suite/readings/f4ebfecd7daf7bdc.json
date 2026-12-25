@@ -9,5 +9,5 @@
   {"test": "1985-FMT-VIII_4_3_2", "test-digest": "42ea0d63230e381c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-GR-VIII_1_3_1-p1-use-85", "test-digest": "054380e44a2b5b24", "shows": ["record-out"], "how": "read", "reader": "opus"},
   {"test": "g85_bf21_06", "test-digest": "6823cf294cdda8cd", "shows": ["phrases-out", "record-out"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["phrases-out", "key-out"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["phrases-out", "key-out"], "how": "read", "reader": "opus"},
   {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["phrases-out", "key-out"], "how": "read", "reader": "opus"}]}

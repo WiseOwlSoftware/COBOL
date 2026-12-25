@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: type_declaration_template_2023
-      *> rules: [GR-8.5.3.1-p1]
-      *> accept: {from: 2023}
+      *> rules: [GR-8.5.3.1-p1, 2002-GR-8.5.3-p1, 2014-GR-8.5.3-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.5.3.1: "A type is a template that contains all the

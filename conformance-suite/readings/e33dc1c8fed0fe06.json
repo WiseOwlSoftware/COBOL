@@ -1,6 +1,7 @@
 {"rule-digest": "e33dc1c8fed0fe06",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "least", "text": "the minimum is the least number of bytes described: not the first record, not zero, not the maximum", "observable": "yes", "restricts": "no"},
+  {"id": "least-not-last", "text": "nor the size of the last record described", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f18_02-fb-use-85", "test-digest": "c8c947c675f314bc", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "suite23_record_minimum_of_the_descriptions", "test-digest": "94494f4666f34dce", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f18_02-fb-use-85", "test-digest": "c8c947c675f314bc", "shows": ["least"], "how": "read", "reader": "opus"},
+  {"test": "suite23_record_minimum_of_the_descriptions", "test-digest": "f6399eb9e09635f4", "shows": ["least", "least-not-last"], "how": "read", "reader": "opus"}]}

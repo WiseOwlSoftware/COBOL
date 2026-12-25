@@ -2,7 +2,7 @@
       *> id: suite14_validate_ignores_index_and_pointer
       *> rules: [GR-13.18.60.4-3, 2014-GR-13.18.60.3-3,
       *>    2014-GR-14.9.46.3-2, 2002-GR-13.16.58.3-3, GR-14.9.50.4-2,
-      *>    2002-GR-14.8.46.3-2]
+      *>    2002-GR-14.8.46.3-2, 2002-SR-13.16.58.2-13]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.14]
       *> source-format: fixed
@@ -11,7 +11,8 @@
       *> reference, pointer, function-pointer, or program-pointer is
       *> ignored by the VALIDATE statement" (§2023:13.18.60.4 GR3 adds
       *> message-tag). The index item has no defined content and the
-      *> pointers are null; the numeric item alone decides. "Failure of
+      *> pointers and the object reference OB are null; the numeric item
+      *> alone decides. "Failure of
       *> this check results in the setting of the data item's internal
       *> indicator to invalid on format": a letter is no content of
       *> PIC 9.
@@ -30,6 +31,7 @@
           05 P USAGE POINTER.
           05 X PIC 9.
           05 PP USAGE PROGRAM-POINTER.
+          05 OB USAGE OBJECT REFERENCE.
        01 V TYPE T.
        01 Q.
           05 IX USAGE INDEX.

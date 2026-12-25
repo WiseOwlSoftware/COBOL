@@ -1,9 +1,11 @@
 {"rule-digest": "36b50e7bcd5dbe82",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "no-thru", "text": "data-name-3 not specified: a group data-name-2 that holds a variable occurrence item is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1284-renames-odo-in-range", "test-digest": "a7b11f8e47b1f9b4", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb1284-renames-odo-in-range-ok", "test-digest": "765dc1cf72ae0f48", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1284_renames_range_fixed", "test-digest": "cf3cd6bd35a7f01c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-renames-of-a-group-with-a-variable-item", "test-digest": "0e7a252fd18df81a", "shows": ["no-thru"], "how": "read", "reader": "opus"},
   {"test": "r85-renames-range-with-variable-occurrence-item", "test-digest": "da0d0e0bdd146216", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "r85-renames-range-with-variable-occurrence-item-control", "test-digest": "87d6a11d4c9a2cde", "shows": [], "how": "read", "reader": "opus"}]}

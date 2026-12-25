@@ -13,6 +13,8 @@
       *> (14.8.18.1): the second ELSE ends it, and the END-IF is the
       *> outer IF's (14.8.18.2 SR2), so the DISPLAY after it is in the
       *> same sentence and is skipped.
+      *> "the ELSE phrase, if specified, is ignored": the last IF has
+      *> none. Fails if a compiler asks for ELSE after NEXT SENTENCE.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. NXTSEN.
        DATA DIVISION.
@@ -27,4 +29,6 @@
            END-IF
            DISPLAY "SKIPPED".
            DISPLAY "END".
+           IF A = 1 NEXT SENTENCE.
+           DISPLAY "NO ELSE".
            STOP RUN.

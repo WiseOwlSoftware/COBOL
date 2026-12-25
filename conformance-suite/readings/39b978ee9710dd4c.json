@@ -2,9 +2,11 @@
  "parts": [
   {"id": "relative", "text": "the clause for a file that is not sequential, subject of an APPLY COMMIT clause", "observable": "yes", "restricts": "yes"},
   {"id": "sequential", "text": "the clause for a sequential file, subject of an APPLY COMMIT clause", "observable": "yes", "restricts": "yes"},
-  {"id": "without", "text": "the file of an APPLY COMMIT clause without the clause is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "without", "text": "the file of an APPLY COMMIT clause without the clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "other-file", "text": "the clause for a file that is not the subject of an APPLY COMMIT clause is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "SR-12_4_5_9_3-1", "test-digest": "ea8593fa8437bab3", "shows": ["without"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-lock-mode", "test-digest": "3cd26c024db7d292", "shows": ["relative"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-lock-mode-control", "test-digest": "0e455ce1183af026", "shows": ["without"], "how": "read", "reader": "opus"},
-  {"test": "apply-commit-lock-mode-sequential", "test-digest": "7a457d349a01c371", "shows": ["sequential"], "how": "read", "reader": "opus"}]}
+  {"test": "apply-commit-lock-mode-sequential", "test-digest": "7a457d349a01c371", "shows": ["sequential"], "how": "read", "reader": "opus"},
+  {"test": "commit_releases_record_lock", "test-digest": "4b7c7b72e78aeb93", "shows": ["without", "other-file"], "how": "read", "reader": "opus"}]}

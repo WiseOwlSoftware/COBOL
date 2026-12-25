@@ -1,7 +1,14 @@
 {"rule-digest": "9d18c3c3292cf41c",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "two-divisions", "text": "the same file-name in USE statements of two Procedure Divisions is allowed", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g85_bf10_13", "test-digest": "3777b1d64a1fe455", "shows": ["two-divisions"], "how": "read", "reader": "opus", "places": 3},
+  {"test": "l1_use_sr8_file_named_twice", "test-digest": "53ea9f2d1d8e8aa6", "shows": [], "how": "read", "reader": "opus", "places": 2},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "use-indexed-file-named-twice-85", "test-digest": "b8bf787174a5304b", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "use-indexed-placement-refusal-control-85", "test-digest": "193159f009e8854e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "use-relative-file-named-twice-85", "test-digest": "1068c3edb76777c6", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "use-sequential-file-named-twice-85", "test-digest": "92efb2fca8b1b635", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "use-relative-placement-refusal-control-85", "test-digest": "38cfaf5e85924c5a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "use-sequential-file-named-twice-85", "test-digest": "92efb2fca8b1b635", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "use-sequential-placement-refusal-control-85", "test-digest": "5861d2f25c4c0db7", "shows": [], "how": "read", "reader": "opus"}]}

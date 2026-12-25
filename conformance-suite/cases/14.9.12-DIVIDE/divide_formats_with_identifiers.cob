@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: divide_formats_with_identifiers
-*> rules: [2002-FMT-14.8.11.1, 2014-FMT-14.9.11.1, FMT-14.9.12.2]
+*> rules: [2002-FMT-14.8.11.1, 2014-FMT-14.9.11.1, FMT-14.9.12.2, GR-14.9.12.4-1, 2014-GR-14.9.11.3-2, GR-14.9.12.4-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2div02_rounded_each_format
-      *> rules: [2002-FMT-14.8.11.1, 2014-FMT-14.9.11.1, FMT-14.9.12.2]
+      *> rules: [2002-FMT-14.8.11.1, 2014-FMT-14.9.11.1, FMT-14.9.12.2, 2002-GR-14.8.11.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

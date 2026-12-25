@@ -2,4 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1136-invoke-receiver-not-object-reference", "test-digest": "3c79ee85e4a226af", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-14_9_23_3-1", "test-digest": "f7443e06fce8d49c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2inv42-cd-operand-reach", "test-digest": "5a81ced286b4f774", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1136-invoke-receiver-not-object-reference", "test-digest": "3c79ee85e4a226af", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1136-invoke-receiver-not-object-reference-control", "test-digest": "e393795705e48f5a", "shows": [], "how": "read", "reader": "opus"}]}

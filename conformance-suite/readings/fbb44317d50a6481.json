@@ -3,11 +3,15 @@
   {"id": "identify", "text": "a) the operands are evaluated and identifier-4 is identified at the beginning of the execution of the INVOKE statement", "observable": "yes", "restricts": "no"},
   {"id": "exception-first", "text": "a) if an exception condition exists, no method is invoked", "observable": "yes", "restricts": "no"},
   {"id": "not-found", "text": "b) if the method is not found, EC-OO-METHOD is set to exist and the method is not activated", "observable": "yes", "restricts": "no"},
-  {"id": "universal", "text": "c) with a universal object reference, ANY LENGTH in the method or a violation of the conformance rules sets EC-OO-UNIVERSAL where checking is enabled in both", "observable": "yes", "restricts": "no"},
   {"id": "transfer", "text": "d) e) control is transferred to the method and, after its return, to the end of the INVOKE statement", "observable": "yes", "restricts": "no"},
-  {"id": "propagated", "text": "e) f) an exception condition propagated from the method, or raised, executes the associated declarative", "observable": "yes", "restricts": "no"}],
+  {"id": "propagated", "text": "e) f) an exception condition propagated from the method, or raised, executes the associated declarative", "observable": "yes", "restricts": "no"},
+  {"id": "universal-returning", "text": "c) with a universal object reference the returning item of the method shall not be ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
+  {"id": "universal-formal", "text": "c) with a universal object reference a formal parameter of the method shall not be ANY LENGTH: EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
+  {"id": "universal-conformance", "text": "c) with a universal object reference a violation of the rules of conformance sets EC-OO-UNIVERSAL", "observable": "yes", "restricts": "no"},
+  {"id": "universal-checking", "text": "c) the condition exists only if checking for it is enabled in both the invoked method and the activating runtime element", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["identify", "transfer"], "how": "read", "reader": "opus"},
+  {"test": "pb2985_active_class_formal_universal_invocation", "test-digest": "2a1564efe0b00fb9", "shows": ["not-found", "universal-conformance", "universal-checking"], "how": "read", "reader": "opus"},
   {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["exception-first", "transfer", "propagated"], "how": "read", "reader": "opus"},
-  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["transfer", "universal-returning", "universal-formal", "universal-conformance"], "how": "read", "reader": "opus"},
   {"test": "w67q_pb1405_universal_externalized_name", "test-digest": "f48fbb0628b97252", "shows": ["not-found", "transfer"], "how": "read", "reader": "opus"}]}

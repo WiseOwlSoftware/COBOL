@@ -1,6 +1,13 @@
 {"rule-digest": "b8bac40d15cc6a1c",
  "parts": [
-  {"id": "end", "text": "control returns after the last paragraph of the range", "observable": "yes", "restricts": "no"},
-  {"id": "iteration", "text": "an iterative PERFORM goes back to the first paragraph", "observable": "yes", "restricts": "no"}],
+  {"id": "end", "text": "control returns to the PERFORM after the last paragraph of its range", "observable": "yes", "restricts": "no"},
+  {"id": "iteration", "text": "an iterative PERFORM goes back to the first paragraph", "observable": "yes", "restricts": "no"},
+  {"id": "use", "text": "control returns after the last paragraph of a USE procedure", "observable": "yes", "restricts": "no"},
+  {"id": "sort", "text": "and after that of a procedure of SORT", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "and after that of a procedure of MERGE", "observable": "yes", "restricts": "no"},
+  {"id": "last-executed", "text": "with two controlling statements active, control returns to the one executed last", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7028_next_executable_statement_85", "test-digest": "1842ddeb1dfc8c30", "shows": ["end", "iteration"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_4_4_2-3", "test-digest": "497941aaa7cbc2ee", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "l1c09_sort_merge_procedure_transfer", "test-digest": "65a598f469da783b", "shows": ["sort", "merge"], "how": "read", "reader": "opus"},
+  {"test": "pb7028_next_executable_statement_85", "test-digest": "f435f1f5ca151d87", "shows": ["end", "iteration", "last-executed"], "how": "read", "reader": "opus"},
+  {"test": "r85-perform-range-excluded-or-overlapping", "test-digest": "98715668f5932d78", "shows": ["end", "last-executed"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
 {"rule-digest": "15bbc0f3128df7c3",
  "parts": [
-  {"id": "rule", "text": "The instance of the program, function, or method that executes the INVOKE statement is the activating runtime element", "observable": "yes", "restricts": "no"}],
+  {"id": "program", "text": "a program executes the INVOKE statement and is activated again after it", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function executes the INVOKE statement", "observable": "yes", "restricts": "no"},
+  {"id": "method", "text": "a method executes the INVOKE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2inv08-activating-runtime-element", "test-digest": "39b261ad2b523c61", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb36_module_name_invoke_activation", "test-digest": "a389db12d7d535f7", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "g2inv08-activating-runtime-element", "test-digest": "ee7ded6f6a0b497b", "shows": ["program", "function", "method"], "how": "read", "reader": "opus"},
+  {"test": "pb36_module_name_invoke_activation", "test-digest": "a389db12d7d535f7", "shows": ["program", "method"], "how": "read", "reader": "opus"}]}

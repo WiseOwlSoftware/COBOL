@@ -1,8 +1,10 @@
 {"rule-digest": "b7c1b3131cc0856b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "boolean-expression-1 that is solely ALL literal is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "operand", "text": "ALL literal as one operand of a larger expression is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-14_8_7_2-3", "test-digest": "1ad63b8ffdaeef64", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_7_2-3", "test-digest": "1ad63b8ffdaeef64", "shows": ["operand"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_2-4", "test-digest": "575e2c971e952ad3", "shows": ["operand"], "how": "read", "reader": "opus"},
   {"test": "pb157-compute-all-literal", "test-digest": "4e68665f4b12ed8c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb157-compute-all-literal-ok", "test-digest": "294945f73dc75b66", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": [], "how": "read", "reader": "opus"}]}

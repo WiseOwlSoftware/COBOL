@@ -1,6 +1,14 @@
 {"rule-digest": "79f9982f61bf3aa8",
  "parts": [
   {"id": "strong", "text": "If identifier-1 is a strongly-typed group item, the data-address-identifier is restricted to the type of identifier-1", "observable": "yes", "restricts": "no"},
-  {"id": "pointer", "text": "If identifier-1 is a restricted data-pointer, the data-address-identifier is restricted to the type of identifier-1", "observable": "yes", "restricts": "no"}],
+  {"id": "pointer", "text": "If identifier-1 is a restricted data-pointer, the data-address-identifier is restricted to the type of identifier-1", "observable": "yes", "restricts": "no"},
+  {"id": "to-the-type", "text": "a restricted data-pointer of another type does not take the address: it is restricted to the type of identifier-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb1408_address_of_restricted_pointer", "test-digest": "0dd2529128a9c632", "shows": ["strong", "pointer"], "how": "read", "reader": "opus"}]}
+  {"test": "address-of-a-restricted-pointer", "test-digest": "10d173f423110c6b", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "address-of-a-restricted-pointer-control", "test-digest": "3b7fd50d8240490c", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "address-of-a-strongly-typed-group-control", "test-digest": "1f96baa5ab971aff", "shows": ["strong"], "how": "read", "reader": "opus"},
+  {"test": "address-of-a-strongly-typed-group-in-a-pointer-to-another-type", "test-digest": "ee82a24215bc7120", "shows": ["strong", "to-the-type"], "how": "read", "reader": "opus"},
+  {"test": "address-of-a-strongly-typed-group-in-an-unrestricted-pointer", "test-digest": "d9e65b961c83d59d", "shows": ["strong"], "how": "read", "reader": "opus"},
+  {"test": "pb1408_address_of_restricted_pointer", "test-digest": "0dd2529128a9c632", "shows": ["strong", "pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb153-set-address-strong-to-unrestricted", "test-digest": "92b5d08a9f2fb957", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb153-set-address-strong-to-unrestricted-control", "test-digest": "9f6adfb8fa198afc", "shows": [], "how": "read", "reader": "opus"}]}

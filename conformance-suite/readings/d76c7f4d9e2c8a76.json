@@ -1,8 +1,11 @@
 {"rule-digest": "d76c7f4d9e2c8a76",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: 63 characters in a character-string of the locale format accepted, 64 refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb4304_picture_string_50_2002", "test-digest": "0dac18ffd872dd71", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb4304_picture_string_63_2014", "test-digest": "7cbbe9940bba02c0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb532-picture-string-over-63", "test-digest": "28a06bd4cba6610d", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb532-picture-string-over-63-control", "test-digest": "110bf31fb8d5f4ed", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb532-picture-string-over-63-control", "test-digest": "110bf31fb8d5f4ed", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-locale-string-of-63", "test-digest": "aa1a245a5e8b872d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-locale-string-over-63", "test-digest": "9d7b2d0c010ab12e", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

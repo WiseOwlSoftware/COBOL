@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: set_content_limited_by_the_arithmetic
       *> rules: [GR-14.9.39.4-32, GR-14.9.39.4-36, 2014-GR-14.9.35.3-32,
-      *>    2014-GR-14.9.35.3-36]
+      *>    2014-GR-14.9.35.3-36, GR-8.8.4.4.4-3, 2014-GR-8.8.4.1.3.3-3]
       *> accept: {from: 2014}
       *> requires: [A.3-2, A.3-19]
       *> source-format: fixed

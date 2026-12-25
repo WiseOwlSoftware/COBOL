@@ -2,8 +2,10 @@
  "parts": [
   {"id": "program", "text": "data-name-2 names a program's result, returned to the activator", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "the same for a function", "observable": "yes", "restricts": "no"},
-  {"id": "method", "text": "the same for a method", "observable": "yes", "restricts": "no"}],
+  {"id": "method", "text": "the same for a method", "observable": "yes", "restricts": "no"},
+  {"id": "format-1", "text": "the rule in format 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_1_3-6", "test-digest": "44f8e7d148296012", "shows": ["program"], "how": "read", "reader": "sonnet"},
-  {"test": "GR-14_2_3-6", "test-digest": "a6b224df21a91b1a", "shows": ["function"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["method"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-14_1_3-6", "test-digest": "44f8e7d148296012", "shows": ["program"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_2_3-6", "test-digest": "a6b224df21a91b1a", "shows": ["function"], "how": "read", "reader": "opus"},
+  {"test": "g2_exit_method_ends_method", "test-digest": "9d3e77328f06dd47", "shows": ["method", "format-1"], "how": "read", "reader": "opus"},
+  {"test": "l1c22_returning_three_arms", "test-digest": "698547aef1c0591c", "shows": ["method"], "how": "read", "reader": "opus"}]}

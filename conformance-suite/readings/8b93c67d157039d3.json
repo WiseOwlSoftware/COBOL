@@ -3,8 +3,12 @@
   {"id": "a", "text": "NEXT PAGE only with the first operand", "observable": "yes", "restricts": "yes"},
   {"id": "b", "text": "All absolute operands shall precede all relative operands", "observable": "yes", "restricts": "yes"},
   {"id": "c", "text": "integer-1 in ascending numerical order", "observable": "yes", "restricts": "yes"},
-  {"id": "d", "text": "An OCCURS clause shall not also be present in the same entry", "observable": "yes", "restricts": "yes"}],
+  {"id": "d", "text": "An OCCURS clause shall not also be present in the same entry", "observable": "yes", "restricts": "yes"},
+  {"id": "a-first", "text": "NEXT PAGE with the first operand of several is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-SR-13_16_33_2-10", "test-digest": "bcea2bcecaba22fe", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_35_3-10", "test-digest": "0b3cb91c0b31b244", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "c13r-line-clause-paged-2002-legal", "test-digest": "b8fd75495b3e7d57", "shows": ["a-first"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-multiple-next-page-second-operand-flagged", "test-digest": "b884f140c5057ba1", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-multiple-not-ascending-flagged", "test-digest": "231f37880f0a10c2", "shows": ["c"], "how": "read", "reader": "opus"},
   {"test": "c13r-line-paged-multiple-relative-before-absolute-flagged", "test-digest": "1dba7a252846478f", "shows": ["b"], "how": "read", "reader": "opus"},

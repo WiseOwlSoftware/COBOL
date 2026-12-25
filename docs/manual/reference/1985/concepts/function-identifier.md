@@ -154,38 +154,38 @@ OBO
 ## Proven by
 
 <!-- generated:proven-by -->
-82 conformance-suite test(s) name a rule of this entry in their header:
+86 conformance-suite test(s) name a rule of this entry in their header:
 
-- `conformance-suite/cases/8.4.3.2-Function-identifier/acos-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/annuity-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/asin-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/atan-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/character_arguments_of_the_character_functions`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/cos-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/integer-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/integer-part-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/log-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/log10-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/lower-case-numeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/mean-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/median-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/midrange-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/numeric_arguments_of_the_numeric_functions`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/ord-numeric-argument`
+- `conformance-suite/cases/15.10-ASIN-function/asin-alphanumeric-argument`
+- `conformance-suite/cases/15.11-ATAN-function/atan-alphanumeric-argument`
+- `conformance-suite/cases/15.20-COS-function/cos-alphanumeric-argument`
+- `conformance-suite/cases/15.44-INTEGER/integer-alphanumeric-argument`
+- `conformance-suite/cases/15.49-INTEGER-PART/integer-part-alphanumeric-argument`
+- `conformance-suite/cases/15.55-LOG-function/log-alphanumeric-argument`
+- `conformance-suite/cases/15.56-LOG10/log10-alphanumeric-argument`
+- `conformance-suite/cases/15.57-LOWER-CASE-function/character_arguments_of_the_character_functions`
+- `conformance-suite/cases/15.57-LOWER-CASE-function/lower-case-numeric-argument`
+- `conformance-suite/cases/15.60-MEAN-function/mean-alphanumeric-argument`
+- `conformance-suite/cases/15.61-MEDIAN-function/median-alphanumeric-argument`
+- `conformance-suite/cases/15.62-MIDRANGE-function/midrange-alphanumeric-argument`
+- `conformance-suite/cases/15.70-ORD-function/ord-numeric-argument`
+- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-1`
+- `conformance-suite/cases/15.74-PRESENT-VALUE-function/present-value-alphanumeric-argument-2`
+- `conformance-suite/cases/15.75-RANDOM-function/random-alphanumeric-argument`
+- `conformance-suite/cases/15.76-RANGE-function/range-alphanumeric-argument`
+- `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-1`
+- `conformance-suite/cases/15.77-REM-function/rem-alphanumeric-argument-2`
+- `conformance-suite/cases/15.78-REVERSE-function/reverse-numeric-argument`
+- `conformance-suite/cases/15.8-ACOS/acos-alphanumeric-argument`
+- `conformance-suite/cases/15.8-ACOS/numeric_arguments_of_the_numeric_functions`
+- `conformance-suite/cases/15.82-SIN/sin-alphanumeric-argument`
+- `conformance-suite/cases/15.84-SQRT-function/sqrt-alphanumeric-argument`
+- `conformance-suite/cases/15.86-STANDARD-DEVIATION-function/standard-deviation-alphanumeric-argument`
+- `conformance-suite/cases/15.89-TAN/tan-alphanumeric-argument`
+- `conformance-suite/cases/15.9-ANNUITY-function/annuity-alphanumeric-argument`
+- `conformance-suite/cases/15.97-UPPER-CASE-function/upper-case-numeric-argument`
+- `conformance-suite/cases/15.98-VARIANCE-function/variance-alphanumeric-argument`
 - `conformance-suite/cases/8.4.3.2-Function-identifier/pb7805-function-receiving`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/present-value-alphanumeric-argument-1`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/present-value-alphanumeric-argument-2`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/random-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/range-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/rem-alphanumeric-argument-1`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/rem-alphanumeric-argument-2`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/reverse-numeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/sin-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/sqrt-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/standard-deviation-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/tan-alphanumeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/upper-case-numeric-argument`
-- `conformance-suite/cases/8.4.3.2-Function-identifier/variance-alphanumeric-argument`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-annuity-argument-2-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-classes-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-char-argument-with-a-fraction`
@@ -215,6 +215,8 @@ OBO
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/1985-SR-IV_4_3_8_3_3-3`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/alphanumeric-function-as-an-arithmetic-operand`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/alphanumeric-function-as-an-arithmetic-operand-control`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-mod-with-one-argument`
+- `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/fn85-upper-case-with-two-arguments`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-argument-that-is-a-condition-85`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-argument-that-is-a-condition-85-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/function-as-a-receiving-operand`
@@ -231,6 +233,8 @@ OBO
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/reference-modifier-on-a-numeric-function-control`
 - `conformance-suite/cases/IV.4.3.8.3@1985-Function-Identifier/w85_pb7024_function_reference`
 - `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/pb7028_reference_modifier_forms_85`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved`
+- `conformance-suite/cases/IV.4.3.8.4@1985-Reference-Modification/reference-modifier-on-a-numeric-function-that-is-moved-control`
 - `conformance-suite/cases/IV.4.3@1985-CONCEPT-OF-COMPUTER-INDEPENDENT-DATA-DESCRIPTION/1985-GR-IV_4_3_8-p3`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d3`
 - `conformance-suite/cases/VI.6.11@1985-DIVIDE-STATEMENT/1985-FMT-VI_6_11_2-function-operand-d4`

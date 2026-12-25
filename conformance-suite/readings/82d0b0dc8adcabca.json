@@ -1,7 +1,12 @@
 {"rule-digest": "82d0b0dc8adcabca",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "a national group item matches an elementary national data item of the same number of character positions", "observable": "yes", "restricts": "no"},
+  {"id": "another-number", "text": "another number of national character positions does not match", "observable": "yes", "restricts": "yes"},
+  {"id": "another-usage", "text": "an elementary item that is not of usage national does not match", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_7_2_2-L3_3", "test-digest": "abc6aed4d0b8cca7", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L3_3-2", "test-digest": "b576eb834d7691ff", "shows": ["another-number"], "how": "read", "reader": "opus"},
   {"test": "GR-14_8_3_3-L3_3", "test-digest": "3ca8ba4865648b16", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "returning-alphanumeric-to-a-national-group", "test-digest": "03a20111f3eafdf2", "shows": ["another-usage"], "how": "read", "reader": "opus"},
   {"test": "w61b_pb1166_picture_identity", "test-digest": "0fae72ec2dc1b053", "shows": ["rule"], "how": "read", "reader": "opus"}]}

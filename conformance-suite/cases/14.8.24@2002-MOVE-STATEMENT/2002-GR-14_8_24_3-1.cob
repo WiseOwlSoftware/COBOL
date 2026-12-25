@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> A function-identifier "is evaluated only once": X takes BA from
+      *> REVERSE of AB, and Y the same BA. A second evaluation, for Y,
+      *> reverses the new X and gives AB.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MOVETEST.
        DATA DIVISION.
@@ -20,9 +23,13 @@
        01 TC VALUE "000".
           05 C PIC 9 OCCURS 3 TIMES.
        01  B-E PIC X.
+       01  X PIC X(2) VALUE "AB".
+       01  Y PIC X(2) VALUE "??".
        PROCEDURE DIVISION.
            MOVE A (B) TO B, C (B).
            MOVE B TO B-E
            DISPLAY B-E.
            DISPLAY TC.
+           MOVE FUNCTION REVERSE (X) TO X, Y.
+           DISPLAY X " " Y.
            STOP RUN.

@@ -1,13 +1,17 @@
 {"rule-digest": "85aab6f45da5af64",
  "parts": [
   {"id": "order", "text": "the optional clauses may be written in any order", "observable": "yes", "restricts": "no"},
-  {"id": "initial", "text": "the INITIAL clause has the one place the general format gives it", "observable": "yes", "restricts": "yes"}],
+  {"id": "initial", "text": "the INITIAL clause has the one place the general format gives it", "observable": "yes", "restricts": "yes"},
+  {"id": "order-io", "text": "the optional clauses of an input-output CD entry in any order", "observable": "yes", "restricts": "no"},
+  {"id": "initial-io", "text": "the INITIAL clause of an input-output CD entry has its one place", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-SR-XIV_2_2_3-3", "test-digest": "b6f15747ebd1f84a", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-A_1_2_2-3", "test-digest": "5de3283b8a96acd8", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "cd-initial-clause-out-of-place", "test-digest": "788e4946e04f32b9", "shows": ["initial"], "how": "read", "reader": "opus"},
   {"test": "cd-initial-clause-out-of-place-control", "test-digest": "57520cd33c54240a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "cd-io-initial-clause-out-of-place", "test-digest": "1923e10b796fdef0", "shows": ["initial-io"], "how": "read", "reader": "opus"},
+  {"test": "cd-io-initial-clause-out-of-place-control", "test-digest": "e501416e215ce910", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-cd-initial-after-other-clauses", "test-digest": "1554d639e098d8bd", "shows": ["initial"], "how": "read", "reader": "opus"},
   {"test": "r85-cd-initial-after-other-clauses-control", "test-digest": "db4896cc4a00d6a7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_input_optional_phrases", "test-digest": "1039cd4145c119a9", "shows": ["order"], "how": "read", "reader": "opus"},
-  {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "8c2bf466a7d2ca3b", "shows": ["order"], "how": "read", "reader": "opus"}]}
+  {"test": "w85_pb7196_cd_io_optional_phrases", "test-digest": "e0d4591599aacc81", "shows": ["order", "order-io"], "how": "read", "reader": "opus"}]}

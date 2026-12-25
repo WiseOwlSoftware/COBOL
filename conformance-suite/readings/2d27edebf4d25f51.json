@@ -4,7 +4,9 @@
   {"id": "point", "text": "SPECIAL-NAMES chooses the decimal point", "observable": "yes", "restricts": "no"},
   {"id": "currency", "text": "and the currency sign", "observable": "yes", "restricts": "no"},
   {"id": "names", "text": "and symbolic characters, alphabets and classes", "observable": "yes", "restricts": "no"},
-  {"id": "mnemonic", "text": "and mnemonic-names", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.6.2.2", "quote": "relating implementor-names to user-specified mnemonic-names"}],
+  {"id": "mnemonic", "text": "and mnemonic-names", "observable": "implementor", "restricts": "no", "clause": "§1985:IV.6.2.2", "quote": "relating implementor-names to user-specified mnemonic-names"},
+  {"id": "alphabet-effect", "text": "an alphabet-name relates to a collating sequence other than the native one", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-IV_6_2_1-p1", "test-digest": "19361964e02d5840", "shows": ["computers", "point", "names"], "how": "read", "reader": "opus"},
-  {"test": "1985-GR-VI_4_3_1-p1", "test-digest": "2339bb445d5a2bcb", "shows": ["currency"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-VI_4_3_1-p1", "test-digest": "0dbf7bb6c88cd6bc", "shows": ["computers", "currency", "names"], "how": "read", "reader": "opus"},
+  {"test": "r85_collating_sequence_applies_to_contained_programs", "test-digest": "b8ea308151ec9909", "shows": ["alphabet-effect"], "how": "read", "reader": "opus"}]}

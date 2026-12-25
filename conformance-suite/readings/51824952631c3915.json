@@ -1,5 +1,7 @@
 {"rule-digest": "51824952631c3915",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "one", "text": "one occurrence of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "two", "text": "two occurrences of argument-1", "observable": "yes", "restricts": "no"},
+  {"id": "n", "text": "n occurrences: more than two", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb257_variance_eae_native", "test-digest": "f3c852d606c09cda", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb257_variance_eae_native", "test-digest": "c70eada69f383764", "shows": ["one", "two", "n"], "how": "read", "reader": "opus"}]}

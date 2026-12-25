@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: abnormal_termination_rolls_back
-      *> rules: [GR-14.6.12-p2, GR-9.1.18.5-p1]
+      *> rules: [GR-14.6.12-p2, GR-9.1.18.5-p1, GR-9.1.18.3-p1]
       *> accept: {from: 2023}
       *> requires: [A.3-6, A.4.3]
       *> source-format: fixed

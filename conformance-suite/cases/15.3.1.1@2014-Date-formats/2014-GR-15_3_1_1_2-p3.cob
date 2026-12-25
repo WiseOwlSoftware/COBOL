@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-GR-15_3_1_1_2-p3
       *> rules: [2014-GR-15.3.1.1.2-p3, 2014-GR-15.3.1.1.4-p1, 2014-GR-15.3.1.1.4-p2, 2014-GR-15.3.1.1.6-p1, 2014-GR-15.3.1.1.6-p3,
-      *>    2014-RV-15.85.3-1, 2014-RV-15.6-T22.79, GR-15.3.1.7-p3]
+      *>    2014-RV-15.85.3-1, 2014-RV-15.6-T22.79, GR-15.3.1.7-p3, RV-15.92.4-1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
@@ -11,6 +11,9 @@
       *> DISPLAY exactly the lines its .out holds, the outcome the rule
       *> requires. Placed from written and run by inventory-2014
       *> repair-r2 by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> 2025 is a common year whose January 4 is a Saturday: it has 52
+      *> weeks, so week 53 is in error at character 7. 53 weeks go with
+      *> a Saturday in a leap year only (2020W531, 2032W531).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DR.
        DATA DIVISION.
@@ -263,6 +266,14 @@
                "2028W531")
            MOVE R TO R-E
            DISPLAY "wk 2028W531 " R-E.
+           COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME("YYYYWwwD"
+               "2025W531")
+           MOVE R TO R-E
+           DISPLAY "wk 2025W531 " R-E.
+           COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME("YYYYWwwD"
+               "2025W527")
+           MOVE R TO R-E
+           DISPLAY "wk 2025W527 " R-E.
            COMPUTE R = FUNCTION TEST-FORMATTED-DATETIME("YYYY-Www-D"
                "2026-W53-7")
            MOVE R TO R-E

@@ -1,6 +1,8 @@
 {"rule-digest": "f905f499ddfbba2a",
  "parts": [
-  {"id": "not-reflected", "text": "the method shows neither in the record area nor in the record size", "observable": "yes", "restricts": "no"},
+  {"id": "not-reflected", "text": "no clause: the method of the implementor shows neither in the record area nor in the record size", "observable": "yes", "restricts": "no"},
+  {"id": "named-method", "text": "the same for the method that a RECORD DELIMITER clause names", "observable": "yes", "restricts": "no"},
   {"id": "external", "text": "the method on the external medium", "observable": "no", "restricts": "no", "clause": "§1985:VII.2.8.4 GR1", "quote": "The RECORD DELIMITER clause is used to indicate the method of determining the length of a variable length record on the external medium"}],
  "pairs": [
-  {"test": "w85_pb7142_rd_absent_lengths_read_back", "test-digest": "9d57aafa52b00be1", "shows": ["not-reflected"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite85_record_delimiter_in_the_entry", "test-digest": "2854252fbfd8c887", "shows": ["named-method"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7142_rd_absent_lengths_read_back", "test-digest": "9d57aafa52b00be1", "shows": ["not-reflected"], "how": "read", "reader": "opus"}]}

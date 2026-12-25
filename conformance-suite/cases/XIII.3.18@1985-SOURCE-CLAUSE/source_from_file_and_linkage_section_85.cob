@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: source_from_file_and_linkage_section_85
-      *> rules: [1985-SR-XIII.3.18.3-1]
+      *> rules: [1985-SR-XIII.3.18.3-1, 1985-FMT-IV.6.3.2.2.1]
       *> accept: [85]
       *> requires: [A.1-159, A.4.11]
       *> source-format: fixed

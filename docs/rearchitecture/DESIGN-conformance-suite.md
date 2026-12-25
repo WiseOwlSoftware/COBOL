@@ -259,6 +259,10 @@ a claim of each name means:
 | `A.1-159` | the file is the print lines as text, each line's characters from column 1 and a line end at each line advance, and a program reads it as a sequential file | `requires.py` finds it in the program: the physical file of a file description entry with a REPORT clause is opened INPUT or I-O, or named in the USING phrase of SORT or MERGE, under a file description entry without one, or is the test's `output-file`. `generate.py` refuses a test that omits it |
 | `A.1-159-page` | a page ends at a form feed | the author, where the expected result depends on it (the test counts pages, or numbers lines within a page, by the form feed). No syntax shows this: most programs that name the form feed skip it or end a line at it, and give the same result without one. A run of WiseOwl COBOL with line ends written in place of the form feed shows which tests depend on it |
 
+**The usage FLOAT-BINARY-128** (`A.3-17-quad`). One item makes FLOAT-BINARY-32, FLOAT-BINARY-64 and FLOAT-BINARY-128 depend "on the
+capabilities of the processor" (§2023:A.3 item 17, §2014:A.3 item 11), and a compiler can provide the first two alone, as WiseOwl COBOL does.
+So the third has a name of its own, which `requires.py` finds by the word; `A.3-17` is the claim of the other two.
+
 **A printed file read back** (`A.3-37-line`, `A.3-37-page`). The WRITE statement with the ADVANCING phrase and the LINAGE clause position
 lines "on a representation of a printed page", and "If the physical file does not support vertical positioning, the ADVANCING and
 END-OF-PAGE phrases are ignored" (§2023:14.9.51.4 GR25, §2014:14.9.47.3 GR22, §2002:14.8.47.3 GR21); the phrases are "dependent upon a device
@@ -724,13 +728,13 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-FEATURE` | a feature-name whose mnemonic-name WRITE ADVANCING accepts for a sequential file |
   | `SUITE-DISPLAY-DEVICE` | a device-name of the standard display device: DISPLAY UPON its mnemonic-name writes where DISPLAY without UPON does |
   | `SUITE-ACCEPT-DEVICE` | a device-name of the standard input device: ACCEPT FROM its mnemonic-name reads where ACCEPT without FROM does |
-  | `SUITE-LOCALE` | a literal the LOCALE clause accepts, of a locale available when the program runs |
+  | `SUITE-LOCALE` | a literal the LOCALE clause accepts, of a locale available when the program runs, whose text of a date (LOCALE-DATE) shows the year, the month and the day, whose text of a time (LOCALE-TIME) shows the hour, the minute and the second, and which gives each basic letter but i and I its own counterpart in UPPER-CASE and in LOWER-CASE; that it has a currency string, a separator or a sign is not promised, for the `C` locale has none |
   | `SUITE-LOCALE-2` | the same for another locale; that a result differs between the two is not promised |
   | `SUITE-OTHER-LC-TIME` | the same for a locale that writes the date 2002-12-31 (LOCALE-DATE) and the time 13:45:07 (LOCALE-TIME, LOCALE-TIME-FROM-SECONDS) in another way than `SUITE-LOCALE`'s |
   | `SUITE-OTHER-LC-COLLATE` | the same for a locale that puts the letters i and I in the other order than `SUITE-LOCALE`'s, and gives a single space another place than no character (LOCALE-COMPARE) |
-  | `SUITE-OTHER-LC-CTYPE` | the same for a locale that maps the basic letters in another way than `SUITE-LOCALE`'s, both in UPPER-CASE and in LOWER-CASE |
-  | `SUITE-OTHER-LC-MONETARY` | the same for a locale that edits the amount 12 by the picture `$Z9` in another way than `SUITE-LOCALE`'s, and gives TEST-NUMVAL-C another result for `1,234.50`, for the two have other separators; each has a decimal separator |
-  | `SUITE-OTHER-LC-MONETARY-SIGN` | the same for a locale that edits a negative amount by a picture with the symbol `+` in another way than `SUITE-LOCALE`'s; whether a locale has a sign for a positive amount is not promised, a test asks TEST-NUMVAL-C |
+  | `SUITE-OTHER-LC-CTYPE` | the same for a locale that maps the letters i and I in another way than `SUITE-LOCALE`'s, both in UPPER-CASE and in LOWER-CASE, and the other basic letters in the same way; each of the two gives an uppercase and a lowercase letter, and one of them, in either function, a letter that is none of A to Z, a to z |
+  | `SUITE-OTHER-LC-MONETARY` | the same for a locale that edits the amount 12 by the picture `$Z9` in another way than `SUITE-LOCALE`'s, and gives TEST-NUMVAL-C another result for `1,234.50`, for the two have other separators, and neither takes the other's text of 1234567.89 edited by `Z(6)9.99`; each has a currency string, a decimal separator, two decimals and a sign of a negative amount; the currency code of the locale is three capital letters, none of them I, and is not its currency_symbol, whatever the case of the letters |
+  | `SUITE-OTHER-LC-MONETARY-SIGN` | the same for a locale that edits a negative amount by a picture with the symbol `+` in another way than `SUITE-LOCALE`'s, and each of the two has a sign of a negative amount; whether a locale has a sign for a positive amount, and where it stands, is not promised, a test asks TEST-NUMVAL-C |
   | `SUITE-OTHER-LC-MONETARY-GROUP` | the same for a locale that edits the amount 1234567 with more than one digit before the first separator, and with another number of them than `SUITE-LOCALE`'s, which has a separator there too |
   | `SUITE-LOCALE-CURRENCY` | three letters, the first three characters of int_curr_symbol of `SUITE-LOCALE` and not its currency_symbol: TEST-NUMVAL-C accepts them, a space and an amount with `SUITE-LOCALE`, and does not with `SUITE-OTHER-LC-MONETARY`, which has another int_curr_symbol and currency_symbol; it stands as the literal of a VALUE clause |
   | `SUITE-WIDER-LC-CTYPE` | a literal of a locale whose LC_CTYPE identifies as alphabetic at least one character that CHAR gives under the native alphanumeric collating sequence and that is none of A to Z, a to z and the space |
@@ -738,6 +742,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   | `SUITE-LOCALE-NAME` | an external-locale-name (a word) of the locale `SUITE-LOCALE` gives |
   | `SUITE-LOCALE-MISSING` | a literal the LOCALE clause accepts though no locale of it is available when the program runs |
   | `SUITE-ORDER-TABLE` | a literal the ORDER TABLE clause accepts, of an ordering table available when the program runs |
+  | `SUITE-ORDER-TABLE-MISSING` | a literal the ORDER TABLE clause accepts though no ordering table of it is available when the program runs |
   | `SUITE-RECORD-DELIMITER` | a feature-name the RECORD DELIMITER clause accepts for a sequential file of variable-length records, whose program may write and read the file; its method of determining a record's length is not the one of a file control entry without the clause, so an entry without it does not get the records written under the name |
   | `SUITE-ENTRY-CONVENTION` | an entry-convention-name under which a COBOL program activates a program or a function as it does without the ENTRY-CONVENTION clause |
   | `SUITE-SEND-FEATURE` | a feature-name whose mnemonic-name the ADVANCING phrase of SEND accepts; the implementor may restrict which feature-names a statement takes (§2002:12.2.6.2 SR6), so `SUITE-FEATURE` promises WRITE alone |
@@ -755,7 +760,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   what the text says of any such name, never on what the implementation's own name stands for**: a date, an amount or a
   letter in a locale is compared with the same operation under the same locale reached another way (a locale-name argument
   against the current locale), never written into the expected output, and an ordering table is asked only what holds in
-  every table. Such a comparison alone also passes on a compiler that ignores the locale altogether, so the test writes a
+  every table. The default locales promise nothing: a test that needs a decimal separator, a sign or a part of a date there makes a
+  locale that promises it the current one. Such a comparison alone also passes on a compiler that ignores the locale altogether, so the test writes a
   `SUITE-OTHER-LC-` placeholder and shows first that the two results differ, which is what the adapter promises of it. No edition
   requires two locales that differ in a category, so a compiler that has none leaves that name out (GnuCOBOL's `C` and `C.UTF-8`). Before a compile, both runners stage the test's source with every whole word of
   its program text that is a placeholder (case ignored; never part of a longer word, a literal, a comment line or a floating
@@ -814,6 +820,7 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   **The reading is one mechanism, an execution.** WiseOwl runs each portable test that declares a file with the implementor's I-O
   STATUS TRACE on (`WISEOWL_COBOL_IO_TRACE`, `IoStatusTrace.cs`, registered in `RuntimeConfig`): one line per I-O status a connector
   is told (the status the program is told, whether the runtime calls it critical or fatal, how many USE procedures are executing), per
+  write to the standard output, per
   declarative's start (`enter`, naming the file whose I-O status selected it: the generated hook invokes the procedure inside
   `CobolFile.UseSelected`'s scope, written in every case `UseTierEmitter` renders and around the EC-I-O tier, so a procedure the
   invoker declines, already active by §2023:14.9.49.4 GR2, names nothing) and end, per RESUME, per STOP RUN (or a main program's
@@ -829,9 +836,12 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   is not executed; it returned, by falling off its end or EXIT PROGRAM; another input-output statement ran at d or less; STOP RUN or
   the end of the run unit came outside it). A critical status inside a USE procedure is judged the same way at its own depth, so a
   nested one whose procedure returns into the outer procedure is a continuation too, and a status the USE procedure merely counts
-  and returns from is as much a continuation as one the program displays. The reading's output is a RECORD of one file per test
+  and returns from is as much a continuation as one the program displays. One continuation shows nothing (`stops_next`): STOP RUN is
+  the event that follows the critical status, so nothing is displayed and no input-output statement is executed after it, and the
+  output is the same whether the implementor ends the run unit or goes on. Its verdict `stop-next` keeps the test portable unless it
+  expects a `termination` or an `output-file`. The reading's output is a RECORD of one file per test
   (§4), `wiseowl/status-reads/<edition>/<test id>.json`, for each portable test the edition accepts whose program declares a file:
-  the digest of its source, declared files and standard input, the reading that made it (a digest of the classifier), its verdict
+  the digest of its source, declared files and standard input, the reading that made it (a digest of the text that gave the verdict), its verdict
   and why. It is recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests without a current
   entry; `--all` runs every one, for a change of the runtime's I-O) and read by
   `generate.py --check` (`critical_status.check_tree`, as the coverage record is read): a portable test with no current entry, a
@@ -1170,14 +1180,16 @@ form 2002 makes legal. Each variant item says what reaches it in a program, in `
 format points a test credits (`coverage.py`); `tokens`, patterns over the program's words after its REPLACE statements act, with COPY text
 expanded (`Case.stream`); `written`, patterns over the same words before them (`Case.written`, where the REPLACE statement is still a word);
 `reserved`, the words 2002 reserves that 1985 does not; `judged`, a question a reading of the program answers, each answer one record of
-`<older>-<newer>-judgments.json` with its reason, attacked once, all together, by one refuter (`<older>-<newer>-judgment-refutations.jsonl`).
+`<older>-<newer>-judgments.json` with its reason, attacked once by a refuter (`<older>-<newer>-judgment-refutations.jsonl`). A judgment gets its record in the round that writes it:
+`audit_variants.py --owed` lists what has none, a `cobol-refuter` agent that did not judge it attacks the list, and
+`audit_variants.py --record FILE --edge E` adds its records.
 Every candidate a trigger finds is judged: no rule narrows a trigger, because a program that cites a neighbouring rule can still write the
 changed form; an item with `judged` and no trigger has as candidates the tests whose rules name it. A token is matched a whole word at a time
 and a literal is one word (`<A:n:text>`), so a token that reads into one closes it (`<A:3:[^>]*>`); `audit_variants.py` refuses a token no
 program of the suite matches. `generate.py` refuses a test classed `unchanged` whose own twin (`<id>_2002`, `<id>-2002`, the id without
 its `-85`) is flagged at 2002 or expects another output, a variant its class missed. A `relaxes` item is reached by no test 1985 accepts and has no entry. The class is
 the strongest expression of the items reached (`not-placed`, `flagged-twin`, `per-edition-out`). `audit_variants.py --check` holds every
-other variant to an entry, every point id to the catalog and every judgment to one refuter record. `generate.py` refuses a test
+other variant to an entry, every point id to the catalog and every judgment to one refuter record; `doc_audits.py --check` runs it. `generate.py` refuses a test
 accepted at both 85 and 2002 across a variant that is not a flagged twin or does not hold its 2002 output, across a removal, or across a
 candidate no judgment decides. The tests that
 already stood across a variant when the register arrived are listed in `conformance-suite/harness/variant-baseline.json`;
@@ -1211,7 +1223,7 @@ family and `--list <file>` writes every test with its hits.
   test may be placed; the run at 2014 decides whether it stays. A test with no failure record counts as cleared before it has run, so
   `obligations.py --edition 2014 --results DIR` takes the results of `run.py` and fails while a row rests on no test they pass.
 The committed pairs name the digest of everything they were computed from, and the generator refuses them when a text, a catalog,
-the trigger table or the register has another content; `lineage_edge.py --check` recomputes them.
+the trigger table or the register has another content; `lineage_edge.py --check`, which `doc_audits.py --check` runs, recomputes them.
 
 **The 2002|2014 register, as built.** It has the form of the 85|2002 register. The edge's entry in `inventory-schema.json` names its
 seed lists, its flag directive and the edge whose `later-edge` Table 7 rows it judges (`vcr-from`). It records no `reach` and no judgments
@@ -1850,13 +1862,15 @@ text one test shows. `harness/readings.py` stores and refuses the readings, `har
   `scripts/spec/audit_doc_citations.py`, and may carry a `reason`, a sentence for a person that says why they leave it open. `restricts` is `yes` when the part forbids or requires a form of the source text.
   `open-at` lists the editions that leave an observable part open though a program of another edition with the same text shows it (one SPACE,
   not many, is seen in a record of dynamic length, which 2002 has not); it takes the `clause` and `quote` of such an edition and the
-  `reason`, and the part is owed at the other editions alone. A test that
+  `reason`, and the part is owed at the other editions alone. An entry may also be one row, where the text of an edition stands at
+  several places and one of them leaves the part open (the medium of a file shows at the ASSIGN clause of a sequential file and not at
+  that of a sort file, which has no OPEN, no FILE STATUS and no second connector); the other rows owe the part. A test that
   shows some of an undivided rule does not show its one part: divide the rule, or record `shows: []`.
 - **A pair** says which parts the test shows (`[]`: read, and it shows nothing), how (`read`, `mutation`, or `screen:<name>@<version>`, a
   script's verdict, which may only say that nothing is shown) and who read it. One test can claim several rows of one text at an edition
   (two functions whose argument rules are printed alike); `places` is then the number of them read, and the pair counts only where the
   test claims no more.
-- **Nothing derived is stored**: no row id, edition or date. An edited test, expected output or declared file makes its pair stale, an edited
+- **Nothing derived is stored**: no row id, edition or date but those an `open-at` names. An edited test, expected output or declared file makes its pair stale, an edited
   rule text leaves its file without a row, and nobody touches the file. `readings.py prune` deletes both kinds.
 
 **A row is strong** at an edition when a current pair of a test in that edition's suite shows each observable part it does not leave open. What can show a

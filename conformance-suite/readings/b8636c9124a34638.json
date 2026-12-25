@@ -1,7 +1,24 @@
 {"rule-digest": "b8636c9124a34638",
  "parts": [
+  {"id": "no-record", "text": "a) INTO is allowed when the file has no record description entry", "observable": "yes", "restricts": "no"},
+  {"id": "one-record", "text": "a) INTO is allowed with one record description of any category", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "b) several records and an alphanumeric group as identifier-1 are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "alphanumeric", "text": "b) several records and an elementary alphanumeric identifier-1 are allowed", "observable": "yes", "restricts": "no"},
+  {"id": "national", "text": "b) several records and a national identifier-1 are allowed", "observable": "yes", "restricts": "no"},
   {"id": "identifier-1", "text": "the data item referenced by identifier-1", "observable": "yes", "restricts": "yes"},
-  {"id": "record-names", "text": "all record-names associated with file-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "record-names", "text": "all record-names associated with file-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2", "text": "ALL FORMATS: random: INTO is refused where the file has two records and one of them, or the receiver, is numeric", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_29_2-1", "test-digest": "bc92c6b9d7e393a3", "shows": ["one-record", "group", "alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_29_2-1-3", "test-digest": "147ec369ec5767a4", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "pb337-read-into-not-admissible", "test-digest": "58321fdf251f88c1", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
-  {"test": "read-into-numeric-record-beside-alphanumeric", "test-digest": "89e0b7b18c9cd53d", "shows": ["record-names"], "how": "read", "reader": "opus"}]}
+  {"test": "pb337-read-into-not-admissible-control", "test-digest": "05736a16e4425067", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb337_into_receiver_admissible_2014", "test-digest": "134bf97bfcc68f59", "shows": ["one-record", "group", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb337_into_receiver_admissible_2023", "test-digest": "a7d3933382dd1a39", "shows": ["one-record", "group", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["no-record"], "how": "read", "reader": "opus"},
+  {"test": "pb5211-read-into-edited-refmod", "test-digest": "f636962581c0f4b2", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "pb5386_read_into_subscript_after_read", "test-digest": "c25cc9d269121beb", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "read-into-numeric-record-beside-alphanumeric", "test-digest": "89e0b7b18c9cd53d", "shows": ["record-names"], "how": "read", "reader": "opus"},
+  {"test": "read-into-numeric-record-beside-alphanumeric-control", "test-digest": "6042ef301b4c5d63", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "read-random-into-beside-numeric-record", "test-digest": "dee5f1092c2c552a", "shows": ["record-names", "format-2"], "how": "read", "reader": "opus"},
+  {"test": "read-random-into-beside-numeric-record-control", "test-digest": "ab42384f5454dbda", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

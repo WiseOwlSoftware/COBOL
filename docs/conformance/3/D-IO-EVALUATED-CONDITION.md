@@ -8,11 +8,11 @@
     description entry is selected, so the status is **'45'**, the record identification failure (§2023:13.18.51.4 GR4, §2023:9.1.13.7 GR5; §2002:13.16.49.3 GR4; §2014:13.18.51.3 GR4). A READ leaves no
     valid record position and no record lock; a WRITE or REWRITE leaves the file unchanged.
   - **A LINAGE operand** (OPEN OUTPUT; a WRITE that begins a new logical page): the status is **'90'**, the LINAGE value violation
-    (DOC-A.1-110), because an operand with no value gives no page size greater than zero (§2023:13.18.34.4 GR6 b). What follows is
+    (A.1 item 110), because an operand with no value gives no page size greater than zero (§2023:13.18.34.4 GR6 b). What follows is
     what follows a violation: from COBOL 2002 the file is open, LINAGE-COUNTER is 0 and every later WRITE is '90' with EC-I-O-LINAGE until the
     CLOSE. The condition processed is the operand's own, not EC-I-O-LINAGE (§2023:14.6.13.1.1).
   - **Any other operand** (a RELATIVE KEY, RECORD VARYING DEPENDING or ASSIGN USING item, an ADVANCING or RETRY amount, a function one of them
-    activates): the operation has not begun, and the status is the implementor-defined **'9B'** (DOC-A.1-110). It is not a permanent
+    activates): the operation has not begun, and the status is the implementor-defined **'9B'** (A.1 item 110). It is not a permanent
     error, so the next statement on the file is executed. A READ or START leaves no valid record position, as every unsuccessful one does
     (§2023:14.9.30.4 GR18, §2023:14.9.41.4 GR7).
   - **The DEPENDING ON item of the record a FORMAT clause formats**, when it is outside the record description entry (WRITE; the as-if WRITE of a SORT or

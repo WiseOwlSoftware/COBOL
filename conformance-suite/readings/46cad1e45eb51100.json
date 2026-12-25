@@ -5,8 +5,10 @@
   {"id": "sentence", "text": "and must appear in a sentence by itself", "observable": "yes", "restricts": "yes"},
   {"id": "paragraphs", "text": "The remainder of the section must consist of procedural paragraphs that define the procedures to be used", "observable": "yes", "restricts": "yes"},
   {"id": "zero-paragraphs", "text": "zero procedural paragraphs may follow the USE sentence", "observable": "yes", "restricts": "no"},
-  {"id": "one-or-more", "text": "one, or more procedural paragraphs may follow it", "observable": "yes", "restricts": "no"}],
+  {"id": "one-or-more", "text": "one procedural paragraph may follow it", "observable": "yes", "restricts": "no"},
+  {"id": "more", "text": "more than one procedural paragraph may follow it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "1985-GR-XIII_4_9_4-2", "test-digest": "8f8a1f8b28adc3cd", "shows": ["more"], "how": "read", "reader": "opus"},
   {"test": "pb7034_use_before_reporting_and_suppress_85", "test-digest": "02c327040f861e51", "shows": ["one-or-more"], "how": "read", "reader": "opus"},
   {"test": "use-before-reporting-85-after-a-paragraph-name", "test-digest": "dab20f59b7be932f", "shows": ["after-header"], "how": "read", "reader": "opus"},
   {"test": "use-before-reporting-85-after-a-paragraph-name-ok", "test-digest": "1b3f63a409b5298b", "shows": ["one-or-more"], "how": "read", "reader": "opus"},

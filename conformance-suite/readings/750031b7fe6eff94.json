@@ -1,6 +1,17 @@
 {"rule-digest": "750031b7fe6eff94",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "identifier-1 of another class (index) is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "class-basic", "text": "identifier-1 of class alphabetic, alphanumeric or numeric is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "class-boolean", "text": "identifier-1 of class boolean is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "class-national", "text": "identifier-1 of class national is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "class-object", "text": "identifier-1 of class object is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "class-pointer", "text": "identifier-1 of class pointer is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "strongly-typed", "text": "a strongly typed identifier-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "g2ini03_initialize_objref_default", "test-digest": "83f483697be82558", "shows": ["class-object"], "how": "read", "reader": "opus"},
   {"test": "initialize-index-item", "test-digest": "85f1d9fd05cac191", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "initialize-index-item-control", "test-digest": "6e356d02426dc820", "shows": ["class-basic"], "how": "read", "reader": "opus"},
+  {"test": "initialize_bit_group", "test-digest": "52f9a2c61c186799", "shows": ["class-boolean"], "how": "read", "reader": "opus"},
+  {"test": "initialize_program_pointer_and_national_edited", "test-digest": "a3388c4c7eafc3f3", "shows": ["class-national", "class-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["class-basic", "class-object", "class-pointer", "strongly-typed"], "how": "read", "reader": "opus"},
+  {"test": "pb416_initialize_operand_screens_85", "test-digest": "b02e09d966575d20", "shows": ["class-basic"], "how": "read", "reader": "opus"}]}

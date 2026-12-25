@@ -1,6 +1,8 @@
 {"rule-digest": "6c9967799d90a0ed",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the storage holds the item; with OCCURS DEPENDING ON the maximum length of the record", "observable": "yes", "restricts": "no"},
+  {"id": "bytes", "text": "bytes, not character positions: an item of usage national gets all its bytes", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_3_3-3", "test-digest": "dfce9c962754ab73", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb80_based_odo_group", "test-digest": "2144e9c9b21f3aa0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_3_3-3", "test-digest": "098c4700d2b54181", "shows": ["rule", "bytes"], "how": "read", "reader": "opus"},
+  {"test": "pb231_based_pointer_leaf", "test-digest": "aad519cc858e0be6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb80_based_odo_group", "test-digest": "2e119c9f34bfdb1a", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -4,9 +4,12 @@
   {"id": "unsigned", "text": "the integer is unsigned", "observable": "yes", "restricts": "yes"},
   {"id": "non-zero", "text": "the integer is not zero", "observable": "yes", "restricts": "yes"},
   {"id": "constant", "text": "the integer may be a constant-name", "observable": "yes", "restricts": "no"},
-  {"id": "length", "text": "the integer, not the constant-name, counts toward the maximum length of the character-string", "observable": "yes", "restricts": "no"}],
+  {"id": "length", "text": "the integer, not the constant-name, counts toward the maximum length of the character-string", "observable": "yes", "restricts": "no"},
+  {"id": "format-2", "text": "the rule in format 2", "observable": "yes", "restricts": "yes"},
+  {"id": "format-2-accepted", "text": "format 2: an integer in parentheses is accepted with the LOCALE phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_2-7", "test-digest": "36e52ee4473125e5", "shows": ["repeat", "constant"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-13_16_38_5-p9", "test-digest": "c8f53cdf0733beda", "shows": ["format-2-accepted"], "how": "read", "reader": "opus"},
   {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["repeat", "constant", "length"], "how": "read", "reader": "opus"},
   {"test": "pb531-picture-repetition-factor-negative", "test-digest": "c67e185f4a8036c9", "shows": ["unsigned"], "how": "read", "reader": "opus"},
   {"test": "pb531-picture-repetition-factor-signed", "test-digest": "64574b2d47f9f3f8", "shows": ["unsigned"], "how": "read", "reader": "opus"},

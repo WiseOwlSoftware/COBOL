@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: g2-file-section-placement
-      *> rules: [2002-SR-13.3.2-1, 2014-SR-13.4.2-1, SR-13.4.3-1]
+      *> rules: [2002-SR-13.3.2-1, 2014-SR-13.4.2-1, SR-13.4.3-1, 2002-FMT-10.5.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -42,8 +42,8 @@
            MOVE "FUNC" TO FREC.
            WRITE FREC.
            CLOSE G2FSF.
-           MOVE SPACES TO FREC.
            OPEN INPUT G2FSF.
+           MOVE SPACES TO FREC.
            READ G2FSF.
            MOVE FREC TO R.
            CLOSE G2FSF.
@@ -74,8 +74,8 @@
            MOVE "PROG" TO PREC.
            WRITE PREC.
            CLOSE G2FSP.
-           MOVE SPACES TO PREC.
            OPEN INPUT G2FSP.
+           MOVE SPACES TO PREC.
            READ G2FSP.
            MOVE PREC TO W.
            CLOSE G2FSP.
@@ -119,8 +119,8 @@
            MOVE "FACT" TO CREC.
            WRITE CREC.
            CLOSE G2FSC.
-           MOVE SPACES TO CREC.
            OPEN INPUT G2FSC.
+           MOVE SPACES TO CREC.
            READ G2FSC.
            MOVE CREC TO RV.
            CLOSE G2FSC.
@@ -147,8 +147,8 @@
            MOVE "INST" TO OREC.
            WRITE OREC.
            CLOSE G2FSO.
-           MOVE SPACES TO OREC.
            OPEN INPUT G2FSO.
+           MOVE SPACES TO OREC.
            READ G2FSO.
            MOVE OREC TO RV.
            CLOSE G2FSO.

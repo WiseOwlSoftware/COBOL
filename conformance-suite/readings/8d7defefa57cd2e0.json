@@ -5,5 +5,4 @@
   {"id": "national", "text": "a national argument-1 is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-RV-15_5-T22_36-legal", "test-digest": "a890c04182044ffb", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "2002-RV-15_5-T22_36-value", "test-digest": "8d3a83ba4ecb9320", "shows": ["value"], "how": "read", "reader": "sonnet"},
   {"test": "locale_date_in_every_locale", "test-digest": "8e4c9c7525557212", "shows": ["value", "locale", "national"], "how": "read", "reader": "sonnet"}]}

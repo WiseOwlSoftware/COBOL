@@ -232,7 +232,7 @@ WHEN phrase and takes WHEN OTHER.
 ## Proven by
 
 <!-- generated:proven-by -->
-34 conformance-suite test(s) name a rule of this entry in their header:
+45 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier-ok`
@@ -240,8 +240,11 @@ WHEN phrase and takes WHEN OTHER.
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-object-ok`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-range-of-two-classes`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-range-of-two-classes-ok`
+- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-second-object-of-a-set-invalid`
+- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-second-object-of-a-set-invalid-ok`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-true-object-against-identifier`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-true-object-against-identifier-ok`
+- `conformance-suite/cases/14.9.13-EVALUATE/l1_evaluate_thru_through_equivalent`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb396_required_imperative_85`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-fewer-objects-than-subjects`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-fewer-objects-than-subjects-ok`
@@ -262,9 +265,17 @@ WHEN phrase and takes WHEN OTHER.
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb5796_range_figurative_high_value_refused`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/pb7030_evaluate_through_thru_85`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-consecutive-when-phrases`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-fewer-objects-in-a-later-when`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-fewer-objects-in-a-later-when-control`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-fewer-objects-than-subjects`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-item-subject-expression-object`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-item-subject-expression-object-control`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-item-subject-false-object`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-item-subject-false-object-control`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-literal-subject-and-expression-range`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-more-objects-than-subjects`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-noninteger-subject-and-item`
+- `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-noninteger-subject-and-item-control`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-through-of-two-classes`
 - `conformance-suite/cases/VI.6.13@1985-EVALUATE-STATEMENT/r85-evaluate-zero-and-any`
 - `conformance-suite/cases/VI.6.19@1985-MOVE-STATEMENT/pb9161_numeric_edited_content_copied_85`

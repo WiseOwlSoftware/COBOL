@@ -149,7 +149,7 @@ internal sealed partial class OoEmitter
         if (Overrides(m))
         {
             var f = _frame ?? throw new InvalidOperationException($"OoEmitter: '{m.Name}' overrides outside a class's derivation");
-            var reached = f.Stack.BaseCallReach(f.Position, m.RosterKey, m.IsFactory)
+            var reached = f.Stack.BaseCallReach(f.Position, m.Slot)
                 ?? throw new InvalidOperationException($"OoEmitter: '{m.Owner.Name}'.'{m.Name}' is an override that no base call of '{f.Stack.Name}' reaches (OoClassTable binds OVERRIDE to a method below)");
             return (m.IsFinal && !m.Owner.IsFinal && !m.TakesInvocation ? MethodSlot.SealedOverride : MethodSlot.Override, MethodRefOf(DeclaringTypeOf(f.Stack, reached), reached.ClrName, reached));
         }
@@ -182,12 +182,18 @@ internal sealed partial class OoEmitter
             return Linked(b, b.BaseCall(self, selected is null || _frame is not { } at ? method : method with { DeclaringType = DeclaringTypeOf(at.Stack, selected) }, args),
                 selected?.DisplayName ?? method.Name);
         }
-        var (host, hostPosition) = frame.Stack.DefinitionSite(selected.Owner);
+        return SuperTargetCall(b, self, frame.Stack, selected, method, args);
+    }
+
+    /// <summary>The call of <paramref name="selected"/>'s SUPER TARGET on <c>this</c>, an object of <paramref name="stack"/>, in the type of its derivation that defines the method.</summary>
+    private Call SuperTargetCall(EmitBuilder b, ModuleType self, OoClassSymbol stack, OoMethodSymbol selected, MethodRef method, ImmutableArray<EmitExpr> args)
+    {
+        var (host, hostPosition) = stack.DefinitionSite(selected.Owner);
         if (host.Origin is OoSymbolOrigin.Source && !host.SuperTargets.Contains((hostPosition, selected)))
             throw new InvalidOperationException($"OoEmitter: SUPER selects '{selected.Owner.Name}'.'{selected.Name}', which no base call "
-                + $"of '{frame.Stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
+                + $"of '{stack.Name}' reaches and no SUPER target renders (OoClassTable.ResolveSuperCalls)");
         var hostType = ClassNamed(DerivationTypeName(host, hostPosition, selected.IsFactory));
-        return Linked(b, b.Call(Named(hostType, NamingConvention.SuperTargetName(selected.Owner, selected.ClrName)),
+        return Linked(b, b.Call(method with { DeclaringType = hostType, Name = NamingConvention.SuperTargetName(selected.Owner, selected.ClrName), Role = MethodRole.Ordinary },
             b.Convert(b.Load(b.ThisAt(self)), hostType, ConversionKind.Reference, isImplicit: false), args), selected.DisplayName);
     }
 
@@ -224,17 +230,17 @@ internal sealed partial class OoEmitter
     private ImmutableArray<EmitMember> ClassInterfaceAdapters(EmitBuilder b, OoClassSymbol stack, int position, ModuleType self, bool factory)
     {
         var adapters = ImmutableArray.CreateBuilder<EmitMember>();
-        var seen = new HashSet<(string, ExternalizedMethodName)>();
+        var seen = new HashSet<(string, MethodSlotKey)>();
         foreach (var carried in ClassInterfacesListedAt(stack, position).SelectMany(c => c.Lineage().Where(a => ReferenceEquals(a, c) || a.IsCarried)))
         {
             string iface = factory ? NamingConvention.FactoryInterfaceName(carried.ClrName) : NamingConvention.ClassInterfaceName(carried.ClrName);
-            var declared = new HashSet<ExternalizedMethodName>();
+            var declared = new HashSet<MethodSlotKey>();
             foreach (var member in carried.Lineage().SelectMany(c => factory ? c.FactoryMethods : c.Methods))
             {
-                // the interface's member of this name is the first in lineage order, as EmitClassInterfaces declares it
-                if (!declared.Add(member.RosterKey) || member.Standard is not StandardMethod.None || !seen.Add((iface, member.RosterKey))) continue;
+                // of the methods of one CLR member the first in lineage order is the interface's, as EmitClassInterfaces declares it
+                if (!declared.Add(member.Slot) || member.Standard is not StandardMethod.None || !seen.Add((iface, member.Slot))) continue;
                 var typed = member.OverriddenRoot;
-                if (stack.SelfCallReach(position, member.RosterKey, factory) is not { } slot || SlotRoot(stack, slot, factory) is not { Standard: StandardMethod.None } root
+                if (stack.SelfCallReach(position, member.Slot) is not { } slot || SlotRoot(stack, slot) is not { Standard: StandardMethod.None } root
                     || EmitTypeText.Same(ReturnTypeOf(root), ReturnTypeOf(typed))) continue;
                 var parameters = OoSignatureNodes.Parameters(b, member, null);
                 var (returns, nullability) = OoSignatureNodes.Return(typed);
@@ -254,13 +260,13 @@ internal sealed partial class OoEmitter
     /// <summary>The root of the C# override chain of <paramref name="m"/>, a method of <paramref name="stack"/>'s emitted derivation: the method each override's base call
     /// reaches (<see cref="Overrides"/>' rule: in a copy whenever a base call there reaches one, in a class's own type when the method overrides), until one overrides
     /// nothing. C# implements an interface member through that root's signature.</summary>
-    private static OoMethodSymbol SlotRoot(OoClassSymbol stack, OoMethodSymbol m, bool factory)
+    private static OoMethodSymbol SlotRoot(OoClassSymbol stack, OoMethodSymbol m)
     {
         var host = stack;
         while (m.Standard is StandardMethod.None)
         {
             (host, int at) = host.DefinitionSite(m.Owner);
-            if ((at > 0 || m.OverrideOf is not null ? host.BaseCallReach(at, m.RosterKey, factory) : null) is not { } below) break;
+            if ((at > 0 || m.OverrideOf is not null ? host.BaseCallReach(at, m.Slot) : null) is not { } below) break;
             m = below;
         }
         return m;
@@ -275,7 +281,7 @@ internal sealed partial class OoEmitter
         if (_frame is not { } f) return [];
         var entries = ImmutableArray.CreateBuilder<EmitMember>();
         foreach (var (key, factory) in f.Rendered.SuperEntries.Where(e => e.Factory == f.Factory))
-            if (f.Rendered.SuperEntryDefaults(key, factory) is { Count: > 0 } declared)
+            foreach (var declared in f.Rendered.SuperEntryDefaults(key, factory).GroupBy(m => m.Slot).Select(member => member.ToList()))
                 entries.Add(SuperEntry(b, self, f.Rendered, declared[0], declared, overridden: null));
         if (f.Position == 0)
             foreach (var o in f.Stack.SuperEntryOverrides.Where(o => o.Factory == f.Factory))
@@ -309,8 +315,10 @@ internal sealed partial class OoEmitter
             var call = f.Position == 0 && ReferenceEquals(m.Owner, f.Stack)
                 ? b.Call(MethodRefOf(self, NamingConvention.SuperTargetName(m.Owner, m.ClrName), m), b.Load(b.ThisAt(self)), args)
                 : SuperCall(b, self, m, MethodRefOf(type, m.ClrName, m), entry: false, args);
+            // through the root type, because the member's type can be of a class the method's result is not of: no invocation binds that method here (MethodSearchByName.IsApart)
             bool cast = m.Standard is StandardMethod.None && !EmitTypeText.Same(ReturnTypeOf(m), returns);
-            return EmitTypeText.Is(returns, Primitive.Void) ? [b.Do(call), b.Return(null)] : [b.Return(Returned(b, call, returns, cast))];
+            return EmitTypeText.Is(returns, Primitive.Void) ? [b.Do(call), b.Return(null)]
+                : [b.Return(Returned(b, cast ? b.Convert(call, ObjectType, ConversionKind.Reference) : call, returns, cast))];
         }
         if (methods.Count == 1) return b.Block([.. Matched(b, methods[0], () => InvocationOf(b, parameters)), .. Bound(methods[0])]);
         var bound = b.NewLocal("__bound", Int);

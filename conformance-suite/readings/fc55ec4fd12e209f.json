@@ -1,1 +1,8 @@
-{"rule-digest": "fc55ec4fd12e209f", "parts": [{"id": "entry", "text": "FD, a file-name and independent clauses, ended by a period, then the records", "observable": "yes", "restricts": "no"}], "pairs": [{"test": "1985-GR-VII_3_2_1-p1", "test-digest": "0b86ac61f26c2b70", "shows": ["entry"], "how": "read", "reader": "opus"}]}
+{"rule-digest": "fc55ec4fd12e209f",
+ "parts": [
+  {"id": "entry", "text": "FD, a file-name and independent clauses, ended by a period, then the records", "observable": "yes", "restricts": "no"},
+  {"id": "period", "text": "an entry without its period is refused", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "1985-GR-VII_3_2_1-p1", "test-digest": "0b86ac61f26c2b70", "shows": ["entry"], "how": "read", "reader": "opus"},
+  {"test": "r85-file-description-without-period", "test-digest": "30f32163fdfbb557", "shows": ["period"], "how": "read", "reader": "opus"},
+  {"test": "r85-file-description-without-period-control", "test-digest": "671651d355fe8e69", "shows": [], "how": "read", "reader": "opus"}]}

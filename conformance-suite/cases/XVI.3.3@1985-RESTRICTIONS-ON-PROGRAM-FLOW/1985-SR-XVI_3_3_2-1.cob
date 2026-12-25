@@ -1,9 +1,11 @@
       *>--- conformance-case
       *> id: 1985-SR-XVI_3_3_2-1
-      *> rules: [1985-SR-XVI.3.3.2-p1, 1985-SR-XVI.3.3.2-1]
+      *> rules: [1985-SR-XVI.3.3.2-p1, 1985-SR-XVI.3.3.2-1,
+      *>    1985-GR-VI.6.21.4-15]
       *> requires: [segment-numbers-removed-2002]
       *> source-format: fixed
-      *> flag: {kind: syntax, at: [85]}
+      *> flag: {kind: syntax, at: [85],
+      *>    why: "the segment-numbers stand in the source text"}
       *> control: 1985-SR-XVI_3_3_2-1-control
       *>---
       *> §1985:XVI.3.3.2: "A PERFORM statement that appears in a section

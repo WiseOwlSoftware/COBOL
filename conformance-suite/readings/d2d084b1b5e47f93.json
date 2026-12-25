@@ -3,9 +3,11 @@
   {"id": "int", "text": "argument-1 is an integer date", "observable": "yes", "restricts": "no"},
   {"id": "num", "text": "argument-2 is a numeric time", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
-  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"}],
+  {"id": "value", "text": "the value returned is the one the synopsis states", "observable": "yes", "restricts": "no"},
+  {"id": "time-argument-not-an-integer", "text": "argument-2 is taken with its fraction of a second", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["int", "num", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["int", "num", "type", "value"], "how": "read", "reader": "sonnet"},
-  {"test": "table21_combined_datetime_argument_control", "test-digest": "62c161024220711b", "shows": ["int", "num"], "how": "read", "reader": "sonnet"},
-  {"test": "table21_combined_datetime_type_control", "test-digest": "d5492720f11fad7c", "shows": ["int", "num", "type"], "how": "read", "reader": "sonnet"}]}
+  {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["int", "num", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "l1_datetime_general_formats", "test-digest": "21ccf6488103d733", "shows": ["int", "num", "type", "value"], "how": "read", "reader": "opus"},
+  {"test": "pb6266_combined_datetime_unsigned_wide_comp5", "test-digest": "91f908aafd80dcf0", "shows": ["int", "num", "value", "time-argument-not-an-integer"], "how": "read", "reader": "opus"},
+  {"test": "table21_combined_datetime_argument_control", "test-digest": "62c161024220711b", "shows": ["int", "num"], "how": "read", "reader": "opus"},
+  {"test": "table21_combined_datetime_type_control", "test-digest": "d5492720f11fad7c", "shows": ["int", "num", "type"], "how": "read", "reader": "opus"}]}

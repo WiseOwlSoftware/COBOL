@@ -1,6 +1,8 @@
 {"rule-digest": "92c3bf2566fa3bd7",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "name", "text": "the name of the statement that caused the condition", "observable": "yes", "restricts": "no"},
+  {"id": "upper", "text": "in uppercase letters, however the source writes it", "observable": "yes", "restricts": "no"},
+  {"id": "fill", "text": "31 characters, left-justified and filled with spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-exception-statement-31", "test-digest": "e087af7f42c750b3", "shows": ["rule"], "how": "read", "reader": "sonnet"},
-  {"test": "g2tn05_with_location", "test-digest": "e1900417adfccb70", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2-exception-statement-31", "test-digest": "a283d68366505002", "shows": ["name", "upper", "fill"], "how": "read", "reader": "opus"},
+  {"test": "g2tn05_with_location", "test-digest": "e1900417adfccb70", "shows": ["name"], "how": "read", "reader": "opus"}]}

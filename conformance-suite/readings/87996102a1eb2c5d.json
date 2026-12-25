@@ -2,8 +2,19 @@
  "parts": [
   {"id": "strong", "text": "that identifier shall be neither a strongly-typed group item", "observable": "yes", "restricts": "yes"},
   {"id": "object", "text": "nor a data item of class object", "observable": "yes", "restricts": "yes"},
-  {"id": "pointer", "text": "nor a data item of class pointer", "observable": "yes", "restricts": "yes"}],
+  {"id": "pointer", "text": "nor a data item of class pointer", "observable": "yes", "restricts": "yes"},
+  {"id": "implied", "text": "the restriction where BY REFERENCE is implied", "observable": "yes", "restricts": "yes"},
+  {"id": "content", "text": "outside the restriction: BY CONTENT is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "prototype", "text": "outside the restriction: BY REFERENCE is accepted in the prototype format", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_4_2-11", "test-digest": "2324c30ca4718dcf", "shows": ["pointer"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_4_2-11-2", "test-digest": "f5afebb8db1b9461", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_4_2-11-ok", "test-digest": "5d5811d4187026e7", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "SR-14_9_4_3-10", "test-digest": "5edb974724e4b581", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb132-call-byref-pointer", "test-digest": "8c3e6c853435a06e", "shows": ["pointer", "implied"], "how": "read", "reader": "opus"},
+  {"test": "pb132-call-byref-pointer-ok", "test-digest": "57a1e0626b75ef43", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "pb258_call_address_identifier_sending", "test-digest": "8e44e100b467875b", "shows": ["prototype"], "how": "read", "reader": "opus"},
   {"test": "s14-call-by-reference-object", "test-digest": "11cca159d74e944b", "shows": ["object"], "how": "read", "reader": "opus"},
-  {"test": "s14-call-by-reference-strong", "test-digest": "11937f5538aa3ab7", "shows": ["strong"], "how": "read", "reader": "opus"}]}
+  {"test": "s14-call-by-reference-object-ok", "test-digest": "e261594f704ee21d", "shows": ["content"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-by-reference-strong", "test-digest": "11937f5538aa3ab7", "shows": ["strong"], "how": "read", "reader": "opus"},
+  {"test": "s14-call-by-reference-strong-ok", "test-digest": "e2223fd10c4ea758", "shows": ["content"], "how": "read", "reader": "opus"}]}

@@ -2,14 +2,15 @@
       *> id: 1985-SR-XI_3_1_1-p1
       *> rules: [1985-SR-XI.3.1.1-p1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [85], unclosed: "the sort-merge file
+      *>    description entry of SF has no period that terminates it"}
+      *> control: 1985-SR-XI_3_1_1-p1-control
       *>---
-      *> §1985:XI.3.1.1 p1 (FILE SECTION). A refusal: the rule forbids
-      *> line 10 of the program below, and WiseOwl refuses it at 85 with
-      *> COBOL0307 there; a compiler that accepts it fails. Placed from
-      *> written and run by the PB5453 reader of
-      *> lineage-reads-1985/s-16.json by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §1985:XI.3.1.1: "The sort-merge file description entry is
+      *> terminated by a period." The entry of SF, the marked line, has
+      *> none, and the record description entry of SR follows it. A
+      *> compiler that lets the next level-number end the entry accepts
+      *> the program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. X11L.
        ENVIRONMENT DIVISION.
@@ -18,8 +19,10 @@
            SELECT SF ASSIGN TO "x11l.tmp".
        DATA DIVISION.
        FILE SECTION.
-       SD SF RECORD CONTAINS 1 CHARACTERS
-       01 SR PIC X.
+<<     SD  SF RECORD CONTAINS 1 CHARACTERS
+       01  SR PIC X.
+       WORKING-STORAGE SECTION.
+       01  EOF-SW PIC X VALUE "N".
        PROCEDURE DIVISION.
        MAIN-S SECTION.
        P-0.
@@ -30,8 +33,10 @@
            STOP RUN.
        IN-P SECTION.
        IN-1.
-           MOVE "Z" TO SR. RELEASE SR.
+           MOVE "Z" TO SR.
+           RELEASE SR.
        OUT-P SECTION.
        OUT-1.
-           RETURN SF AT END DISPLAY "END".
-           DISPLAY "GOT " SR.
+           RETURN SF AT END MOVE "Y" TO EOF-SW.
+           IF EOF-SW = "N"
+               DISPLAY "GOT " SR.

@@ -1,5 +1,10 @@
 {"rule-digest": "afe4523f09aaebb0",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "undeclared", "text": "a name that no PROGRAM-ID paragraph declares is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later", "text": "a name that only a later PROGRAM-ID paragraph declares is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb988-end-program-name-mismatch", "test-digest": "10bc4b7fe937e577", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "end-program-name-of-a-later-program", "test-digest": "91936a53945ce818", "shows": ["later"], "how": "read", "reader": "opus"},
+  {"test": "end-program-name-of-a-later-program-control", "test-digest": "fc305c1c87bac281", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_end_program_nesting_85", "test-digest": "21d2cac01e0c0f44", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb988-end-program-name-mismatch", "test-digest": "10bc4b7fe937e577", "shows": ["undeclared"], "how": "read", "reader": "opus"},
+  {"test": "pb988-end-program-name-mismatch-control", "test-digest": "1cb4e168c1c9c867", "shows": [], "how": "read", "reader": "opus"}]}

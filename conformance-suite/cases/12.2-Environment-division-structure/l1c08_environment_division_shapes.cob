@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: l1c08_environment_division_shapes
-      *> rules: [FMT-12.2.1, 2014-FMT-12.2.1]
+      *> rules: [FMT-12.2.1, 2014-FMT-12.2.1, 2002-FMT-12.1.1]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---
@@ -76,8 +76,8 @@
            MOVE "IREC" TO IR.
            WRITE IR.
            CLOSE IF1.
-           MOVE SPACES TO IR.
            OPEN INPUT IF1.
+           MOVE SPACES TO IR.
            READ IF1 AT END CONTINUE END-READ
            .
            DISPLAY "I REC=" IR.
@@ -108,8 +108,8 @@
            MOVE "JREC" TO JR.
            WRITE JR.
            CLOSE JF1.
-           MOVE SPACES TO JR.
            OPEN INPUT JF1.
+           MOVE SPACES TO JR.
            READ JF1 AT END CONTINUE END-READ
            .
            MOVE N TO ED.

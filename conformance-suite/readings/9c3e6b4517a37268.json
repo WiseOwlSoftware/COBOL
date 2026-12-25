@@ -7,6 +7,4 @@
   {"id": "limits", "text": "a record of exactly the largest and one of exactly the smallest number of positions is written", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "e85-rel-write-size-not-allowed", "test-digest": "f6e4318ab944408c", "shows": ["larger", "smaller", "not-written", "record-area"], "how": "read", "reader": "opus"},
-  {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["limits"], "how": "read", "reader": "opus"},
-  {"test": "pb6888-rel-write-size-large-85", "test-digest": "016cdbee00aec104", "shows": ["larger", "record-area"], "how": "read", "reader": "opus"},
-  {"test": "pb6888-rel-write-size-small-85", "test-digest": "04549515790210e5", "shows": ["smaller", "record-area"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f17_05", "test-digest": "a146c955f67c0f1c", "shows": ["limits"], "how": "read", "reader": "opus"}]}

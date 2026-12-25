@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: string_overflow_transfers
       *> rules: [GR-14.9.43.4-8, 2014-GR-14.9.39.3-8,
-      *>    2002-GR-14.8.39.3-8]
+      *>    2002-GR-14.8.39.3-8, FMT-14.9.43.2, GR-14.6.13.1.4-1]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed

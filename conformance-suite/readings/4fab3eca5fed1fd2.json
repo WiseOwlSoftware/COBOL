@@ -4,9 +4,10 @@
   {"id": "file", "text": "an item of the file section", "observable": "yes", "restricts": "no"},
   {"id": "working-storage", "text": "an item of the working-storage section", "observable": "yes", "restricts": "no"},
   {"id": "local-storage", "text": "an item of the local-storage section", "observable": "yes", "restricts": "no"},
-  {"id": "linkage", "text": "an item of the linkage section", "observable": "yes", "restricts": "no"},
-  {"id": "other", "text": "another identifier, the special register PAGE-COUNTER, is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "other", "text": "another identifier, the special register PAGE-COUNTER, is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "linkage-section", "text": "a data item defined in the file, working-storage, local-storage, or linkage section (linkage section)", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_23_4-10", "test-digest": "3869eee19aff4347", "shows": ["working-storage", "linkage-section"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_23_3-9", "test-digest": "d6c3c60b5854fdc1", "shows": ["working-storage", "local-storage"], "how": "read", "reader": "opus"},
   {"test": "invoke-universal-by-reference-page-counter", "test-digest": "15fe13047540a2bc", "shows": ["other"], "how": "read", "reader": "opus"},
   {"test": "invoke-universal-by-reference-page-counter-control", "test-digest": "2294c1709fec262e", "shows": [], "how": "read", "reader": "opus"},
@@ -14,4 +15,4 @@
   {"test": "pb1021_address_identifier_operands", "test-digest": "d9593ec89859f2c4", "shows": ["address-identifier"], "how": "read", "reader": "opus"},
   {"test": "pb1137-invoke-by-reference-page-counter", "test-digest": "c287b357fb90f957", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1137-invoke-by-reference-page-counter-control", "test-digest": "424dfb2370643144", "shows": ["working-storage"], "how": "read", "reader": "opus"},
-  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["working-storage", "linkage"], "how": "read", "reader": "opus"}]}
+  {"test": "pb757_invoke_omitted", "test-digest": "ab3c58f4750bede2", "shows": ["working-storage"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,8 @@
 {"rule-digest": "ebf365e964190505",
  "parts": [
   {"id": "range", "text": "only within the range of an input procedure of a SORT statement", "observable": "yes", "restricts": "yes"},
-  {"id": "same-file", "text": "of a SORT for the file whose entry contains record-name-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "same-file", "text": "of a SORT for the file whose entry contains record-name-1", "observable": "yes", "restricts": "yes"},
+  {"id": "output-procedure", "text": "a RELEASE in the output procedure of the SORT statement for the file is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb5104_release_return_in_performed_range_85", "test-digest": "0ae2962d74f8869b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5104_release_return_through_goto_85", "test-digest": "d2bdf3816cab2271", "shows": [], "how": "read", "reader": "opus"},
@@ -9,5 +10,7 @@
   {"test": "pb7681-release-of-merge-file-2002-control", "test-digest": "b643abd86ed990a4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-release-record-of-a-file-description-entry-control", "test-digest": "1f9cbb92bede61ba", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-release-record-of-another-sort-file", "test-digest": "1316c800f50bf7f1", "shows": ["same-file"], "how": "read", "reader": "opus"},
-  {"test": "release-outside-input-procedure", "test-digest": "4e47e428c6dda98d", "shows": ["range"], "how": "read", "reader": "opus"},
-  {"test": "release-outside-input-procedure-control", "test-digest": "060a6eca3ae9ec91", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "release-in-output-procedure-85", "test-digest": "cbd900b4da60df79", "shows": ["output-procedure"], "how": "read", "reader": "opus"},
+  {"test": "release-in-output-procedure-85-control", "test-digest": "404c42fc31cf15e9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "release-outside-input-procedure", "test-digest": "311cc68ab127e7a0", "shows": ["range"], "how": "read", "reader": "opus"},
+  {"test": "release-outside-input-procedure-control", "test-digest": "b55d0b8ad8719231", "shows": [], "how": "read", "reader": "opus"}]}

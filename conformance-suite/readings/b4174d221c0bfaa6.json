@@ -6,4 +6,5 @@
   {"id": "type", "text": "the function has the type the row states", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the ordinal position in the collating sequence", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ord_and_char_positions_by_program_alphabet", "test-digest": "df8744249e9bb412", "shows": ["alpha", "aonly", "nat", "type", "value"], "how": "read", "reader": "sonnet"}]}
+  {"test": "ord_and_char_positions_by_program_alphabet", "test-digest": "df8744249e9bb412", "shows": ["alpha", "aonly", "nat", "type", "value"], "how": "read", "reader": "sonnet"},
+  {"test": "table_ordering_functions_by_class", "test-digest": "4a3ee89050e1c42e", "shows": ["alpha", "aonly", "nat", "type", "value"], "how": "read", "reader": "opus"}]}

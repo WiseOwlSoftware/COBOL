@@ -4,7 +4,8 @@
   {"id": "max", "text": "through 160 characters in length", "observable": "yes", "restricts": "yes"},
   {"id": "delimited", "text": "a nonnumeric literal is delimited by quotation marks", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "1 through 160 characters are allowed", "observable": "yes", "restricts": "no"},
-  {"id": "object", "text": "the length is that of the object program", "observable": "yes", "restricts": "no"}],
+  {"id": "object", "text": "the length is that of the object program", "observable": "yes", "restricts": "no"},
+  {"id": "delimiter", "text": "a literal between other delimiters is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2002-alnum-literal-161-positions", "test-digest": "2b33dc7fc73a3b87", "shows": ["max"], "how": "read", "reader": "opus"},
   {"test": "g2002-alnum-literal-161-positions-control", "test-digest": "08366282434442ab", "shows": [], "how": "read", "reader": "opus"},
@@ -12,4 +13,6 @@
   {"test": "g2002-alnum-literal-zero-length-quote-control", "test-digest": "9e4b3ed64218aba2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_f03_03", "test-digest": "e433ff4a4480bcc6", "shows": ["delimited"], "how": "read", "reader": "opus"},
   {"test": "nonnumeric-literal-of-160-with-doubled-quotation-marks-85", "test-digest": "77eb044cbae41722", "shows": ["delimited", "length", "object"], "how": "read", "reader": "opus"},
+  {"test": "pb5160-apostrophe-literal-85", "test-digest": "875eb64fe74f1fc4", "shows": ["delimiter"], "how": "read", "reader": "opus"},
+  {"test": "pb5160-apostrophe-literal-85-control", "test-digest": "a06bfdd73aac6633", "shows": ["delimited"], "how": "read", "reader": "opus"},
   {"test": "pb5924-nonnumeric-literal-160-85", "test-digest": "06f688adbcb4c753", "shows": ["delimited", "length"], "how": "read", "reader": "opus"}]}

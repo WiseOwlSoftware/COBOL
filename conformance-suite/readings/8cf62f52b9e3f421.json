@@ -1,5 +1,8 @@
 {"rule-digest": "8cf62f52b9e3f421",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "several identifier-1 in imperative-statement-1 of an exception-checking PERFORM are refused", "observable": "yes", "restricts": "yes"},
+  {"id": "outside", "text": "several identifier-1 outside imperative-statement-1 of an exception-checking PERFORM are accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1154-initialize-multi-in-f3", "test-digest": "fe3cc74fd3385d37", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1154-initialize-multi-in-f3", "test-digest": "fe3cc74fd3385d37", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1154-initialize-multi-in-f3-control", "test-digest": "31b14aefa580a6b8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb330_open_single_file_imp1", "test-digest": "f36432eebac2806b", "shows": ["outside"], "how": "read", "reader": "opus"}]}

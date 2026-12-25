@@ -1,5 +1,9 @@
 {"rule-digest": "2a26e76087311a01",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "clause-without-period", "text": "a clause is specified: there shall be a terminating separator period", "observable": "yes", "restricts": "yes"},
+  {"id": "no-clause-no-period", "text": "no clause is specified: no terminating period is asked for", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c20-options-clause-no-period", "test-digest": "94e699ffbc9bd902", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "SR-11_9_3-1", "test-digest": "053a708cd7ef3d51", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c20-options-clause-no-period", "test-digest": "94e699ffbc9bd902", "shows": ["clause-without-period"], "how": "read", "reader": "opus"},
+  {"test": "l1c20-options-clause-no-period-control", "test-digest": "a76b850187f2fcd5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_every_options_clause", "test-digest": "e7c27f1b06f28117", "shows": ["no-clause-no-period"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: w85_l1c33_terminate_multi_order_no_close
-      *> rules: [1985-FMT-XIII.4.7.2]
+      *> rules: [1985-FMT-XIII.4.7.2, 1985-GR-XIII.4.7.4-5]
       *> accept: [85, 2002]
       *> requires: [A.4.11]
       *> source-format: fixed

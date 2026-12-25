@@ -1,6 +1,8 @@
 {"rule-digest": "d2f9bc01bbd29f68",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "an implicit CLOSE updates the I-O status", "observable": "yes", "restricts": "no"},
+  {"id": "explicit", "text": "an explicit successful CLOSE updates the I-O status", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "GR-14_9_6_4-6", "test-digest": "c75ddeef6190bda2", "shows": ["explicit"], "how": "read", "reader": "opus"},
   {"test": "pb5847_cancel_implicit_close_status", "test-digest": "14a1eb9da693d683", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5847_initial_exit_implicit_close_status", "test-digest": "2246d0229b221df2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

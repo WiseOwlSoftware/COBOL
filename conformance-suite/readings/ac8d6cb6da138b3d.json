@@ -1,7 +1,8 @@
 {"rule-digest": "ac8d6cb6da138b3d",
  "parts": [
-  {"id": "eop", "text": "END-OF-PAGE", "observable": "yes", "restricts": "no"},
-  {"id": "not", "text": "NOT END-OF-PAGE", "observable": "yes", "restricts": "no"}],
+  {"id": "end-of-page", "text": "the END-OF-PAGE phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"},
+  {"id": "not-end-of-page", "text": "the NOT END-OF-PAGE phrase specifies the action for a truth value of the condition of the statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-IV_6_4_2_1_1_1-3", "test-digest": "3b6b2a0b071fdbd8", "shows": ["not"], "how": "read", "reader": "opus"},
-  {"test": "g85_x38", "test-digest": "d01179bd42a50a26", "shows": ["eop", "not"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_6_4_2_1_1_1-3", "test-digest": "3b6b2a0b071fdbd8", "shows": ["not-end-of-page"], "how": "read", "reader": "opus"},
+  {"test": "g85_x14", "test-digest": "5b230441caa61463", "shows": ["end-of-page"], "how": "read", "reader": "opus"},
+  {"test": "g85_x15", "test-digest": "721adf1a9a749923", "shows": ["not-end-of-page"], "how": "read", "reader": "opus"}]}

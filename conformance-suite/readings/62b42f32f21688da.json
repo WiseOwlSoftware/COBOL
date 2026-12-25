@@ -1,7 +1,17 @@
 {"rule-digest": "62b42f32f21688da",
  "parts": [
-  {"id": "same-record", "text": "Data-name-2 and data-name-3 shall be names of elementary items or groups of elementary items in the same record", "observable": "yes", "restricts": "yes"},
+  {"id": "groups", "text": "Data-name-2 and data-name-3 shall be names of elementary items or groups of elementary items: a group is accepted as either", "observable": "yes", "restricts": "no"},
+  {"id": "same-record-data-name-2", "text": "in the same record: data-name-2 belongs to another record", "observable": "yes", "restricts": "yes"},
+  {"id": "same-record-data-name-3", "text": "in the same record: data-name-3 belongs to another record", "observable": "yes", "restricts": "yes"},
   {"id": "different-name", "text": "shall not be the same data-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-GR-13_16_43_3-2", "test-digest": "5b26e8ab71d3bd0d", "shows": ["groups"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_45_3-4", "test-digest": "e4c9f09c322d674f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-renames-thru-cd-and-ws", "test-digest": "52e4e14d16864312", "shows": ["groups"], "how": "read", "reader": "opus"},
   {"test": "g2-renames-ws-same-name", "test-digest": "d28e7a11af1efd58", "shows": ["different-name"], "how": "read", "reader": "opus"},
-  {"test": "g2-renames-ws-two-records", "test-digest": "e089e4da41b4e40a", "shows": ["same-record"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-renames-ws-same-name-ok", "test-digest": "d356ea768d020ebf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2-renames-ws-two-records", "test-digest": "e089e4da41b4e40a", "shows": ["same-record-data-name-2"], "how": "read", "reader": "opus"},
+  {"test": "g2-renames-ws-two-records-ok", "test-digest": "e630cca156052f01", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1283_renames_legal", "test-digest": "65509bdf896492ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "renames-thru-an-item-of-another-record", "test-digest": "cd60727eb2de086f", "shows": ["same-record-data-name-3"], "how": "read", "reader": "opus"},
+  {"test": "renames-thru-an-item-of-another-record-ok", "test-digest": "cb4b9e01421c1899", "shows": [], "how": "read", "reader": "opus"}]}

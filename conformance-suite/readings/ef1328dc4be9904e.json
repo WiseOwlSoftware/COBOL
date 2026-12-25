@@ -1,8 +1,10 @@
 {"rule-digest": "ef1328dc4be9904e",
  "parts": [
   {"id": "write-order", "text": "a prime key out of ascending order in a sequential WRITE gives status 21", "observable": "yes", "restricts": "no"},
-  {"id": "rewrite-changed", "text": "a prime key changed between the READ and the REWRITE gives status 21", "observable": "yes", "restricts": "no"}],
+  {"id": "rewrite-changed", "text": "a prime key changed between the READ and the REWRITE gives status 21", "observable": "yes", "restricts": "no"},
+  {"id": "not-sequential-access", "text": "an indexed file in random or dynamic access takes prime keys in any order, status 00", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_4-1", "test-digest": "593bd35a3b3afe3e", "shows": ["write-order"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_1_12_4-1-2", "test-digest": "49bc0afe4704215a", "shows": ["rewrite-changed"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["write-order"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_open_extend_position", "test-digest": "f61f55b9461b2b01", "shows": ["write-order"], "how": "read", "reader": "opus"},
+  {"test": "l1c38_write_key_any_order", "test-digest": "d214e70a13a29672", "shows": ["write-order", "not-sequential-access"], "how": "read", "reader": "opus"}]}

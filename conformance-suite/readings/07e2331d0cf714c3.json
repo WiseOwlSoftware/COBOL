@@ -1,10 +1,21 @@
 {"rule-digest": "07e2331d0cf714c3",
  "parts": [
   {"id": "record-entry", "text": "One or more record description entries must follow the sort-merge file description entry", "observable": "yes", "restricts": "yes"},
-  {"id": "no-io", "text": "no input-output statements may be executed for this sort or merge file", "observable": "yes", "restricts": "yes"}],
+  {"id": "records", "text": "one or more record description entries accepted", "observable": "yes", "restricts": "no"},
+  {"id": "no-io", "text": "no input-output statements may be executed for this sort or merge file: OPEN, WRITE", "observable": "yes", "restricts": "yes"},
+  {"id": "no-io-close-read", "text": "no input-output statements: CLOSE and READ, which name the file", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_47_2-12-2", "test-digest": "22076a27b1f4fcca", "shows": ["no-io"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_47_2-12-2-ok", "test-digest": "dcf1920a3214598d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-9_1_16-p2", "test-digest": "c4e31e280d935348", "shows": ["no-io"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-9_1_16-p2-control", "test-digest": "ab8f7265e43b1d7f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-sd-open", "test-digest": "6e488dcc979602b2", "shows": ["no-io"], "how": "read", "reader": "opus"},
+  {"test": "g2-sd-open-ok", "test-digest": "5a185222dad2349a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85-sort-file-in-close", "test-digest": "0d238e5f78fb8dc8", "shows": ["no-io-close-read"], "how": "read", "reader": "opus"},
+  {"test": "g85-sort-file-in-read", "test-digest": "cc54f007dd00571e", "shows": ["no-io-close-read"], "how": "read", "reader": "opus"},
   {"test": "g85-sort-file-without-record", "test-digest": "e22e58c0e9ffbcf5", "shows": ["record-entry"], "how": "read", "reader": "opus"},
-  {"test": "sd-without-a-record-description", "test-digest": "d1244f109bcc0b68", "shows": ["record-entry"], "how": "read", "reader": "opus"}]}
+  {"test": "g85-sort-file-without-record-control", "test-digest": "5edf19edf520589d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_f26_04", "test-digest": "886a1bcbd556614b", "shows": ["records"], "how": "read", "reader": "opus"},
+  {"test": "pb5827_sd_item_as_advancing_operand_runs", "test-digest": "dec9dde273d68265", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sd-without-a-record-description", "test-digest": "d1244f109bcc0b68", "shows": ["record-entry"], "how": "read", "reader": "opus"},
+  {"test": "sd-without-a-record-description-ok", "test-digest": "3193ab83abe0f8a5", "shows": [], "how": "read", "reader": "opus"}]}

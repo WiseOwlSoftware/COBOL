@@ -1,6 +1,13 @@
 {"rule-digest": "ffe9285c96d00626",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "parameters", "text": "the conformance rules for parameters are applied at runtime", "observable": "yes", "restricts": "no"},
+  {"id": "returning", "text": "the conformance rules for returning items are applied at runtime", "observable": "yes", "restricts": "no"},
+  {"id": "universal", "text": "NOTE 2: a universal object reference is checked at runtime when EC-OO-UNIVERSAL is enabled", "observable": "yes", "restricts": "no"},
+  {"id": "object-view", "text": "NOTE 3: the object of an object-view is checked at runtime when EC-OO-CONFORMANCE is enabled", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_7-p2", "test-digest": "c7e920003d735a2f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_7-p2", "test-digest": "c7e920003d735a2f", "shows": ["parameters"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_4_2_5_3-3-2", "test-digest": "8937b401e765b102", "shows": ["object-view"], "how": "read", "reader": "opus"},
+  {"test": "pb133_arg_mismatch_checked", "test-digest": "9318fd934de807d2", "shows": ["parameters"], "how": "read", "reader": "opus"},
+  {"test": "pb165_dynamic_call_description_check", "test-digest": "eed1d89bde141315", "shows": ["parameters"], "how": "read", "reader": "opus"},
+  {"test": "strong02_returning_item_checked_at_runtime", "test-digest": "7210acbe1b1b00a2", "shows": ["returning"], "how": "read", "reader": "opus"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "f7a686ad1b44d76f", "shows": ["returning", "universal"], "how": "read", "reader": "opus"}]}

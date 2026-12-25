@@ -3,8 +3,9 @@
   {"id": "separator", "text": "a separator", "observable": "yes", "restricts": "no"},
   {"id": "exceptions", "text": "except for: a space; a pseudo-text delimiter; and the opening and closing delimiters for alphanumeric, boolean, and national literals", "observable": "no", "restricts": "no", "clause": "§2023:7.2.2.5", "quote": "including the opening and closing delimiters that bound the literal"},
   {"id": "colon-parentheses", "text": "the colon, the right parenthesis, and the left parenthesis characters ... are treated as separators", "observable": "yes", "restricts": "no"},
-  {"id": "in-literal", "text": "in any context except within alphanumeric or national literals", "observable": "yes", "restricts": "no"}],
+  {"id": "in-alphanumeric-literal", "text": "within alphanumeric literals the colon and the parentheses are no separators", "observable": "yes", "restricts": "no"},
+  {"id": "in-national-literal", "text": "within national literals the colon and the parentheses are no separators", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-7_1_1_4-1", "test-digest": "691379533b3138a2", "shows": ["colon-parentheses"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "GR-7_2_2_5-1", "test-digest": "1eef62eef50499ea", "shows": ["colon-parentheses", "in-literal"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["separator", "colon-parentheses"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-7_1_1_4-1", "test-digest": "691379533b3138a2", "shows": ["colon-parentheses"], "how": "read", "reader": "opus"},
+  {"test": "GR-7_2_2_5-1", "test-digest": "d8bcfdb54f896d93", "shows": ["colon-parentheses", "in-alphanumeric-literal", "in-national-literal"], "how": "read", "reader": "opus"},
+  {"test": "pb1350_text_words_85", "test-digest": "d7786ed2b48f5bec", "shows": ["separator", "colon-parentheses"], "how": "read", "reader": "opus"}]}

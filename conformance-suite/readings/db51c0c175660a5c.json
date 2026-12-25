@@ -3,7 +3,8 @@
   {"id": "sort-area", "text": "No pair of file-names in the same SORT statement may be specified in the same SAME SORT AREA", "observable": "yes", "restricts": "yes"},
   {"id": "sort-merge-area", "text": "or SAME SORT-MERGE AREA clause", "observable": "yes", "restricts": "yes"},
   {"id": "giving", "text": "File-names associated with the GIVING phrase may not be specified in the same SAME clause: SAME AREA", "observable": "yes", "restricts": "yes"},
-  {"id": "giving-record", "text": "nor in the same SAME RECORD AREA clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "giving-record", "text": "nor in the same SAME RECORD AREA clause", "observable": "yes", "restricts": "yes"},
+  {"id": "pair-without-sort-file", "text": "No pair of file-names: the USING file with the GIVING file, neither of them file-name-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb1139-sort-giving-same-area", "test-digest": "b2df70e9d9316097", "shows": ["giving"], "how": "read", "reader": "opus"},
   {"test": "pb1139-sort-giving-same-area-control", "test-digest": "749e5f853efe8f37", "shows": [], "how": "read", "reader": "opus"},
@@ -13,4 +14,5 @@
   {"test": "pb1139-sort-same-sort-merge-area-control", "test-digest": "da81fa7bc3fbd1ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5276-sort-giving-same-record-area-85", "test-digest": "19b1bbdfbb44a84b", "shows": ["giving-record"], "how": "read", "reader": "opus"},
   {"test": "pb5276-sort-giving-same-record-area-85-control", "test-digest": "073db6cc2f6c4304", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7033_sort_sd_forms_85", "test-digest": "79d31706a9881ec9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "sort-using-and-giving-same-sort-area", "test-digest": "f626f67e4b51a424", "shows": ["sort-area", "pair-without-sort-file"], "how": "read", "reader": "opus"}]}

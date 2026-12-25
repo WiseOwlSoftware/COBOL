@@ -2,7 +2,8 @@
  "parts": [
   {"id": "names", "text": "reserved words name the special registers", "observable": "yes", "restricts": "no"},
   {"id": "identifier", "text": "they may stand where an identifier may", "observable": "yes", "restricts": "no"},
+  {"id": "data-name", "text": "they may stand where a data-name may", "observable": "yes", "restricts": "no"},
   {"id": "qualified", "text": "a register that is not unique is qualified", "observable": "yes", "restricts": "no"},
   {"id": "debug", "text": "DEBUG-ITEM, one of each program", "observable": "no", "restricts": "no", "clause": "§1985:XV.1.3.4", "quote": "it is controlled outside the COBOL environment"}],
  "pairs": [
-  {"test": "1985-GR-IV_4_2_2_1_3_3_1-2", "test-digest": "5e5c9c90a31b88df", "shows": ["names", "identifier", "qualified"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-IV_4_2_2_1_3_3_1-2", "test-digest": "a58a20fb0e18fce0", "shows": ["names", "identifier", "data-name", "qualified"], "how": "read", "reader": "opus"}]}

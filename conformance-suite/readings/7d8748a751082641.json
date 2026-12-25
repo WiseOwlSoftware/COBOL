@@ -2,7 +2,9 @@
  "parts": [
   {"id": "identifier", "text": "MOVE identifier-1 TO implicit-record-1 and REWRITE implicit-record-1, treated as having the same description as identifier-1", "observable": "yes", "restricts": "no"},
   {"id": "function", "text": "when identifier-1 references an intrinsic function, implicit-record-1 has the class, category, usage and length of the returned value", "observable": "yes", "restricts": "no"},
-  {"id": "literal", "text": "when literal-1 is specified, implicit-record-1 has the class, category, usage and length of literal-1", "observable": "yes", "restricts": "no"}],
+  {"id": "literal", "text": "when literal-1 is specified, implicit-record-1 has the class, category, usage and length of literal-1", "observable": "yes", "restricts": "no"},
+  {"id": "description-of-identifier-1", "text": "implicit-record-1 has the description of an identifier-1 that is not alphanumeric (a signed numeric item keeps its sign)", "observable": "yes", "restricts": "no"},
+  {"id": "class-of-literal-1", "text": "implicit-record-1 has the class of a literal-1 that is not alphanumeric (a national literal)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5579_rewrite_file", "test-digest": "e2b180e14c2f3233", "shows": ["identifier", "literal"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "761819033ef82b50", "shows": ["identifier", "function"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb5579_rewrite_file", "test-digest": "4a0b88363c1c1642", "shows": ["identifier", "literal", "description-of-identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "pb7263_rewrite_file_runtime_length", "test-digest": "8680876a4df2b972", "shows": ["identifier", "function", "literal", "class-of-literal-1"], "how": "read", "reader": "opus"}]}

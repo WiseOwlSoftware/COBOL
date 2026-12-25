@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: constant_length_of_fixed_items
       *> rules: [SR-13.10.3-10, SR-13.10.3-12, 2002-SR-13.9.2-10,
-      *>    2014-SR-13.10.2-10, 2014-SR-13.10.2-12]
+      *>    2014-SR-13.10.2-10, 2014-SR-13.10.2-12, 2002-SR-13.9.2-11, 2014-SR-13.10.2-11, SR-13.10.3-11]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

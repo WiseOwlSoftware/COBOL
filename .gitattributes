@@ -32,6 +32,8 @@ tests/WiseOwl.Cobol.Tests.Unit/TestData/segmentation/*.txt -text
 conformance-suite/cases/6.5-Logical-conversion/pb1496_lone_cr_is_a_character.cob -text
 # ... and so does the directive line that ends in a lone CR (kb/Work PB4310): its operand is the word and that CR.
 conformance-suite/cases/6.5-Logical-conversion/pb4310-lone-cr-ends-a-directive-line.cob -text
+# ... and the lone CRs of a comment, a literal and a debugging line in the 2002 suite's test of the same determination.
+"conformance-suite/cases/B@2002-Rules/2002-DOC-B_1-123.cob" -text
 # A print file whose ADVANCING 0 overprint writes a bare CR before the next line (kb/Work PB7151): its expected bytes.
 conformance-suite/wiseowl/cases/VII.4.7@1985-WRITE-STATEMENT/w85_pb7151_pin_write_feature.exp -text
 

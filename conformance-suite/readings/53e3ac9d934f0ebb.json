@@ -2,10 +2,22 @@
  "parts": [
   {"id": "purpose", "text": "the words of 8.9 are reserved for use as keywords, optional words or special-character words", "observable": "no", "restricts": "no", "clause": "§2002:8.3.1.1.3", "quote": "The COBOL words shown in 8.9, Reserved words, are reserved for use as keywords, optional words, or special-character words in language constructs."},
   {"id": "system-name", "text": "reserved words shall not be used as system-names", "observable": "yes", "restricts": "yes"},
-  {"id": "user-word", "text": "reserved words shall not be used as user-defined words", "observable": "yes", "restricts": "yes"}],
+  {"id": "user-word", "text": "a verb of 8.9 shall not be used as a user-defined word", "observable": "yes", "restricts": "yes"},
+  {"id": "figurative-constant", "text": "nor a figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "special-register", "text": "nor a special register", "observable": "yes", "restricts": "yes"},
+  {"id": "clause-word", "text": "nor a word of a clause or an optional word", "observable": "yes", "restricts": "yes"},
+  {"id": "new-word", "text": "nor a word that is new in the edition", "observable": "yes", "restricts": "yes"},
+  {"id": "withdrawn-word", "text": "nor a word that a later edition withdrew", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-8_3_1_1_3-p1", "test-digest": "dc4361e510f1cb5a", "shows": ["user-word"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1_3-p1-control", "test-digest": "93e6577370bb9779", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_3_1_1_3-p1-legal", "test-digest": "e35ff0d1ee31b1e9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "computer_name_that_is_no_reserved_word", "test-digest": "ba6495a27853ec24", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "reserved-word-as-a-computer-name", "test-digest": "43c8e421b53b2f7a", "shows": ["system-name"], "how": "read", "reader": "opus"}]}
+  {"test": "pb301-column-reserved-at-every-edition", "test-digest": "1141f9035f5504cf", "shows": ["clause-word"], "how": "read", "reader": "opus"},
+  {"test": "pb4297-communication-reserved-85-2002", "test-digest": "946f9927581b54f9", "shows": ["withdrawn-word"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-address-as-data-name", "test-digest": "eb2440ff41345708", "shows": ["new-word"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-as-a-computer-name", "test-digest": "43c8e421b53b2f7a", "shows": ["system-name"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-farthest-from-zero-as-data-name", "test-digest": "5e54fb7f17f0431b", "shows": ["new-word"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-high-value-as-data-name", "test-digest": "6356e173cf466c2f", "shows": ["figurative-constant"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-linage-counter-as-data-name", "test-digest": "189a9913b9a982f1", "shows": ["special-register"], "how": "read", "reader": "opus"},
+  {"test": "reserved-word-method-as-data-name", "test-digest": "a60295c5379db318", "shows": ["withdrawn-word"], "how": "read", "reader": "opus"}]}

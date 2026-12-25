@@ -39,4 +39,16 @@
            ELSE
                DISPLAY "L-REC SET"
            END-IF
+           ALLOCATE L-REC
+           IF ADDRESS OF L-REC = NULL
+               DISPLAY "NOT ALLOCATED"
+           ELSE
+               DISPLAY "ALLOCATED"
+           END-IF
+           SET ADDRESS L-REC TO P2
+           IF ADDRESS OF L-REC = NULL
+               DISPLAY "L-REC NULL, WITHOUT OF"
+           ELSE
+               DISPLAY "L-REC SET, WITHOUT OF"
+           END-IF
            STOP RUN.
