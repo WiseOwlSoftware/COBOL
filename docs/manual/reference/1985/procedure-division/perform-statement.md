@@ -345,7 +345,7 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-109 conformance-suite test(s) name a rule of this entry in their header:
+111 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by`
 - `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by-control`
@@ -456,4 +456,6 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-L2_1-control`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p1-use-85`
 - `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/1985-SR-XVI_3_3_2-p2-use-85`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s1`
+- `conformance-suite/cases/XVI.3.3@1985-RESTRICTIONS-ON-PROGRAM-FLOW/pb5442-unreached-section-s3`
 <!-- /generated:proven-by -->

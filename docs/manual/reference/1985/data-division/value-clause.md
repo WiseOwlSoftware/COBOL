@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-118 conformance-suite test(s) name a rule of this entry in their header:
+120 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -326,6 +326,7 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/13.18.63-VALUE/value-thru-end-beyond-the-picture-control`
 - `conformance-suite/cases/13.18.63-VALUE/value-two-levels-below-a-group-value`
 - `conformance-suite/cases/IV.4.2.2.1.3@1985-Reserved-Words/1985-GR-IV_4_2_2_1_3_2-p1`
+- `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/pb7028_uniqueness_of_reference_85`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry`
 - `conformance-suite/cases/VI.5.14@1985-USAGE-CLAUSE/r85-usage-on-a-level-88-entry-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/1985-FMT-VI_5_15_2`
@@ -376,6 +377,7 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-thru-of-equal-literals-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-clauses-of-the-communication-section-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb7029-data-description-entry-forms-85`
+- `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/r85-value-in-external-entry`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-FMT-XIII_3_22_2`
 - `conformance-suite/cases/XIII.3.22@1985-VALUE-CLAUSE/1985-GR-XIII_3_22_4-1`

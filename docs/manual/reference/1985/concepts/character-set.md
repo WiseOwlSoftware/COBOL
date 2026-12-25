@@ -102,7 +102,8 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-1 conformance-suite test(s) name a rule of this entry in their header:
+2 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/IV.2.1@1985-DEFINITION-OF-A-GENERAL-FORMAT/1985-SR-IV_2_1_4-p1`
+- `conformance-suite/cases/IV.4.2.2.1@1985-COBOL-Words/word-with-a-number-sign`
 <!-- /generated:proven-by -->

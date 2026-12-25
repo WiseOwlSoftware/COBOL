@@ -286,8 +286,9 @@ leaves CODE-X and the FILLER alone
 ## Proven by
 
 <!-- generated:proven-by -->
-57 conformance-suite test(s) name a rule of this entry in their header:
+58 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/13.18.32-JUSTIFIED/l1c16_justified_spellings`
 - `conformance-suite/cases/13.18.8-BLANK-WHEN-ZERO/pb510_figurative_keyword_spellings`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand`
 - `conformance-suite/cases/14.8.24@2002-MOVE-STATEMENT/move-corr-elementary-operand-control`
