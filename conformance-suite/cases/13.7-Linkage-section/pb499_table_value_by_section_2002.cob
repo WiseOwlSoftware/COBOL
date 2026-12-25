@@ -19,11 +19,13 @@
       *> value to, so occurrence 3 keeps whatever it held.
       *>
       *>   W  GR4 c) - an ordinary working-storage item takes its VALUE "when the object or runtime element is
-      *>      placed in initial state, and during the execution of an INITIALIZE statement". So W starts
-      *>      [AABB  ] (occurrence 3 is the category default, spaces), and after MOVE ALL "." + INITIALIZE it is
-      *>      [AABB..] - the two keyed occurrences restored, the third left at the dots.
-      *>   X  GR4 a) - "for external items, during the execution of an INITIALIZE statement", and NOT at initial
-      *>      state. So X reads [      ] first and [AABB  ] only after the INITIALIZE.
+      *>      placed in initial state, and during the execution of an INITIALIZE statement". W starts with AABB in
+      *>      occurrences 1 and 2; occurrence 3 has no value then ("the values of other data items ... are
+      *>      undefined"), so it is not displayed. After MOVE ALL "." + INITIALIZE W is [AABB..]: the two keyed
+      *>      occurrences restored, the third left at the dots.
+      *>   X  GR4 a) - "for external items, during the execution of an INITIALIZE statement". The content of X
+      *>      before that is undefined and is not displayed. X is filled with dots and is [AABB..] after the
+      *>      INITIALIZE statement.
       *>   B  GR4 b) - "for based items and their subordinate items, during the execution of an ALLOCATE or an
       *>      explicit or implicit INITIALIZE statement". ALLOCATE ... INITIALIZED gives [AABB  ].
       *>   P  GR4's closing paragraph - "When VALUE clauses take effect, data items with a VALUE clause are
@@ -46,11 +48,11 @@
        01 B BASED.
           05 BE PIC X(2) OCCURS 3 VALUES ARE "AA" "BB" FROM (1) TO (2).
        PROCEDURE DIVISION.
-           DISPLAY "W-START=[" W "]"
+           DISPLAY "W-START=[" W(1:4) "]"
            MOVE ALL "." TO W
            INITIALIZE W ALL TO VALUE
            DISPLAY "W-TOVAL=[" W "]"
-           DISPLAY "X-START=[" X "]"
+           MOVE ALL "." TO X
            INITIALIZE X ALL TO VALUE
            DISPLAY "X-TOVAL=[" X "]"
            ALLOCATE B INITIALIZED RETURNING PTR

@@ -10,9 +10,9 @@
       *> §2023:13.18.42.4 GR1 and GR2: for a subject of class message-tag
       *> the implicit methods of the PROPERTY clause have the statements
       *> "SET LS-data-name TO data-name" and "SET data-name TO
-      *> LS-data-name". A tag that is not NULL comes from a message
-      *> exchange alone, so this test starts the server run unit Balance
-      *> (the servers field), which no portable program can do.
+      *> LS-data-name". A tag that identifies a message comes from a
+      *> message exchange alone, so this test starts the server run unit
+      *> Balance (the servers field), which no portable program can do.
       *> The SEND gives the tag (§2023:14.9.38.4 GR6). It goes through the
       *> SET method of the property and comes back through the GET method,
       *> and the RECEIVE statement takes the reply of the server from
