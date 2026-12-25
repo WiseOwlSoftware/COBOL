@@ -342,7 +342,8 @@ rules cannot leave a description behind it.
 `RetryLoop_AttemptCount_FollowsGR1AndGR4` asserts the same rules on the axis a status cannot witness, the ATTEMPT
 COUNT; and `ReadUnderEveryRetryForm_BindsGR9ToTheRetryRules_OnBothFormats` covers §2023:14.9.30.4 GR9's own
 delegation to §2023:14.7.9 through BOTH read formats — until it existed, no test passed a RETRY phrase to a READ
-at all. The corpus witness is `conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/pb346_read_retry_record_conflict_2023` with its 2014 twin. The
+at all. The corpus witness is `conformance:cases/9.1.13.8-Record-operation-conflict-condition-with-unsuccessful/pb346_read_retry_record_conflict_2023` with its 2014 twin;
+RETRY FOREVER on a record of the own run unit stands in `retry_forever_on_a_record_of_the_own_run_unit` beside it (not portable). The
 outside-holder arm is `CobolFileLockTests.RetryForever_AgainstAHolderOutsideTheRunUnit_WaitsUntilTheOperationCompletes`
 and `RetryAgainstAnOutsideHolder_PausesBeforeEachReattempt_AndOnlyThen` (the pause is observed through
 `FileRegistry.PauseObserver`, never timed), and end to end `SharingRefusalStatusTests.RetryForever_WaitsForAnotherRunUnitToRelease_DeleteFileAndOpen`,

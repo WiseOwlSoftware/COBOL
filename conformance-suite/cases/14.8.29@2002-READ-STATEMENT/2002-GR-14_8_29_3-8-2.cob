@@ -101,9 +101,6 @@
                INVALID KEY CONTINUE
            END-READ
            DISPLAY "R2S30=" RB-ST
-           MOVE 1 TO RB-RRN
-           READ RB RETRY FOREVER INVALID KEY CONTINUE END-READ
-           DISPLAY "R2FVR=" RB-ST
            UNLOCK RA RECORDS
            MOVE 1 TO RB-RRN
            READ RB INVALID KEY CONTINUE END-READ
@@ -138,10 +135,6 @@
                AT END CONTINUE
            END-READ
            DISPLAY "S1S30=" SB-ST
-           READ SB NEXT RECORD RETRY FOREVER
-               AT END CONTINUE
-           END-READ
-           DISPLAY "S1FVR=" SB-ST
            UNLOCK SA RECORDS
            READ SB NEXT RECORD AT END CONTINUE END-READ
            DISPLAY "S1FREE=" SB-ST " " SB-REC
