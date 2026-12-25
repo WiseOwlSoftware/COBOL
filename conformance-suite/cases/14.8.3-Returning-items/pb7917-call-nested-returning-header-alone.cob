@@ -1,32 +1,67 @@
       *>--- conformance-case
       *> id: pb7917-call-nested-returning-header-alone
-      *> rules: [SR-14.8.3.1-p1]
+      *> rules: [SR-14.8.3.1-p1, 2014-SR-14.8.2-p1,
+      *>    2002-SR-14.7.2-p1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: strong14-returning-call-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> kb/Work PB7917. "A returning item shall be specified in the
+      *> §2023:14.8.3.1: "A returning item shall be specified in the
       *> activating statement if and only if a returning item is
       *> specified in the procedure division header of the activated
-      *> element" (§2023:14.8.3.1, §2014:14.8.2, §2002:14.7.2).
-      *> The header specifies a returning item, the CALL does not.
-      *> The called program is known at compile time (AS NESTED), so
-      *> the source is refused, at 2002, 2014 and 2023.
+      *> element. A returning item is implicitly specified in the
+      *> activating element when a function or inline method invocation
+      *> is referenced." (The 2014 and 2002 texts are the same.) The
+      *> header of the contained program has a returning item and the
+      *> CALL statement AS NESTED has none. Fails if the marked line is
+      *> accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. NEGPB7917B.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 A PIC X(4).
-       PROCEDURE DIVISION.
-       MAIN-P.
-           CALL "NEGPB7917BS" AS NESTED
-           STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. NEGPB7917BS.
+       PROGRAM-ID. S14RPR IS PROTOTYPE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L PIC X(4).
-       PROCEDURE DIVISION RETURNING L.
-       S-P.
+       01 PR PIC 9(3).
+       PROCEDURE DIVISION RETURNING PR.
+       END PROGRAM S14RPR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RPN IS PROTOTYPE.
+       PROCEDURE DIVISION.
+       END PROGRAM S14RPN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RCM.
+       PROCEDURE DIVISION.
+           DISPLAY "RETURNING CALL"
            GOBACK.
-       END PROGRAM NEGPB7917BS.
-       END PROGRAM NEGPB7917B.
+       END PROGRAM S14RCM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RCC.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           PROGRAM S14RPR
+           PROGRAM S14RPN.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 R PIC 9(3).
+       PROCEDURE DIVISION.
+       P1.
+           CALL S14RPR RETURNING R.
+           CALL S14RPN.
+<<         CALL "S14RNR" AS NESTED.
+           CALL "S14RNN" AS NESTED.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RNR.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L PIC 9(3).
+       PROCEDURE DIVISION RETURNING L.
+       P2.
+           MOVE 1 TO L
+           GOBACK.
+       END PROGRAM S14RNR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RNN.
+       PROCEDURE DIVISION.
+       P3.
+           GOBACK.
+       END PROGRAM S14RNN.
+       END PROGRAM S14RCC.

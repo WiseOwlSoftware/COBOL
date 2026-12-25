@@ -1,31 +1,91 @@
       *>--- conformance-case
       *> id: SR-14_8_2_2-p3
-      *> rules: [SR-14.8.2.2-p3]
+      *> rules: [SR-14.8.2.2-p3, 2014-SR-14.8.1.1-p3]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: strong14-vlg-parameter-legal
+      *> requires: [A.4.4, A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:14.8.2.2 (Parameters). A refusal: the rule forbids line 8
-      *> of the program below, and WiseOwl refuses it at 2023 with
-      *> COBOL1688 there; a compiler that accepts it fails. Placed from
-      *> written and run by inventory-2023 new-09 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.8.2.2: "If either the formal parameter or the
+      *> argument is a variable length group, the formal parameter and
+      *> the argument shall be compatible, as described in 8.5.1.12,
+      *> Variable-length groups." The other operand is an elementary
+      *> item, and only a compatible group can stand with a
+      *> variable-length group. Fails if the marked line is accepted in
+      *> silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. VLE.
+       PROGRAM-ID. S14VLM.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 E PIC X(7).
+       01 VG.
+           05 VF PIC X(3).
+           05 VD PIC X DYNAMIC LENGTH.
+           05 VT OCCURS DYNAMIC TO 5.
+               10 VE PIC X(2).
+           05 VZ PIC X.
+       01 VPOS.
+           05 QF PIC X(2).
+           05 QD PIC X DYNAMIC LENGTH.
+           05 QG PIC X.
+           05 QT OCCURS DYNAMIC TO 5.
+               10 QE PIC X(2).
+           05 QZ PIC X.
+       01 VNODYN.
+           05 YF PIC X(3).
+           05 YT OCCURS DYNAMIC TO 5.
+               10 YE PIC X(2).
+           05 YZ PIC X.
+       01 VTAB.
+           05 BF PIC X(3).
+           05 BD PIC X DYNAMIC LENGTH.
+           05 BG PIC X(2).
+           05 BT OCCURS DYNAMIC TO 5.
+               10 BE PIC X(2).
+           05 BZ PIC X.
+       01 VWIDE.
+           05 WF PIC X(3).
+           05 WD PIC X DYNAMIC LENGTH.
+           05 WT OCCURS DYNAMIC TO 5.
+               10 WE PIC X(3).
+           05 WZ PIC X.
+       01 VELEM.
+           05 MF PIC X(3).
+           05 MD PIC X DYNAMIC LENGTH.
+           05 MT OCCURS DYNAMIC TO 5.
+               10 ME PIC X(2).
+               10 MN PIC X DYNAMIC LENGTH.
+           05 MZ PIC X.
+       01 E PIC X(6).
+       01 FG.
+           05 FG1 PIC X(6).
        PROCEDURE DIVISION.
-       MAIN.
-           CALL "VLES" AS NESTED USING E
-           STOP RUN.
+       P1.
+<<         CALL "S14VLS" AS NESTED USING E.
+           CALL "S14VLF" AS NESTED USING FG.
+           DISPLAY "COMPATIBLE".
+           GOBACK.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. VLES.
+       PROGRAM-ID. S14VLS.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 LF.
-          05 L1 PIC X(2).
-          05 LT PIC X OCCURS DYNAMIC FROM 1 TO 9.
-       PROCEDURE DIVISION USING LF.
+       01 LG.
+           05 LF PIC X(3).
+           05 LD PIC X DYNAMIC LENGTH.
+           05 LT OCCURS DYNAMIC TO 5.
+               10 LE PIC X(2).
+           05 LZ PIC X.
+       PROCEDURE DIVISION USING LG.
+       P2.
            GOBACK.
-       END PROGRAM VLES.
-       END PROGRAM VLE.
+       END PROGRAM S14VLS.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14VLF.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 HG.
+           05 HG1 PIC X(6).
+       PROCEDURE DIVISION USING HG.
+       P3.
+           GOBACK.
+       END PROGRAM S14VLF.
+       END PROGRAM S14VLM.

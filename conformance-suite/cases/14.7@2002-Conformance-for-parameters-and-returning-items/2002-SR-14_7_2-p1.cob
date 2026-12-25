@@ -1,33 +1,67 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_2-p1
-      *> rules: [2002-SR-14.7.2-p1, 2014-SR-14.8.2-p1]
+      *> rules: [SR-14.8.3.1-p1, 2014-SR-14.8.2-p1,
+      *>    2002-SR-14.7.2-p1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: strong14-returning-call-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.7.2 p1 (Conformance for parameters and returning
-      *> items). A refusal: the rule forbids line 18 of the program
-      *> below, and WiseOwl refuses it at 2002 with COBOL1736 there; a
-      *> compiler that accepts it fails. Placed from the confirmation
-      *> pass's redraft (WEAK original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.8.3.1: "A returning item shall be specified in the
+      *> activating statement if and only if a returning item is
+      *> specified in the procedure division header of the activated
+      *> element. A returning item is implicitly specified in the
+      *> activating element when a function or inline method invocation
+      *> is referenced." (The 2014 and 2002 texts are the same.) The
+      *> header of the program prototype has a returning item and the
+      *> CALL statement has none. Fails if the marked line is accepted
+      *> in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. SUBP IS PROTOTYPE.
+       PROGRAM-ID. S14RPR IS PROTOTYPE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 LS-R PIC 9(3).
-       PROCEDURE DIVISION RETURNING LS-R.
-       END PROGRAM SUBP.
+       01 PR PIC 9(3).
+       PROCEDURE DIVISION RETURNING PR.
+       END PROGRAM S14RPR.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINP.
+       PROGRAM-ID. S14RPN IS PROTOTYPE.
+       PROCEDURE DIVISION.
+       END PROGRAM S14RPN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RCM.
+       PROCEDURE DIVISION.
+           DISPLAY "RETURNING CALL"
+           GOBACK.
+       END PROGRAM S14RCM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RCC.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           PROGRAM SUBP.
+           PROGRAM S14RPR
+           PROGRAM S14RPN.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 WS-R PIC 9(3).
+       01 R PIC 9(3).
        PROCEDURE DIVISION.
-           CALL SUBP
-           DISPLAY WS-R
-           STOP RUN.
-       END PROGRAM MAINP.
+       P1.
+<<         CALL S14RPR.
+           CALL S14RPN.
+           CALL "S14RNR" AS NESTED RETURNING R.
+           CALL "S14RNN" AS NESTED.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RNR.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L PIC 9(3).
+       PROCEDURE DIVISION RETURNING L.
+       P2.
+           MOVE 1 TO L
+           GOBACK.
+       END PROGRAM S14RNR.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RNN.
+       PROCEDURE DIVISION.
+       P3.
+           GOBACK.
+       END PROGRAM S14RNN.
+       END PROGRAM S14RCC.

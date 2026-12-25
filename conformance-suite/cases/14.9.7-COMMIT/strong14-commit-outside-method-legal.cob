@@ -1,0 +1,44 @@
+*>--- conformance-case
+*> id: strong14-commit-outside-method-legal
+*> rules: [SR-14.9.7.3-1]
+*> accept: {from: 2023}
+*> requires: [A.3-6, A.4.3]
+*> source-format: free
+*>---
+*> §2023:14.9.7.3 SR1: "This statement shall not be specified in
+*> a recursive source element." The program that invokes the
+*> method commits; the method does not. The control of the
+*> flagged test. Fails if the COMMIT statement is refused.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. S14CMO.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS S14CMG.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 O USAGE OBJECT REFERENCE S14CMG.
+PROCEDURE DIVISION.
+    INVOKE S14CMG "NEW" RETURNING O
+    INVOKE O "DOWORK"
+    COMMIT
+    DISPLAY "COMMIT METHOD"
+    GOBACK.
+END PROGRAM S14CMO.
+IDENTIFICATION DIVISION.
+CLASS-ID. S14CMG INHERITS FROM BASE.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+REPOSITORY.
+    CLASS BASE.
+IDENTIFICATION DIVISION.
+OBJECT.
+PROCEDURE DIVISION.
+IDENTIFICATION DIVISION.
+METHOD-ID. DOWORK.
+PROCEDURE DIVISION.
+MMAIN.
+    CONTINUE.
+END METHOD DOWORK.
+END OBJECT.
+END CLASS S14CMG.
