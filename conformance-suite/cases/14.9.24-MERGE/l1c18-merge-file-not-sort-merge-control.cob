@@ -31,7 +31,6 @@
        MAIN-P.
            OPEN OUTPUT F1 F2.
            CLOSE F1 F2.
-           MERGE F3 ON ASCENDING KEY F3-REC
-               USING F1 F2 GIVING FO.
+           MERGE F3 ASCENDING F3-REC USING F1 F2 GIVING FO.
            DISPLAY "OK"
            STOP RUN.

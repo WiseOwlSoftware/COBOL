@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.20-INITIALIZE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.20-INITIALIZE", "cause": "gnucobol-nonconformance", "citation": "§2002:14.8.19.2 SR5", "defects": ["PB9643"]}

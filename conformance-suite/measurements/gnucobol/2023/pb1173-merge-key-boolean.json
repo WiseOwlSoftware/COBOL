@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.24-MERGE", "cause": "unclassified"}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 14.9.24-MERGE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.24.3 SR4c", "defects": ["PB3924", "PB9489"]}
