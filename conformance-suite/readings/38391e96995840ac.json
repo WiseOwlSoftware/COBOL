@@ -8,6 +8,9 @@
   {"id": "next-page-saved", "text": "3c: LINE NEXT PAGE with a saved next group integer", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_8-3", "test-digest": "7e958cdeb68603ee", "shows": ["rel-sum"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["abs-current"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf36_07", "test-digest": "0e6408d08507e110", "shows": ["next-page"], "how": "read", "reader": "sonnet"},
   {"test": "pb6025_relative_next_group_past_page_limit_85", "test-digest": "1f16364707c60c47", "shows": ["rel-sum"], "how": "read", "reader": "opus"},
   {"test": "pb6778_next_page_detail_after_suppressed_85", "test-digest": "828ccb081603a440", "shows": ["next-page"], "how": "read", "reader": "opus"},
-  {"test": "pb9112_saved_next_group_line_counter_85", "test-digest": "c9963d289a1c1de1", "shows": ["abs-advance", "rel-sum", "rel-saved"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9112_saved_next_group_line_counter_85", "test-digest": "c9963d289a1c1de1", "shows": ["abs-advance", "rel-sum", "rel-saved"], "how": "read", "reader": "opus"},
+  {"test": "rw85-next-page-with-a-saved-next-group", "test-digest": "1eec992e7f1dc5e1", "shows": ["next-page-saved"], "how": "read", "reader": "sonnet"}]}

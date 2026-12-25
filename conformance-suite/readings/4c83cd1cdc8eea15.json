@@ -6,6 +6,7 @@
   {"id": "function", "text": "nor FUNCTION-POINTER", "observable": "yes", "restricts": "yes"},
   {"id": "program", "text": "nor PROGRAM-POINTER", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb3129-type-group-pointer-in-constant-record", "test-digest": "3861f5eb6ec36dc8", "shows": ["pointer"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "suite14-constant-record-function-pointer", "test-digest": "156468f0a26670a0", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-level-1-index", "test-digest": "7d059861b5ce05e0", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "suite14-constant-record-object-reference", "test-digest": "a3c666d035a8a2d9", "shows": ["object"], "how": "read", "reader": "opus"},

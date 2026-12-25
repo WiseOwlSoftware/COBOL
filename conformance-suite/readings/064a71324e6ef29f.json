@@ -11,6 +11,7 @@
   {"id": "condition", "text": "format 3: 88 condition-name", "observable": "yes", "restricts": "no"},
   {"id": "content", "text": "format 4: 88 with and without a condition-name, VALID or INVALID", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-13_16_13_3-5", "test-digest": "1f8096acfb5a38bb", "shows": ["others"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "FMT-13_18_55_2", "test-digest": "5795aa53c8e46635", "shows": [], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_5_2", "test-digest": "89ae3ca4fe20c7a9", "shows": ["based"], "how": "read", "reader": "opus"},
   {"test": "FMT-13_18_8_2", "test-digest": "3b07bf8be23b6ecc", "shows": [], "how": "read", "reader": "opus"},
@@ -25,8 +26,10 @@
   {"test": "SR-13_18_63_3-37", "test-digest": "be100001420fed6c", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_64_3-1", "test-digest": "bddeb28372ee2946", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_20_3-5", "test-digest": "e921a152a536ffd7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "data_description_entry_clauses_and_formats", "test-digest": "bcfa22836fa62236", "shows": ["others", "validation", "renames", "content"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "g85_bf09_01", "test-digest": "aa2a2810fddf95de", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g85_bf12_01", "test-digest": "caf4bf1c79d563b1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1c21_property_clause_format", "test-digest": "0bd1f79d22a4a9c0", "shows": ["others"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb5386_move_property_refmod_function", "test-digest": "1df1937d3153d665", "shows": ["types"], "how": "read", "reader": "opus"},
   {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7033_dd_forms_85", "test-digest": "1f50f7ff6086ba94", "shows": ["classic"], "how": "read", "reader": "opus"},

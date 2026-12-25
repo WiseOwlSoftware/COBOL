@@ -5,4 +5,5 @@
   {"id": "valid", "text": "The implementor defines what constitutes valid signs for data items", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.52.4 GR5", "quote": "The implementor defines what constitutes valid signs for data items"}],
  "pairs": [
   {"test": "sign_clause_every_subject", "test-digest": "e2b2f2cf7f5968ba", "shows": ["no-position"], "how": "read", "reader": "opus"},
+  {"test": "sign_in_the_leading_or_the_trailing_digit", "test-digest": "903fa833ae2a2262", "shows": ["which"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "suite14_sign_in_digit_position", "test-digest": "2450090bdb2cb693", "shows": ["no-position"], "how": "read", "reader": "opus"}]}

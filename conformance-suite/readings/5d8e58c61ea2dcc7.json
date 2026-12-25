@@ -1,0 +1,9 @@
+{"rule-digest": "5d8e58c61ea2dcc7",
+ "parts": [
+  {"id": "containing", "text": "a common program-name may be referenced in the containing program", "observable": "yes", "restricts": "no"},
+  {"id": "contained", "text": "and in any programs directly or indirectly contained within it", "observable": "yes", "restricts": "no"},
+  {"id": "except", "text": "except the common program itself and any programs contained within it", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "and by no other program", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-X_1_3_8_1-2", "test-digest": "0026f1cafb5d526d", "shows": ["containing", "contained", "outside"], "how": "read", "reader": "sonnet"},
+  {"test": "common-program-not-from-within-itself-85", "test-digest": "f530401be22aa04b", "shows": ["contained", "except"], "how": "read", "reader": "sonnet"}]}

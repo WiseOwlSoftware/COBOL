@@ -6,4 +6,5 @@
   {"id": "depending", "text": "OCCURS with DEPENDING may suppress it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-value-report-suppress", "test-digest": "571183fb12772a89", "shows": ["used", "group", "present"], "how": "read", "reader": "opus"},
+  {"test": "report_value_of_occurs_depending", "test-digest": "16921fb68c3e2968", "shows": ["depending"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "suite23_report_value_literals", "test-digest": "725d920604a9a3fc", "shows": ["used", "group", "present", "depending"], "how": "read", "reader": "opus"}]}

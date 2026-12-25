@@ -7,4 +7,5 @@
   {"id": "from-literal", "text": "c3) an implicit entry describes the literal in FROM", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "format_entry_selected_for_each_file", "test-digest": "85d450dbfa5ad816", "shows": ["select-when"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["one"], "how": "read", "reader": "sonnet"}]}
+  {"test": "format_presents_the_sign_ahead", "test-digest": "aad7d5cdfca2191a", "shows": ["one"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_format_of_the_operand", "test-digest": "501d5619e2ddf1bc", "shows": ["into", "from-item", "from-literal"], "how": "read", "reader": "sonnet"}]}

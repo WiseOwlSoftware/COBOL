@@ -6,4 +6,9 @@
   {"id": "above", "text": "a line before the first one is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "1985-GR-XIII_3_10_10-1", "test-digest": "ff41957ea72b5a19", "shows": ["after-footing"], "how": "read", "reader": "opus"},
-  {"test": "pb5244_report_footing_after_page_footing_next_group", "test-digest": "95446f847617c87d", "shows": ["after-footing"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_bf35_06", "test-digest": "08281ddfc5c035d0", "shows": ["no-footing", "own-page"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5244_report_footing_after_page_footing_next_group", "test-digest": "95446f847617c87d", "shows": ["after-footing"], "how": "read", "reader": "opus"},
+  {"test": "rw85-footings-within-the-limits-ok", "test-digest": "7e8d151888619f1f", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-footing-after-the-footing-line-ok", "test-digest": "f99f59623ad4a4ac", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-footing-on-the-footing-line", "test-digest": "67607ccac8471697", "shows": ["above"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-report-footing-on-the-page-footing", "test-digest": "7688114becb075f5", "shows": ["above"], "how": "read", "reader": "sonnet"}]}

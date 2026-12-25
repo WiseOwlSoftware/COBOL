@@ -1,11 +1,12 @@
 {"rule-digest": "7d32b33bcd584134",
  "parts": [
-  {"id": "block", "text": "if any has a BLOCK CONTAINS clause, all shall have one of the same sizes", "observable": "yes", "restricts": "yes"},
-  {"id": "code-set", "text": "if any has a CODE-SET clause, all shall have one of the same character set", "observable": "yes", "restricts": "yes"},
-  {"id": "linage", "text": "if any has a LINAGE clause, all shall have one of the same values and external data items", "observable": "yes", "restricts": "yes"},
-  {"id": "size", "text": "all shall have the same smallest and largest record size", "observable": "yes", "restricts": "yes"},
-  {"id": "report", "text": "if any has a REPORT clause, all shall have a REPORT clause", "observable": "yes", "restricts": "yes"},
+  {"id": "block", "text": "if any has a BLOCK CONTAINS clause, all shall have one of the same sizes", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "There are general rules in standard COBOL that could have been classified as syntax rules."},
+  {"id": "code-set", "text": "if any has a CODE-SET clause, all shall have one of the same character set", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "There are general rules in standard COBOL that could have been classified as syntax rules."},
+  {"id": "linage", "text": "if any has a LINAGE clause, all shall have one of the same values and external data items", "observable": "yes", "restricts": "no"},
+  {"id": "size", "text": "all shall have the same smallest and largest record size", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "There are general rules in standard COBOL that could have been classified as syntax rules."},
+  {"id": "report", "text": "if any has a REPORT clause, all shall have a REPORT clause", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "There are general rules in standard COBOL that could have been classified as syntax rules."},
   {"id": "note", "text": "NOTE on a missing record description entry", "observable": "no", "restricts": "no", "clause": "§2023:13.4.5.4", "quote": "the results can be undefined and can result in data corruption"}],
  "pairs": [
-  {"test": "l1_external_fd_agreement", "test-digest": "5c7fb27572641d61", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "l1_external_fd_report_agreement", "test-digest": "9c891c58fccf7986", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_8_4_2-p1", "test-digest": "671e92bb8082e3e2", "shows": ["linage"], "how": "read", "reader": "sonnet"},
+  {"test": "l1_external_fd_agreement", "test-digest": "5c7fb27572641d61", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "l1_external_fd_report_agreement", "test-digest": "9c891c58fccf7986", "shows": [], "how": "read", "reader": "sonnet"}]}

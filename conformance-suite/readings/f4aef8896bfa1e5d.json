@@ -4,4 +4,6 @@
   {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "outside", "text": "zero or a negative integer makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
  "pairs": [
+  {"test": "fn85-annuity-argument-2-with-a-fraction", "test-digest": "aa5d6dcee9f73a94", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "g85_f33_06", "test-digest": "419db0b1f87f9d7a", "shows": ["accept"], "how": "read", "reader": "opus"}]}

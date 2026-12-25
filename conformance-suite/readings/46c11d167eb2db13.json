@@ -14,4 +14,5 @@
   {"test": "g2-type-page-groups-page-limit", "test-digest": "00f9c2e43a508afe", "shows": ["or-page"], "how": "read", "reader": "opus"},
   {"test": "pb1299_report_group_census_legal", "test-digest": "4283442bd4cc5163", "shows": ["short", "final"], "how": "read", "reader": "opus"},
   {"test": "pb483_control_final_first", "test-digest": "179f6e764a3992ae", "shows": ["final"], "how": "read", "reader": "opus"},
-  {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["long", "short", "on-for", "final", "or-page", "omitted"], "how": "read", "reader": "opus"}]}
+  {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["long", "short", "on-for", "final", "or-page", "omitted"], "how": "read", "reader": "opus"},
+  {"test": "type_to_type_name", "test-digest": "0bf5f3960ba79ac9", "shows": ["type-name"], "how": "read", "reader": "claude-sonnet-5-6"}]}

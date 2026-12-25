@@ -11,4 +11,5 @@
   {"test": "2002-SR-13_16_55_2-9", "test-digest": "d5d8324457decc4c", "shows": ["rh", "de", "rf"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_57_3-9", "test-digest": "0588deb18f64eb5e", "shows": ["rh", "de", "rf"], "how": "read", "reader": "opus"},
   {"test": "l1c34_report_type_abbreviations", "test-digest": "b118a2b04d39cd47", "shows": ["rh", "ph", "ch", "de", "cf", "pf", "rf"], "how": "read", "reader": "opus"},
-  {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": ["rh", "ph", "ch", "de", "cf", "pf", "rf"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7034_report_group_types_85", "test-digest": "a771daf5be42b094", "shows": ["rh", "ph", "ch", "de", "cf", "pf", "rf"], "how": "read", "reader": "opus"},
+  {"test": "report_type_every_spelling", "test-digest": "660fa34fc0bf9617", "shows": ["ph", "ch", "cf", "pf"], "how": "read", "reader": "claude-sonnet-5-6"}]}

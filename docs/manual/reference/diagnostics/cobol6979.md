@@ -43,7 +43,7 @@ to the index data item, then SET an integer data item to that index-name: the in
 ([§1985:VI.6.23.4 GR3](../../../standard/1985/section-vi-6/#vi-6-23-4-gr3) c). COBOL-2002 adds intrinsic function
 arguments to the list ([§2002:13.16.58.2 SR9](../../../standard/2002/clause-13-16-58/#13-16-58-2-sr9)), but the
 function's own rules still apply: MAX takes arguments of one class, so `FUNCTION MAX (SAVED-POSITION 2)`, an index and
-a number, is refused in every edition, with [COBOL1627](cobol1627.md).
+a number, is refused in every edition, with [COBOL1627](../cobol1627/).
 <!-- /hand:cause -->
 
 ## Example

@@ -8,4 +8,7 @@
   {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"},
   {"id": "content", "text": "another content makes the result undefined", "observable": "no", "restricts": "no", "clause": "§1989:A.2.2", "quote": "then the result of such a reference is undefined"}],
  "pairs": [
-  {"test": "1989-AR-A_2_29_3-1", "test-digest": "4cbc337bb70a7aee", "shows": ["literal", "spaces"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-AR-A_2_29_3-1", "test-digest": "4cbc337bb70a7aee", "shows": ["literal", "spaces"], "how": "read", "reader": "opus"},
+  {"test": "fn85-numval-of-a-numeric-item", "test-digest": "fa5fbf27d567f51f", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_bf41_03", "test-digest": "6cef6f74d4e73f9a", "shows": ["item"], "how": "read", "reader": "sonnet"},
+  {"test": "g85_f38_04", "test-digest": "d55bc9fcc6861aee", "shows": ["signs", "digits"], "how": "read", "reader": "sonnet"}]}

@@ -16,4 +16,5 @@
   {"test": "pb7235-validate-contained-conditions", "test-digest": "392df75e0c25846b", "shows": ["from-absent", "by-absent"], "how": "read", "reader": "opus"},
   {"test": "pb7235-validate-view-occurrence", "test-digest": "8a296015d2d917f9", "shows": ["from-absent", "by-absent"], "how": "read", "reader": "opus"},
   {"test": "pb7249-validate-default-is-counter", "test-digest": "e51da64d43801dda", "shows": ["from", "from-absent", "by", "by-absent"], "how": "read", "reader": "opus"},
-  {"test": "validate-varying-noninteger-no-element-check", "test-digest": "32f10ec74935223b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "validate-varying-noninteger-no-element-check", "test-digest": "32f10ec74935223b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "varying_value_persists_in_its_occurrence", "test-digest": "91fd8577a855216c", "shows": ["report"], "how": "read", "reader": "claude-sonnet-5-6"}]}

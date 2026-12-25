@@ -10,7 +10,10 @@
  "pairs": [
   {"test": "pb3221_picture_p_beside_extended_float_2023", "test-digest": "71515c6d838c3d97", "shows": ["p"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb4703_deedit_for_floating_embedded_landing", "test-digest": "452200962c626283", "shows": ["currency"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb490_simple_insertion_strings_2023", "test-digest": "8ab3467a891738cb", "shows": ["inserted", "suppress"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb491_editing_variable_width", "test-digest": "509ce09e8d5026bc", "shows": ["es"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": ["chars", "inserted", "suppress"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb60_currency_sign_set", "test-digest": "f78c72afebb24e77", "shows": ["currency"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb9111-validate-mixed-alphanumeric-positions", "test-digest": "9a1ac7a5ca248db8", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["chars", "inserted", "suppress"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "suite14_picture_symbols_size_and_value", "test-digest": "412ac335a75056e6", "shows": ["p", "s-v"], "how": "read", "reader": "claude-opus-5-6"}]}

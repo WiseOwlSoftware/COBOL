@@ -6,4 +6,5 @@
   {"id": "characteristics", "text": "other characteristics of the returned value", "observable": "implementor", "restricts": "no", "clause": "§1989:A.2.3", "quote": "Those characteristics of the returned value not otherwise specified for a given function are defined by the implementor"},
   {"id": "only-arithmetic", "text": "it may be used only in an arithmetic expression", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fn85-integer-function-as-a-sending-item", "test-digest": "0ce11a9588645642", "shows": ["only-arithmetic"], "how": "read", "reader": "sonnet"},
   {"test": "g85_x43", "test-digest": "dc763c5069bade93", "shows": ["numeric", "sign", "integer-operand"], "how": "read", "reader": "opus"}]}

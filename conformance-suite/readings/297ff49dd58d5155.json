@@ -4,4 +4,6 @@
   {"id": "indirect", "text": "a program calls the common program of a program that contains it indirectly", "observable": "yes", "restricts": "no"},
   {"id": "unless", "text": "a program contained in the common program can not call it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-SR-II_6_4_1_2-3", "test-digest": "d6dec5ea666dd0c1", "shows": ["direct"], "how": "read", "reader": "sonnet"}]}
+  {"test": "1985-SR-II_6_4_1_2-3", "test-digest": "d6dec5ea666dd0c1", "shows": ["direct"], "how": "read", "reader": "sonnet"},
+  {"test": "1985-SR-X_1_3_8_1-2", "test-digest": "0026f1cafb5d526d", "shows": ["indirect"], "how": "read", "reader": "sonnet"},
+  {"test": "common-program-not-from-within-itself-85", "test-digest": "f530401be22aa04b", "shows": ["direct", "unless"], "how": "read", "reader": "sonnet"}]}

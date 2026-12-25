@@ -6,8 +6,9 @@
   {"id": "to-item", "text": "concluding with data-name-3 (if data-name-3 is an elementary item)", "observable": "yes", "restricts": "no"},
   {"id": "to-group", "text": "the last elementary item in data-name-3 (if data-name-3 is a group item)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_43_3-2", "test-digest": "5b26e8ab71d3bd0d", "shows": ["from-item", "from-group", "to-item", "to-group"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_43_3-2", "test-digest": "5b26e8ab71d3bd0d", "shows": ["from-group"], "how": "read", "reader": "opus"},
   {"test": "g2-renames-thru-cd-and-ws", "test-digest": "52e4e14d16864312", "shows": ["alphanumeric", "from-item", "from-group", "to-item", "to-group"], "how": "read", "reader": "opus"},
   {"test": "l1_renames_through_thru", "test-digest": "e24d88e3a33aff47", "shows": ["from-item", "to-item"], "how": "read", "reader": "opus"},
   {"test": "pb96_renames_span_over_redefines", "test-digest": "1c85ad306a285785", "shows": ["from-item", "to-item", "to-group"], "how": "read", "reader": "opus"},
-  {"test": "renames-thru-bit-items-round-trip", "test-digest": "af96c943195bdfe3", "shows": ["from-item", "to-item"], "how": "read", "reader": "opus"}]}
+  {"test": "renames-thru-bit-items-round-trip", "test-digest": "af96c943195bdfe3", "shows": ["from-item", "to-item"], "how": "read", "reader": "opus"},
+  {"test": "renames_range_is_an_alphanumeric_group", "test-digest": "3191f0dd4b9dbc62", "shows": ["alphanumeric"], "how": "read", "reader": "claude-sonnet-5-6"}]}

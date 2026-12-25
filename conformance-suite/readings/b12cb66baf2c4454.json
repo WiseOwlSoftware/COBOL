@@ -5,5 +5,6 @@
   {"id": "group", "text": "any other move is treated as an alphanumeric to alphanumeric move without conversion of data", "observable": "yes", "restricts": "no"},
   {"id": "filled", "text": "the receiving area is filled without consideration for the individual items contained within either area", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "bit_and_national_groups_move_as_elementary_items", "test-digest": "2a0b8665857797f2", "shows": ["bit-national"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb7651-noninteger-numeric-to-group", "test-digest": "2c7de13165ad113d", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": ["elementary", "group", "filled"], "how": "read", "reader": "opus"}]}

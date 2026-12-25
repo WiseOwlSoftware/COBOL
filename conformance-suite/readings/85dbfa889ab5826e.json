@@ -3,4 +3,5 @@
   {"id": "symbols", "text": "N with B, 0, /", "observable": "yes", "restricts": "no"},
   {"id": "char", "text": "N with character-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["symbols"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["symbols"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "picture_symbols_of_the_edited_categories", "test-digest": "f5e026367da8a6cc", "shows": ["char"], "how": "read", "reader": "claude-sonnet-5-6"}]}

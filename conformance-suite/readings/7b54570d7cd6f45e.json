@@ -6,4 +6,5 @@
   {"id": "on", "text": "the ON phrase: FORMAT, CONTENT, RELATION, one or more of them, or omitted", "observable": "yes", "restricts": "no"},
   {"id": "for", "text": "FOR identifier-2, once and repeated", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["words", "sender", "error", "on"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["words", "sender", "error", "on"], "how": "read", "reader": "opus"},
+  {"test": "validate_status_no_error_of_several_items", "test-digest": "44caefe4d8d5f98c", "shows": ["for"], "how": "read", "reader": "claude-sonnet-5-6"}]}

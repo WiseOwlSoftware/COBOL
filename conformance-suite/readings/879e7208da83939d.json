@@ -10,4 +10,5 @@
   {"test": "2002-GR-14_8_36_3-20", "test-digest": "c8da33e5f2b35943", "shows": ["keys"], "how": "read", "reader": "sonnet"},
   {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["fixed", "variable", "keys"], "how": "read", "reader": "opus"},
   {"test": "g2-search-all-cd-keys", "test-digest": "15c77d5ef183435b", "shows": ["keys"], "how": "read", "reader": "sonnet"},
-  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["report"], "how": "read", "reader": "sonnet"}]}
+  {"test": "report_occurs_intervals", "test-digest": "a53dd7e1e6975494", "shows": ["report"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_occurs_keys_and_indexes_repeated", "test-digest": "7ca4b8d6b418a19a", "shows": ["repeated"], "how": "read", "reader": "sonnet"}]}

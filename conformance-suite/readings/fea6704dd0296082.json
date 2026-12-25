@@ -3,4 +3,7 @@
   {"id": "accept", "text": "an integer is accepted", "observable": "yes", "restricts": "no"},
   {"id": "integer-only", "text": "an argument that is not an integer is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fn85-char-argument-with-a-fraction", "test-digest": "95ad0442d59fa459", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-numeric-function-as-an-integer", "test-digest": "8771d2e372d95de3", "shows": ["integer-only"], "how": "read", "reader": "sonnet"},
   {"test": "w85_pb7024_char_ord", "test-digest": "36fd650854257093", "shows": ["accept"], "how": "read", "reader": "opus"}]}

@@ -6,4 +6,4 @@
   {"id": "after", "text": "the value of the DEPENDING item is placed after the table is initialized", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_63_4-6", "test-digest": "43bc40a03900ebec", "shows": ["table"], "how": "read", "reader": "opus"},
-  {"test": "pb577_odo_value_initial_state", "test-digest": "82ab4402f56d62bb", "shows": ["table", "group", "subordinate", "after"], "how": "read", "reader": "opus"}]}
+  {"test": "pb577_odo_value_initial_state", "test-digest": "82ab4402f56d62bb", "shows": ["group", "subordinate", "after"], "how": "read", "reader": "opus"}]}

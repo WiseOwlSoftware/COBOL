@@ -4,4 +4,6 @@
  "pairs": [
   {"test": "pb110_code_set_identity", "test-digest": "db321f1a45cdda71", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7031_code_set_data_records_fd_85", "test-digest": "33d590b8a41d3234", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite23_code_set_every_item_both_ways", "test-digest": "63598bdbc46a9095", "shows": ["native"], "how": "read", "reader": "sonnet"},
+  {"test": "suite85_code_set_and_the_native_medium", "test-digest": "6d128a3176850922", "shows": ["native"], "how": "read", "reader": "sonnet"},
   {"test": "w85_pb7024_native_media_round_trip", "test-digest": "67c06d4bd891569c", "shows": [], "how": "read", "reader": "opus"}]}

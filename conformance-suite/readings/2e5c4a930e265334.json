@@ -3,4 +3,6 @@
   {"id": "accept", "text": "arguments of class numeric are accepted", "observable": "yes", "restricts": "no"},
   {"id": "class", "text": "another class is not allowed", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g85_f39_02", "test-digest": "19cefdd23bdeaaa3", "shows": ["accept"], "how": "read", "reader": "opus"}]}
+  {"test": "g85_f39_02", "test-digest": "19cefdd23bdeaaa3", "shows": ["accept"], "how": "read", "reader": "opus"},
+  {"test": "rem-alphanumeric-argument-1", "test-digest": "11b6929ece89b9e7", "shows": ["class"], "how": "read", "reader": "sonnet"},
+  {"test": "rem-alphanumeric-argument-2", "test-digest": "527d6482030bd1cc", "shows": ["class"], "how": "read", "reader": "sonnet"}]}

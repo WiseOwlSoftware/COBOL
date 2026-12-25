@@ -4,5 +4,6 @@
   {"id": "signs", "text": "The operational signs for positive and negative are the basic special characters + and -", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_50_3-6", "test-digest": "13b9e95a8b02beb9", "shows": ["position", "signs"], "how": "read", "reader": "opus"},
+  {"test": "l1_sign_elementary_overrides_group", "test-digest": "b0e253981bb5aa09", "shows": ["signs"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "l1_sign_signed_item_conversion", "test-digest": "9240e26be6324ac8", "shows": ["position"], "how": "read", "reader": "opus"},
   {"test": "pb188_table_value_image_width", "test-digest": "1ee8c20e8433b7e0", "shows": ["position"], "how": "read", "reader": "opus"}]}

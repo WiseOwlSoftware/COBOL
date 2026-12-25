@@ -4,4 +4,5 @@
   {"id": "output", "text": "OPEN OUTPUT creates the file", "observable": "yes", "restricts": "no"},
   {"id": "empty", "text": "the created file has no data records", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["extend", "output"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g85_f19_05", "test-digest": "608ceacf6b4b26bd", "shows": ["extend", "output"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-open-output-of-an-existing-file", "test-digest": "5f8dae0a3d04a36c", "shows": ["empty"], "how": "read", "reader": "sonnet"}]}

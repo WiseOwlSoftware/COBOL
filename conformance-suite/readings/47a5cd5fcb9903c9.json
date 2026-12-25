@@ -8,4 +8,5 @@
  "pairs": [
   {"test": "2002-FMT-13_16_60_1", "test-digest": "ddbef8ca4d8d035d", "shows": ["error"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_60_3-4", "test-digest": "ebf4a2e0a72e70cd", "shows": ["sender", "error"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["words", "sender", "error", "on"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["words", "sender", "on"], "how": "read", "reader": "opus"},
+  {"test": "validate_status_no_error_of_several_items", "test-digest": "44caefe4d8d5f98c", "shows": ["for"], "how": "read", "reader": "claude-sonnet-5-6"}]}

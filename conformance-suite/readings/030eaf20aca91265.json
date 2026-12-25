@@ -5,4 +5,5 @@
   {"id": "repeat", "text": "more than one report-name-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "FMT-13_18_46_2", "test-digest": "4d5b8e5ab739d1d4", "shows": ["reports", "repeat"], "how": "read", "reader": "opus"},
-  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["reports", "repeat"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["reports", "repeat"], "how": "read", "reader": "opus"},
+  {"test": "pb5240_source_function_identifier", "test-digest": "95e4950ff591fb7f", "shows": ["report"], "how": "read", "reader": "claude-sonnet-5-6"}]}

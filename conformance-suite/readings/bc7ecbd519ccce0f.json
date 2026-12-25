@@ -7,5 +7,6 @@
   {"id": "select-when", "text": "excluding the SELECT WHEN clause", "observable": "yes", "restricts": "no"},
   {"id": "constant-record", "text": "excluding the CONSTANT RECORD clause", "observable": "no", "restricts": "no", "clause": "§2014:13.18.49.2 SR10", "quote": "The description of data-name-1 shall not contain a CONSTANT RECORD clause"}],
  "pairs": [
+  {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["external", "global", "redefines", "select-when"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb7851_property_through_type_and_same_as", "test-digest": "db8cf586e7191921", "shows": ["effect"], "how": "read", "reader": "opus"},
   {"test": "typedef_same_as", "test-digest": "78470f129244b3b2", "shows": ["effect"], "how": "read", "reader": "opus"}]}

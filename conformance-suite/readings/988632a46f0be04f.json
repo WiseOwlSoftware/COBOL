@@ -4,4 +4,6 @@
   {"id": "types", "text": "a function returns an alphanumeric, a numeric or an integer value", "observable": "yes", "restricts": "no"},
   {"id": "not-receiving", "text": "a function can not be a receiving operand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "fn85-function-as-a-receiving-item", "test-digest": "dcd15c48a07efa11", "shows": ["not-receiving"], "how": "read", "reader": "sonnet"},
+  {"test": "fn85-types-of-the-functions", "test-digest": "0617e4f6ef292260", "shows": ["elementary", "types"], "how": "read", "reader": "sonnet"},
   {"test": "pb5924-fn-sending-elementary-85", "test-digest": "57b649e6155491d8", "shows": [], "how": "read", "reader": "opus"}]}
