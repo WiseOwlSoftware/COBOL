@@ -6,8 +6,4 @@
   {"id": "footing", "text": "a line in the footing area is an end-of-page condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_47_3-22", "test-digest": "51677eff4aa453d2", "shows": ["footing"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-14_9_47_3-23", "test-digest": "dcf7cc02488f4805", "shows": ["after-next-page", "before-present-first"], "how": "read", "reader": "sonnet"},
-  {"test": "g2_write_linage_end_of_page", "test-digest": "a4eec51c49129095", "shows": ["overflow", "footing"], "how": "read", "reader": "opus"},
-  {"test": "pb2306_linage_page_rollback", "test-digest": "376cab72ecbff01b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "f347ad3b86a71d06", "shows": ["after-next-page"], "how": "read", "reader": "opus"},
-  {"test": "pb7903_rollback_reopens_linage_file", "test-digest": "dfcdfbf2aba09a4b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2_write_linage_end_of_page", "test-digest": "a4eec51c49129095", "shows": ["overflow", "footing"], "how": "read", "reader": "opus"}]}

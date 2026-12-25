@@ -3,5 +3,4 @@
   {"id": "integers", "text": "integer-1, integer-3 and integer-4 give the sections, and integer-2 the footing area", "observable": "yes", "restricts": "no"},
   {"id": "all-pages", "text": "they hold for all pages of the file", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "w85_pb489_linage_qualified_operands", "test-digest": "799a5ffbd9108cb8", "shows": ["integers", "all-pages"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": [], "how": "read", "reader": "opus"}]}

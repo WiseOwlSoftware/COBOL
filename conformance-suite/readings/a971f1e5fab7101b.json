@@ -5,7 +5,6 @@
   {"id": "area", "text": "the area runs from there to the page size inclusive", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "the value shall be above zero and not above the page size", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb489_linage_qualified_operands", "test-digest": "e7dc952f08503bb1", "shows": ["data-name"], "how": "read", "reader": "sonnet"},
   {"test": "pb5658_linage_subscripted", "test-digest": "e130ec987032139d", "shows": ["data-name"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7031_linage_data_names_next_page_85", "test-digest": "9a189e047fd40dcd", "shows": ["data-name", "area"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "suite14_linage_footing_above_page_size", "test-digest": "6f2698eb77fdf9d2", "shows": ["range"], "how": "read", "reader": "sonnet"}]}

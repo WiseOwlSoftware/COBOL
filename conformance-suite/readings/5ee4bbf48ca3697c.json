@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:14.9.27.4", "quote": "Additional rules affecting the execution of the OPEN statement are given in 12.4.5"}],
  "pairs": [
-  {"test": "pb673_external_assign_executor", "test-digest": "b40fa4b4d4213d45", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb673_recursive_assign_linage", "test-digest": "d5360246fc411767", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb673_external_assign_executor", "test-digest": "b40fa4b4d4213d45", "shows": [], "how": "read", "reader": "opus"}]}

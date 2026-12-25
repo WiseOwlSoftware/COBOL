@@ -1,5 +1,4 @@
 {"rule-digest": "fdfba8ddb343afe5",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "This item shall be documented in the implementor's user documentation"}],
- "pairs": [
-  {"test": "pb523_linage_margins_on_the_medium_85", "test-digest": "f347ad3b86a71d06", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+ "pairs": []}

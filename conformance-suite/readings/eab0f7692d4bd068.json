@@ -9,7 +9,5 @@
  "pairs": [
   {"test": "g2-qual-linage-counter-two-fds", "test-digest": "08d4a11be1a277f7", "shows": ["separate", "advancing", "plain"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1023_write_advancing_count", "test-digest": "6887e970e06212d1", "shows": ["advancing"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb2306_linage_page_rollback", "test-digest": "376cab72ecbff01b", "shows": ["new-page"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb489-linage-counter-receiving", "test-digest": "f50feb8ca4e26a94", "shows": ["restrict"], "how": "read", "reader": "sonnet"},
-  {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": ["page"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7903_rollback_reopens_linage_file", "test-digest": "dfcdfbf2aba09a4b", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb578_advancing_page_eop_overflow", "test-digest": "5d883301bebd9946", "shows": ["page"], "how": "read", "reader": "claude-opus-5-6"}]}
