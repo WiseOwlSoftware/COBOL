@@ -274,27 +274,6 @@ internal static class OoClassTableBuilder
                 + $"inherit directly or indirectly from interface-name-1 ({edition.Edition.CiteRule("§2023:11.6.3 SR3", "§2023:11.6.3 SR3", y2002: "§2002:11.5.2 SR3", y2014: "§2014:11.6.2 SR3")})");
         }
 
-        // §2023:11.7.3 SR4b: "if this method definition is contained in an interface definition, no inherited method
-        // prototype shall have the same method resolution signature as the method prototype declared by this method
-        // definition" — the interface twin of the class arm's SR4 a) (the OVERRIDE marking below). Since SR2 forbids
-        // OVERRIDE in a prototype there is no legal way to redeclare an inherited prototype, so ANY inherited
-        // prototype of the same roster key (the v1 method resolution signature is the method-name, kb/Work PB1519) is a
-        // violation. Asked after the INHERITS graph resolved (it needs the closure) and before any formal binds (the
-        // key needs none); a cyclic graph is reported above and the closure walk terminates over it.
-        foreach (var isym in table.InterfaceDefinitions)
-            foreach (var own in isym.Prototypes)
-                foreach (var inherited in isym.InheritedClosure(includeSelf: false))
-                    if (inherited.FindOwnPrototype(own.RosterKey) is not null)
-                    {
-                        using var atPrototype = edition.At(sources.Of(own));
-                        edition.Error(DiagnosticCatalog.InterfacePrototypeRedeclaresInherited,
-                            $"interface '{isym.DisplayName}', method '{own.DisplayName}': the method prototype has the same "
-                            // What the rule compares: the name in COBOL-2002, the method resolution signature from 2014.
-                            + $"{edition.Edition.Choose("name", "method resolution signature", y2002: "name", y2014: "method resolution signature")} as one inherited from interface '{inherited.DisplayName}' ({edition.Edition.CiteRuleFrom2002("§2002:11.6.2 SR4b", "§2023:11.7.3 SR4b", y2014: "§2014:11.7.2 SR4b")}; "
-                            + "OVERRIDE, the only way to redeclare an inherited method, is forbidden in a prototype by SR2)");
-                        break;
-                    }
-
         foreach (var ctx in classes)
         {
             var id = ctx.classIdParagraph();

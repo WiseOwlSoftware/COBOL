@@ -412,7 +412,7 @@ internal sealed partial class OoBinder
             return null;
         // Re-looks-up a name the data description entry already scope-checked (COBOL0813), as OoBindInstanceInvoke does.
         return described.Kind is ObjectRefKind.Interface
-            ? host.OoClasses?.Names.InterfaceOf(described) is { } iface ? MethodRoster.Of(host.OoClasses.Names.AllPrototypes(iface)) : null
+            ? host.OoClasses?.Names.InterfaceOf(described) is { } iface ? MethodRoster.Of(iface, host.OoClasses.Names.AllPrototypes(iface)) : null
             : host.OoClasses?.Names.ClassOf(described) is { } cls ? MethodRoster.Of(cls, described.Factory) : null;
     }
 
@@ -422,7 +422,7 @@ internal sealed partial class OoBinder
     /// the invocation probe and the property-object probe (<see cref="OoBindPropertyObject"/>) both read it.</summary>
     internal MethodRoster? ViewRoster(Core.ObjectViewContext view) =>
         ViewTarget(view) is not { } target ? null
-        : target.Interface is { } iface ? MethodRoster.Of(host.OoClasses!.Names.AllPrototypes(iface))
+        : target.Interface is { } iface ? MethodRoster.Of(iface, host.OoClasses!.Names.AllPrototypes(iface))
         : MethodRoster.Of(target.Class!, target.Factory);
 
     /// <summary>The class (with its FACTORY phrase) or interface an object-view's LAST AS phrase names, read without a diagnostic

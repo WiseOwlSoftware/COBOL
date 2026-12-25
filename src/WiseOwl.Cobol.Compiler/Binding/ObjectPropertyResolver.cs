@@ -378,8 +378,8 @@ internal sealed class ObjectPropertyResolver(ReferenceResolver refs, DataBinder 
 
     private OoMethodSymbol? Accessor(PropertyReceiver receiver, string accessorName) =>
         (receiver.Interface is { } iface && data.OoClasses is { } table
-            ? MethodRoster.Of(table.Names.AllPrototypes(iface))
-            : new MethodRoster(receiver.Class, null, receiver.Factory)).Find(new ExternalizedMethodName(accessorName));
+            ? MethodRoster.Of(iface, table.Names.AllPrototypes(iface))
+            : new MethodRoster(receiver.Class, null, null, receiver.Factory)).Find(new ExternalizedMethodName(accessorName));
 
     /// <summary>Identifier-3 of a property reference written as a word chain: the written reference less its head word
     /// (the property-name) and its reference modifiers (§2023:8.4.3.1.4 GR1g applies them to the property's value, last),
