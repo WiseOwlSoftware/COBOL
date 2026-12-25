@@ -3,6 +3,7 @@
 using System.Collections.Concurrent;
 using System.Text;
 using System.Text.Json;
+using WiseOwl.Cobol.Frontend.Preprocessor;
 
 namespace WiseOwl.Cobol.Tests.Shared;
 
@@ -62,11 +63,11 @@ internal static class SuiteSource
     }
 
     /// <summary>The program text of the test <paramref name="id"/>, in the reference format its header states.</summary>
-    internal static string Text(string id)
-    {
-        string path = TestRepo.SuiteCase(id);
-        return Decoded(Bytes(path, TestSourceFormat.OfSuiteCase(File.ReadAllText(path)).ToString().ToLowerInvariant()));
-    }
+    internal static string Text(string id) => Decoded(Bytes(TestRepo.SuiteCase(id), FormatOf(id).ToString().ToLowerInvariant()));
+
+    /// <summary>The reference format the header of the test <paramref name="id"/> states: what compiles its text must be told
+    /// it, for columns 1-6 of a fixed-form program may mark the line a rule is about (<c>&lt;&lt;</c>).</summary>
+    internal static InitialReferenceFormat FormatOf(string id) => TestSourceFormat.OfSuiteCase(File.ReadAllText(TestRepo.SuiteCase(id)));
 
     /// <summary>A file that holds the program of <paramref name="program"/>, for a reader that takes a path: its own file where no name is
     /// written over a placeholder of it or of a file it declares; else a copy in a directory of this process's, with the declared files at

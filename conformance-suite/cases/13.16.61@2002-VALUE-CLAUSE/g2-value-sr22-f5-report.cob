@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2-value-sr22-f5-report
-      *> rules: [SR-13.18.63.3-30, 2014-SR-13.18.63.2-25,
-      *>    2002-SR-13.16.61.2-22]
-      *> flag: {kind: syntax, at: [2002, 2014]}
+      *> rules: [SR-13.18.63.3-30, SR-13.18.63.3-36,
+      *>    2014-SR-13.18.63.2-25, 2002-SR-13.16.61.2-22]
+      *> flag: {kind: syntax, at: {from: 2002}}
       *> control: g2-value-sr22-f5-report-ok
       *> requires: [A.4.11, A.4.14]
       *> source-format: fixed

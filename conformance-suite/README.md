@@ -26,7 +26,7 @@ PB3160, PB4614); this folder is built slice by slice from its §13.
 | `harness/suite_status.py` | One edition's status line: the rows, points, NIST, second-compiler and transcription terms, `COMPLETE` only when all are zero |
 | `harness/config.py` | The formats of the adapters, profiles and baselines, and their one loader; the one rule, reader and writer of a record of one file per test |
 | `harness/normalization-fixture.json` | The cases of the output normalization (each input and the text both runners make of it) and of the comparison (what both runners answer, exactly and by result lines) |
-| `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`, `SUITE-RECORD-DELIMITER`, `SUITE-ENTRY-CONVENTION`, `SUITE-SEND-FEATURE`, `SUITE-LONGER-LC-TIME`, `SUITE-PARTIAL-LC-COLLATE`, `SUITE-LOCALE-NATIONAL`, `SUITE-ORDER-TABLE-NATIONAL`, `SUITE-CODE-NAME`, `SUITE-LABEL-ITEM`), what an adapter promises of each, and their substitution (design §3.3) |
+| `harness/implementor_names.py` | The placeholders a portable test writes for the names an implementor supplies (`SUITE-COMPUTER`, `SUITE-SWITCH`, `SUITE-FEATURE`, `SUITE-DISPLAY-DEVICE`, `SUITE-ACCEPT-DEVICE`, `SUITE-LOCALE`, `SUITE-LOCALE-2`, `SUITE-OTHER-LC-TIME`, `SUITE-OTHER-LC-COLLATE`, `SUITE-OTHER-LC-CTYPE`, `SUITE-OTHER-LC-MONETARY`, `SUITE-OTHER-LC-MONETARY-SIGN`, `SUITE-OTHER-LC-MONETARY-GROUP`, `SUITE-LOCALE-CURRENCY`, `SUITE-WIDER-LC-CTYPE`, `SUITE-DISTINCT-LC-NUMERIC`, `SUITE-LOCALE-NAME`, `SUITE-LOCALE-MISSING`, `SUITE-ORDER-TABLE`, `SUITE-RECORD-DELIMITER`, `SUITE-ENTRY-CONVENTION`, `SUITE-SEND-FEATURE`, `SUITE-LONGER-LC-TIME`, `SUITE-PARTIAL-LC-COLLATE`, `SUITE-LOCALE-NATIONAL`, `SUITE-ORDER-TABLE-NATIONAL`, `SUITE-CODE-NAME`, `SUITE-LABEL-ITEM`), what an adapter promises of each, and their substitution (design §3.3) |
 | `harness/implementor-names-fixture.json` | The placeholders' cases: each source and what the substitution makes of it with an adapter's names |
 | `harness/implementor-names-baseline.json` | The tests in a suite that still write a LOCALE or ORDER TABLE operand out; the list only shrinks |
 | `adapters/<compiler>.json` | How the harness drives a compiler: its compile, run and flag-mode commands, its edition map, the options and environment variables that turn on what an edition requires, the implementor's names it supplies (written over a test's placeholders), how a diagnostic's line is read, which exit statuses indicate a normal and an error termination, file-name limits, crash codes |
@@ -71,7 +71,9 @@ are: a diagnostic at either is the flag. A violation that is a construct never c
 line where it opens and says in the flag's `unclosed` what is never closed: a diagnostic there or at a later line is the flag, unless the control, which marks the same place, draws it too.
 A violation inside a library text is marked in that text, and a diagnostic at the marked line or at the COPY statement is the flag. In free form a
 comment line that is only the mark marks the next line, for a line that can hold no comment. A test of what a FLAG directive flags (kind `directive`) is accepted and flagged at the same editions, and its control, the
-program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. A test of the
+program without the directive, with OFF, or without the flagged text, marks the same place, where nothing is flagged. A test of an obsolete or
+archaic element (kinds `obsolete` and `archaic`) is accepted and flagged too: its marked line holds that one element, and its control has it replaced
+or taken away and marks the place. A test of the
 external repository lists its `compilations`, each with the update and the flagging of differences asked for or declined; kind
 `repository` is such a test that must be flagged. Every field, every expectation and the portability lint (what a portable test may DISPLAY) are in design §3.
 
@@ -159,7 +161,8 @@ the tests pin.
   test; put them in a manifest that `run.py --suites` reads (a test of
   `portable: unverified` is in no suite, so take its entry from `suites/wiseowl/manifest.json`), run `run.py --compiler gnucobol --editions 85 --suites DIR`,
   and `measurements.py record --compiler gnucobol --edition 85 --version "cobc (GnuCOBOL) 3.2.0" results.json`. A FAIL or
-  NO VERDICT then takes its cause (design §5), each from its own diff read against the rule the test names, and one that is
+  NO VERDICT then takes its cause (an UNLOCATED, a diagnostic away from the marked line, is recorded with the compiler's lines
+  and takes none; design §5), each from its own diff read against the rule the test names, and one that is
   the compiler's names the `kb/Work` upstream notes it shows: `measurements.py judge --compiler gnucobol --from FILE.json`, a list
   of `{"edition", "test", "cause", "citation", "defects": ["PB<number>"]}`. A new failure without both is refused, because the
   counts of `measurements/gnucobol/record.json` only fall. A facility of an edition the compiler does not claim is
@@ -206,12 +209,13 @@ python conformance-suite/harness/run.py --self-test
 `--editions 85,2014` and `--test <id>` narrow a run, `--jobs`, `--hang-guard` and `--keep` tune it. Each test runs in
 its own fresh working directory with its declared files and stdin closed (or fed the file its `stdin` declares). Its verdict is **PASS**, **FAIL** (the
 output differs, an accepted test did not translate or run, or no diagnostic was reported at a flagged test's marked
-line), **NOT APPLICABLE** (the profile lacks the edition, a required module or element, the test writes a placeholder the
+line), **UNLOCATED** (the compiler diagnosed the program only away from the marked line: no pass, its lines kept in the
+results), **NOT APPLICABLE** (the profile lacks the edition, a required module or element, the test writes a placeholder the
 adapter gives no name, or it uses a word the compiler reserves beyond the standard; or a flagged test's control did not compile) or **NO VERDICT** (the compiler
 crashed, a process exceeded the hang guard, or the harness could not run the test). Results go to
 `results/<compiler>/` as JSON and JUnit XML, with totals per edition and per clause and the changes against
 `baselines/<compiler>/`: a run is RED only when a verdict became worse than the recorded one (or, with no
-baseline, on any FAIL or NO VERDICT). `--record-baseline` with `--editions` re-records only those editions and keeps
+baseline, on any FAIL, UNLOCATED or NO VERDICT). `--record-baseline` with `--editions` re-records only those editions and keeps
 the others' verdicts; it cannot be combined with `--test`.
 
 ### In WiseOwl COBOL's own test assembly
@@ -234,15 +238,15 @@ mechanism, and the tests of several compilations are NOT APPLICABLE. Its `implem
 the compiler's own computer-name, switch-name, device-name, locales and so on for the placeholders of
 `harness/implementor_names.py`; leave out one the compiler has no name for, and the tests that write it are NOT
 APPLICABLE. An adapter turns on what an edition requires and its compiler leaves off, never what relaxes a check. Its `flag` command invokes
-every warning mechanism the edition requires; at 85 that is the one for nonstandard extensions, which is what flags a violation there
-(design §3.2). The
+the warning mechanism for violations; at 85 that is the one for nonstandard extensions, which is what flags a violation there. Its `elements`
+command invokes the one that indicates the use of obsolete and archaic elements (design §3.2). The
 shapes for two
 compilers this repository cannot run, unverified:
 
 - **IBM Enterprise COBOL** (z/OS, Python for z/OS): the warning mechanism is the `FLAGSTD` compiler option, the
   editions map to `FLAGSTD` levels, and an ASSIGN name is a DD name, so the adapter's `assign` sets an environment
-  variable per declared file, or a `hook` (a `.py` file beside the adapter defining `compile(ctx)`, `run(ctx)` and
-  `flag(ctx)`, each returning a `config.Step`) submits the compile and go steps as a batch job and reads the listing.
+  variable per declared file, or a `hook` (a `.py` file beside the adapter defining `compile(ctx)`, `run(ctx)`,
+  `flag(ctx)` and `elements(ctx)`, each returning a `config.Step`) submits the compile and go steps as a batch job and reads the listing.
 - **Rocket (Micro Focus) Visual COBOL**: `cob -x {source} -o {program}` with the standard-flagging directive (`FLAG`
   set to the edition's level) for the flag-mode; an ASSIGN name maps through `dd_<name>` environment variables.
 

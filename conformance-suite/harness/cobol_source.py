@@ -24,12 +24,11 @@ from typing import Callable, Iterable, Mapping
 
 from cobol_text import (ALPHANUMERIC, BOOLEAN, DIRECTIVE, FIXED_TEXT_END, NATIONAL, NUMBER, PERIOD, PICTURE, PUNCT,
                         SEQUENCE_AREA, Token, WORD, SOURCE_FORMAT, skip_parens)
-from implementor_names import (OTHER_LOCALES, PLACEHOLDERS, PROMISES_OF_CHAR, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME, SUITE_COMPUTER, SUITE_LABEL_ITEM,
-                               SUITE_DISPLAY_DEVICE,
-                               SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LOCALE, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME,
-                               SUITE_LOCALE_NATIONAL, SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL, SUITE_PARTIAL_LC_COLLATE,
-                               SUITE_RECORD_DELIMITER, SUITE_SEND_FEATURE, SUITE_SWITCH,
-                               SYSTEM_NAME)
+from implementor_names import (DEFAULT_LOCALES, PLACEHOLDERS, PROMISES_OF_CHAR, SUITE_ACCEPT_DEVICE, SUITE_CODE_NAME,
+                               SUITE_COMPUTER, SUITE_DISPLAY_DEVICE, SUITE_ENTRY_CONVENTION, SUITE_FEATURE, SUITE_LABEL_ITEM,
+                               SUITE_LOCALE_CURRENCY, SUITE_LOCALE_MISSING, SUITE_LOCALE_NAME, SUITE_LOCALE_NATIONAL,
+                               SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL, SUITE_RECORD_DELIMITER, SUITE_SEND_FEATURE,
+                               SUITE_SWITCH, SYSTEM_NAME)
 
 # ── the names a program defines ──────────────────────────────────────────────────────────────────────────────────────
 
@@ -2335,7 +2334,8 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
       2002 that element is on the list of processor-dependent elements, so a test whose `requires` names it
       (`TAPE_DELIMITER_ELEMENT`) may write STANDARD-1, a word of the format and no implementor's name: an implementation
       that claims the element accepts it, and the test is NOT APPLICABLE to any other;
-    - a VALUE OF clause of any implementor-name but the placeholder SUITE_LABEL_ITEM (§1985:C.2 item 59)."""
+    - a VALUE OF clause of any implementor-name but the placeholder SUITE_LABEL_ITEM (§1985:C.2 item 59).
+    SUITE_LOCALE_CURRENCY, characters of a locale, stands as the literal of a VALUE clause."""
     accepted = set(editions)
     held = [e for e in _SYSTEM_NAME_RULES if e in accepted]  # oldest first
     if not held:
@@ -2404,6 +2404,11 @@ def system_name_issues(tokens: list[Token], editions: Iterable[str], requires: I
                     name.line, name.source, f"VALUE OF {name.upper}",
                     f"{name.upper} is an implementor-name, which a conforming {year} implementation need not define (§1985:C.2 item 59); "
                     f"a portable test writes {SUITE_LABEL_ITEM}, which the harness replaces with a name of the compiler's own"))
+    # Characters of a locale, which stand where any alphanumeric literal of a VALUE clause does.
+    for a, b, c in zip(tokens, tokens[1:], tokens[2:]):
+        operand = c if b.upper == "IS" else b
+        if a.kind == WORD and a.upper == "VALUE" and operand.upper == SUITE_LOCALE_CURRENCY:
+            slots.add(id(operand))
     in_place = {t.upper for t in tokens if id(t) in slots}
     at_85 = "85" in accepted
     for t in tokens:
@@ -2426,7 +2431,7 @@ _NATIONAL_CODE_NAME = "national code-name"
 _PLACEHOLDERS_OF = {_ENTRY: (SUITE_SWITCH, SUITE_FEATURE, SUITE_SEND_FEATURE, SUITE_DISPLAY_DEVICE, SUITE_ACCEPT_DEVICE),
                     _SWITCH_ENTRY: (SUITE_SWITCH,),
                     _CODE_NAME: (SUITE_CODE_NAME,),
-                    _LOCALE_OPERAND: (SUITE_LOCALE, *OTHER_LOCALES, SUITE_PARTIAL_LC_COLLATE, SUITE_LOCALE_NATIONAL, SUITE_LOCALE_NAME,
+                    _LOCALE_OPERAND: (*DEFAULT_LOCALES, SUITE_LOCALE_NATIONAL, SUITE_LOCALE_NAME,
                                       SUITE_LOCALE_MISSING),
                     _ORDER_OPERAND: (SUITE_ORDER_TABLE, SUITE_ORDER_TABLE_NATIONAL)}
 

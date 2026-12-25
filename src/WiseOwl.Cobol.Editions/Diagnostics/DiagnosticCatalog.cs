@@ -503,7 +503,7 @@ public static class DiagnosticCatalog
         + "obligation is §2023:14.9.30.4 GR13c, which transfers control to NOT INVALID KEY on a successful read.",
         "ISO §2023:14.9.10.3 SR2 · §2023:14.9.35.3 SR2 · §2023:14.9.51.3 SR2 · §2023:14.9.51.3 SR3 · §2023:14.9.30.3 SR6 · §2023:14.9.30.3 SR7 "
         + "· §2023:14.9.30.3 SR8 · §2023:14.9.30.3 SR9 · §2023:14.9.30.4 GR19 · §2023:14.9.30.2 Format 1",
-        Rule1985: "§1985:IX.4.5.2 / §1985:IX.4.5.3 SR4 / §1985:IX.4.5.3 SR6 / §1985:IX.4.9.2 / §1985:VII.4.4.2 / §1985:VII.4.5.2 / §1985:VII.4.7.2 / §1985:VIII.4.3.3 SR1 / §1985:VIII.4.5.2 / §1985:VIII.4.5.3 SR2 / §1985:VIII.4.5.3 SR4 / §1985:VIII.4.6.3 SR3 / §1985:VIII.4.9.2");
+        Rule1985: "§1985:IX.4.3.3 SR1 / §1985:IX.4.5.2 / §1985:IX.4.5.3 SR4 / §1985:IX.4.5.3 SR6 / §1985:IX.4.9.2 / §1985:VII.4.4.2 / §1985:VII.4.5.2 / §1985:VII.4.7.2 / §1985:VIII.4.3.3 SR1 / §1985:VIII.4.5.2 / §1985:VIII.4.5.3 SR2 / §1985:VIII.4.5.3 SR4 / §1985:VIII.4.6.3 SR3 / §1985:VIII.4.9.2");
     // The MIRROR of COBOL1720, and the falsely-PERMISSIVE twin of the OCR's falsely-restrictive bias.
     // §2023:5.2.6.2 makes BRACKETS the only thing that lets a portion of a general format be
     // omitted, and §2023:5.2.2 makes an underlined keyword required subject to those conventions — so a phrase
@@ -2127,10 +2127,7 @@ public static class DiagnosticCatalog
     // and it stays loud because the RESTORE half has no float channel — see that guard's own comment.)
     public static readonly DiagnosticDescriptor ReportControlOperandIndex = new(
         "COBOL1700", "report-control-operand-index", DiagnosticSeverity.Error,
-        "ISO §2023:13.18.60.3 syntax rule 10: \"An index data item may be referenced explicitly only in a SEARCH or "
-        + "SET statement, a relation condition, an intrinsic function argument, an inline method invocation "
-        + "argument, the USING phrase of a procedure division header, or the USING phrase of a CALL or INVOKE "
-        + "statement.\" A CONTROL clause naming the item is an explicit reference (§2023:8.4.5).",
+        "ISO §2023:13.18.60.3 syntax rule 10: \"" + ExplicitReferenceLists.Index + ".\" A CONTROL clause naming the item is an explicit reference (§2023:8.4.5).",
         "ISO §2023:13.18.60.3 SR10 / §2023:8.4.5",
         No1985Rule: "COBOL-85's CONTROL clause syntax rules (§1985:XIII.3.7.3) state no restriction on an index data item and §1985:XIII.3.7.4 GR3b provides the control-break test for one, so a COBOL-85 CONTROL clause may name an index data item and this rule is not applied.");
     // ⛔ §2023:13.18.44.3 SR5 SENTENCE 1, RESTORED AS THE OBJECT-SIDE AUTHORITY.
@@ -4624,7 +4621,7 @@ public static class DiagnosticCatalog
         + "bind — the statement is not run.",
         "ISO §2023:14.9.2.3 / §2023:14.9.16.3 / §2023:14.9.21.3 / §2023:14.9.25.3 / §2023:14.9.32.3 / §2023:14.9.34.3 / §2023:14.9.35.3 / "
         + "§2023:14.9.40.3 / §2023:14.9.44.3 / §2023:14.9.46.3 / §2023:14.9.51.3",
-        Rule1985: "§1985:IV.4.2.2.1.2 / §1985:IV.4.2.2.2.1 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.4.4 GR2 / §1985:IX.2.4.3 SR1 / §1985:IX.4.6.3 SR2 / §1985:IX.4.9.3 SR2 / §1985:VI.4.5.4 GR2 / §1985:VI.5.14.3 SR5 / §1985:VI.6.18.3 SR3 / §1985:VI.6.19.3 SR3 / §1985:VI.6.22.2 / §1985:VI.6.22.3 SR3 / §1985:VI.6.23.3 SR5 / §1985:VI.6.23.3 SR6 / §1985:VI.6.25.3 SR1 / §1985:VI.6.4.3 GR3 / §1985:VI.6.6.3 SR1 / §1985:VII.4.5.3 SR2 / §1985:VII.4.7.3 SR2 / §1985:VIII.2.4.3 SR4 / §1985:VIII.4.6.3 SR2 / §1985:VIII.4.9.3 SR2 / §1985:X.1.3.8.2 GR3a / §1985:XI.4.1.2 / §1985:XI.4.1.3 SR10 / §1985:XI.4.1.3 SR11 / §1985:XI.4.1.3 SR2 / §1985:XI.4.1.3 SR3 / §1985:XI.4.1.3 SR4 / §1985:XI.4.1.3 SR5 / §1985:XI.4.1.3 SR7 / §1985:XI.4.1.3 SR8 / §1985:XI.4.2.3 SR1 / §1985:XI.4.3.3 SR2 / §1985:XI.4.4.2 / §1985:XI.4.4.3 SR10 / §1985:XI.4.4.3 SR2 / §1985:XI.4.4.3 SR3 / §1985:XI.4.4.3 SR4 / §1985:XI.4.4.3 SR6 / §1985:XI.4.4.3 SR8 / §1985:XI.4.4.3 SR9 / §1985:XIII.4.3.3 SR1 / §1985:XIII.4.4.3 SR1 / §1985:XIII.4.7.3 SR1");
+        Rule1985: "§1985:IV.4.2.2.1.2 / §1985:IV.4.2.2.2.1 / §1985:IV.4.3.8.4.2 / §1985:IV.4.3.8.4.4 GR2 / §1985:IX.2.4.3 SR1 / §1985:IX.4.6.3 SR2 / §1985:IX.4.9.3 SR2 / §1985:VI.4.5.4 GR2 / §1985:VI.5.14.3 SR5 / §1985:VI.6.18.3 SR3 / §1985:VI.6.19.3 SR3 / §1985:VI.6.22.2 / §1985:VI.6.22.3 SR3 / §1985:VI.6.23.3 SR5 / §1985:VI.6.23.3 SR6 / §1985:VI.6.25.3 SR1 / §1985:VI.6.26.3 SR1 / §1985:VI.6.4.3 GR3 / §1985:VI.6.6.3 SR1 / §1985:VII.4.5.3 SR2 / §1985:VII.4.7.3 SR2 / §1985:VIII.2.4.3 SR4 / §1985:VIII.4.6.3 SR2 / §1985:VIII.4.9.3 SR2 / §1985:X.1.3.8.2 GR3a / §1985:XI.4.1.2 / §1985:XI.4.1.3 SR10 / §1985:XI.4.1.3 SR11 / §1985:XI.4.1.3 SR2 / §1985:XI.4.1.3 SR3 / §1985:XI.4.1.3 SR4 / §1985:XI.4.1.3 SR5 / §1985:XI.4.1.3 SR7 / §1985:XI.4.1.3 SR8 / §1985:XI.4.2.3 SR1 / §1985:XI.4.3.3 SR2 / §1985:XI.4.4.2 / §1985:XI.4.4.3 SR10 / §1985:XI.4.4.3 SR2 / §1985:XI.4.4.3 SR3 / §1985:XI.4.4.3 SR4 / §1985:XI.4.4.3 SR6 / §1985:XI.4.4.3 SR8 / §1985:XI.4.4.3 SR9 / §1985:XIII.4.3.3 SR1 / §1985:XIII.4.4.3 SR1 / §1985:XIII.4.7.3 SR1");
     /// <summary>COBOL2700 — a SORT or MERGE statement written where its syntax rules bar it. The
     /// FILE-format SORT "shall not appear in imperative-statement-1 of an exception-checking PERFORM statement, in an
     /// input or output procedure, or in a declarative procedure" (§2023:14.9.40.3 SR3, FORMAT 1 — a table SORT is not
@@ -11172,9 +11169,7 @@ public static class DiagnosticCatalog
     public static readonly DiagnosticDescriptor IndexDataItemContext = new(
         "COBOL6979", "index-data-item-context", DiagnosticSeverity.Error,
         "A statement or a procedure division header references an index data item where its edition does not allow one. "
-        + "ISO §2023:13.18.60.3 SR10: \"An index data item may be referenced explicitly only in a SEARCH or SET statement, a "
-        + "relation condition, an intrinsic function argument, an inline method invocation argument, the USING phrase of a "
-        + "procedure division header, or the USING phrase of a CALL or INVOKE statement.\" So it may not be the RETURNING item "
+        + "ISO §2023:13.18.60.3 SR10: \"" + ExplicitReferenceLists.Index + ".\" So it may not be the RETURNING item "
         + "of a CALL statement, a program or a function. COBOL-85's list (§1985:VI.5.14.3 SR5) has no intrinsic function argument either.",
         "ISO §2023:13.18.60.3 SR10",
         Rule1985: "§1985:VI.5.14.3 SR5");

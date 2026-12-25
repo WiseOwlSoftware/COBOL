@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb485-level-77-filler
-      *> rules: [2002-SR-13.14.2-2, 2014-SR-13.16.2-2, SR-13.16.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-13.14.2-2, 2014-SR-13.16.2-2, SR-13.16.3-2,
+      *>    1985-SR-VI.5.2.1-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb485-level-77-filler-ok
       *> source-format: fixed
       *>---

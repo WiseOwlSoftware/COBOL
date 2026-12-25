@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: week_date_year_edges
-      *> rules: [GR-15.3.1.7-p2]
+      *> rules: [GR-15.3.1.7-p2, 2014-GR-15.3.1.1.6-p2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

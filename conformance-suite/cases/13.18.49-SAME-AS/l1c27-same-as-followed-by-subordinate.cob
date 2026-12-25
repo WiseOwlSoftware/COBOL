@@ -2,7 +2,7 @@
       *> id: l1c27-same-as-followed-by-subordinate
       *> rules: [SR-13.18.49.3-2, 2014-SR-13.18.49.2-2,
       *>    2002-SR-13.16.47.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the entry W, which has the SAME AS clause, and the subordinate entry that immediately follows it"}
       *> control: same_as_then_no_subordinate_entry
       *> source-format: fixed
       *>---
@@ -28,7 +28,7 @@
        01 E.
           05 E1 PIC X.
 <<     01 W SAME AS E.
-          05 W1 PIC X.
+<<        05 W1 PIC X.
        PROCEDURE DIVISION.
        MAIN.
            STOP RUN.

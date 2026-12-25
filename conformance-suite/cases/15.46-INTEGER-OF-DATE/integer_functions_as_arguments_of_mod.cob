@@ -1,0 +1,61 @@
+*>--- conformance-case
+*> id: integer_functions_as_arguments_of_mod
+*> rules: [RV-15.46.1-p2, RV-15.14.1-p2, 2014-RV-15.43-p2,
+*>    2014-RV-15.46-p2, 2014-RV-15.65-p2, 2014-RV-15.83-p2, 2014-RV-15.84-p2,
+*>    2014-RV-15.86-p2, 2014-RV-15.87-p2, 2014-RV-15.88-p2,
+*>    2014-RV-15.6-T22.82, 2014-RV-15.65-p1, 2002-RV-15.36-p2,
+*>    2002-RV-15.37-p2, 2002-RV-15.39-p2, 2002-RV-15.57-p2, 2002-RV-15.73-p2,
+*>    2002-RV-15.74-p2, 2002-RV-15.75-p2, 2002-RV-15.76-p2, 2002-RV-15.77-p2,
+*>    2002-RV-15.5-T22.72, 2002-RV-15.57-p1]
+*> accept: {from: 2002}
+*> source-format: free
+*>---
+*> The type of these functions is integer. An argument of MOD is an
+*> integer, and a numeric function is not allowed there (§2023:8.4.3.2.3
+*> SR11), so a compiler that types one of them as numeric refuses the
+*> program.
+*> 1601-02-01 is day 32 from 1601-01-01, the ordinal date 1601033 day 33.
+*> The position of B in the program collating sequence, whose alphabet
+*> begins with B, is 1. 2023-02-31 has the day in error (3), 2023366 the
+*> day (2); X is the third character in 12X, the fourth in $12X and the
+*> third in 15X.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. INTMOD.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+OBJECT-COMPUTER. SUITE-COMPUTER
+    PROGRAM COLLATING SEQUENCE IS BFIRST.
+SPECIAL-NAMES.
+    ALPHABET BFIRST IS "B" "A".
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 R PIC 99.
+01 X REDEFINES R PIC XX.
+01 X7 PIC X(7).
+PROCEDURE DIVISION.
+MAIN-P.
+    COMPUTE R = FUNCTION MOD(FUNCTION INTEGER-OF-DATE(16010201) 100)
+    DISPLAY "OF-DATE      " X
+    COMPUTE R = FUNCTION MOD(FUNCTION INTEGER-OF-DAY(1601033) 100)
+    DISPLAY "OF-DAY       " X
+    COMPUTE R = FUNCTION MOD(FUNCTION LENGTH(X7) 100)
+    DISPLAY "LENGTH       " X
+    COMPUTE R = FUNCTION MOD(FUNCTION BYTE-LENGTH(X7) 100)
+    DISPLAY "BYTE-LENGTH  " X
+    COMPUTE R = FUNCTION MOD(FUNCTION ORD("B") 100)
+    DISPLAY "ORD          " X
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-DATE-YYYYMMDD(20230231) 100)
+    DISPLAY "TEST-DATE    " X
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-DAY-YYYYDDD(2023366) 100)
+    DISPLAY "TEST-DAY     " X
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-NUMVAL("12X") 100)
+    DISPLAY "TEST-NUMVAL  " X
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-NUMVAL-C("$12X") 100)
+    DISPLAY "TEST-NV-C    " X
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-NUMVAL-F("15X") 100)
+    DISPLAY "TEST-NV-F    " X
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-NUMVAL-F(N"15X") 100)
+    DISPLAY "TEST-NV-F    " X
+    COMPUTE R = FUNCTION MOD(FUNCTION TEST-NUMVAL-F(N"15E+2") 100)
+    DISPLAY "TEST-NV-F    " X
+    STOP RUN.

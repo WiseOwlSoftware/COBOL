@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: pb488-cond-var-group-synchronized-member
-      *> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-13.14.2-22, 2014-SR-13.16.2-24, SR-13.16.3-24,
+      *>    1985-GR-VI.5.3.4-2]
+      *> flag: {kind: syntax, at: {from: 85},
+      *>    why: "the SYNCHRONIZED clause of an item of the conditional
+      *>    group is in the source text"}
       *> control: pb488-cond-var-group-synchronized-member-ok
       *> source-format: fixed
       *>---

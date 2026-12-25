@@ -14,8 +14,8 @@ Three records per compiler, each named for the compiler:
   baselines/<compiler>/<edition>/<test id>.json
                              the compiler's recorded verdict of one test at one edition, `{"verdict": <verdict>}`,
                              written by `run.py --record-baseline` and read for the CHANGES report; a run reports its
-                             CHANGES against them, and a verdict that differs from its recorded one for the worse (FAIL or
-                             NO VERDICT, or a PASS lost) makes the run RED.
+                             CHANGES against them, and a verdict that differs from its recorded one for the worse (FAIL,
+                             UNLOCATED or NO VERDICT, or a PASS lost) makes the run RED.
 
 This module is their ONE loader and validator: `run.py` loads them (shape only, because a released suite carries no
 inventory), and the generator's audit (`generate.py --check`, a gate audit) validates every one of them against what
@@ -42,9 +42,10 @@ from typing import Any, Iterable, Mapping
 
 import implementor_names  # this directory's: the placeholders an adapter supplies the compiler's names for
 
-#: The four verdicts of §5. NO VERDICT is counted on its own, never folded into PASS or FAIL.
-PASS, FAIL, NOT_APPLICABLE, NO_VERDICT = "PASS", "FAIL", "NOT APPLICABLE", "NO VERDICT"
-VERDICTS = (PASS, FAIL, NOT_APPLICABLE, NO_VERDICT)
+#: The five verdicts of §5. UNLOCATED (a diagnostic, and none at the marked line: decision 9) and NO VERDICT are each counted
+#: on their own, never folded into PASS or FAIL.
+PASS, FAIL, UNLOCATED, NOT_APPLICABLE, NO_VERDICT = "PASS", "FAIL", "UNLOCATED", "NOT APPLICABLE", "NO VERDICT"
+VERDICTS = (PASS, FAIL, UNLOCATED, NOT_APPLICABLE, NO_VERDICT)
 
 #: The operations an adapter performs (§5): compile and run an accepted test, compile a flagged test with the
 #: standard-conformance warning mechanism invoked (§2023:4.2.2), and compile a test of an obsolete or archaic element with the

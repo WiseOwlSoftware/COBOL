@@ -3356,7 +3356,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
         // becomes a bit group by INHERITANCE too (§2023:13.16.4 GR1), which is not settled until UsageInheritancePass
         // has run. Exactly the placement argument CheckUsageDeclarations records for §2023:13.18.60.3 SR14.
         item.IsAligned = isAligned;
-        if (selectWhen is not null) BindSelectWhen(item, selectWhen);
+        if (selectWhen is not null) BindSelectWhen(item, selectWhen, section);
         if (validation is not null) item.Validation = new ValidationClauses(item, validation) { BeforeTypeClause = validationBeforeType };
 
         // ANY LENGTH declaration-shape validation (ISO §2023:13.18.2; the COBOL1542 SR band — the 08xx declaration
@@ -4243,7 +4243,7 @@ public sealed partial class DataBinder(EditionContext? edition = null) : IPlaceF
             or Usage.FloatBinary32 or Usage.FloatBinary64 or Usage.FloatBinary128
             or Usage.FloatDecimal16 or Usage.FloatDecimal34 => (DiagnosticCatalog.PictureWithFloatingPointUsage,
             "PICTURE may not be specified with a floating-point usage "
-            + "(COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED/FLOAT-BINARY-*/FLOAT-DECIMAL-*) — a "
+            + $"({edition.Choose("COMP-1/COMP-2", "COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED/FLOAT-BINARY-*/FLOAT-DECIMAL-*", y2002: "COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED", y2014: "COMP-1/COMP-2/FLOAT-SHORT/-LONG/-EXTENDED/FLOAT-BINARY-*/FLOAT-DECIMAL-*")}) — a "
             + $"floating-point item is picture-less ({edition.CiteRule("§2023:13.16.3 SR8", "§2023:13.16.3 SR8", y2002: "§2002:13.14.2 SR8", y2014: "§2014:13.16.2 SR8")}; {edition.Cite("§2023:13.18.60.2", "§2023:13.18.60.2", y2002: "§2002:13.16.58.1", y2014: "§2014:13.18.60.1")})"),
         _ => throw new ArgumentOutOfRangeException(nameof(usage), usage,
             "Sr8PicturelessVerdict was asked about a usage with no verdict of its own — guard the call with "

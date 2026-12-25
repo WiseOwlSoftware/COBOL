@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: sd-without-a-record-description
-      *> rules: [2002-SR-13.3.5.2-2, 2014-SR-13.4.5.2-2, SR-13.4.6.3-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> rules: [2002-SR-13.3.5.2-2, 2014-SR-13.4.5.2-2, SR-13.4.6.3-2,
+      *>    1985-SR-XI.3.2.3-3]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: sd-without-a-record-description-ok
       *> source-format: fixed
       *>---

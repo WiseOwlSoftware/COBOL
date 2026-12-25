@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 6.4-Free-form-reference-format", "cause": "non-portable-test", "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}
+{"verdict": "UNLOCATED", "diagnostics": ["C~��\u0005:19: error: syntax error, unexpected end of file, expecting == or Word or Literal"], "versions": {"3.3-dev r5825": {"verdict": "PASS"}, "4.0-early-dev r5825": {"verdict": "PASS"}}}

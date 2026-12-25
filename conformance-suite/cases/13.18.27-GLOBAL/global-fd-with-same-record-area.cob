@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: global-fd-with-same-record-area
       *> rules: [SR-13.18.27.3-2, 2014-SR-13.18.27.2-2,
-      *>    2002-SR-13.16.25.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    2002-SR-13.16.25.2-2, 1985-SR-X.4.6.3-3]
+      *> flag: {kind: syntax, at: {from: 85}, conflict: "the SAME RECORD AREA entry and the file description entry of F1, which has the GLOBAL clause"}
       *> control: same_record_area_of_files_without_global_fd
       *> source-format: fixed
       *>---
@@ -23,7 +23,7 @@
 <<         SAME RECORD AREA FOR F1 F2.
        DATA DIVISION.
        FILE SECTION.
-       FD  F1 IS GLOBAL.
+<<     FD  F1 IS GLOBAL.
        01  F1-REC PIC X(6).
        FD  F2.
        01  F2-REC PIC X(6).

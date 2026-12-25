@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-RV-15_78_3-4
       *> rules: [2002-RV-15.78.3-4, 2014-RV-15.90.3-6,
-      *>    RV-15.97.4-6]
+      *>    RV-15.97.4-6, 2002-RV-15.5-T22.73]
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed

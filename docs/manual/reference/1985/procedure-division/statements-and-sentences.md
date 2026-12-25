@@ -252,8 +252,12 @@ Y = 8
 ## Proven by
 
 <!-- generated:proven-by -->
-93 conformance-suite test(s) name a rule of this entry in their header:
+99 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing`
+- `conformance-suite/cases/14.2-Procedure-division-structure/declaratives-header-missing-ok`
+- `conformance-suite/cases/14.2-Procedure-division-structure/pb5987-declaratives-after-section`
+- `conformance-suite/cases/14.2-Procedure-division-structure/pb5987-declaratives-after-section-ok`
 - `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-end`
 - `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-end-contained`
 - `conformance-suite/cases/14.3-Declaratives/pb8193-declaratives-without-end-marker`
@@ -264,6 +268,8 @@ Y = 8
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-after-period`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193-period-alone`
 - `conformance-suite/cases/14.5-Procedural-statements-and-sentences/pb8193_sentences_and_phrases`
+- `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1`
+- `conformance-suite/cases/14@2014-Procedure-division/2014-SR-14_3-p1-ok`
 - `conformance-suite/cases/IV.4.3.8.5@1985-Identifier/pb7028_identifier_forms_85`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/1985-SR-IV_6_4_1_4_2-p1`
 - `conformance-suite/cases/IV.6.4.1.4@1985-Procedure-Division-Structure/pb5924-pd-body-leading-sentence-85`

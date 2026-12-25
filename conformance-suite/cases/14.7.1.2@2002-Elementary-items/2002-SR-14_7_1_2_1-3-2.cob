@@ -1,71 +1,126 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_1_2_1-3-2
-      *> rules: [2002-SR-14.7.1.2.1-3, 2014-SR-14.8.1.2.1-3]
+      *> rules: [2002-SR-14.7.1.2.1-3, 2014-SR-14.8.1.2.1-3,
+      *>    GR-14.8.2.3.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}, why: "The argument and the formal parameter are both described in the compilation group."}
+      *> control: strong14-byref-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.7.1.2.1 SR3 (Elementary items). A refusal: the rule
-      *> forbids line 57 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL2470 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2002 w1 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.8.2.3.2: "If either the argument or the formal
+      *> parameter is described with a class-name, the corresponding
+      *> formal parameter or argument shall be described with the same
+      *> class-name, and the FACTORY and ONLY phrases shall be the
+      *> same." (The 2002 text, 14.7.1.2.1, and the 2014 text,
+      *> 14.8.1.2.1, state the same.) The class-names differ. Fails if
+      *> the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       CLASS-ID. CA INHERITS BASE.
+       INTERFACE-ID. S14BIA.
+       PROCEDURE DIVISION.
+       METHOD-ID. PING.
+       PROCEDURE DIVISION.
+       END METHOD PING.
+       END INTERFACE S14BIA.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. S14BIB.
+       PROCEDURE DIVISION.
+       METHOD-ID. PONG.
+       PROCEDURE DIVISION.
+       END METHOD PONG.
+       END INTERFACE S14BIB.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14BCA.
+       END CLASS S14BCA.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. S14BCB.
+       END CLASS S14BCB.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14BRM.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS BASE.
-       IDENTIFICATION DIVISION.
-       FACTORY.
-       END FACTORY.
-       IDENTIFICATION DIVISION.
-       OBJECT.
-       END OBJECT.
-       END CLASS CA.
-       IDENTIFICATION DIVISION.
-       CLASS-ID. CB INHERITS BASE.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS BASE.
-       IDENTIFICATION DIVISION.
-       FACTORY.
-       END FACTORY.
-       IDENTIFICATION DIVISION.
-       OBJECT.
-       END OBJECT.
-       END CLASS CB.
-       IDENTIFICATION DIVISION.
-       FUNCTION-ID. UF.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           CLASS CA.
-       DATA DIVISION.
-       LINKAGE SECTION.
-       01 UF-O USAGE OBJECT REFERENCE CA.
-       01 UF-R PIC X(4).
-       PROCEDURE DIVISION USING UF-O RETURNING UF-R.
-           IF UF-O = NULL MOVE "NULL" TO UF-R
-           ELSE MOVE "OBJ " TO UF-R
-           END-IF
-           GOBACK.
-       END FUNCTION UF.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. MAINP.
-       ENVIRONMENT DIVISION.
-       CONFIGURATION SECTION.
-       REPOSITORY.
-           FUNCTION UF
-           CLASS CA
-           CLASS CB.
+           CLASS S14BCA
+           CLASS S14BCB
+           INTERFACE S14BIA
+           INTERFACE S14BIB.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 W-A USAGE OBJECT REFERENCE CB.
-       01 R PIC X(4).
+       01 T1 TYPEDEF STRONG.
+           05 F1 PIC X.
+       01 T2 TYPEDEF STRONG.
+           05 F2 PIC 9.
+       01 WU USAGE OBJECT REFERENCE.
+       01 WX PIC X(8) VALUE "ABCDEFGH".
+       01 WIA USAGE OBJECT REFERENCE S14BIA.
+       01 WIB USAGE OBJECT REFERENCE S14BIB.
+       01 WCA USAGE OBJECT REFERENCE S14BCA.
+       01 WCB USAGE OBJECT REFERENCE S14BCB.
+       01 WCF USAGE OBJECT REFERENCE FACTORY OF S14BCA.
+       01 WCO USAGE OBJECT REFERENCE S14BCA ONLY.
+       01 WDP USAGE POINTER.
+       01 WPP USAGE PROGRAM-POINTER.
+       01 RP1 TYPEDEF USAGE POINTER TO T1.
+       01 RP2 TYPEDEF USAGE POINTER TO T2.
+       01 WR1 TYPE RP1.
+       01 WR2 TYPE RP2.
        PROCEDURE DIVISION.
-           SET W-A TO NULL
-           MOVE FUNCTION UF(W-A) TO R
-           DISPLAY R
-           STOP RUN.
-       END PROGRAM MAINP.
+           CALL "S14BRU" AS NESTED USING WU
+           CALL "S14BRX" AS NESTED USING WX
+           CALL "S14BRI" AS NESTED USING WIA
+<<         CALL "S14BRC" AS NESTED USING WCB
+           CALL "S14BRD" AS NESTED USING WDP
+           CALL "S14BRR" AS NESTED USING WR1
+           DISPLAY "BY REFERENCE"
+           GOBACK.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14BRU.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE.
+       PROCEDURE DIVISION USING BY REFERENCE P.
+           GOBACK.
+       END PROGRAM S14BRU.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14BRX.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P PIC X(8).
+       PROCEDURE DIVISION USING BY REFERENCE P.
+           GOBACK.
+       END PROGRAM S14BRX.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14BRI.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE S14BIA.
+       PROCEDURE DIVISION USING BY REFERENCE P.
+           GOBACK.
+       END PROGRAM S14BRI.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14BRC.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE OBJECT REFERENCE S14BCA.
+       PROCEDURE DIVISION USING BY REFERENCE P.
+           GOBACK.
+       END PROGRAM S14BRC.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14BRD.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 P USAGE POINTER.
+       PROCEDURE DIVISION USING BY REFERENCE P.
+           GOBACK.
+       END PROGRAM S14BRD.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14BRR.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 T1 TYPEDEF STRONG.
+           05 F1 PIC X.
+       01 RP1 TYPEDEF USAGE POINTER TO T1.
+       LINKAGE SECTION.
+       01 P TYPE RP1.
+       PROCEDURE DIVISION USING BY REFERENCE P.
+           GOBACK.
+       END PROGRAM S14BRR.
+       END PROGRAM S14BRM.

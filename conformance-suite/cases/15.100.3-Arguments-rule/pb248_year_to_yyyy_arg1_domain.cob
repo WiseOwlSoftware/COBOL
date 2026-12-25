@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb248_year_to_yyyy_arg1_domain
 *> rules: [AR-15.100.3-1, 2014-AR-15.93.2-1]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---

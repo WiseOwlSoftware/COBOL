@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb311_date_day_windowing_r6_bounds
 *> rules: [AR-15.23.3-6, AR-15.25.3-6, 2014-AR-15.22.2-6,
-*>    2014-AR-15.20.2-6]
-*> accept: [2002, 2014]
+*>    2014-AR-15.20.2-6,
+*>    2002-AR-15.20.2-6]
+*> accept: {from: 2002}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free
 *>---

@@ -2004,7 +2004,7 @@ def repository_inputs() -> tuple[Inputs, list[Problem]]:
     problems += bad_closed
     diagnostics, bad_diagnostics = config.load_sidecars(DIAGNOSTICS_DIR, SUITE)
     bad_diagnostics += expand_diagnostic_editions(diagnostics, schema)
-    wiseowl_profile, _ = config.load_profile(SUITE / "profiles" / "wiseowl.json")   # its problems are `config.problems`'
+    wiseowl_profile, _ = config.load_profile(SUITE / "profiles" / "wiseowl.json")   # its problems are reported with the other profiles', below
     options, bad_options = config.load_sidecars(OPTIONS_DIR, SUITE)
     problems += bad_diagnostics + bad_options
     measured, bad_measured = completeness.load_measured(SUITE / completeness.MEASURED_SCOPE, set(rows))
@@ -2259,9 +2259,11 @@ def _planted_inputs(diagnostics: dict[str, dict[str, Any]] | None = None) -> Inp
         implementor_defined={9: ("one", "two")},
         diagnostics=diagnostics if diagnostics is not None else {
             "flagged": {"refuse-at": ["85", "2002", "2014", "2023"], "expect": "X1"},
-            **{t: {"refuse-at": ["2023"], "expect": "X1"} for t in ("marked-flag", "unmarked-control", "conflict", "unclosed-flag", "library-flag")},
+             "flagged-char": {"refuse-at": ["2023"], "expect": "X1"},
+             **{t: {"refuse-at": ["2023"], "expect": "X1"} for t in ("marked-flag", "unmarked-control", "conflict", "unclosed-flag", "library-flag")},
             "free-flag": {"refuse-at": ["2002"], "expect": "X2"},
             "directed": {"warn-at": ["2002", "2014", "2023"], "expect": "W2"},
+            "vintage": {"warn-at": ["85"], "expect": "W4"},
             "apart": {"warn-at": ["2002", "2014", "2023"], "expect": "W3"},
             "own": {"warn-at": ["2023"], "expect": "W1"}},
         claimed=lambda name: name != "A.3-2",
@@ -2342,6 +2344,10 @@ def self_test() -> int:
         "cases/1.1.1-Rule/flagged.cob": _fixed(
             ["id: flagged", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 85}}",
              "control: accepted", "source-format: fixed"], _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
+        # A refused reference returns no result, so no collating sequence it would read is shown (§3.3).
+        "cases/1.1.1-Rule/flagged-char.cob": _fixed(
+            ["id: flagged-char", "rules: [SR-1.1.1-1]", "flag: {kind: syntax, at: {from: 2023}}", "control: accepted", "source-format: fixed"],
+            _PROGRAM[:9] + ["<<         MOVE FUNCTION CHAR (1.5) TO W-A"] + _PROGRAM[9:]),
         # Kind `directive` (§3.2): accepted where it is flagged, and its control marks the place too.
         "cases/1.1.1-Rule/directed.cob": _fixed(
             ["id: directed", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "flag: {kind: directive, at: {from: 2002}}",
@@ -2352,6 +2358,15 @@ def self_test() -> int:
             ["id: undirected", "rules: [GR-1.1.1-1]", "accept: {from: 2002}", "source-format: fixed"],
             _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
         "cases/1.1.1-Rule/undirected.out": "OK ABC  0\n",
+        # Kind `obsolete` (§3.2): accepted where it is flagged, at 85 too, and the control's place holds no element.
+        "cases/1.1.1-Rule/vintage.cob": _fixed(
+            ["id: vintage", "rules: [GR-1.1.1-1]", "accept: [85]", "flag: {kind: obsolete, at: [85]}", "control: vintage-control", "source-format: fixed"],
+            _PROGRAM[:2] + ["<<     AUTHOR. A NAME."] + _PROGRAM[2:]),
+        "cases/1.1.1-Rule/vintage.out": "OK ABC  0\n",
+        "cases/1.1.1-Rule/vintage-control.cob": _fixed(
+            ["id: vintage-control", "rules: [GR-1.1.1-1]", "accept: [85]", "source-format: fixed"],
+            _PROGRAM[:2] + ["<<" + _PROGRAM[2][2:]] + _PROGRAM[3:]),
+        "cases/1.1.1-Rule/vintage-control.out": "OK ABC  0\n",
         # A site that holds an obsolete element, which the control marks too, and one whose control marks none (§3.2).
         "cases/1.1.1-Rule/marked-ok.cob": _fixed(
             ["id: marked-ok", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "source-format: fixed"],
@@ -2492,7 +2507,7 @@ def self_test() -> int:
             ids85 = [t["id"] for t in m85["tests"]]
             check("arm: the 85 suite holds its accepted, flagged, valued and copying and named-library tests and the test of a 1985 rule "
                   "filed in its own clause, and not a 2002 one",
-                  ids85 == ["accepted", "copying", "flagged", "libd", "older", "valued"], ids85)
+                  ids85 == ["accepted", "copying", "flagged", "libd", "older", "valued", "vintage", "vintage-control"], ids85)
             check("arm: a 1985 rule's test is no test of the 2023 suite (the rule exists at 85 alone)",
                   "older" not in {t["id"] for t in m2023["tests"]}, m2023["tests"])
             pe = {t["id"]: t for t in m2023["tests"]}
@@ -2517,6 +2532,9 @@ def self_test() -> int:
                                    "lines": [19], "control": "undirected"},
                       "undirected": {"expect": "accept", "expected-output": {"": "cases/1.1.1-Rule/undirected.out"}, "flag": None,
                                      "lines": [16], "control": None}}, directed)
+            check("arm: a test of an obsolete element is an accepted entry at 85 with its flag, its marked line and its control",
+                  (old := {k: next(t for t in m85["tests"] if t["id"] == "vintage").get(k) for k in ("expect", "flag", "lines", "control")})
+                  == {"expect": "accept", "flag": "obsolete", "lines": [11], "control": "vintage-control"}, old)
             check("arm: a test whose rule is about two entries carries the line of each, and a control its own marked line",
                   (pe["conflict"]["lines"], pe["marked-flag"]["lines"], pe["marked-ok"]["lines"], "lines" in pe["accepted"])
                   == ([12, 13], [17], [16], False), {k: pe[k] for k in ("conflict", "marked-flag", "marked-ok")})
@@ -2603,7 +2621,7 @@ def self_test() -> int:
             check("arm: a test WiseOwl compiles with a warning carries it as `warns` on its own entry, at the edition named "
                   "(and no other test or edition has the key), and is no refusal",
                   w2023["own"].get("warns") == "W1" and "warns" not in w2023["loose"]
-                  and not any("warns" in t for t in mw["editions"]["85"]) and "own" not in mw["diagnostics"],
+                  and not any("warns" in t for t in mw["editions"]["85"] if t["id"] != "vintage") and "own" not in mw["diagnostics"],
                   (w2023["own"], sorted(mw["diagnostics"])))
             report = json.loads((root / "suites/completeness.json").read_text(encoding="utf-8"))
             r85 = report["85"]
@@ -3061,6 +3079,26 @@ def self_test() -> int:
                                          "flag: {kind: syntax, at: [85]}", "control: ok", "source-format: fixed"],
                                         _PROGRAM[:9] + ["<<         MOVE 1 TO W-A"] + _PROGRAM[9:]),
                                  "accepted and flagged at 85"),
+        "an archaic element flagged at 85": (
+            "cases/1.1.1-Rule/el-85.cob",
+            _fixed(["id: el-85", "rules: [GR-1.1.1-1]", "accept: [85]", "flag: {kind: archaic, at: [85]}", "control: dir-ctl", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         NEXT SENTENCE."] + _PROGRAM[9:]),
+            "flag archaic at 85, whose text has no such mechanism"),
+        "an element test whose marked place holds no element": (
+            "cases/1.1.1-Rule/el-none.cob",
+            _fixed(["id: el-none", "rules: [GR-1.1.1-1]", "accept: [2023]", "flag: {kind: obsolete, at: [2023]}", "control: dir-ctl", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:]),
+            "its marked place holds no element"),
+        "an element test whose marked place holds an element of the other kind": (
+            "cases/1.1.1-Rule/el-kind.cob",
+            _fixed(["id: el-kind", "rules: [GR-1.1.1-1]", "accept: [2023]", "flag: {kind: obsolete, at: [2023]}", "control: dir-ctl", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         EXIT PROGRAM."] + _PROGRAM[9:]),
+            "its marked place holds archaic"),
+        "an element test whose control's place holds an element": (
+            "cases/1.1.1-Rule/el-both.cob",
+            _fixed(["id: el-both", "rules: [GR-1.1.1-1]", "accept: [2023]", "flag: {kind: archaic, at: [2023]}", "control: el-ctl", "source-format: fixed"],
+                   _PROGRAM[:9] + ["<<         EXIT PROGRAM."] + _PROGRAM[9:]),
+            "that of its control el-ctl archaic"),
         "a directive's flag where the test is not accepted": (
             "cases/1.1.1-Rule/dir-late.cob",
             _fixed(["id: dir-late", "rules: [GR-1.1.1-1]", "accept: [2014]", "flag: {kind: directive, at: [2002, 2014]}",
@@ -3351,10 +3389,16 @@ def self_test() -> int:
     base["wiseowl/cases/1.1.1-Rule/fed.out"] = "x\n"
     base["wiseowl/cases/1.1.1-Rule/U1.cbl"] = "       IDENTIFICATION DIVISION.\n"
     base["wiseowl/cases/1.1.1-Rule/U2.cbl"] = "       IDENTIFICATION DIVISION.\n"
-    for name in ("ctl-unflagged", "gone", "ec-copy", "copy-margin", "copy-display", "dir-late", "dir-85", "dir-blind", "dir-ctl"):
+    for name in ("ctl-unflagged", "gone", "ec-copy", "copy-margin", "copy-display", "dir-late", "dir-85", "dir-blind", "dir-ctl",
+                 "el-85", "el-none", "el-kind", "el-both", "el-ctl"):
         base[f"cases/1.1.1-Rule/{name}.out"] = "x\n"
     base["cases/1.1.1-Rule/dir-ctl.cob"] = _fixed(["id: dir-ctl", "rules: [GR-1.1.1-1]", "accept: {from: 85}", "source-format: fixed"],
                                                   _PROGRAM[:9] + ["<<         MOVE W-A TO W-A"] + _PROGRAM[9:])
+    base["cases/1.1.1-Rule/unclaimed.cob"] = _fixed(["id: unclaimed", "rules: [GR-1.1.1-1]", "accept: {from: 2023}", "requires: [A.3-2]",
+                                                     "source-format: fixed"], _PROGRAM)
+    base["cases/1.1.1-Rule/unclaimed.out"] = "x\n"
+    base["cases/1.1.1-Rule/el-ctl.cob"] = _fixed(["id: el-ctl", "rules: [GR-1.1.1-1]", "accept: [2023]", "source-format: fixed"],
+                                                 _PROGRAM[:9] + ["<<         EXIT PROGRAM."] + _PROGRAM[9:])
     base["cases/1.1.1-Rule/ec-copy.cob"] = _fixed(["id: ec-copy", "rules: [GR-1.1.1-1]", "accept: [85]",
                                                    "files: [ECCPY.cpy]", "source-format: fixed"],
                                                   _PROGRAM[:9] + ["           COPY ECCPY."] + _PROGRAM[9:])
@@ -3401,6 +3445,7 @@ def self_test() -> int:
     diagnostics["ghost"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["ok"] = {"refuse-at": ["85"], "expect": "X"}
     diagnostics["rough"] = {"warn-at": ["2002"], "expect": "X"}
+    diagnostics["unclaimed"] = {"refuse-at": ["2023"], "expect": "X"}
     diagnostics["copy-margin"] = {"refuse-at": ["2002"], "warn-at": ["2002"], "expect": "X"}
     diagnostics["copy-display"] = {"warn-at": [], "expect": "X"}
     with tempfile.TemporaryDirectory() as d:
@@ -3429,6 +3474,8 @@ def self_test() -> int:
               any("an entry for 'ghost', which is no test" in r for r in refused), refused[:3])
         check("arm: a wiseowl/diagnostics/ refusal where the test must be accepted is refused",
               any("ok: WiseOwl refuses it at 85, where the test must be accepted" in r for r in refused))
+        check("arm: a refusal of an element WiseOwl's profile does not claim is no contradiction of the test's `accept`",
+              not any(r.startswith("unclaimed:") or "/unclaimed.json" in r for r in refused), [r for r in refused if "unclaimed" in r])
         check("arm: a warning at an edition the test is neither accepted nor flagged at is refused",
               any("rough: WiseOwl warns at 2002, where the test is neither accepted nor flagged" in r for r in refused))
         check("arm: an edition both refused and warned at is refused",

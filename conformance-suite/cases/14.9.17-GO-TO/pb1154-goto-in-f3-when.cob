@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb1154-goto-in-f3-when
       *> rules: [SR-14.9.17.3-3]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb1154-goto-in-f3-when-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.17.3 SR3 — "A GO TO statement shall not be specified in a WHEN
       *> phrase of an exception-checking PERFORM statement."
@@ -21,8 +22,9 @@
        MAIN-P.
            PERFORM
                ADD 1 TO N
-           WHEN EC-SIZE
-               GO TO DONE
+           WHEN EC-I-O
+<<             GO TO DONE
            END-PERFORM.
        DONE.
+           DISPLAY "END"
            STOP RUN.

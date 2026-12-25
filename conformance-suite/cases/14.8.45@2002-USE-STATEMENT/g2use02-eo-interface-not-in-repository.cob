@@ -1,34 +1,45 @@
       *>--- conformance-case
       *> id: g2use02-eo-interface-not-in-repository
-      *> rules: [2002-SR-14.8.45.2-17, 2014-SR-14.9.45.2-17]
+      *> rules: [SR-14.9.49.3-17, 2014-SR-14.9.45.2-17,
+      *>     2002-SR-14.8.45.2-17]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: use-exception-object-refusal-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.8.45.2 SR17 - "Interface-name-1 shall be the name of an
-      *>   interface specified in the REPOSITORY paragraph." G2IF02 is an
-      *>   interface of this compilation group, but G2USE05's REPOSITORY
-      *>   paragraph specifies only CLASS BASE, so the declarative section
-      *>   at line 22 (its USE statement) is refused. This refusal stands
-      *>   beside the accepted case g2use01-eo-interface-in-repository; it
-      *>   is not the closing witness.
+      *> ISO 14.9.49.3 SR17: "Interface-name-1 shall be the name of an
+      *> interface specified in the REPOSITORY paragraph." The marked
+      *> line breaks it: the interface is not specified in the
+      *> REPOSITORY paragraph.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. G2USE05.
+       PROGRAM-ID. C4UEI.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        REPOSITORY.
-           CLASS BASE.
+           CLASS C4UEICA
+           INTERFACE C4UEIIA.
        PROCEDURE DIVISION.
        DECLARATIVES.
-       EO-SEC SECTION.
-           USE AFTER EXCEPTION OBJECT G2IF02.
-       EO-P.
-           DISPLAY "HANDLER".
+       E1 SECTION. USE AFTER EXCEPTION OBJECT C4UEICA.
+       E1P.
+           CONTINUE.
+<<     E2 SECTION. USE AFTER EXCEPTION OBJECT C4UEIIB.
+       E2P.
+           CONTINUE.
        END DECLARATIVES.
        MAIN SECTION.
-       MAIN-P.
+       M1.
+           DISPLAY "OK".
            STOP RUN.
-       END PROGRAM G2USE05.
-
+       END PROGRAM C4UEI.
        IDENTIFICATION DIVISION.
-       INTERFACE-ID. G2IF02.
-       END INTERFACE G2IF02.
+       CLASS-ID. C4UEICA.
+       END CLASS C4UEICA.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. C4UEICB.
+       END CLASS C4UEICB.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. C4UEIIA.
+       END INTERFACE C4UEIIA.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. C4UEIIB.
+       END INTERFACE C4UEIIB.

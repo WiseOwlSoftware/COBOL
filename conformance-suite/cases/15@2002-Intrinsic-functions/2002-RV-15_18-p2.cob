@@ -1,14 +1,12 @@
       *>--- conformance-case
       *> id: 2002-RV-15_18-p2
-      *> rules: [2002-RV-15.18-p2]
-      *> accept: [2002]
+      *> rules: [2002-RV-15.17-p2, 2014-RV-15.19-p2]
+      *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
-      *> §2002:15.18 p2 (Intrinsic functions). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the confirmation pass's redraft (WRONG original) by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> Type integer of DATE-OF-INTEGER (§2002:15.17 p2): it stands as
+      *> argument-1 of MOD, which shall be an integer. Day 1 is
+      *> 16010101. Of type numeric the reference is refused.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INTTYPE.
        DATA DIVISION.

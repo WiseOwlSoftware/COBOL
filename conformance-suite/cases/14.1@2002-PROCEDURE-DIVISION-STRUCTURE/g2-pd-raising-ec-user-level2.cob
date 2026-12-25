@@ -1,20 +1,22 @@
       *>--- conformance-case
       *> id: g2-pd-raising-ec-user-level2
-      *> rules: [2002-SR-14.1.2-7, 2014-SR-14.2.2-7]
+      *> rules: [2002-SR-14.1.2-7, SR-14.2.2-7, 2014-SR-14.2.2-7]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: strong14-pd-raising-name-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.1.2 SR7 - "Exception-name-1 shall be a level-3
-      *>   exception-name for EC-USER." EC-USER itself is a level-2
-      *>   name (§2002:14.5.12.1: "Level-2 consists of the
-      *>   exception-names EC-ARGUMENT", ..., EC-USER, ...); a level-3
-      *>   user name shall start with 'EC-USER-' and carry a suffix.
-      *>   The header violates SR7 and is refused at the RAISING
-      *>   operand.
-      *> Fails if: the level-2 EC-USER is taken as a user exception.
+      *> §2023:14.2.2 SR7: "Exception-name-1 shall be a level-3
+      *> exception-name for EC-USER." (§2014:14.2.2 and §2002:14.1.2
+      *> likewise.) EC-USER is a level-2 exception-name, not a level-3
+      *> one. Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. G2PDR3.
-       PROCEDURE DIVISION RAISING EC-USER.
-       P1.
+       PROGRAM-ID. S14REM.
+       PROCEDURE DIVISION.
+           DISPLAY "RAISING EXCEPTION-NAME"
            GOBACK.
-       END PROGRAM G2PDR3.
+       END PROGRAM S14REM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14RES.
+<<     PROCEDURE DIVISION RAISING EC-USER.
+           GOBACK.
+       END PROGRAM S14RES.

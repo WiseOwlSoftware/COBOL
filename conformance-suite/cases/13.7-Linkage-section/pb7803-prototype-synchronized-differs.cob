@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb7803-prototype-synchronized-differs
       *> rules: [SR-13.7.3-2, 2014-SR-13.7.2-2, 2002-SR-13.6.2-2]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the formal parameter's entry in the prototype PB7803P (L-A) and its entry in the definition (D-A), which describe it differently"}
       *> control: pb7803_prototype_synchronized_same
       *> source-format: fixed
       *>---
@@ -15,10 +15,10 @@
       *> This leg: a formal parameter of a program prototype is
       *> SYNCHRONIZED and that of its definition is not.
        IDENTIFICATION DIVISION.
-<<     PROGRAM-ID. PB7803P IS PROTOTYPE.
+       PROGRAM-ID. PB7803P IS PROTOTYPE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 L-A PIC X(3) SYNC.
+<<     01 L-A PIC X(3) SYNC.
        PROCEDURE DIVISION USING L-A.
        END PROGRAM PB7803P.
        IDENTIFICATION DIVISION.
@@ -40,7 +40,7 @@
        PROGRAM-ID. PB7803PD AS "PB7803P".
        DATA DIVISION.
        LINKAGE SECTION.
-       01 D-A PIC X(3).
+<<     01 D-A PIC X(3).
        PROCEDURE DIVISION USING D-A.
        P-MAIN.
            DISPLAY "D-A=" D-A

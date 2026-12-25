@@ -1,0 +1,54 @@
+*>--- conformance-case
+*> id: offset_of_a_formatted_time_is_below_a_day
+*> rules: [AR-15.40.3-5, AR-15.41.3-4, 2014-AR-15.36.2-5, 2014-AR-15.37.2-4]
+*> accept: {from: 2014}
+*> requires: [A.3-46, A.4.12]
+*> source-format: free
+*>---
+*> §2023:15.40.3 AR5 and §2023:15.41.3 AR4: "the magnitude of the value
+*> shall be less than or equal to 1439", 23 hours 59 minutes. Day 143951
+*> is 1995-02-15 and 45296 seconds are 12:34:56.
+*> 1439 and -1439 are written after the time as +2359 and -2359; 1440 and
+*> -1440 set EC-ARGUMENT-FUNCTION to exist (§2023:15.3).
+*> Fails if there is no limit, if it holds for one sign only, or if 1439
+*> is refused.
+>>TURN EC-ARGUMENT-FUNCTION CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. OFFLIMIT.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 O PIC S9(4).
+01 T PIC X(11).
+01 DT PIC X(20).
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-ARGUMENT-FUNCTION.
+H-P.
+    DISPLAY "  INCORRECT".
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+MAIN-P.
+    MOVE 1439 TO O
+    MOVE FUNCTION FORMATTED-TIME("hhmmss+hhmm" 45296 O) TO T
+    DISPLAY T
+    MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss+hhmm" 143951 45296 O) TO DT
+    DISPLAY DT
+    MOVE -1439 TO O
+    MOVE FUNCTION FORMATTED-TIME("hhmmss+hhmm" 45296 O) TO T
+    DISPLAY T
+    MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss+hhmm" 143951 45296 O) TO DT
+    DISPLAY DT
+    MOVE 1440 TO O
+    DISPLAY "TIME 1440"
+    MOVE FUNCTION FORMATTED-TIME("hhmmss+hhmm" 45296 O) TO T
+    DISPLAY "DATETIME 1440"
+    MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss+hhmm" 143951 45296 O) TO DT
+    MOVE -1440 TO O
+    DISPLAY "TIME -1440"
+    MOVE FUNCTION FORMATTED-TIME("hhmmss+hhmm" 45296 O) TO T
+    DISPLAY "DATETIME -1440"
+    MOVE FUNCTION FORMATTED-DATETIME("YYYYMMDDThhmmss+hhmm" 143951 45296 O) TO DT
+    DISPLAY "END"
+    STOP RUN.

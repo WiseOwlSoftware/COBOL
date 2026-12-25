@@ -1,0 +1,45 @@
+*>--- conformance-case
+*> id: locale_picture_sign_of_two_locales
+*> rules: [2002-GR-13.16.38.4-13, 2014-GR-13.18.40.4-13, GR-13.18.40.5-13]
+*> accept: {from: 2002}
+*> requires: [A.4.9]
+*> source-format: free
+*>---
+*> §2023:13.18.40.5 GR13: "If the symbol '+' is specified, the manner of
+*> representing positive and negative numbers is determined from the
+*> locale." The rule is §2014:13.18.40.4 GR13 and §2002:13.16.38.4 GR13.
+*> The two locales write -12 by the picture +99 in different ways (the
+*> promise of the adapter). NUMVAL-C takes a positive or a negative sign in
+*> accordance with the sign fields of its locale (§2023:15.68.3 AR5b.4) and
+*> gives the value back with its sign. A compiler that writes the signs +
+*> and - for every locale gives one image of -12 for both.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LOCSIG2.
+ENVIRONMENT DIVISION.
+CONFIGURATION SECTION.
+SPECIAL-NAMES.
+    LOCALE L1 IS SUITE-LOCALE
+    LOCALE L2 IS SUITE-OTHER-LC-MONETARY-SIGN.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01  A1 PIC +99 LOCALE IS L1 SIZE IS 20 USAGE NATIONAL.
+01  A2 PIC +99 LOCALE IS L2 SIZE IS 20 USAGE NATIONAL.
+01  X  PIC N(20).
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE -12 TO A1 A2
+    IF A1 = A2 DISPLAY "ONE MANNER" ELSE DISPLAY "TWO MANNERS" END-IF
+    MOVE A1 TO X
+    IF FUNCTION TEST-NUMVAL-C (X LOCALE L1) = 0 DISPLAY "L1 TAKES IT" ELSE DISPLAY "L1 REFUSES IT" END-IF
+    IF FUNCTION NUMVAL-C (X LOCALE L1) = -12 DISPLAY "NEGATIVE" ELSE DISPLAY "NOT -12" END-IF
+    MOVE A2 TO X
+    IF FUNCTION TEST-NUMVAL-C (X LOCALE L2) = 0 DISPLAY "L2 TAKES IT" ELSE DISPLAY "L2 REFUSES IT" END-IF
+    IF FUNCTION NUMVAL-C (X LOCALE L2) = -12 DISPLAY "NEGATIVE" ELSE DISPLAY "NOT -12" END-IF
+    MOVE 12 TO A1 A2
+    MOVE A1 TO X
+    IF FUNCTION TEST-NUMVAL-C (X LOCALE L1) = 0 DISPLAY "L1 TAKES IT" ELSE DISPLAY "L1 REFUSES IT" END-IF
+    IF FUNCTION NUMVAL-C (X LOCALE L1) = 12 DISPLAY "POSITIVE" ELSE DISPLAY "NOT 12" END-IF
+    MOVE A2 TO X
+    IF FUNCTION TEST-NUMVAL-C (X LOCALE L2) = 0 DISPLAY "L2 TAKES IT" ELSE DISPLAY "L2 REFUSES IT" END-IF
+    IF FUNCTION NUMVAL-C (X LOCALE L2) = 12 DISPLAY "POSITIVE" ELSE DISPLAY "NOT 12" END-IF
+    STOP RUN.

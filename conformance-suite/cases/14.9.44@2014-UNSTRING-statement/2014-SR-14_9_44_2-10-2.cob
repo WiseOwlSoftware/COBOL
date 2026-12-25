@@ -1,23 +1,34 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_44_2-10-2
-      *> rules: [2014-SR-14.9.44.2-10]
+      *> rules: [SR-14.9.48.3-10, 2014-SR-14.9.44.2-10]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: unstring-fixed-group-refusal-control
+      *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.44.2 SR10 (UNSTRING statement). A refusal: the rule
-      *> forbids line 11 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1651 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r21 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> ISO 14.9.48.3 SR10: "Identifier-1, identifier-2, identifier-3,
+      *> identifier-4 or identifier-5, shall not reference a
+      *> variable-length group." The marked line breaks it:
+      *> identifier-4.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. U10I.
+       PROGRAM-ID. UNSSR10B.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 V.
-          05 D PIC X DYNAMIC LENGTH LIMIT 8.
-       01 S PIC X(6) VALUE "AB,CD5".
-       01 R PIC X(6).
+          05 VD PIC X DYNAMIC LENGTH LIMIT 8.
+       01 F.
+          05 FD1 PIC X VALUE ",".
+       01 S PIC X(8) VALUE "AB,CD,EF".
+       01 A PIC X(4).
+       01 B PIC X(4).
        PROCEDURE DIVISION.
-      * violating line
-           UNSTRING S DELIMITED BY "," INTO V.
+       MAIN.
+           UNSTRING F INTO A.
+           UNSTRING S DELIMITED BY "," OR F INTO A B.
+           UNSTRING S DELIMITED BY F INTO A B.
+           UNSTRING S DELIMITED BY ","
+               INTO A DELIMITER IN F.
+<<         UNSTRING S DELIMITED BY "," INTO V B.
+           UNSTRING S DELIMITED BY "," INTO A B.
+           DISPLAY A "|" B.
            STOP RUN.

@@ -1,0 +1,38 @@
+*>--- conformance-case
+*> id: standard_compare_level_of_zero
+*> rules: [AR-15.85.3-6]
+*> accept: {from: 2023}
+*> requires: [A.3-46, A.3-25, A.4.9, A.4.12]
+*> source-format: free
+*>---
+*> Argument-4 of STANDARD-COMPARE is a positive nonzero integer
+*> (§2023:15.85.3 AR6). 1 is taken; 0 and -1 are incorrect values and set
+*> EC-ARGUMENT-FUNCTION (§2023:15.3 p5).
+>>TURN EC-ARGUMENT-FUNCTION CHECKING ON
+IDENTIFICATION DIVISION.
+PROGRAM-ID. STCZERO.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 LEV PIC S9.
+01 C PIC X.
+PROCEDURE DIVISION.
+DECLARATIVES.
+H SECTION.
+    USE AFTER EXCEPTION CONDITION EC-ARGUMENT-FUNCTION.
+H-P.
+    DISPLAY "  INCORRECT".
+    RESUME AT NEXT STATEMENT.
+END DECLARATIVES.
+MAIN SECTION.
+MAIN-P.
+    MOVE 1 TO LEV
+    MOVE FUNCTION STANDARD-COMPARE("a" "A" LEV) TO C
+    DISPLAY "1  " C
+    DISPLAY "0"
+    MOVE 0 TO LEV
+    MOVE FUNCTION STANDARD-COMPARE("a" "A" LEV) TO C
+    DISPLAY "-1"
+    MOVE -1 TO LEV
+    MOVE FUNCTION STANDARD-COMPARE("a" "A" LEV) TO C
+    DISPLAY "END"
+    STOP RUN.

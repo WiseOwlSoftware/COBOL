@@ -1,24 +1,35 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_11_2-1
-      *> rules: [2014-SR-14.9.11.2-1]
+      *> rules: [SR-14.9.12.3-1, 2014-SR-14.9.11.2-1,
+      *>    2002-SR-14.8.11.2-1, 1985-SR-VI.6.11.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: strong14-divide-operands-legal
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.11.2 SR1 (DIVIDE statement). A refusal: the rule
-      *> forbids line 12 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0844 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r17 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.9.12.3 SR1: "Identifier-1 and identifier-2 shall
+      *> reference an elementary data item of category numeric." (The
+      *> 2014 and 2002 DIVIDE statements state the same, and 1985:
+      *> "Each identifier must refer to an elementary numeric item",
+      *> except after GIVING or REMAINDER, where numeric edited is
+      *> allowed too, and "Each literal must be a numeric literal".)
+      *> Identifier-1 is a group item, not elementary. Fails if the
+      *> marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. S51A1.
+       PROGRAM-ID. S14DIV.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 N PIC 9(4) VALUE 100.
-       01 R PIC 9(4).
-       01 E PIC Z9.
+       01 A PIC 99 VALUE 2.
+       01 B PIC 99 VALUE 8.
+       01 Q PIC 99.
+       01 R PIC 99.
+       01 QE PIC Z9.
+       01 X PIC XX VALUE "12".
        01 G.
-          05 G1 PIC 9(2) VALUE 2.
+           05 G1 PIC 99 VALUE 2.
        PROCEDURE DIVISION.
-       MAIN.
-           DIVIDE E INTO N
-           STOP RUN.
+       MAIN-P.
+<<         DIVIDE G INTO B.
+           DIVIDE A INTO B GIVING Q REMAINDER R.
+           DIVIDE 2 INTO 8 GIVING QE.
+           DISPLAY "DIVIDE".
+           EXIT PROGRAM.

@@ -14,7 +14,7 @@
        WORKING-STORAGE SECTION.
        01 QTY-REC.
           05 QTY      PIC 99.
-             88 VALUES 1 THRU 50 VALID.
+<<           88 VALUES 1 THRU 50 VALID.
        PROCEDURE DIVISION.
            DISPLAY "DONE"
            STOP RUN.

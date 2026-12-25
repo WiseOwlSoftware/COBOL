@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: offset_zero_sign_requires_zero_offset
-      *> rules: [GR-15.3.3.6.1-p4]
+      *> rules: [GR-15.3.3.6.1-p4, GR-15.3.3.6.1-p5]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

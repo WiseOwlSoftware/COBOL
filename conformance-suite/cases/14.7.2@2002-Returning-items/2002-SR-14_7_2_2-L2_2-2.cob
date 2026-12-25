@@ -1,15 +1,20 @@
       *>--- conformance-case
       *> id: 2002-SR-14_7_2_2-L2_2-2
-      *> rules: [2002-SR-14.7.2.2-L2.2, 2014-SR-14.8.2.2-p2,
-      *>    2014-SR-14.8.2.2-L2.2]
+      *> rules: [2002-SR-14.7.2.2-L2.2, 2014-SR-14.8.2.2-L2.2,
+      *>    GR-14.8.3.3-L2.2]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "the 2023 text states the exception among its general
+      *>    rules; the source of both elements is in the compilation
+      *>    group"}
+      *> control: 2002-SR-14_7_2_2-L2_2-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2002:14.7.2.2 SRL2.2 (Returning items). A refusal: the rule
-      *> forbids line 15 of the program below, and WiseOwl refuses it at
-      *> 2002 with COBOL0828 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2002 w1 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:14.8.3.3 (§2014:14.8.2.2, §2002:14.7.2.2), returning
+      *> items: "Period picture symbols match if and only if the
+      *> DECIMAL-POINT IS COMMA clause is in effect for both the
+      *> activating and the activated runtime elements or for neither of
+      *> them." Here only the activating one has it. The control removes
+      *> it. Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINP.
        ENVIRONMENT DIVISION.
@@ -24,7 +29,8 @@
        01 RES PIC Z9.99.
        PROCEDURE DIVISION.
            INVOKE CC "NEW" RETURNING O
-           INVOKE O "GETV" RETURNING RES
+<<         INVOKE O "GETV" RETURNING RES
+           DISPLAY "DONE".
            STOP RUN.
        END PROGRAM MAINP.
        IDENTIFICATION DIVISION.

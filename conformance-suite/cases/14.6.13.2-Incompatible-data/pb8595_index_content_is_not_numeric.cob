@@ -36,7 +36,8 @@ program-id. pb8595a.
 data division.
 working-storage section.
 01 xe usage index external.
-01 xb usage index based.
+01 gb based.
+   03 xb usage index.
 01 gr.
    03 xr usage index.
 01 rr redefines gr pic x.
@@ -69,7 +70,7 @@ main-p.
     set ix to 3.
     if xe > ix display "L1 greater" else display "L1 not greater" end-if.
 
-    allocate xb.
+    allocate gb.
     set ix to 5.
     set xb to ix.
     set y to xb.

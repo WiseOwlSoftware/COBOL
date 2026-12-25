@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: pb518-global-below-level-1-ok
       *> rules: [2002-SR-13.14.2-6, 2014-SR-13.16.2-6, SR-13.16.3-6,
-      *>    SR-13.18.27.3-1, 2014-SR-13.18.27.2-1]
-      *> accept: {from: 2002}
+      *>    SR-13.18.27.3-1, 2014-SR-13.18.27.2-1,
+      *>    1985-SR-X.4.3.3-4]
+      *> accept: {from: 85}
       *> source-format: fixed
       *>---
       *> The control of pb518-global-below-level-1:

@@ -1,20 +1,26 @@
-*>--- conformance-case
-*> id: pb1145-function-returning-is-a-formal
-*> rules: [SR-14.2.2-6, 2014-SR-14.2.2-6]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> kb/Work PB1145 - ISO 14.2.2 SR6: "Data-name-2 shall not be the
-      *>   same as data-name-1." A FUNCTION whose RETURNING item is also a
-      *>   USING parameter was accepted clean (the program and function arm
-      *>   had no SR6 check at all).
-      *> cite.py --check 14.2.2 "Data-name-2 shall not be the same as
-      *>   data-name-1" -> OK  14.2.2 6)
+      *>--- conformance-case
+      *> id: pb1145-function-returning-is-a-formal
+      *> rules: [SR-14.2.2-6, 2014-SR-14.2.2-6, 2002-SR-14.1.2-6]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: strong14-pd-returning-name-legal
+      *> source-format: fixed
+      *>---
+      *> §2023:14.2.2 SR6: "Data-name-2 shall not be the same as
+      *> data-name-1." (§2014:14.2.2 and §2002:14.1.2 likewise.) The
+      *> header names its USING data-name A as its RETURNING item.
+      *> Fails if the marked line is accepted in silence.
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. PB1145F.
+       PROGRAM-ID. S14SNM.
+       PROCEDURE DIVISION.
+           DISPLAY "RETURNING DATA-NAME"
+           GOBACK.
+       END PROGRAM S14SNM.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. S14SNS.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 A PIC 9(3).
-       PROCEDURE DIVISION USING A RETURNING A.
+       01 A PIC 9(4).
+       01 R PIC 9(4).
+<<     PROCEDURE DIVISION USING A RETURNING A.
            GOBACK.
-       END FUNCTION PB1145F.
+       END PROGRAM S14SNS.

@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_4_2-2
-      *> rules: [2002-SR-14.8.4.2-2]
+      *> rules: [2002-SR-14.8.4.2-2, 2014-SR-14.9.4.2-2, SR-14.9.4.3-2,
+      *>    1985-SR-X.5.2.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: 2002-SR-14_8_4_2-2-ok
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.4.2 SR2 (CALL statement). A refusal: the rule
       *> forbids line 4 of the program below, and WiseOwl refuses it at
@@ -12,11 +14,14 @@
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MAINPROG.
        PROCEDURE DIVISION.
-           CALL 123.
+       MAIN-P.
+<<         CALL 123.
            STOP RUN.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SUBPROG.
        PROCEDURE DIVISION.
+       MAIN-P.
+           DISPLAY "IN SUB".
            EXIT PROGRAM.
        END PROGRAM SUBPROG.
        END PROGRAM MAINPROG.

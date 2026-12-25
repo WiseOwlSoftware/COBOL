@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: pb1154-delete-file-multi-in-f3
       *> rules: [SR-14.9.10.3-4]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb1154-delete-file-multi-in-f3-ok
+      *> requires: [A.3-31]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.10.3 SR4 — "A DELETE FILE statement that specifies more than one
       *> file-name shall not be specified in imperative-statement-1 in an
@@ -32,8 +34,9 @@
        PROCEDURE DIVISION.
        MAIN-P.
            PERFORM
-               DELETE FILE F1 F2
+<<             DELETE FILE F1 F2
            WHEN EC-I-O
                DISPLAY "A"
            END-PERFORM.
+           DISPLAY "DONE"
            STOP RUN.
