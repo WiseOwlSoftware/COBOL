@@ -1,8 +1,11 @@
 *>--- conformance-case
 *> id: pb348-rewrite-from-integer-function
-*> rules: [SR-14.9.32.3-2, SR-14.9.35.3-9, 2014-SR-14.9.33.2-8]
+*> rules: [SR-14.9.32.3-2, SR-14.9.35.3-9, 2014-SR-14.9.33.2-8,
+*>    2002-SR-14.8.33.2-9]
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb348-rewrite-from-integer-function-control
 *>---
 *> ISO 1989:2023 14.9.35.3 syntax rule 9: "If identifier-1 references a function and the FILE phrase
 *> is not specified, identifier-1 shall reference an alphanumeric, boolean, or national function."
@@ -29,6 +32,6 @@ WORKING-STORAGE SECTION.
 PROCEDURE DIVISION.
 MAIN.
     OPEN I-O F-IO
-    REWRITE F-REC FROM FUNCTION LENGTH(WS-A)
+    REWRITE F-REC FROM FUNCTION LENGTH(WS-A)  *> <<
     CLOSE F-IO
     STOP RUN.

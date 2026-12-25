@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: l1c25-rewrite-from-invalid-move-sender
-      *> rules: [SR-14.9.35.3-6, 2014-SR-14.9.33.2-5]
+      *> rules: [SR-14.9.35.3-6, 2014-SR-14.9.33.2-5,
+      *>    2002-SR-14.8.33.2-6]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c25-rewrite-from-invalid-move-sender-control
       *>---
       *> ISO §2023:14.9.35.3 SR6 — REWRITE record-name-1 FROM identifier-1
       *> whose MOVE to record-name-1 is invalid.
@@ -37,6 +40,6 @@
        MAIN-PARA.
            OPEN I-O R-FILE.
            READ R-FILE.
-           REWRITE R-REC FROM WS-ALPHA.
+<<         REWRITE R-REC FROM WS-ALPHA.
            CLOSE R-FILE.
            STOP RUN.

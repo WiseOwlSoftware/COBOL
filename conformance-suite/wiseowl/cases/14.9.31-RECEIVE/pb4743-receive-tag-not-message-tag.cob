@@ -2,7 +2,8 @@
       *> id: pb4743-receive-tag-not-message-tag
       *> rules: [SR-14.9.31.3-1]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb4743-receive-tag-not-message-tag-control
       *>---
       *> RECEIVE WS-MSG GIVING WS-MSG WS-LEN. Expected: COBOL6265 (data-name-1 is no message-tag item).
       *> ISO 14.9.31.3 SR1: "Data-name-1 shall be the name of a message-tag data item."
@@ -17,6 +18,6 @@
        01 WS-LEN  PIC 9(4) VALUE 0.
        PROCEDURE DIVISION.
        MAIN-P.
-           RECEIVE WS-MSG GIVING WS-MSG WS-LEN
+<<         RECEIVE WS-MSG GIVING WS-MSG WS-LEN
            END-RECEIVE.
            STOP RUN.

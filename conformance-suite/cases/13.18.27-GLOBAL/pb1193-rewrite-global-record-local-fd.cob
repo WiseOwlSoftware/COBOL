@@ -1,9 +1,11 @@
 *>--- conformance-case
 *> id: pb1193-rewrite-global-record-local-fd
 *> rules: [SR-13.18.27.3-3, SR-14.9.35.3-3, 2014-SR-13.18.27.2-3,
-*>    2014-SR-14.9.33.2-3]
+*>    2014-SR-14.9.33.2-3, 2002-SR-14.8.33.2-4]
+*> requires: [A.3-32, A.3-35]
 *> source-format: free
-*> portable: unverified
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb1193-rewrite-global-record-local-fd-control
 *>---
       *> kb/Work PB1193 - the REWRITE twin of pb1193-write-global-record-
       *> local-fd: a contained program REWRITEs a record that is a global
@@ -37,7 +39,7 @@
        PROGRAM-ID. PB1193N2C.
        PROCEDURE DIVISION.
            MOVE "INNER" TO R1
-           REWRITE R1
+           REWRITE R1  *> <<
            EXIT PROGRAM.
        END PROGRAM PB1193N2C.
        END PROGRAM PB1193N2.

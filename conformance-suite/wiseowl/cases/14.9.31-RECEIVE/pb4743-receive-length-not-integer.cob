@@ -2,7 +2,8 @@
       *> id: pb4743-receive-length-not-integer
       *> rules: [SR-14.9.31.3-3]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb4743-receive-length-not-integer-control
       *>---
       *> RECEIVE MT GIVING WS-MSG WS-FRAC, WS-FRAC being PIC 9V99. Expected: COBOL6265 (data-name-2 is no integer).
       *> ISO 14.9.31.3 SR3: "Data-name-2 shall be an integer data item of the class numeric."
@@ -18,6 +19,6 @@
        01 WS-FRAC PIC 9V99 VALUE 0.
        PROCEDURE DIVISION.
        MAIN-P.
-           RECEIVE MT GIVING WS-MSG WS-FRAC
+<<         RECEIVE MT GIVING WS-MSG WS-FRAC
            END-RECEIVE.
            STOP RUN.

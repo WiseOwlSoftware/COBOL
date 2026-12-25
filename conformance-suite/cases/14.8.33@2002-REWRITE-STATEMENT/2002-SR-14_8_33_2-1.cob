@@ -1,8 +1,10 @@
       *>--- conformance-case
       *> id: 2002-SR-14_8_33_2-1
       *> rules: [2002-SR-14.8.33.2-1]
+      *> requires: [A.3-32, A.3-35]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: [2002]}
+      *> control: 2002-SR-14_8_33_2-1-control
       *>---
       *> §2002:14.8.33.2 SR1 (REWRITE statement). A refusal: the rule
       *> forbids line 17 of the program below, and WiseOwl refuses it at
@@ -25,6 +27,6 @@
        PROCEDURE DIVISION.
            OPEN I-O F1
            READ F1
-           REWRITE F1-REC FROM F1-REC
+<<         REWRITE F1-REC FROM F1-REC
            CLOSE F1
            STOP RUN.

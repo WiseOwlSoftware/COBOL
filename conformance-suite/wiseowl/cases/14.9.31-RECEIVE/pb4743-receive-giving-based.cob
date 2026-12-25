@@ -2,7 +2,8 @@
       *> id: pb4743-receive-giving-based
       *> rules: [SR-14.9.31.3-2]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb4743-receive-giving-based-control
       *>---
       *> RECEIVE MT GIVING BUF WS-LEN, BUF being BASED. Expected: COBOL6266.
       *> ISO 14.9.31.3 SR2: identifier-1 "shall not contain ... the BASED clause".
@@ -18,6 +19,6 @@
        01 BUF     BASED PIC X(8).
        PROCEDURE DIVISION.
        MAIN-P.
-           RECEIVE MT GIVING BUF WS-LEN
+<<         RECEIVE MT GIVING BUF WS-LEN
            END-RECEIVE.
            STOP RUN.

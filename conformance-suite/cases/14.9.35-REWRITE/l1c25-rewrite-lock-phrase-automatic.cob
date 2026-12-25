@@ -1,8 +1,11 @@
       *>--- conformance-case
       *> id: l1c25-rewrite-lock-phrase-automatic
-      *> rules: [SR-14.9.35.3-4, 2014-SR-14.9.33.2-4]
+      *> rules: [SR-14.9.35.3-4, 2014-SR-14.9.33.2-4,
+      *>    2002-SR-14.8.33.2-5]
+      *> requires: [A.3-32, A.3-35, A.4.7]
       *> source-format: fixed
-      *> portable: unverified
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: l1c25-rewrite-lock-phrase-automatic-control
       *>---
       *> ISO §2023:14.9.35.3 SR4 — WITH NO LOCK on a REWRITE of a file whose
       *> LOCK MODE clause specifies AUTOMATIC.
@@ -39,6 +42,6 @@
        MAIN-PARA.
            OPEN I-O X-FILE.
            READ X-FILE.
-           REWRITE X-REC WITH NO LOCK.
+<<         REWRITE X-REC WITH NO LOCK.
            CLOSE X-FILE.
            STOP RUN.
