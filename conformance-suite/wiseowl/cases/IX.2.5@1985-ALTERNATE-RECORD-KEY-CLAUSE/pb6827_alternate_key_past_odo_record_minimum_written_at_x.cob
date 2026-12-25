@@ -3,7 +3,15 @@
       *> rules: [1985-SR-IX.2.5.3-5]
       *> accept: [85]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE. The key lies in storage of the table elements above
+      *> N, whose content is undefined (§1985:VI.5.8.4 GR2b), and the text
+      *> does not say that a record of 12 characters carries them. WiseOwl
+      *> sends such a record no shorter than the minimum record size, with
+      *> the content of the record area (docs/conformance/3/
+      *> D-85-FORMAT3-KEY-MINIMUM.md), so a key that its rule admits is
+      *> always in the record.
       *> kb/Work PB6827. RECORD CONTAINS 57 TO 60 over R1 (FK, N, a table
       *> OCCURS 1 TO 10 DEPENDING ON N) and R2 (the alternate keys AK, WITH
       *> DUPLICATES, at 20 to 24 and AU at 25 to 29). §1985:VII.3.8.4 GR15
