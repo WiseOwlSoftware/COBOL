@@ -318,8 +318,9 @@ TEXT LENGTH 11      50
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+51 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/A.2.6@2002-SEND-STATEMENT/2002-SR-A_2_6_2-5-legal`
 - `conformance-suite/cases/XIV.2.2@1985-COMMUNICATION-DESCRIPTION-ENTRY/w85_pb7175_destination_count_invalid`
 - `conformance-suite/cases/XIV.3.5@1985-RECEIVE-STATEMENT/pb5278_receive_send_any_category_85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-FMT-XIV_3_6_2`
@@ -343,6 +344,7 @@ TEXT LENGTH 11      50
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-2`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-3`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-4`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-4-control`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-5`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/1985-SR-XIV_3_6_3-6`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5289-send-advancing-index-item`
@@ -354,6 +356,18 @@ TEXT LENGTH 11      50
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5384-send-with-refmod`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/pb5384_send_linage_counter_85`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-mnemonic-name-85`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-non-integer-85`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-advancing-non-integer-85-control`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-not-integer-85`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-not-integer-85-control`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-signed-85`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-signed-85-control`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-two-digits-85`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-indicator-two-digits-85-control`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-input-cd-85`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-input-cd-85-control`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-85`
+- `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/send-numeric-function-85-control`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/w85_pb7024_send_forms_accepted`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/w85_pb7035_send_formats_both_output_cd_kinds`
 - `conformance-suite/cases/XIV.3.6@1985-SEND-STATEMENT/w85_pb7175_send_function_forms`

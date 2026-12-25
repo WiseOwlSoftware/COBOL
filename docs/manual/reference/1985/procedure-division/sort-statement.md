@@ -321,11 +321,42 @@ WEST100D1
 ## Proven by
 
 <!-- generated:proven-by -->
-44 conformance-suite test(s) name a rule of this entry in their header:
+84 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.24-MERGE/pb994_sort_merge_keyed_using_giving`
 - `conformance-suite/cases/14.9.24-MERGE/pb995_sort_merge_record_size_ranges`
+- `conformance-suite/cases/14.9.40-SORT/l1c29-sort-file-not-sd`
+- `conformance-suite/cases/14.9.40-SORT/l1c29-sort-file-not-sd-control`
 - `conformance-suite/cases/14.9.40-SORT/l1c29_sort_through_thru_equivalent`
+- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-giving-same-area`
+- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-giving-same-area-control`
+- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-in-declarative`
+- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-in-declarative-control`
+- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-same-sort-area`
+- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-same-sort-area-control`
+- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-same-sort-merge-area`
+- `conformance-suite/cases/14.9.40-SORT/pb1139-sort-same-sort-merge-area-control`
+- `conformance-suite/cases/14.9.40-SORT/pb994-sort-giving-indexed-descending-first-key`
+- `conformance-suite/cases/14.9.40-SORT/pb994-sort-giving-indexed-descending-first-key-control`
+- `conformance-suite/cases/14.9.40-SORT/pb994-sort-giving-indexed-key-not-prime-bytes`
+- `conformance-suite/cases/14.9.40-SORT/pb994-sort-giving-indexed-key-not-prime-bytes-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-indexed-key-other-size`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-indexed-key-other-size-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-fixed-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-largest`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-above-largest-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-record-below-smallest-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-giving-sort-merge-file`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-fixed-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-largest`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-record-above-largest-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-record-below-smallest`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-record-below-smallest-control`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file`
+- `conformance-suite/cases/14.9.40-SORT/sort-using-sort-merge-file-control`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/pb6755-merge-giving-failed-write-closes-85`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb3511_sort_merge_procedure_ends_at_last_paragraph`
 - `conformance-suite/cases/XI.4.1@1985-MERGE-STATEMENT/w85_pb7175_sort_merge_record_ranges`
@@ -360,10 +391,19 @@ WEST100D1
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5924-seg-sort-procs-one-independent-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb5924-seg-sort-procs-two-independent-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6682_sort_key_past_record_contains_minimum`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6682_sort_key_past_record_contains_minimum-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6767-critical-using-open-terminates-85`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6770_sort_key_past_smallest_record_under_record_contains`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb6827_sort_release_odo_record_key_past_minimum`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/pb7033_sort_sd_forms_85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-outside-record-85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-outside-record-85-control`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-under-occurs-85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-under-occurs-85-control`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-variable-occurrence-85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-variable-occurrence-85-control`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-with-occurs-85`
+- `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/sort-key-with-occurs-85-control`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5a`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_1985-GR-XI_4_4_4-5b`
 - `conformance-suite/cases/XI.4.4@1985-SORT-STATEMENT/w85_pb704_sort_duplicates_in_order_85`
