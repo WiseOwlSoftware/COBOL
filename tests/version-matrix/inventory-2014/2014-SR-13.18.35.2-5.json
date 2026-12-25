@@ -3,6 +3,6 @@
  "rule-digest": "a69b149c7c18",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses",
- "test-ref": "conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-5-control; conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-5-later-absolute",
+ "test-ref": "conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-5-control; conformance:cases/13.18.35-LINE/2014-SR-13_18_35_2-5-later-absolute",
  "notes": "§2014:13.18.35.2 SR5. In an unpaged report every LINE clause shall be relative: an absolute operand in a later clause is refused (placed case, message pinned) and the all-relative control runs."
 }
