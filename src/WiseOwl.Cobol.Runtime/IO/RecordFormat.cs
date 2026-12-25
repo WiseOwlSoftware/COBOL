@@ -172,6 +172,11 @@ public sealed class RecordFormat
     /// <summary>The entry argument of <see cref="EntryToWrite"/> that asks for the SELECT WHEN selection (the statement names no record description entry).</summary>
     public const int BySelectWhen = -1;
 
+    /// <summary>The entry the as-if WRITE of a SORT or MERGE uses for a file with several entries where SELECT WHEN has no effect on that WRITE
+    /// (§2023:14.9.40.4 GR15 b, §2023:14.9.24.4 GR12 b; §2023:13.18.51.4 GR2): the entry the conditions choose for the fill of the same record
+    /// (§2023:14.9.40.4 GR16 b, §2023:14.9.24.4 GR13 b), and the first entry for a record no condition is true of, which is written all the same.</summary>
+    public const int SelectedElseFirst = -2;
+
     /// <summary>The CODE-SET conversion of alphanumeric characters this file applies item by item, or null.</summary>
     private readonly CodeSetConversion? _codeSet;
 
@@ -320,8 +325,8 @@ public sealed class RecordFormat
 
     /// <summary>Whether the record description entry SELECTED for <paramref name="internalImage"/> is described as national — the fill a short
     /// record of a SORT or MERGE transfer takes (ISO §2023:14.9.40.4 GR7 b, GR16 b; §2023:14.9.24.4 GR2 b, GR13 b: "the rules of the SELECT WHEN
-    /// clause are applied to the record to select its description"). False when none is selected: that record is refused by the statement
-    /// that writes it, with I-O status 45.</summary>
+    /// clause are applied to the record to select its description"). False when none is selected: the rule's
+    /// last arm, "Otherwise", fills with alphanumeric spaces.</summary>
     public bool SelectedIsNational(string internalImage)
     {
         int index = ByStatement ? throw StatementEntryRequired() : Selects ? Select!(internalImage) : 0;
@@ -371,16 +376,17 @@ public sealed class RecordFormat
     /// <summary>The plan of the record description entry a record about to be written is translated by (ISO §2023:13.18.24.4 GR2), or null when the SELECT WHEN
     /// clauses select none (§2023:13.18.51.4 GR3, GR4). It evaluates their conditions.</summary>
     /// <param name="namedEntry">The index of the record description entry the statement names (a record-name-1 WRITE or REWRITE of 2014 and after,
-    /// whose SELECT WHEN clauses "have no effect", §2023:13.18.51.4 GR2), or <see cref="BySelectWhen"/>.</param>
+    /// whose SELECT WHEN clauses "have no effect", §2023:13.18.51.4 GR2), <see cref="BySelectWhen"/> or <see cref="SelectedElseFirst"/>.</param>
     /// <param name="operandEntry">The key of the FROM operand's entry the statement names, for a file with no record description entry
     /// (<see cref="ByStatementOperand"/>).</param>
     internal RecordPlan? EntryToWrite(string internalImage, int namedEntry = BySelectWhen, string? operandEntry = null)
     {
         if (ByStatement) return OperandPlan(operandEntry);
-        if (namedEntry != BySelectWhen) return _plans[namedEntry];
+        if (namedEntry >= 0) return _plans[namedEntry];
         if (!Selects) return _plans[0];
         int index = Select!(internalImage);
-        return index >= 0 && index < _plans.Length ? _plans[index] : null;
+        if (index >= 0 && index < _plans.Length) return _plans[index];
+        return namedEntry == SelectedElseFirst ? _plans[0] : null;
     }
 
     /// <summary>The occurrences a record about to be written has in the OCCURS DEPENDING ON table of <paramref name="plan"/> whose data item is outside the entry: "the
