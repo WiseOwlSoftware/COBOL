@@ -270,10 +270,11 @@ WRITE STATUS 48
 ## Proven by
 
 <!-- generated:proven-by -->
-51 conformance-suite test(s) name a rule of this entry in their header:
+52 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1`
 - `conformance-suite/cases/13.16.32@2002-LINAGE-CLAUSE/2002-SR-13_16_32_2-1-ok`
+- `conformance-suite/cases/13.18.34-LINAGE/linage-footing-one-above-page`
 - `conformance-suite/cases/13.18.34-LINAGE/linage-footing-operand-not-unsigned-integer`
 - `conformance-suite/cases/13.18.34-LINAGE/linage-footing-operand-not-unsigned-integer-control`
 - `conformance-suite/cases/13.18.34-LINAGE/pb524-linage-footing-beyond-page`
