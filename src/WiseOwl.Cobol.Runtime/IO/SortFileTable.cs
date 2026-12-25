@@ -30,6 +30,9 @@ internal sealed class SortStore(SortMemory memory)
     /// <summary>The image of the most recently RETURNed record, at its own length — empty before the first and at end.</summary>
     public string LastReturnedImage = "";
     public int LastReturnedLength;
+
+    /// <summary>The USING or GIVING file whose as-if OPEN the SORT made last (<see cref="CobolSort.TransferOpened"/>), or null.</summary>
+    public string? OpenTransferFile;
     /// <summary>The extent table of the most recently RETURNed record — null when it carries none.</summary>
     public RecordExtents? LastReturnedExtents;
     /// <summary>The managed-slot values of the most recently RETURNed record (<see cref="StoredFrame.Carried"/>) — null
