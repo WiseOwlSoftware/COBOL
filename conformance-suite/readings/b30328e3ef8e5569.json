@@ -24,5 +24,4 @@
   {"test": "rewrite-file-from-index-data-item-control", "test-digest": "06fad1633f84dd61", "shows": [], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-numeric-literal", "test-digest": "d1b1f0d34cdc5124", "shows": ["literal-class"], "how": "read", "reader": "opus"},
   {"test": "rewrite-file-from-numeric-literal-control", "test-digest": "47f76582d7799040", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
-  {"test": "rewrite_from_boolean_and_national", "test-digest": "79e04760ddf2f53b", "shows": ["boolean", "national"], "how": "read", "reader": "opus"},
   {"test": "w-file-without-from", "test-digest": "7cc5df75d5f1e72a", "shows": ["from"], "how": "read", "reader": "opus"}]}

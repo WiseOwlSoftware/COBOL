@@ -7,7 +7,6 @@
   {"id": "locale-exception", "text": "the locale and the exception objects", "observable": "yes", "restricts": "no"},
   {"id": "capacity-size", "text": "the capacity of a table, the size and the content of an item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_39_4-10", "test-digest": "93e5ac4f2dd5e28d", "shows": ["object-pointer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-14_9_39_4-20", "test-digest": "b7c48272c9f03563", "shows": ["object-pointer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-14_9_39_4-26", "test-digest": "c4506c95df1a7dbe", "shows": ["locale-exception"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-28", "test-digest": "f2724419a8f17265", "shows": ["locale-exception"], "how": "read", "reader": "opus"},
