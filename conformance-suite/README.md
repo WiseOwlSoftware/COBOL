@@ -150,6 +150,11 @@ the tests pin.
   end. The generator refuses a test that does not. A test whose expected result depends on a form feed at the end of a page states
   `A.1-159-page` too, which no check finds (design §3.1). Where LINE-COUNTER, PAGE-COUNTER or a USE BEFORE REPORTING procedure
   shows the rule, use that and read no file.
+- **A printed file read back.** What an advance leaves in a file is the implementor's too, so a test that reads a file with a LINAGE
+  clause, or one written with the ADVANCING phrase, under a second file description entry, or names it in `output-file`, states
+  `A.3-37-line` in `requires`: an advance of n lines is n line ends in the file. With ADVANCING PAGE and no LINAGE clause it states
+  `A.3-37-page` too: a page advance is a form feed. The generator refuses a test that does not, and `requires.py --apply` writes the
+  names (design §3.1). Where LINAGE-COUNTER or the END-OF-PAGE phrase shows the rule, use that and read no file.
 - **A second compiler's verdict.** A test that accepts at a held edition and names a row of that
   edition's catalog is in the second compiler's population (`harness/measurements.py`); at an edition of
   `measurements.WHOLE_POPULATION` (2002, 2023) the population is every test accepted or flagged there, a catalog row or not, so a 1985

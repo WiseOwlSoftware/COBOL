@@ -66,6 +66,8 @@
     "A.3-35": "docs/CONFORMANCE.md §2, DOC-A.3-35: Claimed",
     "A.3-36": "docs/CONFORMANCE.md §2, DOC-A.3-36: Claimed",
     "A.3-37": "docs/CONFORMANCE.md §2, DOC-A.3-37: Claimed",
+    "A.3-37-line": "docs/CONFORMANCE.md §2, DOC-A.3-37, and §7, DOC-A.1-146 (c′); measured at every --std: an advance of n lines is n line ends (LF, or the host's newline in a file with a LINAGE clause), the margins of a logical page are empty lines, and a program reads the file byte by byte as a sequential file",
+    "A.3-37-page": "docs/CONFORMANCE.md §7, DOC-A.1-130; measured at every --std: ADVANCING PAGE of a file with no LINAGE clause writes X\"0C\"",
     "A.3-38": "docs/CONFORMANCE.md §2, DOC-A.3-38: Claimed",
     "A.3-39": "docs/CONFORMANCE.md §2, DOC-A.3-39: Claimed",
     "A.3-40": "docs/CONFORMANCE.md §2, DOC-A.3-40: Claimed (2002 and later)",

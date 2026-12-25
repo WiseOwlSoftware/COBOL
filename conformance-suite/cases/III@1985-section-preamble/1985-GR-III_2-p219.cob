@@ -2,14 +2,14 @@
       *> id: 1985-GR-III_2-p219
       *> rules: [1985-GR-III.2-p219]
       *> accept: [85]
-      *> requires: [A.3-37]
+      *> requires: [A.3-37, A.3-37-line, A.3-37-page]
       *> source-format: fixed
       *>---
       *> §1985:III.2 p219 ((section preamble)). A self-checking output
       *> test: "A device dependent concept defined by the implementor".
-      *> WiseOwl COBOL defines the physical page of a sequential file
-      *> by the determination docs/conformance/7/DOC-A.1-130.md: a page
-      *> boundary is a form feed, and WRITE ... AFTER ADVANCING PAGE
+      *> A.3-37-page in requires says that a page advance leaves a form
+      *> feed in the file (WiseOwl COBOL: docs/conformance,
+      *> DOC-A.1-130). WRITE ... AFTER ADVANCING PAGE
       *> presents its record on the next physical page
       *> (§1985:VII.4.7.4 GR16h), after one. The program reads its file
       *> back one byte per record (DOC-A.1-146) and prints PASS only

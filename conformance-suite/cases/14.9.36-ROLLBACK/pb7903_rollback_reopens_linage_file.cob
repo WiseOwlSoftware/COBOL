@@ -2,7 +2,7 @@
 *> id: pb7903_rollback_reopens_linage_file
 *> rules: [GR-14.9.36.4-3, GR-13.18.34.4-7, GR-14.9.51.4-26]
 *> accept: {from: 2023}
-*> requires: [A.3-6, A.3-37, A.4.3, A.4.11]
+*> requires: [A.3-6, A.3-37, A.3-37-line, A.4.3, A.4.11]
 *> source-format: free
 *>---
 *> kb/Work PB7903 - a file with a LINAGE clause, open OUTPUT at the COMMIT and closed after it. ISO 14.9.36.4 GR3 restores the
