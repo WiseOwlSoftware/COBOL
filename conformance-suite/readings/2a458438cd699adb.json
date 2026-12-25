@@ -1,7 +1,12 @@
 {"rule-digest": "2a458438cd699adb",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "programs", "text": "OFF disables propagation for the programs that follow", "observable": "yes", "restricts": "no"},
+  {"id": "functions", "text": "and for the functions that follow", "observable": "yes", "restricts": "no"},
+  {"id": "methods", "text": "and for the methods that follow", "observable": "yes", "restricts": "no"},
+  {"id": "until-on", "text": "until a directive with ON", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-7_3_18_3-1-2", "test-digest": "b6bbb5b7a5a028a0", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-7_3_18_3-1-2", "test-digest": "b6bbb5b7a5a028a0", "shows": ["programs", "until-on"], "how": "read", "reader": "opus"},
   {"test": "GR-7_3_21_4-3", "test-digest": "44520b522ddeb9f7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "propagate_off_for_a_function", "test-digest": "58b1e62844319726", "shows": ["functions"], "how": "read", "reader": "opus"},
+  {"test": "propagate_off_for_a_method", "test-digest": "5d20bb8208ff9f70", "shows": ["methods"], "how": "read", "reader": "opus"},
   {"test": "w73d2_pb1119_propagate_on", "test-digest": "c7d2f83f9e40100c", "shows": [], "how": "read", "reader": "opus"}]}

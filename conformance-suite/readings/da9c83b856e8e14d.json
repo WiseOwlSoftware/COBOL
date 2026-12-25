@@ -1,5 +1,11 @@
 {"rule-digest": "da9c83b856e8e14d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "shall", "text": "a name that is not unique and is not qualified enough is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "qualified", "text": "a name made unique by qualification is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "not-all", "text": "not every name of the hierarchy needs to be written", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_1_1_2-1", "test-digest": "8fdfd1d928b5b24e", "shows": ["shall"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_1_1_2-1-control", "test-digest": "8722077ea2df7b5c", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_2_2_1-2", "test-digest": "f48d3e5ce7d30367", "shows": ["qualified", "not-all"], "how": "read", "reader": "opus"},
+  {"test": "SR-8_4_2_2_1-4", "test-digest": "97b8b07beee59b86", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["qualified", "not-all"], "how": "read", "reader": "opus"}]}

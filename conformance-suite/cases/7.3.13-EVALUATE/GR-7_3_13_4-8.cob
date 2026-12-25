@@ -4,6 +4,9 @@
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---
+      *> The condition of the third WHEN phrase is true too, but "all
+      *> lines of text-1 associated with other WHEN phrases" are omitted
+      *> once a WHEN phrase is true.
       *> §2023:7.3.13.4 GR8 (EVALUATE directive). An output test: the
       *> program must translate and run at 2023 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -18,6 +21,8 @@
            DISPLAY "ONE"
        >>WHEN LEVEL-VAR = 2
            DISPLAY "TWO"
+       >>WHEN LEVEL-VAR > 1
+           DISPLAY "LATER"
        >>WHEN OTHER
            DISPLAY "OTHER"
        >>END-EVALUATE

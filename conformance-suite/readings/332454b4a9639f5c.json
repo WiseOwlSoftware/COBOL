@@ -1,6 +1,11 @@
 {"rule-digest": "332454b4a9639f5c",
  "parts": [
   {"id": "unary-first", "text": "unary plus and minus are executed before exponentiation", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "exponentiation is executed before multiplication and division, and these before addition and subtraction", "observable": "yes", "restricts": "no"}],
+  {"id": "power-product", "text": "exponentiation is executed before multiplication", "observable": "yes", "restricts": "no"},
+  {"id": "power-division", "text": "exponentiation is executed before division", "observable": "yes", "restricts": "no"},
+  {"id": "product-sum", "text": "multiplication is executed before addition and subtraction", "observable": "yes", "restricts": "no"},
+  {"id": "division-sum", "text": "division is executed before addition and subtraction", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["unary-first", "others"], "how": "read", "reader": "opus"}]}
+  {"test": "basic_characters_in_the_syntax", "test-digest": "89e0d02c63bd261a", "shows": ["product-sum", "division-sum"], "how": "read", "reader": "opus"},
+  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["unary-first", "power-product", "product-sum"], "how": "read", "reader": "opus"},
+  {"test": "pb2017_arithmetic_operator_spacing", "test-digest": "9d45c9ae5fdfc511", "shows": ["power-division", "product-sum"], "how": "read", "reader": "opus"}]}

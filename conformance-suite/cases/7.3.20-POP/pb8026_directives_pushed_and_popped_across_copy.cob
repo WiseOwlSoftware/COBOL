@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb8026_directives_pushed_and_popped_across_copy
-      *> rules: [GR-7.3.4-3, GR-7.3.20.4-3]
+      *> rules: [GR-7.3.4-3, GR-7.3.20.4-3, GR-7.3.22.4-2]
       *> accept: {from: 2023}
       *> files: [PB8026L.cpy, PB8026M.cpy]
       *> requires: [A.3-46, A.4.12]

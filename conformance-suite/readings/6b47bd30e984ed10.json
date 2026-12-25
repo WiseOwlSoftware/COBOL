@@ -5,12 +5,13 @@
   {"id": "multiply", "text": "* Multiplication", "observable": "yes", "restricts": "no"},
   {"id": "divide", "text": "/ Division", "observable": "yes", "restricts": "no"},
   {"id": "exponent", "text": "** Exponentiation", "observable": "yes", "restricts": "no"},
-  {"id": "unary", "text": "unary + and -: the effect of multiplication by +1 and by -1", "observable": "yes", "restricts": "no"}],
+  {"id": "unary-plus", "text": "unary +: the effect of multiplication by the numeric literal +1", "observable": "yes", "restricts": "no"},
+  {"id": "unary-minus", "text": "unary -: the effect of multiplication by the numeric literal -1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_7_1-T1_1", "test-digest": "4756af9a85f68937", "shows": ["add"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_7_1-T1_2", "test-digest": "af01e68eee9d575d", "shows": ["subtract"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_7_1-T1_3", "test-digest": "47e9954e753dd451", "shows": ["multiply"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_7_1-T1_4", "test-digest": "83471acee6fff424", "shows": ["divide"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_7_1-T1_5", "test-digest": "c3b6eefb9cbb0afa", "shows": ["exponent"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_7_1-T2_1", "test-digest": "fe68ff35d2aa5b74", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-8_7_1-T2_2", "test-digest": "a7b09b537bf36033", "shows": ["unary"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-8_7_1-T2_1", "test-digest": "fe68ff35d2aa5b74", "shows": ["unary-plus"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_7_1-T2_2", "test-digest": "a7b09b537bf36033", "shows": ["unary-minus"], "how": "read", "reader": "opus"}]}

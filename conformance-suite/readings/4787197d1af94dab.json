@@ -14,4 +14,8 @@
   {"test": "2002-SR-7_1-p2-falsepath-directive-flagged", "test-digest": "d3f6ac19963debd4", "shows": ["directives"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-7_1-p2-falsepath-indicator-control", "test-digest": "5e59c4a31ce7b4a3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "2002-SR-7_1-p2-falsepath-indicator-flagged", "test-digest": "3decfddc0b189cf7", "shows": ["indicators"], "how": "read", "reader": "opus"},
-  {"test": "2002-SR-7_1-p2-falsepath-literal-flagged", "test-digest": "7d8de1e6b271b0d7", "shows": ["literals"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-7_1-p2-falsepath-literal-flagged", "test-digest": "7d8de1e6b271b0d7", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "false-path-boolean-literal-with-a-two", "test-digest": "d17c8144e524240d", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "false-path-continuation-with-the-other-symbol", "test-digest": "e74bf7decebfb691", "shows": ["indicators"], "how": "read", "reader": "opus"},
+  {"test": "false-path-national-literal-not-closed", "test-digest": "8c8866ab4fb374bf", "shows": ["literals"], "how": "read", "reader": "opus"},
+  {"test": "false_path_literals_of_each_class", "test-digest": "94e5aa7ff1d5f8ac", "shows": [], "how": "read", "reader": "opus"}]}

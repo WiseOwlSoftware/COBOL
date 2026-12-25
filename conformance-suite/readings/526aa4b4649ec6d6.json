@@ -1,5 +1,6 @@
 {"rule-digest": "526aa4b4649ec6d6",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "cobol", "text": "COBOL", "observable": "yes", "restricts": "no"},
+  {"id": "name", "text": "call-convention-name-1", "observable": "implementor", "restricts": "no", "clause": "§2023:7.3.9.3", "quote": "in a manner defined by the implementor"}],
  "pairs": [
-  {"test": "pb794_directive_operands", "test-digest": "6b184187268484de", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c4-7"}]}
+  {"test": "pb794_directive_operands", "test-digest": "6b184187268484de", "shows": ["cobol"], "how": "read", "reader": "opus"}]}

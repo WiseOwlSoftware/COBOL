@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: basic_characters_in_the_syntax
-*> rules: [GR-8.1.1-p3, GR-8.1.2-p7, GR-8.1.3.2-1]
+*> rules: [GR-8.1.1-p3, GR-8.1.2-p7, GR-8.1.3.2-1, GR-8.8.1.2-2]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

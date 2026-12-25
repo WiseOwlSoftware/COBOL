@@ -1,9 +1,11 @@
 {"rule-digest": "c2824f24b50ac769",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "implied", "text": "OFF implied (no directive): less than 86,400", "observable": "yes", "restricts": "no"},
+  {"id": "specified", "text": "OFF specified: less than 86,400", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_fdt_argument3_time_form", "test-digest": "9153938fcc5c30c5", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1_formatted_time_seconds_range_ec", "test-digest": "77727f897e34a07f", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "a3530eac3c278a61", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb1379_time_form_floor_sdidi_carrier", "test-digest": "4b7e797ade8893fd", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb65_leap_second_off", "test-digest": "dffe7953f954c686", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-GR-7_3_15_3-5", "test-digest": "683f98055aa2c5d9", "shows": ["specified"], "how": "read", "reader": "opus"},
+  {"test": "l1_fdt_argument3_time_form", "test-digest": "9153938fcc5c30c5", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "l1_formatted_time_seconds_range_ec", "test-digest": "77727f897e34a07f", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "pb1379_time_form_floor_float_carriers_off", "test-digest": "a3530eac3c278a61", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "pb1379_time_form_floor_sdidi_carrier", "test-digest": "4b7e797ade8893fd", "shows": ["implied"], "how": "read", "reader": "opus"},
+  {"test": "pb65_leap_second_off", "test-digest": "dffe7953f954c686", "shows": [], "how": "read", "reader": "opus"}]}

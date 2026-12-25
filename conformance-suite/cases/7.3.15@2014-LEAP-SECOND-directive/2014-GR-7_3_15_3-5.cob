@@ -1,17 +1,24 @@
       *>--- conformance-case
       *> id: 2014-GR-7_3_15_3-5
-      *> rules: [2014-GR-7.3.15.3-5, 2014-RV-15.85.3-1,
+      *> rules: [GR-7.3.17.4-5, 2014-GR-7.3.15.3-5, 2014-RV-15.85.3-1,
       *>    2014-GR-7.1-T1.12]
-      *> accept: [2014]
-      *> requires: [A.4.12]
+      *> accept: {from: 2014}
+      *> requires: [A.3-46, A.4.12]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:7.3.15.3 GR5 (LEAP-SECOND directive). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r9 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:7.3.15.3 GR5 (§2023:7.3.17.4 GR5): "When OFF is specified
+      *> or implied, a standard numeric time form value shall be greater
+      *> than or equal to zero and less than 86,400." S4L5B follows a
+      *> written OFF, and before it S4L5 follows one with ON.
+      *> In S4L5B FORMATTED-TIME gives 235959 for 86399; for 86400 the
+      *> argument is incorrect: EC-ARGUMENT-FUNCTION, whose checking is
+      *> on, exists and the declarative shows CAUGHT.
+      *> TEST-FORMATTED-DATETIME gives 0 for a valid time and the
+      *> position of the first wrong character for another: 5 for 235960,
+      *> whose seconds are not "less than 60" (GR7). In S4L5, under ON,
+      *> both 86400 and 235960 are valid (GR4, GR6).
+      *> Fails if a written OFF does not end the effect of the ON before
+      *> it, or if ON keeps the bound of OFF.
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
        >>LEAP-SECOND ON
        IDENTIFICATION DIVISION.
@@ -20,13 +27,15 @@
        WORKING-STORAGE SECTION.
        01 R PIC X(6).
        01 T PIC 9.
+       01 E PIC X.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE FUNCTION FORMATTED-TIME("hhmmss" 86400) TO R.
            DISPLAY "ON 86400 " R.
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME
                ("hhmmss" "235960").
-           DISPLAY "ON 235960 " T.
+           MOVE T TO E.
+           DISPLAY "ON 235960 " E.
            CALL "S4L5B".
            STOP RUN.
        END PROGRAM S4L5.
@@ -37,6 +46,7 @@
        WORKING-STORAGE SECTION.
        01 R PIC X(6).
        01 T PIC 9.
+       01 E PIC X.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -53,9 +63,11 @@
            MOVE FUNCTION FORMATTED-TIME("hhmmss" 86400) TO R.
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME
                ("hhmmss" "235959").
-           DISPLAY "OFF 235959 " T.
+           MOVE T TO E.
+           DISPLAY "OFF 235959 " E.
            COMPUTE T = FUNCTION TEST-FORMATTED-DATETIME
                ("hhmmss" "235960").
-           DISPLAY "OFF 235960 " T.
+           MOVE T TO E.
+           DISPLAY "OFF 235960 " E.
            GOBACK.
        END PROGRAM S4L5B.

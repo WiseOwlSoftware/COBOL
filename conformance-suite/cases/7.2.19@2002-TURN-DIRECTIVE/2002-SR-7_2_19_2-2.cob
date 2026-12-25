@@ -4,6 +4,11 @@
       *> accept: [2002, 2014]
       *> source-format: fixed
       *>---
+      *> §2002:7.2.19.2 SR2 (§2014:7.3.20.2): "There shall be no
+      *> verification that a user-defined exception-name or a file-name
+      *> specified in a TURN directive is actually used within the range
+      *> of the TURN directive." Nothing uses EC-USER-NOT-USED, and no
+      *> statement names UNUSED-FILE.
       *> §2002:7.2.19.2 SR2 (TURN directive). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the
       *> lines its .out holds, the outcome the rule requires. Placed
@@ -29,6 +34,7 @@
        01  WS-ED  PIC ZZ9.
        PROCEDURE DIVISION.
        >>TURN EC-I-O UNUSED-FILE CHECKING ON
+       >>TURN EC-USER-NOT-USED CHECKING ON
        >>TURN EC-SIZE CHECKING ON
            ADD 7 TO WS-NUM
            MOVE WS-NUM TO WS-ED
