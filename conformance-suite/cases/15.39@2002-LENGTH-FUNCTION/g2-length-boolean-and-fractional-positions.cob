@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2-length-boolean-and-fractional-positions
       *> rules: [2002-RV-15.39.3-1, 2002-RV-15.39.3-6,
-      *>    2014-RV-15.46.3-1, 2014-RV-15.46.3-9]
-      *> accept: [2002, 2014]
+      *>    2014-RV-15.46.3-1, 2014-RV-15.46.3-9,
+      *>    RV-15.50.4-1, RV-15.50.4-9]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:15.39.3 RV1 - "If argument-1 is a bit group item, an

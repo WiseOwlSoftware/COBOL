@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2-byte-length-argument-kinds
       *> rules: [2002-AR-15.12.2-1, 2002-RV-15.12.3-1,
-      *>    2002-RV-15.12.3-3, 2002-RV-15.12.3-4]
+      *>    2002-RV-15.12.3-3, 2002-RV-15.12.3-4, 2002-RV-15.5-T22.7]
       *> accept: [2002]
       *> requires: [A.3-22, communication-facility-removed-2014]
       *> source-format: fixed
