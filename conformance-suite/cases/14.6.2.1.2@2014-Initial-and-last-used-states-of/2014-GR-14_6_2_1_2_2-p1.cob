@@ -1,15 +1,17 @@
       *>--- conformance-case
       *> id: 2014-GR-14_6_2_1_2_2-p1
-      *> rules: [2014-GR-14.6.2.1.2.2-p1]
-      *> accept: [2014]
+      *> rules: [2014-GR-14.6.2.1.2.2-p1, 2002-GR-14.5.2.1.2.2-p1,
+      *>    GR-14.6.2.3.3-p1]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.6.2.1.2.2 p1 (Initial and last-used states of data).
-      *> An output test: the program must translate and run at 2014 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from written and run by inventory-2014 r32 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.6.2.1.2.2 (§2002:14.5.2.1.2.2 and §2023:14.6.2.3.3
+      *> likewise): "External data is always in the last-used state
+      *> except when the run unit is activated." XII is an initial
+      *> program: its internal item Y has its initial value at each
+      *> call, and the external item X the value that the last program
+      *> left. Fails if the activation of an initial program puts its
+      *> external records in the initial state too.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. XIM.
        DATA DIVISION.

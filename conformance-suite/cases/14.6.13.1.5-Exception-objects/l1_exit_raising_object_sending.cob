@@ -2,7 +2,9 @@
       *> id: l1_exit_raising_object_sending
       *> rules: [GR-14.6.13.1.5-1, SR-14.9.14.3-4,
       *>    2014-GR-14.2.3-12, 2014-GR-14.6.12.1.4-1,
-      *>    2014-SR-14.9.13.2-4, 2002-GR-14.5.12.1.4-1]
+      *>    2014-SR-14.9.13.2-4, 2002-GR-14.5.12.1.4-1,
+      *>    GR-14.6.13.1.5-2, 2014-GR-14.6.12.1.4-2,
+      *>    2002-GR-14.5.12.1.4-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -33,6 +35,10 @@
       *> L1EXT03 passes the object of W-M to L1SUB03, which raises it,
       *> and the declarative compares EXCEPTION-OBJECT with W-M:
       *> THE SAME OBJECT.
+      *> §2023:14.6.13.1.5 item 2: "The last exception status is set to
+      *> indicate that an exception object has been raised." The first
+      *> line of the declarative shows it. It is spaces if RAISE alone
+      *> sets the status, not the RAISING phrase of EXIT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. L1EXT03.
        ENVIRONMENT DIVISION.
@@ -48,6 +54,7 @@
        ERR-SEC SECTION.
            USE AFTER EXCEPTION OBJECT CL1ERR.
        ERR-P.
+           DISPLAY "[" FUNCTION EXCEPTION-STATUS "]".
            DISPLAY "HANDLED".
            SET U TO EXCEPTION-OBJECT.
            IF U NOT = NULL DISPLAY "OBJECT-SENT" END-IF.

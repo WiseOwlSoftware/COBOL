@@ -8,7 +8,9 @@
       *> source-format: fixed
       *>---
       *> §2023:14.9.4.3 SR24: OMITTED is written for a formal parameter
-      *> with the OPTIONAL phrase only. L-B has none.
+      *> with the OPTIONAL phrase only. L-B has none; L-A before it and
+      *> L-C after it have one. Fails if OPTIONAL is taken to hold for
+      *> the data-names that follow it, as BY VALUE does.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14OMIT.
        DATA DIVISION.
@@ -25,7 +27,7 @@
        01 L-A PIC 9(4).
        01 L-B PIC 9(4).
        01 L-C PIC 9(4).
-       PROCEDURE DIVISION USING L-A L-B OPTIONAL L-C.
+       PROCEDURE DIVISION USING OPTIONAL L-A L-B OPTIONAL L-C.
        P1.
            IF L-C IS OMITTED DISPLAY "C-OMITTED" END-IF
            GOBACK.
