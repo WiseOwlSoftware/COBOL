@@ -1,10 +1,20 @@
       *>--- conformance-case
       *> id: pb5785_read_into_record_clause_larger
-      *> rules: [GR-13.18.43.4-6, GR-14.9.30.4-14, GR-9.1.13.2-3,
+      *> rules: [GR-13.18.43.4-6, GR-9.1.13.2-3,
       *>    1985-GR-VII.3.8.4-3]
-      *> accept: {from: 85}
+      *> accept: [85, 2002, 2014]
       *> source-format: fixed
+      *> portable: unverified
       *>---
+      *> NOT PORTABLE: READ truncates a record longer than "the maximum
+      *> size specified by the record description entries", and "The
+      *> standard is ambiguous as to when and under what circumstances
+      *> an I-O status 04 is returned" (§2002:H.2 item 3, §2014:G.2
+      *> item 1). The 1985 rule has the same words (§1985:VII.4.4.4
+      *> GR13). The output is that of the reading in which the sizes
+      *> of the RECORD clause decide. At 2023 the test is
+      *> pb5785_read_into_record_clause_larger_2023
+      *> (§2023:9.1.13.2 GR3).
       *> READ ... INTO where the RECORD clause sizes the record LARGER than the only record description.
       *> §1985:VII.3.8.3 SR1 ("No record description entry for the file may specify a number of character
       *>   positions greater than integer-1") and §2023:13.18.43.3 SR3 ("No record description entry for the

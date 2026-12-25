@@ -10,8 +10,12 @@
       *> file-name-1, the portion of the record area that is to the
       *> right of the last valid character read is padded with
       *> trailing spaces."
-      *> The record description entry of L has five characters, the
-      *> line two. The record area holds asterisks before the READ.
+      *> The record description entry of L has five characters and
+      *> there is no RECORD clause, so five is the minimum and the
+      *> maximum size of the file too. The WRITE statement transfers
+      *> two characters: "any spaces to the right of the rightmost
+      *> non-space character are not transferred" (§2023:14.9.51.4
+      *> GR21). The record area holds asterisks before the READ.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDLSPAD.
        ENVIRONMENT DIVISION.
@@ -21,16 +25,12 @@
                ORGANIZATION IS LINE SEQUENTIAL.
        DATA DIVISION.
        FILE SECTION.
-       FD L RECORD IS VARYING IN SIZE FROM 1 TO 5 CHARACTERS
-           DEPENDING ON LEN.
+       FD L.
        01 L-R PIC X(5).
-       WORKING-STORAGE SECTION.
-       01 LEN PIC 9.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT L
-           MOVE 2 TO LEN
-           MOVE "ABCDE" TO L-R
+           MOVE "AB" TO L-R
            WRITE L-R
            CLOSE L
            OPEN INPUT L
