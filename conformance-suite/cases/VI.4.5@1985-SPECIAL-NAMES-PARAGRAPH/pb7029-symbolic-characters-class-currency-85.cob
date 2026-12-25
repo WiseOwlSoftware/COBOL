@@ -25,6 +25,8 @@
       *> - SC-Y SC-Z are ordinals 2 and 3 of AB, "Y" and "Z", the characters named by the literals of AB,
       *>   and SC-P SC-Q, written in the reverse order 3 1, are "Z" and "X": pairing by position gives
       *>   "[YZ]" and "[ZX]".
+      *> - SC-M IS 3 SC-N IS 1 are two groups of one clause: "Z" and "X" of AB, "[GROUPS]". A compiler
+      *>   that starts again with the first integer for the second group gives SC-N "Z".
       *> - W3 holds SC-1 and SC-2, both of class LOW-ORD (ordinals 1 THRU 2): "ORD-CLASS-OK".
       *> - "A" and "C" are the end characters of the class ENDS ("A" THRU "C"): "ENDS-OK".
       *> - the currency symbol "#" of PIC #99 shows before the digits: 5 edits to "#05".
@@ -37,6 +39,7 @@
            SYMBOLIC CHARACTERS SC-1 SC-2 ARE 1 2
            SYMBOLIC CHARACTERS SC-Y SC-Z IS 2 3 IN AB
            SYMBOLIC CHARACTERS SC-P SC-Q ARE 3 1 IN AB
+           SYMBOLIC CHARACTERS SC-M IS 3 SC-N IS 1 IN AB
            CLASS LOW-ORD IS 1 THRU 2
            CLASS ENDS IS "A" THRU "C"
            CURRENCY SIGN IS "#".
@@ -72,6 +75,12 @@
                DISPLAY "[ZX]"
            ELSE
                DISPLAY "[ZX] BAD".
+           MOVE SC-M TO W1.
+           MOVE SC-N TO W2.
+           IF W1 = "Z" AND W2 = "X"
+               DISPLAY "[GROUPS]"
+           ELSE
+               DISPLAY "[GROUPS] BAD".
            MOVE "AC" TO W3.
            IF W3 IS ENDS
                DISPLAY "ENDS-OK"

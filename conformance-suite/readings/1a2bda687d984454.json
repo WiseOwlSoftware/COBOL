@@ -6,7 +6,8 @@
   {"id": "b-to-footing", "text": "b) If the current report group is a body group, integer-1 shall lie between the FIRST DETAIL integer and the FOOTING integer, inclusive: not above FOOTING", "observable": "yes", "restricts": "yes"},
   {"id": "c", "text": "c) If the current report group is a page footing, integer-1 shall be greater than the minimum last line number of the report group.", "observable": "yes", "restricts": "yes"},
   {"id": "b-equal", "text": "an integer-1 equal to FIRST DETAIL or to FOOTING is accepted (inclusive)", "observable": "yes", "restricts": "no"},
-  {"id": "last-of-several", "text": "a), c) the last line of a group of several lines is the bound", "observable": "yes", "restricts": "yes"}],
+  {"id": "last-of-several", "text": "a), c) the last line of a group of several lines is the bound", "observable": "yes", "restricts": "yes"},
+  {"id": "b-control-footing", "text": "b) the rule holds for a body group that is no detail: a control footing with integer-1 above FOOTING is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_37_3-6", "test-digest": "0ca8cb50218aedfe", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-next-group-body-absolute-range", "test-digest": "380dba9d1bd802cd", "shows": ["b-to-footing"], "how": "read", "reader": "opus"},
@@ -22,4 +23,6 @@
   {"test": "g85_f01_04", "test-digest": "92f0ffc49fd16e66", "shows": [], "how": "read", "reader": "opus"},
   {"test": "next-group-absolute-at-the-last-of-two-lines-footing", "test-digest": "b47b01843e2b1018", "shows": ["c", "last-of-several"], "how": "read", "reader": "opus"},
   {"test": "next-group-absolute-at-the-last-of-two-lines-heading", "test-digest": "d97fe99d8d2edc08", "shows": ["a-above-last-line", "last-of-several"], "how": "read", "reader": "opus"},
+  {"test": "next-group-past-footing-in-control-footing", "test-digest": "f8be64528c285a0b", "shows": ["b-to-footing", "b-control-footing"], "how": "read", "reader": "opus"},
+  {"test": "next-group-past-footing-in-control-footing-control", "test-digest": "5ed3599b4dad4312", "shows": ["b-equal"], "how": "read", "reader": "opus"},
   {"test": "next_group_absolute_after_a_group_of_two_lines", "test-digest": "0713b55459c9601e", "shows": [], "how": "read", "reader": "opus"}]}

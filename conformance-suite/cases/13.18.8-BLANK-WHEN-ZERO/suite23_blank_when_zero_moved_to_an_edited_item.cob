@@ -10,15 +10,18 @@
       *> of the sending data item is all spaces, the value of the
       *> sending data item is considered to be zero." B is all
       *> spaces after MOVE 0, and the numeric-edited E gets the
-      *> edited zero.
+      *> edited zero. The alphanumeric X is no such object: it gets
+      *> the characters of B, which are spaces.
       *> A compiler that moves the spaces as text prints spaces in
-      *> E, or fails on them.
+      *> E, or fails on them. One that takes B for zero whatever the
+      *> receiving item prints 000 in X.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S23BZE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  B PIC 9(3) BLANK WHEN ZERO.
        01  E PIC ZZ9.99.
+       01  X PIC X(3) VALUE "QQQ".
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE 0 TO B
@@ -27,4 +30,6 @@
            END-IF
            MOVE B TO E
            DISPLAY "[" E "]"
+           MOVE B TO X
+           DISPLAY "[" X "]"
            STOP RUN.

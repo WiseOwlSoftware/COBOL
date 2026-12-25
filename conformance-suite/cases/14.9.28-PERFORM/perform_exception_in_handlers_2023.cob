@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: perform_exception_in_handlers_2023
-*> rules: [GR-14.9.28.4-21, GR-14.9.28.4-17, FMT-14.9.28.2]
+*> rules: [GR-14.9.28.4-21, GR-14.9.28.4-17, FMT-14.9.28.2,
+*>    GR-14.9.28.4-16]
 *> accept: {from: 2023}
 *> requires: [A.3-46, A.4.12]
 *> source-format: free

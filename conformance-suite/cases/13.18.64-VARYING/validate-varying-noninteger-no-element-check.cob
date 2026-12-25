@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: validate-varying-noninteger-no-element-check
       *> rules: [GR-13.18.64.4-3, GR-13.18.64.4-6, 2014-GR-13.18.64.3-6,
-      *>    2014-GR-14.6.12.1.5-T14.135, 2014-FMT-13.16.1]
+      *>    2014-GR-14.6.12.1.5-T14.135, 2014-FMT-13.16.1,
+      *>    2002-FMT-13.16.62.1, 2014-FMT-13.18.64.1, FMT-13.18.64.2,
+      *>    2002-GR-14.5.12.1.5-T14.124, GR-14.6.13.1.6-T13.160]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12, A.4.14]
       *> source-format: fixed

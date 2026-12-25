@@ -1,18 +1,14 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_42_2-4-legal
-      *> rules: [2014-SR-13.18.42.2-4]
-      *> accept: [2014]
+      *> rules: [2014-SR-13.18.42.2-4, 2002-SR-13.16.40.2-4,
+      *>    SR-13.18.42.3-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.42.2 SR4 (PROPERTY clause). An output test: the
-      *> program must translate and run at 2014 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from written and run by inventory-2014 r42 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> §2014:13.18.42.2 SR4. The control: the same three classes,
-      *> the property of CC named M, are accepted, and the program
-      *> after the class runs.
+      *> §2014:13.18.42.2 SR4, §2002:13.16.40.2 SR4 and
+      *> §2023:13.18.42.3 SR4. The control of 2014-SR-13_18_42_2-4:
+      *> the same three classes, the property of CC named M, are
+      *> accepted, and the program after the classes runs.
        IDENTIFICATION DIVISION.
        CLASS-ID. CA INHERITS FROM BASE.
        ENVIRONMENT DIVISION.

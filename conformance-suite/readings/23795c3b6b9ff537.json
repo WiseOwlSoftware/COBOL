@@ -5,6 +5,4 @@
   {"id": "dynamic", "text": "48 in dynamic access when not open in i-o or output mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-9_1_12_6-8", "test-digest": "94ad132cb539d412", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"},
-  {"test": "g2_write_open_mode_48", "test-digest": "205ae09248463784", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"},
-  {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"},
-  {"test": "write_open_mode_48", "test-digest": "76ded6bc728eeefa", "shows": ["sequential", "random"], "how": "read", "reader": "opus"}]}
+  {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["sequential", "random", "dynamic"], "how": "read", "reader": "opus"}]}

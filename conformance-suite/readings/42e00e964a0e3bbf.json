@@ -1,5 +1,7 @@
 {"rule-digest": "42e00e964a0e3bbf",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "without-for", "text": "alphabet-name-2 of the form without FOR", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "code-set-is-second-alphabet-alphanumeric", "test-digest": "06578cc01e3bd08b", "shows": ["without-for"], "how": "read", "reader": "opus"},
   {"test": "code-set-national-phrase-names-alphanumeric-alphabet", "test-digest": "41f4a423f88ad0c2", "shows": ["rule"], "how": "read", "reader": "opus"}]}

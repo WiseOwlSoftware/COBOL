@@ -3,5 +3,4 @@
   {"id": "rest", "text": "the rule apart from the parts beside it", "observable": "yes", "restricts": "no"},
   {"id": "format-3-with-identifiers", "text": "format 3 with identifiers", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g85_bf16_01", "test-digest": "f74fa66786932b3b", "shows": ["rest"], "how": "read", "reader": "opus"},
   {"test": "inspect_formats_with_identifiers", "test-digest": "426882bf84a00c5e", "shows": ["rest", "format-3-with-identifiers"], "how": "read", "reader": "opus"}]}

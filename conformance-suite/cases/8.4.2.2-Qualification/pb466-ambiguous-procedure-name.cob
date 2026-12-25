@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb466-ambiguous-procedure-name
-      *> rules: [SR-8.4.2.2.1-6, 2014-SR-8.4.1.1-6]
-      *> flag: {kind: syntax, at: {from: 2014}}
+      *> rules: [SR-8.4.2.2.1-6, 2014-SR-8.4.1.1-6,
+      *>    1985-SR-IV.4.3.8.1-L2.1, 2002-SR-8.4.1.1.2-1]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: pb466-ambiguous-procedure-name-control
       *> source-format: fixed
       *>---
@@ -11,7 +12,8 @@
       *> S-REF holds no paragraph of the name on the marked line, and
       *> S-ONE and S-TWO each hold one, so rule 6 does not apply and
       *> the reference is ambiguous (§2023:8.4.2.2.3 SR1). The other
-      *> references are qualified.
+      *> references are qualified. §1985:IV.4.3.8.1 and §2002:8.4.1.1.2
+      *> SR1 ask for the qualifiers in the same words.
       *> A compiler that takes the first paragraph of the name fails.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB466AMA.

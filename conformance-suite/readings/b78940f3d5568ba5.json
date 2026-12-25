@@ -1,7 +1,9 @@
 {"rule-digest": "b78940f3d5568ba5",
  "parts": [
   {"id": "identifier-1", "text": "Identifier-1", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-2", "text": "identifier-2", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-2", "text": "identifier-2", "observable": "yes", "restricts": "yes"},
+  {"id": "later-identifier-2", "text": "format 1: an identifier-2 after the first is not of category numeric and the first is", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "multiply-alphanumeric-multiplier", "test-digest": "248a11fb8ac1ab9b", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "multiply-by-a-second-item-numeric-edited", "test-digest": "ad660f5c0c64ae1b", "shows": ["identifier-2", "later-identifier-2"], "how": "read", "reader": "opus"},
   {"test": "multiply-by-alphanumeric-item-giving", "test-digest": "e643908564833d2a", "shows": ["identifier-2"], "how": "read", "reader": "opus"}]}

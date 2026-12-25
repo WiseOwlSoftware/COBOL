@@ -2,9 +2,11 @@
  "parts": [
   {"id": "neither", "text": "an item that is neither the operand of a VALIDATE statement nor subordinate to it is refused", "observable": "yes", "restricts": "yes"},
   {"id": "operand", "text": "the operand of a VALIDATE statement is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "subordinate", "text": "an item subordinate to such an operand is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "subordinate", "text": "an item subordinate to such an operand is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-identifier", "text": "a later identifier-2 of the FOR phrase that is neither is refused, the first being right", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_60_2-3", "test-digest": "b09e8bed7e30be00", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_62_3-4", "test-digest": "0599a605b89653ec", "shows": ["subordinate"], "how": "read", "reader": "opus"},
   {"test": "c13d-vstat-operand-not-validated", "test-digest": "41a2906e1eb76eb2", "shows": ["neither"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["operand", "subordinate"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["operand", "subordinate"], "how": "read", "reader": "opus"},
+  {"test": "validate-status-second-operand-not-validated", "test-digest": "68cf352233f56252", "shows": ["neither", "later-identifier"], "how": "read", "reader": "opus"}]}

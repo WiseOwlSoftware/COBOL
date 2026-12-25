@@ -7,7 +7,7 @@
   {"test": "pb773_legal_file_control_entries_85", "test-digest": "8739cbb7688a5216", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-sort-file-in-two-entries", "test-digest": "c42e774719faf3e3", "shows": ["once"], "how": "read", "reader": "opus"},
   {"test": "r85-sort-file-in-two-entries-control", "test-digest": "cca4f0ba1c000949", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-sort-file-without-description", "test-digest": "c569b73041adac4c", "shows": ["described"], "how": "read", "reader": "opus"},
+  {"test": "r85-sort-file-without-description", "test-digest": "49d5f80ade945012", "shows": ["described"], "how": "read", "reader": "opus"},
   {"test": "r85-sort-file-without-description-control", "test-digest": "2224b502193c8e90", "shows": [], "how": "read", "reader": "opus"},
   {"test": "r85-sort-file-without-entry", "test-digest": "58c6c9031ae03aaa", "shows": ["specified"], "how": "read", "reader": "opus"},
   {"test": "r85-sort-file-without-entry-control", "test-digest": "04c904ed8259b2bb", "shows": [], "how": "read", "reader": "opus"}]}

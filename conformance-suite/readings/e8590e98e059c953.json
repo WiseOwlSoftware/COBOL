@@ -12,5 +12,4 @@
   {"test": "constant_byte_length_and_literal_operands", "test-digest": "0247341441da4a25", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2con01_cd_constant_entries", "test-digest": "0a62688aea53a59c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1231-constant-length-cycle", "test-digest": "a03a5dab8de0d8cd", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
-  {"test": "pb1231-constant-length-cycle-ok", "test-digest": "63c0f1da2c9a80e2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb1941_constant_length_inside_open_record", "test-digest": "a0703493481193a6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb1231-constant-length-cycle-ok", "test-digest": "63c0f1da2c9a80e2", "shows": [], "how": "read", "reader": "opus"}]}

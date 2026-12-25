@@ -17,3 +17,8 @@
            ELSE DISPLAY "13 changed".
            DISPLAY "14 " PA PB.
            DISPLAY "16 " PB PA.
+           DISPLAY "17 " LA-LX TX-TB.
+           DISPLAY "18 " PX-LX.
+           MOVE NX"004A" TO NJ.
+           IF NJ = N"z" DISPLAY "19 matched"
+           ELSE DISPLAY "19 not matched".

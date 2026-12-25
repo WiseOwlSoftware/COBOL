@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "2002-RV-15_69_3-5", "test-digest": "4620a9034263bb3e", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_69_3-5-2", "test-digest": "688a699beb362eb5", "shows": ["table"], "how": "read", "reader": "sonnet"},
-  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["table", "level"], "how": "read", "reader": "sonnet"},
-  {"test": "standard_compare_by_the_level_of_the_table", "test-digest": "1d785c2ff79c10e1", "shows": ["table", "level"], "how": "read", "reader": "sonnet"}]}
+  {"test": "pb101_standard_compare", "test-digest": "c98cfb2c270004a2", "shows": ["table", "level"], "how": "read", "reader": "sonnet"}]}

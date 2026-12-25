@@ -5,7 +5,8 @@
   {"id": "level-66-88", "text": "Has a level-number of 66 or 88", "observable": "yes", "restricts": "yes"},
   {"id": "over-depending", "text": "Has an occurs-depending table subordinate to it.", "observable": "yes", "restricts": "yes"},
   {"id": "format-2", "text": "a level-01 entry, and an entry over an occurs-depending table, in an occurs-depending table (format 2)", "observable": "yes", "restricts": "yes"},
-  {"id": "format-4", "text": "a level-01 entry, and an entry over an occurs-depending table, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes"}],
+  {"id": "format-4", "text": "a level-01 entry, and an entry over an occurs-depending table, in a dynamic-capacity table (format 4)", "observable": "yes", "restricts": "yes"},
+  {"id": "over-depending-deep", "text": "b) the occurs-depending table is subordinate through an intermediate group: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-13_18_38_3-1", "test-digest": "eabb93086ae54f01", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-occurs-level-01", "test-digest": "2a43ba915871a09e", "shows": ["level-01"], "how": "read", "reader": "opus"},
@@ -23,4 +24,6 @@
   {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-dynamic-table-level-01", "test-digest": "961601d610e41c70", "shows": ["format-4"], "how": "read", "reader": "opus"},
   {"test": "occurs-dynamic-table-over-a-depending-table", "test-digest": "0f749433bda58e8f", "shows": ["format-4"], "how": "read", "reader": "opus"},
-  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-over-a-depending-table-two-levels-down", "test-digest": "e529b5cbb5c253c4", "shows": ["over-depending", "over-depending-deep"], "how": "read", "reader": "opus"},
+  {"test": "occurs-over-a-depending-table-two-levels-down-control", "test-digest": "d86af21965ee0bcc", "shows": [], "how": "read", "reader": "opus"}]}

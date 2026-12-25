@@ -2,5 +2,4 @@
  "parts": [
   {"id": "values", "text": "plus, minus or zero and nothing else", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-15_3_1_2_4_1-3", "test-digest": "55b0603f55db3cef", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"},
-  {"test": "offset_sign_characters", "test-digest": "5eab5dbc794b2e86", "shows": ["values"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2014-GR-15_3_1_2_4_1-3", "test-digest": "55b0603f55db3cef", "shows": [], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}

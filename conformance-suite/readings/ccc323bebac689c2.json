@@ -5,6 +5,4 @@
   {"id": "national", "text": "national operands are compared by the national collating sequence in force", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-ord-max-class-and-position", "test-digest": "ef48a6239e232b83", "shows": ["numeric", "alnum"], "how": "read", "reader": "sonnet"},
-  {"test": "g2-ord-max-strings-arithmetic-standard", "test-digest": "76dff85d234f1790", "shows": ["alnum"], "how": "read", "reader": "sonnet"},
-  {"test": "ord_max_min_by_the_sequence_in_force", "test-digest": "8ddc88e07ce6c74e", "shows": ["numeric", "alnum", "national"], "how": "read", "reader": "sonnet"},
-  {"test": "w85_pb7024_ord_max_min", "test-digest": "b9533cfd2d687418", "shows": ["numeric", "alnum"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2-ord-max-strings-arithmetic-standard", "test-digest": "76dff85d234f1790", "shows": ["alnum"], "how": "read", "reader": "sonnet"}]}

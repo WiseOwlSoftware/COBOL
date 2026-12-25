@@ -3,3 +3,4 @@ ITEM=15
 NAT=F
 B11=21
 DYN=15
+ZERO=[0       ]

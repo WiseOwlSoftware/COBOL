@@ -2,7 +2,7 @@
       *> id: g85_f19_05
       *> rules: [1985-GR-XIII.4.5.4-4, 1985-GR-XIII.4.5.4-14,
       *>    1985-GR-XIII.4.5.4-17, 1985-FMT-XIII.4.5.2,
-      *>    1985-GR-XIII.4.5.4-1]
+      *>    1985-GR-XIII.4.5.4-1, 1985-GR-XIII.4.5.4-16]
       *> accept: [85]
       *> requires: [A.3-34, A.4.11]
       *> source-format: fixed

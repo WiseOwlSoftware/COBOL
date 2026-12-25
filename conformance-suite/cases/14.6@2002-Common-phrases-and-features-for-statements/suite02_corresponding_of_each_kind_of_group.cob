@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite02_corresponding_of_each_kind_of_group
-      *> rules: [2002-GR-14.6.5-p1, GR-14.7.6-p1, 2014-GR-14.7.5-p1]
+      *> rules: [2002-GR-14.6.5-p1, GR-14.7.6-p1, 2014-GR-14.7.5-p1,
+      *>    2002-GR-14.8.24.3-6, 2014-GR-14.9.24.3-11, GR-14.9.25.4-11]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

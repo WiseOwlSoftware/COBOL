@@ -5,5 +5,5 @@
   {"id": "delete-file", "text": "05 for DELETE FILE of a file that is not available", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "delete_file_absent", "test-digest": "bdc250865afdc5d5", "shows": ["delete-file"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["create"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["create"], "how": "read", "reader": "opus"},
   {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["input"], "how": "read", "reader": "opus"}]}

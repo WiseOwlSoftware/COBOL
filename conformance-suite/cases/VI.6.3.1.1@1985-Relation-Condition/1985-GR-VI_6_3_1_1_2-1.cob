@@ -9,6 +9,11 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> 5: the sign of SE is not separate, and the move does not send
+      *> it, so SE is "012". 6: the literal -12 is moved to an item of
+      *> its two digits, "12", equal to "12 ". 7: the literal 12 is
+      *> "12 " beside "012", not equal; a comparison of numbers would
+      *> say equal.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RELCOND.
        DATA DIVISION.
@@ -17,6 +22,9 @@
        01  SN  PIC S9(3) SIGN IS LEADING SEPARATE CHARACTER
                VALUE -12.
        01  A4  PIC X(4) VALUE "-012".
+       01  SE  PIC S9(3) VALUE -12.
+       01  A3  PIC X(3) VALUE "12".
+       01  B3  PIC X(3) VALUE "012".
        PROCEDURE DIVISION.
        MAIN-PARA.
            IF NUM = "012"
@@ -35,4 +43,16 @@
                DISPLAY "EQUAL-4"
            ELSE
                DISPLAY "NOT-EQUAL-4".
+           IF SE = "012"
+               DISPLAY "EQUAL-5"
+           ELSE
+               DISPLAY "NOT-EQUAL-5".
+           IF A3 = -12
+               DISPLAY "EQUAL-6"
+           ELSE
+               DISPLAY "NOT-EQUAL-6".
+           IF B3 = 12
+               DISPLAY "EQUAL-7"
+           ELSE
+               DISPLAY "NOT-EQUAL-7".
            STOP RUN.

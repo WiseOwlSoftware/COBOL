@@ -1,7 +1,9 @@
 {"rule-digest": "4c1a5f757fc7ec3d",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "organization-omitted", "text": "a file that is sequential because the ORGANIZATION clause is omitted", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_10_3-1", "test-digest": "29db4afc97a98ca7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "l1-delete-record-implicit-sequential-organization", "test-digest": "b6ebfe707f0e25d7", "shows": ["organization-omitted"], "how": "read", "reader": "opus"},
   {"test": "l1-delete-record-sequential-organization", "test-digest": "56774df144ec8d34", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1-delete-record-sequential-organization-ok", "test-digest": "a138778ee02b82a5", "shows": [], "how": "read", "reader": "opus"}]}

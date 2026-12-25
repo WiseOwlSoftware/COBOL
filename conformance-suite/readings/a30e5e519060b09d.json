@@ -4,5 +4,4 @@
   {"id": "phrases-out", "text": "each optional phrase and END-WRITE left out", "observable": "yes", "restricts": "no"},
   {"id": "key-out", "text": "the word KEY left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-FMT-VIII_4_9_2", "test-digest": "f27b27ba789a4b4d", "shows": ["all"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["phrases-out", "key-out"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-FMT-VIII_4_9_2", "test-digest": "f27b27ba789a4b4d", "shows": ["all"], "how": "read", "reader": "opus"}]}

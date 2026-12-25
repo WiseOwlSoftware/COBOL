@@ -13,9 +13,7 @@
   {"id": "t-int", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "the length in character positions or boolean positions", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "b11d59d483a9c000", "shows": ["bool", "typ", "value"], "how": "read", "reader": "opus"},
   {"test": "lengths_of_handles_and_of_a_type", "test-digest": "f1d2c91bb6a1c878", "shows": ["ind", "obj", "ptr", "typ"], "how": "read", "reader": "opus"},
   {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": ["alph", "anum", "bool", "nat", "num", "value"], "how": "read", "reader": "opus"},
   {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["alph", "t-int", "value"], "how": "read", "reader": "opus"},
-  {"test": "suite14_length_physical", "test-digest": "58e0818f1e255345", "shows": ["anum", "phys", "value"], "how": "read", "reader": "opus"},
-  {"test": "table_length_functions_by_class", "test-digest": "32d157fcfe2b3bc4", "shows": ["alph", "anum", "bool", "ind", "nat", "num", "obj", "ptr", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_length_physical", "test-digest": "58e0818f1e255345", "shows": ["anum", "phys", "value"], "how": "read", "reader": "opus"}]}

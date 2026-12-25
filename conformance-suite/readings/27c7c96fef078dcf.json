@@ -3,4 +3,5 @@
   {"id": "edited", "text": "a numeric picture with BLANK WHEN ZERO defines a numeric-edited item", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g2-bwz-cd-record", "test-digest": "aa209b9dc1e35c2c", "shows": ["edited"], "how": "read", "reader": "opus"},
-  {"test": "g2-bwz-cd-record-ws", "test-digest": "d0cd211bb562c3fe", "shows": ["edited"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-bwz-cd-record-ws", "test-digest": "d0cd211bb562c3fe", "shows": ["edited"], "how": "read", "reader": "opus"},
+  {"test": "l1c04-bwz-not-numeric-operand", "test-digest": "585a02e09f48d20c", "shows": ["edited"], "how": "read", "reader": "opus"}]}

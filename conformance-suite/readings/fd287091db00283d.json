@@ -11,7 +11,6 @@
   {"id": "type", "text": "the function is of type integer", "observable": "yes", "restricts": "no"},
   {"id": "value", "text": "0 for a conforming argument-1, otherwise the position of the character in error", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_94_4-1", "test-digest": "dda8e0c57b952e84", "shows": ["anum1", "value"], "how": "read", "reader": "opus"},
   {"test": "pb250_test_numvalc_remaining_shapes", "test-digest": "9974999abcda4473", "shows": ["anum1", "key2", "key2-loc2", "key3", "value"], "how": "read", "reader": "opus"},
   {"test": "suite14_test_numval_c_national_currency", "test-digest": "632d692eae6983a5", "shows": ["nat1", "nat2", "value"], "how": "read", "reader": "opus"},
   {"test": "table_integer_functions_from_2002", "test-digest": "f6429cd5f93ce6b7", "shows": ["anum1", "anum2", "type", "value"], "how": "read", "reader": "opus"},

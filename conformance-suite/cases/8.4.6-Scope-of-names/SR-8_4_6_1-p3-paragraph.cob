@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: SR-8_4_6_1-p3-paragraph
-      *> rules: [SR-8.4.6.1-p3, 2014-SR-8.4.5-p4, 2002-SR-8.4.5-p4]
+      *> rules: [SR-8.4.6.1-p3, 2014-SR-8.4.5-p4, 2002-SR-8.4.5-p4,
+      *>    2002-SR-14.8.27.2-11, 2014-SR-14.9.27.2-11,
+      *>    SR-14.9.28.3-12]
       *> flag: {kind: syntax, at: {from: 2002}, why: "a procedure-name
       *>    that the program does not declare is found at compile time"}
       *> control: SR-8_4_6_1-p3-control

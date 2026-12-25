@@ -3,5 +3,4 @@
   {"id": "context", "text": "BYTES is reserved in the context: RECORD clause", "observable": "yes", "restricts": "no"},
   {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb721_record_bytes_synonym", "test-digest": "1e8123a226de7f35", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"},
   {"test": "pb8160_record_varying_bytes_free_position", "test-digest": "c1e9e1dc4751e17d", "shows": ["context", "elsewhere"], "how": "read", "reader": "opus"}]}

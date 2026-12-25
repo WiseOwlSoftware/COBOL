@@ -3,9 +3,12 @@
   {"id": "literals", "text": "a) the comma is the decimal separator of numeric literals", "observable": "yes", "restricts": "no"},
   {"id": "picture", "text": "b) in character-strings and edited items the comma is the decimal separator and the period the grouping separator", "observable": "yes", "restricts": "no"},
   {"id": "locale", "text": "no effect on an item described with the locale format of the PICTURE clause", "observable": "yes", "restricts": "no"},
-  {"id": "period-literal", "text": "a) a numeric literal with a period as the decimal separator is refused", "observable": "yes", "restricts": "yes"}],
+  {"id": "period-literal", "text": "a) a numeric literal with a period as the decimal separator is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "literal-floating", "text": "a) the comma is the decimal separator of a floating-point numeric literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-12_2_6_3-14", "test-digest": "ee691e8f80b80e57", "shows": ["literals", "picture"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-12_2_6_3-14", "test-digest": "42fcc7c8f13fdc6c", "shows": ["literals", "picture", "literal-floating"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-12_3_6_3-14-2", "test-digest": "374ee46f86fbeefa", "shows": ["period-literal"], "how": "read", "reader": "opus"},
+  {"test": "decimal_point_is_comma_literal_control", "test-digest": "643013abaf601c3f", "shows": ["literals"], "how": "read", "reader": "opus"},
   {"test": "locale_picture_under_decimal_point_is_comma", "test-digest": "8c144710ce0cb9b2", "shows": ["locale"], "how": "read", "reader": "opus"},
   {"test": "rc09_decimal_comma_function_arguments", "test-digest": "a9d32b9af4158832", "shows": ["literals"], "how": "read", "reader": "opus"},
   {"test": "rc09_decimal_comma_literals_and_deediting", "test-digest": "743e6f57ad67a8ff", "shows": ["literals", "picture"], "how": "read", "reader": "opus"}]}

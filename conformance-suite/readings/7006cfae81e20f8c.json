@@ -15,8 +15,6 @@
  "pairs": [
   {"test": "2002-RV-15_5-T22_34", "test-digest": "d1e4a080c0247fa8", "shows": ["anum", "num", "value"], "how": "read", "reader": "opus"},
   {"test": "2002-RV-15_5-T22_34-2", "test-digest": "616942a74e7b5950", "shows": ["bool", "nat", "value"], "how": "read", "reader": "opus"},
-  {"test": "lengths_of_bits_and_of_a_type", "test-digest": "b11d59d483a9c000", "shows": ["bool", "type1", "value"], "how": "read", "reader": "opus"},
   {"test": "lengths_of_handles_and_of_a_type", "test-digest": "f1d2c91bb6a1c878", "shows": ["ind", "obj", "ptr", "type1", "value"], "how": "read", "reader": "opus"},
   {"test": "suite14_integer_functions_as_integer_arguments", "test-digest": "005c64435c300fc0", "shows": ["alph", "int-function", "value"], "how": "read", "reader": "opus"},
-  {"test": "suite14_length_physical", "test-digest": "58e0818f1e255345", "shows": ["anum", "key2", "value"], "how": "read", "reader": "opus"},
-  {"test": "table_length_functions_by_class", "test-digest": "32d157fcfe2b3bc4", "shows": ["alph", "anum", "bool", "ind", "nat", "num", "obj", "ptr", "value"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_length_physical", "test-digest": "58e0818f1e255345", "shows": ["anum", "key2", "value"], "how": "read", "reader": "opus"}]}

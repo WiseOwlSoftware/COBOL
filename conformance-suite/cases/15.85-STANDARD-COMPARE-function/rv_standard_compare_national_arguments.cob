@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: rv_standard_compare_national_arguments
-      *> rules: [RV-15.85.1-p2]
-      *> accept: {from: 2023}
+      *> rules: [RV-15.85.1-p2, 2002-RV-15.69-p2, 2014-RV-15.79-p2]
+      *> accept: {from: 2002}
       *> requires: [A.3-25, A.4.9]
       *> source-format: fixed
       *>---

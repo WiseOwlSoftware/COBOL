@@ -1,7 +1,8 @@
 {"rule-digest": "d3a1a2d19b1ba293",
  "parts": [
   {"id": "own", "text": "the literal of the VALUE clause of the subject of the entry is used for its initial value", "observable": "yes", "restricts": "no"},
-  {"id": "implicit", "text": "an implicit PICTURE clause derived from a VALUE clause of type-name-1 becomes part of the description of the subject", "observable": "yes", "restricts": "no"}],
+  {"id": "implicit", "text": "an implicit PICTURE clause derived from a VALUE clause of type-name-1 becomes part of the description of the subject", "observable": "yes", "restricts": "no"},
+  {"id": "own-group", "text": "the subject is a group by its type: the literal of its VALUE clause, not that of the type, is used", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-13_18_57_4-3", "test-digest": "ed9e1f75ac3a9bfa", "shows": ["own"], "how": "read", "reader": "opus"},
-  {"test": "type_with_a_picture_from_its_value", "test-digest": "5f4380b2b3fb7c7d", "shows": ["implicit"], "how": "read", "reader": "claude-sonnet-5-6"}]}
+  {"test": "GR-13_18_57_4-3", "test-digest": "c09baaf12db1e972", "shows": ["own", "own-group"], "how": "read", "reader": "opus"},
+  {"test": "type_with_a_picture_from_its_value", "test-digest": "5f4380b2b3fb7c7d", "shows": ["implicit"], "how": "read", "reader": "opus"}]}

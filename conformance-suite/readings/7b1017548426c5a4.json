@@ -1,7 +1,9 @@
 {"rule-digest": "7b1017548426c5a4",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "narrowed", "text": "what identifier-1 could do without the AS phrase and the description of the AS phrase does not permit is refused at compile time", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "GR-8_4_3_5_4-1", "test-digest": "6ffa2174bd691703", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "object-view-as-superclass-hides-subclass-method", "test-digest": "f67f3a1fd366c8e4", "shows": ["narrowed"], "how": "read", "reader": "opus"},
   {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5603-identifier-formats-move", "test-digest": "201401f96be50841", "shows": ["rule"], "how": "read", "reader": "opus"}]}

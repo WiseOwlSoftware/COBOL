@@ -10,5 +10,4 @@
   {"test": "pb5924-arith-group-operand-85", "test-digest": "c9d2827e0a97619e", "shows": ["identifier"], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-group-operand-85-control", "test-digest": "ce27a8214f3ee46f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5924-arith-numeric-operands-85", "test-digest": "f1e1e7e2466b97a5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "r85-arithmetic-nonnumeric-literal", "test-digest": "523ecc6a1bd77434", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "r85-arithmetic-nonnumeric-literal-control", "test-digest": "b45440e5e8869fe3", "shows": [], "how": "read", "reader": "opus"}]}

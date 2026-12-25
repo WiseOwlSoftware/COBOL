@@ -3,8 +3,10 @@
   {"id": "extend", "text": "OPEN EXTEND creates the optional file that is absent", "observable": "yes", "restricts": "no"},
   {"id": "io", "text": "OPEN I-O creates it", "observable": "yes", "restricts": "no"},
   {"id": "not-optional", "text": "OPTIONAL is not specified: the file is not created", "observable": "yes", "restricts": "no"},
-  {"id": "present", "text": "the optional file is present: it is not created anew", "observable": "yes", "restricts": "no"}],
+  {"id": "present", "text": "the optional file is present: it is not created anew", "observable": "yes", "restricts": "no"},
+  {"id": "opened-afterwards", "text": "after the creation the OPEN statement of the source element is executed: the file is open in its mode", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_26_3-15", "test-digest": "bf926bc2f4f61da2", "shows": ["extend"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["extend", "io"], "how": "read", "reader": "opus"},
-  {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["not-optional"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_26_3-15", "test-digest": "bf926bc2f4f61da2", "shows": ["extend", "opened-afterwards"], "how": "read", "reader": "opus"},
+  {"test": "l1_open_optional_create", "test-digest": "8cadcc0612b35dda", "shows": ["extend", "io", "opened-afterwards"], "how": "read", "reader": "opus"},
+  {"test": "l1_use_four_mode_phrases", "test-digest": "a8d1c89703ecbfad", "shows": ["not-optional"], "how": "read", "reader": "opus"},
+  {"test": "open_optional_file_that_is_present", "test-digest": "9de683a0429d45c7", "shows": ["present"], "how": "read", "reader": "opus"}]}

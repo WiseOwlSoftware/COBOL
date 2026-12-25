@@ -1,7 +1,8 @@
 {"rule-digest": "6ed4c1eae1c800fa",
  "parts": [
   {"id": "not-saved", "text": "a POP of a state no PUSH saved is unsuccessful and flagged", "observable": "yes", "restricts": "no"},
-  {"id": "restored", "text": "a POP of a state an earlier POP restored is unsuccessful and flagged", "observable": "yes", "restricts": "no"}],
+  {"id": "restored", "text": "a POP of a state an earlier POP restored is unsuccessful and flagged", "observable": "yes", "restricts": "no"},
+  {"id": "earlier-unit", "text": "in this compilation group: a state saved in an earlier compilation unit counts as saved, the POP is successful", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb8026-pop-in-library-text-exhausts-the-stack", "test-digest": "a0a535c180cb9edf", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8340-pop-of-source-in-a-false-path-exhausts-the-stack", "test-digest": "c95752e3ad6a2056", "shows": [], "how": "read", "reader": "opus"},
@@ -9,4 +10,5 @@
   {"test": "pop-of-a-state-already-restored-is-flagged", "test-digest": "432cd9dd6468909c", "shows": ["restored"], "how": "read", "reader": "opus"},
   {"test": "pop-of-a-state-not-saved-is-flagged", "test-digest": "3f5773687b54a8c8", "shows": ["not-saved"], "how": "read", "reader": "opus"},
   {"test": "pop_of_a_state_saved_draws_no_flag", "test-digest": "90cfeca04a0bce32", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pop_of_a_state_saved_in_an_earlier_unit", "test-digest": "ea70df958e5d666f", "shows": ["earlier-unit"], "how": "read", "reader": "opus"},
   {"test": "pop_of_each_of_two_saved_states_draws_no_flag", "test-digest": "c77974c3ec2e5fb8", "shows": [], "how": "read", "reader": "opus"}]}

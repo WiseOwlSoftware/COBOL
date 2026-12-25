@@ -3,5 +3,4 @@
   {"id": "truncated", "text": "the size is the integer part of the expression", "observable": "yes", "restricts": "no"},
   {"id": "negative", "text": "a value out of range: the exception condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ec_storage_not_avail", "test-digest": "36dc50da73ba444c", "shows": ["negative"], "how": "read", "reader": "opus"},
   {"test": "set-size-to-a-fraction-below-one-half", "test-digest": "08a6c305ed6f2bfa", "shows": ["truncated"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-read-updates-status
-      *> rules: [1985-GR-VII.4.4.4-11, 1985-GR-IX.4.5.4-11]
+      *> rules: [1985-GR-VII.4.4.4-11, 1985-GR-IX.4.5.4-11,
+      *>    1985-GR-VII.4.4.4-3, 1985-GR-IX.4.5.4-3]
       *> accept: [85]
       *> source-format: fixed
       *>---

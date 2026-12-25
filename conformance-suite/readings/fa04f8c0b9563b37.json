@@ -7,8 +7,8 @@
   {"test": "GR-8_8_2-7", "test-digest": "819ce069b5ded901", "shows": ["unary-binary-parentheses"], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_2-1", "test-digest": "8cf17fdc69a2027f", "shows": ["unary-binary-parentheses"], "how": "read", "reader": "opus"},
   {"test": "SR-8_8_2-4", "test-digest": "575e2c971e952ad3", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": ["shift"], "how": "read", "reader": "opus"},
-  {"test": "pb157_compute_bit_group", "test-digest": "64453a1c45fe24bb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "boolean_shift", "test-digest": "000ecb522ee6cedd", "shows": ["shift"], "how": "read", "reader": "opus"},
+  {"test": "pb157_compute_bit_group", "test-digest": "1880ec8650fcd6af", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7922-inline-invocation-boolean-operand", "test-digest": "805956d447f500e8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8050_operand_a_word_or_an_invocation_begins", "test-digest": "30ff62f4b4689d6e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8051_zero_enclosed_in_parentheses", "test-digest": "420d026aa669330e", "shows": ["operands"], "how": "read", "reader": "opus"}]}

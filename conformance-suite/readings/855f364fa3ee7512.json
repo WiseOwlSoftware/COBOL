@@ -17,5 +17,4 @@
   {"test": "validate-operand-refusal-control-status-entry", "test-digest": "d3e64d1785e9a8a5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-status-inside", "test-digest": "c6c28bf073194a57", "shows": [], "how": "read", "reader": "opus"},
   {"test": "validate-operand-refusal-control-status-operand", "test-digest": "39d6d123ba7f190e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "validate-ref-modified-item", "test-digest": "a171e98da94b4a6c", "shows": ["no-reference-modification"], "how": "read", "reader": "opus"},
   {"test": "validate-report-section-item", "test-digest": "502e18c9aafdf6fd", "shows": ["other-section"], "how": "read", "reader": "opus"}]}

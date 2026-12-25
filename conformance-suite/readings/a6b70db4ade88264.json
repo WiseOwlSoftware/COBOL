@@ -4,8 +4,10 @@
   {"id": "ordinal-in", "text": "a) with IN an ordinal of the set of alphabet-name-4", "observable": "yes", "restricts": "no"},
   {"id": "characters", "text": "b) a literal gives its characters, each one of several, and no others", "observable": "yes", "restricts": "no"},
   {"id": "ascending", "text": "THROUGH ascending: the contiguous characters", "observable": "yes", "restricts": "no"},
-  {"id": "descending", "text": "THROUGH descending", "observable": "yes", "restricts": "no"}],
+  {"id": "descending", "text": "THROUGH descending", "observable": "yes", "restricts": "no"},
+  {"id": "character-in", "text": "b) a nonnumeric literal with the IN phrase is the character itself and not a position of the alphabet", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "class_character_in_an_alphabet_is_the_character", "test-digest": "d123f58461d18007", "shows": ["ordinal-in", "character-in"], "how": "read", "reader": "opus"},
   {"test": "l1c30_thru_through_equivalent", "test-digest": "a3200cb9f8b6cfbb", "shows": ["descending"], "how": "read", "reader": "opus"},
   {"test": "pb5172_class_in_alphabet_2002", "test-digest": "b8ecd2fd0c1eacc9", "shows": ["ordinal-in"], "how": "read", "reader": "opus"},
   {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": ["ordinal-in", "characters", "ascending"], "how": "read", "reader": "opus"},

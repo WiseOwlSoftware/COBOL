@@ -8,5 +8,4 @@
   {"test": "item8_not_for_a_file_outside_the_clause", "test-digest": "c62f4acb6e611a00", "shows": ["other-file"], "how": "read", "reader": "opus"},
   {"test": "pb3542_item8_before_resume_at_procedure", "test-digest": "2bdd3818a9ae95ee", "shows": ["rollback"], "how": "read", "reader": "opus"},
   {"test": "pb3543_item8_not_with_checking_enabled", "test-digest": "6cbac7c6a865e361", "shows": ["enabled"], "how": "read", "reader": "opus"},
-  {"test": "pb6298_raise_fatal_unchecked_raises_no_condition", "test-digest": "72b40bdd277f70fb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb77_move_past_the_carrier", "test-digest": "63fd965af7dfaec9", "shows": [], "how": "read", "reader": "opus"}]}

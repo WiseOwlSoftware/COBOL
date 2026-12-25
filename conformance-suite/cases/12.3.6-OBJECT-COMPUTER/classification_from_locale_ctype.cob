@@ -53,6 +53,9 @@ M1.
     MOVE "A1C" TO T MOVE N"A1C" TO U
     PERFORM CLASSES
     DISPLAY " A1C " R " " S
+    MOVE "a1c" TO T MOVE N"a1c" TO U
+    PERFORM CLASSES
+    DISPLAY " a1c " R " " S
     MOVE "a c" TO T MOVE N"a c" TO U
     PERFORM CLASSES
     DISPLAY " a c " R " " S
@@ -87,6 +90,9 @@ M1.
     MOVE "A1C" TO T MOVE N"A1C" TO U
     PERFORM CLASSES
     DISPLAY " A1C " R " " S
+    MOVE "a1c" TO T MOVE N"a1c" TO U
+    PERFORM CLASSES
+    DISPLAY " a1c " R " " S
     MOVE "a c" TO T MOVE N"a c" TO U
     PERFORM CLASSES
     DISPLAY " a c " R " " S

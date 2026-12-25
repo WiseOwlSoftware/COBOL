@@ -4,6 +4,5 @@
   {"id": "not-required", "text": "with one optional clause no level 01 entry has to follow", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-A_1_2_2-9", "test-digest": "358791219e596417", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "cd-output-record-required-refusal-control", "test-digest": "09b198f7bf0b7336", "shows": [], "how": "read", "reader": "opus"},
   {"test": "cd-output-without-record", "test-digest": "bfbe80dc2137cba3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7196_cd_output_optional_phrases", "test-digest": "36d10015abbcdf0f", "shows": ["not-required"], "how": "read", "reader": "opus"}]}

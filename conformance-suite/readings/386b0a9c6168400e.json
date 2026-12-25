@@ -10,5 +10,4 @@
   {"test": "ec_bound_overflow", "test-digest": "5a47c91f5177920c", "shows": ["exists", "already"], "how": "read", "reader": "opus"},
   {"test": "pb8040_call_overflow", "test-digest": "94854ceba6607520", "shows": ["exists", "declarative"], "how": "read", "reader": "opus"},
   {"test": "pb8201_table_overflow_continues", "test-digest": "599c50796243b7ec", "shows": ["exists", "declarative"], "how": "read", "reader": "opus"},
-  {"test": "suite14_expected_capacity_exceeded", "test-digest": "94e995ed8889174d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "table_overflow_skips_the_not_phrase", "test-digest": "8ffb6d8abe08f9d5", "shows": ["exists"], "how": "read", "reader": "opus"}]}

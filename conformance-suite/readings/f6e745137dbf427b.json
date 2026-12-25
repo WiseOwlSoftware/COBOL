@@ -8,6 +8,8 @@
   {"id": "characters", "text": "each character is selected from the basic letters, basic digits, extended letters, hyphen and underscore", "observable": "yes", "restricts": "yes"},
   {"id": "ends", "text": "the hyphen or underscore may not be the first or last character", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "data-name-of-64-characters", "test-digest": "71e52ba9c8a91725", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "data_name_of_63_characters", "test-digest": "dbf792bfe7b4b281", "shows": ["at-63", "basic"], "how": "read", "reader": "opus"},
   {"test": "pb1402_extended_letters_2023", "test-digest": "d9226e717e6af087", "shows": ["basic", "extended"], "how": "read", "reader": "opus"},
   {"test": "pb4234-leading-underscore-in-a-word", "test-digest": "cc52876ad8d34470", "shows": ["ends"], "how": "read", "reader": "opus"},
   {"test": "pb4234-trailing-underscore-in-a-word", "test-digest": "148041fffa935743", "shows": ["ends"], "how": "read", "reader": "opus"},
@@ -21,6 +23,8 @@
   {"test": "pb8147_defined_condition_name_of_31_characters", "test-digest": "7e1989d6148d4f27", "shows": [], "how": "read", "reader": "opus"},
   {"test": "user-word-character-outside-repertoire", "test-digest": "05e061b0e90e1f8f", "shows": ["characters"], "how": "read", "reader": "opus"},
   {"test": "user-word-repertoire-refusal-control", "test-digest": "bb74e5d28f992fdb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "word-of-64-with-combining-characters", "test-digest": "2c5ab84533b704c4", "shows": ["length"], "how": "read", "reader": "opus"},
   {"test": "word-with-a-number-sign", "test-digest": "27feec65a76984d1", "shows": ["characters"], "how": "read", "reader": "opus"},
+  {"test": "word_of_63_with_combining_characters", "test-digest": "32af2e8b6b0cfb05", "shows": ["at-63", "extended"], "how": "read", "reader": "opus"},
   {"test": "word_with_an_inner_hyphen", "test-digest": "1f0e1943ec879080", "shows": ["basic"], "how": "read", "reader": "opus"},
   {"test": "word_with_an_inner_hyphen_and_underscore", "test-digest": "b2b19a0f5937dacf", "shows": ["underscore"], "how": "read", "reader": "opus"}]}

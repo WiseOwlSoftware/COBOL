@@ -7,12 +7,16 @@
   {"id": "skip-floating", "text": "floating indicator: the next line that is not a comment line or a blank line is the continuation line", "observable": "yes", "restricts": "no"},
   {"id": "symbol", "text": "fixed indicator: the first nonspace character of the continuation line shall be the quotation symbol of the opening delimiter", "observable": "yes", "restricts": "yes"},
   {"id": "symbol-floating", "text": "floating indicator: the first nonspace character of the continuation line shall be the quotation symbol of the opening delimiter", "observable": "yes", "restricts": "yes"},
-  {"id": "starts-after", "text": "The continuation starts with the character immediately after the quotation symbol in the continuation line", "observable": "yes", "restricts": "no"}],
+  {"id": "starts-after", "text": "The continuation starts with the character immediately after the quotation symbol in the continuation line", "observable": "yes", "restricts": "no"},
+  {"id": "apostrophe-fixed", "text": "with a fixed indicator: a literal opened with an apostrophe is continued by a line that begins with an apostrophe", "observable": "yes", "restricts": "no"},
+  {"id": "leading-spaces", "text": "with a fixed indicator: the continuation starts immediately after the quotation symbol, so spaces that open the content are kept", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-6_2_4-p5", "test-digest": "214ec681232db179", "shows": ["fixed", "skip-comment", "starts-after"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-6_2_4-p8", "test-digest": "921dccc6edf4bf3b", "shows": ["fixed", "skip-comment", "skip-blank", "starts-after"], "how": "read", "reader": "opus"},
   {"test": "fixed-continuation-with-the-other-quotation-symbol", "test-digest": "0e9054420acf8888", "shows": ["symbol"], "how": "read", "reader": "opus"},
+  {"test": "fixed_continuation_keeps_leading_spaces", "test-digest": "00a64beb022eb5be", "shows": ["fixed", "starts-after", "leading-spaces"], "how": "read", "reader": "opus"},
   {"test": "national-continuation-with-the-other-symbol", "test-digest": "6d0fe7e3f89db4f4", "shows": ["symbol-floating"], "how": "read", "reader": "opus"},
   {"test": "pb1359_floating_continuation_fixed", "test-digest": "183e11f4db077418", "shows": ["floating", "skip-floating", "starts-after"], "how": "read", "reader": "opus"},
   {"test": "pb1359_floating_continuation_free", "test-digest": "9aa48d2532d6c6bd", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5160_apostrophe_quotation_symbol", "test-digest": "046a0a4c472461a1", "shows": ["fixed", "starts-after", "apostrophe-fixed"], "how": "read", "reader": "opus"},
   {"test": "suite14_floating_continuation_same_symbol", "test-digest": "b107713be0cb512d", "shows": ["floating", "starts-after"], "how": "read", "reader": "opus"}]}

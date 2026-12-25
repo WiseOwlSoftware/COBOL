@@ -16,6 +16,11 @@
       *> expression (c): 0 equals B0.
       *> D: with the subject FALSE the object is a condition (a), so 1
       *> does not match and 0 does.
+      *> E and F: "for a particular WHEN phrase": one subject, which is
+      *> 1, is a condition in the WHEN phrase with TRUE or FALSE and a
+      *> boolean expression in the others of the statement. In E the
+      *> phrase with FALSE comes first and B"1" matches; in F B"0"
+      *> comes first and TRUE matches.
       *> Fails if a pair is refused or if it is compared by another
       *> classification.
        IDENTIFICATION DIVISION.
@@ -52,5 +57,23 @@
                DISPLAY "D-OK"
              WHEN OTHER
                DISPLAY "D-NONE"
+           END-EVALUATE
+           EVALUATE B1 B-OR B0
+             WHEN FALSE
+               DISPLAY "E-WRONG"
+             WHEN B0
+               DISPLAY "E-ZERO"
+             WHEN B"1"
+               DISPLAY "E-OK"
+             WHEN OTHER
+               DISPLAY "E-NONE"
+           END-EVALUATE
+           EVALUATE B1 B-OR B0
+             WHEN B"0"
+               DISPLAY "F-WRONG"
+             WHEN TRUE
+               DISPLAY "F-OK"
+             WHEN OTHER
+               DISPLAY "F-NONE"
            END-EVALUATE
            STOP RUN.

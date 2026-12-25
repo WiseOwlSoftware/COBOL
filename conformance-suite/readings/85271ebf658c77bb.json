@@ -5,7 +5,9 @@
   {"id": "source", "text": "SOURCE has it, without VARYING", "observable": "yes", "restricts": "no"},
   {"id": "sum-present", "text": "SUM and PRESENT WHEN have it, without VARYING", "observable": "yes", "restricts": "no"},
   {"id": "varying", "text": "with VARYING the value of SOURCE varies from one repetition to another", "observable": "yes", "restricts": "no"},
-  {"id": "varying-present-when-and-sum", "text": "with VARYING the action of PRESENT WHEN and of SUM varies from one repetition to another", "observable": "yes", "restricts": "no"}],
+  {"id": "varying-present-when-and-sum", "text": "with VARYING the action of PRESENT WHEN and of SUM varies from one repetition to another", "observable": "yes", "restricts": "no"},
+  {"id": "usage", "text": "USAGE NATIONAL has the same effect on each repetition", "observable": "implementor", "restricts": "no", "clause": "§2023:13.18.14.4 GR2", "quote": "There is a fixed correspondence, specified by the implementor, between a column and a character in a national character set", "reason": "only the coding of the printed national characters differs from USAGE DISPLAY; where both are coded alike the same line is printed without the clause"}],
  "pairs": [
   {"test": "2014-GR-13_18_38_3-11", "test-digest": "6dcad11063167e0b", "shows": ["picture-value", "other", "source", "sum-present", "varying", "varying-present-when-and-sum"], "how": "read", "reader": "opus"},
-  {"test": "GR-13_18_38_4-11", "test-digest": "77b1c938ffddcfa2", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "GR-13_18_38_4-11", "test-digest": "77b1c938ffddcfa2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "report_usage_national_in_each_repetition", "test-digest": "6538fa8f8aa14a54", "shows": ["source"], "how": "read", "reader": "opus"}]}

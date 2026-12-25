@@ -4,7 +4,6 @@
   {"id": "position", "text": "otherwise the position of the first character in error", "observable": "yes", "restricts": "no"},
   {"id": "incomplete", "text": "otherwise LENGTH + 1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "RV-15_94_4-1", "test-digest": "dda8e0c57b952e84", "shows": ["zero", "position", "incomplete"], "how": "read", "reader": "sonnet"},
   {"test": "intrinsics_test_validators", "test-digest": "d0f9303068bf2d5d", "shows": ["zero", "position"], "how": "read", "reader": "sonnet"},
   {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["position"], "how": "read", "reader": "sonnet"},
   {"test": "pb9181_test_numval_c_partly_matching_currency", "test-digest": "f902a9ea84a14ab6", "shows": ["position", "incomplete"], "how": "read", "reader": "sonnet"},

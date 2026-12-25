@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: extended_time_needs_colons
-      *> rules: [GR-15.3.3.1-p2]
+      *> rules: [GR-15.3.3.1-p2, 2014-GR-15.3.1.2.1.1-p2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

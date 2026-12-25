@@ -1,6 +1,12 @@
 {"rule-digest": "acf3113649f51a92",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "no-space-comma", "text": "a comma that no space immediately follows is no separator", "observable": "yes", "restricts": "yes"},
+  {"id": "no-space-semicolon", "text": "a semicolon that no space immediately follows is no separator", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "comma-without-the-space-that-follows-it-85", "test-digest": "184857f392874cf0", "shows": ["no-space-comma"], "how": "read", "reader": "opus"},
+  {"test": "comma-without-the-space-that-follows-it-85-control", "test-digest": "9561f2f6cd0f23c3", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb5793_list_separator_where_space_2023", "test-digest": "04f15b887ffaea08", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5867_picture_separator_2023", "test-digest": "0340efb968fa23c1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5867_picture_separator_2023", "test-digest": "0340efb968fa23c1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "semicolon-without-the-space-that-follows-it", "test-digest": "b12ae1c056509d55", "shows": ["no-space-semicolon"], "how": "read", "reader": "opus"},
+  {"test": "semicolon-without-the-space-that-follows-it-control", "test-digest": "793bb34c018ac3ec", "shows": ["rule"], "how": "read", "reader": "opus"}]}

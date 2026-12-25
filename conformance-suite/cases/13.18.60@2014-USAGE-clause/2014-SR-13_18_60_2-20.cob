@@ -1,21 +1,26 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_60_2-20
-      *> rules: [2014-SR-13.18.60.2-20]
+      *> rules: [SR-13.18.60.3-20, 2014-SR-13.18.60.2-20,
+      *>    2002-SR-13.16.58.2-19]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_60_2-20-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.60.2 SR20 (USAGE clause). A refusal: the rule
-      *> forbids line 6 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0881 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r14 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.60.2 SR20 (§2002:13.16.58.2 SR19 and
+      *> §2023:13.18.60.3 SR20 say the same): "Only the NATIONAL phrase
+      *> may be specified in a USAGE clause associated with an
+      *> elementary data item whose explicit or implicit picture
+      *> character-string contains the symbol 'N'."
+      *> The USAGE clause of the group G applies to A, whose picture is
+      *> N(2). Fails if only a USAGE clause in the entry of the
+      *> elementary item is checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DUSR20.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01  G USAGE DISPLAY.
-           05  A PIC N(2) VALUE N"AB".
+<<         05  A PIC N(2).
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           IF A = N"AB" DISPLAY "OK" END-IF.
+       MAIN-P.
+           DISPLAY "DONE"
            STOP RUN.

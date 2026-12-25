@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: delete-after-a-read-at-end-85
-      *> rules: [1985-GR-VIII.4.3.4-2, 1985-GR-IX.4.3.4-2]
+      *> rules: [1985-GR-VIII.4.3.4-2, 1985-GR-IX.4.3.4-2,
+      *>    1985-GR-IX.1.3.4-L2.5, 1985-GR-VIII.1.3.4-L2.5]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32]
       *> source-format: fixed

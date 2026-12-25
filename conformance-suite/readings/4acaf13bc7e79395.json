@@ -4,11 +4,15 @@
   {"id": "exponentiation", "text": "The exponentiation operator shall not be specified", "observable": "yes", "restricts": "yes"},
   {"id": "fixed-point", "text": "all operands are fixed-point numeric literals: no floating-point literal", "observable": "yes", "restricts": "yes"},
   {"id": "numeric", "text": "all operands are numeric literals", "observable": "yes", "restricts": "yes"},
-  {"id": "zero", "text": "a division by zero does not occur", "observable": "yes", "restricts": "yes"}],
+  {"id": "zero", "text": "a division by zero does not occur", "observable": "yes", "restricts": "yes"},
+  {"id": "zero-computed", "text": "a division by zero cannot occur: a divisor that is an expression whose value is zero", "observable": "yes", "restricts": "yes"},
+  {"id": "ill-formed", "text": "shall be formed in accordance with 8.8.1: an expression that 8.8.1 does not form is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "SR-7_3_6_2-1", "test-digest": "6863b61a304a694f", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "compile_time_product_and_quotient", "test-digest": "6e3771a2dd0e322b", "shows": ["formed"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "division-by-zero-in-a-define-directive", "test-digest": "c357fa13fcd4ed0d", "shows": ["zero"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "exponentiation-in-a-define-directive", "test-digest": "56d72f627ef74b85", "shows": ["exponentiation"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "floating-point-literal-in-a-define-directive", "test-digest": "6f9173abd0270237", "shows": ["fixed-point"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "suite14-alphanumeric-variable-in-expression", "test-digest": "f18da98b83a2f252", "shows": ["numeric"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "SR-7_3_6_2-1", "test-digest": "6863b61a304a694f", "shows": ["formed"], "how": "read", "reader": "opus"},
+  {"test": "compile_time_product_and_quotient", "test-digest": "6e3771a2dd0e322b", "shows": ["formed"], "how": "read", "reader": "opus"},
+  {"test": "division-by-zero-in-a-define-directive", "test-digest": "c357fa13fcd4ed0d", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "exponentiation-in-a-define-directive", "test-digest": "56d72f627ef74b85", "shows": ["exponentiation"], "how": "read", "reader": "opus"},
+  {"test": "floating-point-literal-in-a-define-directive", "test-digest": "6f9173abd0270237", "shows": ["fixed-point"], "how": "read", "reader": "opus"},
+  {"test": "g2cta04_division_by_zero_refused", "test-digest": "52f83dfca8f2d2a2", "shows": ["zero-computed"], "how": "read", "reader": "opus"},
+  {"test": "suite14-alphanumeric-variable-in-expression", "test-digest": "f18da98b83a2f252", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "two-operators-in-a-define-directive", "test-digest": "3f88c8ed6ae0aa75", "shows": ["ill-formed"], "how": "read", "reader": "opus"}]}

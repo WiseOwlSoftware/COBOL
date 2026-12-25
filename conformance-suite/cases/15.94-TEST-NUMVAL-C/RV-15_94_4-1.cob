@@ -10,6 +10,9 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The last line: "argument-1 contains only spaces" is an error of
+      *> RV1 c), so three spaces give LENGTH + 1 = 4. It fails if spaces
+      *> conform (0) or are characters in error (1).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. TNUMVC.
        DATA DIVISION.
@@ -27,6 +30,9 @@
            MOVE WS-R TO WS-R-E
            DISPLAY WS-R-E
            MOVE FUNCTION TEST-NUMVAL-C(' +.') TO WS-R
+           MOVE WS-R TO WS-R-E
+           DISPLAY WS-R-E
+           MOVE FUNCTION TEST-NUMVAL-C('   ') TO WS-R
            MOVE WS-R TO WS-R-E
            DISPLAY WS-R-E
            STOP RUN.

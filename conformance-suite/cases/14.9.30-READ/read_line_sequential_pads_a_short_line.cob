@@ -16,26 +16,42 @@
       *> two characters: "any spaces to the right of the rightmost
       *> non-space character are not transferred" (§2023:14.9.51.4
       *> GR21). The record area holds asterisks before the READ.
+      *> The second line has exactly five characters, the maximum size.
+      *> GR15 gives '06' only "If the number of bytes in the record that
+      *> is read is greater than the maximum size", so the status of its
+      *> READ is '00', and the third READ gives the third line, not the
+      *> empty rest of the second.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RDLSPAD.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
            SELECT L ASSIGN TO "rdlspad.txt"
-               ORGANIZATION IS LINE SEQUENTIAL.
+               ORGANIZATION IS LINE SEQUENTIAL
+               FILE STATUS IS ST.
        DATA DIVISION.
        FILE SECTION.
        FD L.
        01 L-R PIC X(5).
+       WORKING-STORAGE SECTION.
+       01 ST PIC XX.
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT L
            MOVE "AB" TO L-R
+           WRITE L-R
+           MOVE "ABCDE" TO L-R
+           WRITE L-R
+           MOVE "XY" TO L-R
            WRITE L-R
            CLOSE L
            OPEN INPUT L
            MOVE ALL "*" TO L-R
            READ L
            DISPLAY "[" L-R "]"
+           READ L
+           DISPLAY ST " [" L-R "]"
+           READ L
+           DISPLAY ST " [" L-R "]"
            CLOSE L
            STOP RUN.

@@ -16,5 +16,4 @@
   {"test": "g2-accept-sr3-pointer", "test-digest": "06276ea68a3f4978", "shows": ["pointer"], "how": "read", "reader": "opus"},
   {"test": "message-tag-refused-accept-temporal", "test-digest": "cbb23169e91675b0", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb139-accept-alphabetic-temporal", "test-digest": "f7c6998d61dc4fce", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong14-accept-message-tag-legal", "test-digest": "5cd81fa4efa8c52d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong14-accept-operands-legal", "test-digest": "3984e1043aae0a7b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "strong14-accept-message-tag-legal", "test-digest": "5cd81fa4efa8c52d", "shows": [], "how": "read", "reader": "opus"}]}

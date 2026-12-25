@@ -3,7 +3,6 @@
 *> rules: [RV-15.41.4-3, RV-15.40.4-3, 2014-RV-15.37.3-3, 2014-RV-15.36.3-3]
 *> accept: {from: 2014}
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB4524, PB4613. Fails on the fault that record is of: FORMATTED-TIME / FORMATTED-DATETIME: a negative offset under
 *> one hour is written with a plus sign.

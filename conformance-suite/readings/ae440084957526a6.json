@@ -1,5 +1,4 @@
 {"rule-digest": "ae440084957526a6",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:8.5.1.11.2", "quote": "a variable-length data item behaves in all respects as though it were in fact contiguous with its neighbors whenever a procedural operation is applied to a group containing it"}],
- "pairs": [
-  {"test": "suite14_dynamic_length_structure_round_trip", "test-digest": "0c042c81ab610bc4", "shows": [], "how": "read", "reader": "opus"}]}
+ "pairs": []}

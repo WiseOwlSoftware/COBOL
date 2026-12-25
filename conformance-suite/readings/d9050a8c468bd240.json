@@ -8,5 +8,4 @@
   {"id": "not-less-equal", "text": "NOT LESS finds the record of an equal key", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["forward"], "how": "read", "reader": "opus"},
-  {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["numeric", "forward", "reverse", "invalid", "not-greater-equal", "not-less-equal"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["forward", "invalid", "not-less-equal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb370_start_relative_reverse", "test-digest": "504420132aeed4b0", "shows": ["numeric", "forward", "reverse", "invalid", "not-greater-equal", "not-less-equal"], "how": "read", "reader": "opus"}]}

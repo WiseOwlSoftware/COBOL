@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14-argument-decimal-point-differs
       *> rules: [GR-14.8.2.3.2-L2.2, 2014-SR-14.8.1.2.1-L2.2,
-      *>    2002-SR-14.7.1.2.1-L2.2]
+      *>    2002-SR-14.7.1.2.1-L2.2, GR-14.8.1-p1]
       *> flag: {kind: syntax, at: {from: 2002}, why: "the 2023 text
       *>    states the rule among its general rules of conformance"}
       *> control: suite14_argument_currency_strings_equal

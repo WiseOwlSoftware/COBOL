@@ -3,7 +3,10 @@
   {"id": "raise", "text": "a non-finite standard float sending operand sets EC-DATA-NOT-FINITE", "observable": "yes", "restricts": "no"},
   {"id": "cond", "text": "not in a class or sign condition", "observable": "yes", "restricts": "no"},
   {"id": "same", "text": "not for a MOVE between the same usage, endianness aside", "observable": "yes", "restricts": "no"},
-  {"id": "validate", "text": "not in a VALIDATE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "validate", "text": "not in a VALIDATE statement", "observable": "yes", "restricts": "no"},
+  {"id": "other-usage", "text": "a sending item of a second standard floating-point usage (FLOAT-BINARY-32) sets it, also in a MOVE to a wider standard usage", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "standard_float_not_finite_sending", "test-digest": "ba0ed3ac89ca6a8e", "shows": ["raise", "cond", "same"], "how": "read", "reader": "sonnet"},
-  {"test": "strong14_validate_of_an_item_that_is_not_finite", "test-digest": "090a0acf9e51597e", "shows": ["validate"], "how": "read", "reader": "sonnet"}]}
+  {"test": "not_finite_operand_of_every_statement", "test-digest": "ccbe462fc28e2049", "shows": ["raise", "cond", "same"], "how": "read", "reader": "opus"},
+  {"test": "standard_float_not_finite_sending", "test-digest": "ba0ed3ac89ca6a8e", "shows": ["raise", "cond", "same"], "how": "read", "reader": "opus"},
+  {"test": "strong14_not_finite_moved_to_the_other_byte_order", "test-digest": "2c32386247d86139", "shows": ["raise", "same", "other-usage"], "how": "read", "reader": "opus"},
+  {"test": "strong14_validate_of_an_item_that_is_not_finite", "test-digest": "090a0acf9e51597e", "shows": ["validate"], "how": "read", "reader": "opus"}]}

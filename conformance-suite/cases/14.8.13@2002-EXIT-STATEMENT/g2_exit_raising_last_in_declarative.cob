@@ -1,10 +1,11 @@
       *>--- conformance-case
       *> id: g2_exit_raising_last_in_declarative
       *> rules: [2002-SR-14.8.13.2-6, 2014-SR-14.9.13.2-2,
-      *>    2014-SR-14.9.13.2-6, 2014-GR-14.6.12.1.1-1]
+      *>    2014-SR-14.9.13.2-6, 2014-GR-14.6.12.1.1-1,
+      *>    2002-GR-14.8.13.3-3, 2014-GR-14.9.13.3-3]
       *> accept: [2002, 2014]
+      *> requires: [A.3-46]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.13.2 SR6 - "The LAST phrase may be specified only in
       *>   a declarative procedure." The granted form, accepted and run:
@@ -28,9 +29,12 @@
       *>   the raised EC-SIZE-TRUNCATION "is set to exist in the
       *>   activating runtime element", where checking is on (the TURN
       *>   before the CALL), so the caller's DC runs and its STOP RUN
-      *>   ends the run unit. Neither NOT-REACHED line may appear.
+      *>   ends the run unit. EC-SIZE-TRUNCATION is no EC-USER
+      *>   exception, so that the header of G2EXT02S does not list it
+      *>   changes nothing (GR3c.1, last sentence). Neither NOT-REACHED line may appear.
       *> FAILS IF: the LAST phrase is refused in a declarative, or the
-      *>   declarative's EXIT PROGRAM does not end the subprogram.
+      *>   declarative's EXIT PROGRAM does not end the subprogram, or
+      *>   the caller gets EC-RAISING-NOT-SPECIFIED instead.
        IDENTIFICATION DIVISION.
        FUNCTION-ID. G2EXT02F.
        DATA DIVISION.
@@ -55,6 +59,9 @@
        CONFIGURATION SECTION.
        REPOSITORY.
            FUNCTION G2EXT02F.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 W PIC X(4).
        PROCEDURE DIVISION.
        DECLARATIVES.
        DC SECTION.
@@ -65,7 +72,8 @@
        END DECLARATIVES.
        MC SECTION.
        MAIN.
-           DISPLAY "F=" FUNCTION G2EXT02F.
+           MOVE FUNCTION G2EXT02F TO W.
+           DISPLAY "F=" W.
        >>TURN EC-SIZE-TRUNCATION CHECKING ON
            CALL "G2EXT02S".
            DISPLAY "NOT-REACHED-CALLER".

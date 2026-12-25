@@ -6,7 +6,7 @@
   {"id": "same", "text": "the same class as the operands", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-8_8_3_3-1", "test-digest": "8d05d1a2acc8b343", "shows": ["figurative-second"], "how": "read", "reader": "opus"},
-  {"test": "concatenation_operand_classes", "test-digest": "2ee88f97f2fe5800", "shows": ["figurative-second", "same"], "how": "read", "reader": "opus"},
+  {"test": "concatenation_operand_classes", "test-digest": "bf6d9293e1fdff40", "shows": ["figurative-second", "figurative-first", "same"], "how": "read", "reader": "opus"},
   {"test": "g2002_concat_class_figurative_pairs", "test-digest": "2b5e9419b097511e", "shows": ["figurative-second", "figurative-first", "both-figurative", "same"], "how": "read", "reader": "opus"},
   {"test": "pb1406-concat-figurative-pair-class", "test-digest": "55e9ed5ac554046a", "shows": ["both-figurative"], "how": "read", "reader": "opus"},
   {"test": "pb1406-concat-figurative-pair-class-control", "test-digest": "aed098003865ec95", "shows": ["figurative-second"], "how": "read", "reader": "opus"}]}

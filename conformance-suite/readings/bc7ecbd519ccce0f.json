@@ -5,8 +5,11 @@
   {"id": "global", "text": "excluding the GLOBAL clause", "observable": "yes", "restricts": "no"},
   {"id": "redefines", "text": "excluding the REDEFINES clause", "observable": "yes", "restricts": "no"},
   {"id": "select-when", "text": "excluding the SELECT WHEN clause", "observable": "yes", "restricts": "no"},
-  {"id": "constant-record", "text": "excluding the CONSTANT RECORD clause", "observable": "no", "restricts": "no", "clause": "§2014:13.18.49.2 SR10", "quote": "The description of data-name-1 shall not contain a CONSTANT RECORD clause"}],
+  {"id": "constant-record", "text": "excluding the CONSTANT RECORD clause", "observable": "no", "restricts": "no", "clause": "§2014:13.18.49.2 SR10", "quote": "The description of data-name-1 shall not contain a CONSTANT RECORD clause"},
+  {"id": "other-clauses", "text": "as though coded in place: JUSTIFIED and BLANK WHEN ZERO, of an elementary data-name-1 and of a subordinate item, have their effect", "observable": "yes", "restricts": "no"},
+  {"id": "subordinate-redefines", "text": "only the clauses specified for data-name-1 are excluded: the REDEFINES clause of a subordinate item is kept", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["external", "global", "redefines", "select-when"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "g2-same-as-excluded-clauses", "test-digest": "b722c9ee45e8224f", "shows": ["external", "global", "redefines", "select-when"], "how": "read", "reader": "opus"},
   {"test": "pb7851_property_through_type_and_same_as", "test-digest": "db8cf586e7191921", "shows": ["effect"], "how": "read", "reader": "opus"},
+  {"test": "same_as_copies_justified_blank_when_zero_and_redefines", "test-digest": "b8e4fb03c51535d5", "shows": ["effect", "other-clauses", "subordinate-redefines"], "how": "read", "reader": "opus"},
   {"test": "typedef_same_as", "test-digest": "78470f129244b3b2", "shows": ["effect"], "how": "read", "reader": "opus"}]}

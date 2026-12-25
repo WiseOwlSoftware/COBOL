@@ -3,8 +3,6 @@
   {"id": "low", "text": "greater than 1600", "observable": "yes", "restricts": "no"},
   {"id": "high", "text": "less than or equal to 9999", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-15_3_1_1_2-p3", "test-digest": "0b03b5c283d22996", "shows": ["low"], "how": "read", "reader": "sonnet", "places": 2},
-  {"test": "AR-15_48_3-1", "test-digest": "4a4f905ab6e81943", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "calendar_date_year_bounds", "test-digest": "227cabb62d05e068", "shows": ["low", "high"], "how": "read", "reader": "sonnet"},
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "l1_test_formatted_datetime_national_format", "test-digest": "92997e277d80bcf3", "shows": [], "how": "read", "reader": "sonnet"},

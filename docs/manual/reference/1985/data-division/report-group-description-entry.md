@@ -346,7 +346,7 @@ TOTAL  400
 ## Proven by
 
 <!-- generated:proven-by -->
-98 conformance-suite test(s) name a rule of this entry in their header:
+100 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content`
 - `conformance-suite/cases/13.15-Report-group-description/c13d-rgd-column-without-content-control`
@@ -382,6 +382,8 @@ TOTAL  400
 - `conformance-suite/cases/IV.4.3.8@1985-Uniqueness-of-Reference/sum-counter-qualified-by-its-report-group-85`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/1985-GR-XIII_3_10_4-p1`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb5789_page_heading_nonprintable_85`
+- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/line-clause-two-levels-below-a-line-clause-85`
+- `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/line-clause-two-levels-below-a-line-clause-85-control`
 - `conformance-suite/cases/XIII.3.17@1985-SIGN-CLAUSE/pb5790-report-sign-separate-blank-when-zero-85`
 - `conformance-suite/cases/XIII.3.20@1985-TYPE-CLAUSE/pb7034_report_group_types_85`
 - `conformance-suite/cases/XIII.3.5@1985-REPORT-DESCRIPTION-ENTRY/g85_bf35_07`

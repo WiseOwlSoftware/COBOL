@@ -30,6 +30,5 @@
   {"test": "pb7908_replace_correct_elements", "test-digest": "992cccf4e5756679", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8146-replaced-literal", "test-digest": "2b9f2b21c7b09d4b", "shows": ["separators"], "how": "read", "reader": "opus"},
   {"test": "pb8146-replaced-literal-control", "test-digest": "6d6229c1be3cb40f", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8235-if-branch-unknown-directive", "test-digest": "ccdf14c7a3359c90", "shows": ["directives"], "how": "read", "reader": "opus"},
   {"test": "pb8235-library-text-unknown-directive", "test-digest": "d838698784c2b727", "shows": ["directives", "library-text"], "how": "read", "reader": "opus"},
   {"test": "pb8235-library-text-unknown-directive-control", "test-digest": "3fb0313604f7eccd", "shows": [], "how": "read", "reader": "opus"}]}

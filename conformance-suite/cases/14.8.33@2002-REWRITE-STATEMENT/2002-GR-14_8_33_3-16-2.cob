@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_33_3-16-2
-      *> rules: [2002-GR-14.8.33.3-16]
-      *> accept: [2002]
-      *> requires: [A.3-32, A.3-35]
+      *> rules: [2002-GR-14.8.33.3-16, 2014-GR-14.9.33.3-16,
+      *>    GR-14.9.35.4-16]
+      *> accept: {from: 2002}
+      *> requires: [A.3-32, A.3-35, A.4.12, A.4.13]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:14.8.33.3 GR16: "If the number of bytes in the data
       *> item referenced by identifier-1, the runtime representation

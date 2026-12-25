@@ -35,6 +35,10 @@
       *> FUNCTION SUM (NE (ALL)) adds the three elements, 1 + 2 + 3 =
       *> 6, shown by the edited item ED (Z9: a space and 6); FUNCTION
       *> MAX (NE (ALL)) is 3.
+      *> ROW has three characters: ROW (RX + 1) with RX at 1 is DEF, ROW
+      *> (RX - 1) with RX at 2 is ABC. A compiler that holds an index as
+      *> a displacement and adds the integer to it as it stands is right
+      *> for elements of one character alone.
       *> How it can fail: a compiler that numbers the first element 0,
       *> mixes the order of the two subscripts, takes the plus or
       *> minus the wrong way, or evaluates ALL as one element.
@@ -55,6 +59,7 @@
        01  I PIC 9 VALUE 2.
        01  J PIC 9 VALUE 1.
        01  OUT1 PIC X.
+       01  OUT3 PIC X(3).
        01  ED PIC Z9.
        01  NSUM PIC 99.
        PROCEDURE DIVISION.
@@ -90,4 +95,10 @@
            COMPUTE NSUM = FUNCTION MAX (NE (ALL)).
            MOVE NSUM TO ED.
            DISPLAY "M " ED.
+           SET RX TO 1.
+           MOVE ROW (RX + 1) TO OUT3.
+           DISPLAY "N " OUT3.
+           SET RX TO 2.
+           MOVE ROW (RX - 1) TO OUT3.
+           DISPLAY "O " OUT3.
            STOP RUN.

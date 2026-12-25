@@ -2,11 +2,13 @@
  "parts": [
   {"id": "neither", "text": "a name that is the key of neither clause", "observable": "yes", "restricts": "yes"},
   {"id": "record-key", "text": "the name of the RECORD KEY clause is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "alternate", "text": "a name of an ALTERNATE RECORD KEY clause is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "alternate", "text": "a name of an ALTERNATE RECORD KEY clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-name", "text": "a later name of the OF list is no key of the entry, the first one is", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-12_3_4_6_2-4", "test-digest": "45628ee667c8031b", "shows": ["neither"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-12_3_4_6_2-4-control", "test-digest": "e3b5a15d1ce580c5", "shows": ["record-key"], "how": "read", "reader": "opus"},
   {"test": "SR-12_4_5_7_3-4", "test-digest": "d40d50ec20ebc090", "shows": ["record-key"], "how": "read", "reader": "opus"},
+  {"test": "file-collating-second-name-no-key", "test-digest": "acaea614ad0dbb34", "shows": ["neither", "later-name"], "how": "read", "reader": "opus"},
   {"test": "g2col01_one_file_level_clause", "test-digest": "4677ad90da497b25", "shows": ["alternate"], "how": "read", "reader": "opus"},
   {"test": "key_level_and_national_sequences", "test-digest": "4620d8ddd4dd7723", "shows": ["alternate"], "how": "read", "reader": "opus"},
   {"test": "sequences_of_a_data_name_key_and_an_alternate_key_name", "test-digest": "be7864cbfeba1ce4", "shows": ["record-key"], "how": "read", "reader": "opus"}]}

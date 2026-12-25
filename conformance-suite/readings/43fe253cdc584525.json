@@ -4,6 +4,6 @@
   {"id": "exception", "text": "If the object referenced by identifier-1 is not such an object, the EC-OO-CONFORMANCE exception condition is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "not-factory", "text": "the EC-OO-CONFORMANCE exception condition is set to exist for an object of class-name-1 that is not its factory object", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_4_2_5_3-3-2", "test-digest": "8937b401e765b102", "shows": ["not-factory"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_4_2_5_3-3-2", "test-digest": "c1d7751ab46212d8", "shows": ["not-factory"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-8_4_2_5_3-5", "test-digest": "26e29b08b1a29d1d", "shows": ["treated"], "how": "read", "reader": "opus"},
   {"test": "pb1425_object_view", "test-digest": "65dfac07e1ae9680", "shows": ["treated", "exception"], "how": "read", "reader": "opus"}]}

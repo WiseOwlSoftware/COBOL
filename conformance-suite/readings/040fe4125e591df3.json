@@ -16,5 +16,4 @@
   {"test": "pb155-divide-into-alpha", "test-digest": "168ec5f48179de75", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "f32e17242bd5ab42", "shows": ["giving-edited", "remainder-edited"], "how": "read", "reader": "opus"},
   {"test": "pb8105-divide-operand-identifier", "test-digest": "a9d6c685afa1a343", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
-  {"test": "strong14-divide-giving-group", "test-digest": "3c0035582fb8effc", "shows": ["giving"], "how": "read", "reader": "opus"},
-  {"test": "strong14-divide-operands-legal", "test-digest": "8c64896ffe4c5050", "shows": ["giving-edited"], "how": "read", "reader": "opus"}]}
+  {"test": "strong14-divide-giving-group", "test-digest": "3c0035582fb8effc", "shows": ["giving"], "how": "read", "reader": "opus"}]}

@@ -1,6 +1,8 @@
       *>--- conformance-case
       *> id: suite14_size_truncation_raised
-      *> rules: [GR-14.7.5-L3.4, 2014-GR-14.7.4-L3.4]
+      *> rules: [GR-14.7.5-L3.4, 2014-GR-14.7.4-L3.4,
+      *>    GR-14.6.13.1.6-T13.139, 2002-GR-14.5.12.1.5-T14.103,
+      *>    2014-GR-14.6.12.1.5-T14.114]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

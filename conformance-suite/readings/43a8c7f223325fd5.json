@@ -6,7 +6,6 @@
   {"id": "bunsigned", "text": "BINARY-CHAR UNSIGNED gives 0", "observable": "yes", "restricts": "no"},
   {"id": "float", "text": "floating-point items: the lowest finite value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "algebraic_extremes_by_the_description", "test-digest": "c2651247205ad06e", "shows": ["fixed", "edited", "bsigned", "bunsigned"], "how": "read", "reader": "sonnet"},
   {"test": "pb8200_standard_float_extreme_is_the_value", "test-digest": "f38f5f951150d482", "shows": ["float"], "how": "read", "reader": "sonnet"},
   {"test": "pb9182_lowest_algebraic_unsigned_float_edited", "test-digest": "3b2a3deeb12b0c6f", "shows": ["float"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_lowest_algebraic_values", "test-digest": "979559aa94693902", "shows": ["fixed", "edited", "bunsigned", "float"], "how": "read", "reader": "sonnet"}]}

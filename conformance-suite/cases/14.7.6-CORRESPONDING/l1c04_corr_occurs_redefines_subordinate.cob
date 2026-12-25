@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: l1c04_corr_occurs_redefines_subordinate
-      *> rules: [GR-14.7.6-5, GR-14.9.2.4-5, 2014-GR-14.7.5-5]
+      *> rules: [GR-14.7.6-5, GR-14.9.2.4-5, 2014-GR-14.7.5-5,
+      *>    1985-GR-VI.6.4.3-4]
       *> accept: [85, 2002, 2014]
       *> source-format: fixed
       *>---

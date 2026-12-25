@@ -15,4 +15,4 @@
   {"test": "pb134_giving_sending_operands", "test-digest": "770bc83a7b3df33a", "shows": ["into-giving"], "how": "read", "reader": "opus"},
   {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "f32e17242bd5ab42", "shows": ["into", "into-giving", "by-giving", "into-remainder", "by-remainder", "on-optional"], "how": "read", "reader": "opus"},
   {"test": "phrase_order_arithmetic", "test-digest": "8ee6647f6da91ecd", "shows": ["into"], "how": "read", "reader": "opus"},
-  {"test": "strong14-divide-operands-legal", "test-digest": "8c64896ffe4c5050", "shows": ["bare"], "how": "read", "reader": "opus"}]}
+  {"test": "strong14-divide-operands-legal", "test-digest": "f73ade99474eda52", "shows": ["into", "into-giving", "by-giving", "into-remainder", "bare"], "how": "read", "reader": "opus"}]}

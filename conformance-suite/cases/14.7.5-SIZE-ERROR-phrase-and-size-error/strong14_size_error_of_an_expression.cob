@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: strong14_size_error_of_an_expression
       *> rules: [GR-14.7.5-p1, 2014-GR-14.7.4-p1, 2002-GR-14.6.4-p1,
-      *>    2014-GR-14.7.4-L3.2, 2002-GR-14.6.4-L3.2]
+      *>    2014-GR-14.7.4-L3.2, 2002-GR-14.6.4-L3.2,
+      *>    2002-GR-14.5.12.1.5-T14.105, 2014-GR-14.6.12.1.5-T14.116,
+      *>    GR-14.6.13.1.6-T13.141]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.12]
       *> source-format: fixed

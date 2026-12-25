@@ -6,5 +6,4 @@
  "pairs": [
   {"test": "pb2_float_argument_exact_family", "test-digest": "1cc7c34261c1a4d4", "shows": ["negative"], "how": "read", "reader": "sonnet"},
   {"test": "pb32_dec_carrier_intrinsic_argument", "test-digest": "e25dcf2203d44e3e", "shows": ["negative"], "how": "read", "reader": "sonnet"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": ["positive"], "how": "read", "reader": "sonnet"},
   {"test": "pb9_reserved_intrinsic_names", "test-digest": "2774cd1cc1e92eba", "shows": ["positive", "zero", "negative"], "how": "read", "reader": "sonnet"}]}

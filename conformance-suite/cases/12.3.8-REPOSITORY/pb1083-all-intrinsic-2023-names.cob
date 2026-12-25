@@ -1,15 +1,17 @@
-*>--- conformance-case
-*> id: pb1083-all-intrinsic-2023-names
-*> rules: [SR-12.3.8.3-13]
-*> source-format: free
-*> portable: unverified
-*>---
-      *> ISO/IEC 1989:2023 §2023:12.3.8.3 SR13 with Annex E.2 item 13 (kb/Work
-      *> PB1083): under FUNCTION ALL INTRINSIC the COBOL-2023 function
-      *> names CONCAT, FIND-STRING and BASECONVERT "are prohibited within
-      *> the scope of that REPOSITORY paragraph as user-defined words".
-      *> At COBOL-2014 the same program compiles
-      *> (2014/pb1083_all_intrinsic_edition_names). COBOL1649.
+      *>--- conformance-case
+      *> id: pb1083-all-intrinsic-2023-names
+      *> rules: [SR-12.3.8.3-13]
+      *> flag: {kind: syntax, at: {from: 2023}}
+      *> control: pb1083-all-intrinsic-2023-names-control
+      *> source-format: fixed
+      *>---
+      *> §2023:12.3.8.3 SR13: "If ALL is specified in the intrinsic
+      *> format of the function-specifier, none of the names of the
+      *> intrinsic functions may be specified as a user-defined word
+      *> within the scope of this REPOSITORY paragraph." FIND-STRING is
+      *> a function that the 2023 edition added, and no reserved word.
+      *> At 2014 the word is free (pb1083_all_intrinsic_edition_names).
+      *> Fails if ALL stands for the functions of an older edition alone.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB1083E3.
        ENVIRONMENT DIVISION.
@@ -18,9 +20,8 @@
            FUNCTION ALL INTRINSIC.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
-       01 CONCAT PIC 9 VALUE 1.
-       01 FIND-STRING PIC 9 VALUE 2.
-       01 BASECONVERT PIC 9 VALUE 3.
+<<     01  FIND-STRING PIC X.
        PROCEDURE DIVISION.
-           DISPLAY CONCAT FIND-STRING BASECONVERT
+       MAIN-P.
+           DISPLAY "OK"
            STOP RUN.

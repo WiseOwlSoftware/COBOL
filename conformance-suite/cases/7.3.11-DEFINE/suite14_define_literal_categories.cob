@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: suite14_define_literal_categories
       *> rules: [GR-7.3.11.4-8, 2002-GR-7.2.9.3-7, 2014-GR-7.3.9.3-1,
-      *>    2014-GR-7.3.9.3-7, 2002-GR-7.2.9.3-1]
-      *> accept: [2002, 2014]
+      *>    2014-GR-7.3.9.3-7, 2002-GR-7.2.9.3-1, GR-7.3.11.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> A compilation variable references the literal of its DEFINE

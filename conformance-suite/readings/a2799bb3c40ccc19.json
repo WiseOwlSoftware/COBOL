@@ -8,5 +8,5 @@
   {"test": "2002-SR-11_2_2-9-2", "test-digest": "1dbb6fc857d306c7", "shows": ["neither"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-11_2_2-9-2-control", "test-digest": "c6cb858ad062bebb", "shows": ["class-specifier"], "how": "read", "reader": "opus"},
   {"test": "SR-11_3_3-8", "test-digest": "6fc3eb172af87aa1", "shows": ["class-specifier"], "how": "read", "reader": "opus"},
-  {"test": "class_expanded_using_an_interface", "test-digest": "2a275bf8fdf42bae", "shows": ["interface-specifier"], "how": "read", "reader": "opus"},
+  {"test": "class_expanded_using_an_interface", "test-digest": "cbcd3b5e7ff8d3f4", "shows": ["interface-specifier"], "how": "read", "reader": "opus"},
   {"test": "pb759_parameterized_class", "test-digest": "6dfadb2c7392b158", "shows": ["class-specifier"], "how": "read", "reader": "opus"}]}

@@ -20,4 +20,5 @@
   {"test": "occurs-depending-table-rules-kept", "test-digest": "f9d0cf1ed4c617ed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "occurs-dynamic-table-key-of-class-boolean", "test-digest": "6086abd0565e7657", "shows": ["format-4"], "how": "read", "reader": "opus"},
   {"test": "occurs-dynamic-table-rules-kept", "test-digest": "1257d0637d58d60c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "occurs-later-key-of-class-boolean", "test-digest": "f3fd8762374eb46f", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "table-sort-implied-index-key", "test-digest": "f34679e7d1b3579f", "shows": [], "how": "read", "reader": "opus"}]}

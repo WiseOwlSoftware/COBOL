@@ -2,12 +2,13 @@
       *> id: w85_pb7175_destination_count_invalid
       *> rules: [1985-GR-XIV.2.2.4-17, 1985-GR-XIV.2.2.4-21,
       *>    1985-GR-XIV.2.2.5-T1, 1985-GR-XIV.2.2.5-p1,
-      *>    1985-GR-XIV.3.4.4-3, 1985-GR-XIV.3.6.4-4]
-      *> accept: [85]
+      *>    1985-GR-XIV.3.4.4-3, 1985-GR-XIV.3.6.4-4,
+      *>    2002-GR-A.1.2.3-17]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> 85-only portable witness (kb/Work PB7175): a destination
+      *> A portable witness (kb/Work PB7175): a destination
       *> count outside the range the CD allows is an error the MCS
       *> reports before any queue or destination is consulted. "During
       *> the execution of a SEND, PURGE, ENABLE OUTPUT, or DISABLE
@@ -31,7 +32,10 @@
       *> shows is 30 under every implementor. Only the 30 line of
       *> Table 1 is shown; the other lines turn on queues and
       *> destinations the implementor defines.
-      *> COUT1 is a level 1 CD (count 0, below the range 1 through 1);
+      *> §2002:A.1.2.3 GR17 and table A.1 have the same rule and line.
+      *> COUT1 has no table, so one destination is assumed (count 0
+      *> and count 2, below and above the range 1 through 1). Fails
+      *> if the upper bound is tested only when there is a table;
       *> COUT2 has DESTINATION TABLE OCCURS 2 TIMES (count 0 and count
       *> 3, below and above the range 1 through 2, for SEND, and
       *> count 0 for PURGE).
@@ -60,6 +64,10 @@
            MOVE 0 TO CNT1.
            SEND COUT1 FROM MSG WITH EMI.
            DISPLAY "LEVEL 1 COUNT 0 STATUS " STAT1.
+           MOVE 2 TO CNT1.
+           MOVE "ZZ" TO STAT1.
+           SEND COUT1 FROM MSG WITH EMI.
+           DISPLAY "LEVEL 1 COUNT 2 STATUS " STAT1.
            MOVE 10 TO LEN2.
            MOVE 0 TO CNT2.
            SEND COUT2 FROM MSG WITH EMI.

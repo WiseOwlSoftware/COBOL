@@ -19,8 +19,13 @@
 *> two do in no case and fewer bytes than positions in every case. T-ITEM has
 *> 3 characters, T-GROUP 3 + 2 * 5 = 13, and no item has either type; their
 *> bytes are 3 and 13 times those of one character.
+*> The four national characters of N4, and of a national literal, have the
+*> number of bytes that the group GN has, whose one item is as long as N4: GN
+*> is no national group, so LENGTH gives it "in alphanumeric character
+*> positions" (§2023:15.50.4 RV3, §2014:15.46.3 RV3, §2002:15.39.3 RV3).
 *> Fails if BYTE-LENGTH counts boolean positions, if a part of a byte is
-*> dropped, or if a type-name is refused or has the length 0.
+*> dropped, if a type-name is refused or has the length 0, or if BYTE-LENGTH
+*> counts national characters.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. LENBITS.
 DATA DIVISION.
@@ -32,6 +37,9 @@ WORKING-STORAGE SECTION.
 01 B2 PIC 1(2) USAGE BIT.
 01 B16 PIC 1(16) USAGE BIT.
 01 C PIC X.
+01 N4 PIC N(4).
+01 GN.
+   05 GN4 PIC N(4).
 01 E PIC Z9.
 PROCEDURE DIVISION.
 MAIN-P.
@@ -59,5 +67,15 @@ MAIN-P.
         DISPLAY "TYPE OF A GROUP, BYTES  OK"
     ELSE
         DISPLAY "TYPE OF A GROUP, BYTES  WRONG"
+    END-IF
+    IF FUNCTION BYTE-LENGTH(N4) = FUNCTION LENGTH(GN) * FUNCTION BYTE-LENGTH(C)
+        DISPLAY "NATIONAL ITEM, BYTES    OK"
+    ELSE
+        DISPLAY "NATIONAL ITEM, BYTES    WRONG"
+    END-IF
+    IF FUNCTION BYTE-LENGTH(N"ABCD") = FUNCTION LENGTH(GN) * FUNCTION BYTE-LENGTH(C)
+        DISPLAY "NATIONAL LITERAL, BYTES OK"
+    ELSE
+        DISPLAY "NATIONAL LITERAL, BYTES WRONG"
     END-IF
     STOP RUN.

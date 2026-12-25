@@ -3,7 +3,6 @@
   {"id": "noarg3", "text": "format without argument-3", "observable": "yes", "restricts": "no"},
   {"id": "arg3", "text": "format with argument-3", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-15_3_1_2_1_2-p4", "test-digest": "dd1e983cebb82c77", "shows": ["noarg3"], "how": "read", "reader": "sonnet"},
   {"test": "AR-15_41_3-4", "test-digest": "4e6e8a809fbbf0e8", "shows": ["arg3"], "how": "read", "reader": "sonnet"},
   {"test": "formatted_time_seconds_channel", "test-digest": "25cc446353fd6ecf", "shows": ["noarg3"], "how": "read", "reader": "sonnet"},
   {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["noarg3", "arg3"], "how": "read", "reader": "sonnet"}]}

@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: perform_exception_phrases_with_several_names
-*> rules: [FMT-14.9.28.2]
+*> rules: [FMT-14.9.28.2, SR-14.9.28.3-14, SR-14.9.28.3-15]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

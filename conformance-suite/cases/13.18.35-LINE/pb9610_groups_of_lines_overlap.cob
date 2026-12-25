@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb9610_groups_of_lines_overlap
       *> rules: [2002-GR-13.16.33.3-3, 2014-GR-13.18.35.3-3,
-      *>    GR-13.18.35.4-3]
+      *>    GR-13.18.35.4-3, 2002-GR-14.5.12.1.5-T14.86,
+      *>    2014-GR-14.6.12.1.5-T14.97, GR-14.6.13.1.6-T13.122]
       *> accept: {from: 2002}
       *> requires: [A.3-46, A.4.11]
       *> source-format: fixed

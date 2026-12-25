@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-control-heading-above-the-first-detail
-      *> rules: [1985-SR-XIII.3.8.3-8, 1985-GR-XIII.3.10.8-1]
+      *> rules: [1985-SR-XIII.3.8.3-8, 1985-GR-XIII.3.10.8-1,
+      *>    1985-SR-XIII.3.15.3-1]
       *> flag: {kind: syntax, at: [85], why: "the LINE NUMBER clause
       *>    and the PAGE clause are in the source"}
       *> control: r85-control-heading-above-the-first-detail-control

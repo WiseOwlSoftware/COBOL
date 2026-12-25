@@ -1,14 +1,16 @@
 {"rule-digest": "257bd4cebfefd554",
  "parts": [
   {"id": "identifier-1", "text": "Identifier-1 shall reference an elementary data item of category numeric", "observable": "yes", "restricts": "yes"},
-  {"id": "identifier-2", "text": "identifier-2 shall reference an elementary data item of category numeric", "observable": "yes", "restricts": "yes"}],
+  {"id": "identifier-2", "text": "identifier-2 shall reference an elementary data item of category numeric", "observable": "yes", "restricts": "yes"},
+  {"id": "later-identifier-2", "text": "a later identifier-2 of the list of DIVIDE INTO without GIVING is refused though the first complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-14_9_11_2-1", "test-digest": "9a78893bbc92e591", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_11_2-1-2", "test-digest": "1a6c7297654345d4", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_11_2-1-3", "test-digest": "2fe435f599b0ba39", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_12_3-1", "test-digest": "867e6be25c14da0c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "divide-by-alphanumeric-divisor", "test-digest": "8f7d2c8f1b13122e", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
+  {"test": "divide-second-receiver-edited", "test-digest": "607bd68945ce048f", "shows": ["later-identifier-2"], "how": "read", "reader": "opus"},
   {"test": "g2div04_cd_operand_categories", "test-digest": "36da1477dbcda023", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb155-divide-into-alpha", "test-digest": "168ec5f48179de75", "shows": ["identifier-2"], "how": "read", "reader": "opus"},
-  {"test": "pb7030_divide_operands_and_forms_85", "test-digest": "bb0b3880936e47b4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8105-divide-operand-identifier", "test-digest": "a9d6c685afa1a343", "shows": ["identifier-1"], "how": "read", "reader": "opus"},
-  {"test": "strong14-divide-operands-legal", "test-digest": "8c64896ffe4c5050", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "strong14-divide-operands-legal", "test-digest": "f73ade99474eda52", "shows": [], "how": "read", "reader": "opus"}]}

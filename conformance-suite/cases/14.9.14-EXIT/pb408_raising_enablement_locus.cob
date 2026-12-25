@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb408_raising_enablement_locus
-*> rules: [GR-14.9.14.4-3, GR-14.9.18.4-1]
-*> accept: [2002]
+*> rules: [GR-14.9.14.4-3, GR-14.9.18.4-1, 2002-GR-14.8.13.3-3, 2014-GR-14.9.13.3-3]
+*> accept: {from: 2002}
+*> requires: [A.4.12]
 *> source-format: free
 *>---
       *> kb/Work PB408 - ISO 14.9.18.4 GR1 b): "If the RAISING phrase is specified, an

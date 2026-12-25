@@ -2,7 +2,8 @@
  "parts": [
   {"id": "data-items", "text": "the data items of the clauses are saved", "observable": "yes", "restricts": "no"},
   {"id": "file-status", "text": "also the file status items", "observable": "yes", "restricts": "no"},
-  {"id": "linage-record", "text": "also the items of the linage or record clauses", "observable": "yes", "restricts": "no"}],
+  {"id": "linage-record", "text": "also the items of the linage or record clauses", "observable": "yes", "restricts": "no"},
+  {"id": "linage-phrases", "text": "the data items of the FOOTING, TOP and BOTTOM phrases of the LINAGE clause too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "commit_saves_items_of_the_file_description", "test-digest": "ea4ecfc5ccf0e2c8", "shows": ["file-status", "linage-record"], "how": "read", "reader": "sonnet"},
+  {"test": "commit_saves_items_of_the_file_description", "test-digest": "5444eae72fcb7696", "shows": ["file-status", "linage-record", "linage-phrases"], "how": "read", "reader": "opus"},
   {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["data-items", "file-status"], "how": "read", "reader": "opus"}]}

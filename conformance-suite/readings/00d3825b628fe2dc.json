@@ -1,5 +1,6 @@
 {"rule-digest": "00d3825b628fe2dc",
  "parts": [
-  {"id": "convert", "text": "a value moved to a standard floating-point item is converted as ISO 60559 specifies", "observable": "yes", "restricts": "no"}],
+  {"id": "convert", "text": "a value moved to a standard floating-point item is converted as ISO 60559 specifies", "observable": "yes", "restricts": "no"},
+  {"id": "second-usage", "text": "likewise for a second standard floating-point usage (FLOAT-BINARY-32)", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_binary64_receiver_single_rounding", "test-digest": "1631375da711846b", "shows": ["convert"], "how": "read", "reader": "sonnet"}]}
+  {"test": "suite14_binary64_receiver_single_rounding", "test-digest": "4b0f179ba78e77c3", "shows": ["convert", "second-usage"], "how": "read", "reader": "opus"}]}

@@ -10,5 +10,4 @@
   {"id": "end", "text": "d) the operation ends when the rightmost position has participated or been considered", "observable": "yes", "restricts": "no"},
   {"id": "characters", "text": "e) CHARACTERS: an implied one character operand that always matches", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_21_3-7", "test-digest": "bd863ab16e2900d2", "shows": ["order", "neither", "next-operand", "match", "end", "characters"], "how": "read", "reader": "opus"},
   {"test": "g2-inspect-comparison-cycle", "test-digest": "9dd6d390a294d343", "shows": ["order", "neither", "leading", "first", "next-operand", "advance", "match", "end", "characters"], "how": "read", "reader": "opus"}]}

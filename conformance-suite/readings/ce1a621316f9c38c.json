@@ -7,6 +7,5 @@
   {"id": "total", "text": "the digits of argument-1 before and after the decimal separator are counted together", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_numval_family_cap_discriminators", "test-digest": "2fe61680c5f4cf3b", "shows": ["native-31"], "how": "read", "reader": "opus"},
-  {"test": "numval_family_32_digits_native", "test-digest": "47bc6f5abcb807f6", "shows": ["native-31", "native-over", "total"], "how": "read", "reader": "opus", "places": 2},
   {"test": "pb33_numval_family_digit_cap", "test-digest": "e68677c6a55974f2", "shows": ["native-31"], "how": "read", "reader": "opus"},
   {"test": "pb5718_numval_family_31_digits_standard", "test-digest": "2e860c1bb6d1be4f", "shows": ["standard-31", "standard-over", "total"], "how": "read", "reader": "opus", "places": 2}]}

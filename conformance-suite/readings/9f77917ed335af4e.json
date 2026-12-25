@@ -9,7 +9,8 @@
   {"id": "f", "text": "f) If identifier-1 references", "observable": "yes", "restricts": "yes"},
   {"id": "g", "text": "g) If identifier-1 references", "observable": "yes", "restricts": "yes"},
   {"id": "h", "text": "h) If identifier-1 references", "observable": "yes", "restricts": "yes"},
-  {"id": "i", "text": "i) If identifier-1 references", "observable": "yes", "restricts": "yes"}],
+  {"id": "i", "text": "i) If identifier-1 references", "observable": "yes", "restricts": "yes"},
+  {"id": "super-own-class", "text": "h, i) SUPER with a method that only the class containing the INVOKE has, and no inherited class, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-14_9_23_3-4", "test-digest": "2ca1a3e7fb2e0547", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-active-class-factory-instance-method", "test-digest": "4cff878fdef25509", "shows": ["c"], "how": "read", "reader": "opus"},
@@ -28,6 +29,8 @@
   {"test": "invoke-super-in-factory-instance-method-control", "test-digest": "ebb26a07ada22b0c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-super-in-method-factory-method", "test-digest": "7dde1987ec7bd12e", "shows": ["i"], "how": "read", "reader": "opus"},
   {"test": "invoke-super-in-method-factory-method-control", "test-digest": "99e8b3c6e915ae4a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "invoke-super-method-of-own-class", "test-digest": "7b68f7ba55abb995", "shows": ["super-own-class"], "how": "read", "reader": "opus"},
+  {"test": "invoke-super-method-of-own-class-control", "test-digest": "6766a641d44ee7a8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke-typed-reference-method-in-identifier", "test-digest": "38ce952ba1079d64", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "invoke-typed-reference-method-in-identifier-control", "test-digest": "e6ce039a3059119c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "invoke_literal_method_every_receiver", "test-digest": "fbd4d52e6cb0614a", "shows": [], "how": "read", "reader": "opus"},

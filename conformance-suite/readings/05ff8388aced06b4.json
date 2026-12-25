@@ -7,8 +7,6 @@
   {"id": "combined", "text": "a combined date and time format is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "formatted_datetime", "test-digest": "e9776e94cfc2338b", "shows": ["date", "combined"], "how": "read", "reader": "opus"},
-  {"test": "literal_formats_of_the_date_and_time_functions", "test-digest": "29e9f7eb1adcb47b", "shows": ["date"], "how": "read", "reader": "opus"},
-  {"test": "pb255_test_formatted_datetime_bounds", "test-digest": "b0fe58210900a1f2", "shows": ["time"], "how": "read", "reader": "opus"},
   {"test": "suite14_test_formatted_datetime_same_type", "test-digest": "f5a64b61f3631636", "shows": ["date"], "how": "read", "reader": "opus"},
   {"test": "test-formatted-datetime-alphanumeric-value", "test-digest": "d26c0cd36244ec1d", "shows": ["same-type"], "how": "read", "reader": "opus"},
   {"test": "test-formatted-datetime-national-value", "test-digest": "3724991294021dbd", "shows": ["same-type"], "how": "read", "reader": "opus"}]}

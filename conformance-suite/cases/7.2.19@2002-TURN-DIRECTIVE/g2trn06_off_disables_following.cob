@@ -3,8 +3,9 @@
       *> rules: [2002-GR-7.2.19.3-6, 2014-GR-7.3.20.3-5,
       *>    2014-GR-7.3.3-2, 2014-GR-7.3.3-4, 2014-GR-7.1-T1.17,
       *>    2014-GR-7.3-p1, 2014-GR-9.1.12-p4, 2002-GR-7.2.3-2,
-      *>    2002-GR-7.2-p1, 2002-GR-9.1.12-p4, 2014-GR-7.3.20.3-4]
-      *> accept: [2002, 2014]
+      *>    2002-GR-7.2-p1, 2002-GR-9.1.12-p4, 2014-GR-7.3.20.3-4,
+      *>    GR-7.3.25.4-5]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:7.2.19.3 GR6 - TURN ... CHECKING OFF: checking "is
@@ -37,13 +38,16 @@
       *>     turned off (GR6) -> EC-I-O-AT-END.
       *>   2 the next READ follows the OFF -> spaces.
       *>   3 a later READ, no ON between: "remains disabled" -> spaces.
-      *>   4 after a new >>TURN EC-I-O-AT-END CHECKING ON -> the name.
+      *>   4 after a new >>TURN EC-I-O-AT-END CHECKING ON -> the name;
+      *>     the OFF for EC-SIZE that follows it disables "the exception
+      *>     condition associated with exception-name-1" and no other.
       *>   5 EC-I-O-AT-END ON for every file, then EC-I-O-AT-END F2
       *>     OFF: disabled only for F2 -> F1 [EC-I-O-AT-END], F2 spaces.
       *> An implementation that turned the enclosing statement off
       *> shows spaces on 1; one whose OFF did not reach the following
       *> statements shows the name on 2 or 3; one that let the OFF
-      *> outlive the ON shows spaces on 4; one that ignored file-name-1
+      *> outlive the ON, or has one switch for every condition, shows
+      *> spaces on 4; one that ignored file-name-1
       *> in an OFF shows spaces on 5 F1 or the name on 5 F2.
       *> The nested-statement question (a statement inside a phrase of
       *> the statement holding the TURN) is deliberately not exercised.
@@ -86,6 +90,7 @@
            END-READ.
            CLOSE F1.
        >>TURN EC-I-O-AT-END CHECKING ON
+       >>TURN EC-SIZE CHECKING OFF
            OPEN INPUT F1.
            SET LAST EXCEPTION TO OFF.
            READ F1 AT END

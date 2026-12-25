@@ -6,9 +6,11 @@
   {"id": "object", "text": "RAISING identifier-1: the object becomes the exception object of the activating element", "observable": "yes", "restricts": "no"},
   {"id": "last", "text": "RAISING LAST: the condition currently raised is set to exist in the activating element", "observable": "yes", "restricts": "no"},
   {"id": "not-specified", "text": "LAST with an EC-USER condition the header does not name: EC-RAISING-NOT-SPECIFIED instead", "observable": "yes", "restricts": "no"},
-  {"id": "last-none", "text": "LAST with no condition raised: the phrase is ignored", "observable": "yes", "restricts": "no"}],
+  {"id": "last-none", "text": "LAST with no condition raised: the phrase is ignored", "observable": "yes", "restricts": "no"},
+  {"id": "last-object", "text": "RAISING LAST with an exception object as the condition currently raised: the object is raised in the activating element", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_18_4-1", "test-digest": "1b5e7df51d445a7d", "shows": ["enabled"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g2-goback-raise-resume-formats", "test-digest": "53f5f985cb90803f", "shows": ["name", "object", "last"], "how": "read", "reader": "sonnet"},
-  {"test": "goback_raising_last_none_and_not_specified", "test-digest": "cc4a7dcfb750fccd", "shows": ["last", "not-specified", "last-none"], "how": "read", "reader": "sonnet"},
-  {"test": "pb892_operand_activation_resume", "test-digest": "83b6dc72cff1577e", "shows": ["name"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-14_9_18_4-1", "test-digest": "1b5e7df51d445a7d", "shows": ["enabled"], "how": "read", "reader": "opus"},
+  {"test": "g2-goback-raise-resume-formats", "test-digest": "53f5f985cb90803f", "shows": ["name", "object", "last"], "how": "read", "reader": "opus"},
+  {"test": "goback_raising_last_none_and_not_specified", "test-digest": "cc4a7dcfb750fccd", "shows": ["last", "not-specified", "last-none"], "how": "read", "reader": "opus"},
+  {"test": "pb1121_object_propagation_boundary", "test-digest": "7a6a677b4a8f8555", "shows": ["enabled", "last-object"], "how": "read", "reader": "opus"},
+  {"test": "pb892_operand_activation_resume", "test-digest": "83b6dc72cff1577e", "shows": ["name"], "how": "read", "reader": "opus"}]}

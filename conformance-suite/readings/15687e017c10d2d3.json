@@ -1,5 +1,13 @@
 {"rule-digest": "15687e017c10d2d3",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "boolean-items", "text": "a relation of two boolean items, with no boolean operator, is a boolean relation condition too: an abbreviated relation after it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "stated-in-full", "text": "a boolean relation followed by a relation stated in full, or by a boolean item as a condition, is accepted and is no abbreviation", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb1391-abbrev-after-boolean-expression-relation", "test-digest": "35d5d42c25574361", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_8_4_2_4_2-1", "test-digest": "1e2c3ca4acaae24b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "SR-8_8_4_12_3-1", "test-digest": "258c4a30792ec0b0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1391-abbrev-after-boolean-expression-relation", "test-digest": "35d5d42c25574361", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb1391-abbrev-after-boolean-expression-relation-control", "test-digest": "b4098fab3f31e55c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1391-abbrev-not-equal-after-boolean-relation", "test-digest": "af65e9f7e609e8f0", "shows": ["rule", "boolean-items"], "how": "read", "reader": "opus"},
+  {"test": "pb1391-abbrev-not-equal-after-boolean-relation-control", "test-digest": "50f7fc1517a9c6da", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb1391_boolean_relations_stated_in_full", "test-digest": "be409aeaf7d70d93", "shows": ["stated-in-full"], "how": "read", "reader": "opus"}]}

@@ -33,17 +33,19 @@
       *> EXPECTED:
       *>   W LONG operand 7, item 4: 44.  W LITERAL of 1: 44.
       *>   W SHORTER operand 3, item 4: 00, "ABC" and one space.
-      *>   Then five records KEEP. Each READ sets the item to 4.
+      *>   Then six records KEEP. Each READ sets the item to 4.
       *>   R AGREE operand 4, item 4: 00.
       *>   R LONG operand 5 and R LITERAL of 7, item 4: 44.
       *>   R SHORT operand 3, item 4: 00, "ABC" and one space.
       *>   R ITEM 5 operand 4, item 5: the record is greater than the
       *>   one replaced, 44.  R ITEM 7: outside the range, 44.
+      *>   R SHORT LIT literal of 2, item 4: 00, "AB" and two spaces.
       *> WHY EACH LEG CAN FAIL: a compiler that measures the item alone
       *> gives 00 to W LONG, W LITERAL, R LONG and R LITERAL and stores
       *> ABCD (PB8135); one that measures the operand alone gives 00 to
       *> R ITEM 5 and R ITEM 7; one that applies the record sequential
-      *> GR16 gives 44 to R SHORT.
+      *> GR16 gives 44 to R SHORT; one that fills an identifier alone
+      *> gives 44 to R SHORT LIT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8135L.
        ENVIRONMENT DIVISION.
@@ -80,7 +82,7 @@
            DISPLAY "W LITERAL  " FS
            WRITE FILE F FROM W3
            DISPLAY "W SHORTER  " FS
-           PERFORM 5 TIMES
+           PERFORM 6 TIMES
                WRITE FILE F FROM "KEEP"
            END-PERFORM
            CLOSE F
@@ -109,9 +111,12 @@
            MOVE 7 TO L
            REWRITE FILE F FROM W4
            DISPLAY "R ITEM 7   " FS
+           READ F
+           REWRITE FILE F FROM "AB"
+           DISPLAY "R SHORT LIT " FS
            CLOSE F
            OPEN INPUT F
-           PERFORM 7 TIMES
+           PERFORM 8 TIMES
                READ F
                    AT END
                        DISPLAY "END"

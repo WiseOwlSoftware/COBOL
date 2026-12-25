@@ -1,8 +1,12 @@
       *>--- conformance-case
       *> id: suite14-move-national-to-alphanumeric
       *> rules: [2002-SR-14.8.24.2-8, 2014-SR-14.9.24.2-10,
-      *>    SR-14.9.25.3-10]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *>    SR-14.9.25.3-10, 2002-GR-8.5.2.7-1, 2014-GR-8.5.2.8-1,
+      *>    GR-8.5.2.10-1]
+      *> flag: {kind: syntax, at: {from: 2002},
+      *>    why: "The syntax rule of MOVE reads the category of the
+      *>    item, and the rule of the category gives it to an item
+      *>    whose PICTURE describes it as national"}
       *> control: suite14_move_table_control
       *> source-format: fixed
       *>---

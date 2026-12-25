@@ -3,5 +3,4 @@
   {"id": "rule", "text": "the physical aspects of a file: description only", "observable": "no", "restricts": "no", "clause": "§2023:9.1.1", "quote": "The size of a physical record is hardware dependent and bears no direct relationship to the size of the file of information contained on a device."}],
  "pairs": [
   {"test": "2002-GR-9_1_1-p1", "test-digest": "aebaa24be119aa64", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "FMT-13_18_10_2", "test-digest": "4c3d61de4c59881e", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb5924-logical-records-in-blocks-85", "test-digest": "cc1fa7fabe634cc0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-13_18_10_2", "test-digest": "4c3d61de4c59881e", "shows": [], "how": "read", "reader": "opus"}]}

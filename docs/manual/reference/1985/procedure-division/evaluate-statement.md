@@ -232,12 +232,14 @@ WHEN phrase and takes WHEN OTHER.
 ## Proven by
 
 <!-- generated:proven-by -->
-45 conformance-suite test(s) name a rule of this entry in their header:
+48 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-condition-object-against-identifier-ok`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-object`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-object-ok`
+- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-range`
+- `conformance-suite/cases/14.9.13-EVALUATE/evaluate-noninteger-subject-alphanumeric-range-ok`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-range-of-two-classes`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-range-of-two-classes-ok`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-second-object-of-a-set-invalid`
@@ -245,6 +247,7 @@ WHEN phrase and takes WHEN OTHER.
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-true-object-against-identifier`
 - `conformance-suite/cases/14.9.13-EVALUATE/evaluate-true-object-against-identifier-ok`
 - `conformance-suite/cases/14.9.13-EVALUATE/l1_evaluate_thru_through_equivalent`
+- `conformance-suite/cases/14.9.13-EVALUATE/pb2722_evaluate_object_not_ownership`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb396_required_imperative_85`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-fewer-objects-than-subjects`
 - `conformance-suite/cases/14.9.13-EVALUATE/pb399-evaluate-fewer-objects-than-subjects-ok`

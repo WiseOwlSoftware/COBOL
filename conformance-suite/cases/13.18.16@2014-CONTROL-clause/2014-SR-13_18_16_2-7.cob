@@ -1,36 +1,34 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_16_2-7
-      *> rules: [2014-SR-13.18.16.2-7]
+      *> rules: [SR-13.18.16.3-7, 2014-SR-13.18.16.2-7]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: 2014-SR-13_18_16_2-7-control
+      *> requires: [A.4.4, A.4.11]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.16.2 SR7 (CONTROL clause). A refusal: the rule
-      *> forbids line 20 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1699 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r11 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
-      *> A group with a dynamic-capacity table under it is a
-      *> variable-length group.
+      *> §2023:13.18.16.3 SR7: "Data-name-1 shall not reference a
+      *> variable-length group." §2014:13.18.16.2 SR7 says the same.
+      *> CG is a variable-length group because a dynamic-capacity table
+      *> is subordinate to it (§2023:8.5.1.12). A compiler that looks
+      *> for a dynamic-length elementary item only accepts it.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. CONTROLDYNAMICCAPACITYGROUP.
+       PROGRAM-ID. CTLDCT.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
-           SELECT PRT ASSIGN TO "ctldc.txt".
+           SELECT RPT ASSIGN TO "ctldct.rpt".
        DATA DIVISION.
        FILE SECTION.
-       FD PRT REPORT IS R-1.
+       FD  RPT REPORT IS R1.
        WORKING-STORAGE SECTION.
-       01 CG.
-          05 CR OCCURS DYNAMIC CAPACITY IN CCAP FROM 1 TO 5.
-             10 CX PIC X(3).
-       01 FG.
-          05 FR OCCURS 5.
-             10 FX PIC X(3).
+       01  W-A PIC X VALUE "A".
+       01  CG.
+           05  CR OCCURS DYNAMIC CAPACITY IN CCAP FROM 1 TO 5.
+               10  CX PIC X(3).
        REPORT SECTION.
-       RD R-1 CONTROL IS CG.
-       01 DT TYPE DE LINE PLUS 1.
-          02 COLUMN 1 PIC X VALUE "A".
+<<     RD  R1 CONTROL IS CG.
+       01  D1 TYPE DE LINE PLUS 1.
+           02  COLUMN 1 PIC X SOURCE W-A.
        PROCEDURE DIVISION.
        MAIN-P.
            DISPLAY "DONE"

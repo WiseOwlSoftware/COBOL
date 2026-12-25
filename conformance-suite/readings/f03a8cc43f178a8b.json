@@ -4,4 +4,5 @@
   {"id": "indirectly", "text": "indirectly", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-11_6_2-3", "test-digest": "1958417150458e42", "shows": ["directly"], "how": "read", "reader": "opus"},
-  {"test": "g2002-interface-inherits-itself-through-two-interfaces", "test-digest": "21d4eee48c19e28d", "shows": ["indirectly"], "how": "read", "reader": "opus"}]}
+  {"test": "g2002-interface-inherits-itself-through-two-interfaces", "test-digest": "21d4eee48c19e28d", "shows": ["indirectly"], "how": "read", "reader": "opus"},
+  {"test": "interface-inherits-itself-through-second-name", "test-digest": "c7ebb343cec167c7", "shows": ["directly"], "how": "read", "reader": "opus"}]}

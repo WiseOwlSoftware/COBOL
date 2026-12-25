@@ -1,8 +1,10 @@
 {"rule-digest": "dd51b7c52cf81668",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "not-described", "text": "a runtime element that has not described the external record may not refer to it", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_6_6-1", "test-digest": "2301f882546e209d", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "ec_external_format_conflict", "test-digest": "975fda74baa1ccab", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "external-record-of-the-container-not-described", "test-digest": "525da364763e23db", "shows": ["not-described"], "how": "read", "reader": "opus"},
   {"test": "pb1418_function_argument_manner", "test-digest": "f66dccca491d2a41", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite14_external_record_in_factory_and_object", "test-digest": "009e7865d186506f", "shows": ["rule"], "how": "read", "reader": "opus"}]}

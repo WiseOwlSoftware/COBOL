@@ -3,11 +3,18 @@
   {"id": "any-section", "text": "a data item defined in any section of the data division", "observable": "yes", "restricts": "no"},
   {"id": "report-item", "text": "a report counter identifier or a sum counter", "observable": "yes", "restricts": "yes"},
   {"id": "current-report", "text": "defined in the current report", "observable": "yes", "restricts": "yes"},
-  {"id": "expression", "text": "applies to any identifier appearing in arithmetic-expression-1", "observable": "yes", "restricts": "yes"}],
+  {"id": "expression", "text": "applies to any identifier appearing in arithmetic-expression-1", "observable": "yes", "restricts": "yes"},
+  {"id": "later-operand", "text": "a later operand of SOURCES is the report section item, and the first is not", "observable": "yes", "restricts": "yes"},
+  {"id": "later-in-expression", "text": "any identifier in arithmetic-expression-1: a later one is the report section item, and the first is not", "observable": "yes", "restricts": "yes"},
+  {"id": "counters", "text": "a report counter identifier and a sum counter of the current report may be named", "observable": "yes", "restricts": "no"},
+  {"id": "counter-in-expression", "text": "a report counter and a sum counter of the current report accepted in arithmetic-expression-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "c13r-source-clause-2002-legal", "test-digest": "ef082ec1b2be1618", "shows": [], "how": "read", "reader": "sonnet"},
-  {"test": "c13r-source-clause-legal", "test-digest": "fc9d050eefe72da1", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "c13r-source-clause-2002-legal", "test-digest": "ef082ec1b2be1618", "shows": ["counters"], "how": "read", "reader": "opus"},
+  {"test": "c13r-source-clause-legal", "test-digest": "fc9d050eefe72da1", "shows": ["counters"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-report-item-flagged", "test-digest": "44cb9ada063b1f82", "shows": ["report-item"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-report-item-in-expression-flagged", "test-digest": "60776ea3fa6ee28b", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "c13r-source-sum-counter-of-other-report-flagged", "test-digest": "ce531dc29cb2cd45", "shows": ["current-report"], "how": "read", "reader": "opus"},
-  {"test": "g2src04_source_operands_file_local_linkage", "test-digest": "8c8dbfbc5052456c", "shows": ["any-section"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2src04_source_operands_file_local_linkage", "test-digest": "8c8dbfbc5052456c", "shows": ["any-section"], "how": "read", "reader": "opus"},
+  {"test": "source-expression-second-identifier-a-report-item", "test-digest": "9c8315ac805af3c2", "shows": ["expression", "later-in-expression"], "how": "read", "reader": "opus"},
+  {"test": "source-second-operand-a-report-item", "test-digest": "74bfa3f394978357", "shows": ["report-item", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "source_expression_of_the_report_counters", "test-digest": "dfb54003451d6fa3", "shows": ["counter-in-expression"], "how": "read", "reader": "opus"}]}

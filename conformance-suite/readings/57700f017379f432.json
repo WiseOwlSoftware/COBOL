@@ -7,5 +7,4 @@
  "pairs": [
   {"test": "GR-13_18_54_4-8", "test-digest": "b1a86f81853d7377", "shows": ["a", "b"], "how": "read", "reader": "opus"},
   {"test": "g2sum04_sum_absent_addend_present_when_odo", "test-digest": "587bd8c973fa87d8", "shows": ["a"], "how": "read", "reader": "opus"},
-  {"test": "rolled_total_excludes_the_common_levels", "test-digest": "3749e64ec94fbabd", "shows": ["b", "levels", "common"], "how": "read", "reader": "opus"},
-  {"test": "sum_of_an_addend_with_more_levels_of_repetition", "test-digest": "b14c14a88bba60bb", "shows": ["b", "levels"], "how": "read", "reader": "opus"}]}
+  {"test": "rolled_total_excludes_the_common_levels", "test-digest": "3749e64ec94fbabd", "shows": ["b", "levels", "common"], "how": "read", "reader": "opus"}]}

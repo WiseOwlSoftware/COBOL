@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: suite14_char_national_of_a_named_alphabet
-      *> rules: [RV-15.16.1-p1, 2002-RV-15.14-p1, 2014-RV-15.15-p1]
+      *> rules: [RV-15.16.1-p1, 2002-RV-15.14-p1, 2014-RV-15.15-p1,
+      *>    2002-AR-15.14.2-2, AR-15.16.3-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

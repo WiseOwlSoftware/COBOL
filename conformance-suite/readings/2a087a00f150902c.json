@@ -3,9 +3,10 @@
   {"id": "evaluated", "text": "data-name-1 is evaluated when the report group is processed", "observable": "yes", "restricts": "no"},
   {"id": "in-range", "text": "a value from integer-1 to integer-2 - 1 is the number of occurrences", "observable": "yes", "restricts": "no"},
   {"id": "out-of-range", "text": "for another value the group is processed as with integer-2", "observable": "yes", "restricts": "no"},
-  {"id": "page-fit", "text": "the page fit test uses the same number", "observable": "yes", "restricts": "no"}],
+  {"id": "page-fit", "text": "the page fit test uses the same number", "observable": "yes", "restricts": "no"},
+  {"id": "evaluated-late", "text": "data-name-1 is evaluated just before the first LINE clause: a value that a USE BEFORE REPORTING procedure of the group gives it counts", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_36_3-13", "test-digest": "4d194a06e6df5e58", "shows": ["evaluated", "in-range"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_36_3-13", "test-digest": "eff1edcbb68001a5", "shows": ["evaluated", "in-range", "evaluated-late"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_36_3-13-2", "test-digest": "82e7ea850af32066", "shows": ["evaluated", "in-range", "out-of-range", "page-fit"], "how": "read", "reader": "opus"},
   {"test": "pb7522-report-odo-division-subscript-2002", "test-digest": "8fa3e0d7e427da93", "shows": ["evaluated", "in-range"], "how": "read", "reader": "opus"},
   {"test": "pb7522-report-odo-function-subscript-2002", "test-digest": "a98efc64829c5520", "shows": ["evaluated", "in-range"], "how": "read", "reader": "opus"},

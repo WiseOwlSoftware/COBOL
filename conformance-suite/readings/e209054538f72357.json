@@ -1,5 +1,7 @@
 {"rule-digest": "e209054538f72357",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "later-record", "text": "the first record description entry has the clause and a later one of the file has none: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2014-SR-13_18_51_2-2", "test-digest": "6410e4d0c509c2d1", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2014-SR-13_18_51_2-2", "test-digest": "6410e4d0c509c2d1", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "select-when-missing-from-a-later-record", "test-digest": "aacd4878d5660f98", "shows": ["later-record"], "how": "read", "reader": "opus"}]}

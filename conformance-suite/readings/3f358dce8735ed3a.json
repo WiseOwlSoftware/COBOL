@@ -3,8 +3,10 @@
   {"id": "file-status", "text": "referenced by the FILE STATUS clause", "observable": "yes", "restricts": "yes"},
   {"id": "linage", "text": "the LINAGE clause", "observable": "yes", "restricts": "yes"},
   {"id": "record", "text": "the RECORD clause", "observable": "yes", "restricts": "yes"},
-  {"id": "separately-specified", "text": "or separately specified in the APPLY COMMIT clause", "observable": "yes", "restricts": "yes"}],
+  {"id": "separately-specified", "text": "or separately specified in the APPLY COMMIT clause", "observable": "yes", "restricts": "yes"},
+  {"id": "linage-later", "text": "a later data item of the LINAGE clause, the first one complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "apply-commit-later-linage-item-based", "test-digest": "5c9b1783f61581ed", "shows": ["linage", "linage-later"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-based-file-status", "test-digest": "787c096ada7150f6", "shows": ["file-status"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-based-linage-item", "test-digest": "3a7a3b36876d944c", "shows": ["linage"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-based-record-item", "test-digest": "5ebb528be9bf56ac", "shows": ["record"], "how": "read", "reader": "opus"},

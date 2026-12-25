@@ -1,10 +1,15 @@
 {"rule-digest": "92aa6a2397ed6809",
  "parts": [
   {"id": "clause", "text": "a property-name defined in the superclass by a PROPERTY clause", "observable": "yes", "restricts": "yes"},
-  {"id": "method", "text": "a property-name defined in the superclass by a method with the PROPERTY phrase", "observable": "yes", "restricts": "yes"}],
+  {"id": "method", "text": "a property-name defined in the superclass by a method with the PROPERTY phrase", "observable": "yes", "restricts": "yes"},
+  {"id": "indirect", "text": "a property-name defined in a superclass of the superclass is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_40_2-4", "test-digest": "0b8b6ef816380580", "shows": ["clause"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_42_2-4", "test-digest": "eb6cf683132ca48e", "shows": ["indirect"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_42_2-4-legal", "test-digest": "53570c53f9f72020", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_42_3-4", "test-digest": "3f18f3016881201a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-property-superclass-method-name-refused", "test-digest": "a4bf68b83e6f8d3e", "shows": ["method"], "how": "read", "reader": "opus"},
   {"test": "g2_property_superclass_method_name_differs", "test-digest": "1bb9a71d6592b22b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "property_name_not_in_the_superclass", "test-digest": "d7d845c1b9e41c32", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "property-named-as-a-set-method-of-the-superclass", "test-digest": "d74eda2ede0ce642", "shows": ["method"], "how": "read", "reader": "opus"},
+  {"test": "property_name_not_in_the_superclass", "test-digest": "d7d845c1b9e41c32", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "property_not_named_as_a_set_method_of_the_superclass", "test-digest": "2c5fcd7f11ecd948", "shows": [], "how": "read", "reader": "opus"}]}

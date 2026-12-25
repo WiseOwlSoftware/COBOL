@@ -2,14 +2,17 @@
  "parts": [
   {"id": "used", "text": "the content of literal-5 shall be used in any syntax where the content of literal-4 is documented", "observable": "yes", "restricts": "no"},
   {"id": "free", "text": "The content of literal-4 may then be used as a user-defined word", "observable": "yes", "restricts": "no"},
-  {"id": "withdrawn", "text": "the content of literal-4 shall no longer be a reserved word, a context-sensitive word, nor an intrinsic function name", "observable": "yes", "restricts": "yes"}],
+  {"id": "withdrawn", "text": "the content of literal-4 shall no longer be a reserved word, a context-sensitive word, nor an intrinsic function name", "observable": "yes", "restricts": "yes"},
+  {"id": "optional", "text": "where the content of literal-4 is documented as optional", "observable": "yes", "restricts": "no"},
+  {"id": "group", "text": "within this compilation group: in a later program too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "cobol_words_substitute", "test-digest": "cdd5c3494516ff2b", "shows": ["used", "free"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "cobol_words_substitute_function_name", "test-digest": "001aac2e370f7131", "shows": ["used"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb1372_cobol_words_substitute_keyword_omitted", "test-digest": "6a07ed1a57090f07", "shows": ["used"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb4239_cobol_words_substitute_json_is_a_data_name", "test-digest": "e1aaa09b2142f00c", "shows": ["free"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb4309-cobol-words-substitute-intrinsic-name", "test-digest": "95067766ab8a25da", "shows": ["withdrawn"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb4573-cobol-words-substituted-comma-withdrawn-from-decimal-point", "test-digest": "a315f982fb460efb", "shows": ["withdrawn"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb4573_cobol_words_substitute_comma_is_the_decimal_point_word", "test-digest": "a5fe96c0a2375710", "shows": ["used"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb4573_cobol_words_substitute_symbol_is_the_currency_picture_word", "test-digest": "b993b601d5ec6012", "shows": ["used"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "cobol_words_substitute", "test-digest": "473e815b550f5e09", "shows": ["used", "free", "group"], "how": "read", "reader": "opus"},
+  {"test": "cobol_words_substitute_function_name", "test-digest": "001aac2e370f7131", "shows": ["used"], "how": "read", "reader": "opus"},
+  {"test": "pb1372_cobol_words_substitute_keyword_omitted", "test-digest": "6a07ed1a57090f07", "shows": ["used"], "how": "read", "reader": "opus"},
+  {"test": "pb4239_cobol_words_substitute_json_is_a_data_name", "test-digest": "e1aaa09b2142f00c", "shows": ["free"], "how": "read", "reader": "opus"},
+  {"test": "pb4309-cobol-words-substitute-intrinsic-name", "test-digest": "95067766ab8a25da", "shows": ["withdrawn"], "how": "read", "reader": "opus"},
+  {"test": "pb4488_cobol_words_directing_statements_precede_the_directive", "test-digest": "5a62ab2b306a0cba", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb4573-cobol-words-substituted-comma-withdrawn-from-decimal-point", "test-digest": "a315f982fb460efb", "shows": ["withdrawn"], "how": "read", "reader": "opus"},
+  {"test": "pb4573_cobol_words_substitute_comma_is_the_decimal_point_word", "test-digest": "a5fe96c0a2375710", "shows": ["used"], "how": "read", "reader": "opus"},
+  {"test": "pb4573_cobol_words_substitute_symbol_is_the_currency_picture_word", "test-digest": "b993b601d5ec6012", "shows": ["used"], "how": "read", "reader": "opus"},
+  {"test": "pb8025_substituted_is_in_picture", "test-digest": "4a0ef479447fbb8d", "shows": ["free", "optional"], "how": "read", "reader": "opus"}]}

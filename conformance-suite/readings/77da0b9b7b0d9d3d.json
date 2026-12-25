@@ -2,9 +2,11 @@
  "parts": [
   {"id": "sort-using", "text": "USING", "observable": "yes", "restricts": "yes"},
   {"id": "sort-giving", "text": "GIVING", "observable": "yes", "restricts": "yes"},
-  {"id": "merge", "text": "MERGE", "observable": "yes", "restricts": "yes"}],
+  {"id": "merge", "text": "MERGE", "observable": "yes", "restricts": "yes"},
+  {"id": "sort-giving-later", "text": "a later file of the GIVING phrase of a SORT statement, the first one complies", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g85-merge-giving-random-access", "test-digest": "6d9b1c220d3fc276", "shows": ["merge"], "how": "read", "reader": "opus"},
   {"test": "g85-merge-using-random-access", "test-digest": "74dfa6c515ed8ce3", "shows": ["merge"], "how": "read", "reader": "opus"},
   {"test": "g85-sort-giving-random-access", "test-digest": "5f3c425a451d9ca2", "shows": ["sort-giving"], "how": "read", "reader": "opus"},
-  {"test": "pb994-sort-using-random-access", "test-digest": "31891c8960a8feda", "shows": ["sort-using"], "how": "read", "reader": "opus"}]}
+  {"test": "pb994-sort-using-random-access", "test-digest": "31891c8960a8feda", "shows": ["sort-using"], "how": "read", "reader": "opus"},
+  {"test": "sort-giving-random-access-second-file", "test-digest": "03e20903ad8e02c6", "shows": ["sort-giving", "sort-giving-later"], "how": "read", "reader": "opus"}]}

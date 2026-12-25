@@ -3,9 +3,13 @@
   {"id": "absolute", "text": "a negative exponent: the power is taken with its absolute value", "observable": "yes", "restricts": "no"},
   {"id": "reciprocal", "text": "the result is 1 divided by that power", "observable": "yes", "restricts": "no"},
   {"id": "precision", "text": "an ordinary quotient to the precision of the intermediate result", "observable": "yes", "restricts": "no"},
-  {"id": "odd-sign", "text": "a negative base and an odd exponent: the result is negative", "observable": "yes", "restricts": "no"}],
+  {"id": "odd-sign", "text": "a negative base and an odd exponent: the result is negative", "observable": "yes", "restricts": "no"},
+  {"id": "order", "text": "the power is taken first and 1 is divided by it: not the power of the reciprocal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-8_8_1_3_6-3", "test-digest": "90f6b14a7c06eb42", "shows": ["absolute", "reciprocal"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-8_8_1_3_6-3", "test-digest": "63ed2f10be2dd180", "shows": ["absolute", "reciprocal", "precision", "order"], "how": "read", "reader": "opus"},
   {"test": "infinite_base_of_a_power", "test-digest": "4034002f4d6125d8", "shows": ["absolute", "reciprocal"], "how": "read", "reader": "opus"},
-  {"test": "pb145_pow_range", "test-digest": "afb137152730e248", "shows": ["absolute"], "how": "read", "reader": "opus"},
-  {"test": "pb76_sdidi_subprecision_rounding", "test-digest": "af7d00bb4a649d78", "shows": ["absolute", "reciprocal"], "how": "read", "reader": "opus"}]}
+  {"test": "pb145_pow_range", "test-digest": "afb137152730e248", "shows": ["absolute", "order"], "how": "read", "reader": "opus"},
+  {"test": "pb76_sdidi_subprecision_rounding", "test-digest": "af7d00bb4a649d78", "shows": ["absolute", "reciprocal"], "how": "read", "reader": "opus"},
+  {"test": "power_with_a_negative_exponent", "test-digest": "65d6904c88e80b67", "shows": ["absolute", "reciprocal", "precision", "odd-sign"], "how": "read", "reader": "opus"},
+  {"test": "power_with_a_negative_exponent_standard", "test-digest": "114c848663d53af0", "shows": ["absolute", "reciprocal", "precision", "odd-sign"], "how": "read", "reader": "opus"}]}

@@ -14,6 +14,7 @@
       *>        national (§2023:15.12.1, the type follows argument-1's usage).
       *>   B11  at base 11 the alphanumeric literal "1A" is legal: 1*11+10 = 21.
       *>   DYN  under a data-item base of 8 the unsigned integer item U is legal at run time: 15.
+      *>   ZERO the value 0 has the digit 0 in every base: a loop that divides until nothing is left returns no digit.
       *> A compiler that refuses an integer argument-1, or reads its digits as decimal, fails a leg.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7275OK.
@@ -35,4 +36,7 @@
            DISPLAY "B11=" R
            MOVE FUNCTION BASECONVERT(U B8 10) TO R
            DISPLAY "DYN=" R
+           MOVE 0 TO U
+           MOVE FUNCTION BASECONVERT(U 10 2) TO R
+           DISPLAY "ZERO=[" R "]"
            STOP RUN.

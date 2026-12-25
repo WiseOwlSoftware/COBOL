@@ -15,8 +15,11 @@
   {"test": "FMT-14_9_37_2", "test-digest": "727beb9a28fcbe36", "shows": ["search", "key-occurs"], "how": "read", "reader": "opus"},
   {"test": "pb1173-sort-table-key-boolean-control", "test-digest": "b4b9a4b8f70c63ef", "shows": ["sort-key", "sort-subject"], "how": "read", "reader": "opus"},
   {"test": "pb1279_redefines_within_occurs", "test-digest": "fb7c5c153ffccca3", "shows": ["redefines"], "how": "read", "reader": "opus"},
+  {"test": "pb6598-initialize-dynamic-table-element-not-subscripted", "test-digest": "11105eeb6d8cfd12", "shows": ["shall"], "how": "read", "reader": "opus"},
+  {"test": "pb6598-initialize-dynamic-table-element-not-subscripted-ok", "test-digest": "fadc5f964bf7e38e", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb681-table-element-not-subscripted", "test-digest": "86e573a34a334448", "shows": ["shall"], "how": "read", "reader": "opus"},
   {"test": "pb681-table-element-not-subscripted-control", "test-digest": "6278d60c1674f007", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8210_select_when_subscripted", "test-digest": "e0bec209ada348f5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "redefines_names_a_table_element", "test-digest": "9187d789d015251e", "shows": ["redefines"], "how": "read", "reader": "opus"},
+  {"test": "screen_to_and_using_name_table_elements", "test-digest": "8d341b3546512178", "shows": ["screen-from", "screen-to", "screen-using"], "how": "read", "reader": "opus"},
   {"test": "sum_addition_times", "test-digest": "2dd9cf2119288f62", "shows": ["sum-addend"], "how": "read", "reader": "opus"}]}

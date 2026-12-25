@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: evaluate-boolean-object-against-false-subject
       *> rules: [2002-SR-14.8.12.2-9, 2014-SR-14.9.12.2-10,
-      *>    SR-14.9.13.3-10, SR-14.9.13.3-6]
+      *>    SR-14.9.13.3-10, SR-14.9.13.3-6, 2002-SR-14.8.12.2-6,
+      *>    2014-SR-14.9.12.2-6]
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: evaluate_operands_that_correspond
       *> source-format: fixed

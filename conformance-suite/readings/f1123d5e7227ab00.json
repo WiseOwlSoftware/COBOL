@@ -30,4 +30,5 @@
   {"test": "strong02_condition_raised_within_a_validate", "test-digest": "567bb02e24e81317", "shows": ["fatal", "nonfatal", "relation", "status"], "how": "read", "reader": "opus"},
   {"test": "validate_checks_sign_and_usage", "test-digest": "75f261dc54baa6e9", "shows": ["format-usage-sign", "status"], "how": "read", "reader": "opus"},
   {"test": "validate_condition_of_each_invalidity", "test-digest": "baa1c9184f25c971", "shows": ["format", "content-class", "relation", "conditions"], "how": "read", "reader": "opus"},
+  {"test": "validate_group_invalid_by_its_subordinate", "test-digest": "b63338c4ae6acb04", "shows": ["format", "content-class", "status", "group-format", "group-content"], "how": "read", "reader": "opus"},
   {"test": "validate_status_of_groups_and_in_order", "test-digest": "138483d13efd1d1c", "shows": ["status", "group-invalid"], "how": "read", "reader": "opus"}]}

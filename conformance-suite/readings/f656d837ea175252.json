@@ -17,7 +17,8 @@
   {"id": "for-scaling", "text": "b) FOR beside P and V is accepted", "observable": "yes", "restricts": "no"},
   {"id": "for-suppression", "text": "b) FOR beside Z is accepted", "observable": "yes", "restricts": "no"},
   {"id": "other-symbol-beside-for", "text": "b) an insertion symbol such as a comma beside a FOR character-1 is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "each-symbol-of-the-set", "text": "without FOR: a string of only A, Z, 1 or * is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "each-symbol-of-the-set", "text": "without FOR: a string of only A, Z, 1 or * is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "asterisk-beside-for", "text": "b) the suppression symbol '*', which the list leaves out where it has 'Z', is refused beside a FOR character-1", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_38_2-9", "test-digest": "4763fc5d2d418f56", "shows": ["two"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_38_2-9-control", "test-digest": "ccb5b15253bcd16d", "shows": [], "how": "read", "reader": "opus"},
@@ -42,6 +43,7 @@
   {"test": "picture-editing-for-beside-a-comma", "test-digest": "17d68a34dcb9051c", "shows": ["other-symbol-beside-for"], "how": "read", "reader": "opus"},
   {"test": "picture-editing-for-beside-a-plus", "test-digest": "63bbecb97db3a3a7", "shows": ["sign-symbol"], "how": "read", "reader": "opus"},
   {"test": "picture-editing-for-beside-a-plus-control", "test-digest": "a332e202165647c8", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-editing-for-beside-an-asterisk", "test-digest": "b84986eacd8b05ea", "shows": ["asterisk-beside-for"], "how": "read", "reader": "opus"},
   {"test": "picture-editing-for-in-an-alphanumeric-item", "test-digest": "a44c5cd164199c8e", "shows": ["numeric-only"], "how": "read", "reader": "opus"},
   {"test": "picture-editing-for-in-an-alphanumeric-item-control", "test-digest": "5a3363ce32725ee1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "picture-editing-without-is-and-positive-first", "test-digest": "12a7378a01a771da", "shows": ["default-negative", "for-suppression"], "how": "read", "reader": "opus"},

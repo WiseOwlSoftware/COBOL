@@ -26,6 +26,7 @@
            05  F1-N PIC 9(4).
            05  F1-S REDEFINES F1-N PIC X(2).
            05  F1-P REDEFINES F1-N PIC X(4).
+           05  F1-E REDEFINES F1-N PIC XXBX.
        WORKING-STORAGE SECTION.
        01  W-K PIC X(4).
        PROCEDURE DIVISION.

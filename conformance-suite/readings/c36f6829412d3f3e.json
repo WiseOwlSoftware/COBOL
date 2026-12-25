@@ -1,5 +1,7 @@
 {"rule-digest": "c36f6829412d3f3e",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "merge", "text": "the entry describes a merge file as well as a sort file", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XI_3_2_1-p1", "test-digest": "949b0b114d12bce8", "shows": ["rule"], "how": "read", "reader": "calibration: fable, opus and sonnet agree"}]}
+  {"test": "1985-GR-XI_1_1-p1", "test-digest": "3e2f7beadd734459", "shows": ["rule", "merge"], "how": "read", "reader": "opus"},
+  {"test": "1985-GR-XI_3_2_1-p1", "test-digest": "949b0b114d12bce8", "shows": ["rule"], "how": "read", "reader": "opus"}]}

@@ -1,9 +1,10 @@
 {"rule-digest": "427f44dffc5ad215",
  "parts": [
   {"id": "own-item", "text": "a source element's reference to an identically named item is to the item which that source element describes", "observable": "yes", "restricts": "no"},
-  {"id": "other-kind", "text": "even when it is a different type of user-defined word", "observable": "yes", "restricts": "no"}],
+  {"id": "other-kind", "text": "even when it is a different type of user-defined word", "observable": "yes", "restricts": "no"},
+  {"id": "indirect", "text": "the same in a source element that is contained indirectly, two levels down", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-8_4_5-p1", "test-digest": "17b20f60a5dcd1f3", "shows": ["own-item"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-8_4_5-p1", "test-digest": "e3fbdd936ab110ed", "shows": ["own-item", "indirect"], "how": "read", "reader": "opus"},
   {"test": "GR-11_7_4-5", "test-digest": "db3707bd72152549", "shows": ["own-item"], "how": "read", "reader": "opus"},
   {"test": "pb7945_container_global_type_name_no_nearer_name", "test-digest": "67b306e0a812e8c1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7945_data_name_hides_container_global_type_name", "test-digest": "e5ccdedec0616e5f", "shows": ["own-item", "other-kind"], "how": "read", "reader": "opus"},

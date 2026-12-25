@@ -8,13 +8,16 @@
   {"id": "default-fill", "text": "the sending-operand used depends on the category of the receiving-operand: SPACES, national SPACES or ZEROES", "observable": "yes", "restricts": "no"},
   {"id": "default-null", "text": "c: a data-pointer, object reference or program-pointer has NULL", "observable": "yes", "restricts": "no"},
   {"id": "default-function-pointer", "text": "c: a function-pointer has NULL", "observable": "yes", "restricts": "no"},
-  {"id": "default-message-tag", "text": "c: a message-tag has the content NULL", "observable": "yes", "restricts": "no"}],
+  {"id": "default-message-tag", "text": "c: a message-tag has the content NULL", "observable": "yes", "restricts": "no"},
+  {"id": "value-result", "text": "the result is the same as the initial value of the data item as produced by the VALUE clause: an edited and a JUSTIFIED item get it neither edited nor right-justified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "initialize-message-tag", "test-digest": "bf9fece6aba10c61", "shows": ["value-message-tag", "default-message-tag"], "how": "read", "reader": "opus"},
   {"test": "initialize_program_pointer_and_national_edited", "test-digest": "a3388c4c7eafc3f3", "shows": [], "how": "read", "reader": "opus"},
   {"test": "initialize_value_sent_to_each_category", "test-digest": "a527f7fd59bad1b3", "shows": ["value-null", "value-literal", "value-table", "default-fill", "default-null"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_function_pointer", "test-digest": "d265144ea5173edc", "shows": ["replacing", "default-function-pointer"], "how": "read", "reader": "opus"},
   {"test": "pb415_initialize_replacing_set_form", "test-digest": "d28b53aa9d62c328", "shows": ["value-null", "replacing"], "how": "read", "reader": "opus"},
+  {"test": "pb4512_initialize_to_value_edited_receivers", "test-digest": "11c7569a55ea6af3", "shows": ["value-literal", "value-table", "value-result"], "how": "read", "reader": "opus"},
   {"test": "pb4512_initialize_to_value_numeric_literal_in_edited", "test-digest": "2c87f0ac55d4a99f", "shows": ["value-literal"], "how": "read", "reader": "opus"},
   {"test": "pb8032_edited_items_without_value", "test-digest": "0dc4d5997d60c0a2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8104_initialize_replacing_by_address", "test-digest": "eb188a456544cbf6", "shows": ["replacing"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8104_initialize_replacing_by_address", "test-digest": "eb188a456544cbf6", "shows": ["replacing"], "how": "read", "reader": "opus"},
+  {"test": "value_is_not_edited_nor_justified", "test-digest": "e0efab89bf03b696", "shows": ["value-literal", "value-result"], "how": "read", "reader": "opus"}]}

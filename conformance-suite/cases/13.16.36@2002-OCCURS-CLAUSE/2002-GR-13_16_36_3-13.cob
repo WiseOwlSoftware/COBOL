@@ -14,6 +14,14 @@
       *> OCCURS acts with integer-2 equal to its value, so 3 then 1
       *> lines; but DISPLAY WS-D shows an unedited numeric item; by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> The third line: WS-N is 4 when GENERATE DET2 starts, and the
+      *> USE BEFORE REPORTING procedure of DET2 moves 2 to it. That
+      *> procedure runs "Before the processing of any LINE clauses
+      *> defined for the report group" (§2002:14.8.45.3 GR9 d)), and
+      *> the value of WS-N "is evaluated just before the processing for
+      *> the first LINE clause of the report group" (GR13), so DET2 has
+      *> 2 lines. A compiler that reads WS-N when GENERATE starts
+      *> prints 4.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. OCCDEP.
        ENVIRONMENT DIVISION.
@@ -28,6 +36,7 @@
        01  WS-L1 PIC 999.
        01  WS-L2 PIC 999.
        01  WS-L3 PIC 999.
+       01  WS-L4 PIC 999.
        01  WS-D  PIC 999.
        01  WS-E  PIC ZZ9.
        REPORT SECTION.
@@ -39,7 +48,17 @@
        01  DET TYPE DETAIL.
            05  LINE PLUS 1 OCCURS 1 TO 5 TIMES DEPENDING ON WS-N.
                10  COLUMN 1 PIC X(3) VALUE "ROW".
+       01  DET2 TYPE DETAIL.
+           05  LINE PLUS 1 OCCURS 1 TO 5 TIMES DEPENDING ON WS-N.
+               10  COLUMN 1 PIC X(3) VALUE "TWO".
        PROCEDURE DIVISION.
+       DECLARATIVES.
+       D-DET2 SECTION.
+           USE BEFORE REPORTING DET2.
+       D-DET2-P.
+           MOVE 2 TO WS-N.
+       END DECLARATIVES.
+       MAIN SECTION.
        MAIN-PARA.
            OPEN OUTPUT RPT-FILE
            INITIATE RPT
@@ -50,12 +69,18 @@
            MOVE 1 TO WS-N
            GENERATE DET
            MOVE LINE-COUNTER OF RPT TO WS-L3
+           MOVE 4 TO WS-N
+           GENERATE DET2
+           MOVE LINE-COUNTER OF RPT TO WS-L4
            TERMINATE RPT
            CLOSE RPT-FILE
            SUBTRACT WS-L1 FROM WS-L2 GIVING WS-D
            MOVE WS-D TO WS-E
            DISPLAY WS-E
            SUBTRACT WS-L2 FROM WS-L3 GIVING WS-D
+           MOVE WS-D TO WS-E
+           DISPLAY WS-E
+           SUBTRACT WS-L3 FROM WS-L4 GIVING WS-D
            MOVE WS-D TO WS-E
            DISPLAY WS-E
            STOP RUN.

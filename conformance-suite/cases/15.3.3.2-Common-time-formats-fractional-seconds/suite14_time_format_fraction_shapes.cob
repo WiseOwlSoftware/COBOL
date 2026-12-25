@@ -23,6 +23,10 @@
       *> minimum of each format. A compiler that asks for more digits,
       *> keeps the separator in the basic form or drops it from the
       *> extended form prints another line.
+      *> Data with a comma in the place of the separator do not match
+      *> the format, whose separator is the period: the first error is
+      *> at character 9. A compiler that reads either separator,
+      *> whatever the clause says, gives 0.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. W76P92Q.
        DATA DIVISION.
@@ -30,6 +34,7 @@
        01 S PIC 9(5)V9(3) VALUE 45296.5.
        01 B PIC X(9).
        01 E PIC X(12).
+       01 N PIC Z9.
        PROCEDURE DIVISION.
        MAIN-P.
            MOVE FUNCTION FORMATTED-TIME("hhmmss.s" S) TO B
@@ -38,4 +43,10 @@
            DISPLAY "EXTENDED=[" E "]"
            MOVE FUNCTION FORMATTED-TIME("hhmmss.sss" S) TO B
            DISPLAY "BASIC3=[" B "]"
+           COMPUTE N = FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss.s"
+               "12:34:56.5")
+           DISPLAY "PERIOD=" N
+           COMPUTE N = FUNCTION TEST-FORMATTED-DATETIME("hh:mm:ss.s"
+               "12:34:56,5")
+           DISPLAY "COMMA=" N
            STOP RUN.

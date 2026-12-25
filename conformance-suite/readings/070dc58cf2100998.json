@@ -19,7 +19,7 @@
   {"test": "c13r-picture-strings-legal", "test-digest": "9cde1198f1e6a513", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13r-picture-two-floating-strings-flagged", "test-digest": "ee781105e527288b", "shows": ["exclusive"], "how": "read", "reader": "opus"},
   {"test": "edited_zero_with_each_suppression_and_floating_symbol", "test-digest": "39516d0ce74d302e", "shows": ["whole"], "how": "read", "reader": "opus"},
-  {"test": "pb490_simple_insertion_strings_85", "test-digest": "afdcfb018f2f744d", "shows": ["signs", "string-0-slant"], "how": "read", "reader": "opus"},
+  {"test": "pb490_simple_insertion_strings_85", "test-digest": "de621607db52da83", "shows": ["partial", "signs", "string-0-slant"], "how": "read", "reader": "opus"},
   {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["string", "whole", "signs", "truncation"], "how": "read", "reader": "opus"},
   {"test": "pb8165_decimal_point_ends_editing_strings", "test-digest": "4c9eaf4f63f852d7", "shows": ["string"], "how": "read", "reader": "opus"},
   {"test": "pb8165_decimal_point_ends_editing_strings_comma", "test-digest": "8b6bf22917ed582d", "shows": ["string"], "how": "read", "reader": "opus"}]}

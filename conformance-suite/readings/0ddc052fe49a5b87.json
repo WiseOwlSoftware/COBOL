@@ -2,8 +2,10 @@
  "parts": [
   {"id": "converted", "text": "the content of a literal is converted when another character set is in effect at runtime", "observable": "implementor", "restricts": "no", "clause": "§2023:8.1.2", "quote": "The coded character set used during compilation may be the same as or different from the coded character set used during execution of the resultant runtime elements."},
   {"id": "hexadecimal", "text": "a hexadecimal-alphanumeric literal gives the bit patterns to be used at runtime", "observable": "yes", "restricts": "no"},
-  {"id": "hexadecimal-national", "text": "so does a hexadecimal-national literal", "observable": "yes", "restricts": "no"}],
+  {"id": "hexadecimal-national", "text": "so does a hexadecimal-national literal", "observable": "yes", "restricts": "no"},
+  {"id": "hexadecimal-boolean", "text": "so does a hexadecimal-boolean literal", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-8_5_1-p2", "test-digest": "3c4324b5b617e1ac", "shows": ["hexadecimal-boolean"], "how": "read", "reader": "opus"},
   {"test": "GR-8_5_1_1-p2-hexadecimal", "test-digest": "febae927f08ffe79", "shows": ["hexadecimal"], "how": "read", "reader": "opus"},
   {"test": "da3_hex_literal_operand", "test-digest": "b4d45b0df24381e5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "literal_characters_at_run_time", "test-digest": "0f13eb4aebdb851d", "shows": ["hexadecimal", "hexadecimal-national"], "how": "read", "reader": "opus"}]}

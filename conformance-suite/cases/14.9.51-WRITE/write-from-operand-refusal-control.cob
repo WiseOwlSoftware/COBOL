@@ -15,6 +15,11 @@
       *> The legal twin of the refused FROM operands of a WRITE
       *> statement (ISO 14.9.51.3 SR4 and SR7 to SR11, and SR6 of the
       *> 2002 text).
+      *> SR6 holds "If record-name-1 is specified". NV is noninteger, so
+      *> no MOVE sends it to the alphanumeric record F-REC, but it is a
+      *> valid sending operand of a MOVE statement, all that SR7 a) asks
+      *> with the FILE phrase. A compiler that checks it against the
+      *> record of the file refuses the program.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. C4WFROK.
        ENVIRONMENT DIVISION.
@@ -56,6 +61,7 @@
            WRITE FILE F FROM E (2).
            WRITE FILE F FROM B8 (1:8).
            WRITE FILE F FROM B1.
+           WRITE FILE F FROM NV.
            CLOSE F.
            DISPLAY "OK".
            STOP RUN.

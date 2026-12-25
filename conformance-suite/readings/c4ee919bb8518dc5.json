@@ -6,5 +6,5 @@
  "pairs": [
   {"test": "2002-GR-8_8_4_1_1_6-p1", "test-digest": "6785067bc8d3cf67", "shows": ["collating"], "how": "read", "reader": "opus"},
   {"test": "GR-12_3_6_4-12", "test-digest": "98f356d0a76448af", "shows": ["collating"], "how": "read", "reader": "opus"},
-  {"test": "GR-8_8_4_2_1-7", "test-digest": "f755810f5e487d9c", "shows": ["operands"], "how": "read", "reader": "opus"},
+  {"test": "GR-8_8_4_2_1-7", "test-digest": "a623332c3e73a1ac", "shows": ["operands"], "how": "read", "reader": "opus"},
   {"test": "l1c32_relation_alphabetic_alphanumeric", "test-digest": "83de572658dcaa06", "shows": ["operands"], "how": "read", "reader": "opus"}]}

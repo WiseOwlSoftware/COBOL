@@ -1,6 +1,8 @@
 {"rule-digest": "c9c416d5a361f98d",
  "parts": [
   {"id": "numeric", "text": "it shall specify a numeric data item", "observable": "yes", "restricts": "yes"},
-  {"id": "not-report-section", "text": "not defined in the report section", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.54.3 SR4", "quote": "Data-name-1 shall be the name of a numeric data item in the report section"}],
+  {"id": "not-report-section", "text": "not defined in the report section", "observable": "no", "restricts": "yes", "clause": "§2023:13.18.54.3 SR4", "quote": "Data-name-1 shall be the name of a numeric data item in the report section"},
+  {"id": "later-addend", "text": "a later addend of the SUM list is not numeric, and the first is", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb482-sum-addend-not-numeric", "test-digest": "b1cd263d419da668", "shows": ["numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "pb482-sum-addend-not-numeric", "test-digest": "b1cd263d419da668", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "sum-second-addend-not-numeric", "test-digest": "89f63f6c0ca4b29f", "shows": ["numeric", "later-addend"], "how": "read", "reader": "opus"}]}

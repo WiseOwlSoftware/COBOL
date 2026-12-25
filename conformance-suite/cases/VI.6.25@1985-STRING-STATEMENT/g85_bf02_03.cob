@@ -29,6 +29,9 @@
       *> only begins the delimiter AD, which stands at 5; ABAC moves
       *> (S8 identifier-2, S9 literal-2). Fails if the transfer stops at
       *> the first character of the delimiter, which gives nothing.
+      *> §1985:VI.6.25.4 GR2, §2023:14.9.43.4 GR1 - SIZE moves "the content
+      *> of the complete data item": the three spaces at the end of WS-SP
+      *> too, so the "|" stands at 9 (S10). Fails if they are left out.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85BF0203.
        DATA DIVISION.
@@ -82,4 +85,7 @@
            MOVE ALL "*" TO WS-R.
            STRING "ABACAD" DELIMITED BY "AD" INTO WS-R.
            DISPLAY "S9 [" WS-R "]".
+           MOVE ALL "*" TO WS-R.
+           STRING WS-SP "|" DELIMITED BY SIZE INTO WS-R.
+           DISPLAY "S10 [" WS-R "]".
            STOP RUN.

@@ -2,7 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-AR-15_20_2-1-2", "test-digest": "b974087d55fc311a", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "g2-day-to-yyyyddd-default-window", "test-digest": "a0c6b67a48f6670d", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "intrinsics_date_window", "test-digest": "d4395d03cd067cf4", "shows": ["rule"], "how": "read", "reader": "sonnet"},
   {"test": "l1_day_to_yyyyddd_format", "test-digest": "ab4ff15c31327279", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

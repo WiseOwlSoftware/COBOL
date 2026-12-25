@@ -5,5 +5,4 @@
   {"id": "reference", "text": "internal items are described in 8.6.4", "observable": "no", "restricts": "no", "clause": "§2023:8.6.3", "quote": "Internal items are described in 8.6.4, Automatic, initial, and static internal items."}],
  "pairs": [
   {"test": "file_connectors_of_one_name_are_internal", "test-digest": "45fd6cd001f983b8", "shows": ["connector"], "how": "read", "reader": "opus"},
-  {"test": "scope_8_6_2-p4", "test-digest": "9635966c99178701", "shows": ["data-item"], "how": "read", "reader": "opus"},
   {"test": "scope_8_6_2-p8", "test-digest": "0f9f634299006d7c", "shows": ["data-item"], "how": "read", "reader": "opus"}]}

@@ -13,5 +13,4 @@
   {"test": "g2-accept-sr3-index", "test-digest": "beb12a9589b390ab", "shows": ["index"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-object", "test-digest": "0316890702cef6ee", "shows": ["object"], "how": "read", "reader": "opus"},
   {"test": "g2-accept-sr3-pointer", "test-digest": "06276ea68a3f4978", "shows": ["pointer"], "how": "read", "reader": "opus"},
-  {"test": "pb139-accept-alphabetic-temporal", "test-digest": "f7c6998d61dc4fce", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "strong14-accept-operands-legal", "test-digest": "3984e1043aae0a7b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb139-accept-alphabetic-temporal", "test-digest": "f7c6998d61dc4fce", "shows": [], "how": "read", "reader": "opus"}]}

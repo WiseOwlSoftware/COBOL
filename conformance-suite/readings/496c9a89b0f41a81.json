@@ -4,6 +4,7 @@
   {"id": "deeper", "text": "an entry with a LINE clause under another, with an entry without the clause between them, is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_13_2-8", "test-digest": "753da8f658da05ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_15_2-8", "test-digest": "ad059978b147fc41", "shows": ["deeper"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-13_18_35_2-4-line-under-line-grandchild", "test-digest": "dcee88497fac3bb9", "shows": ["deeper"], "how": "read", "reader": "opus"},
   {"test": "SR-13_15_3-8", "test-digest": "63a875a50d59cbed", "shows": [], "how": "read", "reader": "opus"},
   {"test": "c13d-rgd-line-in-line", "test-digest": "6bd58c5420fce960", "shows": ["directly"], "how": "read", "reader": "opus"},

@@ -5,9 +5,11 @@
   {"id": "pointer-relation", "text": "class pointer: in a pointer-or-object-reference relation condition", "observable": "yes", "restricts": "no"},
   {"id": "pointer-only", "text": "class pointer: used only in those cases", "observable": "yes", "restricts": "yes"},
   {"id": "tag-forms", "text": "class message-tag: a sending operand in an INITIALIZE or a SET statement or in a message-tag relation condition", "observable": "yes", "restricts": "no"},
-  {"id": "tag-only", "text": "class message-tag: used only in those cases", "observable": "yes", "restricts": "yes"}],
+  {"id": "tag-only", "text": "class message-tag: used only in those cases", "observable": "yes", "restricts": "yes"},
+  {"id": "not-receiving", "text": "in a SET statement only as a sending operand: refused as the receiving operand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-8_4_3_10_3-1", "test-digest": "ed917262eab56317", "shows": ["pointer-relation"], "how": "read", "reader": "opus"},
+  {"test": "null-address-as-receiving-operand-of-set", "test-digest": "95fea7100c6ebfa1", "shows": ["not-receiving"], "how": "read", "reader": "opus"},
   {"test": "null-argument-of-a-message-tag-formal", "test-digest": "4fcf06be78ec96d3", "shows": ["tag-only"], "how": "read", "reader": "opus"},
   {"test": "null_argument_of_a_message_tag_formal_control", "test-digest": "7d1aa5ec442b7c12", "shows": [], "how": "read", "reader": "opus"},
   {"test": "null_content_of_a_message_tag_2023", "test-digest": "ebe773c1ac6ae3d8", "shows": ["tag-forms"], "how": "read", "reader": "opus"},

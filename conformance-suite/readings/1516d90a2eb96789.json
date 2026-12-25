@@ -3,7 +3,6 @@
   {"id": "context", "text": "STRUCTURE is reserved in the context: DYNAMIC LENGTH STRUCTURE clause", "observable": "yes", "restricts": "no"},
   {"id": "elsewhere", "text": "otherwise it is treated as a user-defined word", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-12_3_7_4-18", "test-digest": "11650b20d07375b4", "shows": ["context"], "how": "read", "reader": "opus"},
   {"test": "SR-8_10-all-words", "test-digest": "2cdd7cec431248ff", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "pb8160_dynamic_length_structure_free_position", "test-digest": "cf8220720ea2bfb9", "shows": ["context"], "how": "read", "reader": "opus"},
   {"test": "pb829_dynamic_length_structure", "test-digest": "07fcd3b681aa8ab4", "shows": ["context"], "how": "read", "reader": "opus"},

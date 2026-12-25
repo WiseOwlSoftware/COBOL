@@ -9,5 +9,4 @@
  "pairs": [
   {"test": "1985-FMT-IV_4_3_8_2_2", "test-digest": "0a392a72175ca27a", "shows": ["integer", "data", "index", "several"], "how": "read", "reader": "opus"},
   {"test": "pb5564_qualified_subscript_data_name_85", "test-digest": "b16eb5a733456bdc", "shows": ["data"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_subscript_forms_85", "test-digest": "19d02b4cda4d9214", "shows": ["all", "integer", "data", "index", "several"], "how": "read", "reader": "opus"},
   {"test": "pb7028_uniqueness_of_reference_85", "test-digest": "d79c3db8d29a00ac", "shows": ["condition"], "how": "read", "reader": "opus"}]}

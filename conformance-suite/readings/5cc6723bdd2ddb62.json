@@ -2,6 +2,5 @@
  "parts": [
   {"id": "rule", "text": "argument rules are those of the NUMVAL-C function", "observable": "no", "restricts": "no", "clause": "§2023:15.94.3", "quote": "The argument rules for the TEST-NUMVAL-C function are the same as those specified in 15.68"}],
  "pairs": [
-  {"test": "pb4359_numval_c_anycase_2002", "test-digest": "16ce26502f629c72", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "test-numval-c-argument-2-of-another-class", "test-digest": "38b8b415cf77e636", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "test-numval-c-numeric-argument", "test-digest": "952540c26fcdc922", "shows": [], "how": "read", "reader": "sonnet"}]}

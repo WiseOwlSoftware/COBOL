@@ -3,5 +3,4 @@
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-8_7_5_2-5", "test-digest": "45743ed84cbda876", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2_relop_format1_simple", "test-digest": "ff75ea3b82709b5f", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "l1c26_relational_operator_spellings", "test-digest": "28c6b72aff4ff5f7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

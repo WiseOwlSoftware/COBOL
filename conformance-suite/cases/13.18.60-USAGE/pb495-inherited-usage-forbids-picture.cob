@@ -1,25 +1,24 @@
 *>--- conformance-case
 *> id: pb495-inherited-usage-forbids-picture
-*> rules: [GR-13.18.60.4-1, 2014-SR-13.16.2-8, 2014-GR-13.18.60.3-1]
+*> rules: [GR-13.18.60.4-1, 2014-SR-13.16.2-8, 2014-GR-13.18.60.3-1, SR-13.16.3-8, 2002-SR-13.14.2-8,
+*>    2002-GR-13.16.58.3-1]
+*> flag: {kind: syntax, at: {from: 2002}, why: "the entry of A breaks SR8 of the data description entry once the
+*>    usage of its group applies to it"}
+*> control: pb495-inherited-usage-forbids-picture-control
+*> requires: [A.3-16]
 *> source-format: free
-*> portable: unverified
 *>---
-*> kb/Work PB495 — ISO 13.16.3 SR8: "The PICTURE clause shall not be specified for the subject of a RENAMES
-*> clause or for an item whose usage is binary-char, binary-short, binary-long, binary-double, float-short,
-*> float-long, float-extended, index, message-tag, object reference, pointer, function-pointer, or
-*> program-pointer." A's usage IS binary-long: 13.18.60.4 GR1 says a group-level USAGE clause "applies only
-*> to each elementary item in the group", so the clause written on G is A's clause, and SR8 forbids A's
-*> PICTURE exactly as it forbids `05 A PIC 9(2) USAGE BINARY-LONG.` -- the same verdict, the same
-*> COBOL0870, for the same item written two ways. Before PB495 the inherited spelling was accepted in
-*> SILENCE and A bound as a 2-byte USAGE DISPLAY item, where BINARY-LONG is 4 bytes.
-*> BINARY-LONG is a COBOL-2002 addition, so 85 rejects it through the introduction gate (COBOL0900)
-*> rather than through this rule and is not claimed here.
+*> §2023:13.16.3 SR8 (§2014:13.16.2 SR8, §2002:13.14.2 SR8): the PICTURE clause shall not be specified "for an item
+*> whose usage is" BINARY-LONG. §2023:13.18.60.4 GR1 (§2014:13.18.60.3, §2002:13.16.58.3): the USAGE clause of a group
+*> "applies only to each elementary item in the group", so A is of that usage (kb/Work PB495). Fails if only a USAGE
+*> clause of the entry itself is looked for.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NEGPB495B.
 DATA DIVISION.
 WORKING-STORAGE SECTION.
 01 G USAGE BINARY-LONG.
-   05 A PIC 9(2).
+   05 A PIC 9(2).  *> <<
 PROCEDURE DIVISION.
-    DISPLAY "X".
+MAIN-P.
+    DISPLAY "OK".
     STOP RUN.

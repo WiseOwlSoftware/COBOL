@@ -471,7 +471,7 @@ NOT BINDS FIRST: FALSE
 ## Proven by
 
 <!-- generated:proven-by -->
-139 conformance-suite test(s) name a rule of this entry in their header:
+159 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/8.4.3.3-Reference-modification/pb297_figurative_refmod_relation`
 - `conformance-suite/cases/8.7.5-Relational-operators/l1c26_relational_operator_spellings`
@@ -506,6 +506,7 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/8.8.4.4-Simple-class-condition/pb5122-numeric-signed-group-at-85-control`
 - `conformance-suite/cases/8.8.4.4-Simple-class-condition/pb5476-function-length-numeric-at-85`
 - `conformance-suite/cases/8.8.4.4-Simple-class-condition/pb5476-function-length-numeric-at-85-control`
+- `conformance-suite/cases/III@1985-section-preamble/1985-GR-III_2-p153`
 - `conformance-suite/cases/VI.5.4@1985-BLANK-WHEN-ZERO-CLAUSE/pb5771_blank_when_zero_relation_compares_characters_85`
 - `conformance-suite/cases/VI.6.22@1985-SEARCH-STATEMENT/pb7225_conditions_with_a_variable_85`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-GR-VI_6_3_1_1_1-p1`
@@ -518,6 +519,9 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-SR-VI_6_3_1_1_2-3`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-SR-VI_6_3_1_1_3-p1`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/1985-SR-VI_6_3_1_1_3-p1-control`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/numeric-item-compared-with-index-data-item-85`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/numeric-item-compared-with-index-data-item-85-control`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/numeric_embedded_sign_compared_with_group_85`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb5419-signed-literal-opposite-group`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb7030_index_data_item_compare_85`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/pb7030_relation_numeric_alnum_85`
@@ -526,6 +530,10 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-index-name-compared-with-alphanumeric-control`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-noninteger-compared-with-alphanumeric`
 - `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/r85-noninteger-compared-with-alphanumeric-control`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation-noninteger-as-the-object-85-control`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation-noninteger-item-as-the-object-85`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation-noninteger-literal-as-the-object-85`
+- `conformance-suite/cases/VI.6.3.1.1@1985-Relation-Condition/relation_words_with_equal_operands_85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-1`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-2`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_2-3`
@@ -542,6 +550,10 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-GR-VI_6_3_1_5-p1`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-SR-VI_6_3_1_2-p9`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/1985-SR-VI_6_3_1_2-p9-control`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/numeric-test-group-with-signed-last-item-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/numeric-test-group-with-signed-last-item-85-control`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/numeric-test-of-an-item-comp-by-its-group-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/numeric-test-of-an-item-comp-by-its-group-85-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb5924-rel-op-paren-85`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb5924-rel-op-paren-85-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/pb5924-rel-op-spaced-85`
@@ -562,6 +574,12 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-sign-condition-without-a-variable`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-sign-condition-without-a-variable-control`
 - `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/r85-switch-status-is-a-simple-condition`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/relation-comp-item-as-the-object-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/relation-comp-item-as-the-object-85-control`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/relation-of-expressions-without-a-variable-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/relation-of-expressions-without-a-variable-85-control`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/sign-condition-of-literals-only-85`
+- `conformance-suite/cases/VI.6.3.1@1985-Simple-Conditions/sign-condition-of-literals-only-85-control`
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_1`
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_2`
 - `conformance-suite/cases/VI.6.3.2@1985-Complex-Conditions/1985-SR-VI_6_3_2_3-T1_3`
@@ -586,6 +604,8 @@ NOT BINDS FIRST: FALSE
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/1985-SR-VI_6_3_3-2`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/g85_bf15_02`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/g85_f11_02`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/operand-alone-after-a-class-condition-85`
+- `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/operand-alone-after-a-class-condition-85-control`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/pb5123_logical_not_before_relop`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/pb5784_not_not_abbreviated_relation_85`
 - `conformance-suite/cases/VI.6.3@1985-CONDITIONAL-EXPRESSIONS/pb5861_not_not_relation_sweep_85`

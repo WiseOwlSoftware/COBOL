@@ -18,6 +18,4 @@
   {"test": "pb333_start_general_relation_operators", "test-digest": "a058c75bf73d6999", "shows": ["equal", "greater", "not-less", "greater-equal"], "how": "read", "reader": "opus"},
   {"test": "pb358_start_no_key_phrase", "test-digest": "95e76ccbe7e9ba27", "shows": ["no-key"], "how": "read", "reader": "opus"},
   {"test": "pb370_start_forward_operators", "test-digest": "97f79cfb7e31e252", "shows": ["equal", "greater", "not-less"], "how": "read", "reader": "opus"},
-  {"test": "pb602_start_key_identity", "test-digest": "53cb80336ffb739e", "shows": ["equal"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["equal", "greater", "not-less", "greater-equal", "no-key", "phrases", "words"], "how": "read", "reader": "opus"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["equal", "not-less", "greater-equal", "no-key", "phrases", "words"], "how": "read", "reader": "opus"}]}
+  {"test": "pb602_start_key_identity", "test-digest": "53cb80336ffb739e", "shows": ["equal"], "how": "read", "reader": "opus"}]}

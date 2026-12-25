@@ -6,5 +6,4 @@
   {"id": "sum-native", "text": "several operands before FROM are added first under native arithmetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb134_giving_sending_operands", "test-digest": "770bc83a7b3df33a", "shows": ["difference"], "how": "read", "reader": "opus"},
-  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["difference", "sum", "std"], "how": "read", "reader": "opus"},
-  {"test": "subtract_formats_with_both_phrases", "test-digest": "9b959d21e0ef0ad4", "shows": ["difference", "sum", "sum-native"], "how": "read", "reader": "opus"}]}
+  {"test": "pb228_subtract_standard_decimal_order", "test-digest": "bdbef4d8a4b5fd64", "shows": ["difference", "sum", "std"], "how": "read", "reader": "opus"}]}

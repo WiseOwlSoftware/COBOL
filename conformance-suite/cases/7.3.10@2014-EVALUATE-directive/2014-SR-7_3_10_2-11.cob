@@ -1,19 +1,25 @@
       *>--- conformance-case
       *> id: 2014-SR-7_3_10_2-11
-      *> rules: [2014-SR-7.3.10.2-11]
+      *> rules: [SR-7.3.13.3-11, 2014-SR-7.3.10.2-11,
+      *>    2002-SR-7.2.10.2-11]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: evaluate_directive_alphanumeric_operands
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:7.3.10.2 SR11 (EVALUATE directive). A refusal: the rule
-      *> forbids line 5 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1619 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r5 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2023:7.3.13.3 SR11 (§2014:7.3.10.2, §2002:7.2.10.2): "All
+      *> operands of one EVALUATE directive shall be of the same
+      *> category." The subject is alphanumeric, the object on the
+      *> marked line national.
+      *> Fails if the marked line is accepted in silence: a compiler
+      *> that only tells numeric operands from the others.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. E1.
+       PROGRAM-ID. EVALNUM.
        PROCEDURE DIVISION.
-       >>EVALUATE "A"
-       >>WHEN N"A"
+       MAIN-P.
+       >>EVALUATE "B"
+<<     >>WHEN N"A"
+           DISPLAY "A"
+       >>WHEN "B"
            DISPLAY "B"
        >>END-EVALUATE
            STOP RUN.

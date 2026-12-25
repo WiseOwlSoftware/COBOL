@@ -4,7 +4,8 @@
   {"id": "refused-report", "text": "a report group description entry with VARYING and none of OCCURS, multiple LINE and multiple COLUMN is refused", "observable": "yes", "restricts": "yes"},
   {"id": "occurs", "text": "VARYING with an OCCURS clause is accepted", "observable": "yes", "restricts": "no"},
   {"id": "multiple-line", "text": "in a report group, VARYING with a multiple LINE clause is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "multiple-column", "text": "in a report group, VARYING with a multiple COLUMN clause is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "multiple-column", "text": "in a report group, VARYING with a multiple COLUMN clause is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "same-entry", "text": "\"the entry ... shall also contain\": VARYING in an entry that is only subordinate to the entry with the OCCURS clause is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_62_2-1", "test-digest": "f34cf984f03209ca", "shows": ["occurs"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-13_16_62_2-3", "test-digest": "d03dfcca56c519d1", "shows": ["multiple-column"], "how": "read", "reader": "opus"},
@@ -14,4 +15,5 @@
   {"test": "pb5577-validate-varying-no-occurs-control", "test-digest": "8474e88490cb0a01", "shows": ["occurs"], "how": "read", "reader": "opus"},
   {"test": "report-varying-no-repetition", "test-digest": "79752c11d1d34620", "shows": ["refused-report"], "how": "read", "reader": "opus"},
   {"test": "report_varying_in_a_multiple_column_entry", "test-digest": "5233dae4b89b6da1", "shows": ["multiple-column"], "how": "read", "reader": "opus"},
-  {"test": "report_varying_in_a_multiple_line_entry", "test-digest": "6506c49ddfb842bf", "shows": ["multiple-line"], "how": "read", "reader": "opus"}]}
+  {"test": "report_varying_in_a_multiple_line_entry", "test-digest": "6506c49ddfb842bf", "shows": ["multiple-line"], "how": "read", "reader": "opus"},
+  {"test": "validate-varying-below-the-entry-with-occurs", "test-digest": "2cd38c627c1bf5d5", "shows": ["refused-data", "same-entry"], "how": "read", "reader": "opus"}]}

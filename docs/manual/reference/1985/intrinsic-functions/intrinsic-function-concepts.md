@@ -219,7 +219,7 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 ## Proven by
 
 <!-- generated:proven-by -->
-46 conformance-suite test(s) name a rule of this entry in their header:
+52 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.3-Arguments/pb62-all-subscript-mod`
 - `conformance-suite/cases/15.3-Arguments/pb62-subscript-mod-control`
@@ -245,15 +245,21 @@ functions here, so each appears in the arithmetic expression of a COMPUTE statem
 - `conformance-suite/cases/A.2@1985-EVOLUTION-OF-CODASYL-COBOL/w85_pb7024_fn_table`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/1989-AR-A_2_2-4`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-annuity-argument-2-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-argument-always-an-integer-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-char-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-date-of-integer-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-day-of-integer-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-a-quotient`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-factorial-of-an-item-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-function-as-a-receiving-item`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-arguments-ok`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-function-as-a-sending-item`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-date-argument-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-integer-of-day-argument-with-a-fraction`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-max-with-a-fraction-as-an-integer`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-median-of-integers-as-an-integer`
+- `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-min-with-a-fraction-as-an-integer`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-1-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-mod-argument-2-with-a-fraction`
 - `conformance-suite/cases/A.2@1985-GENERAL-DESCRIPTION/fn85-numeric-function-as-a-sending-item`

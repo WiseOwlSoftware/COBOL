@@ -5,5 +5,4 @@
  "pairs": [
   {"test": "1989-GR-A_2_28_1-p1", "test-digest": "c5b6494f661b4c75", "shows": ["value", "type"], "how": "read", "reader": "opus"},
   {"test": "fn85-integer-arguments-ok", "test-digest": "7471b767c43452b6", "shows": ["value"], "how": "read", "reader": "opus"},
-  {"test": "g85_bf41_01", "test-digest": "6dd087cb92e19321", "shows": ["value"], "how": "read", "reader": "opus"},
   {"test": "g85_f33_07", "test-digest": "c994f6bc31bb4fc8", "shows": ["value"], "how": "read", "reader": "opus"}]}

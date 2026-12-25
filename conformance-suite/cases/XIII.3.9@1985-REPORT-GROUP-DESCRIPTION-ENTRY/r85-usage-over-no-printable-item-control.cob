@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: r85-usage-over-no-printable-item-control
-      *> rules: [1985-SR-XIII.3.9.3-8]
+      *> rules: [1985-SR-XIII.3.9.3-8, 1985-SR-XIII.3.9.3-6]
       *> accept: [85]
       *> requires: [A.4.11]
       *> source-format: fixed

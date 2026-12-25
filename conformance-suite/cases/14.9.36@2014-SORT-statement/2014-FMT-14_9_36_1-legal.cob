@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2014-FMT-14_9_36_1-legal
       *> rules: [2014-FMT-14.9.36.1, 2014-FMT-14.9.23.1,
-      *>    2002-FMT-14.8.36.1, FMT-14.9.40.2]
+      *>    2002-FMT-14.8.36.1, FMT-14.9.40.2, 2014-GR-14.9.36.3-15]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
@@ -13,8 +13,8 @@
       *> WITH DUPLICATES IN ORDER, and IS in INPUT PROCEDURE IS and
       *> OUTPUT PROCEDURE IS: each is left out here.
       *> ISO-SEQ, of the program, orders A, B, C. REV-A orders C, B, A.
-      *> The first file SORT gives its records to both files named after
-      *> GIVING, F3 and F4.
+      *> The first file SORT leaves out KEY, an optional word, too. It
+      *> gives its records to both files named after GIVING, F3 and F4.
       *> The second one has DUPLICATES alone, SEQUENCE ALPHANUMERIC
       *> without FOR and IS, and an INPUT and an OUTPUT PROCEDURE. Its
       *> key is numeric, so that the sequence does not matter: 1, 2.
@@ -73,7 +73,7 @@
            MOVE "B" TO R2
            WRITE R2
            CLOSE F1 F2
-           SORT SF ASCENDING KEY SREC DUPLICATES
+           SORT SF ASCENDING SREC DUPLICATES
                SEQUENCE REV-A
                USING F2 F1 GIVING F3 F4
            PERFORM SHOW

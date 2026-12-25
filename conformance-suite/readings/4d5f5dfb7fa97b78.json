@@ -12,7 +12,6 @@
   {"id": "boolean-several", "text": "format 2 with several identifier-2", "observable": "yes", "restricts": "no"},
   {"id": "boolean-end", "text": "format 2 with END-COMPUTE", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "boolean_shift", "test-digest": "a5cda7d1648168cb", "shows": ["boolean"], "how": "read", "reader": "opus"},
   {"test": "optional_on_size_error", "test-digest": "f7b22ac903614c3b", "shows": ["both", "on-left-out", "end-compute"], "how": "read", "reader": "opus"},
   {"test": "pb157_compute_bit_group", "test-digest": "1880ec8650fcd6af", "shows": ["boolean", "boolean-several", "boolean-end"], "how": "read", "reader": "opus"},
   {"test": "pb3830_compute_zero_size_error", "test-digest": "de7178470053db8a", "shows": ["not-size-error", "both", "end-compute"], "how": "read", "reader": "opus"},

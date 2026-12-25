@@ -1,15 +1,16 @@
       *>--- conformance-case
       *> id: 1985-SR-XIV_2_2_3-7
-      *> rules: [1985-SR-XIV.2.2.3-7]
-      *> accept: [85]
+      *> rules: [1985-SR-XIV.2.2.3-7, 2002-SR-A.1.2.2-7]
+      *> accept: [85, 2002]
       *> requires: [communication-facility-removed-2014]
       *> source-format: fixed
       *>---
-      *> §1985:XIV.2.2.3 SR7 (THE COMMUNICATION DESCRIPTION ENTRY). An
-      *> output test: the program must translate and run at 85 and
-      *> DISPLAY exactly the lines its .out holds, the outcome the rule
-      *> requires. Placed from the confirmation pass's redraft (WEAK
-      *> original) by scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §1985:XIV.2.2.3 SR7, §2002:A.1.2.2 SR7: "The optional clauses
+      *> may be written in any order." All six clauses of an output CD
+      *> are written in another order than the general format has: the
+      *> DESTINATION TABLE OCCURS clause is third, after the SYMBOLIC
+      *> DESTINATION clause it governs. Fails if a compiler needs the
+      *> order of the format.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. CDORDER.
        ENVIRONMENT DIVISION.

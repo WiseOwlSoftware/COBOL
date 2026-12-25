@@ -1,16 +1,20 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_26_2-2-2
-      *> rules: [2014-SR-14.9.26.2-2]
+      *> rules: [2014-SR-14.9.26.2-2, 2002-SR-14.8.26.2-2,
+      *>    SR-14.9.27.3-2, 1985-SR-VIII.4.4.3-1]
+      *> flag: {kind: syntax, at: {from: 85}}
+      *> control: open-extend-relative-random-control
+      *> requires: [A.3-34]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.26.2 SR2 (OPEN statement). A refusal: the rule
-      *> forbids line 17 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL2372 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r18 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.26.2 SR2: "The EXTEND phrase shall be specified only
+      *> if the access mode of the file connector referenced by
+      *> file-name-1 is sequential". §2002:14.8.26.2 SR2 and
+      *> §2023:14.9.27.3 SR2 are the same.
+      *> The access mode of F is dynamic. Fails if EXTEND is refused
+      *> for random access only.
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. DRAFT056.
+       PROGRAM-ID. OPXRD.
        ENVIRONMENT DIVISION.
        INPUT-OUTPUT SECTION.
        FILE-CONTROL.
@@ -25,5 +29,5 @@
        01 K PIC 9(4).
        PROCEDURE DIVISION.
        MAIN-PARA.
-           OPEN EXTEND F.
+<<         OPEN EXTEND F.
            STOP RUN.

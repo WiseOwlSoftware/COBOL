@@ -15,7 +15,8 @@
       *> -1201 is the four characters 1201 whatever its sign's place:
       *> two 1s, four characters, no hyphen. A compiler that inspects
       *> the stored bytes counts the separate sign, or misses the
-      *> last 1 of the item whose sign is held in that digit.
+      *> last 1 of the item whose sign is held in that digit. The
+      *> separate sign leads in WS-L and trails in WS-T.
       *> An alphanumeric-edited item is inspected as redefined as
       *> alphanumeric: AB/CD holds one slash, which is replaced. An
       *> alphabetic item is a character-string: ABACA has three As.
@@ -27,6 +28,7 @@
        01 WS-ED  PIC ZZ9.99.
        01 WS-S   PIC S9(4) VALUE -1201.
        01 WS-L   PIC S9(4) SIGN LEADING SEPARATE VALUE -1201.
+       01 WS-T   PIC S9(4) SIGN TRAILING SEPARATE VALUE -1201.
        01 WS-AS PIC XX/XX.
        01 WS-AL PIC A(5) VALUE "ABACA".
        01 C1 PIC 9 VALUE 0.
@@ -55,6 +57,11 @@
            INSPECT WS-L TALLYING C1 FOR ALL "1"
            INSPECT WS-L TALLYING C2 FOR CHARACTERS
            INSPECT WS-L TALLYING C3 FOR ALL "-"
+           PERFORM SHOW
+           MOVE 0 TO C1 C2 C3
+           INSPECT WS-T TALLYING C1 FOR ALL "1"
+           INSPECT WS-T TALLYING C2 FOR CHARACTERS
+           INSPECT WS-T TALLYING C3 FOR ALL "-"
            PERFORM SHOW
            MOVE "ABCD" TO WS-AS
            INSPECT WS-AS REPLACING ALL "/" BY "-"

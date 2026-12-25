@@ -6,5 +6,5 @@
   {"id": "receive", "text": "a RECEIVE statement of a message longer than its item raises it: the message comes from another run unit", "observable": "no", "restricts": "no", "clause": "§2023:14.9.31.4 GR1b", "quote": "identifies the run unit that sent a message to the current run unit via a SEND statement"}],
  "pairs": [
   {"test": "pb374_ec_mcs_names_raise", "test-digest": "9bd694e3055a413c", "shows": ["name", "fatality"], "how": "read", "reader": "opus"},
-  {"test": "send_zero_length_message", "test-digest": "55124c98a039abeb", "shows": ["name", "send"], "how": "read", "reader": "opus"},
+  {"test": "send_zero_length_message", "test-digest": "adbc626994b87cf6", "shows": ["name", "send"], "how": "read", "reader": "opus"},
   {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "fatality"], "how": "read", "reader": "opus"}]}

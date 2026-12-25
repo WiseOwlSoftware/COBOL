@@ -5,5 +5,4 @@
   {"test": "2002-SR-13_16_58_2-5", "test-digest": "de28c5b4a508518b", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "SR-13_18_60_3-6", "test-digest": "baa8e0c4a054f9de", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2-usage-cd-comp-abbreviation", "test-digest": "25cab9b0615b4a05", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g85_f10_01", "test-digest": "f8e424e37a95dbdd", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "w85_pb7024_computational_values", "test-digest": "3e8173789e6a2d1d", "shows": ["rule"], "how": "read", "reader": "opus"}]}

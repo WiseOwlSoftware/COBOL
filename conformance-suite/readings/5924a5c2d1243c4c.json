@@ -9,7 +9,6 @@
  "pairs": [
   {"test": "exit-raising-level1-name", "test-digest": "a8ff6c5805a5661c", "shows": ["level-3"], "how": "read", "reader": "opus"},
   {"test": "exit-raising-level1-name-ok", "test-digest": "25a3fb79c4265d5b", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2exi07_exit_method_raising_level2_ok", "test-digest": "31347b2c60e5386b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2exi07_exit_method_raising_level2_refused", "test-digest": "4b034c67f0277304", "shows": ["method-level-3"], "how": "read", "reader": "opus"},
   {"test": "g2exi08_exit_method_raising_unlisted_user_ok", "test-digest": "2c60d40b2471b49a", "shows": [], "how": "read", "reader": "opus"},

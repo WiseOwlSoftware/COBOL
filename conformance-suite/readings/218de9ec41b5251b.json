@@ -1,7 +1,10 @@
 {"rule-digest": "218de9ec41b5251b",
  "parts": [
   {"id": "lines", "text": "The value of integer-3 shall be sufficient to prevent the overlapping of any line (in the case of vertical repetition)", "observable": "yes", "restricts": "yes"},
-  {"id": "columns", "text": "The value of integer-3 shall be sufficient to prevent the overlapping of any column (in the case of horizontal repetition)", "observable": "yes", "restricts": "yes"}],
+  {"id": "columns", "text": "The value of integer-3 shall be sufficient to prevent the overlapping of any column (in the case of horizontal repetition)", "observable": "yes", "restricts": "yes"},
+  {"id": "columns-of-a-group", "text": "the repeated report item is a group: a column of one item that falls on a column of another item in the next repetition is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "c13d-occurs-report-step-overlaps-columns", "test-digest": "7f870a8c7e6c001a", "shows": ["columns"], "how": "read", "reader": "opus"},
-  {"test": "c13d-occurs-report-step-overlaps-lines", "test-digest": "5c370651422466a5", "shows": ["lines"], "how": "read", "reader": "opus"}]}
+  {"test": "c13d-occurs-report-step-overlaps-lines", "test-digest": "5c370651422466a5", "shows": ["lines"], "how": "read", "reader": "opus"},
+  {"test": "occurs-report-step-overlaps-columns-of-a-group", "test-digest": "e921fb03d87ba1d3", "shows": ["columns", "columns-of-a-group"], "how": "read", "reader": "opus"},
+  {"test": "occurs-report-step-overlaps-columns-of-a-group-control", "test-digest": "8dffa62a7e2c3cd4", "shows": [], "how": "read", "reader": "opus"}]}

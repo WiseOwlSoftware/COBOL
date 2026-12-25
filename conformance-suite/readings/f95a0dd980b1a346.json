@@ -2,4 +2,5 @@
  "parts": [
   {"id": "move", "text": "any other returning item matches a returning item that a MOVE statement could send to it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb2076_universal_returning_move_match", "test-digest": "794a876cfe149283", "shows": ["move"], "how": "read", "reader": "opus"}]}
+  {"test": "pb2076_universal_returning_move_match", "test-digest": "95fb6ee34d268483", "shows": ["move"], "how": "read", "reader": "opus"},
+  {"test": "returning_items_alone_differ_in_two_inherited_methods", "test-digest": "b916b0fa7cd65dc9", "shows": ["move"], "how": "read", "reader": "opus"}]}

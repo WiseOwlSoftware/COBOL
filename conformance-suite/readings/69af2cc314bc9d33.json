@@ -1,5 +1,14 @@
 {"rule-digest": "69af2cc314bc9d33",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "select-first", "text": "an entry whose SELECT clause is not first is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "order-f1", "text": "the clauses after SELECT in another order: an indexed file", "observable": "yes", "restricts": "no"},
+  {"id": "order-f2", "text": "the clauses after SELECT in another order: a relative file", "observable": "yes", "restricts": "no"},
+  {"id": "order-f3", "text": "the clauses after SELECT in another order: a sequential file", "observable": "yes", "restricts": "no"},
+  {"id": "order-f4", "text": "the clauses after SELECT in another order: a sort-merge file", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c11-select-not-first", "test-digest": "c51fb22559369492", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-12_3_4_2-1", "test-digest": "3eca8c8050386da9", "shows": ["order-f3"], "how": "read", "reader": "opus"},
+  {"test": "SR-12_4_5_2-1", "test-digest": "7c8999fc02eef1fd", "shows": ["order-f3"], "how": "read", "reader": "opus"},
+  {"test": "g2fce01_clauses_any_order_with_padding", "test-digest": "7755a0dafb9044e2", "shows": ["order-f1", "order-f2", "order-f3"], "how": "read", "reader": "opus"},
+  {"test": "l1c11-select-not-first", "test-digest": "c51fb22559369492", "shows": ["select-first"], "how": "read", "reader": "opus"},
+  {"test": "l1c11_select_clause_any_order", "test-digest": "3cbc2dde1883f5ef", "shows": ["order-f1", "order-f3"], "how": "read", "reader": "opus"},
+  {"test": "select_clauses_any_order_relative_and_sort", "test-digest": "edbe4b9f2598c3be", "shows": ["order-f2", "order-f4"], "how": "read", "reader": "opus"}]}

@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb422-all-multichar-compare-numeric
-*> rules: [SR-8.3.3.6.3-3, 2014-SR-8.3.1.2.5.2-3]
+*> rules: [SR-8.3.3.6.3-3, 2014-SR-8.3.1.2.5.2-3,
+*>    2002-SR-8.3.1.2.5.2-3]
+*> flag: {kind: syntax, at: {from: 2002}}
+*> control: pb422-all-multichar-compare-numeric-control
 *> source-format: free
-*> portable: unverified
 *>---
 *> ISO 1989:2023 8.3.3.6.3 SR3: "If the length of literal-1 is greater than one, it is not permitted to be
 *> associated with a numeric or numeric-edited item." 8.3.3.6.4 GR2's NOTE 1: "A figurative constant is
@@ -18,8 +20,8 @@
        WORKING-STORAGE SECTION.
        01 NED PIC ZZ9.
        PROCEDURE DIVISION.
-           MOVE 575 TO NED
-           IF NED = ALL "57"
+           MOVE 555 TO NED
+           IF NED = ALL "57" *> <<
                DISPLAY "EQ"
            ELSE
                DISPLAY "NE"

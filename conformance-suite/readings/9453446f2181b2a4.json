@@ -5,5 +5,4 @@
   {"id": "interface", "text": "b) only when no class matches: interface-name-1 that the object implements", "observable": "yes", "restricts": "no"},
   {"id": "no-interface", "text": "b) no declarative is selected where the object implements no named interface", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-14_8_45_3-13", "test-digest": "372c9fabb18be9c6", "shows": ["class"], "how": "read", "reader": "opus"},
-  {"test": "use_object_class_before_interface", "test-digest": "2748fc7d1f0e0572", "shows": ["class", "factory", "interface", "no-interface"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_45_3-13", "test-digest": "372c9fabb18be9c6", "shows": ["class"], "how": "read", "reader": "opus"}]}

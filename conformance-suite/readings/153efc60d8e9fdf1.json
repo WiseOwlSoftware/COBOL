@@ -20,4 +20,9 @@
   {"test": "l1c17-paren-extra-close", "test-digest": "b7c71da9cebf1230", "shows": ["surplus-right"], "how": "read", "reader": "opus"},
   {"test": "l1c17_parentheses_balanced", "test-digest": "e2cb711c3987594b", "shows": ["subscripts", "function-arguments", "reference-modifier", "arithmetic", "conditions", "pseudo-text"], "how": "read", "reader": "opus"},
   {"test": "parentheses-around-a-move-operand", "test-digest": "c57dc53170ddc3b3", "shows": ["other-place"], "how": "read", "reader": "opus"},
-  {"test": "parentheses-around-a-move-operand-control", "test-digest": "e6b9df08eccf2a4a", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "parentheses-around-a-move-operand-control", "test-digest": "e6b9df08eccf2a4a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb8224-argument-list-not-closed", "test-digest": "071ba00497d77c78", "shows": ["balanced"], "how": "read", "reader": "opus"},
+  {"test": "pb8224-argument-list-not-closed-control", "test-digest": "ae3c69c97220d4f9", "shows": ["function-arguments"], "how": "read", "reader": "opus"},
+  {"test": "pb8224-reference-modifier-not-closed", "test-digest": "be3bb7b7ad96cfbd", "shows": ["balanced"], "how": "read", "reader": "opus"},
+  {"test": "pb8224-subscript-and-modifier-closed-control", "test-digest": "895ac849a46ade19", "shows": ["subscripts", "reference-modifier"], "how": "read", "reader": "opus"},
+  {"test": "pb8224-subscript-not-closed", "test-digest": "916cd4755943b5a1", "shows": ["balanced"], "how": "read", "reader": "opus"}]}

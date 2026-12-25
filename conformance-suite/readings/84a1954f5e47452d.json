@@ -1,8 +1,12 @@
 {"rule-digest": "84a1954f5e47452d",
  "parts": [
   {"id": "nine", "text": "only 9", "observable": "yes", "restricts": "no"},
-  {"id": "others", "text": "with P, S, V", "observable": "yes", "restricts": "no"}],
+  {"id": "others", "text": "with P, S, V", "observable": "yes", "restricts": "no"},
+  {"id": "nine-required", "text": "it shall include at least one symbol 9: a string of S and V, or of P, S and V, without a 9 is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-GR-13_16_38_3-11", "test-digest": "88dcd45fbd00a759", "shows": ["nine-required"], "how": "read", "reader": "opus"},
   {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "picture-sign-point-and-p-without-a-9", "test-digest": "7a70138262d24497", "shows": ["nine-required"], "how": "read", "reader": "opus"},
   {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["nine"], "how": "read", "reader": "opus"},
+  {"test": "picture_sign_point_and_p_with_a_9", "test-digest": "c6ae3084d11d49d0", "shows": ["others"], "how": "read", "reader": "opus"},
   {"test": "suite14_picture_symbols_size_and_value", "test-digest": "e6e6088bc4bad8c6", "shows": ["nine", "others"], "how": "read", "reader": "opus"}]}

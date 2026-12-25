@@ -1,11 +1,15 @@
 {"rule-digest": "60df995b30517fa1",
  "parts": [
   {"id": "pseudo-text", "text": "within pseudo-text", "observable": "yes", "restricts": "yes", "open-at": ["2023"], "clause": "§2023:8.3.3.2.3", "quote": "shall be less than or equal to 8,191 alphanumeric character positions", "reason": "at 2023 a COBOL word is not continued over lines, so only a literal can be so long, and the limit of a literal refuses it first"},
-  {"id": "library-text", "text": "within library text", "observable": "yes", "restricts": "yes", "open-at": ["2023"], "clause": "§2023:8.3.3.2.3", "quote": "shall be less than or equal to 8,191 alphanumeric character positions", "reason": "at 2023 a COBOL word is not continued over lines, so only a literal can be so long, and the limit of a literal refuses it first"}],
+  {"id": "library-text", "text": "within library text", "observable": "yes", "restricts": "yes", "open-at": ["2023"], "clause": "§2023:8.3.3.2.3", "quote": "shall be less than or equal to 8,191 alphanumeric character positions", "reason": "at 2023 a COBOL word is not continued over lines, so only a literal can be so long, and the limit of a literal refuses it first"},
+  {"id": "pseudo-text-2", "text": "within pseudo-text: in pseudo-text-2 too", "observable": "yes", "restricts": "yes", "open-at": ["2023"], "clause": "§2023:8.3.3.2.3", "quote": "shall be less than or equal to 8,191 alphanumeric character positions", "reason": "at 2023 a COBOL word is not continued over lines, so only a literal can be so long, and the limit of a literal refuses it first"},
+  {"id": "longest", "text": "a text-word of 65,535 character positions is accepted", "observable": "yes", "restricts": "no", "open-at": ["2023"], "clause": "§2023:8.3.3.2.3", "quote": "shall be less than or equal to 8,191 alphanumeric character positions", "reason": "at 2023 a COBOL word is not continued over lines, so only a literal can be so long, and the limit of a literal refuses it first"}],
  "pairs": [
   {"test": "2014-SR-7_2_2_2-11", "test-digest": "de2785dbd67f4bae", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-7_2_3_3-9", "test-digest": "cf8cd9cf7e055578", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2014-copy-by-text-word-65536", "test-digest": "02685c55c98fc782", "shows": ["pseudo-text-2"], "how": "read", "reader": "opus"},
+  {"test": "g2014-copy-by-text-word-65536-control", "test-digest": "dddc12cd80d17c64", "shows": ["longest"], "how": "read", "reader": "opus"},
   {"test": "g2014-copy-library-text-word-65536", "test-digest": "9ba6f781a94ebd6a", "shows": ["library-text"], "how": "read", "reader": "opus"},
-  {"test": "g2014-copy-library-text-word-65536-control", "test-digest": "523bd905b39d5eae", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g2014-copy-library-text-word-65536-control", "test-digest": "523bd905b39d5eae", "shows": ["longest"], "how": "read", "reader": "opus"},
   {"test": "g2014-copy-text-word-65536", "test-digest": "8b687bc97651aaab", "shows": ["pseudo-text"], "how": "read", "reader": "opus"},
-  {"test": "g2014-copy-text-word-65536-control", "test-digest": "068c92ca9e451014", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "g2014-copy-text-word-65536-control", "test-digest": "068c92ca9e451014", "shows": ["longest"], "how": "read", "reader": "opus"}]}

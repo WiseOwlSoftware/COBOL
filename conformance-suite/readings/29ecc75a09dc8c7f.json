@@ -3,6 +3,8 @@
   {"id": "group", "text": "shall not be specified for a strongly-typed group item", "observable": "yes", "restricts": "yes"},
   {"id": "subordinate", "text": "or any item subordinate to a strongly-typed group item", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "present-when-in-a-plain-group-of-a-strong-type", "test-digest": "f9b4d32892ef3dd8", "shows": ["subordinate"], "how": "read", "reader": "opus"},
+  {"test": "present_when_in_a_plain_group_of_a_weak_type", "test-digest": "a49fb4bc32874276", "shows": [], "how": "read", "reader": "opus"},
   {"test": "present_when_on_a_group_item_of_a_weak_type", "test-digest": "d12948aea7dbceb5", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-present-when-strong-group", "test-digest": "b8a45382bf0323c3", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "suite14-present-when-strong-subordinate", "test-digest": "17c9d8464e2b9ca8", "shows": ["subordinate"], "how": "read", "reader": "opus"}]}

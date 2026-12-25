@@ -1,37 +1,36 @@
 *>--- conformance-case
 *> id: stat-ord-max-zero-length-literal-argument
 *> rules: [AR-15.71.3-2, 2014-AR-15.66.2-2]
+*> flag: {kind: syntax, at: {from: 2014},
+*>    why: "The rule excludes a zero-length literal, an element that
+*>    is syntactically distinguishable, and the warning mechanism
+*>    indicates its violation"}
+*> control: literals_with_characters_as_arguments
 *> source-format: free
-*> portable: unverified
 *>---
-      *> ISO §2023:15.71.3 AR2 (ORD-MAX): "Argument-1 shall not be a zero-length literal."
-      *>
-      *> THE ORDINAL IS THE FUNCTION'S OWN. MAX states the identical prohibition at
-      *> §2023:15.59.3 AR3 and MIN at §2023:15.63.3 AR3, but ORD-MAX orders its argument rules
-      *> differently — r1 is the negative class list, r2 is THIS rule, r3 is the
-      *> all-same-class rule — so a diagnostic citing "§2023:15.59.3 AR3" here would be the
-      *> inherited-citation failure, not a citation.
-      *>
-      *> §2023:15.71.2's general format is `FUNCTION ORD-MAX ( { argument-1 } ... )`, so
-      *> every written position IS argument-1 and carries the rule. This fixture puts
-      *> the zero-length literal at POSITION 2 OF 3.
-      *>
-      *> WHY THE DIAGNOSTIC IS EVIDENCE FOR RULE 2. §2023:15.71.3's other two rules cannot
-      *> fire on this list: r1 excludes classes boolean, message-tag, object, pointer
-      *> and a strongly-typed group item, and every argument here is class
-      *> alphanumeric (§2023:8.5.2.1 Table 2); r3 wants all arguments of the same class and
-      *> all three are alphanumeric. Rule 2 is the only rule this program violates.
-      *>
-      *> The legal complement is 2023/pb35_zero_length_literal_legal_forms, whose
-      *> line 5 (`FUNCTION ORD-MAX("B" "A")`) must keep compiling: the rule is on the
-      *> LITERAL, never on an operand's width.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. L1OMX02.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 N PIC 9(4).
-       PROCEDURE DIVISION.
-       MAIN.
-           MOVE FUNCTION ORD-MAX("AB" "" "CD") TO N.
-           DISPLAY "N=" N.
-           STOP RUN.
+*> §2023:15.71.3 AR2 (§2014:15.66.2 AR2):
+*> "Argument-1 shall not be a zero-length literal." The format of ORD-MAX
+*> repeats argument-1, so the rule holds for each argument that is
+*> written. The last one is of zero length. A compiler that looks at the
+*> first argument alone accepts it.
+IDENTIFICATION DIVISION.
+PROGRAM-ID. LITERALS.
+DATA DIVISION.
+WORKING-STORAGE SECTION.
+01 X3 PIC X(3).
+01 C3 PIC N(3).
+01 E PIC X(3).
+01 R PIC 9.
+PROCEDURE DIVISION.
+MAIN-P.
+    MOVE FUNCTION MAX ("A" "A") TO E
+    DISPLAY "MAX                " E
+    MOVE FUNCTION MIN ("A" "A") TO E
+    DISPLAY "MIN                " E
+    MOVE FUNCTION ORD-MAX ("A" "") TO R MOVE R TO E *> <<
+    DISPLAY "ORD-MAX            " E
+    MOVE FUNCTION ORD-MIN ("A" "A") TO R MOVE R TO E
+    DISPLAY "ORD-MIN            " E
+    MOVE FUNCTION LENGTH (FUNCTION NATIONAL-OF ("A")) TO R MOVE R TO E
+    DISPLAY "NATIONAL-OF        " E
+    STOP RUN.

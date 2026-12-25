@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: not_finite_operand_of_every_statement
-*> rules: [GR-14.6.13.2-3, 2014-GR-14.6.12.2-3, GR-14.6.13.2-2]
+*> rules: [GR-14.6.13.2-3, 2014-GR-14.6.12.2-3, GR-14.6.13.2-2,
+*>    2014-GR-14.6.12.2-2]
 *> accept: {from: 2014}
 *> requires: [A.3-3, A.3-17, A.3-46, A.4.12]
 *> source-format: free

@@ -2,7 +2,8 @@
  "parts": [
   {"id": "literal", "text": "literals in the VALUE clause shall be boolean literals", "observable": "yes", "restricts": "yes"},
   {"id": "elementary-size", "text": "Boolean literals in the VALUE clause of an elementary item shall not exceed the size indicated by an explicit PICTURE clause", "observable": "yes", "restricts": "yes"},
-  {"id": "group-size", "text": "Boolean literals in the VALUE clause of a bit group item shall not exceed the size of the group item", "observable": "yes", "restricts": "yes"}],
+  {"id": "group-size", "text": "Boolean literals in the VALUE clause of a bit group item shall not exceed the size of the group item", "observable": "yes", "restricts": "yes"},
+  {"id": "bit-group", "text": "a bit group item (GROUP-USAGE BIT, no PICTURE clause): an alphanumeric literal is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-13_16_61_2-6", "test-digest": "89e92481d3e9b640", "shows": ["elementary-size"], "how": "read", "reader": "opus"},
   {"test": "c13n2-content-boolean-alnum-literal", "test-digest": "bf234b451eec14ec", "shows": ["literal"], "how": "read", "reader": "opus"},
@@ -10,5 +11,6 @@
   {"test": "level88-alnum-value-boolean", "test-digest": "44fbff9ff4cfaafd", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "level88-alnum-value-boolean-ok", "test-digest": "04aaab68f1c76152", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb206-bit-group-value-oversize", "test-digest": "bb1c7ec46b079da5", "shows": ["group-size"], "how": "read", "reader": "opus"},
+  {"test": "pb575-cond-name-bit-group-alnum-value", "test-digest": "afe44b336acd676f", "shows": ["literal", "bit-group"], "how": "read", "reader": "opus"},
   {"test": "table-value-of-a-boolean-item-alphanumeric", "test-digest": "b9881ddfc96487aa", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "table-value-of-a-boolean-item-alphanumeric-ok", "test-digest": "8231df4314e7cf8b", "shows": [], "how": "read", "reader": "opus"}]}

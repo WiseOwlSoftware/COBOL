@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: argument-any-length-for-a-fixed-formal
-*> rules: [GR-14.8.2.3.2-L2.2, 2014-SR-14.8.1.2.1-L2.2, 2002-SR-14.7.1.2.1-L2.2]
+*> rules: [GR-14.8.2.3.2-L2.2, 2014-SR-14.8.1.2.1-L2.2, 2002-SR-14.7.1.2.1-L2.2,
+*>    GR-14.8.1-p1]
 *> flag: {kind: syntax, at: {from: 2002}, why: "the 2023 text states the rule among its general rules of conformance"}
 *> control: argument_any_length_for_any_length
 *> source-format: free

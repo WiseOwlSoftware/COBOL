@@ -7,5 +7,4 @@
   {"id": "end-if-implicit", "text": "an END-IF passes over an IF that has been implicitly terminated", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "l1_if_nested_else_endif_match", "test-digest": "64dc79f5bd6ef623", "shows": ["else-nearest", "else-matched", "else-terminated", "end-if", "end-if-implicit"], "how": "read", "reader": "opus"},
-  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["else-nearest", "else-matched"], "how": "read", "reader": "opus"},
-  {"test": "suite14_if_statement_2_forms", "test-digest": "eb999ee0e0b9d7fc", "shows": ["else-nearest", "end-if"], "how": "read", "reader": "opus"}]}
+  {"test": "l1c31_scope_termination", "test-digest": "c8ec2193835195cf", "shows": ["else-nearest", "else-matched"], "how": "read", "reader": "opus"}]}

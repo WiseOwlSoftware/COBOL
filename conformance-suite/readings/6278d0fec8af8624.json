@@ -2,8 +2,10 @@
  "parts": [
   {"id": "basic", "text": "the basic letters of the row, 0041-005A and 0061-007A", "observable": "yes", "restricts": "no"},
   {"id": "ends", "text": "the first and last character of every other range of the row, and each single character", "observable": "yes", "restricts": "no"},
-  {"id": "inside", "text": "the characters inside the other ranges", "observable": "yes", "restricts": "no"}],
+  {"id": "inside", "text": "the characters inside the other ranges", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "a Latin letter outside the ranges is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-GR-C_2_1-T1_1", "test-digest": "516cb019087c362b", "shows": ["basic"], "how": "read", "reader": "sonnet"},
-  {"test": "annex_b_latin_letters_in_words_2014", "test-digest": "ec5dc2b8a7839e0f", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": [], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-C_2_1-T1_1", "test-digest": "516cb019087c362b", "shows": ["basic"], "how": "read", "reader": "opus"},
+  {"test": "annex_b_latin_letters_in_words_2014", "test-digest": "ec5dc2b8a7839e0f", "shows": ["ends", "inside"], "how": "read", "reader": "opus"},
+  {"test": "character_outside_the_latin_list_of_2014", "test-digest": "a949bad249e47c09", "shows": ["outside"], "how": "read", "reader": "opus"},
+  {"test": "suite14_basic_characters_in_user_words", "test-digest": "357e8bbc1e04c79e", "shows": [], "how": "read", "reader": "opus"}]}

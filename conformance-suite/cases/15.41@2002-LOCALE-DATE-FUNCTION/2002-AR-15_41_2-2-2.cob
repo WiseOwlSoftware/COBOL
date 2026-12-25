@@ -15,6 +15,8 @@
       *> CURRENT-DATE positions 5-6 (01 through 12), and the days 32 and
       *> 00 are none of positions 7-8 (01 through 31). A compiler that
       *> checks the year and the month only prints no ARG-ERROR for them.
+      *> Month 00 is none either. "The content of argument-1 shall be a
+      *> date": 30 February is none in any year, 29 February none in 2002.
        >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. D4122.
@@ -43,4 +45,13 @@
            MOVE "20021200" TO BAD
            MOVE FUNCTION LOCALE-DATE(BAD) TO R
            DISPLAY "AFTER-DAY-00"
+           MOVE "20020001" TO BAD
+           MOVE FUNCTION LOCALE-DATE(BAD) TO R
+           DISPLAY "AFTER-MONTH-00"
+           MOVE "20020230" TO BAD
+           MOVE FUNCTION LOCALE-DATE(BAD) TO R
+           DISPLAY "AFTER-FEB-30"
+           MOVE "20020229" TO BAD
+           MOVE FUNCTION LOCALE-DATE(BAD) TO R
+           DISPLAY "AFTER-FEB-29"
            STOP RUN.

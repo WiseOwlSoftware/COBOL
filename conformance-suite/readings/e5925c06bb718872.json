@@ -4,5 +4,4 @@
   {"id": "each", "text": "that of each one, where there are several", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_2_1_2_1-L2_4", "test-digest": "2750e9dba943ce5e", "shows": ["null"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_6_2_3_2-L2_5", "test-digest": "de79fde292c2de70", "shows": ["null"], "how": "read", "reader": "opus"},
   {"test": "automatic_data_and_based_items", "test-digest": "b0c8e78f649c3e42", "shows": ["null", "each"], "how": "read", "reader": "opus"}]}

@@ -5,5 +5,4 @@
   {"id": "binary-char", "text": "BINARY-CHAR signed and unsigned", "observable": "yes", "restricts": "no"},
   {"id": "float", "text": "floating items: greatest finite value", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "algebraic_extremes_by_the_description", "test-digest": "c2651247205ad06e", "shows": ["fixed", "edited", "binary-char"], "how": "read", "reader": "sonnet"},
   {"test": "pb8200_standard_float_extreme_is_the_value", "test-digest": "f38f5f951150d482", "shows": ["float"], "how": "read", "reader": "sonnet"}]}

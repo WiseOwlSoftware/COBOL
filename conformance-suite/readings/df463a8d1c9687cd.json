@@ -2,7 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the output procedure of a MERGE in an independent segment must lie in one of the listed places", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "1985-SR-XVI_3_3_3-L2_1", "test-digest": "57e78ba0531a52ac", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-L2_1-control", "test-digest": "1457784139215dd8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-L2_2", "test-digest": "bd2c20b91721791c", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "1985-SR-XVI_3_3_3-L2_2-control", "test-digest": "60ad063200e5f291", "shows": [], "how": "read", "reader": "opus"},

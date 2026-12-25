@@ -6,6 +6,4 @@
   {"test": "2002-GR-14_8_37_3-7", "test-digest": "654a1ac76f6a7cf2", "shows": ["position"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb3334_start_indexed_tree_operators", "test-digest": "9173cdc2d8afa267", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["position"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["position"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "read_next_after_failure_46", "test-digest": "b7bd739afb97261f", "shows": ["position"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb870_start_first_last_relative_exceptions", "test-digest": "e8c1beacd8a3bdf7", "shows": ["position"], "how": "read", "reader": "claude-opus-5-6"}]}

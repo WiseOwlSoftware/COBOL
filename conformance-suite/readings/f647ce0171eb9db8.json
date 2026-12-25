@@ -3,5 +3,4 @@
   {"id": "shape", "text": "hhmmss.s, at least eight format characters", "observable": "yes", "restricts": "no"},
   {"id": "nosep", "text": "the decimal separator does not appear in the data", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["shape", "nosep"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_time_format_fraction_shapes", "test-digest": "8bcfd3e612f55810", "shows": ["shape", "nosep"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1_formatted_time_offset_normalization", "test-digest": "c4b2607f706b367a", "shows": ["shape", "nosep"], "how": "read", "reader": "sonnet"}]}

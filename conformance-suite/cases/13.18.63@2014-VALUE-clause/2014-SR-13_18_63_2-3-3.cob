@@ -1,21 +1,25 @@
       *>--- conformance-case
       *> id: 2014-SR-13_18_63_2-3-3
-      *> rules: [2014-SR-13.18.63.2-3]
+      *> rules: [SR-13.18.63.3-3, 2014-SR-13.18.63.2-3,
+      *>    2002-SR-13.16.61.2-3]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-13_18_63_2-3-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:13.18.63.2 SR3 (VALUE clause). A refusal: the rule
-      *> forbids line 6 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL1625 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r14 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:13.18.63.2 SR3 (§2002:13.16.61.2 SR3 says the same, and
+      *> §2023:13.18.63.3 SR3 adds the numeric-edited item): "If a
+      *> signed numeric literal is specified, the subject of the entry
+      *> shall be a signed numeric data item."
+      *> The literal of the FALSE phrase has a sign and the item N has
+      *> none; the value 5 is within the range of the picture. Fails if
+      *> the literal of the FALSE phrase is not checked for a sign.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. VALFALSE.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 N PIC 9(3).
-          88 LOW-N VALUE 1 WHEN SET TO FALSE IS -5.
+<<        88 LOW-N VALUE 1 WHEN SET TO FALSE IS +5.
        PROCEDURE DIVISION.
-       MAIN-PARA.
-           DISPLAY "X"
+       MAIN-P.
+           DISPLAY "DONE"
            STOP RUN.

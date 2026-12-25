@@ -26,5 +26,4 @@
   {"test": "arithmetic_expression_pairs_legal", "test-digest": "a95ad4d8cc688cce", "shows": ["permitted", "permitted-nested"], "how": "read", "reader": "opus"},
   {"test": "arithmetic_expression_unary_binop", "test-digest": "85cfc5498f80ca71", "shows": ["unary-operator"], "how": "read", "reader": "opus"},
   {"test": "pb158-stacked-unary-identifier", "test-digest": "06c9664f8ebdd0c8", "shows": ["unary-unary"], "how": "read", "reader": "opus"},
-  {"test": "pb158_arith_precedence_spine", "test-digest": "98f7bfc7b382cfe1", "shows": ["permitted"], "how": "read", "reader": "opus"},
   {"test": "pb7804_arithmetic_pairs_permitted", "test-digest": "619bd15898aca202", "shows": [], "how": "read", "reader": "opus"}]}

@@ -166,7 +166,7 @@ not name, so it keeps its zeros.
 ## Proven by
 
 <!-- generated:proven-by -->
-32 conformance-suite test(s) name a rule of this entry in their header:
+35 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.19@2002-INITIALIZE-STATEMENT/initialize-replacing-noninteger-alnum`
 - `conformance-suite/cases/14.8.19@2002-INITIALIZE-STATEMENT/initialize-replacing-noninteger-alnum-control`
@@ -174,6 +174,7 @@ not name, so it keeps its zeros.
 - `conformance-suite/cases/14.9.20-INITIALIZE/initialize-index-item-control`
 - `conformance-suite/cases/14.9.20-INITIALIZE/initialize-renames-item`
 - `conformance-suite/cases/14.9.20-INITIALIZE/initialize-renames-item-control`
+- `conformance-suite/cases/14.9.20-INITIALIZE/initialize-second-item-index`
 - `conformance-suite/cases/14.9.20-INITIALIZE/l1-initialize-replacing-category-repeat`
 - `conformance-suite/cases/14.9.20-INITIALIZE/l1-initialize-replacing-category-repeat-control`
 - `conformance-suite/cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85`
@@ -190,11 +191,13 @@ not name, so it keeps its zeros.
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-numeric-by-an-alphabetic-item`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-numeric-by-an-alphabetic-item-control`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5180-initialize-replacing-two-categories-85`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5180-initialize-replacing-two-categories-85-control`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5813_initialize_refmod_alphabetic`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb6230_initialize_receiver_identified_at_store_85`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb7030_initialize_categories_85`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-alphabetic-by-numeric-literal`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-by-an-index-data-item`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-by-an-index-data-item-ok`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-group-in-order-of-definition`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-item-beneath-a-redefinition`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/r85-initialize-of-a-renames-entry`

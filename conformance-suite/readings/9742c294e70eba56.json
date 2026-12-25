@@ -1,7 +1,11 @@
 {"rule-digest": "9742c294e70eba56",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "pseudo-text-2", "text": "within pseudo-text: in pseudo-text-2 too", "observable": "yes", "restricts": "yes"},
+  {"id": "longest", "text": "a text-word of 322 characters is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb5700-replace-pseudo-text-word-322-accepted", "test-digest": "a400e349707e11a4", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5700-replace-pseudo-text-word-322-accepted", "test-digest": "a400e349707e11a4", "shows": ["longest"], "how": "read", "reader": "opus"},
   {"test": "pb5700-replace-pseudo-text-word-323-refused", "test-digest": "39552e98686815c2", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "pb5700-replace-pseudo-text-word-323-refused-control", "test-digest": "9d2764a0d0a3560c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb5700-replace-pseudo-text-word-323-refused-control", "test-digest": "9d2764a0d0a3560c", "shows": ["longest"], "how": "read", "reader": "opus"},
+  {"test": "replace-by-pseudo-text-word-323", "test-digest": "ea628fc7157a541d", "shows": ["pseudo-text-2"], "how": "read", "reader": "opus"},
+  {"test": "replace-by-pseudo-text-word-323-control", "test-digest": "3281323ea42e5504", "shows": ["longest"], "how": "read", "reader": "opus"}]}

@@ -5,7 +5,6 @@
   {"id": "no-p-6", "text": "The symbol 'P' shall not be used in the picture character-string of identifier-6", "observable": "yes", "restricts": "yes"},
   {"id": "no-p-8", "text": "The symbol 'P' shall not be used in the picture character-string of identifier-8", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "r02-unstring-count-not-integer", "test-digest": "7108807057ac9f5e", "shows": ["identifier-6"], "how": "read", "reader": "opus"},
   {"test": "r02-unstring-count-scaled", "test-digest": "8b7c5d4e5f51e9eb", "shows": ["no-p-6"], "how": "read", "reader": "opus"},
   {"test": "r02-unstring-tallying-not-integer", "test-digest": "3b8335837b8bfed6", "shows": ["identifier-8"], "how": "read", "reader": "opus"},
   {"test": "r02-unstring-tallying-scaled", "test-digest": "dddb6ee08fa65b80", "shows": ["no-p-8"], "how": "read", "reader": "opus"},

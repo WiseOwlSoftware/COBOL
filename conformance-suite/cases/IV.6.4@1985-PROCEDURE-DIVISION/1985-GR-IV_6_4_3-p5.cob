@@ -30,6 +30,11 @@
       *>   C1 false: OUTER-ELSE
       *> A binding of the ELSE to the outer IF in the third run, or of
       *> either ELSE to the ADD, changes a line.
+      *> "An unterminated statement is one which has not been
+      *> previously terminated either explicitly or implicitly": in
+      *> AFTER-END the inner IF has no ELSE, and END-IF has ended it, so
+      *> the ELSE is the outer IF's. C1 is false: AFTER END-IF. Given to
+      *> the inner IF, the ELSE would print nothing.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G85P5NEST.
        DATA DIVISION.
@@ -49,6 +54,8 @@
            PERFORM TRY-IT.
            MOVE "N" TO C1.
            PERFORM TRY-IT.
+           MOVE "Y" TO C2.
+           PERFORM AFTER-END.
            STOP RUN.
        TRY-IT.
            IF C1 = "Y" IF C2 = "Y" ADD 1 TO A
@@ -56,3 +63,7 @@
                NOT ON SIZE ERROR DISPLAY "N"
                ELSE DISPLAY "INNER-ELSE"
            ELSE DISPLAY "OUTER-ELSE".
+       AFTER-END.
+           IF C1 = "Y"
+               IF C2 = "Y" DISPLAY "WRONG" END-IF
+           ELSE DISPLAY "AFTER END-IF".

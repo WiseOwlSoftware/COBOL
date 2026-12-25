@@ -3,9 +3,10 @@
   {"id": "inherited", "text": "the interface of an object has the methods the object supports, including the inherited ones", "observable": "yes", "restricts": "no"},
   {"id": "two", "text": "a class has an interface for its factory object and one for its instance objects", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-9_3_5-2", "test-digest": "8b11f27649b31d4b", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_3_5-2", "test-digest": "70cc2506c7d0a844", "shows": ["two"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_7_1_1-p1", "test-digest": "3787e912b6a26e90", "shows": ["inherited"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-9_3_9-p1", "test-digest": "38fa77dfdf787b18", "shows": ["inherited"], "how": "read", "reader": "opus"},
   {"test": "GR-11_8_4-2", "test-digest": "8be9f09d55c2918c", "shows": ["inherited"], "how": "read", "reader": "opus"},
   {"test": "pb3342_slot_named_like_its_class", "test-digest": "afcedaa60d18f8ce", "shows": ["two"], "how": "read", "reader": "opus"},
+  {"test": "pb7269-group-formal-shorter", "test-digest": "b3cc9d4d67c46f1b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb7686_inherited_method_implements", "test-digest": "dd086fbbed741241", "shows": ["inherited"], "how": "read", "reader": "opus"}]}

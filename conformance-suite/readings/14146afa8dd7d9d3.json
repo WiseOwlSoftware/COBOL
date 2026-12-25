@@ -20,7 +20,6 @@
   {"test": "SR-8_4_6_1-p4-mnemonic", "test-digest": "488578b8b221a7ab", "shows": ["mnemonic"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-mnemonic-control", "test-digest": "5cf51bd2750a74b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-ordering", "test-digest": "01942714a5864408", "shows": ["ordering"], "how": "read", "reader": "opus"},
-  {"test": "SR-8_4_6_1-p4-ordering-control", "test-digest": "cc85f2f8652ea5ca", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-structure", "test-digest": "4d0f0a65bb751817", "shows": ["structure"], "how": "read", "reader": "opus"},
   {"test": "SR-8_4_6_1-p4-structure-control", "test-digest": "ece8c62773058f55", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-alphabet-out-of-scope", "test-digest": "ba654c947cf3fc84", "shows": ["alphabet"], "how": "read", "reader": "opus"},

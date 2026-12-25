@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: offset_extended_needs_colon
-      *> rules: [GR-15.3.3.6.1-p6]
+      *> rules: [GR-15.3.3.6.1-p6, 2014-GR-15.3.1.2.4.1-p6,
+      *>    2014-GR-15.3.1.2.5-p2, GR-15.3.3.6.2-p2]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

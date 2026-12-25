@@ -18,7 +18,6 @@
   {"test": "pb555-false-equals-value-ok", "test-digest": "ba06d57c829583ce", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb555-false-in-collated-range", "test-digest": "515b1be35df89891", "shows": ["range-alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb555-false-in-collated-range-ok", "test-digest": "58d817ffc5ac4f91", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "value-false-equals-lower-end-of-range", "test-digest": "c28c3eae93aa535a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value-false-equals-upper-end-of-range", "test-digest": "dcb7a0116c6f5942", "shows": ["range-end"], "how": "read", "reader": "opus"},
   {"test": "value_national_range_in_a_known_sequence", "test-digest": "5d6f0309d23e8e84", "shows": [], "how": "read", "reader": "opus"},
   {"test": "value_range_in_a_locale_sequence", "test-digest": "47c70e80fe163aa8", "shows": ["unknown-sequence"], "how": "read", "reader": "opus"}]}

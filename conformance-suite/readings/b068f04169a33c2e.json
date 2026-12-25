@@ -2,9 +2,13 @@
  "parts": [
   {"id": "recursive", "text": "EC-FLOW-COMMIT under the control of a recursive runtime element", "observable": "yes", "restricts": "no"},
   {"id": "sort", "text": "EC-FLOW-COMMIT under the control of a file SORT statement", "observable": "yes", "restricts": "no"},
-  {"id": "merge", "text": "EC-FLOW-COMMIT under the control of a MERGE statement", "observable": "yes", "restricts": "no"}],
+  {"id": "merge", "text": "EC-FLOW-COMMIT under the control of a MERGE statement", "observable": "yes", "restricts": "no"},
+  {"id": "recursive-program", "text": "a program with the RECURSIVE clause is a recursive runtime element", "observable": "yes", "restricts": "no"},
+  {"id": "function", "text": "a function is always recursive", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "commit_and_rollback_in_a_program_called_by_sort_and_merge", "test-digest": "cb8039168a65d160", "shows": ["sort", "merge"], "how": "read", "reader": "opus"},
+  {"test": "commit_and_rollback_under_a_function", "test-digest": "c139fb3839f0d443", "shows": ["recursive", "function"], "how": "read", "reader": "opus"},
+  {"test": "commit_under_the_control_of_a_sort", "test-digest": "4773696ed559a3cf", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "pb137-commit-in-sort-proc", "test-digest": "58be7761e895b3b7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb137-commit-recursive", "test-digest": "a8a016e26a239cd7", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3540_commit_rollback_under_method", "test-digest": "ea695510c818e2d0", "shows": ["recursive"], "how": "read", "reader": "opus"},

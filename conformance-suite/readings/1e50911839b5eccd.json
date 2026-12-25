@@ -1,8 +1,9 @@
 {"rule-digest": "1e50911839b5eccd",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
-  {"id": "implied", "text": "a group whose GROUP-USAGE is implied is no alphanumeric group", "observable": "yes", "restricts": "no"}],
+  {"id": "implied", "text": "a group whose GROUP-USAGE is implied is no alphanumeric group", "observable": "yes", "restricts": "no"},
+  {"id": "usage-clause", "text": "a USAGE clause (NATIONAL or BIT) of the group is no GROUP-USAGE clause: the group is alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_27_3-3", "test-digest": "498797f0a559998c", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-13_16_27_3-3", "test-digest": "ff5dbfe34d191e59", "shows": ["rule", "usage-clause"], "how": "read", "reader": "opus"},
   {"test": "g2-gu-bit-group-ws-and-cd", "test-digest": "fdd72e70a93e64e3", "shows": ["implied"], "how": "read", "reader": "opus"},
   {"test": "suite23_group_usage_both_forms", "test-digest": "451498b421695f28", "shows": ["implied"], "how": "read", "reader": "opus"}]}

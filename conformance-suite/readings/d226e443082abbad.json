@@ -2,6 +2,7 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "g2-exit-function-in-program", "test-digest": "88c633d0a0c3f842", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "g2_exit_function_ends_function", "test-digest": "e1dbfa00fa7a34f9", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14-exit-function-in-method", "test-digest": "02faddddd6750e85", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "suite14_exit_function_and_method_control", "test-digest": "fd79b66f22af67c9", "shows": [], "how": "read", "reader": "opus"}]}

@@ -8,6 +8,4 @@
  "pairs": [
   {"test": "pb1168_ls_rewrite_gr17", "test-digest": "853dc11a24e6fa3b", "shows": ["greater", "less"], "how": "read", "reader": "opus"},
   {"test": "pb6070_rewrite_line_sequential_past_description", "test-digest": "538c52cbd9bb4b24", "shows": ["greater", "less"], "how": "read", "reader": "opus"},
-  {"test": "pb8135_line_sequential_operand_size_depending", "test-digest": "095bcb80a2772f1f", "shows": ["greater", "less"], "how": "read", "reader": "opus"},
-  {"test": "rewrite_line_partial_and_national_fill", "test-digest": "9c7de4d2d172bfe6", "shows": ["partial", "national"], "how": "read", "reader": "opus"},
-  {"test": "suite23_status_71_or_character_allowed", "test-digest": "b6a836d121794f06", "shows": ["character-outside-the-set-71"], "how": "read", "reader": "opus"}]}
+  {"test": "rewrite_line_partial_and_national_fill", "test-digest": "9c7de4d2d172bfe6", "shows": ["partial", "national"], "how": "read", "reader": "opus"}]}

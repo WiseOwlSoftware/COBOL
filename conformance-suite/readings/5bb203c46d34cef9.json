@@ -3,5 +3,4 @@
   {"id": "approx", "text": "the approximation of the cosine", "observable": "yes", "restricts": "no"},
   {"id": "range", "text": "never below -1 or above +1", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "AR-15_20_3-1", "test-digest": "c8c628fdf60998d2", "shows": ["approx", "range"], "how": "read", "reader": "opus"},
-  {"test": "pb56_dec_carrier_intrinsics", "test-digest": "db790f70491a93f0", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "AR-15_20_3-1", "test-digest": "c8c628fdf60998d2", "shows": ["approx", "range"], "how": "read", "reader": "opus"}]}

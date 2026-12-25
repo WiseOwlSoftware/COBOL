@@ -12,4 +12,4 @@
   {"test": "2002-SR-8_10-p2", "test-digest": "25c870dcde35d566", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_10-p2-2", "test-digest": "2aa77c190d5104db", "shows": ["raise", "goback", "use", "turn", "elsewhere"], "how": "read", "reader": "opus"},
   {"test": "exception_names_are_user_words_elsewhere", "test-digest": "4e68d73a0681a91b", "shows": ["raise", "use", "turn", "elsewhere"], "how": "read", "reader": "opus"},
-  {"test": "g2exi04_exit_raising_each_format", "test-digest": "2cbe5f6c2edff2f1", "shows": ["exit-function", "exit-method", "exit-program"], "how": "read", "reader": "opus"}]}
+  {"test": "g2exi04_exit_raising_each_format", "test-digest": "cb7beae0df77e52c", "shows": ["raise", "exit-function", "exit-method", "exit-program", "use", "turn"], "how": "read", "reader": "opus"}]}

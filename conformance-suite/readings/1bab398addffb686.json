@@ -1,9 +1,11 @@
 {"rule-digest": "1bab398addffb686",
  "parts": [
   {"id": "inside", "text": "not within an exception checking PERFORM statement", "observable": "yes", "restricts": "yes"},
-  {"id": "other-perform", "text": "the restriction is on an exception checking PERFORM only: a POP within another PERFORM is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "other-perform", "text": "the restriction is on an exception checking PERFORM only: a POP within another PERFORM is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase", "text": "within the statement also in its WHEN phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-7_3_20_3-4", "test-digest": "c645cd22a8eed2b0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-7_3_22_3-4", "test-digest": "166d302f626ce545", "shows": ["other-perform"], "how": "read", "reader": "opus"},
+  {"test": "suite23-pop-in-a-when-phrase-of-a-perform", "test-digest": "fa75cd0620e0f715", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
   {"test": "suite23-pop-inside-an-exception-checking-perform", "test-digest": "ca2bcda596845de5", "shows": ["inside"], "how": "read", "reader": "opus"},
   {"test": "suite23_pop_before_an_exception_checking_perform", "test-digest": "54c362232b27d4bf", "shows": [], "how": "read", "reader": "opus"}]}

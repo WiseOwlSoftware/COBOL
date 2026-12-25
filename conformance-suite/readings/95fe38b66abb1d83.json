@@ -6,5 +6,4 @@
   {"id": "no-is", "text": "IS left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-13_16_20_1", "test-digest": "c37b15d57825d48d", "shows": ["as", "is"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_20_3-4", "test-digest": "539c19f6042fa518", "shows": ["alone", "no-is"], "how": "read", "reader": "opus"},
-  {"test": "pb511_external_as_name", "test-digest": "aedd362cae0a688b", "shows": ["as", "is"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_20_3-4", "test-digest": "539c19f6042fa518", "shows": ["alone", "no-is"], "how": "read", "reader": "opus"}]}

@@ -4,12 +4,15 @@
   {"id": "omitted-all", "text": "it may be omitted before an intrinsic-function-name if the ALL phrase is specified there", "observable": "yes", "restricts": "no"},
   {"id": "omitted-prototype", "text": "it may be omitted before a function-prototype-name", "observable": "yes", "restricts": "no"},
   {"id": "omitted-pointer", "text": "it may be omitted before a function-pointer-name", "observable": "yes", "restricts": "no"},
-  {"id": "required", "text": "otherwise the word FUNCTION is required", "observable": "yes", "restricts": "yes"}],
+  {"id": "required", "text": "otherwise the word FUNCTION is required", "observable": "yes", "restricts": "yes"},
+  {"id": "required-not-named", "text": "the word FUNCTION is required before an intrinsic function that the REPOSITORY paragraph does not specify, although it specifies another one", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "kof-undeclared-intrinsic-args", "test-digest": "79645f12445b2139", "shows": ["required"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "kof-undeclared-intrinsic-args-control", "test-digest": "9227c3b8f6ccc39a", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7921-keyword-omitted-in-every-position", "test-digest": "f402363f76624a88", "shows": ["omitted-name", "omitted-prototype"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb7994_function_word_omitted_everywhere", "test-digest": "1c655ec9106ea4ed", "shows": ["omitted-prototype"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8257_one_storage_area_function_pointer", "test-digest": "d995d0c7dfa12a30", "shows": ["omitted-pointer"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb969_empty_argument_list", "test-digest": "ed35b7bda3f7a76f", "shows": ["omitted-all", "omitted-prototype"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "udf_keyword_omitted", "test-digest": "c1e9478fea6f9561", "shows": ["omitted-all"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "function-the-repository-does-not-name", "test-digest": "efd3367a813c8c16", "shows": ["required-not-named"], "how": "read", "reader": "opus"},
+  {"test": "function-the-repository-does-not-name-control", "test-digest": "16f806e56e553698", "shows": ["omitted-name"], "how": "read", "reader": "opus"},
+  {"test": "kof-undeclared-intrinsic-args", "test-digest": "79645f12445b2139", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "kof-undeclared-intrinsic-args-control", "test-digest": "9227c3b8f6ccc39a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7921-keyword-omitted-in-every-position", "test-digest": "f402363f76624a88", "shows": ["omitted-name", "omitted-prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb7994_function_word_omitted_everywhere", "test-digest": "1c655ec9106ea4ed", "shows": ["omitted-prototype"], "how": "read", "reader": "opus"},
+  {"test": "pb8257_one_storage_area_function_pointer", "test-digest": "d995d0c7dfa12a30", "shows": ["omitted-pointer"], "how": "read", "reader": "opus"},
+  {"test": "pb969_empty_argument_list", "test-digest": "ed35b7bda3f7a76f", "shows": ["omitted-all", "omitted-prototype"], "how": "read", "reader": "opus"},
+  {"test": "udf_keyword_omitted", "test-digest": "c1e9478fea6f9561", "shows": ["omitted-all"], "how": "read", "reader": "opus"}]}

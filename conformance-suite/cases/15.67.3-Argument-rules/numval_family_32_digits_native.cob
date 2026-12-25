@@ -16,6 +16,8 @@
 *> both sides of one, 16 before it. A compiler without a limit, or with the
 *> 34 digits of standard-decimal arithmetic, prints no INCORRECT; one that
 *> counts one side of the point prints one of the two.
+*> A leading zero is a digit too: 32 digits of which the first is 0 are one
+*> too many, although the number has 31.
 >>TURN EC-ARGUMENT-FUNCTION CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NV32NAT.
@@ -29,6 +31,10 @@ WORKING-STORAGE SECTION.
    "1234567890123456.789012345678901".
 01 P-MORE PIC X(33) VALUE
    "1234567890123456.7890123456789012".
+01 Z-MORE PIC X(32) VALUE
+   "01234567890123456789012345678901".
+01 ZC-MORE PIC X(33) VALUE
+   "$01234567890123456789012345678901".
 01 C-MOST PIC X(32).
 01 C-MORE PIC X(33).
 01 F-MOST PIC X(35).
@@ -66,5 +72,9 @@ MAIN-P.
     DISPLAY "  ONE MORE DIGIT"
     COMPUTE R = FUNCTION NUMVAL-F(F-MORE)
     COMPUTE R = FUNCTION NUMVAL-F(P-MORE)
+    DISPLAY "LEADING ZERO"
+    COMPUTE R = FUNCTION NUMVAL(Z-MORE) / 10 ** 20
+    COMPUTE R = FUNCTION NUMVAL-C(ZC-MORE) / 10 ** 20
+    COMPUTE R = FUNCTION NUMVAL-F(Z-MORE) / 10 ** 20
     DISPLAY "END"
     STOP RUN.

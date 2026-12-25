@@ -122,6 +122,8 @@ def case_07_a_move_of_a_figurative_constant_to_a_numeric_item(expect):
     for operand in ("SPACES", "QUOTE", "ALL SC"):
         expect.equal(f"{operand} to items that are not numeric", move(operand, "X G E OF G"), {})
     expect.equal("SPACES to a name nothing declares", move("SPACES", "Q"), {})
+    for to, held in (("X", {}), ("X E", {"85": ["obsolete: C.1(2)"]}), ("G", {})):
+        expect.equal(f"ALL of a literal to {to}", move("ALL \"AB\"", to), held)
     expect.equal("one numeric receiver of several", move("SPACES", "X N"), archaic)
 
 

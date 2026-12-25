@@ -8,15 +8,17 @@
       *>---
       *> §2002:13.16.14.3 GR11: "If an entry containing a LINE clause
       *> has no subordinate entry defining a printable item, the
-      *> resultant report line will be blank." The second of three LINE
-      *> clauses has no printable item under it. The lines are 2, 3 and
-      *> 4, so LINE-COUNTER is 4 after the group: the entry has a line.
+      *> resultant report line will be blank." The second of four LINE
+      *> clauses has no entry under it, and the third has one without a
+      *> COLUMN clause, which defines no printable item (GR1). The lines
+      *> are 2 to 5, so LINE-COUNTER is 5 after the group: each of the
+      *> two entries has a line.
       *> The program reads the print file back and shows each line that
       *> is not blank, without the characters that end a line or a
-      *> page: only the first and the third are shown.
+      *> page: only the first and the fourth are shown.
       *> §2023:13.18.14.4 GR11 and §2014:13.18.14.3 GR11 are the same.
-      *> Fails if the entry has no line, or if anything is printed on
-      *> its line.
+      *> Fails if one of the two entries has no line, or if anything is
+      *> printed on its line.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. RWBLANK.
        ENVIRONMENT DIVISION.
@@ -37,6 +39,7 @@
        01  WS-EOF  PIC X     VALUE "N".
        01  WS-I    PIC 99    VALUE 0.
        01  WS-LINE PIC X(8) VALUE SPACES.
+       01  W-HID   PIC X(3) VALUE "HID".
        REPORT SECTION.
        RD  R PAGE LIMIT 60 LINES.
        01  D TYPE DETAIL.
@@ -44,16 +47,18 @@
                05  COLUMN 1 PIC X(3) VALUE "AAA".
            03  LINE PLUS 1.
            03  LINE PLUS 1.
+               05  PIC X(3) SOURCE W-HID.
+           03  LINE PLUS 1.
                05  COLUMN 1 PIC X(3) VALUE "BBB".
        PROCEDURE DIVISION.
        MAIN-P.
            OPEN OUTPUT PRT.
            INITIATE R.
            GENERATE D.
-           IF LINE-COUNTER = 4
-               DISPLAY "THREE LINES"
+           IF LINE-COUNTER = 5
+               DISPLAY "FOUR LINES"
            ELSE
-               DISPLAY "NOT THREE LINES"
+               DISPLAY "NOT FOUR LINES"
            END-IF.
            TERMINATE R.
            CLOSE PRT.

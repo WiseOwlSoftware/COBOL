@@ -15,4 +15,5 @@
   {"test": "record-description-before-its-file-description-85", "test-digest": "c0dc2d196e0c2543", "shows": ["following"], "how": "read", "reader": "opus"},
   {"test": "record-description-before-its-file-description-85-control", "test-digest": "ebe8697a837b03e4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "record-description-of-a-report-file-85", "test-digest": "cbb69835d1e1b030", "shows": ["none"], "how": "read", "reader": "opus"},
-  {"test": "record-description-of-a-report-file-85-control", "test-digest": "fc91c19ec74a3165", "shows": ["report"], "how": "read", "reader": "opus"}]}
+  {"test": "record-description-of-a-report-file-85-control", "test-digest": "fc91c19ec74a3165", "shows": ["report"], "how": "read", "reader": "opus"},
+  {"test": "report-file-without-a-report-description", "test-digest": "f7edf243e85bd886", "shows": ["no-report"], "how": "read", "reader": "opus"}]}

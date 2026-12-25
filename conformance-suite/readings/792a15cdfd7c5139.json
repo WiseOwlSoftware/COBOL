@@ -3,10 +3,12 @@
   {"id": "record-area", "text": "in a record-area format SAME clause", "observable": "yes", "restricts": "yes"},
   {"id": "file-area", "text": "in a file-area format SAME clause", "observable": "yes", "restricts": "yes"},
   {"id": "second-subject", "text": "the file that is not subject stands first in the clause", "observable": "yes", "restricts": "yes"},
-  {"id": "both-subject", "text": "files that are both subject are accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "both-subject", "text": "files that are both subject are accepted", "observable": "yes", "restricts": "no"},
+  {"id": "sort-merge-area", "text": "in a sort-merge-area format SAME clause", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "SR-12_4_6_4_3-11", "test-digest": "963955e6f8598638", "shows": ["both-subject"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-file-area", "test-digest": "baa4bc65ecb3fe70", "shows": ["file-area", "second-subject"], "how": "read", "reader": "opus"},
   {"test": "apply-commit-file-area-control", "test-digest": "334dfc8ceb3eced4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "apply-commit-same-area", "test-digest": "b7873dd3ecadf769", "shows": ["record-area"], "how": "read", "reader": "opus"},
-  {"test": "apply-commit-same-area-control", "test-digest": "ee3e9dd352b45333", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "apply-commit-same-area-control", "test-digest": "ee3e9dd352b45333", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "apply-commit-sort-merge-area", "test-digest": "c2a91e29b4557b1c", "shows": ["second-subject", "sort-merge-area"], "how": "read", "reader": "opus"}]}

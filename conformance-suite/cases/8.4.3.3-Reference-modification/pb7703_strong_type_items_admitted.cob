@@ -1,15 +1,16 @@
 *>--- conformance-case
 *> id: pb7703_strong_type_items_admitted
-*> rules: [SR-8.4.3.3.3-1, 2014-SR-8.4.2.3.2-1]
+*> rules: [SR-8.4.3.3.3-1, 2014-SR-8.4.2.3.2-1, 2002-SR-8.4.2.3.2-1]
 *> accept: {from: 2002}
 *> source-format: free
-*> portable: unverified
 *>---
       *> kb/Work PB7703. SR1 of reference modification (§2002:8.4.2.3.2, §2014:8.4.2.3.2, §2023:8.4.3.3.3) admits "an alphanumeric-edited
       *> data item that is not subordinate to a strongly-typed group item" and "a national-edited data item that is not subordinate to a
       *> strongly-typed group item".
       *> The alphanumeric, alphabetic, national and boolean items of its list carry no such condition, so they are reference-modified
       *> under a strong type (V), and an edited item is under a weak one (W). MOVE "abcd" to XX/XX stores "ab/cd".
+      *> A national or boolean result is compared with the literal of its positions.
+      *> Fails if every item but PIC X is refused under the strong type, or if the weak type is taken for a strong one.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7703C.
        DATA DIVISION.
@@ -26,12 +27,15 @@
        01 W TYPE TW.
        PROCEDURE DIVISION.
        MAIN-PARA.
-           MOVE "wxyz" TO X
-           MOVE "pqrs" TO A
-           MOVE N"klmn" TO N
-           MOVE B"1011" TO B
-           MOVE "abcd" TO E
-           MOVE N"efgh" TO F
-           DISPLAY X(2:2) A(2:2) N(2:2) B(2:2)
-           DISPLAY E(2:2) F(2:3)
+           MOVE "wxyz" TO X OF V
+           MOVE "pqrs" TO A OF V
+           MOVE N"klmn" TO N OF V
+           MOVE B"1011" TO B OF V
+           MOVE "abcd" TO E OF W
+           MOVE N"efgh" TO F OF W
+           DISPLAY X OF V (2:2) " " A OF V (2:2)
+           IF N OF V (2:2) = N"lm" DISPLAY "NATIONAL" ELSE DISPLAY "NATIONAL WRONG" END-IF
+           IF B OF V (2:2) = B"01" DISPLAY "BOOLEAN" ELSE DISPLAY "BOOLEAN WRONG" END-IF
+           DISPLAY E OF W (2:2)
+           IF F OF W (2:3) = N"f/g" DISPLAY "NATIONAL-EDITED" ELSE DISPLAY "NATIONAL-EDITED WRONG" END-IF
            STOP RUN.

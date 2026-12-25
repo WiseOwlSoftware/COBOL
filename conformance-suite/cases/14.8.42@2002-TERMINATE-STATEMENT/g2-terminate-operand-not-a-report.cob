@@ -9,7 +9,8 @@
       *>---
       *> ISO 14.9.46.3 SR1: "Report-name-1 shall be defined by a report
       *> description entry in the report section." The marked line
-      *> breaks it: W is a working-storage item.
+      *> breaks it: W, the second operand, is a working-storage item.
+      *> Fails if only the first operand is checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. G2TRM02.
        ENVIRONMENT DIVISION.
@@ -29,7 +30,7 @@
        MAIN-P.
            OPEN OUTPUT RFILE.
            INITIATE R-A.
-<<         TERMINATE W.
+<<         TERMINATE R-A W.
            CLOSE RFILE.
            DISPLAY "OK".
            STOP RUN.

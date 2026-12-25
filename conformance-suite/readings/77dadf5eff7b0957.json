@@ -2,7 +2,8 @@
  "parts": [
   {"id": "condition", "text": "If these sizes are not equal, the EC-RANGE-INSPECT-SIZE exception condition is set to exist", "observable": "yes", "restricts": "no"},
   {"id": "figurative", "text": "When a figurative constant is used, the size of the figurative constant is equal to the size of the operand it replaces", "observable": "yes", "restricts": "no"},
-  {"id": "longer-operand", "text": "If these sizes are not equal, the EC-RANGE-INSPECT-SIZE exception condition is set to exist (longer operand)", "observable": "yes", "restricts": "no"}],
+  {"id": "longer-operand", "text": "If these sizes are not equal, the EC-RANGE-INSPECT-SIZE exception condition is set to exist (longer operand)", "observable": "yes", "restricts": "no"},
+  {"id": "figurative-identifier-6", "text": "a figurative constant as literal-5 has the size of the data item referenced by identifier-6", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_22_4-22", "test-digest": "16f1cd825b356054", "shows": ["figurative"], "how": "read", "reader": "opus"},
-  {"test": "pb1126_inspect_size_ec", "test-digest": "3378710724f582bb", "shows": ["condition", "longer-operand"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-14_9_22_4-22", "test-digest": "ead84385edb8d1e7", "shows": ["figurative", "figurative-identifier-6"], "how": "read", "reader": "opus"},
+  {"test": "pb1126_inspect_size_ec", "test-digest": "3d89b21a8a27f311", "shows": ["condition", "longer-operand"], "how": "read", "reader": "opus"}]}

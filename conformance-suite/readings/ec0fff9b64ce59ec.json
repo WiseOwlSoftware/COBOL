@@ -4,5 +4,4 @@
   {"id": "contiguous", "text": "it is logically contiguous with its neighbors", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb204_vlg_boundary", "test-digest": "c2e2a56d0f5cc85b", "shows": ["any-neighbors", "contiguous"], "how": "read", "reader": "opus"},
-  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["contiguous"], "how": "read", "reader": "opus"},
   {"test": "variable_length_group_relation", "test-digest": "c77e3cdca7f592ce", "shows": ["contiguous"], "how": "read", "reader": "opus"}]}

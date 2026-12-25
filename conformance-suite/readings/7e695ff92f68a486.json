@@ -2,9 +2,11 @@
  "parts": [
   {"id": "own", "text": "a global name may be referenced in the element that declares it", "observable": "yes", "restricts": "no"},
   {"id": "direct", "text": "in an element directly contained", "observable": "yes", "restricts": "no"},
-  {"id": "indirect", "text": "in an element indirectly contained", "observable": "yes", "restricts": "no"}],
+  {"id": "indirect", "text": "in an element indirectly contained", "observable": "yes", "restricts": "no"},
+  {"id": "outside", "text": "a reference in a source element that contains the declaring one is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-GR-8_4_5_1-1", "test-digest": "84c264da27b54929", "shows": ["direct", "indirect"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-8_4_5-p2-2", "test-digest": "98fd332f26acc412", "shows": ["outside"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-8_4_5_1-p2", "test-digest": "4d3d6b79a4cf3a5b", "shows": ["own", "direct", "indirect"], "how": "read", "reader": "opus"},
   {"test": "GR-13_18_27_4-3", "test-digest": "6b425322114040c2", "shows": ["direct"], "how": "read", "reader": "opus"},
   {"test": "pb1047_global_constant_nearer_data_name", "test-digest": "532bef9541c3bc51", "shows": ["direct"], "how": "read", "reader": "opus"},

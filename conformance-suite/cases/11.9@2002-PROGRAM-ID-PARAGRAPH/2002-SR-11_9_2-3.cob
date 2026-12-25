@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: 2002-SR-11_9_2-3
-      *> rules: [2002-SR-11.9.2-3]
-      *> accept: [2002, 2014]
+      *> rules: [2002-SR-11.9.2-3, SR-11.10.3-3]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:11.9.2 SR3 (PROGRAM-ID paragraph). An output test: the

@@ -5,7 +5,6 @@
   {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"},
   {"id": "other-table", "text": "SET of the capacity of another table during the SEARCH does not raise it", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "ec_flow_search_set_capacity", "test-digest": "2b6a3bb608ddb96a", "shows": ["name", "condition", "other-table"], "how": "read", "reader": "opus"},
   {"test": "suite14_ec_flow_search_is_fatal", "test-digest": "25e4132ffc61a249", "shows": ["name", "category"], "how": "read", "reader": "opus"},
   {"test": "table13-fatal", "test-digest": "085ffa421a1acf50", "shows": ["name", "category"], "how": "read", "reader": "opus"},
   {"test": "table14-fatal-2014", "test-digest": "7df88988cfba35c8", "shows": ["name", "category"], "how": "read", "reader": "opus"}]}

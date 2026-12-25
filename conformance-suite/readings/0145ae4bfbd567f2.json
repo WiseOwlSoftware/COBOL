@@ -10,5 +10,4 @@
   {"test": "g2-sort-key-significance", "test-digest": "083236c7127ed489", "shows": ["records", "table", "significance", "file-statement-order", "table-descending-major"], "how": "read", "reader": "opus"},
   {"test": "g85_f27_04", "test-digest": "c2d2081a53f4e175", "shows": ["records", "significance", "file-statement-order"], "how": "read", "reader": "opus"},
   {"test": "pb846_sort_table_occurs_keys", "test-digest": "e4466161483c0a2b", "shows": ["table", "significance"], "how": "read", "reader": "opus"},
-  {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": ["records"], "how": "read", "reader": "opus"},
-  {"test": "sort-using-giving-record-with-managed-slots", "test-digest": "d55bb7a4d9fcf593", "shows": ["records"], "how": "read", "reader": "opus"}]}
+  {"test": "sort-sd-record-with-managed-slots", "test-digest": "2f01f0c44a26b59a", "shows": ["records"], "how": "read", "reader": "opus"}]}

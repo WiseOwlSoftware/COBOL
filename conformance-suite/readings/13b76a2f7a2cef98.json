@@ -22,7 +22,6 @@
  "pairs": [
   {"test": "2002-GR-9_1_12_8-1", "test-digest": "9d576795d7cfbb49", "shows": ["open-no-other", "request-no-other", "request-all-output"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-14_9_26_3-2", "test-digest": "ca7e84d66e77e3f8", "shows": ["open-no-other", "request-no-other", "request-read-only-input", "request-read-only-io-extend", "request-read-only-output", "request-all-input", "request-all-io-extend", "request-all-output"], "how": "read", "reader": "opus"},
-  {"test": "l1_open_optional_create", "test-digest": "a45c6d62e26dd5d7", "shows": ["io-optional", "extend-optional"], "how": "read", "reader": "opus"},
   {"test": "l1_open_optional_input_absent", "test-digest": "05427a6797b05df1", "shows": ["input-optional"], "how": "read", "reader": "opus"},
   {"test": "l1_open_status_updated_2023", "test-digest": "20bdd48e58e50424", "shows": ["input-absent", "output-absent"], "how": "read", "reader": "opus"},
   {"test": "l1_table20_indexed", "test-digest": "481283ef16e4c4b5", "shows": ["mode"], "how": "read", "reader": "opus"},

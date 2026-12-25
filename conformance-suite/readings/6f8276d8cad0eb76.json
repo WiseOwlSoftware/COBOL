@@ -2,4 +2,6 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2lct02-linage-counter-move-receiving", "test-digest": "0d5773d503e6de64", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2lct02-linage-counter-move-receiving", "test-digest": "0d5773d503e6de64", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "g2lct03-linage-counter-add-receiving-qualified", "test-digest": "27d3ee7c5e4e7250", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "linage-counter-second-receiving-operand-of-move", "test-digest": "11391c432101cc7c", "shows": ["rule"], "how": "read", "reader": "opus"}]}

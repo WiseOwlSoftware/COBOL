@@ -3,9 +3,12 @@
   {"id": "absolute", "text": "integer-1 shall not exceed the page width", "observable": "yes", "restricts": "yes"},
   {"id": "relative", "text": "integer-2 shall not exceed the page width", "observable": "yes", "restricts": "yes"},
   {"id": "absolute-limit", "text": "integer-1 equal to the page width is accepted", "observable": "yes", "restricts": "no"},
-  {"id": "relative-limit", "text": "integer-2 equal to the page width is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "relative-limit", "text": "integer-2 equal to the page width is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "later-operand", "text": "a later operand of a multiple COLUMN clause that exceeds the page width is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-SR-13_18_14_2-6", "test-digest": "31cd89915aedd5a5", "shows": ["relative"], "how": "read", "reader": "opus"},
+  {"test": "multiple-column-later-operand-beyond-page-width", "test-digest": "7bd2184601f2cc8b", "shows": ["absolute", "later-operand"], "how": "read", "reader": "opus"},
+  {"test": "pb1059-column-beyond-page-width", "test-digest": "6498005838567e23", "shows": ["absolute"], "how": "read", "reader": "opus"},
   {"test": "suite02-column-past-page-width-control", "test-digest": "9b93b8b357551e52", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02-column-past-page-width-flagged", "test-digest": "9ce1ab2bba9504c7", "shows": ["absolute"], "how": "read", "reader": "opus"},
   {"test": "suite14_column_equal_to_page_width", "test-digest": "a36dbc660d97545f", "shows": ["absolute-limit", "relative-limit"], "how": "read", "reader": "opus"}]}

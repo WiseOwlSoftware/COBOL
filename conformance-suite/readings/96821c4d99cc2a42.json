@@ -1,9 +1,16 @@
 {"rule-digest": "96821c4d99cc2a42",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "contained", "text": "refused between the statements of a program and the program it contains, which is within the unit", "observable": "yes", "restricts": "yes"},
+  {"id": "function", "text": "refused within a compilation unit that is no program (a function definition)", "observable": "yes", "restricts": "yes"},
+  {"id": "between-units", "text": "accepted between two compilation units", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-7_2_17_2-1", "test-digest": "68abef124dd1a02b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-7_3_21_3-1", "test-digest": "6c52d90ef11cb37a", "shows": [], "how": "read", "reader": "opus"},
   {"test": "leap_second_and_propagate_before_the_program", "test-digest": "d81a0d736f1fb018", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "leap_second_and_propagate_between_the_units", "test-digest": "5b8a84fbf275c93e", "shows": ["between-units"], "how": "read", "reader": "opus"},
+  {"test": "propagate-before-a-contained-program", "test-digest": "14e367e72ae1d50d", "shows": ["contained"], "how": "read", "reader": "opus"},
+  {"test": "propagate-inside-a-function", "test-digest": "3c66b64580f81425", "shows": ["function"], "how": "read", "reader": "opus"},
   {"test": "propagate-inside-the-program", "test-digest": "d1249c0e74c4837a", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "w73d2_pb1119_propagate_on", "test-digest": "c7d2f83f9e40100c", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "propagate_on_for_every_unit_that_follows", "test-digest": "88a5820bc8c315dd", "shows": ["between-units"], "how": "read", "reader": "opus"},
+  {"test": "w73d2_pb1119_propagate_on", "test-digest": "c7d2f83f9e40100c", "shows": ["between-units"], "how": "read", "reader": "opus"}]}

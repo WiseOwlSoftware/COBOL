@@ -3,5 +3,4 @@
   {"id": "literal", "text": "literal-1 & literal-2", "observable": "yes", "restricts": "no"},
   {"id": "expression", "text": "concatenation-expression-1 & literal-2", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-8_8_3_1", "test-digest": "682569bb256cda96", "shows": ["literal", "expression"], "how": "read", "reader": "opus"},
-  {"test": "concatenation_operand_classes", "test-digest": "94776943d5ffc482", "shows": ["literal", "expression"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-8_8_3_1", "test-digest": "682569bb256cda96", "shows": ["literal", "expression"], "how": "read", "reader": "opus"}]}

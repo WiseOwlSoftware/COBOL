@@ -12,7 +12,6 @@
   {"test": "pb5924-special-char-word-legal-85", "test-digest": "571ef7efff43916b", "shows": ["written-equal"], "how": "read", "reader": "opus"},
   {"test": "pb5924-special-char-word-refused-85", "test-digest": "28bc54eec1122a21", "shows": ["required-equal"], "how": "read", "reader": "opus"},
   {"test": "pb5924-special-char-word-refused-85-control", "test-digest": "c2380e1b946c9863", "shows": ["written-equal"], "how": "read", "reader": "opus"},
-  {"test": "pb7028_subscript_forms_85", "test-digest": "19d02b4cda4d9214", "shows": ["written-sign"], "how": "read", "reader": "opus"},
   {"test": "relation-character-left-out-85", "test-digest": "8e4d7baa6f5f790d", "shows": ["required-relation"], "how": "read", "reader": "opus"},
   {"test": "subscript-operator-left-out-85", "test-digest": "ea679c120bbbcd52", "shows": ["required-sign"], "how": "read", "reader": "opus"},
   {"test": "subscript-operator-left-out-85-control", "test-digest": "26d1827ca93f2652", "shows": ["written-sign"], "how": "read", "reader": "opus"}]}

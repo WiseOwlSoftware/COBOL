@@ -12,5 +12,4 @@
   {"test": "pb9160_evaluate_class_condition_content", "test-digest": "0dcfe93cd60410d9", "shows": ["numeric", "class-condition"], "how": "read", "reader": "opus"},
   {"test": "pb9160_evaluate_function_subject_content", "test-digest": "9ad8871e7ac54a8b", "shows": ["numeric", "class-condition"], "how": "read", "reader": "opus"},
   {"test": "strong14_incompatible_content_in_validate_and_class_condition", "test-digest": "de7cb28d698cde9e", "shows": ["numeric", "boolean", "class-condition", "validate", "id-class", "id-validate"], "how": "read", "reader": "opus"},
-  {"test": "suite14_boolean_content_sent", "test-digest": "ff3549b7f63e1823", "shows": ["boolean", "class-condition"], "how": "read", "reader": "opus"},
   {"test": "validate_operand_content_is_not_incompatible", "test-digest": "4454cf744ea9b39d", "shows": ["numeric", "validate", "id-validate"], "how": "read", "reader": "opus"}]}

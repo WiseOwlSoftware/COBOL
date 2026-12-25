@@ -2,6 +2,5 @@
  "parts": [
   {"id": "rule", "text": "a signed floating-point edited argument-1 whose extreme negative value fails IN-ARITHMETIC-RANGE is refused", "observable": "implementor", "restricts": "yes", "clause": "§2023:4.2.2", "quote": "it is left to the implementor's discretion to determine what is syntactically distinguishable"}],
  "pairs": [
-  {"test": "pb66_float_edited_algebraic_and_checking", "test-digest": "b60276135d755b6f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9182_lowest_algebraic_unsigned_float_edited", "test-digest": "3b2a3deeb12b0c6f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb9182_standard_mode_algebraic_range", "test-digest": "969386d3225f5880", "shows": [], "how": "read", "reader": "opus"}]}

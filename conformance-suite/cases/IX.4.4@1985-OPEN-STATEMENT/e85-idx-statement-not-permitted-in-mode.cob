@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-idx-statement-not-permitted-in-mode
-      *> rules: [1985-GR-IX.4.4.4-4, 1985-GR-IX.1.3.4-L2.5, 1985-GR-IX.4.5.4-1]
+      *> rules: [1985-GR-IX.4.4.4-4, 1985-GR-IX.1.3.4-L2.5, 1985-GR-IX.4.5.4-1,
+      *>    1985-GR-IX.4.7.4-1]
       *> accept: [85]
       *> requires: [A.3-31, A.3-32, A.3-34, A.3-35]
       *> source-format: fixed

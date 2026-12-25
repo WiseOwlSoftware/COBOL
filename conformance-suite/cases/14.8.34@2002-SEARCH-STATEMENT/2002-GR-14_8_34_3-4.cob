@@ -5,11 +5,12 @@
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2002:14.8.34.3 GR4 (SEARCH statement). An output test: the
-      *> program must translate and run at 2002 and DISPLAY exactly the
-      *> lines its .out holds, the outcome the rule requires. Placed
-      *> from the audit's draft, confirmed by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2002:14.8.34.3 GR4: the search starts "from the occurrence
+      *> number that corresponds to the value of the search index", the
+      *> conditions are evaluated "in the order they are written", and it
+      *> proceeds from an occurrence number "not greater than the highest
+      *> permissible occurrence number": the last search starts at the
+      *> last of the five elements and finds it.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRCHSER.
        DATA DIVISION.
@@ -48,5 +49,11 @@
                    SET N TO IX
                    MOVE N TO N-E
                    DISPLAY "FOUND C AT " N-E
+           END-SEARCH
+           SET IX TO 5
+           SEARCH T
+               AT END DISPLAY "END LAST"
+               WHEN T (IX) = "B"
+                   DISPLAY "FOUND AT THE LAST"
            END-SEARCH
            STOP RUN.

@@ -1,5 +1,9 @@
 {"rule-digest": "056617b3d8033004",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "assumed-point", "text": "the decimal point position is that of the symbol V: a floating string wholly to the right of it is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "another-symbol", "text": "floating insertion with a symbol other than the currency symbol: a string of '+' wholly to the right of the point is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "c13r-picture-float-right-of-point-flagged", "test-digest": "89594768577eb971", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "c13r-picture-float-right-of-point-flagged", "test-digest": "89594768577eb971", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "picture-float-of-plus-right-of-point", "test-digest": "95d5b28d53b03dcf", "shows": ["another-symbol"], "how": "read", "reader": "opus"},
+  {"test": "picture-float-right-of-an-implied-point", "test-digest": "d62a2bc2419db0df", "shows": ["assumed-point"], "how": "read", "reader": "opus"}]}

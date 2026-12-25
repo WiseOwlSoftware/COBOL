@@ -6,5 +6,4 @@
   {"id": "rewrite", "text": "the same for a REWRITE statement", "observable": "no", "restricts": "no", "clause": "§2023:14.9.27.3", "quote": "The I-O phrase shall not be specified if the FORMAT clause is specified in the file description entry for file-name-1."}],
  "pairs": [
   {"test": "2014-GR-13_18_24_3-8", "test-digest": "9910ffbdfc351b30", "shows": ["area"], "how": "read", "reader": "opus"},
-  {"test": "format_presents_the_sign_ahead", "test-digest": "1de55d9f29e85d4f", "shows": ["media", "area", "sign"], "how": "read", "reader": "opus"},
-  {"test": "suite23_format_every_class_and_the_record_area", "test-digest": "19e33f8b6f60a1bf", "shows": ["area"], "how": "read", "reader": "opus"}]}
+  {"test": "format_presents_the_sign_ahead", "test-digest": "1de55d9f29e85d4f", "shows": ["media", "area", "sign"], "how": "read", "reader": "opus"}]}

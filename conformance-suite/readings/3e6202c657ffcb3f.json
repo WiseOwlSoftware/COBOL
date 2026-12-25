@@ -4,4 +4,5 @@
   {"id": "containing-element", "text": "a clause in a containing source element: not as if NATIVE were specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-11_8_3-1", "test-digest": "956933d4ecb36490", "shows": ["containing-element"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-11_8_4_2-1", "test-digest": "627d5f28aee8cfce", "shows": ["default"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-11_8_4_2-1", "test-digest": "627d5f28aee8cfce", "shows": ["default"], "how": "read", "reader": "opus"},
+  {"test": "arithmetic_clause_of_the_containing_program", "test-digest": "495d6fffaab74930", "shows": ["containing-element"], "how": "read", "reader": "opus"}]}

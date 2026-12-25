@@ -2,7 +2,7 @@
 *> id: pb665_restricted_pointer_conforming
 *> rules: [SR-8.4.3.11.3-2, SR-14.9.39.3-19, SR-14.9.39.3-24, 2002-SR-8.4.2.11.2-2,
 *>    2014-SR-14.9.35.2-24]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB665 + PB816 -- the CONFORMING spellings of the two

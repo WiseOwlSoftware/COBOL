@@ -1,10 +1,14 @@
       *>--- conformance-case
       *> id: add-1985-format-2-sending-edited
-      *> rules: [1985-SR-VI.6.6.3-1]
-      *> flag: {kind: syntax, at: [85]}
+      *> rules: [1985-SR-VI.6.6.3-1, 2002-SR-14.8.2.2-2,
+      *>    2014-SR-14.9.2.2-2, SR-14.9.2.3-2]
+      *> flag: {kind: syntax, at: {from: 85}}
       *> control: add-1985-format-2-sending-edited-ok
       *> source-format: fixed
       *>---
+      *> §2002:14.8.2.2 SR2 (§2014:14.9.2.2 SR2, §2023:14.9.2.3 SR2):
+      *> "Identifier-1 and identifier-2 shall reference a numeric data
+      *> item."
       *> §1985:VI.6.6.3 SR1: in formats 1 and 2 each identifier shall
       *> refer to an elementary numeric item, one following GIVING to an
       *> elementary numeric or numeric edited item; in format 3 each

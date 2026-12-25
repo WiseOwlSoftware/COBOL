@@ -15,6 +15,12 @@
  "pairs": [
   {"test": "2002-GR-8_3_1_2_5_3-2", "test-digest": "c4f57b597e99d996", "shows": ["value-clause", "data-item", "justified", "single", "all-literal"], "how": "read", "reader": "opus"},
   {"test": "all_literal_beside_a_boolean_literal_and_a_result", "test-digest": "6e005a427357f6f7", "shows": ["literal", "intermediate-result"], "how": "read", "reader": "opus"},
+  {"test": "all_literal_beside_a_boolean_result_of_no_positions", "test-digest": "95107fa96242f6bf", "shows": ["zero-length-item"], "how": "read", "reader": "opus"},
+  {"test": "all_literal_sized_by_a_boolean_expression_in_each_use", "test-digest": "22e93af99beb5305", "shows": ["intermediate-result"], "how": "read", "reader": "opus"},
+  {"test": "boolean_expression_compared_with_all_literal", "test-digest": "ded0936112d8149c", "shows": ["intermediate-result"], "how": "read", "reader": "opus"},
   {"test": "figurative_constant_beside_a_group_of_no_positions", "test-digest": "840e16d016a00abf", "shows": ["zero-length-item"], "how": "read", "reader": "opus"},
+  {"test": "figurative_constant_under_a_unary_boolean_operator", "test-digest": "9359cdffe3f14aaa", "shows": ["single", "all-literal"], "how": "read", "reader": "opus"},
+  {"test": "figurative_constants_in_string_are_one_character", "test-digest": "c791ba0dcf1e4de9", "shows": ["single", "format-3", "format-4", "format-7"], "how": "read", "reader": "opus"},
+  {"test": "figurative_every_word", "test-digest": "3db65f318670ac85", "shows": ["data-item", "format-3", "format-4", "format-7"], "how": "read", "reader": "opus"},
   {"test": "g2002_figurative_all_literal_length", "test-digest": "df8722027170a869", "shows": ["concat", "value-clause", "data-item", "justified", "single", "all-literal"], "how": "read", "reader": "opus"},
   {"test": "pb7710_all_literal_value_of_dynamic_length_item", "test-digest": "14bc09efeb7aea4a", "shows": ["value-clause", "all-literal"], "how": "read", "reader": "opus"}]}

@@ -30,7 +30,7 @@
   {"id": "factory-of-other-class", "text": "the factory of a class other than the invoked object's does not match FACTORY OF ACTIVE-CLASS", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-9_3_6-L3_3", "test-digest": "0e7148fda4b83041", "shows": ["currency", "comma", "period", "locale-size", "locale-name", "locale-none"], "how": "read", "reader": "opus"},
-  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "0702d1635aca0db2", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "blank", "justified", "picture", "sign", "usage", "interface-same-name"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-9_3_6-L3_3-2", "test-digest": "19c2c708aeafee93", "shows": ["universal", "interface", "class-name", "class-factory", "class-only", "blank", "justified", "picture", "sign", "usage", "interface-same-name"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_3-3", "test-digest": "ad53d59155c63019", "shows": ["dynamic"], "how": "read", "reader": "opus"},
   {"test": "2014-GR-9_3_6-L3_3-4", "test-digest": "5b9b39c3cbd035d9", "shows": ["omitted"], "how": "read", "reader": "opus"},
   {"test": "GR-9_3_5_3-3", "test-digest": "1a1ed0df92481f65", "shows": ["comma", "decimal-point-comma-in-both"], "how": "read", "reader": "opus"},

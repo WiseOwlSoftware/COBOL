@@ -5,6 +5,5 @@
   {"id": "condition", "text": "the condition of the Description column is what raises it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_5-T14_26", "test-digest": "7e5c052bc07d0de9", "shows": ["name", "category", "condition"], "how": "read", "reader": "opus"},
-  {"test": "pb854_eop_perform_when", "test-digest": "334a212976d1d277", "shows": ["name", "category", "condition"], "how": "read", "reader": "sonnet"},
   {"test": "table13-nonfatal", "test-digest": "5dde1127075aebc0", "shows": ["name", "category"], "how": "read", "reader": "sonnet"},
   {"test": "table14-nonfatal", "test-digest": "273cf720b3041d7b", "shows": ["name", "category"], "how": "read", "reader": "claude-opus-5-6"}]}

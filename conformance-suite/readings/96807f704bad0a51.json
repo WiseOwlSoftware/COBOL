@@ -1,10 +1,15 @@
 {"rule-digest": "96807f704bad0a51",
  "parts": [
   {"id": "rule", "text": "the same category repeated in a REPLACING phrase is refused", "observable": "yes", "restricts": "yes"},
-  {"id": "value-and-replacing", "text": "the same category in the VALUE phrase and in the REPLACING phrase is accepted", "observable": "yes", "restricts": "no"}],
+  {"id": "value-and-replacing", "text": "the same category in the VALUE phrase and in the REPLACING phrase is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "within-a-list", "text": "a category repeated within the list of names before one BY is refused", "observable": "yes", "restricts": "yes"},
+  {"id": "later-name-of-a-list", "text": "a category that is a later name of one list and stands before another BY again is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_19_2-5", "test-digest": "f9c8d20c6cdd5190", "shows": [], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_20_3-6", "test-digest": "dc18c99183b92e8f", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "initialize-category-list-ok", "test-digest": "7416baa82580969a", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "initialize-category-repeated-from-a-list", "test-digest": "b3a614bc1f5953de", "shows": ["rule", "later-name-of-a-list"], "how": "read", "reader": "opus"},
   {"test": "initialize_items_that_receive", "test-digest": "02213daa8914aaca", "shows": ["value-and-replacing"], "how": "read", "reader": "opus"},
   {"test": "l1-initialize-replacing-category-repeat", "test-digest": "0594f07f714ec4f7", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "l1-initialize-replacing-category-repeat-control", "test-digest": "b0908d22c755a3e6", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1-initialize-replacing-category-repeat-control", "test-digest": "b0908d22c755a3e6", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb415-initialize-category-repeated-word", "test-digest": "67d3333e2f93fe79", "shows": ["rule", "within-a-list"], "how": "read", "reader": "opus"}]}

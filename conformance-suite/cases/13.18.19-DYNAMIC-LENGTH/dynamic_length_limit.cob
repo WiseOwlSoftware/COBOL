@@ -13,12 +13,15 @@
       *> VALUE initial length (8.6.4 — a VALUE clause defines the initial
       *> length) and a value below the LIMIT, which is stored whole. An item
       *> without a LIMIT phrase has the implementor's maximum.
+      *> GR2 counts characters, so a national item with a LIMIT of 5 keeps
+      *> five national characters; a limit taken as bytes keeps fewer.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DYN-LENGTH-LIMIT.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 WS-L  PIC X DYNAMIC LENGTH LIMIT IS 5.
        01 WS-U  PIC X DYNAMIC LENGTH LIMIT IS 40 VALUE "SEED".
+       01 WS-NL PIC N DYNAMIC LENGTH LIMIT IS 5.
        01 WS-N  PIC 9(2).
        01  WS-N-E PIC Z9.
        PROCEDURE DIVISION.
@@ -37,4 +40,10 @@
            MOVE FUNCTION LENGTH(WS-U) TO WS-N.
            MOVE WS-N TO WS-N-E
            DISPLAY "U2LEN=" WS-N-E.
+           MOVE N"ABCDEFG" TO WS-NL.
+           IF WS-NL = N"ABCDE"
+               DISPLAY "FIVE NATIONAL CHARACTERS"
+           ELSE
+               DISPLAY "NATIONAL LIMIT WRONG"
+           END-IF.
            STOP RUN.

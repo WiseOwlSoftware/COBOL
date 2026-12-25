@@ -6,6 +6,5 @@
  "pairs": [
   {"test": "gl2m2_exception_object_identity", "test-digest": "0c0e019a0e0744bc", "shows": ["null"], "how": "read", "reader": "opus"},
   {"test": "pb374_ec_mcs_names_raise", "test-digest": "9bd694e3055a413c", "shows": ["raise"], "how": "read", "reader": "opus"},
-  {"test": "pb6298_raise_fatal_unchecked_raises_no_condition", "test-digest": "72b40bdd277f70fb", "shows": ["raise"], "how": "read", "reader": "opus"},
   {"test": "pb867_raise_checking_not_enabled", "test-digest": "6883204472e099e1", "shows": ["raise", "null", "continue"], "how": "read", "reader": "opus"},
   {"test": "propagate_on_nonfatal_raise", "test-digest": "280d8ae7f95a7d69", "shows": ["raise", "continue"], "how": "read", "reader": "opus"}]}

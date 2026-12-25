@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: combined_data_needs_uppercase_t
-      *> rules: [GR-15.3.3.7-p4]
-      *> accept: {from: 2023}
+      *> rules: [GR-15.3.3.7-p4, 2014-GR-15.3.1.3-p4]
+      *> accept: {from: 2014}
       *> source-format: fixed
       *>---
       *> ISO/IEC 1989:2023 §2023:15.3.3.7 p4 (GR-15.3.3.7-p4): "The

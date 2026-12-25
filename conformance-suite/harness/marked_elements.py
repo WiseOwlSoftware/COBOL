@@ -96,6 +96,8 @@ _PATTERNS = {e: {name: re.compile(rf"(?<!\S)(?:{p})(?!\S)" if not p.endswith(("<
                  for name, p in of.items()} for e, of in ELEMENTS.items()}
 #: The elements that are a MOVE "to numeric items": an entry of an alphanumeric receiver alone holds none.
 _TO_NUMERIC = {("2002", "archaic: G.1(2)"), ("2014", "archaic: F.1(2)"), ("2014", "obsolete: F.2(3)"), ("2023", "obsolete: F.2(2)")}
+#: The element that a MOVE holds only with a receiver "that is numeric or numeric edited" (§1985:IV.4.2.2.2.3).
+_TO_NUMERIC_OR_EDITED = {("85", "obsolete: C.1(2)")}
 #: The indicator wherever it stands outside a literal: a line that breaks the rule of its place holds it after other text.
 _FLOATING_DEBUGGING = re.compile(r"""(?:[^"']|"[^"]*"|'[^']*')*?(?<!\S)>>D(?:\s|$)""", re.I)
 #: The clauses that only a validation entry has (§2023:13.16, format 4), in a data description of any section, and those a report
@@ -160,16 +162,17 @@ def _line_facts(lines: list[cobol_text.SourceLine], marked: Iterable[int], fixed
     return facts
 
 
-def _move(segment: list[cobol_text.Token], classes: dict[str, set[str]]) -> tuple[bool, bool]:
-    """Of a MOVE statement: is its operand a symbolic character, and can one of its receivers be numeric (a declared name of unknown class can)?"""
+def _move(segment: list[cobol_text.Token], classes: dict[str, set[str]]) -> tuple[bool, bool, bool]:
+    """Of a MOVE statement: is its operand a symbolic character, can one of its receivers be numeric, and can one be numeric or numeric
+    edited (a declared name of unknown class can)?"""
     words = [t.upper if t.kind == cobol_text.WORD else "" for t in segment]
     if words[:1] != ["MOVE"] or "TO" not in words:
-        return False, False
+        return False, False, False
     after = words[words.index("TO"):]
     receivers = [w for before, w in zip(after, after[1:]) if w and not {before, w} & {"OF", "IN"}]
-    numeric = any(c == cobol_source.UNKNOWN_CLASS or c.startswith("numeric") and c != cobol_source.NUMERIC_EDITED_CLASS
-                  for w in receivers for c in classes.get(w, ()))
-    return cobol_source.SYMBOLIC_CLASS in classes.get(words[1], ()), numeric
+    of_receivers = {c for w in receivers for c in classes.get(w, ()) if c == cobol_source.UNKNOWN_CLASS or c.startswith("numeric")}
+    return (cobol_source.SYMBOLIC_CLASS in classes.get(words[1], ()), bool(of_receivers - {cobol_source.NUMERIC_EDITED_CLASS}),
+            bool(of_receivers))
 
 
 def entries(tokens: Iterable[cobol_text.Token], marked: Iterable[int], source: str | None = None) -> int:
@@ -191,8 +194,10 @@ def holds(lines: list[cobol_text.SourceLine], tokens: Iterable[cobol_text.Token]
     moves = [s[2] for s in touched if s[2][0].upper == "MOVE"]
     classes = cobol_source.declared_classes(tokens) if moves else {}
     of_moves = [_move(m, classes) for m in moves]
-    texts += [_SYMBOLIC for symbolic, _ in of_moves if symbolic]
-    numeric = any(to_numeric for _, to_numeric in of_moves)
-    found = {e: [name for name, p in of.items() if (numeric or (e, name) not in _TO_NUMERIC) and any(p.search(t) for t in texts)]
+    texts += [_SYMBOLIC for symbolic, _, _ in of_moves if symbolic]
+    absent = set() if any(numeric for _, numeric, _ in of_moves) else set(_TO_NUMERIC)
+    if len(moves) == len(touched) and not any(either for _, _, either in of_moves):
+        absent |= _TO_NUMERIC_OR_EDITED
+    found = {e: [name for name, p in of.items() if (e, name) not in absent and any(p.search(t) for t in texts)]
              for e, of in _PATTERNS.items()}
     return {e: names for e, names in found.items() if names}

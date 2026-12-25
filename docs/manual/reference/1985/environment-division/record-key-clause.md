@@ -173,7 +173,7 @@ P300 BOLT
 ## Proven by
 
 <!-- generated:proven-by -->
-29 conformance-suite test(s) name a rule of this entry in their header:
+31 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002`
 - `conformance-suite/cases/12.3.4.12@2002-RECORD-KEY-CLAUSE/pb1073-record-key-variable-table-2002-control`
@@ -195,6 +195,7 @@ P300 BOLT
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5566-record-key-ambiguous`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb5731_indexed_key_format3_odo_minimum_at_maximum`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6682_prime_key_past_record_contains_minimum`
+- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6682_prime_key_past_record_contains_minimum-control`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6682_prime_key_within_record_contains_minimum`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6770_prime_key_at_smallest_record_under_record_contains`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6770_prime_key_past_smallest_record_under_record_contains`
@@ -203,5 +204,6 @@ P300 BOLT
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/r85-record-key-in-another-files-record`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/r85-record-key-outside-the-record`
 - `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/r85-record-key-outside-the-record-control`
+- `conformance-suite/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/record-key-alphanumeric-edited`
 - `conformance-suite/wiseowl/cases/IX.2.7@1985-RECORD-KEY-CLAUSE/pb6827_prime_key_past_odo_record_minimum_written_at_x`
 <!-- /generated:proven-by -->

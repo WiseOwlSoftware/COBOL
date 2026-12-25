@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: r85-alphabet-duplicate-character-control
-      *> rules: [1985-SR-VI.4.5.3-3, 1985-SR-VI.4.5.3-4]
+      *> rules: [1985-SR-VI.4.5.3-3, 1985-SR-VI.4.5.3-4,
+      *>    1985-SR-IV.2.1.6-p1]
       *> accept: [85]
       *> source-format: fixed
       *>---

@@ -5,10 +5,14 @@
   {"id": "headers", "text": "and for the procedure division headers that follow", "observable": "yes", "restricts": "no"},
   {"id": "file", "text": "with file-name-1 only for the conditions of that file", "observable": "yes", "restricts": "no"},
   {"id": "until-off", "text": "it remains enabled until a TURN directive with OFF", "observable": "yes", "restricts": "no"},
-  {"id": "within", "text": "within a statement the directive does not apply to that statement", "observable": "yes", "restricts": "no"}],
+  {"id": "within", "text": "within a statement the directive does not apply to that statement", "observable": "yes", "restricts": "no"},
+  {"id": "only-named", "text": "only for the exception condition associated with exception-name-1: another condition stays unchecked", "observable": "yes", "restricts": "no"},
+  {"id": "later-unit", "text": "for every qualifying statement and header that follows in the compilation group: a later source unit too", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_5_12_1_4-L2_3-2", "test-digest": "b5277c4460a5057e", "shows": ["enabled", "later-unit"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-7_2_19_3-4", "test-digest": "19a912d2c4097a17", "shows": ["enabled"], "how": "read", "reader": "opus"},
-  {"test": "g2trn04_on_enables_following", "test-digest": "2ed3d413bafa83f4", "shows": ["enabled", "file", "until-off", "within"], "how": "read", "reader": "opus"},
+  {"test": "g2trn04_on_enables_following", "test-digest": "1981d3884940195d", "shows": ["enabled", "file", "until-off", "within", "only-named"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_directive_in_program_text_area", "test-digest": "a4b137cd6414e886", "shows": ["enabled", "implied"], "how": "read", "reader": "opus"},
   {"test": "pb1381_turn_at_procedure_header", "test-digest": "3947d159e2a55d12", "shows": ["headers"], "how": "read", "reader": "opus"},
-  {"test": "pb8294-checking-of-a-clause-subscript-2002", "test-digest": "834ac22392b43f76", "shows": ["enabled"], "how": "read", "reader": "opus"}]}
+  {"test": "pb8294-checking-of-a-clause-subscript-2002", "test-digest": "834ac22392b43f76", "shows": ["enabled"], "how": "read", "reader": "opus"},
+  {"test": "pb8294_nonfatal_condition_in_a_source_clause", "test-digest": "ce5e8ec8e7a095f0", "shows": ["enabled"], "how": "read", "reader": "opus"}]}

@@ -3,8 +3,10 @@
   {"id": "alphanumeric", "text": "Identifier-1 shall reference an alphanumeric data item", "observable": "yes", "restricts": "yes"},
   {"id": "occurs-depending", "text": "that shall not be an occurs-depending-on group item", "observable": "yes", "restricts": "yes"},
   {"id": "variable-group", "text": "that shall not be a variable-length group", "observable": "yes", "restricts": "yes"},
-  {"id": "dynamic-length", "text": "that shall not be a dynamic-length elementary item", "observable": "yes", "restricts": "yes"}],
+  {"id": "dynamic-length", "text": "that shall not be a dynamic-length elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "variable-group-table", "text": "that shall not be a variable-length group: a group with a dynamic-capacity table", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_12_2-2-3", "test-digest": "64e1a1624802bb9f", "shows": ["variable-group-table"], "how": "read", "reader": "opus"},
   {"test": "c13d-code-identifier-dynamic-length", "test-digest": "2a0cc206e9d53c67", "shows": ["dynamic-length"], "how": "read", "reader": "opus"},
   {"test": "c13d-code-identifier-numeric", "test-digest": "60f91b9c4dc513f6", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "c13d-code-identifier-odo-group", "test-digest": "8b46e0dd9933a36d", "shows": ["occurs-depending"], "how": "read", "reader": "opus"},

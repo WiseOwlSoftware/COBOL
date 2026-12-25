@@ -3,7 +3,9 @@
   {"id": "same-name", "text": "identifier-1 is a record of the file by its own name, the only record: refused", "observable": "yes", "restricts": "yes"},
   {"id": "other-name", "text": "identifier-1 names the record area under another name: refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-SR-14_8_29_2-2", "test-digest": "99b98ac654ea9a78", "shows": ["same-name"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_29_2-2-legal", "test-digest": "b71089863df354d1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_8_32_2-1", "test-digest": "b893007007f0a1db", "shows": ["same-name"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_32_2-1-legal", "test-digest": "edf6f097d1c1abeb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2rd01_read_into_own_record_area", "test-digest": "527d576578e18e99", "shows": ["other-name"], "how": "read", "reader": "opus"},
   {"test": "g2rd01_read_into_own_record_area-control", "test-digest": "c92a8fd306ae0b15", "shows": [], "how": "read", "reader": "opus"},

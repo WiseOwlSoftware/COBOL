@@ -5,9 +5,11 @@
   {"id": "file", "text": "accepted in the file section", "observable": "yes", "restricts": "no"},
   {"id": "ws", "text": "accepted in the working-storage section", "observable": "yes", "restricts": "no"},
   {"id": "ls", "text": "accepted in the local-storage section", "observable": "yes", "restricts": "no"},
-  {"id": "linkage", "text": "accepted in the linkage section", "observable": "yes", "restricts": "no"}],
+  {"id": "linkage", "text": "accepted in the linkage section", "observable": "yes", "restricts": "no"},
+  {"id": "level-77", "text": "in an entry of level 77 it is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2014-GR-13_18_51_3-2", "test-digest": "e77863e8880c3c00", "shows": ["ws", "ls", "linkage"], "how": "read", "reader": "opus"},
+  {"test": "2014-SR-13_18_51_2-1", "test-digest": "aaa8973d67b01c9f", "shows": ["level-77"], "how": "read", "reader": "opus"},
   {"test": "g2sw02_select_when_storage_sections_no_effect", "test-digest": "fa1846d666cd43c1", "shows": ["ws", "ls", "linkage"], "how": "read", "reader": "opus"},
   {"test": "pb6276-method-select-when-own-condition-name", "test-digest": "4f989b3a78a6aec5", "shows": ["ls"], "how": "read", "reader": "opus"},
   {"test": "select-when-below-level-01", "test-digest": "83c1b6e21dc7ee92", "shows": ["level"], "how": "read", "reader": "opus"},

@@ -1,5 +1,13 @@
 {"rule-digest": "8633ca9f4c3f0103",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"},
+  {"id": "other-statement", "text": "a function-identifier is refused as the receiving operand of a statement other than MOVE", "observable": "yes", "restricts": "yes"},
+  {"id": "user-function", "text": "a function-identifier of a user-defined function is refused as a receiving operand", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-8_4_2_2_2-1", "test-digest": "2a1a8bcc2232a573", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-8_4_2_2_2-1", "test-digest": "2a1a8bcc2232a573", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb10-inspect-fn-replacing", "test-digest": "75db410b0814ae49", "shows": ["other-statement"], "how": "read", "reader": "opus"},
+  {"test": "pb10-inspect-fn-replacing-control", "test-digest": "433cf73679dc9ead", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7805-function-without-word-receiving", "test-digest": "905225f88db497a9", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb7805-function-without-word-receiving-control", "test-digest": "6e74e1210c98e42c", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "user-function-as-a-receiving-operand", "test-digest": "f8efec4f1a7bcdf2", "shows": ["user-function"], "how": "read", "reader": "opus"},
+  {"test": "user-function-as-a-receiving-operand-control", "test-digest": "accdf04f72572371", "shows": [], "how": "read", "reader": "opus"}]}

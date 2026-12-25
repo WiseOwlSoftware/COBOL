@@ -1,5 +1,7 @@
 {"rule-digest": "d8d58b292795cc8b",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "other-element", "text": "any runtime element: a function or a method that describes the record shares the data of the program", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["rule"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "GR-8_6_3-p7", "test-digest": "a530437313b19ed5", "shows": ["rule", "other-element"], "how": "read", "reader": "opus"},
+  {"test": "l1_cancel_external_unchanged", "test-digest": "90ad76207bdb29d0", "shows": ["rule"], "how": "read", "reader": "opus"}]}

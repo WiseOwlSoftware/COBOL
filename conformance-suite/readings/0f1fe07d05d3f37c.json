@@ -20,7 +20,6 @@
   {"test": "perform-times-noninteger-identifier-control", "test-digest": "50d8e78c6a9eb0e4", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-varying-alphanumeric-identifier", "test-digest": "37429adea9e543d9", "shows": ["varying"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-alphanumeric-identifier-control", "test-digest": "861c791f443b86ed", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "perform-varying-item-not-numeric", "test-digest": "38ef85fba4c7b364", "shows": ["varying"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-operand-after-alphanumeric", "test-digest": "55712c4d861c108d", "shows": ["after"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-operand-after-by-alphanumeric", "test-digest": "7cca18a4114a953c", "shows": ["after"], "how": "read", "reader": "opus"},
   {"test": "perform-varying-operand-after-from-alphanumeric", "test-digest": "d7b4c829ffff9b59", "shows": ["after"], "how": "read", "reader": "opus"},

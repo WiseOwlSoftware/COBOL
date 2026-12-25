@@ -4,7 +4,6 @@
   {"id": "refused-1", "text": "an argument-1 of another class is refused", "observable": "yes", "restricts": "yes"},
   {"id": "refused-2", "text": "an argument-2 of another class is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "AR-15_74_3-1", "test-digest": "a7ff4c5318bdc5b3", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "g2-present-value-class-numeric-shapes", "test-digest": "9b5f080748dbf173", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "g85_f32_06", "test-digest": "92b3635baf309f88", "shows": ["accepted"], "how": "read", "reader": "opus"},
   {"test": "numeric_arguments_of_the_numeric_functions", "test-digest": "d622ded4aead8b01", "shows": ["accepted"], "how": "read", "reader": "opus"},

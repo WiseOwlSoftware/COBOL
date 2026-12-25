@@ -1,7 +1,9 @@
 {"rule-digest": "9342e78c058f8d4e",
  "parts": [
   {"id": "hierarchy", "text": "a record after a CD may have a hierarchical structure", "observable": "yes", "restricts": "no"},
-  {"id": "entry", "text": "an entry is a level-number, a data-name or FILLER, then clauses", "observable": "yes", "restricts": "no"}],
+  {"id": "entry", "text": "an entry is a level-number, a data-name or FILLER, then clauses", "observable": "yes", "restricts": "no"},
+  {"id": "no-name", "text": "\"if specified\": an entry with neither a data-name nor FILLER is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-A_1_1_2-p2", "test-digest": "7e7712dd7c99d073", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "2002-GR-A_1_1_2-p2-2", "test-digest": "e8e5b7640c1fd34e", "shows": ["hierarchy", "entry"], "how": "read", "reader": "sonnet"}]}
+  {"test": "2002-GR-A_1_1_2-p2", "test-digest": "7e7712dd7c99d073", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-A_1_1_2-p2-2", "test-digest": "e8e5b7640c1fd34e", "shows": ["hierarchy", "entry"], "how": "read", "reader": "opus"},
+  {"test": "w85_pb7035_cd_entry_legal_forms", "test-digest": "ad7c70cc3f5ca1c8", "shows": ["hierarchy", "entry", "no-name"], "how": "read", "reader": "opus"}]}

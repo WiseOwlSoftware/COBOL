@@ -1,0 +1,72 @@
+      *>--- conformance-case
+      *> id: g2014-subclass-parameter-of-other-class-control
+      *> rules: [SR-11.7.3-3, 2014-SR-11.7.2-3]
+      *> accept: {from: 2014}
+      *> source-format: fixed
+      *>---
+      *> The control of g2014-subclass-parameter-of-other-class:
+      *> the same program without the violation.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. MAINPBK.
+       PROCEDURE DIVISION.
+           DISPLAY "OK"
+           STOP RUN.
+       END PROGRAM MAINPBK.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IF1BK.
+       END INTERFACE IF1BK.
+       IDENTIFICATION DIVISION.
+       INTERFACE-ID. IF2BK.
+       END INTERFACE IF2BK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. C1BK INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE.
+       END CLASS C1BK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. OPCLASSABK INHERITS FROM BASE.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS BASE
+           INTERFACE IF1BK
+           INTERFACE IF2BK
+           CLASS C1BK
+           .
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       IDENTIFICATION DIVISION.
+       METHOD-ID. M.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L USAGE OBJECT REFERENCE C1BK.
+       PROCEDURE DIVISION USING L.
+           CONTINUE.
+       END METHOD M.
+       END OBJECT.
+       END CLASS OPCLASSABK.
+       IDENTIFICATION DIVISION.
+       CLASS-ID. OPCLASSBBK INHERITS FROM OPCLASSABK.
+       ENVIRONMENT DIVISION.
+       CONFIGURATION SECTION.
+       REPOSITORY.
+           CLASS OPCLASSABK
+           INTERFACE IF1BK
+           INTERFACE IF2BK
+           CLASS C1BK
+           .
+       IDENTIFICATION DIVISION.
+       OBJECT.
+       PROCEDURE DIVISION.
+       METHOD-ID. M OVERRIDE.
+       DATA DIVISION.
+       LINKAGE SECTION.
+       01 L USAGE OBJECT REFERENCE C1BK.
+       PROCEDURE DIVISION USING L.
+           CONTINUE.
+       END METHOD M.
+       END OBJECT.
+       END CLASS OPCLASSBBK.

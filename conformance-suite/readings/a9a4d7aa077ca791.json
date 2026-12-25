@@ -6,10 +6,12 @@
   {"id": "on", "text": "ON written, without LOCATION", "observable": "yes", "restricts": "no"},
   {"id": "on-omitted", "text": "the optional word ON left out", "observable": "yes", "restricts": "no"},
   {"id": "with-omitted", "text": "the optional word WITH left out", "observable": "yes", "restricts": "no"},
-  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"}],
+  {"id": "off", "text": "OFF", "observable": "yes", "restricts": "no"},
+  {"id": "repeat", "text": "a further exception-name written after a file-name (the outer repetition after the inner one)", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-7_2_19_1", "test-digest": "67f579d49d00fd19", "shows": ["names", "on-with-location", "off"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-7_2_19_2-4-legal", "test-digest": "4315bcee39365d5f", "shows": ["files", "on", "repeat"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_implied_on", "test-digest": "a300f2dd603ef1b6", "shows": ["on-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_location_optional_with", "test-digest": "272d67111e0da70f", "shows": ["with-omitted"], "how": "read", "reader": "opus"},
   {"test": "pb1365_turn_checking_with_location_implied_on", "test-digest": "8a4df08bb0cc0afa", "shows": ["on-omitted"], "how": "read", "reader": "opus"},
-  {"test": "turn_directive_with_a_file_name", "test-digest": "2205ae00650e6c37", "shows": ["files", "on"], "how": "read", "reader": "opus"}]}
+  {"test": "turn_directive_with_a_file_name", "test-digest": "e3b1175610bf9f9f", "shows": ["files", "on", "repeat"], "how": "read", "reader": "opus"}]}

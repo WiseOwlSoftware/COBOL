@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: g2002_open_not_open_connector
       *> rules: [2002-GR-14.8.26.3-4, 2014-GR-14.9.26.3-4,
-      *>    2014-GR-14.9.26.3-6, 2014-GR-9.1.12-p1]
-      *> accept: [2002, 2014]
+      *>    2014-GR-14.9.26.3-6, 2014-GR-9.1.12-p1,
+      *>    GR-14.9.27.4-6, GR-14.9.27.4-8]
+      *> accept: {from: 2002}
       *> requires: [A.3-31, A.3-35, A.4.7, A.4.12]
       *> source-format: fixed
       *>---

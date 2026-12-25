@@ -7,7 +7,9 @@
       *> source-format: fixed
       *>---
       *> §2023:14.9.4.3 SR11: identifier-2 is not described with ANY
-      *> LENGTH. L on the marked line is.
+      *> LENGTH. L on the marked line is, and it is the second argument:
+      *> W before it complies. Fails if only the first argument is
+      *> checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14ANYREF.
        DATA DIVISION.
@@ -27,7 +29,7 @@
        PROCEDURE DIVISION USING L.
        MAIN.
            MOVE L TO W
-<<         CALL "S14ANYREFL" USING BY REFERENCE L
+<<         CALL "S14ANYREFL" USING BY REFERENCE W L
            DISPLAY W
            GOBACK.
        IDENTIFICATION DIVISION.
@@ -35,7 +37,8 @@
        DATA DIVISION.
        LINKAGE SECTION.
        01 M PIC X(6).
-       PROCEDURE DIVISION USING M.
+       01 N PIC X(6).
+       PROCEDURE DIVISION USING M N.
        MAIN.
            CONTINUE
            GOBACK.

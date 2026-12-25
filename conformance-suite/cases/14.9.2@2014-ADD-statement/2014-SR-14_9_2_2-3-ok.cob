@@ -5,7 +5,8 @@
       *> accept: {from: 85}
       *> source-format: fixed
       *>---
-      *> The control of 2014-SR-14_9_2_2-3:
+      *> The control of 2014-SR-14_9_2_2-3 and of
+      *> add-giving-later-literal-nonnumeric:
       *> the same program with the violation removed.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ADDS3-C.
@@ -19,4 +20,5 @@
        PROCEDURE DIVISION.
        MAIN-P.
            ADD 1 TO 5 GIVING R.
+           ADD 1 5 TO 2 GIVING R.
            STOP RUN.

@@ -14,6 +14,10 @@
       *> (kb/Work PB4995).
       *> T10 and T11: CHARACTERS with a delimiter that does not occur:
       *> BEFORE is as though not written, 9; AFTER is never eligible, 0.
+      *> T12 and T13: the delimiter "A" is the first character of W. The
+      *> portion before it is empty, 0; the portion after it is the
+      *> other eight characters. Fails if a delimiter at the leftmost
+      *> position is taken as not found: 9 and 0.
       *> R5: the first "C" of ABCBB, at 3, is found before the first
       *> cycle, so the B at 2 stays although the A before it becomes C.
        IDENTIFICATION DIVISION.
@@ -72,6 +76,14 @@
            INSPECT W TALLYING C1 FOR CHARACTERS AFTER "Z".
            MOVE C1 TO C1-E
            DISPLAY "T11 " C1-E.
+           MOVE 0 TO C1.
+           INSPECT W TALLYING C1 FOR CHARACTERS BEFORE "A".
+           MOVE C1 TO C1-E
+           DISPLAY "T12 " C1-E.
+           MOVE 0 TO C1.
+           INSPECT W TALLYING C1 FOR CHARACTERS AFTER "A".
+           MOVE C1 TO C1-E
+           DISPLAY "T13 " C1-E.
            INSPECT W REPLACING ALL "A" BY "Z" AFTER "C".
            DISPLAY "R1 " W.
            MOVE "ABCABCABC" TO W.

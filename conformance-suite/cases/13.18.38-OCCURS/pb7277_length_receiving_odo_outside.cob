@@ -1,10 +1,10 @@
       *>--- conformance-case
       *> id: pb7277_length_receiving_odo_outside
       *> rules: [GR-13.18.38.4-8, RV-15.50.4-4, RV-15.14.4-2,
-      *>    2014-AR-15.13.2-1, 2014-RV-15.46.3-4]
+      *>    2014-AR-15.13.2-1, 2014-RV-15.46.3-4,
+      *>    2002-RV-15.39.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB7277. 15.50.4 RV4a and 15.14.4 RV2a: when argument-1
       *> "is a based item not associated with actual data or is a type
@@ -31,6 +31,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 NN PIC 9 VALUE 2.
+       01 NX REDEFINES NN PIC X.
        01 BOUT BASED.
           05 BO1 PIC X(2).
           05 BOT OCCURS 1 TO 5 DEPENDING ON NN PIC X(3).
@@ -43,12 +44,12 @@
        01 TIN TYPEDEF.
           05 TI1 PIC 9.
           05 TIX OCCURS 1 TO 5 DEPENDING ON TI1 PIC X(3).
-       01 L1 PIC 99.
-       01 L2 PIC 99.
-       01 L3 PIC 99.
-       01 L4 PIC 99.
-       01 L5 PIC 99.
-       01 L6 PIC 99.
+       01 L1 PIC Z9.
+       01 L2 PIC Z9.
+       01 L3 PIC Z9.
+       01 L4 PIC Z9.
+       01 L5 PIC Z9.
+       01 L6 PIC Z9.
        PROCEDURE DIVISION.
        MAIN.
            PERFORM SHOW-LENGTHS.
@@ -62,5 +63,5 @@
            MOVE FUNCTION LENGTH(TOUT) TO L4.
            MOVE FUNCTION BYTE-LENGTH(TOUT) TO L5.
            MOVE FUNCTION LENGTH(TIN) TO L6.
-           DISPLAY "NN=" NN " BOUT=" L1 "/" L2 " BIN=" L3
+           DISPLAY "NN=" NX " BOUT=" L1 "/" L2 " BIN=" L3
                " TOUT=" L4 "/" L5 " TIN=" L6.

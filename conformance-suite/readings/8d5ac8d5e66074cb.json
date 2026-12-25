@@ -2,11 +2,14 @@
  "parts": [
   {"id": "device", "text": "a mnemonic-name identifies a device-name", "observable": "yes", "restricts": "no"},
   {"id": "feature", "text": "it identifies a feature-name", "observable": "yes", "restricts": "no"},
-  {"id": "switch", "text": "it identifies a switch-name", "observable": "yes", "restricts": "no"}],
+  {"id": "switch", "text": "it identifies a switch-name", "observable": "yes", "restricts": "no"},
+  {"id": "not-established", "text": "a name that the SPECIAL-NAMES paragraph does not establish is no mnemonic-name", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "2002-SR-14_8_35_2-5", "test-digest": "18b81e3ba4d7dff2", "shows": ["switch"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-14_8_47_2-16", "test-digest": "1fbe5ac3850ad0f9", "shows": ["feature"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_39_4-5", "test-digest": "61ead9ba6757226e", "shows": ["switch"], "how": "read", "reader": "opus"},
   {"test": "SR-12_3_7_3-5", "test-digest": "65e8baf9475eb785", "shows": ["switch"], "how": "read", "reader": "opus"},
+  {"test": "display_upon_an_undeclared_mnemonic_name", "test-digest": "d70e2e3fa65e25fb", "shows": ["not-established"], "how": "read", "reader": "opus"},
   {"test": "suite14_device_mnemonic_in_accept", "test-digest": "bc55e6bbcc1effa1", "shows": ["device"], "how": "read", "reader": "opus"},
   {"test": "suite14_device_mnemonic_in_display", "test-digest": "f33385a27085f7f6", "shows": ["device"], "how": "read", "reader": "opus"},
   {"test": "suite14_feature_mnemonic_in_write", "test-digest": "9a87a04f1e825acf", "shows": ["feature"], "how": "read", "reader": "opus"}]}

@@ -1,0 +1,4 @@
+C=[   AB   1234]
+Q REDEFINES R
+F=[   AB]
+D=[   ]

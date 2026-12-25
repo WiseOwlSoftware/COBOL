@@ -7,7 +7,7 @@
   {"id": "zero", "text": "a footing start of zero is out of range", "observable": "yes", "restricts": "no"},
   {"id": "data-name-start", "text": "data-name-2 names a line below the page size, and the footing area begins there", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "linage-footing-of-zero-and-page-size-of-zero-at-write", "test-digest": "9e14f7f90744e942", "shows": ["zero"], "how": "read", "reader": "opus"},
+  {"test": "linage-footing-of-zero-and-page-size-of-zero-at-write", "test-digest": "018da426a8cd3d4d", "shows": ["zero"], "how": "read", "reader": "opus"},
   {"test": "pb489_linage_qualified_operands", "test-digest": "c22ef58b71fceb3b", "shows": ["data-name"], "how": "read", "reader": "opus"},
   {"test": "pb5658_linage_subscripted", "test-digest": "e130ec987032139d", "shows": ["data-name", "data-name-start"], "how": "read", "reader": "opus"},
   {"test": "pb5801_linage_level66", "test-digest": "82854b19393e219a", "shows": ["data-name", "data-name-start"], "how": "read", "reader": "opus"},

@@ -9,7 +9,6 @@
   {"test": "g2023-apply-commit-in-instance-definition", "test-digest": "c09b8ddadaa74f7c", "shows": ["apply-commit"], "how": "read", "reader": "opus"},
   {"test": "g2023-apply-commit-in-instance-definition-control", "test-digest": "da5ca04a55d79648", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2023-commit-in-factory-method", "test-digest": "83b584d77e86673b", "shows": ["factory-method"], "how": "read", "reader": "opus"},
-  {"test": "g2023-commit-in-factory-method-control", "test-digest": "b164f90ded8f1fcb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2023-commit-in-object-method", "test-digest": "ea6e1a088fb5171c", "shows": ["object-method"], "how": "read", "reader": "opus"},
   {"test": "g2023-commit-in-object-method-control", "test-digest": "ce4a4dda859c0f6b", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2023-rollback-in-factory-method", "test-digest": "98ede299cb14f1f2", "shows": ["factory-method"], "how": "read", "reader": "opus"},

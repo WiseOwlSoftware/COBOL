@@ -5,7 +5,6 @@
   {"id": "with-use", "text": "with an appropriate USE procedure it is accepted without INVALID KEY", "observable": "yes", "restricts": "no"},
   {"id": "other-use", "text": "a USE procedure that is not for the file does not excuse the missing phrase", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "3235a8be9e422f0e", "shows": ["with-use"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-indexed", "test-digest": "48e8ba0c16315395", "shows": ["missing"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-indexed-control", "test-digest": "709f608c2ec16de9", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "rewrite-with-use-of-another-file-indexed-85", "test-digest": "6bfd9a2bc8ce0444", "shows": ["missing", "other-use"], "how": "read", "reader": "opus"},

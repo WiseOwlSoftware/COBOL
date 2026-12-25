@@ -14,8 +14,8 @@
   {"id": "after-fixed", "text": "c) the position of the first occurrence is determined before the first cycle", "observable": "yes", "restricts": "no"},
   {"id": "zero-length-literal", "text": "a) with an identifier-4 of zero length BEFORE and AFTER do not restrict literal-1, tallying and replacing", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "l1c14_inspect_backward_after", "test-digest": "6ead82a4ea65d089", "shows": ["after-backward", "after-absent", "no-phrase-backward"], "how": "read", "reader": "opus"},
-  {"test": "l1p5_inspect_before_regions", "test-digest": "f34d50fd91c9dc7f", "shows": ["no-phrase", "before", "before-absent", "zero-length", "before-backward", "before-fixed"], "how": "read", "reader": "opus"},
-  {"test": "l1p5_inspect_general_rules", "test-digest": "30b792981fb1d31c", "shows": ["no-phrase", "after", "after-absent"], "how": "read", "reader": "opus"},
+  {"test": "l1c14_inspect_backward_after", "test-digest": "95d718bbed8992c0", "shows": ["no-phrase", "after-backward", "after", "after-absent", "no-phrase-backward"], "how": "read", "reader": "opus"},
+  {"test": "l1p5_inspect_before_regions", "test-digest": "229255cedbd55bbe", "shows": ["no-phrase", "before", "before-absent", "zero-length", "before-backward", "before-fixed", "zero-length-literal"], "how": "read", "reader": "opus"},
+  {"test": "l1p5_inspect_general_rules", "test-digest": "c09a139fd1187383", "shows": ["no-phrase", "before", "after", "after-absent", "after-absent-literal", "after-fixed"], "how": "read", "reader": "opus"},
   {"test": "pb1152_inspect_backward_leftmost_match_at_current_position", "test-digest": "4217957c7784fd7e", "shows": ["after-backward", "no-phrase-backward", "before-backward"], "how": "read", "reader": "opus"},
   {"test": "pb5120_before_after_intersection", "test-digest": "b1d9c09652af824d", "shows": ["before", "before-absent", "after"], "how": "read", "reader": "opus"}]}

@@ -3,7 +3,8 @@
       *> rules: [2002-SR-13.16.33.2-6, 2014-SR-13.18.35.2-6,
       *>     SR-13.18.35.3-6, 1985-SR-XIII.3.8.3-8,
       *>     2002-GR-13.16.55.3-7, 2014-GR-13.18.57.3-7,
-      *>     GR-13.18.57.4-7, 1985-SR-XIII.3.15.3-1]
+      *>     GR-13.18.57.4-7, 1985-SR-XIII.3.15.3-1,
+      *>    1985-GR-XIII.3.10.8-1]
       *> flag: {kind: syntax, at: {from: 85}, why: "the LINE clause
       *>    of the detail and the FIRST DETAIL phrase show it"}
       *> control: c13r-line-clause-paged-legal

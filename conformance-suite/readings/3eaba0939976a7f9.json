@@ -9,5 +9,4 @@
   {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
   {"test": "pb8031_initialized_table_opening_in_a_class", "test-digest": "09833e91ac938544", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
   {"test": "pb8031_initialized_table_opening_occurrences", "test-digest": "eee80b2cf4af4a73", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
-  {"test": "pb8031_initialized_table_opening_replaces_fill", "test-digest": "4fb9e3445ee4edd7", "shows": ["initialized"], "how": "read", "reader": "sonnet"},
   {"test": "suite14_dynamic_table_value_capacity", "test-digest": "5ef2204fb946bab0", "shows": ["minimum", "value-exception"], "how": "read", "reader": "sonnet"}]}

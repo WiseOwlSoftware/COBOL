@@ -7,7 +7,6 @@
   {"id": "other-use", "text": "a USE procedure that is not for the file does not excuse the missing phrase", "observable": "yes", "restricts": "yes"},
   {"id": "sequential", "text": "in sequential access mode the phrase is not required", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["use"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-relative", "test-digest": "900b375462db874f", "shows": ["random"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-relative-control", "test-digest": "1bedaa69e28f1d2d", "shows": ["phrase"], "how": "read", "reader": "opus"},
   {"test": "rewrite-invalid-key-missing-relative-dynamic", "test-digest": "7e3bd73875d66b70", "shows": ["dynamic"], "how": "read", "reader": "opus"},

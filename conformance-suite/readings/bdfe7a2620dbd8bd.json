@@ -5,7 +5,7 @@
   {"id": "standard-binary", "text": "standard-binary arithmetic: the same as an arithmetic expression", "observable": "yes", "restricts": "no"},
   {"id": "standard-decimal-mode", "text": "standard-decimal arithmetic told from native arithmetic", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2014-GR-14_9_11_3-7", "test-digest": "097922117427311c", "shows": ["standard-decimal", "standard-decimal-mode"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_11_3-7", "test-digest": "6788907afb86c3f4", "shows": ["standard-decimal", "standard-decimal-mode"], "how": "read", "reader": "opus"},
   {"test": "divide_standard_binary", "test-digest": "e3034735442afc07", "shows": ["standard-binary"], "how": "read", "reader": "opus"},
   {"test": "l1_divide_quotient_remainder_standard_decimal", "test-digest": "16545a6a4ca8b429", "shows": ["standard-decimal"], "how": "read", "reader": "opus"},
   {"test": "pb2923_divide_remainder_float_edited", "test-digest": "a5a536ab024e4e28", "shows": ["native"], "how": "read", "reader": "opus"},

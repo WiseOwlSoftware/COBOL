@@ -4,11 +4,18 @@
       *> accept: {from: 2023}
       *> requires: [A.4.5]
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2023:8.5.1.10.4. A reference-modified receiver. An output
-      *> test: the program must translate and run at 2023 and DISPLAY
-      *> exactly the lines its .out holds.
+      *> §2023:8.5.1.10.4 p2: "If the sending operand is a figurative
+      *> constant, the length of the sending operand is determined as
+      *> specified in 8.3.3.6, Figurative constant values, General rule
+      *> 3." By that rule ALL literal has "the length of literal-1" (A
+      *> and C) and another figurative constant has one character (B).
+      *> R  a receiver that is reference-modified keeps its length: the
+      *>    third and fourth of six characters are replaced.
+      *> S  STRING changes only the portion it stores to (§2023:
+      *>    14.9.43.4 GR7).
+      *> Fails if ALL "PQR" gives one character or fills the item up to
+      *> its LIMIT.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. FIG.
        DATA DIVISION.

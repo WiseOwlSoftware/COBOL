@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb7724-index-name-under-other-table
-*> rules: [SR-8.4.2.2.3-6]
+*> rules: [SR-8.4.2.2.3-6, 2014-SR-8.4.1.1.2-6]
+*> flag: {kind: syntax, at: {from: 2014}}
+*> control: pb7724-index-name-under-other-table-control
 *> source-format: free
-*> portable: unverified
 *>---
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB7724IX.
@@ -19,5 +20,7 @@
           05 V PIC X.
        PROCEDURE DIVISION.
        MAIN.
-           SET IX OF U TO 1.
+           MOVE "ABC" TO G
+           SET IX OF U TO 2 *> <<
+           DISPLAY T (IX)
            STOP RUN.

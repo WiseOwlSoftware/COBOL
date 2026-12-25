@@ -1,8 +1,9 @@
 *>--- conformance-case
 *> id: pb33_numval_family_digit_cap
 *> rules: [AR-15.67.3-3, AR-15.68.3-6, RV-15.93.4-1,
-*>    2014-AR-15.62.2-3, 2014-RV-15.86.3-1, RV-15.94.4-1]
-*> accept: {from: 2014}
+*>    2014-AR-15.62.2-3, 2014-RV-15.86.3-1, RV-15.94.4-1,
+*>    2002-RV-15.75.3-1, 2002-RV-15.76.3-1, 2014-RV-15.87.3-1]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> THE NUMVAL-FAMILY DIGIT CAP BINDS THE VALUE PRODUCERS, NOT ONLY THE VALIDATORS.

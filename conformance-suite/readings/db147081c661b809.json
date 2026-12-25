@@ -3,7 +3,8 @@
   {"id": "type", "text": "Literal-1 shall be an alphanumeric literal or a national literal: another literal is refused", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric", "text": "an alphanumeric literal", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "a national literal", "observable": "yes", "restricts": "no"},
-  {"id": "figurative", "text": "shall not be a figurative constant", "observable": "yes", "restricts": "yes"}],
+  {"id": "figurative", "text": "shall not be a figurative constant", "observable": "yes", "restricts": "yes"},
+  {"id": "prototype-format", "text": "the rule in the prototype format of the paragraph: a literal-1 it refuses", "observable": "yes", "restricts": "yes", "open-at": ["2002-SR-11.2.2-1", "2002-SR-11.5.2-1", "2002-SR-11.6.2-1", "2014-SR-11.3.2-1", "SR-11.3.3-1"], "clause": "§2002:11.5.1", "quote": "INTERFACE-ID. interface-name-1 [ AS literal-1 ]", "reason": "The CLASS-ID, INTERFACE-ID and METHOD-ID paragraphs have no prototype format; PROGRAM-ID and FUNCTION-ID have one with literal-1."}],
  "pairs": [
   {"test": "2002-SR-11_2_2-1", "test-digest": "58b8e488e6b837ad", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "2002-SR-11_4_2-1", "test-digest": "97949dfbefacdd00", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
@@ -29,4 +30,5 @@
   {"test": "pb303_as_literal_figurative-control", "test-digest": "1d72accd11626344", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb303_as_program_id_numeric", "test-digest": "aeb75706709d11c7", "shows": ["type"], "how": "read", "reader": "opus"},
   {"test": "pb303_as_program_id_numeric-control", "test-digest": "8e1f3ee0d0c0db32", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "program-prototype-as-figurative-constant", "test-digest": "c347643b58110cc4", "shows": ["figurative", "prototype-format"], "how": "read", "reader": "opus"},
   {"test": "suite02_repository_national_literals", "test-digest": "759cf1d547bfc1a2", "shows": ["national"], "how": "read", "reader": "opus", "places": 4}]}

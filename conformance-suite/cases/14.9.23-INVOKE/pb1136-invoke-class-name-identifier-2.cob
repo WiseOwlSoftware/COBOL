@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb1136-invoke-class-name-identifier-2
 *> rules: [SR-14.9.23.3-3, SR-14.9.23.3-7, 2014-SR-14.9.22.2-7,
-*>    2014-SR-14.9.22.2-3, 2002-SR-14.8.22.2-3]
+*>    2014-SR-14.9.22.2-3, 2002-SR-14.8.22.2-3, 2002-SR-14.8.22.2-7]
 *> source-format: free
 *> flag: {kind: syntax, at: {from: 2002}}
 *> control: pb1136-invoke-class-name-identifier-2-control

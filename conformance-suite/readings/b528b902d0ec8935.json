@@ -8,4 +8,14 @@
   {"id": "no-lowercase", "text": "c) if any: one without a corresponding lower-case extended letter in Annex D is not folded", "observable": "yes", "restricts": "no"},
   {"id": "length", "text": "d) base and combining characters are counted separately in the length of a word", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-GR-D_2_1-1-2", "test-digest": "dc7bbd8136f184f9", "shows": ["set", "fold"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-D_2_1-1-2", "test-digest": "dc7bbd8136f184f9", "shows": ["set", "fold"], "how": "read", "reader": "opus"},
+  {"test": "combining_character_at_the_end_of_a_word", "test-digest": "4d8ba9587b2a4eab", "shows": ["edges-combining"], "how": "read", "reader": "opus"},
+  {"test": "combining_character_at_the_start_of_a_word", "test-digest": "14eafff49d018bf3", "shows": ["edges-combining"], "how": "read", "reader": "opus"},
+  {"test": "combining_characters_count_in_the_length_of_a_word", "test-digest": "fcdc2eb7ff7df17b", "shows": ["length"], "how": "read", "reader": "opus"},
+  {"test": "letter-without-a-mapping-in-annex-d-is-not-folded", "test-digest": "87ac3b531d2e64b0", "shows": ["no-lowercase"], "how": "read", "reader": "opus"},
+  {"test": "letter_without_a_mapping_in_annex_d", "test-digest": "6aa31e8a22b29333", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "special_character_at_the_end_of_a_word", "test-digest": "edc41085bd0f34c4", "shows": ["edges-special"], "how": "read", "reader": "opus"},
+  {"test": "special_character_at_the_start_of_a_word", "test-digest": "9697c60beda2b87b", "shows": ["edges-special"], "how": "read", "reader": "opus"},
+  {"test": "suite14_combining_character_inside_a_word", "test-digest": "7d9ab774efbb6397", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "suite14_special_character_inside_a_word", "test-digest": "33104aa3d8d1d410", "shows": ["set"], "how": "read", "reader": "opus"},
+  {"test": "suite14_word_of_31_with_combining_characters", "test-digest": "81f542614a06f966", "shows": ["set"], "how": "read", "reader": "opus"}]}

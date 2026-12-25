@@ -13,6 +13,9 @@
       *> this fix the runtime threw uncaught: no statement guard was emitted around an INVOKE, so the
       *> declarative could not select and the run unit died with the condition unhandled.
       *>
+      *> U is a universal object reference, null too: the same condition is set, and not EC-OO-METHOD, which a search for
+      *> the method in no object would give.
+      *>
       *> The condition is raised only because checking for it is enabled here (§2023:14.6.13.1.1); with checking
       *> off no condition is raised and the run unit ends (kb/Work PB6353, golden
       *> pb6353_unchecked_oo_null_raises_no_condition).
@@ -26,6 +29,7 @@
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 O USAGE OBJECT REFERENCE CPING.
+       01 U USAGE OBJECT REFERENCE.
        PROCEDURE DIVISION.
        DECLARATIVES.
        H SECTION.
@@ -38,6 +42,8 @@
        MAIN-P.
            INVOKE O "PING".
            DISPLAY "AFTER".
+           INVOKE U "PING".
+           DISPLAY "AFTER-U".
            STOP RUN.
        END PROGRAM ECOONULL.
 

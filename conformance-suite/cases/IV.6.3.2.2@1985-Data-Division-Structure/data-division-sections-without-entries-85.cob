@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: data-division-sections-without-entries-85
-      *> rules: [1985-FMT-IV.6.3.2.2.1]
+      *> rules: [1985-FMT-IV.6.3.2.2.1, 1985-GR-III.2-p274]
       *> accept: [85]
       *> source-format: fixed
       *>---

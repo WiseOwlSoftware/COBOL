@@ -1,7 +1,8 @@
 {"rule-digest": "a2d85f0863c238b8",
  "parts": [
   {"id": "rounding", "text": "the form of rounding used in the operation shall be as specified in 11.9.11, INTERMEDIATE ROUNDING clause", "observable": "yes", "restricts": "no"},
-  {"id": "conversion", "text": "as if each operand not already in the format of a standard-decimal intermediate data item had been converted to that form", "observable": "yes", "restricts": "no"}],
+  {"id": "conversion", "text": "as if each operand not already in the format of a standard-decimal intermediate data item had been converted to that form", "observable": "yes", "restricts": "no"},
+  {"id": "second-operand", "text": "each operand: the one that needs the conversion is the second", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "comparison_converts_a_float_operand_to_34_digits", "test-digest": "edbd47bdec44dc5e", "shows": ["rounding", "conversion"], "how": "read", "reader": "opus"},
+  {"test": "comparison_converts_a_float_operand_to_34_digits", "test-digest": "bb9c2623eecf0529", "shows": ["rounding", "conversion", "second-operand"], "how": "read", "reader": "opus"},
   {"test": "suite14_comparison_intermediate_rounding", "test-digest": "650f688f085b2cd2", "shows": ["rounding"], "how": "read", "reader": "opus"}]}

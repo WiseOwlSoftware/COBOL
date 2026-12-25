@@ -2,5 +2,4 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2-initiate-not-a-report", "test-digest": "d1cf53069f6441cb", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "g2-terminate-operand-not-a-report", "test-digest": "2581fabb00b3661a", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "g2-initiate-not-a-report", "test-digest": "d1cf53069f6441cb", "shows": ["rule"], "how": "read", "reader": "opus"}]}

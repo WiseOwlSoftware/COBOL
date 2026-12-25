@@ -1,5 +1,4 @@
 {"rule-digest": "cdd7262c248f957c",
  "parts": [
   {"id": "rule", "text": "the implementor allows words of 1 to 322 characters in pseudo-text", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "1985-SR-XII_3_3-6", "test-digest": "c6a5bd9be8232dbc", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+ "pairs": []}

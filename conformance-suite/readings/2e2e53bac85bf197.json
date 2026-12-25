@@ -4,5 +4,4 @@
   {"id": "odo", "text": "an occurs-depending table has the capacity of the DEPENDING value", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-14_6_9_2-2", "test-digest": "14290a2a2ae77009", "shows": ["fixed"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c20_move_dyn_table_superfluous", "test-digest": "e6e57359d7448f7d", "shows": ["fixed", "odo"], "how": "read", "reader": "opus"},
-  {"test": "pb393_move_varlen_table", "test-digest": "54e1c820237d8ee0", "shows": ["fixed"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1c20_move_dyn_table_superfluous", "test-digest": "e6e57359d7448f7d", "shows": ["fixed", "odo"], "how": "read", "reader": "opus"}]}

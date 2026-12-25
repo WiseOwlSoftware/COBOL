@@ -1,5 +1,7 @@
 {"rule-digest": "85e1a27ff402260f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"},
+  {"id": "when-phrase", "text": "without the INVALID KEY phrase the applicable WHEN phrase of an enclosing exception-checking PERFORM is executed", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite23_invalid_key_transfer_of_control", "test-digest": "47ecc3d30b91687b", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c9-12"}]}
+  {"test": "exception_perform_and_invalid_key_phrases", "test-digest": "cb05b75e6c9f7367", "shows": ["when-phrase"], "how": "read", "reader": "opus"},
+  {"test": "suite23_invalid_key_transfer_of_control", "test-digest": "47ecc3d30b91687b", "shows": ["rule"], "how": "read", "reader": "opus"}]}

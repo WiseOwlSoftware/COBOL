@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: pb256_test_numval_mode_flags
-*> rules: [RV-15.93.4-1, RV-15.95.4-1]
-*> accept: [2002]
+*> rules: [RV-15.93.4-1, RV-15.95.4-1, 2014-RV-15.86.3-1]
+*> accept: [2002, 2014]
+*> requires: [arithmetic-standard-2002]
 *> source-format: free
 *>---
       *> kb/Work PB256 — ⛔ THE TWO COMPILER-SIDE FLAGS THE TEST- SCANNERS TAKE AS PARAMETERS, MEASURED FROM

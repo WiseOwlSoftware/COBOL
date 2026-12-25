@@ -5,23 +5,24 @@
       *> accept: {from: 2002}
       *> requires: [A.4.9]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8191. Locale specifications of two PICTURE clauses
       *> match when "both specify the LOCALE phrase with the same
       *> external identification, where the external identification is
       *> the external-locale-name or literal value associated with a
       *> locale-name" (2002 and 2014 8.5.3, 2023 8.5.3.1). The word
-      *> fr_FR and the literal "fr_FR" are one identification, so the
-      *> two REC-T are equivalent and the argument conforms to the
-      *> prototype's formal parameter. The refused twin is
+      *> SUITE-LOCALE-NAME and the content of the literal SUITE-LOCALE
+      *> are one identification, so the two REC-T are equivalent and
+      *> the argument conforms to the prototype's formal parameter.
+      *> Fails if the word is compared with the literal's text and its
+      *> quotation marks. The refused twin is
       *> pb8191-strong-type-locale-differs.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. PB8191S IS PROTOTYPE.
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LB IS "fr_FR".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  REC-T IS TYPEDEF STRONG.
@@ -35,7 +36,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LA IS fr_FR.
+           LOCALE LA IS SUITE-LOCALE-NAME.
        REPOSITORY.
            PROGRAM PB8191S.
        DATA DIVISION.
@@ -56,7 +57,7 @@
        ENVIRONMENT DIVISION.
        CONFIGURATION SECTION.
        SPECIAL-NAMES.
-           LOCALE LB IS "fr_FR".
+           LOCALE LB IS SUITE-LOCALE.
        DATA DIVISION.
        LINKAGE SECTION.
        01  REC-T IS TYPEDEF STRONG.

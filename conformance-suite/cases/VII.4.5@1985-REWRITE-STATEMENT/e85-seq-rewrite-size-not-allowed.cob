@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: e85-seq-rewrite-size-not-allowed
-      *> rules: [1985-GR-VII.4.5.4-10, 1985-GR-VII.1.3.1-p2]
+      *> rules: [1985-GR-VII.4.5.4-10, 1985-GR-VII.1.3.1-p2,
+      *>    1985-GR-VII.1.3.5-L2.4]
       *> accept: [85]
       *> requires: [A.3-32, A.3-35]
       *> source-format: fixed

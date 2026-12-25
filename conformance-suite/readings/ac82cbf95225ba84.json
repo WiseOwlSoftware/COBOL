@@ -1,5 +1,4 @@
 {"rule-digest": "ac82cbf95225ba84",
  "parts": [
   {"id": "rule", "text": "offset format: time of argument-3 direct, offset of argument-4 direct", "observable": "yes", "restricts": "no"}],
- "pairs": [
-  {"test": "l1_fdt_utc_adjust_vs_offset_direct", "test-digest": "1eb42a769e047776", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
+ "pairs": []}

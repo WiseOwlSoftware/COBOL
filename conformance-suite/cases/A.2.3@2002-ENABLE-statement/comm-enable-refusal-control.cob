@@ -26,6 +26,8 @@
        NEVER-P.
            ENABLE INPUT
 <<             CIN.
+           ENABLE INPUT TERMINAL
+               CIN.
            ENABLE I-O TERMINAL
                CIO.
            ENABLE OUTPUT

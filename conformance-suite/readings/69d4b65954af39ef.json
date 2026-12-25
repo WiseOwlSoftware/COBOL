@@ -1,5 +1,4 @@
 {"rule-digest": "69d4b65954af39ef",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "implementor", "restricts": "no", "clause": "§2014:A.1", "quote": "STANDARD-1 and STANDARD-2 phrases (correspondence with native character set). This item is required. This item shall be documented in the implementor's user documentation."}],
- "pairs": [
-  {"test": "pb109_class_condition_alphabet", "test-digest": "9909be10e5962e55", "shows": [], "how": "read", "reader": "opus"}]}
+ "pairs": []}

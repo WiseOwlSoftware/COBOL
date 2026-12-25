@@ -1,14 +1,17 @@
       *>--- conformance-case
       *> id: 2014-SR-14_9_24_2-1-2
-      *> rules: [2014-SR-14.9.24.2-1]
+      *> rules: [2014-SR-14.9.24.2-1, 2002-SR-14.8.24.2-1,
+      *>    SR-14.9.25.3-1]
+      *> flag: {kind: syntax, at: {from: 2002}}
+      *> control: 2014-SR-14_9_24_2-1-2-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:14.9.24.2 SR1 (MOVE statement). A refusal: the rule
-      *> forbids line 8 of the program below, and WiseOwl refuses it at
-      *> 2014 with COBOL0809 there; a compiler that accepts it fails.
-      *> Placed from written and run by inventory-2014 r18 by
-      *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> §2014:14.9.24.2 SR1: "The class of identifier-1 or
+      *> identifier-2 shall not be index, object, or pointer." The
+      *> rule is SR1 of §2002:14.8.24.2, and of §2023:14.9.25.3, which
+      *> adds the class message-tag.
+      *> O, the receiving item, is of class object.
+      *> Fails if only the class of the sending item is checked.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. MOBJECTRECEIV.
        DATA DIVISION.
@@ -16,5 +19,5 @@
        01 O USAGE OBJECT REFERENCE.
        01 X PIC X(8) VALUE "ABCDEFGH".
        PROCEDURE DIVISION.
-           MOVE X TO O
+<<         MOVE X TO O
            STOP RUN.

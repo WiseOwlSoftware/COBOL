@@ -1,6 +1,9 @@
 {"rule-digest": "58000c9bc44e78e7",
  "parts": [
-  {"id": "aligned", "text": "the subject is aligned on the first bit of the first available byte, with implicit filler bits", "observable": "yes", "restricts": "no"}],
+  {"id": "aligned", "text": "the subject is aligned on the first bit of the first available byte, with implicit filler bits", "observable": "yes", "restricts": "no"},
+  {"id": "at-boundary", "text": "the first available byte boundary: a subject that already stands at one is not moved", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_1_3-1", "test-digest": "766bd11556a8f3b4", "shows": ["aligned"], "how": "read", "reader": "opus"},
-  {"test": "g2-aligned-cd-record-bit-items", "test-digest": "01da861215ee3c6d", "shows": ["aligned"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_1_3-2", "test-digest": "0d53f10229ee7ef1", "shows": ["aligned", "at-boundary"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-13_18_1_3-1", "test-digest": "800e1de3f72e63f3", "shows": ["aligned", "at-boundary"], "how": "read", "reader": "opus"},
+  {"test": "g2-aligned-cd-record-bit-items", "test-digest": "01da861215ee3c6d", "shows": ["aligned", "at-boundary"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: function_value_in_standard_binary
 *> rules: [RV-15.4.1-p3, 2014-RV-15.4.1-p3, RV-15.69.4-2,
-*>    2014-RV-15.64.3-2]
+*>    2014-RV-15.64.3-2, 2014-RV-15.4.1-1, RV-15.4.1-1]
 *> accept: {from: 2014}
 *> requires: [A.3-2]
 *> source-format: free
