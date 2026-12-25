@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: numeric-function-as-an-integer-argument-control
-      *> rules: [2014-SR-8.4.2.2.2-11, SR-8.4.3.2.3-11]
+      *> rules: [2014-SR-8.4.2.2.2-11, SR-8.4.3.2.3-11,
+      *>    SR-8.4.3.1.3-1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

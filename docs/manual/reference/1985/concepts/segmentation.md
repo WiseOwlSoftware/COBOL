@@ -222,7 +222,7 @@ INDEPENDENT: ALTERED PATH
 ## Proven by
 
 <!-- generated:proven-by -->
-80 conformance-suite test(s) name a rule of this entry in their header:
+81 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.2-Procedure-division-structure/pb5084_independent_segment_initial_state_85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/1985-GR-VI_6_21_4-16`
@@ -256,6 +256,7 @@ INDEPENDENT: ALTERED PATH
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5379-section-segment-number-three-digits`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5379-segment-number-two-digit-form`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/pb5555-declarative-segment-number-three-digits`
+- `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/section_without_a_number_behind_a_numbered_one`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/suite02-segment-number-removed-flagged`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/suite85-section-number-not-an-integer`
 - `conformance-suite/cases/XVI.3.2@1985-SEGMENT-NUMBERS/w85_pb7035_segment_number_range_and_declaratives`
