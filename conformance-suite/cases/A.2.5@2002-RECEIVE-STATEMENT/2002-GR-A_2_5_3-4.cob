@@ -13,6 +13,9 @@
 *> the GO TO of the phrase says. With status 20, a queue that is unknown, control goes as if data had been made
 *> available (GR5c), to the WITH DATA phrase. A compiler that executes both phrases or none, or a run time that waits
 *> although NO DATA is written, prints other lines or does not end.
+*> SUITE-NONE-Q is a queue that no message control system knows. Its RECEIVE has the NO DATA phrase and no WITH DATA
+*> phrase: "control is then transferred as if data had been made available" (GR5c), so NO DATA "is ignored and control
+*> is transferred to the end of the RECEIVE statement". A compiler that executes NO DATA there prints NO DATA RAN.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. ONEBRNCH.
 DATA DIVISION.
@@ -52,6 +55,12 @@ MAIN-PARA.
     ELSE
         DISPLAY "STATUS AND BRANCH AGREE"
     END-IF
+    MOVE "SUITE-NONE-Q" TO I-Q
+    RECEIVE ICD MESSAGE INTO BUF
+        NO DATA DISPLAY "NO DATA RAN"
+    END-RECEIVE
+    DISPLAY "END OF RECEIVE " I-STAT
+    MOVE "Q1" TO I-Q
     MOVE SPACES TO TRACE-LINE
     RECEIVE ICD MESSAGE INTO BUF
         NO DATA GO TO NO-DATA-PARA
