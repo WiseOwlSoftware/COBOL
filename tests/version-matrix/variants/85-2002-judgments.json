@@ -4507,6 +4507,12 @@
     "why": "Under STANDARD-1 the program uses only letters, digits and spaces in collated data; no character at an ISO 646 national-variation position takes part in a collating-sequence use (a DISPLAY-only literal is not collated)."
    }
   },
+  "2002-GR-14_8_21_3-3": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Every INSPECT is TALLYING; the program replaces and converts nothing, so no size mismatch can occur."
+   }
+  },
   "ca3_figurative_display_pcs": {
    "VCR-7.138": {
     "reached": false,
@@ -7549,6 +7555,18 @@
    "F.2-108": {
     "reached": false,
     "why": "Each index-name is declared once in one INDEXED BY, and the word is not also used for another entity in the same program, so no index-name is written twice."
+   }
+  },
+  "inspect_formats_with_identifiers": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "I3, I5, I6 and I7 are PIC X(2) and ST is one character, so each pair of operands has the same size."
+   }
+  },
+  "inspect_replacing_keeps_the_sign": {
+   "VCR-7.113": {
+    "reached": false,
+    "why": "Each INSPECT replaces a one-character literal by a one-character literal."
    }
   },
   "l1_date_of_integer_standard_form": {

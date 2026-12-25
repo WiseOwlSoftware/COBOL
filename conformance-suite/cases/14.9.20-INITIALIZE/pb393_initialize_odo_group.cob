@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb393_initialize_odo_group
-      *> rules: [GR-14.9.20.4-8, 2014-GR-14.9.19.3-7]
-      *> accept: [2002, 2014]
+      *> rules: [GR-14.9.20.4-8, 2014-GR-14.9.19.3-7,
+      *>    2002-GR-14.8.19.3-7]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> kb/Work PB393 (accepted from 2002: §1985:VI.6.17.3 SR4 forbids this INITIALIZE at 85, kb/Work PB5088).

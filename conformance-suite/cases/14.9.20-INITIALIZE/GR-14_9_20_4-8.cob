@@ -9,6 +9,8 @@
       *> lines its .out holds, the outcome the rule requires. Placed
       *> from the audit's draft, confirmed by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> N is 2 at the DISPLAY: the content of occurrences 3 to 5 is
+      *> undefined (§2023:13.18.38.4 GR7).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INITODO.
        DATA DIVISION.
@@ -20,6 +22,5 @@
            MOVE ALL "X" TO T-GRP
            MOVE 2 TO N
            INITIALIZE T-GRP
-           MOVE 5 TO N
            DISPLAY "[" T-GRP "]"
            STOP RUN.

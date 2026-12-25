@@ -1,8 +1,8 @@
       *>--- conformance-case
       *> id: g2ini01_cd_initialize_phrases-ws
       *> rules: [2002-FMT-14.8.19.1, 2002-GR-14.8.19.3-5,
-      *>    2002-GR-14.8.19.3-6, 2014-FMT-14.9.19.1]
-      *> accept: [2002, 2014]
+      *>    2002-GR-14.8.19.3-6, 2014-FMT-14.9.19.1, FMT-14.9.20.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> Derived from g2ini01_cd_initialize_phrases: its entries and
