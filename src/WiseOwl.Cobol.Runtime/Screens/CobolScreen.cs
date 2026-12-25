@@ -88,8 +88,7 @@ public sealed class CobolScreen
             Shown shown = Show(statement, field);
             Draw(screen, shown, shown.Fitted);
             // Row U4: the cursor is left after the last character drawn.
-            screen.CursorLine = field.Line;
-            screen.CursorColumn = Math.Min(field.Column + field.VisibleLength, screen.Size.Columns);
+            statement.PlaceCursor(field.Line, field.Column + field.VisibleLength);
         }
 
         statement.TestOverlap(_layout, item, ScreenBehavior.Output);
@@ -150,8 +149,7 @@ public sealed class CobolScreen
         screen.CursorVisible = true;
         while (editor.CrtStatus is null)
         {
-            screen.CursorLine = editor.CursorLine;
-            screen.CursorColumn = editor.CursorColumn;
+            statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
             statement.Terminal.Present(screen);
             if (statement.Terminal.ReadKey() is not { } key)
             {
@@ -165,8 +163,7 @@ public sealed class CobolScreen
                 if (!inputs[i].Secure) Draw(screen, inputs[i], fields[i].Content);
             }
         }
-        screen.CursorLine = editor.CursorLine;
-        screen.CursorColumn = editor.CursorColumn;
+        statement.PlaceCursor(editor.CursorLine, editor.CursorColumn);
 
         // §2023:14.9.1.4 GR22: each input field is transferred to its TO or USING item, in declaration order (row I1). A field the
         // operator changed gives its characters; any other gives the whole device form of its value, so it returns that value
@@ -320,6 +317,14 @@ public sealed class CobolScreen
 
         /// <summary>The fields of the entry the statement names and of its subordinates, in declaration order.</summary>
         public ReadOnlySpan<PlacedField> Range => fields.AsSpan(from, to - from);
+
+        /// <summary>Put the cursor at a position of the statement's placement. The placement stands when the terminal's size
+        /// changes during the statement (row U10), so the position is brought into the screen as it is now.</summary>
+        public void PlaceCursor(int line, int column)
+        {
+            screen.CursorLine = Math.Clamp(line, 1, screen.Size.Lines);
+            screen.CursorColumn = Math.Clamp(column, 1, screen.Size.Columns);
+        }
 
         /// <summary>§2023:14.9.11.4 GR13 and §2023:14.9.1.4 GR22: two overlapping items of the statement's kind set
         /// EC-SCREEN-FIELD-OVERLAP to exist. It is detected after the placement conditions (row U7).</summary>
