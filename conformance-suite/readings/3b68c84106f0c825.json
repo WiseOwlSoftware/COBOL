@@ -5,4 +5,4 @@
  "pairs": [
   {"test": "pb7810_search_class_of_a_literal", "test-digest": "a2eea759ba8b1922", "shows": ["parameter"], "how": "read", "reader": "opus"},
   {"test": "pb7810_search_two_superclasses", "test-digest": "4451f3c28d3cfaf5", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "returning_item_decides_between_two_methods_of_a_class", "test-digest": "5770f4ba719effa3", "shows": ["returning"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "returning_item_decides_between_two_methods_of_a_class", "test-digest": "513f8449636ddb7f", "shows": ["returning"], "how": "read", "reader": "opus"}]}

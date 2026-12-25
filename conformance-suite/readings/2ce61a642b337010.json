@@ -16,4 +16,6 @@
   {"test": "concatenation-of-an-all-literal", "test-digest": "7a044729426b128b", "shows": ["all-second"], "how": "read", "reader": "opus"},
   {"test": "concatenation-of-an-all-literal-control", "test-digest": "2c43aea6398e31f8", "shows": [], "how": "read", "reader": "opus"},
   {"test": "concatenation_classes_and_longest_value", "test-digest": "a8c3fcf25c7b3a0d", "shows": ["same-class"], "how": "read", "reader": "opus"},
-  {"test": "concatenation_operand_classes", "test-digest": "94776943d5ffc482", "shows": ["same-class", "figurative-one", "figurative-both"], "how": "read", "reader": "opus"}]}
+  {"test": "concatenation_operand_classes", "test-digest": "2ee88f97f2fe5800", "shows": ["same-class", "figurative-one", "figurative-both"], "how": "read", "reader": "opus"},
+  {"test": "pb1406-concat-figurative-pair-class", "test-digest": "55e9ed5ac554046a", "shows": ["alphanumeric-national"], "how": "read", "reader": "opus"},
+  {"test": "pb1406-concat-figurative-pair-class-control", "test-digest": "aed098003865ec95", "shows": ["figurative-one"], "how": "read", "reader": "opus"}]}

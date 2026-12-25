@@ -13,4 +13,6 @@
   {"test": "c13n2-value-truncation-ok", "test-digest": "d011227a62a8df39", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb5190_condition_name_value_fits", "test-digest": "66794acd6e221b78", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb586-level88-literal-out-of-range", "test-digest": "9719eff3503e4bf2", "shows": ["range"], "how": "read", "reader": "opus"},
-  {"test": "pb586-level88-literal-out-of-range-ok", "test-digest": "1142374ba5a82beb", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb586-level88-literal-out-of-range-ok", "test-digest": "1142374ba5a82beb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-later-literals-comply-ok", "test-digest": "6cfa21e6d3e9eb81", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-second-literal-out-of-range", "test-digest": "7571e18e894a1155", "shows": ["all-literals"], "how": "read", "reader": "opus"}]}

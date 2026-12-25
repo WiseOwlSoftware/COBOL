@@ -16,4 +16,7 @@
   {"test": "pb1051_method_by_value", "test-digest": "ddde3007fcc1f158", "shows": ["set-object", "set-pointer", "move"], "how": "read", "reader": "opus"},
   {"test": "pb1051_method_by_value_match", "test-digest": "50ed92b90ffc7be0", "shows": ["move"], "how": "read", "reader": "opus"},
   {"test": "suite14_index_parameter_by_content", "test-digest": "f7729c64118bf0f1", "shows": ["set-pointer"], "how": "read", "reader": "opus"},
-  {"test": "suite14_truncated_literal_binds", "test-digest": "398504ab2db8a070", "shows": ["move"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_truncated_literal_binds", "test-digest": "7a84a087294e6afe", "shows": ["move"], "how": "read", "reader": "opus"},
+  {"test": "value-object-of-unrelated-class", "test-digest": "bdbe99384ccc44cf", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value_object_of_subclass", "test-digest": "6c21b2e07734cc54", "shows": ["set-object"], "how": "read", "reader": "opus"},
+  {"test": "value_object_that_cannot_be_set", "test-digest": "a2b8975042036529", "shows": ["set-object", "set-object-refused"], "how": "read", "reader": "opus"}]}

@@ -1,7 +1,10 @@
 {"rule-digest": "e040ebf1ce24ca79",
  "parts": [
   {"id": "same", "text": "a bit group matches an elementary bit item of the same number of boolean positions", "observable": "yes", "restricts": "no"},
-  {"id": "other-number", "text": "a bit group does not match an elementary bit item of another number of boolean positions", "observable": "yes", "restricts": "yes"}],
+  {"id": "other-number", "text": "a bit group does not match an elementary bit item of another number of boolean positions", "observable": "yes", "restricts": "yes"},
+  {"id": "other-usage", "text": "a bit group does not match an elementary boolean item that is not of usage bit", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "2002-SR-14_7_2_2-L3_2", "test-digest": "b54721fe748420df", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["same"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-SR-14_7_2_2-L3_2", "test-digest": "c3573048971e9619", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "2002-SR-14_7_2_2-L3_2-2", "test-digest": "d06682b2d7436095", "shows": ["other-number"], "how": "read", "reader": "opus"},
+  {"test": "pb8110_returning_into_slice", "test-digest": "2d1a2683fbe784cc", "shows": ["same"], "how": "read", "reader": "opus"},
+  {"test": "returning-display-boolean-to-a-bit-group", "test-digest": "5ef28a746b80ed18", "shows": ["other-usage"], "how": "read", "reader": "opus"}]}

@@ -5,4 +5,4 @@
   {"id": "dyncap", "text": "dynamic-capacity tables count at their current capacity", "observable": "yes", "restricts": "no"},
   {"id": "several", "text": "more than one subordinate item of a kind, one of them in a subordinate group: all are counted", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "f2c27dd9cea8f17d", "shows": ["fixed", "dynlen", "dyncap"], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "273031ec80d633c5", "shows": ["fixed", "dynlen", "dyncap", "several"], "how": "read", "reader": "opus"}]}

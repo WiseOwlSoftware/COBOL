@@ -39,4 +39,6 @@
   {"test": "pb303_as_method_id_literal", "test-digest": "6e075131440cc834", "shows": ["zero-length"], "how": "read", "reader": "opus"},
   {"test": "pb303_as_method_id_literal-control", "test-digest": "1f50fff47799d127", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb303_as_program_id_numeric", "test-digest": "aeb75706709d11c7", "shows": ["type"], "how": "read", "reader": "opus"},
-  {"test": "pb303_as_program_id_numeric-control", "test-digest": "8e1f3ee0d0c0db32", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}
+  {"test": "pb303_as_program_id_numeric-control", "test-digest": "8e1f3ee0d0c0db32", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
+  {"test": "program-prototype-as-zero-length-literal", "test-digest": "5fa3d642e429fb33", "shows": ["zero-length", "prototype-format"], "how": "read", "reader": "opus"},
+  {"test": "program-prototype-as-zero-length-literal-control", "test-digest": "af28db750bba41ad", "shows": ["alphanumeric"], "how": "read", "reader": "opus"}]}

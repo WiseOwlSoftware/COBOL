@@ -4,4 +4,5 @@
   {"id": "not-by-phrase", "text": "a fatal condition the rules of the statement do not give to the phrase does not execute the phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1_2-1", "test-digest": "d153c68f6989685f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-14_6_4-p2-2", "test-digest": "ceaf0fc5ce8a311b", "shows": ["rule", "not-by-phrase"], "how": "read", "reader": "opus"},
   {"test": "pb233_call_exception_partition", "test-digest": "f51d3ee802e92de7", "shows": ["rule"], "how": "read", "reader": "opus"}]}

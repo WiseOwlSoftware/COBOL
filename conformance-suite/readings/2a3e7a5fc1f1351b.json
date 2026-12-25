@@ -5,4 +5,5 @@
   {"id": "expression", "text": "arithmetic-expression-1 with an operator", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "continue_after", "test-digest": "d59ad300f6f8d74b", "shows": ["after"], "how": "read", "reader": "opus"},
+  {"test": "continue_after_expression", "test-digest": "a7e1123f67c20345", "shows": ["after", "expression"], "how": "read", "reader": "opus"},
   {"test": "pb138_continue_after", "test-digest": "bc076f4feda07999", "shows": ["bare", "after"], "how": "read", "reader": "opus"}]}

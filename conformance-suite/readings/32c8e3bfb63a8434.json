@@ -13,4 +13,6 @@
   {"test": "g2002-repository-function-names-nothing-control", "test-digest": "120044e05bfaca5f", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "pb7833-function-literal-names-nothing", "test-digest": "a064a48299bc7c09", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "pb7833-function-literal-names-nothing-control", "test-digest": "d36c0a3fa115068d", "shows": ["definition"], "how": "read", "reader": "opus"},
+  {"test": "pb989-function-definition-follows-the-specifier", "test-digest": "8306279375ae8593", "shows": ["later"], "how": "read", "reader": "opus"},
+  {"test": "pb989-function-definition-follows-the-specifier-control", "test-digest": "99172881e73e92fb", "shows": ["definition"], "how": "read", "reader": "opus"},
   {"test": "repository_of_a_function_prototype_and_definition", "test-digest": "24480d4e1c1221a1", "shows": ["external"], "how": "read", "reader": "opus"}]}

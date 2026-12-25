@@ -9,6 +9,7 @@
  "pairs": [
   {"test": "1985-GR-XI_4_3_4-2", "test-digest": "db1c8945c14c3d62", "shows": ["sort"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_34_3-1", "test-digest": "b81fc8a349408a7c", "shows": ["sort"], "how": "read", "reader": "opus"},
+  {"test": "at_end_phrase_for_status_14", "test-digest": "aefa3e412a00abc8", "shows": ["file-class"], "how": "read", "reader": "opus"},
   {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["merge", "merge-reset", "file"], "how": "read", "reader": "opus"},
   {"test": "g85_bf29_01", "test-digest": "a1753a0773ce74b6", "shows": ["file", "file-class"], "how": "read", "reader": "opus"},
   {"test": "g85_bf29_02-use-85", "test-digest": "17b4ddcac056e49c", "shows": ["file"], "how": "read", "reader": "opus"},

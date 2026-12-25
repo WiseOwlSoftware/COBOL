@@ -11,6 +11,8 @@
   {"test": "constant-dup-byte-length-operand-ok", "test-digest": "ca233c2f3cf61f16", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-dup-compilation-variable", "test-digest": "816ccf079e8a6ce2", "shows": ["compilation-variable-name-1"], "how": "read", "reader": "opus"},
   {"test": "constant-dup-compilation-variable-ok", "test-digest": "80e16c7efd074f01", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "constant-dup-expression-differs", "test-digest": "14b029b6fbc0604f", "shows": ["arithmetic-expression-1", "two-expressions"], "how": "read", "reader": "opus"},
+  {"test": "constant-dup-expression-differs-ok", "test-digest": "5cd177be33c1b5d2", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-dup-length-operand", "test-digest": "23d7b34817bb5419", "shows": ["data-name-2"], "how": "read", "reader": "opus"},
   {"test": "constant-dup-length-operand-ok", "test-digest": "8d55481b8dd57e44", "shows": [], "how": "read", "reader": "opus"},
   {"test": "constant-dup-mismatch", "test-digest": "ee36a9afa8d4b6d1", "shows": ["literal-1"], "how": "read", "reader": "opus"},

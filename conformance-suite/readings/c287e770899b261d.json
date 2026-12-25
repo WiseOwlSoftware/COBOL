@@ -4,4 +4,4 @@
   {"id": "alphabetic-alnum", "text": "alphabetic and alphanumeric", "observable": "yes", "restricts": "no"},
   {"id": "alphabetic-national", "text": "alphabetic and national, equal and unequal", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-8_8_4_2_1-7", "test-digest": "1153e34ae0770800", "shows": ["alnum-national", "alphabetic-alnum"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-8_8_4_2_1-7", "test-digest": "f755810f5e487d9c", "shows": ["alnum-national", "alphabetic-alnum", "alphabetic-national"], "how": "read", "reader": "opus"}]}

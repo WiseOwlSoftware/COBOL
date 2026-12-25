@@ -4,7 +4,8 @@
   {"id": "other-program", "text": "a GOBACK of another program, called from the GLOBAL declarative, sets no condition", "observable": "yes", "restricts": "no"},
   {"id": "not-global", "text": "a GOBACK in a declarative without the GLOBAL phrase sets no condition", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "GR-14_9_18_4-6", "test-digest": "2ec3dbde7b739526", "shows": ["not-global"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_17_3-5", "test-digest": "254bdd6347764f5c", "shows": ["other-program"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_18_4-6", "test-digest": "48166c0000d074df", "shows": ["not-global"], "how": "read", "reader": "opus"},
   {"test": "g2_goback_global_declarative_range", "test-digest": "b0f9e4b2aff1a0b4", "shows": ["rule"], "how": "read", "reader": "opus"},
   {"test": "pb8101_goback_in_method_global_range_returns", "test-digest": "811933d6506c1e27", "shows": [], "how": "read", "reader": "opus"},
   {"test": "strong14_goback_in_a_global_declarative_is_fatal", "test-digest": "17f69f079abd59d6", "shows": ["rule"], "how": "read", "reader": "opus"}]}

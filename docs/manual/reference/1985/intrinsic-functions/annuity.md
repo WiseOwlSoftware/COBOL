@@ -98,10 +98,11 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-8 conformance-suite test(s) name a rule of this entry in their header:
+9 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/15.9-ANNUITY-function/annuity-alphanumeric-argument`
 - `conformance-suite/cases/A.2.10@1985-COS-FUNCTION/w85_pb1041_trig_log_arc_exact_argument`
+- `conformance-suite/cases/A.2.5@1985-ACOS-FUNCTION/trig_log_arc_and_annuity_to_five_decimals`
 - `conformance-suite/cases/A.2.6@1985-ANNUITY-FUNCTION/1989-GR-A_2_6_1-p1`
 - `conformance-suite/cases/A.2.6@1985-ANNUITY-FUNCTION/g85_f32_03`
 - `conformance-suite/cases/A.2.6@1985-ANNUITY-FUNCTION/g85_f33_06`

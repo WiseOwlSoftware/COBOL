@@ -13,5 +13,5 @@
   {"test": "2014-GR-14_6_12_1_5-T14_13", "test-digest": "0edf095e07a9f26b", "shows": ["limit"], "how": "read", "reader": "opus"},
   {"test": "dyn_capacity_set", "test-digest": "9a104d964edab7a8", "shows": ["to", "up", "down", "minimum"], "how": "read", "reader": "opus"},
   {"test": "pb1267_dyn_initialized_seed", "test-digest": "c27852a79860e431", "shows": ["up", "new-occurrences"], "how": "read", "reader": "opus"},
-  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "c9b8fc25e99f5d18", "shows": ["to", "up", "up-expression"], "how": "read", "reader": "opus"},
-  {"test": "suite14_expected_capacity_exceeded", "test-digest": "94e995ed8889174d", "shows": ["to", "up", "down", "expected", "minimum"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7865_set_amounts_through_integer_items", "test-digest": "630c134147a01d9a", "shows": ["to", "up", "down", "up-expression", "down-expression"], "how": "read", "reader": "opus"},
+  {"test": "suite14_expected_capacity_exceeded", "test-digest": "c50781c5d1691215", "shows": ["to", "up", "down", "expected", "minimum"], "how": "read", "reader": "opus"}]}

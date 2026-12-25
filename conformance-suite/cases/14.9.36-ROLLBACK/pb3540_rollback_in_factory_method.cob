@@ -1,8 +1,10 @@
 *>--- conformance-case
 *> id: pb3540_rollback_in_factory_method
 *> rules: [SR-9.1.18.6-p1, SR-14.9.36.3-1]
+*> flag: {kind: syntax, at: {from: 2023}}
+*> control: g2023-commit-in-factory-method-control
+*> requires: [A.3-6, A.4.3]
 *> source-format: free
-*> portable: unverified
 *>---
 *> kb/Work PB3540 - the static reach of ISO 9.1.18.6 for a FACTORY method and ROLLBACK: "APPLY COMMIT clauses, and the
 *> COMMIT and ROLLBACK statements are not permitted in factory and object classes, nor in any of their methods nor in
@@ -34,7 +36,7 @@
        METHOD-ID. DOWORK.
        PROCEDURE DIVISION.
        MMAIN.
-           ROLLBACK.
+           ROLLBACK.  *> <<
        END METHOD DOWORK.
        END FACTORY.
        END CLASS PB3540J.

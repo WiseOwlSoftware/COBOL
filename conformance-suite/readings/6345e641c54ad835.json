@@ -5,5 +5,5 @@
  "pairs": [
   {"test": "dynamic_length_figurative", "test-digest": "280d994db3f5518a", "shows": ["current"], "how": "read", "reader": "sonnet"},
   {"test": "dynamic_length_item", "test-digest": "0332156f84501e05", "shows": ["current"], "how": "read", "reader": "sonnet"},
-  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "f2c27dd9cea8f17d", "shows": ["current", "bytes"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_byte_length_arguments_and_groups", "test-digest": "273031ec80d633c5", "shows": ["current", "bytes"], "how": "read", "reader": "opus"},
   {"test": "suite14_dynamic_length_national_item", "test-digest": "830bd16f5810080f", "shows": ["current", "bytes"], "how": "read", "reader": "sonnet"}]}

@@ -4,9 +4,11 @@
   {"id": "elsewhere", "text": "and in no other definition: not in a factory or an instance definition", "observable": "yes", "restricts": "yes"},
   {"id": "interface", "text": "not in a method definition that an interface definition contains", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_6_2-1", "test-digest": "76d7006977fab48a", "shows": ["interface"], "how": "read", "reader": "opus"},
   {"test": "SR-13_6_3-1", "test-digest": "0bb7fad3f649101f", "shows": [], "how": "read", "reader": "opus"},
   {"test": "factory-definition-data-section-control", "test-digest": "16e3052b40d4f385", "shows": [], "how": "read", "reader": "opus"},
   {"test": "g2-local-storage-placement", "test-digest": "2ee3264f28470d80", "shows": ["places"], "how": "read", "reader": "opus"},
   {"test": "object-definition-data-section-control", "test-digest": "f557707526e6d623", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb1251-factory-local-storage", "test-digest": "3952328c5f4adcfc", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
-  {"test": "pb1251-object-local-storage", "test-digest": "5f119f46001764d3", "shows": ["elsewhere"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1251-object-local-storage", "test-digest": "5f119f46001764d3", "shows": ["elsewhere"], "how": "read", "reader": "opus"},
+  {"test": "storage-section-in-a-method-prototype-control", "test-digest": "48b30f5078b11d3c", "shows": [], "how": "read", "reader": "opus"}]}

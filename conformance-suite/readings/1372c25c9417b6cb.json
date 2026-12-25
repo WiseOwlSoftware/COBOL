@@ -4,5 +4,6 @@
   {"id": "order", "text": "in the order specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_35_3-8", "test-digest": "a4547a2f2cf527c0", "shows": ["placed"], "how": "read", "reader": "opus"},
+  {"test": "2014-GR-14_9_35_3-9", "test-digest": "99b31e17a731c1ee", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "GR-14_9_39_4-9", "test-digest": "23eda86ed23391c7", "shows": ["placed"], "how": "read", "reader": "opus"},
   {"test": "oo_universal", "test-digest": "139f85ad46758155", "shows": [], "how": "read", "reader": "opus"}]}

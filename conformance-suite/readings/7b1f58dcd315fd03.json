@@ -13,4 +13,11 @@
   {"test": "pb3567-value-plus-literal-unsigned-subject-ok", "test-digest": "b45d00f0b5901136", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3567_value_signed_float_literal_signed_subject", "test-digest": "0f3b07bc00635d6c", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb3567_value_signed_literal_numeric_edited_2023", "test-digest": "e392957afeee1209", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb3567_value_signed_literal_signed_subject", "test-digest": "6254f7360d2b2389", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb3567_value_signed_literal_signed_subject", "test-digest": "6254f7360d2b2389", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-literal-fits-content-entry-ok", "test-digest": "488bd241849a488d", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-literal-fits-report-item-ok", "test-digest": "669bede62fd4ada1", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-literal-fits-table-and-condition-ok", "test-digest": "f550ac1ac226e846", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "value-signed-literal-unsigned-condition", "test-digest": "452f414fb18d565b", "shows": ["format-3"], "how": "read", "reader": "opus"},
+  {"test": "value-signed-literal-unsigned-content-entry", "test-digest": "6562933eea69ef1c", "shows": ["format-5"], "how": "read", "reader": "opus"},
+  {"test": "value-signed-literal-unsigned-report-item", "test-digest": "deb8f1fecf4de50b", "shows": ["format-4"], "how": "read", "reader": "opus"},
+  {"test": "value-signed-literal-unsigned-table", "test-digest": "b55659d17624273d", "shows": ["format-2"], "how": "read", "reader": "opus"}]}

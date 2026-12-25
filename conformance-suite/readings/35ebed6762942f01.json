@@ -6,5 +6,6 @@
   {"id": "undefined", "text": "without the clause", "observable": "no", "restricts": "no", "clause": "§2023:14.9.3.4 GR9", "quote": "Otherwise, the content is undefined"},
   {"id": "no-clause", "text": "items of class object or pointer are null in a program without the INITIALIZE clause of the OPTIONS paragraph", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_3_3-9", "test-digest": "ca5b8ca9073d75fb", "shows": [], "how": "read", "reader": "opus"},
   {"test": "allocate_fill_beside_a_pointer_and_an_object_reference_2023", "test-digest": "0366186283852b4e", "shows": ["object", "pointer", "fill"], "how": "read", "reader": "opus"},
   {"test": "pb151_options_fill", "test-digest": "ef492d78fab45a22", "shows": [], "how": "read", "reader": "opus"}]}

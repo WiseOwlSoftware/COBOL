@@ -10,6 +10,6 @@
   {"id": "false-none-end", "text": "d. control passes to the end of the IF statement, not to the next sentence", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "1985-FMT-VI_6_16_2", "test-digest": "f5803d635e93a32a", "shows": ["true", "false", "false-none", "false-none-end"], "how": "read", "reader": "opus"},
-  {"test": "pb396_required_imperative_85", "test-digest": "f993d3ca7aa3946e", "shows": ["true", "true-end", "false", "false-end"], "how": "read", "reader": "opus"},
+  {"test": "pb396_required_imperative_85", "test-digest": "dedcb3cf3372a734", "shows": ["true", "true-end", "false", "false-end"], "how": "read", "reader": "opus"},
   {"test": "pb7030_if_next_sentence_forms_85", "test-digest": "9572b8c9de45fc6e", "shows": ["true", "false", "false-none"], "how": "read", "reader": "opus"},
   {"test": "r85-if-next-sentence-inside-a-sentence", "test-digest": "155f06c48db8cb1e", "shows": ["true-next", "false-next"], "how": "read", "reader": "opus"}]}

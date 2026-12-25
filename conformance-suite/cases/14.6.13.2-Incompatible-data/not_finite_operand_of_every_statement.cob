@@ -11,7 +11,9 @@
 *> standard usage. F, F2, Q OF G1 and T (2) hold the infinity. The first part names every kind of statement that sends one: the declarative prints
 *> the condition and resumes at the next statement, so a use that is missed prints what the statement did, or nothing. The second part
 *> holds the exceptions, and an argument passed BY REFERENCE, which sends no content: nothing is raised there.
->>TURN EC-DATA-NOT-FINITE CHECKING ON
+*> GR2 excepts an item "described with a standard floating-point usage" from EC-DATA-INCOMPATIBLE. Checking for that condition
+*> is on too: a compiler that applies GR2 to such an item prints it, at the latest in the second part.
+>>TURN EC-DATA-NOT-FINITE EC-DATA-INCOMPATIBLE CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. NFEVERY.
 DATA DIVISION.

@@ -4,8 +4,12 @@
   {"id": "right", "text": "b) HIGH-ORDER-RIGHT specifies little-endian", "observable": "yes", "restricts": "no"},
   {"id": "default", "text": "c) with neither phrase, the FLOAT-BINARY clause specifies which is implied", "observable": "yes", "restricts": "no"},
   {"id": "order-64", "text": "the phrases and the FLOAT-BINARY clause give the byte order of FLOAT-BINARY-64", "observable": "yes", "restricts": "no"},
-  {"id": "decimal", "text": "the phrases and d) the FLOAT-DECIMAL clause give the byte order of the decimal usages", "observable": "yes", "restricts": "no"}],
+  {"id": "decimal", "text": "the phrases and d) the FLOAT-DECIMAL clause give the byte order of the decimal usages", "observable": "yes", "restricts": "no"},
+  {"id": "decimal-default", "text": "d) with neither phrase, the FLOAT-DECIMAL clause specifies which is implied for a decimal usage: HIGH-ORDER-LEFT and HIGH-ORDER-RIGHT", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "float_binary_byte_order_of_each_phrase", "test-digest": "f6a5d783d625f1bb", "shows": ["left", "right", "default"], "how": "read", "reader": "opus"},
   {"test": "pb7881_group_move_byte_order", "test-digest": "2883b15656e7575d", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb7881_redefines_byte_order", "test-digest": "5fa4d80e244468a7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb7881_redefines_byte_order", "test-digest": "5fa4d80e244468a7", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "usage_float_binary_128_with_and_without_endianness", "test-digest": "c94ea846c4261001", "shows": ["left", "right"], "how": "read", "reader": "opus"},
+  {"test": "usage_float_binary_64_storage_format", "test-digest": "26328e34f437372d", "shows": ["left", "right", "default", "order-64"], "how": "read", "reader": "opus"},
+  {"test": "usage_float_decimal_byte_order", "test-digest": "01baa6353232ba44", "shows": ["decimal"], "how": "read", "reader": "opus"}]}

@@ -4,4 +4,4 @@
   {"id": "each-line", "text": "each line of the clause is printed at its own place, the intervals unequal", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_35_4-9", "test-digest": "e4341052eea184d9", "shows": ["rule"], "how": "read", "reader": "opus"},
-  {"test": "multiple_line_clause_and_page_fit", "test-digest": "124d6d75360d57ac", "shows": ["rule", "each-line"], "how": "read", "reader": "opus"}]}
+  {"test": "multiple_line_clause_and_page_fit", "test-digest": "fab022e95bf7cc55", "shows": ["rule", "each-line"], "how": "read", "reader": "opus"}]}

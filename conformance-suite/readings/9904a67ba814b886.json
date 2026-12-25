@@ -6,6 +6,8 @@
   {"id": "replaced", "text": "each formal parameter is replaced", "observable": "yes", "restricts": "no"},
   {"id": "too-few", "text": "fewer actual parameters than formal ones", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "expands-too-few-parameters", "test-digest": "86a26212b7f414ea", "shows": ["too-few"], "how": "read", "reader": "opus"},
+  {"test": "expands-too-few-parameters-control", "test-digest": "29a59c03a4b3e897", "shows": [], "how": "read", "reader": "opus"},
   {"test": "expands_two_parameters_in_order", "test-digest": "74e2f78142c67d44", "shows": ["created", "interface", "replaced"], "how": "read", "reader": "opus"},
   {"test": "pb759-expands-parameter-count", "test-digest": "3fca86ebdf967883", "shows": ["count"], "how": "read", "reader": "opus"},
   {"test": "pb759-expands-parameter-count-control", "test-digest": "9dd38c8a7954fd26", "shows": [], "how": "read", "reader": "opus"},
