@@ -3,6 +3,6 @@
  "rule-digest": "1f5bb8515c7f",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportEntryScreens.cs#ScreenReportLineClauses",
- "test-ref": "conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-9-later-absolute; conformance:wiseowl/cases/13.18.35@2014-LINE-clause/2014-SR-13_18_35_2-9-control; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-9",
+ "test-ref": "conformance:cases/13.18.35-LINE/2014-SR-13_18_35_2-9-later-absolute; conformance:cases/13.18.35-LINE/2014-SR-13_18_35_2-9-control; conformance:cases/13.16.33@2002-LINE-CLAUSE/2002-SR-13_16_33_2-9",
  "notes": "§2014:13.18.35.2 SR9. A control heading with OR PAGE shall have only relative LINE clauses: an absolute operand in a later clause is refused (placed case, message pinned); two relative lines are accepted (2002-SR-13_16_33_2-9)."
 }
