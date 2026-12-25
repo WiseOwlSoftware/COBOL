@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: all-literal-as-a-string-sending-operand
-      *> rules: [SR-8.3.3.6.3-1]
+      *> rules: [SR-8.3.3.6.3-1, 2002-SR-8.3.1.2.5.2-1, 2014-SR-8.3.1.2.5.2-1]
       *> source-format: fixed
       *> flag: {kind: syntax, at: {from: 2002}}
       *> control: all-literal-as-a-string-sending-operand-control

@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "compile: only alphanumeric, utf-#, national or boolean literals may be concatenated", "cause": "unclassified"}
