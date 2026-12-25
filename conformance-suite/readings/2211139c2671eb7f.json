@@ -1,4 +1,12 @@
 {"rule-digest": "2211139c2671eb7f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+  {"id": "required", "text": "a file not in sequential access mode, with no applicable USE procedure: DELETE has INVALID KEY", "observable": "yes", "restricts": "yes"},
+  {"id": "use", "text": "with an applicable USE procedure the phrase may be left out", "observable": "yes", "restricts": "no"},
+  {"id": "sequential", "text": "for a file in sequential access mode the phrase is not required", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-IX_4_3_3-2", "test-digest": "26de7f0dee1d4f26", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IX_4_3_3-2-control", "test-digest": "8fa83bdce7e42fe9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_4_3_3-2", "test-digest": "ee6c2e8c5fd08376", "shows": ["required"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VIII_4_3_3-2-control", "test-digest": "da1447d7700b1753", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_invalid_key_and_use_85", "test-digest": "5ea3910b1c2b36b9", "shows": ["use"], "how": "read", "reader": "opus"},
+  {"test": "pb7032_relative_invalid_key_and_use_85", "test-digest": "93dfc3564bf01ef6", "shows": ["use"], "how": "read", "reader": "opus"}]}

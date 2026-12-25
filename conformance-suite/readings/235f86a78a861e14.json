@@ -1,4 +1,7 @@
 {"rule-digest": "235f86a78a861e14",
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-X_2_5_3-1", "test-digest": "3576bb066a9aa96f", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-X_2_5_3-1-control", "test-digest": "f423a1a8a76169ac", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_end_program_nesting_85", "test-digest": "21d2cac01e0c0f44", "shows": [], "how": "read", "reader": "opus"}]}

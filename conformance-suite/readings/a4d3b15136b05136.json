@@ -3,4 +3,8 @@
   {"id": "anywhere", "text": "a REPLACE statement stands where a character-string may", "observable": "yes", "restricts": "no"},
   {"id": "period", "text": "a separator period precedes it", "observable": "yes", "restricts": "yes"},
   {"id": "first", "text": "unless it is the first statement of a separately compiled program", "observable": "yes", "restricts": "no"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-XII_3_3-1", "test-digest": "c2a303f1dc81dbfb", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "pb5085-replace-not-after-period", "test-digest": "5fcafa71b76e7d5c", "shows": ["period"], "how": "read", "reader": "opus"},
+  {"test": "pb5085-replace-not-after-period-control", "test-digest": "8a15ae71a2d77e49", "shows": ["anywhere"], "how": "read", "reader": "opus"},
+  {"test": "pb5422-replace-library-text-after-period", "test-digest": "fb00ff69047d5b41", "shows": ["anywhere"], "how": "read", "reader": "opus"}]}

@@ -3,4 +3,11 @@
   {"id": "qualified", "text": "a data-name that is not unique is qualified", "observable": "yes", "restricts": "yes"},
   {"id": "subscripted", "text": "the data-name has no subscript", "observable": "yes", "restricts": "yes"},
   {"id": "index", "text": "the data-name is no index data item", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-VII_3_9_3-1", "test-digest": "72222231474f0628", "shows": ["index"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VII_3_9_3-1-control", "test-digest": "3c961396e0068d11", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7031_value_of_literal_and_data_name_85", "test-digest": "be354ca173025193", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-value-of-not-qualified", "test-digest": "ca975541b57c1ef9", "shows": ["qualified"], "how": "read", "reader": "opus"},
+  {"test": "r85-value-of-not-qualified-control", "test-digest": "1d22afeaebc25393", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-value-of-subscripted", "test-digest": "382a81e3862c204c", "shows": ["subscripted"], "how": "read", "reader": "opus"},
+  {"test": "r85-value-of-subscripted-control", "test-digest": "347be377ab9ee363", "shows": [], "how": "read", "reader": "opus"}]}

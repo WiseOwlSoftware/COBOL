@@ -1,8 +1,16 @@
 {"rule-digest": "b815f12a7f6c97e9",
  "parts": [
+  {"id": "several", "text": "the program may have more than one SAME clause", "observable": "yes", "restricts": "no"},
   {"id": "same-area", "text": "a file is in one SAME AREA clause only", "observable": "yes", "restricts": "yes"},
   {"id": "record-area", "text": "a file is in one SAME RECORD AREA clause only", "observable": "yes", "restricts": "yes"},
   {"id": "all", "text": "a SAME RECORD AREA clause that names a file of a SAME AREA clause names all of its files", "observable": "yes", "restricts": "yes"},
   {"id": "additional", "text": "the SAME RECORD AREA clause may name files the SAME AREA clause does not", "observable": "yes", "restricts": "no"},
   {"id": "open", "text": "which files may be open together", "observable": "no", "restricts": "yes", "clause": "§1985:VII.2.13.3 SR3c", "quote": "can be open at any given time"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-VII_2_13_3-3", "test-digest": "c7883b8cc98bc57e", "shows": ["same-area"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VII_2_13_3-3-control", "test-digest": "1159ce21bbf8ecb2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "g85_bf07_05", "test-digest": "6f38404d463bbf4b", "shows": ["several", "additional"], "how": "read", "reader": "opus"},
+  {"test": "r85-file-in-two-same-record-areas", "test-digest": "cae9f845ee47e9a3", "shows": ["record-area"], "how": "read", "reader": "opus"},
+  {"test": "r85-file-in-two-same-record-areas-control", "test-digest": "98bcd8d558213a51", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-same-record-area-omits-a-file", "test-digest": "8c1373d3cbef4db4", "shows": ["all"], "how": "read", "reader": "opus"},
+  {"test": "r85-same-record-area-omits-a-file-control", "test-digest": "fd2ad53c1156f9c6", "shows": ["several", "additional"], "how": "read", "reader": "opus"}]}

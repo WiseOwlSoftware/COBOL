@@ -2,4 +2,9 @@
  "parts": [
   {"id": "one-character", "text": "literal-1 has one character", "observable": "yes", "restricts": "yes"},
   {"id": "nonnumeric", "text": "literal-1 is nonnumeric", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-VII_2_7_3-1", "test-digest": "329497b640baf8ef", "shows": ["one-character"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-VII_2_7_3-1-control", "test-digest": "4794fa92f72ad360", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb5420-padding-symbolic-character", "test-digest": "bd0941363af217a0", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-padding-numeric-literal", "test-digest": "16c71b9324625911", "shows": ["nonnumeric"], "how": "read", "reader": "opus"},
+  {"test": "r85-padding-numeric-literal-control", "test-digest": "f1a9d500bcf71cb3", "shows": [], "how": "read", "reader": "opus"}]}

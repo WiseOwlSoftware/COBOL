@@ -2,4 +2,9 @@
  "parts": [
   {"id": "category", "text": "the key is alphanumeric", "observable": "yes", "restricts": "yes"},
   {"id": "record", "text": "the key is in a record of the file", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-IX_2_7_3-2", "test-digest": "8789e0ba2ff5bb0d", "shows": ["category"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-IX_2_7_3-2-control", "test-digest": "e20e485521f1b4a9", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7032_indexed_access_and_keys_85", "test-digest": "9e188b1ce8175edb", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-record-key-outside-the-record", "test-digest": "04800367e65d8296", "shows": ["record"], "how": "read", "reader": "opus"},
+  {"test": "r85-record-key-outside-the-record-control", "test-digest": "ff5fc24f0641efee", "shows": [], "how": "read", "reader": "opus"}]}

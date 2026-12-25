@@ -1,4 +1,8 @@
 {"rule-digest": "d244eb37d184dc5f",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+  {"id": "first", "text": "the first LINE NUMBER clause of a page footing is absolute", "observable": "yes", "restricts": "yes"},
+  {"id": "later", "text": "a later one may be relative", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "1985-SR-XIII_3_15_3-9", "test-digest": "c372bc5dd13f84e5", "shows": ["first"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XIII_3_15_3-9-control", "test-digest": "f793a5ab9b4311a5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7034_page_advance_and_fit_test_85", "test-digest": "731721f9d6da2e65", "shows": [], "how": "read", "reader": "opus"}]}

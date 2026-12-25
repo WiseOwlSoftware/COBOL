@@ -2,4 +2,9 @@
  "parts": [
   {"id": "space", "text": "a space precedes the statement", "observable": "yes", "restricts": "yes"},
   {"id": "period", "text": "a separator period ends it", "observable": "yes", "restricts": "yes"}],
- "pairs": []}
+ "pairs": [
+  {"test": "1985-SR-XII_2_3-2", "test-digest": "994df883f68aef43", "shows": ["period"], "how": "read", "reader": "opus"},
+  {"test": "1985-SR-XII_2_3-2-control", "test-digest": "ab728390d6b243bc", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb7033_copy_position_85", "test-digest": "c7c7b54ca0005dce", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "r85-copy-without-space-before", "test-digest": "df66e53ffadd95f7", "shows": ["space"], "how": "read", "reader": "opus"},
+  {"test": "r85-copy-without-space-before-control", "test-digest": "9d657f50adce00a5", "shows": [], "how": "read", "reader": "opus"}]}
