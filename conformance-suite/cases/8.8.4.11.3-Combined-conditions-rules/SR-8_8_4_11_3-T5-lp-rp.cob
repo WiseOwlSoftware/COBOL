@@ -1,7 +1,10 @@
       *>--- conformance-case
       *> id: SR-8_8_4_11_3-T5-lp-rp
-      *> rules: [SR-8.8.4.11.3-T5.4, SR-8.8.4.11.3-T5.5]
-      *> flag: {kind: syntax, at: {from: 2023}, why: "Table 5
+      *> rules: [SR-8.8.4.11.3-T5.4, SR-8.8.4.11.3-T5.5,
+      *>    1985-SR-VI.6.3.2.3-T1.4, 1985-SR-VI.6.3.2.3-T1.5,
+      *>    2002-SR-8.8.4.2.3-T6.4, 2002-SR-8.8.4.2.3-T6.5,
+      *>    2014-SR-8.8.4.2.3-T6.4, 2014-SR-8.8.4.2.3-T6.5]
+      *> flag: {kind: syntax, at: {from: 85}, why: "a table
       *>    states which elements may follow one another in a
       *>    condition"}
       *> control: condition_element_pairs_control
