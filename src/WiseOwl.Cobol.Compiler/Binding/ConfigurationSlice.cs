@@ -146,17 +146,13 @@ public sealed class ConfigurationSlice
                 ? CurrencyDefinition.ImpliedDollar : CurrencyDefinition.DefaultDollar);
     }
 
-    /// <summary>The items the SPECIAL-NAMES CURSOR and CRT STATUS clauses name (ISO §2023:12.3.7.3 SR29, SR30), resolved once the
-    /// unit's data items are declared; <see cref="Bound.ScreenSpecialNames.None"/> until then and when neither clause is written. A
-    /// contained program takes its container's (§2023:12.3.4 GR1), which is why the two items are GLOBAL there (SR4).</summary>
-    public Bound.ScreenSpecialNames Screen { get; internal set; } = Bound.ScreenSpecialNames.None;
+    /// <summary>The CURSOR and CRT STATUS clauses that apply to the unit (ISO §2023:12.3.7) and the data items they name: the unit's
+    /// own, or its containing program's, whose one instance a contained program shares (§2023:12.3.4 GR1).</summary>
+    internal ScreenSpecialNameClauses ScreenClauses { get; set; } = new();
 
-    /// <summary>The CURSOR and CRT STATUS clauses this unit's own SPECIAL-NAMES paragraph writes, kept from the paragraph's walk,
-    /// which runs before any data item is declared, until the data-names resolve.</summary>
-    internal Core.CursorClauseContext? CursorClause { get; set; }
-
-    /// <inheritdoc cref="CursorClause"/>
-    internal Core.CrtStatusClauseContext? CrtStatusClause { get; set; }
+    /// <summary>The two items as places of this unit, made once, when its first ACCEPT screen statement binds
+    /// (<c>ScreenStatementBinder</c>); <see cref="Bound.ScreenSpecialNames.None"/> until then and when neither clause is written.</summary>
+    public Bound.ScreenSpecialNames? Screen { get; internal set; }
 
     /// <summary>True when the unit is in WITH DEBUGGING MODE (the X3.23-1985 compile-time debug switch; its own SOURCE-COMPUTER
     /// clause or a containing unit's, §2023:12.3.5.4 GR1). Seeded by <see cref="ConfigurationStep.Produce"/> from the one decision,
@@ -188,7 +184,6 @@ public sealed class ConfigurationSlice
     internal ConfigurationFacts Facts(IReadOnlyList<string> programSpecifierNames) =>
         new(Options, Classification, CollatingSequence, NationalCollating, DecimalPointIsComma, programSpecifierNames)
         {
-            Screen = Screen,
             CurrencyStrings = string.Concat(DeclaredCurrencySigns.OrderBy(static sign => sign.Key).Select(static sign => sign.Value.Text)),
         };
 }
