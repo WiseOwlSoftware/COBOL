@@ -473,7 +473,7 @@ surrogate pair delivered as two), or one of the named keys of section 4.4.
 ### 4.3 `CobolScreen`: the engine
 
 State: the layout (immutable), the attribute settings SET ATTRIBUTE changed (one setting for each entry, absent until the first SET), the
-four callbacks (load, store, consistent, operand). `item` is the index in the layout of the entry the statement names; its fields are those
+five callbacks (load, store, consistent, operand, unchanged). `item` is the index in the layout of the entry the statement names; its fields are those
 of the entry and of its subordinates.
 
 Every statement begins alike. The engine asks the current run unit for its screen (`RunUnit.Screen`, a `RunUnitScreen`): the first screen
@@ -498,15 +498,17 @@ EC-SCREEN-IMP is among its conditions. Each identifier operand is read at most o
 1. Placement as above. The terminal is not in screen mode: return 9002. No participating input field in the statement: return CRT status
    8000, with the placement conditions.
 2. For each participating field of the statement that has character positions: `Load`, which for a field with no source answers the
-   category's fill (§2023:14.9.1.4 GR13); keep the whole device form, fit it to the field's positions and draw it, except that a SECURE
-   input field draws nothing. DISPLAY fits and draws the same way.
+   category's fill (§2023:14.9.1.4 GR13); fit the device form to the field's positions and draw it, except that a SECURE input field
+   draws nothing. DISPLAY fits and draws the same way. For an input field ask `Unchanged(item)` right after its `Load` and keep the
+   answer: what the field transfers when the operator does not change it, which is the whole device form, and for a numeric-edited
+   item the numeric form of its de-edited value (row I4), because edited characters such as `**12.50` are no argument of NUMVAL-C.
 3. Overlap test over the participating input fields.
 4. No keyboard: present and return 9001; nothing is transferred. Otherwise run the `FieldEditor` loop: place the cursor, present,
    `key = terminal.ReadKey()`, apply, sound the bell for a refused key, draw the input fields again in order (the later over the earlier,
    row I1); until the editor answers with a termination. A null key is the end of the input: section 2.14 rows I3 and I7.
 5. For each participating input field in order, `Store(text)`: the field's characters when the operator changed the field (with the
-   positions beyond the end of the line as they were, row U8), else the whole device form kept in step 2, so an untouched field returns
-   its value even when the field showed asterisks. A false answer makes the status 8001 with EC-DATA-INCOMPATIBLE (possible only when
+   positions beyond the end of the line as they were, row U8), else the answer of `Unchanged` kept in step 2, so an untouched field
+   returns its value even when the field showed asterisks. A false answer makes the status 8001 with EC-DATA-INCOMPATIBLE (possible only when
    the input ended, row I3). The fields are transferred after every termination of the editor, the end of the input included.
 6. Present, then the dump. Return `ScreenOutcome(crtStatus, conditions, first, cursorLine, cursorColumn)`; the cursor numbers are 0 when
    the cursor locator is not to be stored (rows U5 and U6).
