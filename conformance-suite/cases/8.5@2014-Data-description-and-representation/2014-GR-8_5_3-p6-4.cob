@@ -1,36 +1,54 @@
       *>--- conformance-case
       *> id: 2014-GR-8_5_3-p6-4
-      *> rules: [2014-GR-8.5.3-p6]
+      *> rules: [2014-GR-8.5.3-p6, 2002-GR-8.5.3-p6]
+      *> flag: {kind: syntax, at: [2002, 2014], why: "The CALL
+      *>    violates its syntax rule on conformance of parameters:
+      *>    argument and formal parameter shall be of the same type"}
+      *> control: same_type_equal_clauses_control
       *> source-format: fixed
-      *> portable: unverified
       *>---
-      *> §2014:8.5.3 p6 (Data description and representation). A
-      *> refusal: the rule forbids line 10 of the program below, and
-      *> WiseOwl refuses it at 2014 with COBOL1688 there; a compiler
-      *> that accepts it fails. Placed from written and run by
-      *> inventory-2014 repair-r2 by scripts/spec/place_witnesses.py
-      *> (kb/Work PB4995).
+      *> §2002:8.5.3 and §2014:8.5.3, equivalent type declarations:
+      *> "Each pair of corresponding elementary items shall have the
+      *> same BLANK WHEN ZERO, JUSTIFIED, PICTURE, SIGN,
+      *> SYNCHRONIZED, and USAGE clauses". The two declarations of T
+      *> differ in the JUSTIFIED clause of one item only, the lengths
+      *> and positions are the same. So X and P are not of the same
+      *> type, and §2002:14.7.1.1 (§2014:14.8.1.1) asks: "If either
+      *> the formal parameter or the corresponding argument is a
+      *> strongly-typed group item, both shall be of the same type."
+      *> The CALL statement applies that rule (§2002:14.8.4.2 SR22,
+      *> §2014:14.9.4.2 SR25).
        IDENTIFICATION DIVISION.
-       PROGRAM-ID. EQ.
-       DATA DIVISION.
-       WORKING-STORAGE SECTION.
-       01 T TYPEDEF STRONG.
-          05 A PIC X(3) JUSTIFIED.
-       01 X TYPE T.
-       PROCEDURE DIVISION.
-       M.
-           CALL "S" AS NESTED USING X
-           STOP RUN.
-       IDENTIFICATION DIVISION.
-       PROGRAM-ID. S.
+       PROGRAM-ID. EQJUS.
        DATA DIVISION.
        WORKING-STORAGE SECTION.
        01 T TYPEDEF STRONG.
           05 A PIC X(3).
+          05 B PIC X(3) JUSTIFIED.
+          05 C PIC 9(2) BLANK WHEN ZERO.
+          05 D PIC S9(3) SIGN LEADING.
+          05 E PIC 9(2) USAGE DISPLAY.
+       01 X TYPE T.
+       PROCEDURE DIVISION.
+       M-P.
+           MOVE "ABC" TO A OF X.
+<<         CALL "EQJUSS" AS NESTED USING X.
+           STOP RUN.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EQJUSS.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 T TYPEDEF STRONG.
+          05 A PIC X(3).
+          05 B PIC X(3).
+          05 C PIC 9(2) BLANK WHEN ZERO.
+          05 D PIC S9(3) SIGN LEADING.
+          05 E PIC 9(2) USAGE DISPLAY.
        LINKAGE SECTION.
        01 P TYPE T.
        PROCEDURE DIVISION USING P.
-           DISPLAY "IN"
+       S-P.
+           DISPLAY A OF P.
            GOBACK.
-       END PROGRAM S.
-       END PROGRAM EQ.
+       END PROGRAM EQJUSS.
+       END PROGRAM EQJUS.
