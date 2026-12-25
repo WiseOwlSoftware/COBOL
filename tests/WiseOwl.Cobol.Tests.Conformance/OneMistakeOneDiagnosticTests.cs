@@ -403,6 +403,57 @@ public sealed class OneMistakeOneDiagnosticTests
             SingleError(source, edition, "COBOL0869");
     }
 
+    /// <summary>A receiving operand refused for its category is bound out of its statement, which goes on without it: the property it names is not then said to be a sending
+    /// operand with no get property method (COBOL0843; §2023:8.4.3.9.3 SR3), which it never was. One statement per place that screens a receiver
+    /// and keeps the rest: each arithmetic statement's resultants, DIVIDE's remainder, INSPECT's counter and the varied identifier of PERFORM.</summary>
+    [Theory]
+    [InlineData("COMPUTE NM OF O = 1 + 1", "COBOL1675")]
+    [InlineData("COMPUTE N NM OF O = 1 + 1", "COBOL1675")]
+    [InlineData("ADD 1 TO NM OF O", "COBOL1675")]
+    [InlineData("ADD 1 2 GIVING NM OF O", "COBOL1675")]
+    [InlineData("SUBTRACT 1 FROM NM OF O", "COBOL1675")]
+    [InlineData("MULTIPLY 2 BY NM OF O", "COBOL1675")]
+    [InlineData("DIVIDE 2 INTO NM OF O", "COBOL1675")]
+    [InlineData("DIVIDE 2 INTO 9 GIVING N REMAINDER NM OF O", "COBOL1675")]
+    [InlineData("INSPECT X TALLYING NM OF O FOR ALL \"A\"", "COBOL0847")]
+    [InlineData("PERFORM VARYING NM OF O FROM 1 BY 1 UNTIL N > 1\n                           CONTINUE\n                       END-PERFORM", "COBOL2120")]
+    public void ARefusedReceiver_IsNotSaidToBeASendingProperty(string statement, string code)
+    {
+        string source = $"""
+                   IDENTIFICATION DIVISION.
+                   CLASS-ID. K INHERITS FROM BASE.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS BASE.
+                   IDENTIFICATION DIVISION.
+                   OBJECT.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  NM PIC X(3) VALUE "ABC" PROPERTY WITH NO GET.
+                   END OBJECT.
+                   END CLASS K.
+                   IDENTIFICATION DIVISION.
+                   PROGRAM-ID. MAINP.
+                   ENVIRONMENT DIVISION.
+                   CONFIGURATION SECTION.
+                   REPOSITORY.
+                       CLASS K
+                       PROPERTY NM.
+                   DATA DIVISION.
+                   WORKING-STORAGE SECTION.
+                   01  O USAGE OBJECT REFERENCE K.
+                   01  N PIC 9(3) VALUE 7.
+                   01  X PIC X(3) VALUE "ABC".
+                   PROCEDURE DIVISION.
+                       {statement}
+                       STOP RUN.
+                   END PROGRAM MAINP.
+            """;
+        foreach (int edition in new[] { 2002, 2014, 2023 })
+            SingleError(source, edition, code);
+    }
+
     /// <summary>§2002:8.4.1.2.2 SR2 refuses the subscript of an item that is no table element. COBOL-2002 admits a subscripted RELATIVE KEY operand,
     /// so the operand is read with the procedure division, and a READ that stores the key is bound after its refusal.</summary>
     [Fact]

@@ -851,6 +851,7 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9743](cobol9743/) | error | A limit of this compiler is passed: {0}. |
 | [COBOL9760](cobol9760/) | warning | The range of a PERFORM statement in a USE BEFORE REPORTING procedure stores into a control data item. |
 | [COBOL9770](cobol9770/) | error | The ASSIGN clause names a feature-name or a switch-name of this implementation where the format has device-name-1 (ISO… |
+| [COBOL9771](cobol9771/) | warning | A method, or an object property, is named through object-class-name-1 OF SUPER, and only another superclass has it. |
 | [COBOL9772](cobol9772/) | error | The GLOBAL clause of a screen description entry is written on an entry that is not a level 1 entry with a screen-name. |
 | [COBOL9773](cobol9773/) | error | A group screen description entry writes a clause that only an elementary entry has. |
 | [COBOL9774](cobol9774/) | error | A screen description entry writes more than one of the choices of its source and destination: the FROM and TO clauses… |

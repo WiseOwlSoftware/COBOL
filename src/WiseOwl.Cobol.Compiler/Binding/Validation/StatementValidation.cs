@@ -1358,6 +1358,7 @@ internal sealed class StatementValidation(DataBinder data)
             : "";
         data.Edition.Error(DiagnosticCatalog.InspectOperandRule, $"INSPECT TALLYING counter '{counter.Item.DisplayName}' shall "
             + $"be an elementary numeric data item ({InspectRuleCitation("SR5", "SR6")}){why}");
+        data.Procedure.WithdrawReceiver(counter);
         return false;
     }
 
