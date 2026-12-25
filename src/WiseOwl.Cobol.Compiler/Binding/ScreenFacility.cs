@@ -105,8 +105,11 @@ internal static class ScreenFacility
 
     /// <summary>The construction switch (docs/rearchitecture/DESIGN-screen-facility.md section 8): whether this compilation builds
     /// the screen module instead of refusing it. This is the one reader of <see cref="EditionContext.ScreenUnderConstruction"/>:
-    /// every report of this funnel says nothing when it is on, and a binder that goes on to bind a screen construct asks here.</summary>
-    internal static bool Constructing(EditionContext edition) => edition.ScreenUnderConstruction;
+    /// every report of this funnel says nothing when it is on, and a binder that goes on to bind a screen construct asks here.
+    /// ANSI X3.23-1985 has no screen handling (<see cref="EditionInfo.HasScreenHandling"/>), so at that edition the answer is no and
+    /// every screen construct is refused as it is with the switch off.</summary>
+    [WiseOwl.Cobol.Runtime.EditionDerived]
+    internal static bool Constructing(EditionContext edition) => edition.ScreenUnderConstruction && edition.Edition.HasScreenHandling;
 
     // ── The data / environment division surface — COBOL1560 ────────────────────────────────────────────────
 

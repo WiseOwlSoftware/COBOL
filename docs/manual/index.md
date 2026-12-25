@@ -24,6 +24,7 @@ answered.
 | look up a language element, its rules and what WiseOwl COBOL does with them | [COBOL-85 language reference](reference/1985/) |
 | understand a diagnostic and fix its cause | [Diagnostics reference](reference/diagnostics/) |
 | understand floating-point items in arithmetic, and get exact results | [Floating-point items](user-guide/floating-point/) |
+| show a screen and read what an operator types into it | [Screens](user-guide/screens/) |
 | know how long an expression may be and how deep statements may nest | [Limits of the compiler](user-guide/limits/) |
 | call a COBOL program from C#, F# or Visual Basic | [.NET interoperability](dotnet-interop/) |
 | call a program or function compiled in another compilation | [Separately compiled units](separately-compiled-units/) |

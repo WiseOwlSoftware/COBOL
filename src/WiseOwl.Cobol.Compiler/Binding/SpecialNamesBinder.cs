@@ -245,23 +245,18 @@ public sealed partial class SpecialNamesBinder
                 // constant AS literal-7, and SR11's symbolic-character bar does not name literal-7/8), and a
                 // symbolic-character operand's VALUE is declared by that clause, wherever it stands in the source.
                 if (entry.currencySignClause() is { } cur) { currencyClauses.Add(cur); continue; }
-                // §2023:12.3.7 CURSOR / CRT STATUS (Annex A.4.2 item 25) — the SCREEN module's environment-division
-                // surface. ⚠ Both clauses are read by a binder, because otherwise
-                // `CRT STATUS IS WS-CRT` would compile clean with ZERO diagnostics: a declined facility that a program
-                // could write and get a clean compile out of is not declined, it is undiagnosed. Refused by name
-                // (COBOL1560), the same posture as the SCREEN SECTION they belong to.
-                // With the construction switch on the funnel says nothing, and the clause is kept for the pass that resolves its
-                // data-name once the unit's data items are declared (ScreenSpecialNameClauses).
+                // §2023:12.3.7 CURSOR / CRT STATUS (Annex A.4.2 item 25): each clause is kept for the pass that resolves its
+                // data-name once the unit's data items are declared (ScreenSpecialNameClauses). At an edition without the
+                // clause its gate is the one report (special-names-cursor-2002, special-names-crt-status-2002;
+                // VersionConformancePass), and nothing is kept.
                 if (entry.cursorClause() is { } curs)
                 {
-                    ScreenFacility.ReportCursorClause(Edition, curs);
-                    if (ScreenFacility.Constructing(Edition)) ScreenSpecialNameClauses.Write(_host, curs, null);
+                    if (!Edition.GateRefuses(Constructs.SpecialNamesCursor2002)) ScreenSpecialNameClauses.Write(_host, curs, null);
                     continue;
                 }
                 if (entry.crtStatusClause() is { } crt)
                 {
-                    ScreenFacility.ReportCrtStatusClause(Edition, crt);
-                    if (ScreenFacility.Constructing(Edition)) ScreenSpecialNameClauses.Write(_host, null, crt);
+                    if (!Edition.GateRefuses(Constructs.SpecialNamesCrtStatus2002)) ScreenSpecialNameClauses.Write(_host, null, crt);
                     continue;
                 }
                 if (entry.implementorSwitchEntry() is { } sw) BindImplementorNameEntry(sw);

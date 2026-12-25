@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9815",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "screen-name-operand",
+      "severity": "error",
+      "title": "The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of one entry of the SCREEN SECTION. Each of these formats prints screen-name-1 as its operand (ISO §2023:14.9.1.2 Format 3, §2023:14.9.11.2 Format 2, §2023:14.9.39.2 Format 6), and a positioning phrase (AT, LINE, COLUMN) is written in the screen formats alone. A screen-name takes no subscript and no reference modifier, and qualification makes it unique (ISO §2023:8.4.2.2).",
+      "rule": "ISO §2023:14.9.1.2; §2023:14.9.11.2; §2023:14.9.39.2; §2023:8.4.2.2",
+      "no1985Rule": "The screen facility (SCREEN SECTION, screen description entries, ACCEPT and DISPLAY of a screen, SET ... ATTRIBUTE, EC-SCREEN) is not in ANSI X3.23-1985, so the 1985 text has no rule of it."
+    }
+  ]
+}

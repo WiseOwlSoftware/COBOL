@@ -769,7 +769,6 @@
     "COBOL1557",
     "COBOL1558",
     "COBOL1559",
-    "COBOL1560",
     "COBOL1561",
     "COBOL1563",
     "COBOL1564",
@@ -897,7 +896,6 @@
     "COBOL1702",
     "COBOL1703",
     "COBOL1704",
-    "COBOL1707",
     "COBOL1716",
     "COBOL1717",
     "COBOL1718",
@@ -1473,7 +1471,15 @@
     "COBOL9792",
     "COBOL9793",
     "COBOL9795",
-    "COBOL9796"
+    "COBOL9796",
+    "COBOL9811",
+    "COBOL9812",
+    "COBOL9813",
+    "COBOL9814",
+    "COBOL9815",
+    "COBOL9816",
+    "COBOL9817",
+    "COBOL9818"
   ],
   "cliOptions": [
     "--backend",

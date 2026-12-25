@@ -211,14 +211,17 @@ internal sealed class ConsoleTerminal : ITerminal
     }
 
     /// <summary>On Windows, make the console's output read control sequences; the mode it had, to give back, or null when
-    /// nothing was changed. A console host that knows no such mode refuses the call, and the mode stays as it was.</summary>
+    /// nothing was changed. A console host that knows no such mode refuses the call: it cannot show a screen, and the
+    /// <see cref="IOException"/> is the statement's CRT status 9002 (row I7 of the design's section 2.14).</summary>
     private static uint? EnableControlSequences()
     {
         if (!OperatingSystem.IsWindows()) return null;
         nint output = Kernel32.GetStdHandle(StandardOutputHandle);
         if (!Kernel32.GetConsoleMode(output, out uint mode)) return null;
         uint wanted = mode | ProcessedOutput | VirtualTerminalProcessing;
-        return wanted != mode && Kernel32.SetConsoleMode(output, wanted) ? mode : null;
+        if (wanted == mode) return null;
+        if (!Kernel32.SetConsoleMode(output, wanted)) throw new IOException("the console host does not read control sequences");
+        return mode;
     }
 
     private static void RestoreConsoleMode(uint? mode)
