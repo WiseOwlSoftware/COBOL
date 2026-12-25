@@ -4,7 +4,6 @@
 *> accept: {from: 2002}
 *> requires: [A.4.14]
 *> source-format: free
-*> portable: unverified
 *>---
 *> ON { |FORMAT |CONTENT |RELATION| }: one or more, once each, in any
 *> order (5.2.6.4); FOR { identifier-2 } ... ; VAL-STATUS, IS and WHEN
