@@ -1,10 +1,10 @@
 {
  "rule-id": "DOC-A.4.2-9",
  "rule-digest": "23e022d74d21",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportDisplayScreen",
- "test-ref": "conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal; conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned; conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-exception",
+ "verdict": "CONFORMS",
+ "code-location": "docs/CONFORMANCE.md#A.4.2; src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ScreenStatementBinder.cs#BindDisplay",
+ "test-ref": "conformance:cases/14.8.10@2002-DISPLAY-STATEMENT/2002-GR-14_8_10_3-14",
  "editions": "2014,2023",
- "notes": "Screen handling is not claimed (docs/conformance/5/A.4.2.md); §2023:A.4.1 admits an optional element's syntax only when claimed. COBOL1707 names screen format 2 (bare, positioned, exception phrases).",
+ "notes": "WiseOwl COBOL claims and provides the screen format of the DISPLAY statement (docs/CONFORMANCE.md, the item of the optional screen module). The program 2002-GR-14_8_10_3-14 shows it through what it prints. retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-exception (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-minimal (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: conformance:wiseowl/cases/14.9.11-DISPLAY/a42-display-screen-positioned (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ScreenFacility.ReportDisplayScreen (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)",
  "enumerates": "none"
 }

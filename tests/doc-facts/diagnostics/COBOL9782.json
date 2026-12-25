@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9782",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "screen-relative-first-item",
+      "severity": "error",
+      "title": "The LINE or COLUMN clause of the first elementary item of a screen record writes PLUS or MINUS. ISO §2023:13.18.35.3 SR13 and §2023:13.18.14.3 SR13: \"Neither the PLUS phrase nor the MINUS phrase shall be specified for the first elementary item in a screen record.\"",
+      "rule": "ISO §2023:13.18.35.3 SR13 / §2023:13.18.14.3 SR13",
+      "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
+    }
+  ]
+}

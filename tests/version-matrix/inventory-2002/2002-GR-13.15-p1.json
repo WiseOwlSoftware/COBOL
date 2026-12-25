@@ -1,8 +1,8 @@
 {
  "rule-id": "2002-GR-13.15-p1",
  "rule-digest": "81aa4e356d37",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection",
- "test-ref": "conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section",
- "notes": "§2002:13.15 p1 describes a screen description entry; §2002:B.3 item 1 makes the screen section processor-dependent and §2002:3.1.5 leaves claiming it to the implementor. WiseOwl does not claim it (docs/conformance 2002-DOC-B.3-1, A.4.2); a42-screen-section is refused at 2002 with COBOL1560. The citing case 2002-GR-13_15-p1 declares requires A.4.2 and is no witness."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenSectionBinder.cs#BindElementary; src/WiseOwl.Cobol.Runtime/Screens/ScreenPlacement.cs#Place; src/WiseOwl.Cobol.Runtime/Screens/CobolScreen.cs#Show",
+ "test-ref": "conformance:cases/13@2002-Data-division/2002-GR-13_15-p1",
+ "notes": "An entry becomes one description of the item: its attributes, behavior, size and position. The runtime places and shows the item from it in both statements. The program 2002-GR-13_15-p1 shows it through what it prints. retired-witness: conformance:wiseowl/cases/9.2.3-CRT-status/a42-screen-section (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSection (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

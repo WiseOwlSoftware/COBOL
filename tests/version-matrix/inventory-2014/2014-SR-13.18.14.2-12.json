@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.14.2-12",
  "rule-digest": "d3b9f5e3034b",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column",
- "notes": "The screen facility is optional at 2014 (§2014:A.4.1 item 7, the COLUMN clause format 2) and not claimed (docs/conformance/14/2014-DOC-A.4.1-7); a42-screen-column is refused at --std 2014 with COBOL1560 naming the clause. The rule constrains identifier-1 of the refused clause."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#PositionOrColorOperand",
+ "test-ref": "conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-12-2; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-12-3; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/2002-SR-13_16_14_2-12-4; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-sr-column-identifier-is-a-group; conformance:cases/13.16.14@2002-COLUMN-CLAUSE/scr-sr-column-identifier-is-a-screen-item",
+ "notes": "The binder accepts an elementary unsigned integer item of the file, working-storage, local-storage or linkage section and refuses any other. The programs 2002-SR-13_16_14_2-12-2, 2002-SR-13_16_14_2-12-3, 2002-SR-13_16_14_2-12-4, scr-sr-column-identifier-is-a-group and scr-sr-column-identifier-is-a-screen-item, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.14-COLUMN/a42-screen-column (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

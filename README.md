@@ -125,6 +125,7 @@ The test populations:
   every gate and CI run (recorded once, from an oracle since retired).
 - `tests/external/`: the GnuCOBOL differential, run once per batch against the pinned GnuCOBOL 3.2 test corpus.
 
+`tests/WiseOwl.Cobol.Tests.TerminalDriver` is the process the Unit tests of the screen facility run in a pseudo-terminal.
 Two more projects in the solution measure rather than test. `tests/WiseOwl.Cobol.ArchOracle` runs the architecture
 review's behavior-neutrality oracle outside xunit: `scripts/arch/capture_oracle.py` captures the C# and the diagnostics
 of every compile the file-driven suites perform (with `--parse`, their token streams and parse-tree shapes, the oracle
@@ -193,8 +194,6 @@ its §2 dispositions every processor-dependent element of Annex A.3, its §5 eve
 §4 the facilities declined whole. Every element those two tables do not claim in full is named below by its Annex
 item, and a documentation audit (`scripts/doc_audits.py`, `scripts/docchecks/register.py`) fails when this list and the tables disagree:
 
-- Screen handling (A.4.2; COBOL1560, COBOL1707) is refused with errors, which is how Annex A.4.1 reads for an
-  optional module whose support is not claimed.
 - The FORMAT and SELECT WHEN clauses (A.4.8) are supported for every record shape but the three that the statement's §5 names, which are
   refused by name.
 - ARITHMETIC IS STANDARD-BINARY (A.3 item 2) is refused (COBOL0806).

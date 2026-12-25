@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.56.2-2",
  "rule-digest": "c3ee54252fa4",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.56-TO/a42-screen-to",
- "notes": "The TO clause belongs to the screen facility (§2014:A.4.1), not claimed and documented so in docs/conformance/4/SCREEN.md; the rule (identifier-1 section and variable-length group) is unreachable: the clause is refused COBOL1560 at 2014."
+ "verdict": "DIVERGES",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#Identifier; src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#ScreenOperandItem",
+ "test-ref": "conformance:cases/13.16.54@2002-TO-clause/scr-sr-to-a-screen-item; conformance:cases/13.18.56-TO/scr-sr-to-a-variable-length-group",
+ "notes": "The TO clause of a screen description entry accepts LINE-COUNTER and PAGE-COUNTER, which belong to a report of the report section, with no diagnostic (kb/Work PB9834). The programs scr-sr-to-a-screen-item and scr-sr-to-a-variable-length-group, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.56-TO/a42-screen-to (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

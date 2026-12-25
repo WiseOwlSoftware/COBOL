@@ -245,13 +245,20 @@ public sealed partial class SpecialNamesBinder
                 // constant AS literal-7, and SR11's symbolic-character bar does not name literal-7/8), and a
                 // symbolic-character operand's VALUE is declared by that clause, wherever it stands in the source.
                 if (entry.currencySignClause() is { } cur) { currencyClauses.Add(cur); continue; }
-                // §2023:12.3.7 CURSOR / CRT STATUS (Annex A.4.2 item 25) — the SCREEN module's environment-division
-                // surface. ⚠ Both clauses are read by a binder, because otherwise
-                // `CRT STATUS IS WS-CRT` would compile clean with ZERO diagnostics: a declined facility that a program
-                // could write and get a clean compile out of is not declined, it is undiagnosed. Refused by name
-                // (COBOL1560), the same posture as the SCREEN SECTION they belong to.
-                if (entry.cursorClause() is { } curs) { ScreenFacility.ReportCursorClause(Edition, curs); continue; }
-                if (entry.crtStatusClause() is { } crt) { ScreenFacility.ReportCrtStatusClause(Edition, crt); continue; }
+                // §2023:12.3.7 CURSOR / CRT STATUS (Annex A.4.2 item 25): each clause is kept for the pass that resolves its
+                // data-name once the unit's data items are declared (ScreenSpecialNameClauses). COBOL-85 has neither
+                // clause and reserves neither CRT nor CURSOR (§2023:8.9 reserves them from 2002), so the parser reads
+                // neither clause there: CURSOR IS is an implementor-name entry and CRT STATUS is no clause (COBOL1970).
+                if (entry.cursorClause() is { } curs)
+                {
+                    ScreenSpecialNameClauses.Write(_host, curs, null);
+                    continue;
+                }
+                if (entry.crtStatusClause() is { } crt)
+                {
+                    ScreenSpecialNameClauses.Write(_host, null, crt);
+                    continue;
+                }
                 if (entry.implementorSwitchEntry() is { } sw) BindImplementorNameEntry(sw);
             }
             foreach (var alpha in alphabetClauses)                        // phase 2 — every locale-name is declared

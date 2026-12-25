@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.56.2-1",
  "rule-digest": "cb87db52d6f4",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.56-TO/a42-screen-to",
- "notes": "The TO clause belongs to the screen facility (§2014:A.4.1), not claimed and documented so in docs/conformance/4/SCREEN.md; the rule (identifier-1 category) is unreachable: the clause is refused COBOL1560 at 2014."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#BindTransfers",
+ "test-ref": "conformance:cases/13.16.54@2002-TO-clause/2002-SR-13_16_54_2-1; conformance:cases/13.16.54@2002-TO-clause/scr-sr-to-a-category-move-does-not-allow",
+ "notes": "The store of the item is bound as a MOVE from it, and a receiving operand that MOVE does not admit is refused. The program 2002-SR-13_16_54_2-1 shows it through what it prints. The program scr-sr-to-a-category-move-does-not-allow, which breaks the rule, is refused. retired-witness: conformance:wiseowl/cases/13.18.56-TO/a42-screen-to (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

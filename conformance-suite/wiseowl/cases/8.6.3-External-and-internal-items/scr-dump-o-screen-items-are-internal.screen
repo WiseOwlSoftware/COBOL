@@ -1,0 +1,22 @@
+=== screen 1: 3 lines, 10 columns, cursor 1,5 shown ===
+MAIN
+
+
+1,1-4: HIGHLIGHT
+=== screen 2: 3 lines, 10 columns, cursor 2,4 shown ===
+MAIN
+SUB
+
+1,1-4: HIGHLIGHT
+=== screen 3: 3 lines, 10 columns, cursor 2,4 shown ===
+MAIN
+SUB
+
+1,1-4: HIGHLIGHT
+2,1-3: UNDERLINE
+=== screen 4: 3 lines, 10 columns, cursor 1,5 shown ===
+MAIN
+SUB
+
+1,1-4: HIGHLIGHT
+2,1-3: UNDERLINE

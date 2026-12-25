@@ -1,0 +1,13 @@
+{
+  "code": "COBOL9783",
+  "entries": [
+    {
+      "source": "catalog",
+      "id": "screen-color-operand",
+      "severity": "error",
+      "title": "The identifier of the FOREGROUND-COLOR or BACKGROUND-COLOR clause is no unsigned integer data item of the file, working-storage, local-storage or linkage section. ISO §2023:13.18.23.3 SR1 and §2023:13.18.4.3 SR1: \"Identifier-1 shall be described in the file, working-storage, local-storage, or linkage section as an unsigned integer data item.\"",
+      "rule": "ISO §2023:13.18.23.3 SR1 / §2023:13.18.4.3 SR1",
+      "no1985Rule": "ANSI X3.23-1985 has no Screen Section (§1985:VI.4.5.2 lists the sections of its Data Division), so there is no 1985 rule to cite; the message names the rule of the edition where the screen description entry begins (COBOL-2002)."
+    }
+  ]
+}

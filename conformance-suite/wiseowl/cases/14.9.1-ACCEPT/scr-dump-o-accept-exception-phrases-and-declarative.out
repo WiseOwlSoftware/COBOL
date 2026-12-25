@@ -1,0 +1,5 @@
+1 CRT=1001 W=EXC D=--- A=  .
+2 CRT=1001 W=--- D=--- A=  .
+3 CRT=0000 W=--- D=DCL A=b .
+4 CRT=0000 W=EXC D=--- A=c .
+5 CRT=0000 W=NOT D=--- A=d .

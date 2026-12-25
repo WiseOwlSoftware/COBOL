@@ -17,6 +17,7 @@
     "2023"
   ],
   "modules": {
+    "A.4.2": "docs/CONFORMANCE.md §5, A.4.2 ACCEPT and DISPLAY screen handling: Claimed",
     "A.4.3": "docs/CONFORMANCE.md §5, A.4.3 Commit and rollback: Claimed",
     "A.4.4": "docs/CONFORMANCE.md §5, A.4.4 Dynamic capacity tables: Claimed",
     "A.4.5": "docs/CONFORMANCE.md §5, A.4.5 DYNAMIC LENGTH elementary items: Claimed",

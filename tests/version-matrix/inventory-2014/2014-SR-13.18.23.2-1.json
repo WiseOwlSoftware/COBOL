@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-13.18.23.2-1",
  "rule-digest": "f3c6835cc87b",
- "verdict": "DOCUMENTED-NON-SUPPORT",
- "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause",
- "test-ref": "conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color",
- "notes": "§2014:13.18.23.2 SR1. The FOREGROUND-COLOR clause belongs to ACCEPT and DISPLAY screen handling (§2014:A.4.1 item 13), not claimed (docs/conformance/14/2014-DOC-A.4.1-13.md); the witness is its refusal at 2014 (COBOL1560)."
+ "verdict": "CONFORMS",
+ "code-location": "src/WiseOwl.Cobol.Compiler/Binding/ScreenSection/ScreenTransferBinder.cs#PositionOrColorOperand",
+ "test-ref": "conformance:cases/13.16.21@2002-FOREGROUND-COLOR-clause/2002-SR-13_16_21_2-1-2; conformance:cases/13.16.21@2002-FOREGROUND-COLOR-clause/2002-SR-13_16_21_2-1-3; conformance:cases/13.16.21@2002-FOREGROUND-COLOR-clause/2002-SR-13_16_21_2-1-4",
+ "notes": "The binder accepts an elementary unsigned integer item of the file, working-storage, local-storage or linkage section and refuses any other. The programs 2002-SR-13_16_21_2-1-2, 2002-SR-13_16_21_2-1-3 and 2002-SR-13_16_21_2-1-4, which break the rule, are refused. retired-witness: conformance:wiseowl/cases/13.18.23-FOREGROUND-COLOR/a42-screen-foreground-color (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportClause (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }

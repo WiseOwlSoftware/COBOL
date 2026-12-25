@@ -1,0 +1,30 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    WiseOwl.Cobol.Tests.TerminalDriver: the process the real-terminal tests of the screen facility run inside a
+    pseudo-terminal (docs/rearchitecture/DESIGN-screen-facility.md section 6.4). It puts the runtime's console terminal
+    in screen mode and draws, reads keys and leaves as its argument says; the test reads what the pseudo-terminal
+    received. NOT a test project: it asserts nothing. The Unit tests reference it so that it is built and stands beside
+    them (Screens/PseudoTerminalTests.cs).
+
+    TFM / LangVersion / Nullable / ImplicitUsings / TreatWarningsAsErrors come from the repository-root
+    Directory.Build.props (imported by tests/Directory.Build.props); nothing here re-declares them.
+  -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>false</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\WiseOwl.Cobol.Runtime\WiseOwl.Cobol.Runtime.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- tests/Directory.Build.props links tests/_shared/**/*.cs into every project under tests/; the driver uses none of it
+         (the WiseOwl.Cobol.ArchOracle precedent). -->
+    <Compile Remove="$(MSBuildThisFileDirectory)../_shared/**/*.cs" />
+    <EmbeddedResource Remove="$(MSBuildThisFileDirectory)../_shared/**/*.json" />
+  </ItemGroup>
+
+</Project>

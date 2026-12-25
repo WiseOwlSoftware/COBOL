@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-8.4.2.14.2-1",
  "rule-digest": "2053110716fb",
- "verdict": "CONFORMS",
+ "verdict": "DIVERGES",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ScreenDataNameShape; src/WiseOwl.Cobol.Compiler/Binding/DataBinder.cs#ReportLinageCounterOutsideProcedure; src/WiseOwl.Cobol.Compiler/Binding/Procedure/ExpressionBinder.cs#LinageFileOf; src/WiseOwl.Cobol.Compiler/Binding/ReferenceResolver.cs#ResolveImplCore; src/WiseOwl.Cobol.Compiler/Binding/ReportSection/ReportSumResolver.cs#ResolveSumAddend",
  "test-ref": "conformance:cases/8.4.3.14-LINAGE-COUNTER/SR-8_4_3_14_3-1; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb489-linage-operand-is-linage-counter; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1431-linage-counter-report-source-bare; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1431-linage-counter-report-source-expression; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1431-linage-counter-report-sum-addend; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb1431-linage-counter-report-present-when; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb9100-open-linage-counter-of-file; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb9100-set-address-of-linage-counter; conformance:cases/8.4.3.14-LINAGE-COUNTER/pb9100-write-linage-counter; conformance:wiseowl/cases/8.4.3.14-LINAGE-COUNTER/pb9100_goback_returning_counter",
- "notes": "§2014:8.4.2.14.2 SR1. A procedure-division reference is accepted: SR-8_4_3_14_3-1; a data-division data-name operand is refused COBOL2024 (pb489) and report-clause operands COBOL2904 (the pb1431 cases)."
+ "notes": "§2014:8.4.2.14.2 SR1. A procedure-division reference is accepted: SR-8_4_3_14_3-1; a data-division data-name operand is refused COBOL2024 (pb489) and report-clause operands COBOL2904 (the pb1431 cases). The FROM, TO and USING clauses of a screen description entry accept LINAGE-COUNTER with no diagnostic (kb/Work PB9834)."
 }
