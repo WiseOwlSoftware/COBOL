@@ -1,0 +1,7 @@
+{"rule-digest": "182ea343cabf6c92",
+ "parts": [
+  {"id": "elementary", "text": "may be specified only for an elementary item", "observable": "yes", "restricts": "yes"},
+  {"id": "unique", "text": "whose name does not require qualification for uniqueness of reference", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1273-property-name-needs-qualification", "test-digest": "b8659353fc084daa", "shows": ["unique"], "how": "read", "reader": "opus"},
+  {"test": "property-on-a-group-item", "test-digest": "4b606da5af1e23f2", "shows": ["elementary"], "how": "read", "reader": "opus"}]}

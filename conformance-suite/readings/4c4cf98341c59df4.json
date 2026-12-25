@@ -1,0 +1,5 @@
+{"rule-digest": "4c4cf98341c59df4",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "pb1280-redefines-constant-record", "test-digest": "236166de04b44e5e", "shows": ["rule"], "how": "read", "reader": "opus"}]}
