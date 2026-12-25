@@ -11,6 +11,7 @@
  "pairs": [
   {"test": "2002-GR-14_8_24_3-1", "test-digest": "a60b031d26456bc6", "shows": ["subscript"], "how": "read", "reader": "opus"},
   {"test": "move_length_once_and_zero_length_sender", "test-digest": "c375e5fd72e951d7", "shows": ["length", "zero-sender"], "how": "read", "reader": "opus"},
+  {"test": "pb394_sending_value_evaluated_once_2014", "test-digest": "1ff2022a44aaffd3", "shows": ["order", "length", "depending", "subscript", "refmod", "function"], "how": "read", "reader": "opus"},
   {"test": "pb5386_move_receiver_identified_at_store", "test-digest": "f1eb1a9059d10be8", "shows": ["order"], "how": "read", "reader": "opus"},
   {"test": "pb5678_move_edited_sender_multi_receiver", "test-digest": "39a2b69a0f608149", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_move_to_zero_length_item", "test-digest": "bf852f136b33832d", "shows": ["zero-receiver", "depending"], "how": "read", "reader": "opus"}]}

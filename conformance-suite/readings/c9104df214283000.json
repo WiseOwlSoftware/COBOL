@@ -7,6 +7,7 @@
   {"id": "object", "text": "identifier-5 of class object is accepted", "observable": "yes", "restricts": "no"},
   {"id": "pointer", "text": "identifier-5 of class pointer is accepted", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "invoke-alphanumeric-for-by-value-formal", "test-digest": "0b8f7acb611d6c08", "shows": ["formal"], "how": "read", "reader": "opus"},
   {"test": "message-tag-invoke-by-value", "test-digest": "2c8a2aabc233fd7a", "shows": ["message-tag"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-alphanumeric", "test-digest": "2f1cafa325560d31", "shows": ["argument"], "how": "read", "reader": "opus"},
   {"test": "pb1051-by-value-argument-alphanumeric-control", "test-digest": "cfde2be48d8f5d34", "shows": ["numeric"], "how": "read", "reader": "opus"},

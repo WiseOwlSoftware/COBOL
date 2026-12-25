@@ -15,6 +15,7 @@
   {"test": "invoke-bit-item-subscript-exponentiation-control", "test-digest": "5dbe06516c57c654", "shows": ["expression"], "how": "read", "reader": "opus"},
   {"test": "invoke-bit-item-subscript-identifier", "test-digest": "d54dd8ad445ea18c", "shows": ["subscripting"], "how": "read", "reader": "opus"},
   {"test": "invoke-bit-item-subscript-identifier-control", "test-digest": "9a7976bf4820cc26", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "invoke-bit-item-subscript-not-positive", "test-digest": "ae58c1d0ec11e0d9", "shows": ["positive-integer"], "how": "read", "reader": "opus"},
   {"test": "invoke-returning-bit-subscript-identifier", "test-digest": "669f44115b038089", "shows": ["subscripting"], "how": "read", "reader": "opus"},
   {"test": "invoke-returning-bit-subscript-identifier-control", "test-digest": "e9693f656cb4241e", "shows": ["literal"], "how": "read", "reader": "opus"},
   {"test": "invoke-returning-bit-unaligned", "test-digest": "03ab8046a4545ffe", "shows": ["aligned"], "how": "read", "reader": "opus"},

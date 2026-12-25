@@ -9,6 +9,7 @@
   {"id": "performed", "text": "after the last statement of the procedure when the declarative was PERFORMed", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_31_3-2", "test-digest": "6d654cb6ecceefe0", "shows": ["raised", "lowest"], "how": "read", "reader": "opus"},
+  {"test": "g2_goback_in_method", "test-digest": "b1530e5b509e7a2d", "shows": ["prop-invoke", "prop-inline"], "how": "read", "reader": "opus"},
   {"test": "pb606_call_not_on_propagated", "test-digest": "df8d45d048d8629f", "shows": ["prop-call"], "how": "read", "reader": "opus"},
   {"test": "pb892_operand_activation_resume", "test-digest": "83b6dc72cff1577e", "shows": ["raised", "prop-function"], "how": "read", "reader": "opus"},
   {"test": "pb892_performed_declarative_resume", "test-digest": "562ad47334c93c50", "shows": ["performed"], "how": "read", "reader": "opus"},

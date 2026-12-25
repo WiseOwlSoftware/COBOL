@@ -302,12 +302,13 @@ ends, so the program opens it to read the result.
 ## Proven by
 
 <!-- generated:proven-by -->
-80 conformance-suite test(s) name a rule of this entry in their header:
+81 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10`
 - `conformance-suite/cases/14.8.23@2002-MERGE-STATEMENT/2002-SR-14_8_23_2-10-control`
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9`
 - `conformance-suite/cases/14.9.23@2014-MERGE-statement/2014-SR-14_9_23_2-9-control`
+- `conformance-suite/cases/14.9.23@2014-MERGE-statement/merge-using-sort-file-second`
 - `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge`
 - `conformance-suite/cases/14.9.24-MERGE/l1c18-merge-file-not-sort-merge-control`
 - `conformance-suite/cases/14.9.24-MERGE/pb1139-merge-file-in-using-and-giving`

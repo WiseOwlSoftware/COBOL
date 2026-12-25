@@ -9,9 +9,16 @@
   {"id": "all-boolean", "text": "ALL literal with a boolean literal is boolean", "observable": "yes", "restricts": "no"},
   {"id": "all-national", "text": "ALL literal with a national literal is national", "observable": "yes", "restricts": "no"},
   {"id": "alphabetic", "text": "HIGH-VALUE, LOW-VALUE, QUOTE and SPACE are alphanumeric for an alphabetic receiver", "observable": "yes", "restricts": "no"},
-  {"id": "zero-numeric", "text": "ZERO is numeric for a numeric and a numeric-edited receiver", "observable": "yes", "restricts": "no"}],
+  {"id": "zero-numeric", "text": "ZERO is numeric for a numeric and a numeric-edited receiver", "observable": "yes", "restricts": "no"},
+  {"id": "archaic", "text": "the MOVE of a figurative constant that is not numeric, other than QUOTE, to a numeric item is an archaic feature, which the compiler can flag", "observable": "yes", "restricts": "no"},
+  {"id": "obsolete", "text": "the MOVE of QUOTE to a numeric item is an obsolete feature, which the compiler can flag", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_24_3-5", "test-digest": "5b3c68737e411fb0", "shows": ["zero-numeric"], "how": "read", "reader": "opus"},
+  {"test": "archaic-2002-move-figurative-numeric", "test-digest": "b38a6ef1b6755f82", "shows": ["archaic"], "how": "read", "reader": "opus"},
+  {"test": "archaic-2002-move-figurative-numeric-control", "test-digest": "55e5ac6d4201ab94", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move_all_symbolic_character", "test-digest": "ac976f495623e90b", "shows": ["all-symbolic"], "how": "read", "reader": "opus"},
   {"test": "move_figurative_constant_categories", "test-digest": "2691c5bbe4f4abe7", "shows": ["high-low-quote", "space", "zero", "all-boolean", "all-national"], "how": "read", "reader": "opus"},
   {"test": "move_low_value_to_numeric_receivers", "test-digest": "a1353bc0fd3e6233", "shows": ["high-low-quote-numeric"], "how": "read", "reader": "opus"},
-  {"test": "pb3468_figurative_constant_receivers", "test-digest": "fe3e892534615fd1", "shows": ["high-low-quote", "space", "zero", "all-alphanumeric", "all-boolean"], "how": "read", "reader": "opus"}]}
+  {"test": "obsolete-2014-move-quote-numeric", "test-digest": "423d04d0d5c7eeac", "shows": ["obsolete"], "how": "read", "reader": "opus"},
+  {"test": "obsolete-2014-move-quote-numeric-control", "test-digest": "01a0c01fa34fa425", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb3468_figurative_constant_receivers", "test-digest": "40b2981e738e8caa", "shows": ["high-low-quote", "space", "zero", "all-alphanumeric", "all-boolean", "alphabetic"], "how": "read", "reader": "opus"}]}

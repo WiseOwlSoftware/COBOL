@@ -20,5 +20,5 @@
   {"test": "pb7491_typed_group_argument_no_match", "test-digest": "9446f0d80328c1a4", "shows": ["not-found", "transfer"], "how": "read", "reader": "opus"},
   {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer"], "how": "read", "reader": "opus"},
   {"test": "pb8351_fatal_condition_in_an_argument", "test-digest": "c92f588611c613b9", "shows": ["condition-in-argument"], "how": "read", "reader": "opus"},
-  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "0bbd182016e26a90", "shows": ["universal"], "how": "read", "reader": "opus"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "b2dd747ea1152f23", "shows": ["universal", "universal-formal"], "how": "read", "reader": "opus"},
   {"test": "w68r_pb1138_method_external_check", "test-digest": "5f9e65a2cc9fb674", "shows": ["external-format", "external-checking"], "how": "read", "reader": "opus"}]}

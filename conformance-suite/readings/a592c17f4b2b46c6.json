@@ -4,4 +4,5 @@
   {"id": "refmod", "text": "shall not be reference-modified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "move-corr-elementary-operand", "test-digest": "360e860bc33e591c", "shows": ["group"], "how": "read", "reader": "opus"},
+  {"test": "move-corr-elementary-sender", "test-digest": "128f41dff03da97a", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "move-corr-reference-modified", "test-digest": "e18330e0195bbac8", "shows": ["refmod"], "how": "read", "reader": "opus"}]}

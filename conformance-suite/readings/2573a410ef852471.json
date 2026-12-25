@@ -5,6 +5,7 @@
   {"id": "figurative", "text": "except when literal-3 is a figurative constant: it is expanded to the size of literal-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-SR-14_8_21_2-6", "test-digest": "52511274f7222ea7", "shows": ["same-size", "figurative"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_22_4-14", "test-digest": "f3d659c353e30b62", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "pb1127_inspect_constant_name_operands", "test-digest": "144cfaa2b1f2d5ee", "shows": ["same-size"], "how": "read", "reader": "opus"},
   {"test": "pb3233_inspect_figurative_pattern_size", "test-digest": "be1f56b35e9f3f94", "shows": ["figurative"], "how": "read", "reader": "opus"},
   {"test": "pb5103_inspect_identifier_sizes_match", "test-digest": "667774e08acd3cd4", "shows": [], "how": "read", "reader": "opus"},

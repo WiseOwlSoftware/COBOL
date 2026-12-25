@@ -13,5 +13,6 @@
  "pairs": [
   {"test": "2002-GR-14_8_29_3-12", "test-digest": "e07318ff21ba4ea5", "shows": ["ignored-invalid", "status", "use", "no-use", "area", "not-invalid"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_29_3-12-2", "test-digest": "34758569cfa3ff7b", "shows": ["ignored-at-end", "status", "into", "not-at-end"], "how": "read", "reader": "opus"},
+  {"test": "g2_read_at_end_transfer", "test-digest": "bfcdc6286184bad4", "shows": ["ignored-at-end", "not-at-end"], "how": "read", "reader": "opus"},
   {"test": "g2_read_record_available", "test-digest": "1ac50deb3e1a29a1", "shows": ["area", "into", "not-at-end", "not-invalid"], "how": "read", "reader": "opus"},
   {"test": "pb338_read_conflict_position", "test-digest": "da01cae45a9d8128", "shows": ["status", "no-use", "position", "area"], "how": "read", "reader": "opus"}]}

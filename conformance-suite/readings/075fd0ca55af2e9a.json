@@ -7,6 +7,7 @@
   {"test": "g2mov19_cd_move_corresponding-ws", "test-digest": "75fbeb175ce4726d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move-corr-elementary-operand", "test-digest": "360e860bc33e591c", "shows": ["group"], "how": "read", "reader": "opus"},
   {"test": "move-corr-elementary-operand-control", "test-digest": "0d23e289bc2f9ad3", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "move-corr-elementary-sender", "test-digest": "128f41dff03da97a", "shows": ["sender"], "how": "read", "reader": "opus"},
   {"test": "move-corr-reference-modified", "test-digest": "e18330e0195bbac8", "shows": ["refmod"], "how": "read", "reader": "opus"},
   {"test": "move-corr-reference-modified-control", "test-digest": "4f444364958df315", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb8115_corresponding_function_identifier", "test-digest": "e3c16251196ab78d", "shows": [], "how": "read", "reader": "opus"}]}

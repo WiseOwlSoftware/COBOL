@@ -5,4 +5,5 @@
   {"id": "literal", "text": "RELEASE FROM literal-1", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-FMT-14_8_30_1", "test-digest": "b9e9615d3f56ef46", "shows": ["literal"], "how": "read", "reader": "opus"},
+  {"test": "pb347_record_name_identity", "test-digest": "a6f503fd9c14be42", "shows": ["plain"], "how": "read", "reader": "opus"},
   {"test": "suite14_release_from_converts", "test-digest": "4fe154ba77d5da3f", "shows": ["identifier"], "how": "read", "reader": "opus"}]}

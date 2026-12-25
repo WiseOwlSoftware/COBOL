@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "2014-SR-14_9_23_2-9", "test-digest": "b0164d7c7467a6ed", "shows": ["file-name-2"], "how": "read", "reader": "opus"},
   {"test": "2014-SR-14_9_23_2-9-control", "test-digest": "5f34d9389339f721", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "merge-using-sort-file-second", "test-digest": "6c0923d97c5353b4", "shows": ["file-name-3"], "how": "read", "reader": "opus"},
   {"test": "pb7033_merge_forms_85", "test-digest": "cbd5a66927f82170", "shows": [], "how": "read", "reader": "opus"}]}

@@ -12,4 +12,6 @@
   {"test": "inspect-national-with-alnum-literal", "test-digest": "c00936b00b18b690", "shows": ["national"], "how": "read", "reader": "opus"},
   {"test": "inspect-national-with-alnum-literal-control", "test-digest": "6a924f336f8255e3", "shows": ["all-national"], "how": "read", "reader": "opus"},
   {"test": "pb5646-inspect-national-group-national-literal", "test-digest": "ae8af0847f803cf3", "shows": ["all-national"], "how": "read", "reader": "opus"},
+  {"test": "pb980-inspect-national-mix", "test-digest": "6a7dd071af18eaaf", "shows": ["national", "operand"], "how": "read", "reader": "opus"},
+  {"test": "pb980-inspect-national-mix-control", "test-digest": "bddd6fae253e0909", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite14_inspect_operands_one_class", "test-digest": "03e1c174a20d5a36", "shows": ["all-national", "all-boolean"], "how": "read", "reader": "opus"}]}

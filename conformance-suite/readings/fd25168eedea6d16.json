@@ -8,7 +8,7 @@
   {"id": "relative-key", "text": "the relative key item gets 1, 2, ... and keeps the number of the last record", "observable": "yes", "restricts": "no"},
   {"id": "terminate", "text": "b) an exception condition of the implicit WRITE without an applicable USE procedure that completes normally: the MERGE statement is terminated", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2mrg-format-arms", "test-digest": "c0fd13fc01b8711e", "shows": ["records"], "how": "read", "reader": "opus"},
+  {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["records"], "how": "read", "reader": "opus"},
   {"test": "merge_continues_after_a_write_that_is_not_successful", "test-digest": "1410ca5eea5916b7", "shows": ["use-write"], "how": "read", "reader": "opus"},
   {"test": "merge_giving_goes_on_after_a_failed_write", "test-digest": "69eb5dda34f9c52b", "shows": ["use-write"], "how": "read", "reader": "opus"},
   {"test": "merge_giving_relative_file_sets_key", "test-digest": "b92a8e0b11373f1a", "shows": ["relative-key"], "how": "read", "reader": "opus"},

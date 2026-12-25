@@ -8,7 +8,7 @@
   {"id": "occurs", "text": "a key shall not be described with, or subordinate to, an OCCURS clause", "observable": "yes", "restricts": "yes"},
   {"id": "minimum", "text": "in a file of variable-length records a key shall lie within the minimum record size", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "g2mrg-format-arms", "test-digest": "c0fd13fc01b8711e", "shows": ["qualified", "one-description"], "how": "read", "reader": "opus"},
+  {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["qualified", "one-description"], "how": "read", "reader": "opus"},
   {"test": "merge-key-beyond-minimum-of-varying-record", "test-digest": "29e1aa417f9d8020", "shows": ["minimum"], "how": "read", "reader": "opus"},
   {"test": "merge-key-group-of-occurs-depending", "test-digest": "d45621e26bb6ca1a", "shows": ["variable"], "how": "read", "reader": "opus"},
   {"test": "merge-key-in-another-record", "test-digest": "d42572706768195c", "shows": ["record"], "how": "read", "reader": "opus"},

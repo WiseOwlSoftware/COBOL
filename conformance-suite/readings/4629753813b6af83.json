@@ -12,4 +12,5 @@
   {"test": "pb1123_returning_item_identification_once", "test-digest": "19a639c8b6ac3ae8", "shows": ["evaluate-first", "transfer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7491_typed_group_argument_by_name", "test-digest": "bf9b546cf4bd0ec6", "shows": ["transfer"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb7811_covariant_override_universal_2002", "test-digest": "f02531ad5ff047e3", "shows": ["transfer"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer", "propagated"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "pb8292_condition_in_an_argument_of_invoke", "test-digest": "afaf0edecf951ed9", "shows": ["condition-in-argument", "transfer", "propagated"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "universal_reference_and_the_rules_of_conformance", "test-digest": "b2dd747ea1152f23", "shows": ["universal"], "how": "read", "reader": "opus"}]}

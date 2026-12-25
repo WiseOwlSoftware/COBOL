@@ -14,6 +14,7 @@
   {"test": "pb337-read-into-not-admissible-control", "test-digest": "05736a16e4425067", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb337_into_receiver_admissible_2014", "test-digest": "134bf97bfcc68f59", "shows": ["one-record", "group", "national"], "how": "read", "reader": "opus"},
   {"test": "pb337_into_receiver_admissible_2023", "test-digest": "a7d3933382dd1a39", "shows": ["one-record", "group", "national"], "how": "read", "reader": "opus"},
+  {"test": "pb345_record_less_fd_area_2023", "test-digest": "b6dd3679cf5ad709", "shows": ["no-record"], "how": "read", "reader": "opus"},
   {"test": "pb5211-read-into-edited-refmod", "test-digest": "f636962581c0f4b2", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "pb5386_read_into_subscript_after_read", "test-digest": "c25cc9d269121beb", "shows": ["alphanumeric"], "how": "read", "reader": "opus"},
   {"test": "read-into-numeric-record-beside-alphanumeric", "test-digest": "89e0b7b18c9cd53d", "shows": ["record-names"], "how": "read", "reader": "opus"},

@@ -5,5 +5,6 @@
  "pairs": [
   {"test": "2002-SR-14_8_24_2-5-legal", "test-digest": "8c91f36f347b9f05", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric", "test-digest": "8bc5882a4f03bca2", "shows": ["numeric"], "how": "read", "reader": "opus"},
+  {"test": "move-space-to-numeric-control", "test-digest": "ebe60d85220427c0", "shows": [], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-edited", "test-digest": "dfb06f1cfb5362dc", "shows": ["numeric-edited"], "how": "read", "reader": "opus"},
   {"test": "move-space-to-numeric-edited-control", "test-digest": "22fd3c66c4482ce0", "shows": [], "how": "read", "reader": "opus"}]}

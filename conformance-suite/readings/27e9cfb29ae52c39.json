@@ -9,5 +9,6 @@
  "pairs": [
   {"test": "2002-GR-14_8_32_3-1-2", "test-digest": "db74717d3cde90e7", "shows": ["next", "at-end", "transfer", "ignored"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-14_8_32_3-3", "test-digest": "479830b754b2fd90", "shows": ["next", "at-end", "ignored", "again"], "how": "read", "reader": "opus"},
+  {"test": "g2mrg-format-arms", "test-digest": "e44b638b440d7554", "shows": ["next", "at-end", "transfer"], "how": "read", "reader": "opus"},
   {"test": "pb5077_from_into_outside_the_record_area", "test-digest": "586da96d0ae56da2", "shows": ["next", "at-end"], "how": "read", "reader": "opus"},
   {"test": "pb722_return_into_unsuccessful", "test-digest": "b636eb4c61aa18cd", "shows": ["at-end"], "how": "read", "reader": "opus"}]}

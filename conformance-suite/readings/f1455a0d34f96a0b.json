@@ -37,6 +37,7 @@
   {"test": "pb336_optional_absent_read_46_2023", "test-digest": "677b423f055fa0ae", "shows": ["absent"], "how": "read", "reader": "opus"},
   {"test": "pb343_read_previous_relative_2023", "test-digest": "53b7f6f192abfb42", "shows": ["relative-open", "relative-start", "relative-next", "relative-previous", "relative-none"], "how": "read", "reader": "opus"},
   {"test": "pb344_read_previous_indexed_2023", "test-digest": "71cd07eaa77c2c0f", "shows": ["indexed-open-next", "indexed-open-previous", "indexed-start-next", "indexed-previous", "indexed-none"], "how": "read", "reader": "opus"},
+  {"test": "pb352_start_sequential_first_last", "test-digest": "e9ca428ff9071b2e", "shows": ["unsuccessful-start", "sequential-start", "sequential-none"], "how": "read", "reader": "opus"},
   {"test": "read-previous-after-open-indexed", "test-digest": "ff03c6910644836b", "shows": ["indexed-open-next", "indexed-open-previous"], "how": "read", "reader": "opus"},
   {"test": "read_next_after_failure_46", "test-digest": "b7bd739afb97261f", "shows": ["unsuccessful-read", "unsuccessful-start"], "how": "read", "reader": "opus"},
   {"test": "read_next_passes_over_suppressed_records", "test-digest": "6862d3b0571d01ca", "shows": ["suppressed", "indexed-start-next", "indexed-start-previous", "indexed-next"], "how": "read", "reader": "opus"},

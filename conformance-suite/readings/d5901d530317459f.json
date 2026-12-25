@@ -18,4 +18,5 @@
   {"id": "no-using", "text": "the USING phrase left out", "observable": "yes", "restricts": "no"},
   {"id": "no-by", "text": "REFERENCE, CONTENT and VALUE without the optional word BY", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["class-name", "identifier-1", "identifier-2", "literal-1", "reference", "omitted", "content-arithmetic", "content-boolean", "content-identifier", "content-literal", "value-arithmetic", "value-identifier", "value-literal", "no-phrase", "returning", "no-using"], "how": "read", "reader": "opus"}]}
+  {"test": "g2inv41-fmt-every-argument-form", "test-digest": "6e409e0fa3451792", "shows": ["class-name", "identifier-1", "identifier-2", "literal-1", "reference", "omitted", "content-arithmetic", "content-boolean", "content-identifier", "content-literal", "value-arithmetic", "value-identifier", "value-literal", "no-phrase", "returning", "no-using"], "how": "read", "reader": "opus"},
+  {"test": "pb695_invoke_by_omitted", "test-digest": "6ea7da05b47de7f7", "shows": ["class-name", "identifier-1", "literal-1", "reference", "content-identifier", "value-identifier", "returning", "no-using", "no-by"], "how": "read", "reader": "opus"}]}

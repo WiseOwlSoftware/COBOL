@@ -11,4 +11,4 @@
   {"id": "end", "text": "END-RECEIVE written", "observable": "yes", "restricts": "no"},
   {"id": "end-omitted", "text": "END-RECEIVE left out", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "FMT-14_9_31_2", "test-digest": "34fdccf25ba82c0a", "shows": ["from", "seconds", "message", "exception", "end"], "how": "read", "reader": "opus"}]}
+  {"test": "FMT-14_9_31_2", "test-digest": "918327fa6555046e", "shows": ["from", "from-omitted", "seconds", "message", "no-continue", "exception", "exception-left-out", "words-omitted", "end", "end-omitted"], "how": "read", "reader": "opus"}]}

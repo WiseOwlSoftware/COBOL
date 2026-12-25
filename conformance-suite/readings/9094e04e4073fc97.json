@@ -2,4 +2,5 @@
  "parts": [
   {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "yes"}],
  "pairs": [
-  {"test": "move-space-to-boolean-item", "test-digest": "f233ed771bf67d37", "shows": ["rule"], "how": "read", "reader": "opus"}]}
+  {"test": "move-space-to-boolean-item", "test-digest": "f233ed771bf67d37", "shows": ["rule"], "how": "read", "reader": "opus"},
+  {"test": "pb3468_figurative_constant_receivers", "test-digest": "40b2981e738e8caa", "shows": [], "how": "read", "reader": "opus"}]}

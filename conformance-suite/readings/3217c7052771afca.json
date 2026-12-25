@@ -8,4 +8,8 @@
  "pairs": [
   {"test": "SR-14_9_29_3-4", "test-digest": "6232d339a055ce88", "shows": ["statement-1"], "how": "read", "reader": "opus"},
   {"test": "l1c23-raise-in-perform-finally", "test-digest": "a6cc2c0daa073b61", "shows": ["finally"], "how": "read", "reader": "opus"},
-  {"test": "l1c23-raise-in-perform-finally-control", "test-digest": "7b597a78a74fd4d2", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "l1c23-raise-in-perform-finally-control", "test-digest": "7b597a78a74fd4d2", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "raise-in-perform-when", "test-digest": "23a6ded1fdd59335", "shows": ["when"], "how": "read", "reader": "opus"},
+  {"test": "raise-in-perform-when-common", "test-digest": "f20c262f4d3953b5", "shows": ["when-common"], "how": "read", "reader": "opus"},
+  {"test": "raise-in-perform-when-other", "test-digest": "a45796fc328d1458", "shows": ["when-other"], "how": "read", "reader": "opus"},
+  {"test": "raise-in-the-when-phrases-control", "test-digest": "a036ff14e823b069", "shows": ["statement-1"], "how": "read", "reader": "opus"}]}
