@@ -107,6 +107,28 @@ public sealed class ScreenModelTests
         Assert.Equal(ScreenAttributes.Bell, Item(scope, "B1").Spec.Attributes);
     }
 
+    /// <summary>A constant-name stands for its literal (§2023:13.10.3 SR2, §2023:13.10.4 GR1, "as if literal-1 … were written where
+    /// constant-name-1 is written"): the model holds the integer of LINE, COLUMN and a color, and the VALUE literal gives the
+    /// implied PICTURE its size (§2023:13.17.3 SR10) and the load its sending operand.</summary>
+    [Fact]
+    public void AConstantName_IsTheIntegerOrTheLiteralItStandsFor()
+    {
+        var scope = Screens(Data + "\n       01 ROW-K CONSTANT AS 5.\n       01 CLR-K CONSTANT AS 3.\n       01 TITLE-K CONSTANT AS \"HELLO\".", """
+               01 S1.
+                 02 K0 LINE 1 COLUMN 1 VALUE "A".
+                 02 K1 LINE ROW-K COLUMN PLUS ROW-K FOREGROUND-COLOR CLR-K VALUE TITLE-K.
+        """);
+        static (ScreenPositionKind, long, int) Of(ScreenOperand o) => (o.Kind, o.Constant, o.Operand);
+        var item = Item(scope, "K1");
+        Assert.Equal((ScreenPositionKind.Absolute, 5, -1), Of(item.Spec.Line));
+        Assert.Equal((ScreenPositionKind.Plus, 5, -1), Of(item.Spec.Column));
+        Assert.Equal((ScreenPositionKind.Absolute, 3, -1), Of(item.Spec.Foreground));
+        Assert.Empty(item.Record.Operands);
+        Assert.Equal(5, item.Spec.Size);
+        Assert.Equal(ScreenFieldCategory.Alphanumeric, item.Spec.Category);
+        Assert.Equal("HELLO", Assert.IsType<BoundStringLiteral>(Assert.IsType<BoundMove>(item.Load!.Steps[0]).Source).Value);
+    }
+
     /// <summary>LINE and COLUMN format 2 (§2023:13.18.35.2, §2023:13.18.14.2): an integer, PLUS or + and MINUS or - before it, or an
     /// identifier, which becomes the next operand of the record in the order written.</summary>
     [Fact]

@@ -190,8 +190,8 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
     }
 
     /// <summary>The operands of the AT phrase, each null when its LINE or COLUMN phrase is not written; no value after a report.
-    /// An identifier is an unsigned integer data item (<paramref name="rule"/>); an integer is unsigned and nonzero
-    /// (§2023:5.5 SR1). Each of LINE and COLUMN is written at most once (§2023:5.2.6.4).</summary>
+    /// An identifier is an unsigned integer data item (<paramref name="rule"/>); an integer, written or named by a constant-name
+    /// (§2023:13.10.3 SR2), is unsigned and nonzero (§2023:5.5 SR1). Each of LINE and COLUMN is written at most once (§2023:5.2.6.4).</summary>
     private (BoundOperand? Line, BoundOperand? Column)? Position(Core.ScreenPositionPhraseContext? phrase, string statement,
         DiagnosticDescriptor descriptor, Rule rule, string identifiers)
     {
@@ -221,17 +221,13 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                 continue;
             }
             BoundOperand? operand;
+            // An integer is unsigned and not zero (§2023:5.5 SR1): IntegerOperandPass asks that of the literal, and the one
+            // reader of an integer constant-name of the constant that stands for it (§2023:13.10.3 SR2).
             if (leg.integerLiteral() is { } integer)
+                operand = new BoundNumericLiteral(integer.Digits());
+            else if (leg.dataReference() is { } constant && ctx.Data.Constants.ConstantOf(constant) is not null)
             {
-                string digits = integer.Digits();
-                if (integer.Sign() is not null || digits.TrimStart('0').Length == 0)
-                {
-                    ctx.Edition.Error(descriptor, $"{statement} … {word} {WrittenSource.Of(integer)}: the integer of the {word} phrase is an "
-                        + "unsigned integer that is not zero ("
-                        + ctx.Edition.Edition.CiteRuleFrom2002("§2002:5.4 SR1", "§2023:5.5 SR1", "§2014:5.5 SR1") + ")");
-                    failed = true;
-                    continue;
-                }
+                if (ctx.Data.IntegerOperands.ConstantIntegerText(constant, constant.cobolWord(), statement) is not { } digits) { failed = true; continue; }
                 operand = new BoundNumericLiteral(digits);
             }
             else

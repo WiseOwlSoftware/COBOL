@@ -57,7 +57,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         List<BoundStatement>? steps = null;
         if (!screenName) (operand, steps) = host.Window.Capture(() => host.Expr.FieldOperand(reference));
         var item = (operand as BoundFieldOperand)?.Place.DescribedItem;
-        bool integer = item is not null && InOneOfTheFourSections(item)
+        bool integer = item is not null && InOneOfTheFourSections(((BoundFieldOperand)operand!).Place.Item)
             && item.Pic is { Category: PicCategory.Numeric, Scale: 0, Signed: false, IsRecovery: false } && steps is not { Count: > 0 };
         if (screenName || operand is BoundFieldOperand && !integer || operand is not (BoundFieldOperand or BoundOperandError or null))
         {
@@ -114,9 +114,9 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         bool written = entry.From is not null || entry.Using is not null || entry.Value is not null;
         BoundOperand? source =
             entry.From is { } from ? from.dataReference() is { } fromReference ? Identifier(entry, fromReference, occurrenceItems, where, "FROM")
-                : from.literal() is { } literal ? FromLiteral(literal, where) : null
+                : from.literal() is { } literal ? FromLiteral(host.Expr.LiteralOperand(literal), literal, where) : null
             : entry.Using is { } usingClause ? Identifier(entry, usingClause.dataReference(), occurrenceItems, where, "USING")
-            : entry.Value is { } value ? value.nonNumericLiteral() is { } quoted ? host.Expr.NonNumericLiteralOperand(quoted) : host.Expr.NumericLiteralOperand(value.GetText())
+            : entry.Value is { } value ? ValueLiteral(value)
             : new BoundFigurative(numeric || entry.Model.Spec.Category is ScreenFieldCategory.Boolean ? 'Z' : 'S');
         if (source is not null and not BoundOperandError)
         {
@@ -221,9 +221,17 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
     }
 
     /// <summary>A literal of the FROM clause; §2023:13.18.25.3 SR5 (from 2014) refuses a zero-length one.</summary>
-    private BoundOperand? FromLiteral(Core.LiteralContext literal, string where)
+    /// <summary>The literal of the VALUE clause: the one written, or the one a constant-name stands for (§2023:13.10.3 SR2,
+    /// §2023:13.10.4 GR1).</summary>
+    private BoundOperand? ValueLiteral(Core.ValueClauseOperandContext value) =>
+        value.nonNumericLiteral() is { } quoted ? host.Expr.NonNumericLiteralOperand(quoted)
+        : ctx.Data.ScreenValueWord(value) is { } word && host.Expr.LiteralAliasOf(word) is { } alias ? host.Expr.AliasOperand(alias)
+        : host.Expr.NumericLiteralOperand(value.GetText());
+
+    /// <summary>The literal-1 of the FROM clause, written or named by a constant-name: from 2014 it is no zero-length literal
+    /// (§2023:13.18.25.3 SR5).</summary>
+    private BoundOperand? FromLiteral(BoundOperand operand, ParserRuleContext literal, string where)
     {
-        var operand = host.Expr.LiteralOperand(literal);
         if (Edition.Edition.ScreenOperandRulesOf2014 && IntrinsicBinder.KnownWidth(operand) == 0)
         {
             using var at = Edition.At(literal);
@@ -250,7 +258,16 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
         if (entry.Dimensions.Count == 0)
         {
             var plain = host.Expr.FieldOperand(reference);
-            return plain is BoundFieldOperand { Place.DescribedItem: { } item } && !OperandItemAdmitted(item, reference, where, clause) ? null : plain;
+            if (plain is BoundFieldOperand { Place: var operandPlace })
+                return OperandItemAdmitted(operandPlace.Item, operandPlace.DescribedItem, reference, where, clause) ? plain : null;
+            // A constant-name or a symbolic-character stands where a literal is written (§2023:13.10.4 GR1): it is the literal-1 of
+            // the FROM clause. TO and USING have no literal: their operand is a data item of the four sections.
+            if (plain is null or BoundOperandError) return plain;
+            if (clause == "FROM" && host.Expr.LiteralAliasOf(reference) is not null) return FromLiteral(plain, reference, where);
+            Edition.Error(DiagnosticCatalog.ScreenOperandItem, $"{where}: the operand '{WrittenSource.Of(reference)}' of the {clause} "
+                + "clause names no data item of those sections; identifier-1 shall be defined in the file, working-storage, "
+                + $"local-storage, or linkage section ({SectionRule(clause)})");
+            return null;
         }
         string tableRule = Rule("§2002:13.16.36.2 SR12", "§2014:13.18.38.2 SR13", "§2023:13.18.38.3 SR13");
         if (WrittenQualifiedName.Of(reference) is not { } written || ctx.Refs.Names.DataItemNamed(written) is not { } named
@@ -272,7 +289,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
                 + $"; the two shall have the same number of dimensions and of occurrences in each ({tableRule})");
             return null;
         }
-        if (!OperandItemAdmitted(named, reference, where, clause)) return null;
+        if (!OperandItemAdmitted(named, named, reference, where, clause)) return null;
         List<Position> subscripts = [];
         foreach (var occurrence in occurrenceItems)
         {
@@ -301,8 +318,9 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
 
     /// <summary>The rules of the item a FROM, TO or USING clause names: it is defined in one of the four sections, and from 2014 it
     /// is no variable-length group (§2023:13.18.25.3 SR4, §2023:13.18.56.3 SR2, §2023:13.18.61.3 SR3). False after the report, so
-    /// that no rule of the transfer is asked of a refused operand.</summary>
-    private bool OperandItemAdmitted(DataItem item, Core.DataReferenceContext reference, string where, string clause)
+    /// that no rule of the transfer is asked of a refused operand. <paramref name="item"/> is the item the identifier names,
+    /// <paramref name="described"/> the item whose description the reference has (null for a reference-modified one).</summary>
+    private bool OperandItemAdmitted(DataItem item, DataItem? described, Core.DataReferenceContext reference, string where, string clause)
     {
         if (!InOneOfTheFourSections(item))
         {
@@ -310,7 +328,7 @@ internal sealed class ScreenTransferBinder(BinderContext ctx, StatementBinder ho
                 + $"clause shall be defined in the file, working-storage, local-storage, or linkage section ({SectionRule(clause)})");
             return false;
         }
-        if (!Edition.Edition.ScreenOperandRulesOf2014 || !item.IsGroup || !DataItem.HasVariableLengthSubordinate(item)) return true;
+        if (!Edition.Edition.ScreenOperandRulesOf2014 || described is not { IsGroup: true } || !DataItem.HasVariableLengthSubordinate(described)) return true;
         Edition.Error(DiagnosticCatalog.ScreenOperandItem, $"{where}: the identifier '{WrittenSource.Of(reference)}' of the {clause} "
             + "clause is a variable-length group ("
             + (clause == "FROM" ? Edition.Edition.CiteRuleFrom2014("§2014:13.18.25.2 SR4", "§2023:13.18.25.3 SR4")

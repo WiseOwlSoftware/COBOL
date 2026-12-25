@@ -875,8 +875,8 @@ Every diagnostic the compiler prints names its code and links its page here. `co
 | [COBOL9795](cobol9795/) | warning | Two items of a screen record whose LINE and COLUMN operands are all integers occupy the same character position, so… |
 | [COBOL9796](cobol9796/) | warning | A numeric screen item has values its field cannot show. |
 | [COBOL9811](cobol9811/) | error | An ACCEPT screen statement names a group whose screen items have FROM or VALUE clauses and none has a TO or USING… |
-| [COBOL9812](cobol9812/) | error | The LINE or COLUMN phrase of an ACCEPT screen statement names an operand that is not an unsigned integer. |
-| [COBOL9813](cobol9813/) | error | The LINE or COLUMN phrase of a DISPLAY screen statement names an operand that is not an unsigned integer. |
+| [COBOL9812](cobol9812/) | error | The LINE or COLUMN phrase of an ACCEPT screen statement names an identifier that is not an unsigned integer data item. |
+| [COBOL9813](cobol9813/) | error | The LINE or COLUMN phrase of a DISPLAY screen statement names an identifier that is not an unsigned integer data item. |
 | [COBOL9814](cobol9814/) | error | A SET statement of the attribute format writes one attribute more than once. |
 | [COBOL9815](cobol9815/) | error | The operand of an ACCEPT screen statement, a DISPLAY screen statement or a SET ATTRIBUTE statement is not the name of… |
 | [COBOL9816](cobol9816/) | error | The data item that the SPECIAL-NAMES CURSOR clause names cannot hold the cursor locator. |
