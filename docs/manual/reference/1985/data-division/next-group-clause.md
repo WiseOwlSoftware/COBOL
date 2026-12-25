@@ -216,7 +216,7 @@ takes the LAST DETAIL value 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985
 ## Proven by
 
 <!-- generated:proven-by -->
-28 conformance-suite test(s) name a rule of this entry in their header:
+30 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-absolute-unpaged`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-absolute-unpaged-control`
@@ -228,6 +228,8 @@ takes the LAST DETAIL value 6 ([§1985:XIII.3.8.4 GR2](../../../../standard/1985
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-next-page-footing-control`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-over-9999-unpaged`
 - `conformance-suite/cases/13.18.37-NEXT-GROUP/c13d-next-group-over-9999-unpaged-control`
+- `conformance-suite/cases/13.18.37-NEXT-GROUP/next-group-absolute-unpaged-in-the-second-group`
+- `conformance-suite/cases/13.18.37-NEXT-GROUP/next-group-absolute-unpaged-in-the-second-group-control`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/g85_bf36_01`
 - `conformance-suite/cases/XIII.3.10@1985-PRESENTATION-RULES-TABLES/pb9540_saved_next_group_not_set_by_final_group_85`
 - `conformance-suite/cases/XIII.3.15@1985-LINE-NUMBER-CLAUSE/pb5252_line_and_next_group_three_digits`

@@ -234,7 +234,7 @@ last digit, and `LEADING-S` carries it on the first.
 ## Proven by
 
 <!-- generated:proven-by -->
-48 conformance-suite test(s) name a rule of this entry in their header:
+49 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.52-SIGN/c13r-sign-alphanumeric-item-flagged`
 - `conformance-suite/cases/13.18.52-SIGN/c13r-sign-binary-item-flagged`

@@ -277,7 +277,7 @@ conditional variable holds one of the values, or a value within one of the range
 ## Proven by
 
 <!-- generated:proven-by -->
-120 conformance-suite test(s) name a rule of this entry in their header:
+129 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws`
 - `conformance-suite/cases/13.16.61@2002-VALUE-CLAUSE/g2-value-sr10-sub-ws-ok`
@@ -345,6 +345,7 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/cond-name-without-value-in-cd-85`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/cond-name-without-value-in-ws-85`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/cond-name-without-value-in-ws-85-control`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/condition-name-below-a-group-with-a-value-85`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/g85_bf08_03`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/g85_f11_01`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/pb5181_value_through_figurative_1985`
@@ -375,7 +376,15 @@ conditional variable holds one of the values, or a value within one of the range
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-thru-nonnumeric-descending-control`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-thru-of-equal-literals`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/r85-value-thru-of-equal-literals-control`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-below-level-01-in-the-file-section-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-below-level-01-in-the-linkage-section-85`
 - `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-clauses-of-the-communication-section-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-clauses-that-comply-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-only-in-condition-names-of-file-and-linkage-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-signed-literal-of-an-unsigned-variable-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-two-levels-below-a-redefines-clause-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-values-are-at-a-data-item-85`
+- `conformance-suite/cases/VI.5.15@1985-VALUE-CLAUSE/value-with-too-many-digits-for-a-data-item-85`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/pb7029-data-description-entry-forms-85`
 - `conformance-suite/cases/X.4.5@1985-EXTERNAL-CLAUSE/r85-value-in-external-entry`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_f02_03`
