@@ -832,7 +832,8 @@ conforming compilers print one signed numeric item as `01E` and `+01.5`.
   and returns from is as much a continuation as one the program displays. The reading's output is a RECORD of one file per test
   (§4), `wiseowl/status-reads/<edition>/<test id>.json`, for each portable test the edition accepts whose program declares a file:
   the digest of its source, declared files and standard input, the reading that made it (a digest of the classifier), its verdict
-  and why. It is recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests) and read by
+  and why. It is recorded with `status_reads.py --edition E --record` on a built tree (it runs the tests without a current
+  entry; `--all` runs every one, for a change of the runtime's I-O) and read by
   `generate.py --check` (`critical_status.check_tree`, as the coverage record is read): a portable test with no current entry, a
   stale one, an entry another reading made, or a verdict of `continues` is refused, so a new test cannot enter a portable suite
   in this shape. `--survey OUT.json`
