@@ -15,6 +15,8 @@
       *> The clause applies to an explicit ROUNDED phrase. The last
       *> COMPUTE has none, so 3.5 is truncated to 3; a clause applied
       *> to every store gives 4.
+      *> The ROUNDED phrase of ADD has no MODE phrase either: 2.5 is
+      *> stored as 2. A clause that reaches COMPUTE alone gives 3.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. DEFRND.
        OPTIONS.
@@ -24,6 +26,7 @@
        01 X PIC 9.
        01 Y PIC 9.
        01 Z PIC 9.
+       01 W PIC 9 VALUE 0.
        01  X-E PIC X.
        01  Y-E PIC X.
        01  Z-E PIC X.
@@ -39,5 +42,8 @@
            DISPLAY Z-E
            COMPUTE X = 3.5
            MOVE X TO X-E
+           DISPLAY X-E
+           ADD 2.5 TO W ROUNDED
+           MOVE W TO X-E
            DISPLAY X-E
            STOP RUN.

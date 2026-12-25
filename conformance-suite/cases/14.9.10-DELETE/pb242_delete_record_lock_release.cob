@@ -85,7 +85,11 @@
       *>      51 (GR6, no RETRY phrase). a) 2. ran first, at the
       *>      beginning -> Q2=00; R still locks 4 -> Q4=51. CLOSE R
       *>      (§2023:9.1.16) -> Q4=00 DDDDDDDDDD: GR6 a) left it present.
-      *>  S5: M READ 2 WITH LOCK, READ 4 WITH LOCK (both kept,
+      *>  S5: P is opened and closed while M holds its locks: CLOSE
+      *>      releases those "associated with the file connector
+      *>      referenced by file-name-1" alone (§2014:14.9.6.3 GR9), so
+      *>      Q2=51 and Q4=51 stay.
+      *>      M READ 2 WITH LOCK, READ 4 WITH LOCK (both kept,
       *>      §2023:12.4.5.9.4 GR7) -> Q2=51, Q4=51. M DELETE 4 -> 00. b)
       *>      frees the deleted record's lock only: the lock on 2
       *>      survives -> Q2=51; Q WRITE 4 -> 00, Q READ 4 -> 00 with
@@ -230,6 +234,8 @@
            DISPLAY "S5 READ2=" M-ST.
            MOVE 4 TO M-KEY. READ M-FILE WITH LOCK.
            DISPLAY "S5 READ4=" M-ST.
+           OPEN I-O P-FILE.
+           CLOSE P-FILE.
            MOVE 2 TO Q-KEY. READ Q-FILE.
            DISPLAY "S5 Q2=" Q-ST.
            MOVE 4 TO Q-KEY. READ Q-FILE.
