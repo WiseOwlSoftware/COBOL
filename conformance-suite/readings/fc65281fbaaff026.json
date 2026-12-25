@@ -15,8 +15,8 @@
  "pairs": [
   {"test": "2002-GR-14_8_27_3-9", "test-digest": "d4e6948a4e2759d8", "shows": ["after-one", "before-one"], "how": "read", "reader": "opus"},
   {"test": "SR-14_9_28_3-5", "test-digest": "6e13f1e94d4de042", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "g2prf21_varying_sequence", "test-digest": "19b435d640b41ced", "shows": ["default", "identify-used", "after-one", "after-several", "before-one", "before-several", "changes-induction", "changes-augment"], "how": "read", "reader": "opus"},
-  {"test": "pb436_varying_after_from_outer", "test-digest": "24eec00c6ace0938", "shows": ["order", "after-several", "before-several"], "how": "read", "reader": "opus"},
+  {"test": "g2prf21_varying_sequence", "test-digest": "d80713fd6c5bc3aa", "shows": ["default", "identify-used", "after-one", "after-several", "before-one", "before-several", "changes-induction", "changes-augment", "changes-initial"], "how": "read", "reader": "opus"},
+  {"test": "pb436_varying_after_from_outer", "test-digest": "688a0feca5cc73f6", "shows": ["order", "after-several", "before-several"], "how": "read", "reader": "opus"},
   {"test": "pb437_varying_operand_windows", "test-digest": "78ad3d3f02f29d98", "shows": ["identify-used"], "how": "read", "reader": "opus"},
   {"test": "pb5386_perform_varying_identified_as_set", "test-digest": "f14cdbb8c72f9ffc", "shows": ["identify-set"], "how": "read", "reader": "opus"},
   {"test": "perform_until_identifies_the_operand_each_time", "test-digest": "5cc24945def8ab57", "shows": ["identify-tested"], "how": "read", "reader": "opus"}]}

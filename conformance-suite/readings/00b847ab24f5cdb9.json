@@ -3,6 +3,7 @@
   {"id": "leave", "text": "EXIT PERFORM goes on after the END-PERFORM of the innermost inline PERFORM", "observable": "yes", "restricts": "no"},
   {"id": "cycle", "text": "EXIT PERFORM CYCLE goes on just before it", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "exit_leaves_when_from_any_nesting", "test-digest": "a17ebca7b7233f2d", "shows": ["leave", "cycle"], "how": "read", "reader": "opus"},
   {"test": "exit_perform_cycle", "test-digest": "4b785ac117e64a04", "shows": ["cycle"], "how": "read", "reader": "opus"},
   {"test": "exit_perform_multilevel", "test-digest": "f6d9ba7fa38bdc63", "shows": ["leave"], "how": "read", "reader": "opus"},
   {"test": "suite14_exit_perform_cycle_after_and_times", "test-digest": "94ef0ff0fa517e16", "shows": ["cycle"], "how": "read", "reader": "opus"}]}

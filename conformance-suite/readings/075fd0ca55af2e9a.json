@@ -4,4 +4,6 @@
   {"id": "refmod", "text": "shall not be reference modified", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "move-corr-elementary-operand", "test-digest": "360e860bc33e591c", "shows": ["group"], "how": "read", "reader": "opus"},
-  {"test": "move-corr-reference-modified", "test-digest": "e18330e0195bbac8", "shows": ["refmod"], "how": "read", "reader": "opus"}]}
+  {"test": "move-corr-reference-modified", "test-digest": "e18330e0195bbac8", "shows": ["refmod"], "how": "read", "reader": "opus"},
+  {"test": "pb390-move-corr-reference-modified", "test-digest": "85fea25aa33ae70f", "shows": ["refmod"], "how": "read", "reader": "opus"},
+  {"test": "pb390-move-corr-reference-modified-control", "test-digest": "b1ca7552a6d817b9", "shows": [], "how": "read", "reader": "opus"}]}

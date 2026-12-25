@@ -3,7 +3,7 @@
 *> rules: [GR-14.9.25.4-7, GR-14.9.25.4-6, GR-8.3.3.6.4-2, GR-8.3.3.6.4-4, SR-14.9.25.3-7,
 *>    2014-GR-14.9.24.3-7, 2014-GR-8.3.1.2.5.3-3, 2014-GR-8.3.1.2.5.3-4,
 *>    2014-SR-14.9.24.2-7]
-*> accept: [2002, 2014]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB3468 - MOVE of a figurative constant to an alphanumeric, alphanumeric-edited, national,

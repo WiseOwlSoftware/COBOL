@@ -5,4 +5,7 @@
   {"id": "all-other", "text": "ALL OTHER: other connectors may read and write", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_8_26_3-20", "test-digest": "af039aa707eb69a1", "shows": ["no-other"], "how": "read", "reader": "opus"},
-  {"test": "GR-14_9_27_4-22", "test-digest": "023d1c12534c0ad5", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-14_8_26_3-22", "test-digest": "b5036954478ee449", "shows": ["no-other", "all-other"], "how": "read", "reader": "opus"},
+  {"test": "2002-GR-9_1_12_8-1", "test-digest": "9d576795d7cfbb49", "shows": ["no-other", "read-only"], "how": "read", "reader": "opus"},
+  {"test": "GR-14_9_27_4-22", "test-digest": "023d1c12534c0ad5", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "open_shared_with_read_only", "test-digest": "1671a1498e6f9560", "shows": ["read-only", "all-other"], "how": "read", "reader": "opus"}]}

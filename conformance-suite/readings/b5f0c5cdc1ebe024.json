@@ -22,9 +22,12 @@
   {"id": "float-overflow", "text": "d) 4. a) a value farther from zero than the floating-point receiver permits: EC-DATA-OVERFLOW exists", "observable": "yes", "restricts": "no"},
   {"id": "float-near-zero", "text": "d) 4. b) a value nearer to zero than the receiver permits is treated as zero", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-GR-14_8_24_3-4-legs", "test-digest": "87e9c5424b5790e6", "shows": ["space-fill", "p-positions", "boolean-value"], "how": "read", "reader": "opus"},
   {"test": "g2mov15_table17_admitted_cells", "test-digest": "ea6e0f3a00e95801", "shows": ["national-conversion", "space-fill", "boolean-value", "integer-sender"], "how": "read", "reader": "opus"},
   {"test": "l1_move_numeric_sign_rules", "test-digest": "329329e780bde7c4", "shows": ["numeric-receiver", "signed-receiver", "unsigned-receiver"], "how": "read", "reader": "opus"},
   {"test": "move_dynamic_length_item_to_itself", "test-digest": "ba7dcd3cf635afa5", "shows": ["same-item"], "how": "read", "reader": "opus"},
+  {"test": "move_more_than_31_characters_to_numeric", "test-digest": "d96a43d58dd7567a", "shows": ["integer-sender", "item-over-31", "literal-over-31", "figurative"], "how": "read", "reader": "opus"},
+  {"test": "pb3468_figurative_constant_receivers", "test-digest": "fe3e892534615fd1", "shows": ["space-fill"], "how": "read", "reader": "opus"},
   {"test": "pb3512_signed_sender_refmod_receiver", "test-digest": "3410348d0fee3cfc", "shows": ["space-fill", "sign-not-moved", "separate-sign", "usage-conversion"], "how": "read", "reader": "opus"},
   {"test": "pb3664_edited_sign_stored_value", "test-digest": "b24cbb1b363a7741", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},
   {"test": "pb4514_deedit_embedded_char1_sign", "test-digest": "e073d3940c363732", "shows": ["numeric-receiver"], "how": "read", "reader": "opus"},

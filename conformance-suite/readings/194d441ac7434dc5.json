@@ -7,4 +7,6 @@
   {"test": "SR-14_9_28_3-11", "test-digest": "2da072ae6a3df6ab", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb433_perform_range_one_declarative_section", "test-digest": "73ffeb6ec58aa97d", "shows": [], "how": "read", "reader": "opus"},
   {"test": "perform-range-across-declarative-sections", "test-digest": "dd6c4037f3e99eb4", "shows": ["two-sections"], "how": "read", "reader": "opus"},
-  {"test": "perform-range-across-declarative-sections-control", "test-digest": "9c0bcc0438b3dd9b", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "perform-range-across-declarative-sections-control", "test-digest": "9c0bcc0438b3dd9b", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "perform-range-from-a-declarative-to-the-main-part", "test-digest": "4d3d376f8eba1555", "shows": ["first-only"], "how": "read", "reader": "opus"},
+  {"test": "perform-range-from-the-main-part-to-a-declarative", "test-digest": "8e70409f91f70b3a", "shows": ["second-only"], "how": "read", "reader": "opus"}]}

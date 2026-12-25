@@ -8,4 +8,4 @@
   {"test": "SR-14_9_33_3-3", "test-digest": "9e1514237a7945dc", "shows": [], "how": "read", "reader": "opus"},
   {"test": "l1c24-resume-at-declarative-paragraph", "test-digest": "8e9667d1f96b887e", "shows": ["program"], "how": "read", "reader": "opus"},
   {"test": "l1c24-resume-at-declarative-paragraph-control", "test-digest": "42b9f11d01dc5721", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "pb4546_resume_next_statement", "test-digest": "b88bc8a8b664dff7", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "pb4546_resume_next_statement", "test-digest": "19d368bc2124bba0", "shows": [], "how": "read", "reader": "opus"}]}

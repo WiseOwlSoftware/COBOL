@@ -6,6 +6,8 @@
   {"id": "float", "text": "floating-point usages, functions and floating-point literals are left out of it", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "ca6_binary_operand_composite", "test-digest": "f6952875d7103a3a", "shows": ["binary"], "how": "read", "reader": "sonnet"},
+  {"test": "l1c19-multiply-composite-giving-counted", "test-digest": "8b39f2ef78c6c9b0", "shows": ["limit"], "how": "read", "reader": "opus"},
+  {"test": "l1c19-multiply-composite-giving-counted-control", "test-digest": "841d8db7309f3b80", "shows": [], "how": "read", "reader": "opus"},
   {"test": "s14-composite-add", "test-digest": "a05d5d187f3766b8", "shows": ["limit"], "how": "read", "reader": "sonnet"},
   {"test": "s14-composite-beside-binary", "test-digest": "697a468e5db9a999", "shows": ["limit-others"], "how": "read", "reader": "sonnet"},
   {"test": "s14-composite-divide", "test-digest": "2b6e3588c555feea", "shows": ["limit"], "how": "read", "reader": "sonnet"},

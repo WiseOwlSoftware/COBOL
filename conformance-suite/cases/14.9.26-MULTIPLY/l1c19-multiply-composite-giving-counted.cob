@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: l1c19-multiply-composite-giving-counted
       *> rules: [SR-14.9.26.3-4, 2014-SR-14.7.6-2, 2014-SR-14.9.25.2-4]
+      *> flag: {kind: syntax, at: {from: 2014}}
+      *> control: l1c19-multiply-composite-giving-counted-control
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> ISO §2023:14.9.26.3 SR4 — MULTIPLY's native composite counts the
       *>   GIVING operand
@@ -40,5 +41,5 @@
        01 R20 PIC 9(20).
        PROCEDURE DIVISION.
            MULTIPLY A BY B GIVING R19
-           MULTIPLY A BY B GIVING R20
+<<         MULTIPLY A BY B GIVING R20
            STOP RUN.

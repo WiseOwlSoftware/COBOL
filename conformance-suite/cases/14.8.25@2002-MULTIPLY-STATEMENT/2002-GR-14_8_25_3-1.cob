@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: 2002-GR-14_8_25_3-1
-      *> rules: [2002-GR-14.8.25.3-1, 2014-GR-14.9.25.3-1]
-      *> accept: [2002, 2014]
+      *> rules: [2002-GR-14.8.25.3-1, 2014-GR-14.9.25.3-1,
+      *>    GR-14.9.26.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2002:14.8.25.3 GR1 (MULTIPLY statement). An output test: the
