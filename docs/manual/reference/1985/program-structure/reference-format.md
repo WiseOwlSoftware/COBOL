@@ -182,7 +182,7 @@ FIRSTSECOND
 ## Proven by
 
 <!-- generated:proven-by -->
-110 conformance-suite test(s) name a rule of this entry in their header:
+122 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.33-Level-number/pb1246-level-number-three-digits`
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_number_two_digits`
@@ -216,12 +216,19 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/1985-SR-IV_7_3_3-p2-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/first-entry-that-starts-in-area-a-85`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/first-entry-that-starts-in-area-a-85-control`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/later-entry-that-starts-in-area-a-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/later-entry-that-starts-in-area-a-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-header-in-area-b-85`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-header-in-area-b-85-control`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-header-on-the-first-line-of-a-division-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-header-on-the-first-line-of-a-section-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-headers-on-lines-of-their-own-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-on-the-first-line-of-a-division-85`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-on-the-first-line-of-a-division-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-on-the-first-line-of-a-section-85`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-on-the-first-line-of-a-section-85-control`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-without-its-period-85`
+- `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/paragraph-name-without-its-period-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-data-section-header-area-b-85`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-data-section-header-area-b-85-control`
 - `conformance-suite/cases/IV.7.3@1985-DIVISION-SECTION-PARAGRAPH-FORMATS/pb5924-division-header-area-b-85`
@@ -239,12 +246,16 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_2-p10`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_2-p4`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_2-p5`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_2-p5-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_2-p9`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_4-p1`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_4-p4`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/1985-SR-IV_7_4-p6`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/declaratives-followed-by-a-section-header-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/entry-without-its-period-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/entry-without-its-period-85-control`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/file-description-entry-without-its-period-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/file-description-entry-without-its-period-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-01-no-space-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-01-no-space-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/level-indicator-in-area-b-85`
@@ -281,6 +292,7 @@ FIRSTSECOND
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-after-go-to-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-before-numeric-paragraph-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-before-paragraph-85`
+- `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-before-paragraph-85-control`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-before-section-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-missing-period-inside-if-85`
 - `conformance-suite/cases/IV.7@1985-REFERENCE-FORMAT/pb6018-statement-continued-in-area-b-85`

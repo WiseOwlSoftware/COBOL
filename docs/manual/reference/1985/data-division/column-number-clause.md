@@ -186,12 +186,13 @@ the first detail prints on line 1 and each later one on the next line.
 ## Proven by
 
 <!-- generated:proven-by -->
-22 conformance-suite test(s) name a rule of this entry in their header:
+23 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.15-Report-group-description/pb1224-report-column-without-line`
 - `conformance-suite/cases/13.15-Report-group-description/pb1224-report-column-without-line-ok`
 - `conformance-suite/cases/13.18.14-COLUMN/c13n2-column-on-group-entry`
 - `conformance-suite/cases/13.18.14-COLUMN/c13n2-column-on-group-entry-ok`
+- `conformance-suite/cases/13.18.14-COLUMN/column-third-item-out-of-order`
 - `conformance-suite/cases/13.18.14-COLUMN/pb1222-column-out-of-order`
 - `conformance-suite/cases/13.18.14-COLUMN/pb1222-column-out-of-order-ok`
 - `conformance-suite/cases/13.18.14-COLUMN/pb1222-column-overlap`
