@@ -143,11 +143,23 @@ level 05, belongs to EMPLOYEE again ([§1985:VI.5.7.1 p1](../../../../standard/1
 ## Proven by
 
 <!-- generated:proven-by -->
-20 conformance-suite test(s) name a rule of this entry in their header:
+32 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.14@2002-DATA-DESCRIPTION-ENTRY/2002-SR-13_14_2-1`
+- `conformance-suite/cases/13.16.31@2002-LEVEL-NUMBER/level-77-after-a-cd-record`
+- `conformance-suite/cases/13.16.31@2002-LEVEL-NUMBER/level-77-after-a-cd-record-ok`
+- `conformance-suite/cases/13.18.33-Level-number/level-50-in-working-storage`
+- `conformance-suite/cases/13.18.33-Level-number/level-50-in-working-storage-ok`
+- `conformance-suite/cases/13.18.33-Level-number/level-77-after-a-sort-record`
+- `conformance-suite/cases/13.18.33-Level-number/level-77-after-a-sort-record-ok`
+- `conformance-suite/cases/13.18.33-Level-number/level-77-in-a-report-group`
+- `conformance-suite/cases/13.18.33-Level-number/level-77-in-a-report-group-ok`
 - `conformance-suite/cases/13.18.33-Level-number/pb1246_level_hierarchy_legal`
+- `conformance-suite/cases/13.18.33-Level-number/pb485-level-50-linkage`
+- `conformance-suite/cases/13.18.33-Level-number/pb485-level-50-linkage-ok`
 - `conformance-suite/cases/8.5.1.3-Levels/level_number_49_of_an_elementary_item`
+- `conformance-suite/cases/8.5.1.3.2-Level-numbers/pb485-level-77-file-section`
+- `conformance-suite/cases/8.5.1.3.2-Level-numbers/pb485-level-77-file-section-ok`
 - `conformance-suite/cases/8.5.1.3.2-Level-numbers/pb485_level_number_legal_forms`
 - `conformance-suite/cases/VI.5.3@1985-DATA-DESCRIPTION-ENTRY/1985-SR-VI_5_3_3-1-control-85`
 - `conformance-suite/cases/VI.5.7@1985-LEVEL-NUMBER/1985-GR-VI_5_7_1-p1`

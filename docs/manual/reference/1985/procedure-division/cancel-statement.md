@@ -157,7 +157,7 @@ COUNTER 1
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+20 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.8.5@2002-CANCEL-STATEMENT/2002-SR-14_8_5_2-1`
 - `conformance-suite/cases/14.9.5-CANCEL/strong14-cancel-identifier-legal`

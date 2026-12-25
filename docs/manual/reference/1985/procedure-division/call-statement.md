@@ -269,9 +269,15 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-37 conformance-suite test(s) name a rule of this entry in their header:
+43 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-1`
+- `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-1-ok`
+- `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-2`
+- `conformance-suite/cases/14.8.4@2002-CALL-STATEMENT/2002-SR-14_8_4_2-2-ok`
 - `conformance-suite/cases/14.9.4-CALL/pb131_gr5_transitivity`
+- `conformance-suite/cases/14.9.4-CALL/pb7985-call-content-function-identifier`
+- `conformance-suite/cases/14.9.4-CALL/pb7985-call-content-function-identifier-ok`
 - `conformance-suite/cases/14.9.4-CALL/pb8220-call-exception-then-overflow`
 - `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-exception`
 - `conformance-suite/cases/14.9.4-CALL/pb8220-call-overflow-then-not-exception`
