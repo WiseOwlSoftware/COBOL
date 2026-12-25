@@ -345,12 +345,40 @@ BODIES 6 A 4 B 4
 ## Proven by
 
 <!-- generated:proven-by -->
-56 conformance-suite test(s) name a rule of this entry in their header:
+92 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-index-noninteger-by-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-noninteger-from-index`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-after-noninteger-from-index-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-by-item`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-by-item-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-by-literal`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-by-literal-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-varying`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-from-index-noninteger-varying-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-by-noninteger-literal`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-by-noninteger-literal-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-from-noninteger-literal`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-from-noninteger-literal-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-noninteger-by`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-noninteger-by-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-noninteger-from`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-noninteger-from-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-by`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-by-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-from`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-index-varying-zero-from-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-times-noninteger-identifier-control`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-varying-alphanumeric-identifier`
+- `conformance-suite/cases/14.8.27@2002-PERFORM-STATEMENT/perform-varying-alphanumeric-identifier-control`
 - `conformance-suite/cases/14.9.17-GO-TO/pb3491_go_to_depending_out_of_perform_range`
 - `conformance-suite/cases/14.9.28-PERFORM/pb432_varying_brace_group`
 - `conformance-suite/cases/14.9.28-PERFORM/pb433_perform_range_one_declarative_section`
 - `conformance-suite/cases/14.9.28-PERFORM/pb440_perform_empty_range_85`
+- `conformance-suite/cases/14.9.28-PERFORM/perform-range-across-declarative-sections`
+- `conformance-suite/cases/14.9.28-PERFORM/perform-range-across-declarative-sections-control`
 - `conformance-suite/cases/14.9.28-PERFORM/perform_operands_numeric_elementary`
 - `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-by-nonnumeric`
 - `conformance-suite/cases/14.9.28-PERFORM/suite14-perform-after-by-zero`
@@ -374,6 +402,14 @@ BODIES 6 A 4 B 4
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/g85_bf17_03`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/pb7030_perform_through_test_forms_85`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-after-variable-changed-in-the-range-85`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-varying-with-after`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-varying-with-after-control`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-end-perform`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-end-perform-control`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-statement`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-inline-without-statement-control`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform`
+- `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/perform-procedure-with-end-perform-control`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-after-with-index-names`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-in-line-without-statement`
 - `conformance-suite/cases/VI.6.21@1985-PERFORM-STATEMENT/r85-perform-into-another-independent-segment`

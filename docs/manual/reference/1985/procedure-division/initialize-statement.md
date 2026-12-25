@@ -166,8 +166,16 @@ not name, so it keeps its zeros.
 ## Proven by
 
 <!-- generated:proven-by -->
-18 conformance-suite test(s) name a rule of this entry in their header:
+28 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/14.8.19@2002-INITIALIZE-STATEMENT/initialize-replacing-noninteger-alnum`
+- `conformance-suite/cases/14.8.19@2002-INITIALIZE-STATEMENT/initialize-replacing-noninteger-alnum-control`
+- `conformance-suite/cases/14.9.20-INITIALIZE/initialize-index-item`
+- `conformance-suite/cases/14.9.20-INITIALIZE/initialize-index-item-control`
+- `conformance-suite/cases/14.9.20-INITIALIZE/initialize-renames-item`
+- `conformance-suite/cases/14.9.20-INITIALIZE/initialize-renames-item-control`
+- `conformance-suite/cases/14.9.20-INITIALIZE/l1-initialize-replacing-category-repeat`
+- `conformance-suite/cases/14.9.20-INITIALIZE/l1-initialize-replacing-category-repeat-control`
 - `conformance-suite/cases/14.9.20-INITIALIZE/pb416_initialize_operand_screens_85`
 - `conformance-suite/cases/14.9.20-INITIALIZE/pb8121_initialize_order`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/1985-FMT-VI_6_17_2`
@@ -175,6 +183,8 @@ not name, so it keeps its zeros.
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/1985-SR-VI_6_17_3-4`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/g85_bf13_04`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/g85_bf13_05`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-group-holding-odo`
+- `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/initialize-group-holding-odo-control`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5180-initialize-replacing-two-categories-85`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb5813_initialize_refmod_alphabetic`
 - `conformance-suite/cases/VI.6.17@1985-INITIALIZE-STATEMENT/pb6230_initialize_receiver_identified_at_store_85`
