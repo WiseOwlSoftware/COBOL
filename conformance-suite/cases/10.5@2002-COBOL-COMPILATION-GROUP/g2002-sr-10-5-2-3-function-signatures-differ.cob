@@ -2,7 +2,8 @@
       *> id: g2002-sr-10-5-2-3-function-signatures-differ
       *> rules: [2002-SR-10.5.2-3, 2014-SR-10.6.2-3, 2014-SR-13.7.2-2,
       *>    SR-10.6.2-3]
-      *> flag: {kind: syntax, at: {from: 2002}}
+      *> flag: {kind: syntax, at: {from: 2002}, conflict: "the
+      *>    prototype and the definition: their signatures differ"}
       *> control: g2002-sr-10-5-2-3-function-signatures-differ-control
       *> source-format: fixed
       *>---
@@ -17,14 +18,14 @@
 <<     FUNCTION-ID. G2FN02 IS PROTOTYPE.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 R PIC X.
+<<     01 R PIC X.
        PROCEDURE DIVISION RETURNING R.
        END FUNCTION G2FN02.
        IDENTIFICATION DIVISION.
-       FUNCTION-ID. G2FN02.
+<<     FUNCTION-ID. G2FN02.
        DATA DIVISION.
        LINKAGE SECTION.
-       01 R PIC X(2).
+<<     01 R PIC X(2).
        PROCEDURE DIVISION RETURNING R.
            MOVE "A" TO R.
            GOBACK.
