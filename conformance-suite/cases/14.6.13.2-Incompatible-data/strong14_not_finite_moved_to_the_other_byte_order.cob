@@ -12,7 +12,10 @@
       *> the same usage and the two byte orders. Infinity moves from L
       *> to R and back without the condition and is still infinity. The
       *> MOVE to another usage raises it, which shows that the check is
-      *> on.
+      *> on. The last MOVE sends H, an item of the other standard
+      *> floating-point usage, and raises it too. Fails if only the
+      *> content of a FLOAT-BINARY-64 item is tested, or if the MOVE
+      *> to the wider usage is taken for one of the same usage.
        >>TURN EC-DATA-NOT-FINITE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14NBO.
@@ -42,5 +45,8 @@
            IF L IS FLOAT-INFINITY DISPLAY "  INFINITY" END-IF
            DISPLAY "TO ANOTHER USAGE"
            MOVE L TO H
+           SET CONTENT OF H TO FLOAT-INFINITY
+           DISPLAY "FROM FLOAT-BINARY-32"
+           MOVE H TO L
            DISPLAY "END"
            STOP RUN.

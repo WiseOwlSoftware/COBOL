@@ -20,8 +20,14 @@
       *> the boolean values '0' and '1'", and 2 is not one of them. For
       *> B: 1, the class condition is false and raises nothing; 2, a
       *> MOVE of B raises the condition; 3, a boolean expression raises
-      *> it. For C none of the three does. The USE procedure resumes at
-      *> the next statement, so no undefined result is used.
+      *> it; 4, a relation condition, which is no class condition,
+      *> raises it. For C none of the four does, and the relation with
+      *> 1101 is true. The USE procedure resumes at the next statement,
+      *> so no undefined result is used.
+      *> BN is a boolean item of usage national. With the content 1Z1,
+      *> where Z is neither 0 nor 1, a MOVE of BN raises the condition;
+      *> with 101 it raises nothing. Fails if the content is tested for
+      *> items of usage display only.
         >>TURN EC-DATA-INCOMPATIBLE CHECKING ON
        IDENTIFICATION DIVISION.
        PROGRAM-ID. S14BCSNT.
@@ -32,6 +38,10 @@
        01  H VALUE "1101".
            05  C PIC 1(4) USAGE DISPLAY.
        01  R PIC 1(4) USAGE DISPLAY.
+       01  GN.
+           05  BN PIC 1(3) USAGE NATIONAL.
+       01  XN REDEFINES GN PIC N(3) USAGE NATIONAL.
+       01  RN PIC 1(3) USAGE NATIONAL.
        PROCEDURE DIVISION.
        DECLARATIVES.
        INC-S SECTION.
@@ -53,6 +63,12 @@
            MOVE B TO R
            DISPLAY "EXPRESSION"
            COMPUTE R = B-NOT B
+           DISPLAY "RELATION"
+           IF B = B"1101"
+               DISPLAY "   EQUAL"
+           ELSE
+               DISPLAY "   NOT EQUAL"
+           END-IF
            DISPLAY "NEXT"
            DISPLAY "1101"
            DISPLAY "CLASS CONDITION"
@@ -65,5 +81,18 @@
            MOVE C TO R
            DISPLAY "EXPRESSION"
            COMPUTE R = B-NOT C
+           DISPLAY "RELATION"
+           IF C = B"1101"
+               DISPLAY "   EQUAL"
+           ELSE
+               DISPLAY "   NOT EQUAL"
+           END-IF
+           DISPLAY "NEXT"
+           DISPLAY "NATIONAL 1Z1"
+           MOVE N"1Z1" TO XN
+           MOVE BN TO RN
+           DISPLAY "NATIONAL 101"
+           MOVE N"101" TO XN
+           MOVE BN TO RN
            DISPLAY "NEXT"
            STOP RUN.
