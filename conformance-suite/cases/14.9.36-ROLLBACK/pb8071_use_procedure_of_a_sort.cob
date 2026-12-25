@@ -10,7 +10,8 @@
 *> sets EC-FLOW-ROLLBACK or EC-FLOW-COMMIT to exist; §2023:9.1.18.7: "in a procedure or runtime element that is invoked while a merge
 *> or a file sort is active". §2023:12.4.6.3.4 GR4: a runtime element with an APPLY COMMIT clause invoked there raises EC-FLOW-APPLY-COMMIT.
 *> The USE procedure of the missing USING file is invoked by the SORT's (MERGE's) own implicit OPEN, so the statement is
-*> active. W stays 2: nothing was rolled back. The CALL is refused before Q runs.
+*> active. W stays 2: nothing was rolled back. The CALL is refused before Q runs. The USE procedure ends with a RESUME statement,
+*> which leaves the SORT (MERGE): what happens after a critical I-O status is thus the program's to say.
 >>TURN EC-FLOW CHECKING ON
 IDENTIFICATION DIVISION.
 PROGRAM-ID. FXC08A.
@@ -49,6 +50,7 @@ P1.
       WHEN 4 MOVE 5 TO STEP ROLLBACK
       WHEN OTHER CONTINUE
     END-EVALUATE.
+    RESUME AT NEXT STATEMENT.
 D2 SECTION.
     USE AFTER EXCEPTION CONDITION EC-FLOW.
 P2.
