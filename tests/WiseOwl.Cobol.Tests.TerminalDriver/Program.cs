@@ -70,6 +70,8 @@ internal static class Program
         screen.CursorColumn = 1;
         terminal.Present(screen);
         Console.Out.WriteLine("IN SCREEN MODE");
+        Console.Out.Write("\u65E5\u672C");   // a device DISPLAY of wide characters, in two writes
+        Console.Out.WriteLine("\u8A9EX");
         terminal.LeaveScreenMode();
         Console.Out.WriteLine("AFTER THE SCREEN");
     }

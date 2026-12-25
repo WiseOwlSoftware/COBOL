@@ -457,7 +457,8 @@ of line, clear to end of screen, clear all, BLANK SCREEN (set the default colors
 resize, and the screen as text (`ToText`: the lines without trailing spaces, for the dump setting and the tests). A color of -1 in a put
 is the screen's default color (row I5). Every operation keeps to the grid, so a placement made for a larger terminal is clipped (row
 U10). It records which cells changed since it was last presented, one column range for each line; a new screen, a resized one and one
-that scrolled are changed in every cell.
+that scrolled are changed in every cell. It also records where a run begins (`BeginsRun`): what one put or one clearing wrote is a run,
+the unit a device lays out when a character is wider or narrower than a cell (section 5.6). The runs are no part of the record of changes.
 
 It exists for four reasons: rules are applied to it with no device present (a service, a test); the device layer writes only differences;
 a resize or a return from another program's output is repaired by presenting it again; and a test reads it directly. One `VirtualScreen`
@@ -689,9 +690,18 @@ so the runtime carries a generated range table from the Unicode Character Databa
 East_Asian_Width W or F. No cell: General_Category Mn, Me or Cf, except U+00AD SOFT HYPHEN, and the conjoining Hangul medial vowels and
 final consonants (U+1160 to U+11FF, U+D7B0 to U+D7FF). One cell: every other code point; a surrogate pair's cells count at its first
 character position.
-The writer draws a field cell by cell: a wide character takes two cells and is followed by no padding, a zero-width character takes none,
-and the field is cut or padded with spaces to its column count. Fields after it are unaffected because each is positioned absolutely. The
-editor moves the cursor by character positions and the writer converts a position to a cell.
+The writer lays out each run of the virtual screen by itself (`VirtualScreen.BeginsRun`; a statement puts each field with one put, so a
+field is a run): the run begins at its own column and takes exactly its count of cells. Inside it a wide character takes two cells, and
+what follows it stands one cell to the right until a space of the run is left out; a zero-width character takes none, and what follows it
+stands one cell to the left until a space is added; a character that does not fit at the end of the run is cut, with everything after it,
+and the run is padded with spaces to its column count. So a field of four columns that holds two wide characters and two spaces shows both
+characters, and one that holds four wide characters shows two. Fields after it are unaffected, whatever their rendition, because each is
+positioned absolutely. A line that holds such a character is drawn whole when a cell of it, or where its runs begin, changes. The editor
+moves the cursor by character positions and the writer converts a position to a cell of its run.
+
+A device DISPLAY in screen mode (section 5.4) has no field: what it writes on a line, for as long as nothing else moves the cursor, is one
+run that takes as many positions as its characters take cells, so its text is shown whole and the cursor stands after it. A combining
+character of such a text has a position of its own, so the cursor stands one cell further right for each.
 
 ### 5.7 Trimming and Native AOT
 

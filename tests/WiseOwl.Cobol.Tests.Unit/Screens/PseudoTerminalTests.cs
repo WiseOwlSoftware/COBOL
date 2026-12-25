@@ -85,7 +85,12 @@ public sealed class PseudoTerminalTests
                 // writes the line as text, so its rendering cannot show whether Z stands at column 6 (VtWriterTests shows the rule).
                 // Row I13: a device DISPLAY in screen mode writes at the screen's cursor.
                 Assert.Equal("IN SCREEN MODE", s.Line(11));
-                Assert.Equal("AFTER THE SCREEN", s.Line(12));
+                // The text of a device DISPLAY is shown whole: each of its three wide characters has two cells, and X follows them.
+                Assert.Equal("\u65E5", s[12, 1].Text);
+                Assert.Equal("\u672C", s[12, 3].Text);
+                Assert.Equal("\u8A9E", s[12, 5].Text);
+                AssertRun(s, 12, 7, "X", ScreenAttributes.None);
+                Assert.Equal("AFTER THE SCREEN", s.Line(13));
                 Assert.True(s.CursorVisible);
                 Assert.False(s.AskedCursorPosition);
                 return 0;
