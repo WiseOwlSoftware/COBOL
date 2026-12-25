@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb513_type_entry_composition
-*> rules: [SR-13.16.3-14, 2014-SR-13.16.2-14]
-*> accept: [2002, 2014]
+*> rules: [SR-13.16.3-14, 2014-SR-13.16.2-14, 2002-SR-13.14.2-13]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
       *> kb/Work PB513 - the SR14-PERMITTED co-clauses of a TYPE entry, and the description that governs.

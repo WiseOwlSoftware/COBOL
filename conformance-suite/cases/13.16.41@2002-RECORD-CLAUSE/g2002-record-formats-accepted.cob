@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: g2002-record-formats-accepted
       *> rules: [2002-FMT-13.16.41.1, 2014-FMT-13.18.43.1,
-      *>    FMT-13.18.43.2]
+      *>    FMT-13.18.43.2, 2002-FMT-13.3.5.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

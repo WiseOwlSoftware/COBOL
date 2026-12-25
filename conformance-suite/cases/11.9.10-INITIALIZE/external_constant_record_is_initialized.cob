@@ -1,6 +1,6 @@
 *>--- conformance-case
 *> id: external_constant_record_is_initialized
-*> rules: [GR-11.9.10.4-7]
+*> rules: [GR-11.9.10.4-7, SR-13.16.3-14, SR-13.16.3-13]
 *> accept: {from: 2023}
 *> source-format: free
 *>---

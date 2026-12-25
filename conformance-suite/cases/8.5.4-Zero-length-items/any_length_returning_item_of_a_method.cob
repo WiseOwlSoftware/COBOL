@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: any_length_returning_item_of_a_method
-      *> rules: [2002-GR-8.5.4-3, 2014-GR-8.5.4-3, GR-8.5.4-3]
+      *> rules: [2002-GR-8.5.4-3, 2014-GR-8.5.4-3, GR-8.5.4-3,
+      *>    2002-SR-13.16.2.2-2]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

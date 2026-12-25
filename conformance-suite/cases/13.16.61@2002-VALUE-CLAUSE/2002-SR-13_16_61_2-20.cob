@@ -3,11 +3,10 @@
       *> rules: [2002-SR-13.16.61.2-20, 2014-GR-13.16.3-4,
       *>    2014-SR-13.18.63.2-7, 2014-SR-13.18.63.2-23,
       *>    2014-SR-13.18.63.2-30, 2014-SR-13.18.63.2-32,
-      *>    2014-SR-13.18.63.2-31]
-      *> accept: [2002, 2014]
+      *>    2014-SR-13.18.63.2-31, 2002-GR-13.14.3-4, GR-13.16.4-4]
+      *> accept: {from: 2002}
       *> requires: [A.4.14]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2002:13.16.61.2 SR20 (VALUE clause). An output test: the
       *> program must translate and run at 2002 and DISPLAY exactly the

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: g2-format-any-order-data-omitted
       *> rules: [2002-FMT-13.16.22.1, 2014-FMT-13.4.4.1,
-      *>    2014-FMT-13.18.24.1, FMT-13.18.24.2]
+      *>    2014-FMT-13.18.24.1, FMT-13.18.24.2, 2002-FMT-13.3.4.1,
+      *>    FMT-13.4.5.2]
       *> accept: {from: 2002}
       *> requires: [A.4.8]
       *> source-format: fixed
