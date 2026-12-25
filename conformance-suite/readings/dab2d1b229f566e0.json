@@ -5,5 +5,7 @@
   {"id": "exponent", "text": "the exponent +9 to +9999 and +9(n)", "observable": "yes", "restricts": "no"},
   {"id": "significand", "text": "no floating insertion and no suppression in the significand, no other exponent", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "pb490_simple_insertion_strings_2023", "test-digest": "8ab3467a891738cb", "shows": ["fixed"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["float"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "picture_category_of_each_character_string", "test-digest": "8b20fb3283b53cac", "shows": ["fixed"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "suite14_picture_floating_exponent_forms", "test-digest": "0bd3f7ab3f816185", "shows": ["float", "exponent"], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -4,4 +4,6 @@
   {"id": "nonzero", "text": "b) every position Z, value not zero: as a)", "observable": "yes", "restricts": "no"},
   {"id": "zero", "text": "b) every position Z, value zero: spaces", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "2002-GR-13_16_38_4-15", "test-digest": "b1b76ffe18679abe", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_38_3-17", "test-digest": "984edebc145fe875", "shows": ["partial", "nonzero", "zero"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "2002-GR-13_16_38_4-15", "test-digest": "b1b76ffe18679abe", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "locale_picture_symbols_and_their_order", "test-digest": "ef11e202b824deee", "shows": ["partial", "nonzero", "zero"], "how": "read", "reader": "claude-sonnet-5-6"}]}

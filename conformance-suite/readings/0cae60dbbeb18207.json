@@ -1,0 +1,6 @@
+{"rule-digest": "0cae60dbbeb18207",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is processor-dependent; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "close_for_removal", "test-digest": "b85c06761fb1a909", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1515_io_warning_07_raises_ec", "test-digest": "be0f08a370406a70", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "29de645d396ee2fd",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-varying", "test-digest": "9d1b4ebcb0ebbcda", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7235-default-dynamic-capacity-occurrence", "test-digest": "58ecd86fd079669e", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

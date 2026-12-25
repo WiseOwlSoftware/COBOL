@@ -1,0 +1,6 @@
+{"rule-digest": "d964e1f3a2a05df2",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb3338_apply_commit_external_two_elements", "test-digest": "72e59c5cf6cbb03e", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb3338_apply_commit_rollback", "test-digest": "f648e043da775aed", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

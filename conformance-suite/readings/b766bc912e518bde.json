@@ -7,4 +7,5 @@
  "pairs": [
   {"test": "2002-GR-13_16_31_3-3", "test-digest": "6b1425949d77e613", "shows": ["fd"], "how": "read", "reader": "opus"},
   {"test": "g85_bf10_02", "test-digest": "2e9dbd3a8586b5ff", "shows": ["sd"], "how": "read", "reader": "sonnet"},
-  {"test": "l1c27_report_group_level1_extent", "test-digest": "96ffb042a06ad73a", "shows": ["rd"], "how": "read", "reader": "sonnet"}]}
+  {"test": "l1c27_report_group_level1_extent", "test-digest": "96ffb042a06ad73a", "shows": ["rd"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_records_of_a_communication_entry", "test-digest": "c27f3854951ff40b", "shows": ["cd"], "how": "read", "reader": "sonnet"}]}

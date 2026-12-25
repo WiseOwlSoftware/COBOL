@@ -41,6 +41,10 @@ public sealed class ReportModel
     /// printed without a file and line.</summary>
     public WiseOwl.Cobol.Editions.DiagnosticCursor At { get; init; }
 
+    /// <summary>Whether a second report description entry of this element writes this report-name and was refused (COBOL4250): the
+    /// report-name identifies neither entry, so a statement that names the report is not judged by the clauses of this one.</summary>
+    public bool DescribedTwice { get; set; }
+
     /// <summary>The report file whose FD names this report in a REPORT(S) clause (ISO §2023:13.18.46), resolved
     /// post-build; a report named by NO file description entry is a bind error.</summary>
     public FileModel? File { get; set; }
@@ -58,14 +62,19 @@ public sealed class ReportModel
     // The §2023:13.18.39.4 GR2 page regions (GR3 defaults applied by the binder; meaningful only when Paged).
     public int PageLimit { get; set; }
 
+    /// <summary>Whether an integer of the PAGE clause was refused and reported: one that is not a value the clause admits, or integers that are not
+    /// in the ascending order §2023:13.18.39.3 SR6 asks. The page regions are then not known, so no line of a report group is judged by
+    /// them: a group told that it does not fit the page would be judged by the very integer that is refused.</summary>
+    public bool PageRefused { get; set; }
+
     /// <summary>⛔ THE ONE VERTICAL OPERAND LIMIT — "the page limit, or 9999 if the report is not divided into
     /// pages". The standard writes that sentence for the LINE clause (§2023:13.18.35.3 SR3) and again for the NEXT
     /// GROUP clause (§2023:13.18.37.3 SR1); both screens read it here, with <see cref="VerticalLimitWords"/> naming it
     /// in their diagnostics.</summary>
-    public int VerticalLimit => Paged ? PageLimit : 9999;
+    public int VerticalLimit => Paged && !PageRefused ? PageLimit : 9999;
 
     /// <summary>What <see cref="VerticalLimit"/> is, in a diagnostic's words.</summary>
-    public string VerticalLimitWords => Paged ? $"the page limit {PageLimit}"
+    public string VerticalLimitWords => PageRefused ? "9999, the largest page limit" : Paged ? $"the page limit {PageLimit}"
         : "9999, the limit for a report that is not divided into pages";
     public int Heading { get; set; }
     public int FirstDetail { get; set; }

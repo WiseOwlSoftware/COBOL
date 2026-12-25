@@ -1,0 +1,11 @@
+{"rule-digest": "35d2f76e0665dfb6",
+ "parts": [
+  {"id": "lit-sig", "text": "syntax accepted: a significand longer than 31 digits in a floating-point literal", "observable": "yes", "restricts": "no"},
+  {"id": "lit-exp", "text": "syntax accepted: an exponent longer than 3 digits in a floating-point literal", "observable": "yes", "restricts": "no"},
+  {"id": "pic-sig", "text": "syntax accepted: a significand longer than 31 digits in a floating-point numeric-edited PICTURE", "observable": "yes", "restricts": "no"},
+  {"id": "pic-exp", "text": "syntax accepted: an exponent longer than 3 digits in that PICTURE", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb4975_float_edited_wide_significand_quotient", "test-digest": "b7d74f42746b9bf8", "shows": ["lit-sig", "pic-sig"], "how": "read", "reader": "sonnet"},
+  {"test": "pb5613-floating-literal-wide-limits-2014", "test-digest": "39bfe7aecf516164", "shows": ["lit-sig", "lit-exp"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7712_rounded_past_the_sdidi", "test-digest": "9f2fa2cdfe3fdb2c", "shows": ["lit-sig", "lit-exp", "pic-exp"], "how": "read", "reader": "sonnet"},
+  {"test": "pb99_floating_literal_extremes", "test-digest": "5d9435cbe5787014", "shows": ["lit-sig", "lit-exp", "pic-sig", "pic-exp"], "how": "read", "reader": "sonnet"}]}

@@ -27,8 +27,9 @@
       *>  V-READ  - 10 for the second READ hides the rest of the file.
       *>  V-SORT, V-MERGE - the USING file's READ is that READ: the
       *>            declarative runs with 30, not a silent short file.
-      *>            The statement ends there, so the program closes the
-      *>            file.
+      *>            The statement ends there. A SORT closes the file
+      *>            (§2023:14.9.40.4 GR9 a); after a MERGE the program
+      *>            does.
       *>  V-EXT   - 00 appends after bytes that no READ passes.
       *>  F-EXT   - 00 appends after the fraction: each later record
       *>            is read shifted.
@@ -109,7 +110,6 @@
            MOVE "V-SORT" TO LEG
            SORT SW ON ASCENDING KEY SW-KEY
                USING VAR GIVING OUTF
-           CLOSE VAR
            MOVE "V-MERGE" TO LEG
            MERGE SW ON ASCENDING KEY SW-KEY
                USING VAR GOOD GIVING OUTF

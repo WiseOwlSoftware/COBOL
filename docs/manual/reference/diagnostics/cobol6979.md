@@ -42,14 +42,14 @@ To fix the COBOL-85 case, turn the saved value into an occurrence number first, 
 to the index data item, then SET an integer data item to that index-name: the integer receives the occurrence number
 ([§1985:VI.6.23.4 GR3](../../../standard/1985/section-vi-6/#vi-6-23-4-gr3) c). COBOL-2002 adds intrinsic function
 arguments to the list ([§2002:13.16.58.2 SR9](../../../standard/2002/clause-13-16-58/#13-16-58-2-sr9)), but the
-function's own rules still apply there: MAX takes arguments of one class, so `FUNCTION MAX (SAVED-POSITION 2)`, an
-index and a number, is still refused at `--std 2002`.
+function's own rules still apply: MAX takes arguments of one class, so `FUNCTION MAX (SAVED-POSITION 2)`, an index and
+a number, is refused in every edition, with [COBOL1627](../cobol1627/).
 <!-- /hand:cause -->
 
 ## Example
 
 <!-- hand:example -->
-This program passes an index data item to the MAX function:
+This program passes two index data items to the ORD-MAX function, which returns the position of its largest argument:
 
 ```cobol edition=85 format=fixed expect=COBOL6979
        IDENTIFICATION DIVISION.
@@ -59,18 +59,22 @@ This program passes an index data item to the MAX function:
        01  PRICE-TABLE     VALUE "102030".
            05  PRICE       PIC 99 OCCURS 3 TIMES INDEXED BY PRICE-IX.
        01  SAVED-POSITION  USAGE IS INDEX.
+       01  OTHER-POSITION  USAGE IS INDEX.
        01  LARGER          PIC 9.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
            SET PRICE-IX TO 3
            SET SAVED-POSITION TO PRICE-IX
-           COMPUTE LARGER = FUNCTION MAX (SAVED-POSITION 2)
+           SET PRICE-IX TO 2
+           SET OTHER-POSITION TO PRICE-IX
+           COMPUTE LARGER =
+               FUNCTION ORD-MAX (SAVED-POSITION OTHER-POSITION)
            DISPLAY LARGER
            STOP RUN.
 ```
 
-The corrected program sets the index-name from the index data item, and an integer item from the index-name, and passes
-the integer to MAX. The saved position is 3, the larger of 3 and 2 is 3, and `PRICE (3)` is 30:
+The corrected program sets the index-name from each index data item, and an integer item from the index-name, and passes
+the integers to ORD-MAX. The saved positions are 3 and 2, so the first argument is the largest and the result is 1:
 
 ```cobol edition=85 format=fixed
        IDENTIFICATION DIVISION.
@@ -80,21 +84,27 @@ the integer to MAX. The saved position is 3, the larger of 3 and 2 is 3, and `PR
        01  PRICE-TABLE     VALUE "102030".
            05  PRICE       PIC 99 OCCURS 3 TIMES INDEXED BY PRICE-IX.
        01  SAVED-POSITION  USAGE IS INDEX.
-       01  POSITION-NUMBER PIC 9.
+       01  OTHER-POSITION  USAGE IS INDEX.
+       01  SAVED-NUMBER    PIC 9.
+       01  OTHER-NUMBER    PIC 9.
        01  LARGER          PIC 9.
        PROCEDURE DIVISION.
        MAIN-PARAGRAPH.
            SET PRICE-IX TO 3
            SET SAVED-POSITION TO PRICE-IX
-           SET PRICE-IX TO 1
+           SET PRICE-IX TO 2
+           SET OTHER-POSITION TO PRICE-IX
            SET PRICE-IX TO SAVED-POSITION
-           SET POSITION-NUMBER TO PRICE-IX
-           COMPUTE LARGER = FUNCTION MAX (POSITION-NUMBER 2)
-           DISPLAY LARGER " " PRICE (PRICE-IX)
+           SET SAVED-NUMBER TO PRICE-IX
+           SET PRICE-IX TO OTHER-POSITION
+           SET OTHER-NUMBER TO PRICE-IX
+           COMPUTE LARGER =
+               FUNCTION ORD-MAX (SAVED-NUMBER OTHER-NUMBER)
+           DISPLAY SAVED-NUMBER " " OTHER-NUMBER " " LARGER
            STOP RUN.
 ```
 
 ```text title="Output"
-3 30
+3 2 1
 ```
 <!-- /hand:example -->

@@ -1,0 +1,8 @@
+{"rule-digest": "ee334c1949fe539c",
+ "parts": [
+  {"id": "accepted", "text": "a format 1 character-string in the order of Table 10 is accepted", "observable": "yes", "restricts": "no"},
+  {"id": "refused", "text": "a symbol that may not precede another is refused before it", "observable": "yes", "restricts": "yes"}],
+ "pairs": [
+  {"test": "c13r-picture-z-after-digit-flagged", "test-digest": "b68989fc329915fb", "shows": ["refused"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7860_extended_floating_across_implied_point", "test-digest": "c9dbed4693f5db3c", "shows": ["accepted"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7860_picture_floating_across_implied_point", "test-digest": "236b4bf939c9efcb", "shows": ["accepted"], "how": "read", "reader": "sonnet"}]}

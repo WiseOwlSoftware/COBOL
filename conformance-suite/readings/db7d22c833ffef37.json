@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "2002-GR-13_16_60_3-6", "test-digest": "2c7130d92781192a", "shows": ["initialized", "unchanged"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_61_3-21", "test-digest": "6ecb172adc92353b", "shows": ["initialized"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["initialized", "unchanged"], "how": "read", "reader": "opus"}]}
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["initialized", "unchanged"], "how": "read", "reader": "opus"},
+  {"test": "validate_status_initialized_without_an_applicable_clause", "test-digest": "7f9197d4a60f9b35", "shows": ["initialize"], "how": "read", "reader": "claude-sonnet-5-6"}]}

@@ -6,5 +6,6 @@
  "pairs": [
   {"test": "2002-GR-13_16_16_3-4", "test-digest": "99cfdea239d2d0ad", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "2002-GR-13_16_17_3-4", "test-digest": "f6c193944fbae968", "shows": ["invalid"], "how": "read", "reader": "sonnet"},
+  {"test": "2014-GR-13_18_17_3-3", "test-digest": "3ac968c2b52c572c", "shows": ["same"], "how": "read", "reader": "sonnet"},
   {"test": "pb7235-default-variable-length-group", "test-digest": "fe1191c44a2d379d", "shows": ["spaces"], "how": "read", "reader": "opus"},
   {"test": "pb7606-default-all-spaces-edited-and-mixed-group", "test-digest": "775d55a27d1486bb", "shows": ["spaces"], "how": "read", "reader": "opus"}]}

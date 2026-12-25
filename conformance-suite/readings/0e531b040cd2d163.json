@@ -6,4 +6,5 @@
   {"id": "last-detail", "text": "LAST DETAIL omitted: the value of FOOTING", "observable": "yes", "restricts": "no"},
   {"id": "footing", "text": "FOOTING omitted: the value of LAST DETAIL", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "rw85-first-detail-omitted-after-heading", "test-digest": "1b073bcd4a21015a", "shows": ["first-detail"], "how": "read", "reader": "sonnet"},
   {"test": "w85_l1c20_page_clause_defaults", "test-digest": "fffe9448afff0867", "shows": ["heading", "both", "last-detail", "footing"], "how": "read", "reader": "sonnet"}]}

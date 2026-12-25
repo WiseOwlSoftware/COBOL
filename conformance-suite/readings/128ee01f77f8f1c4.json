@@ -7,4 +7,6 @@
   {"id": "suppressed", "text": "a suppressed group still resets its counters", "observable": "yes", "restricts": "no"},
   {"id": "no-footing", "text": "a control with no footing still resets the counters of its RESET phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1985-GR-XIII_3_20_4-10", "test-digest": "b1aa9397a2aa4f2e", "shows": ["add", "use", "present", "reset"], "how": "read", "reader": "opus"}]}
+  {"test": "1985-GR-XIII_3_20_4-10", "test-digest": "b1aa9397a2aa4f2e", "shows": ["add", "use", "present", "reset"], "how": "read", "reader": "opus"},
+  {"test": "rw85-reset-at-a-control-with-no-footing", "test-digest": "b2c11a2f6aed2d8b", "shows": ["no-footing"], "how": "read", "reader": "sonnet"},
+  {"test": "rw85-suppressed-footing-is-reset", "test-digest": "d0f9dc71611cfba6", "shows": ["suppressed"], "how": "read", "reader": "sonnet"}]}

@@ -1,0 +1,6 @@
+{"rule-digest": "a5f3af1c8e61ff35",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb5577-validate-present-when", "test-digest": "f768b1bde814e1f6", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "validate_present_when_selects_the_items", "test-digest": "fa339e0a8f2cae05", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

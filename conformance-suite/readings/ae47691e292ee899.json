@@ -1,0 +1,13 @@
+{"rule-digest": "ae47691e292ee899",
+ "parts": [
+  {"id": "exit", "text": "the RAISING phrase of EXIT", "observable": "yes", "restricts": "no"},
+  {"id": "goback", "text": "the RAISING phrase of GOBACK", "observable": "yes", "restricts": "no"},
+  {"id": "header", "text": "the RAISING phrase of the procedure division header", "observable": "no", "restricts": "no", "clause": "§2023:14.2.2", "quote": "Exception-name-1 shall be a level-3 exception-name for EC-USER."},
+  {"id": "use", "text": "the USE statement", "observable": "yes", "restricts": "no"},
+  {"id": "when", "text": "the WHEN phrase of PERFORM", "observable": "yes", "restricts": "no"},
+  {"id": "raise", "text": "the RAISE statement", "observable": "yes", "restricts": "no"},
+  {"id": "turn", "text": "the TURN directive", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "ec_validate_names_every_position", "test-digest": "1867a31b3db1ce5b", "shows": ["exit", "goback", "use", "when", "raise", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "pb7243-validate-first-condition-when", "test-digest": "dcfdedcef1773637", "shows": ["when", "turn"], "how": "read", "reader": "sonnet"},
+  {"test": "suite14_validate_level_3_names_raised", "test-digest": "242e00216082a3ec", "shows": ["goback", "use", "raise", "turn"], "how": "read", "reader": "sonnet"}]}

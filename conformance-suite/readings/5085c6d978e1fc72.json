@@ -11,4 +11,5 @@
   {"test": "GR-13_18_57_4-7", "test-digest": "908fd0bf12b272ce", "shows": ["heading", "body"], "how": "read", "reader": "opus"},
   {"test": "g85_bf35_07", "test-digest": "76e712e61b69a423", "shows": ["heading", "body", "rf"], "how": "read", "reader": "opus"},
   {"test": "pb1270_report_page_region_boundaries", "test-digest": "edcc4194edf6578f", "shows": ["heading", "body", "page-footing", "rf"], "how": "read", "reader": "opus"},
-  {"test": "pb9110_saved_next_group_after_repeated_heading", "test-digest": "f7708e9fdd9865f1", "shows": ["or-page"], "how": "read", "reader": "opus"}]}
+  {"test": "pb9110_saved_next_group_after_repeated_heading", "test-digest": "f7708e9fdd9865f1", "shows": ["or-page"], "how": "read", "reader": "opus"},
+  {"test": "report_upper_limits", "test-digest": "ea04c2a5e18c8519", "shows": ["page-footing", "rf-alone", "rf"], "how": "read", "reader": "claude-sonnet-5-6"}]}

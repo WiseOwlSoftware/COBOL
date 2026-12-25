@@ -7,6 +7,7 @@
   {"id": "renames", "text": "66 data-name-1 RENAMES data-name-4 THROUGH or THRU data-name-5", "observable": "yes", "restricts": "no"},
   {"id": "condition", "text": "88 condition-name-1 value-clause", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "2002-FMT-13_14_1", "test-digest": "527f4eed4a895ace", "shows": ["names", "representation", "validation"], "how": "read", "reader": "sonnet"},
   {"test": "2002-FMT-13_14_1-2", "test-digest": "19ef4d9919ef1419", "shows": ["condition"], "how": "read", "reader": "opus"},
   {"test": "2002-FMT-13_16_11_1-2", "test-digest": "c780c48debcb97f0", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "2002-FMT-13_16_1_1", "test-digest": "104e486a28984a5e", "shows": [], "how": "read", "reader": "sonnet"},
@@ -21,7 +22,7 @@
   {"test": "g2-any-length-zero-length-by-content", "test-digest": "5c7d0d085181187f", "shows": ["others"], "how": "read", "reader": "sonnet"},
   {"test": "g2-fmt-cd-record-data-clauses", "test-digest": "774d2bfa2e82af1f", "shows": ["renames", "condition"], "how": "read", "reader": "sonnet"},
   {"test": "l1_renames_through_thru", "test-digest": "e24d88e3a33aff47", "shows": ["renames"], "how": "read", "reader": "sonnet"},
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": [], "how": "read", "reader": "sonnet"},
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["validation"], "how": "read", "reader": "sonnet"},
   {"test": "renames_without_redefines", "test-digest": "f7d4b3cc111b1639", "shows": ["renames"], "how": "read", "reader": "sonnet"},
   {"test": "same_as_elementary_at_level_77", "test-digest": "01241e78b18efab4", "shows": [], "how": "read", "reader": "sonnet"},
   {"test": "usage_data_pointer_based_by_set", "test-digest": "da5987c96aa851ba", "shows": ["others"], "how": "read", "reader": "sonnet"}]}

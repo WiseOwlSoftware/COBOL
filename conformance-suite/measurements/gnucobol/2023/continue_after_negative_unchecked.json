@@ -1,0 +1,1 @@
+{"verdict": "FAIL", "bucket": "output: 14.9.9-CONTINUE", "cause": "gnucobol-nonconformance", "citation": "§2023:14.9.9.4 GR1", "defects": ["PB3888", "PB8549"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.9-CONTINUE"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "output: 14.9.9-CONTINUE"}}}

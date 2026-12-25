@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "2002-GR-13_16_52_3-6", "test-digest": "72e33e3837217652", "shows": ["counter", "source"], "how": "read", "reader": "opus"},
   {"test": "g2sum01_sum_cd_addends_timing", "test-digest": "abdce4fe149c9d46", "shows": ["counter", "source", "value"], "how": "read", "reader": "opus"},
+  {"test": "g2sum01_sum_cd_addends_timing-ws", "test-digest": "934158a5b4431824", "shows": ["value"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "suite23_sum_counter_signed_and_its_addends", "test-digest": "d82e3fa62bde5f06", "shows": ["counter", "source", "value"], "how": "read", "reader": "opus"}]}

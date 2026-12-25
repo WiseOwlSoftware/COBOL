@@ -1,0 +1,8 @@
+{"rule-digest": "3905d7467012077c",
+ "parts": [
+  {"id": "compare", "text": "syntax accepted: the STANDARD-COMPARE function", "observable": "yes", "restricts": "no"},
+  {"id": "ec", "text": "syntax accepted: the EC-ORDER-NOT-SUPPORTED exception condition", "observable": "yes", "restricts": "no"},
+  {"id": "table", "text": "syntax accepted: the ORDER TABLE clause", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "RV-15_85_4-1", "test-digest": "79d2b10d307de524", "shows": ["compare"], "how": "read", "reader": "sonnet"},
+  {"test": "RV-15_85_4-2", "test-digest": "7838cfba66a9ffae", "shows": ["compare", "ec"], "how": "read", "reader": "sonnet"}]}

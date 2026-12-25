@@ -3,4 +3,5 @@
   {"id": "value", "text": "the date and time of compilation", "observable": "yes", "restricts": "no"},
   {"id": "type", "text": "the type is alphanumeric", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-RV-A_2_46_1-p1", "test-digest": "d9fd5d6eead89a45", "shows": ["type"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-RV-A_2_46_1-p1", "test-digest": "d9fd5d6eead89a45", "shows": ["type"], "how": "read", "reader": "opus"},
+  {"test": "g85_f40_01", "test-digest": "ed11124b72bb8774", "shows": ["value"], "how": "read", "reader": "sonnet"}]}

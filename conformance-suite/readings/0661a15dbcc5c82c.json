@@ -15,4 +15,6 @@
   {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["format-3"], "how": "read", "reader": "sonnet"},
   {"test": "suite02-data-records-control", "test-digest": "ade1839d0f2e3c63", "shows": [], "how": "read", "reader": "opus"},
   {"test": "suite02-label-records-control", "test-digest": "3a850427d63e47c2", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite02-value-of-control", "test-digest": "59704f38823161ad", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite02-value-of-control", "test-digest": "59704f38823161ad", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "suite02_code_set_forms", "test-digest": "92b6cb796c8fbe31", "shows": ["code-set"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_report_file_with_every_clause", "test-digest": "0abdf76bacafdb66", "shows": ["external-global", "block", "record", "code-set", "format-3"], "how": "read", "reader": "sonnet"}]}

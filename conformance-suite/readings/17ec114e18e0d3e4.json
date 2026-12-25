@@ -5,6 +5,7 @@
   {"id": "c", "text": "the sum of the fixed portion and that portion of the table described by the number of occurrences at the time of execution", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "GR-13_18_43_4-8", "test-digest": "9f752cb65ae01480", "shows": ["c"], "how": "read", "reader": "opus"},
+  {"test": "pb339_into_current_record_2002", "test-digest": "c91a4bc17ff47662", "shows": ["b"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb339_into_current_record_2023", "test-digest": "0f42e698756e4b23", "shows": ["a", "b"], "how": "read", "reader": "opus"},
   {"test": "pb5658_sd_depending_subscripted", "test-digest": "6d61ea2316c01592", "shows": ["a"], "how": "read", "reader": "opus"},
   {"test": "pb6993_record_depending_subscripted", "test-digest": "1213dc5dbd4113e2", "shows": ["a"], "how": "read", "reader": "opus"},

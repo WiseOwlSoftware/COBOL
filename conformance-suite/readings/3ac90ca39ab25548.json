@@ -1,0 +1,9 @@
+{"rule-digest": "3ac90ca39ab25548",
+ "parts": [
+  {"id": "previous", "text": "syntax accepted: the PREVIOUS phrase of READ", "observable": "yes", "restricts": "no"},
+  {"id": "start", "text": "syntax accepted: START with LESS, NOT GREATER or LESS OR EQUAL", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb334_read_previous_sequential_2023", "test-digest": "053ada0a03aeddb4", "shows": ["previous"], "how": "read", "reader": "sonnet"},
+  {"test": "pb343_read_previous_relative_2023", "test-digest": "53b7f6f192abfb42", "shows": ["previous"], "how": "read", "reader": "sonnet"},
+  {"test": "pb344_read_previous_indexed_2023", "test-digest": "71cd07eaa77c2c0f", "shows": ["previous"], "how": "read", "reader": "sonnet"},
+  {"test": "pb370_start_indexed_reverse", "test-digest": "e30d0286a2bb45b9", "shows": ["start"], "how": "read", "reader": "sonnet"}]}

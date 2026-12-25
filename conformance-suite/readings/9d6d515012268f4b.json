@@ -1,4 +1,5 @@
 {"rule-digest": "9d6d515012268f4b",
  "parts": [
-  {"id": "rule", "text": "The semantics of the LINAGE-COUNTER identifier is described in 13.18.34, LINAGE clause, general rule 7.", "observable": "no", "restricts": "no", "clause": "§2014:8.4.2.14.3", "quote": "The semantics of the LINAGE-COUNTER identifier is described in 13.18.34, LINAGE clause, general rule 7."}],
- "pairs": []}
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2014:8.4.2.14.3", "quote": "The semantics of the LINAGE-COUNTER identifier is described in 13.18.34, LINAGE clause, general rule 7."}],
+ "pairs": [
+]}

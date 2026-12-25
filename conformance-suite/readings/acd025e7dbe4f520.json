@@ -4,6 +4,11 @@
   {"id": "point", "text": "a second point is refused", "observable": "yes", "restricts": "yes"},
   {"id": "others", "text": "a second CR, DB, E, S or V is refused", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2014-SR-13_18_40_2-9", "test-digest": "00672e09a318735e", "shows": ["others"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "2014-SR-13_18_40_2-9-2", "test-digest": "7680259d9fab2b5d", "shows": ["others"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "2014-SR-13_18_40_2-9-3", "test-digest": "f11e334310555562", "shows": ["others"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "2014-SR-13_18_40_2-9-4", "test-digest": "f2675de2c76c5fb5", "shows": ["others"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "c13r-picture-two-decimal-points-flagged", "test-digest": "48533b9e4403e2ae", "shows": ["others"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "g2002u-pic-cd-sign-currency-forms", "test-digest": "2f746dd9e5db15e3", "shows": ["once"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g2002u-pic-cd-sign-currency-forms-ws", "test-digest": "e5f20a99d22f8b7f", "shows": ["once"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb8166-decimal-point-twice-last", "test-digest": "4613c033e01ffe00", "shows": ["point"], "how": "read", "reader": "claude-opus-5-6"}]}

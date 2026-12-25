@@ -1,0 +1,5 @@
+{"rule-digest": "4c8d8dc222fe0c45",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is processor-dependent; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb570_group_no_sign", "test-digest": "16b46d00dbec81fd", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

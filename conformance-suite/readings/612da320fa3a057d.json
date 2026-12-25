@@ -8,4 +8,6 @@
   {"id": "rounded", "text": "rounded-phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "pb5240_source_function_identifier", "test-digest": "95e4950ff591fb7f", "shows": ["source", "identifier"], "how": "read", "reader": "opus"},
-  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["source", "sources", "identifier"], "how": "read", "reader": "opus"}]}
+  {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["source", "sources", "identifier"], "how": "read", "reader": "opus"},
+  {"test": "pb852_report_source_operand_parens", "test-digest": "34a4157e2a99ea09", "shows": ["expression", "repeat", "rounded"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "source_statement_before_each_line", "test-digest": "7d8af9ee9a6f148d", "shows": ["expression", "repeat", "rounded"], "how": "read", "reader": "claude-sonnet-5-6"}]}

@@ -262,7 +262,6 @@ COBOL6827 _: the operand names the record area of file _
 COBOL6847 external file _
 COBOL6863 index-name _
 COBOL6946 _
-COBOL6979 _ item _
 COBOL7081 a _ statement of _
 COBOL7144 _ of indexed file _
 COBOL7144 _ of relative file _

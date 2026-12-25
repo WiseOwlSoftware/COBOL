@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "pb6349_ec_argument_function_report_operands", "test-digest": "73a9bdab2cf39c68", "shows": [], "how": "read", "reader": "opus"},
   {"test": "pb852_report_source_operand_parens", "test-digest": "34a4157e2a99ea09", "shows": ["compute"], "how": "read", "reader": "opus"},
+  {"test": "source_rounded_by_its_mode", "test-digest": "6a8a78a585279d39", "shows": ["mode"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "source_statement_before_each_line", "test-digest": "7d8af9ee9a6f148d", "shows": ["compute", "rounded"], "how": "read", "reader": "opus"}]}

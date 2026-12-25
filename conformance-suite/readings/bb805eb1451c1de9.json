@@ -3,7 +3,10 @@
   {"id": "alphanumeric", "text": "alphanumeric-edited: simple insertion", "observable": "yes", "restricts": "no"},
   {"id": "national", "text": "national-edited: simple insertion", "observable": "yes", "restricts": "no"},
   {"id": "numeric", "text": "fixed-point numeric-edited: all", "observable": "yes", "restricts": "no"},
-  {"id": "float", "text": "floating-point: special and fixed insertion in the significand", "observable": "yes", "restricts": "no"}],
+  {"id": "float", "text": "floating-point: special insertion and fixed insertion in the significand", "observable": "yes", "restricts": "no"},
+  {"id": "float-simple", "text": "floating-point: simple insertion in the significand", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["alphanumeric"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["national"], "how": "read", "reader": "claude-opus-5-6"}]}
+  {"test": "2002-GR-13_16_38_4-1", "test-digest": "b43f8cfcd184a459", "shows": ["numeric"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb490_editing_simple_insertion", "test-digest": "1c1385e94aed9671", "shows": ["alphanumeric"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb492_national_edited_2023", "test-digest": "3f2c2b6ffd7810ee", "shows": ["national"], "how": "read", "reader": "claude-sonnet-5-6"},
+  {"test": "pb66_float_edited_picture", "test-digest": "7481f4163b9b2cad", "shows": ["float"], "how": "read", "reader": "claude-sonnet-5-6"}]}

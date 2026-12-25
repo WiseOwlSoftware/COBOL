@@ -1,0 +1,4 @@
+{"rule-digest": "2c66b0dd3eeefd39",
+ "parts": [
+  {"id": "rule", "text": "the whole rule", "observable": "no", "restricts": "no", "clause": "§2023:A.2", "quote": "In the declarative section the flow of control is undefined when there is no next executable statement after either the last statement when the paragraph in which it appears is not being executed unde"}],
+ "pairs": []}

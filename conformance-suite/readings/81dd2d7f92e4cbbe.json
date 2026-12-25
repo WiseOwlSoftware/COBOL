@@ -6,4 +6,5 @@
  "pairs": [
   {"test": "GR-13_18_60_4-26", "test-digest": "c3f15c49f86369c8", "shows": ["address"], "how": "read", "reader": "opus"},
   {"test": "pb3224_set_function_address_receiver_order", "test-digest": "381b9c697fe2d967", "shows": ["address"], "how": "read", "reader": "opus"},
+  {"test": "pb452-set-function-pointer-signature", "test-digest": "daa7e90c0ce06e2a", "shows": ["signature"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb452_set_function_pointer", "test-digest": "4418f0528a3ba651", "shows": ["address"], "how": "read", "reader": "opus"}]}

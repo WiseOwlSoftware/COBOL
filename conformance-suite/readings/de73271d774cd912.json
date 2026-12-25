@@ -12,4 +12,4 @@
   {"test": "2002-GR-13_16_61_3-24", "test-digest": "d1bab37a4a8f813b", "shows": ["validate"], "how": "read", "reader": "opus"},
   {"test": "GR-13_6_4-1", "test-digest": "e9772f00f059adb9", "shows": ["working-local"], "how": "read", "reader": "opus"},
   {"test": "allocate_initialized", "test-digest": "040251075ce6e81e", "shows": ["initialize"], "how": "read", "reader": "opus"},
-  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["working-local", "report"], "how": "read", "reader": "opus"}]}
+  {"test": "pb1050_reports_share_file", "test-digest": "68a96e0f22e6f53b", "shows": ["report"], "how": "read", "reader": "sonnet"}]}

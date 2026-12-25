@@ -4,4 +4,5 @@
   {"id": "depending", "text": "absent as a result of an OCCURS clause with the DEPENDING phrase", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2014-GR-13_18_28_3-1", "test-digest": "2403f7a6f05e3303", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "GR-13_18_54_4-11", "test-digest": "d1e3117778cf04d4", "shows": ["present-when"], "how": "read", "reader": "opus"}]}
+  {"test": "GR-13_18_54_4-11", "test-digest": "d1e3117778cf04d4", "shows": ["present-when"], "how": "read", "reader": "opus"},
+  {"test": "g2sum04_sum_absent_addend_present_when_odo", "test-digest": "587bd8c973fa87d8", "shows": ["depending"], "how": "read", "reader": "claude-sonnet-5-6"}]}

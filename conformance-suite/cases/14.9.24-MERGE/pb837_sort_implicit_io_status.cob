@@ -58,10 +58,10 @@
       *> it is FATAL (9.1.13.1: "any that begin with the digit 3, 4, or 7"),
       *> and SORT - unlike MERGE GR12 b) - has no rule that continues past
       *> a failed WRITE, so 9.1.13.1 transfers control to the end of the
-      *> SORT (kb/Work PB993).  The as-if CLOSE is never executed, so the
-      *> GIVING file is still open when the SORT ends (docs/CONFORMANCE.md,
-      *> the PB993 determination): the program's own CLOSE succeeds.
-      *> EXPECTED: one 71, the CLOSE '00', then the file reads back A only.
+      *> SORT (kb/Work PB993).  GR9 c): "When this phase terminates, the file
+      *> referenced by file-name-3 is not in the open mode", so the
+      *> program's own OPEN succeeds (D-SORT-IMPLICIT-TRANSFERS (d)).
+      *> EXPECTED: one 71, the OPEN '00', then the file reads back A only.
       *>
       *> Every invocation displays a running sequence number, so the ORDER
       *> is part of the expected output.
@@ -173,10 +173,9 @@
                INPUT PROCEDURE IS FEED
                GIVING G-OUT.
            DISPLAY "G-AFTER=" G-ST.
-           CLOSE G-OUT.
-           DISPLAY "G-CLOSE=" G-ST.
-           MOVE "N" TO EOF-FLAG.
            OPEN INPUT G-OUT.
+           DISPLAY "G-OPEN=" G-ST.
+           MOVE "N" TO EOF-FLAG.
            PERFORM UNTIL EOF-FLAG = "Y"
                READ G-OUT
                    AT END MOVE "Y" TO EOF-FLAG

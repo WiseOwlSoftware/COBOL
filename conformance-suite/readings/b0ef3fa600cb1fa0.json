@@ -5,4 +5,5 @@
   {"id": "other", "text": "The evaluation is always true when the OTHER phrase is specified", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "select_when_evaluated_by_each_statement", "test-digest": "4d780a126a938750", "shows": ["other"], "how": "read", "reader": "opus"},
+  {"test": "select_when_first_true_condition", "test-digest": "c96efcaad29cd319", "shows": ["order", "selected"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "select_when_selects_record_2002", "test-digest": "b0534adf536635ea", "shows": ["order", "selected", "other"], "how": "read", "reader": "opus"}]}

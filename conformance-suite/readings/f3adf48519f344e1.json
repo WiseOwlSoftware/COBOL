@@ -8,4 +8,5 @@
   {"id": "upon-twice", "text": "two or more instances of the same detail in the UPON phrase: added as many times", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_52_3-7", "test-digest": "88168abed1184c46", "shows": ["twice"], "how": "read", "reader": "opus"},
-  {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["upon-twice"], "how": "read", "reader": "opus"}]}
+  {"test": "pb4552_report_sum_upon_reset_rounded", "test-digest": "36ff605742532761", "shows": ["upon-twice"], "how": "read", "reader": "opus"},
+  {"test": "sum_addition_times", "test-digest": "678d343d40006db7", "shows": ["a", "b", "c1", "c2"], "how": "read", "reader": "claude-sonnet-5-6"}]}

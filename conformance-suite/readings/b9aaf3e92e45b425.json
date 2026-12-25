@@ -6,5 +6,8 @@
   {"id": "exponent", "text": "the exponent shall be one of the four forms", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "g2002-pic-float-edited-bounds-accepted", "test-digest": "e21ede1197281b64", "shows": ["floating-point"], "how": "read", "reader": "opus"},
+  {"test": "g2002-pic-float-edited-exponent-4-refused", "test-digest": "49473b1b33a2cf5d", "shows": ["exponent"], "how": "read", "reader": "sonnet"},
   {"test": "g2002u-pic-cd-case-length-currency", "test-digest": "032c3237ffd406a4", "shows": ["fixed-point"], "how": "read", "reader": "sonnet"},
-  {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["fixed-point", "floating-point"], "how": "read", "reader": "sonnet"}]}
+  {"test": "g2002u-pic-cd-symbols-categories", "test-digest": "ee1c6257545dcb27", "shows": ["fixed-point", "floating-point"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02-floating-significand", "test-digest": "28967608324b6362", "shows": ["significand"], "how": "read", "reader": "sonnet"},
+  {"test": "suite02_picture_floating_forms", "test-digest": "fb7ad28ab2481827", "shows": ["floating-point"], "how": "read", "reader": "sonnet"}]}

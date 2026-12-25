@@ -159,6 +159,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-103** (Annex A.1, implementor-defined): I-O status — the action taken for a fatal exception condition
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 - **DOC-A.1-169** (Annex A.1, implementor-defined): SAME SORT AREA / SAME SORT-MERGE AREA clause — extent of allocation
+- **DOC-A.1-173** (Annex A.1, implementor-defined): SELECT WHEN clause — whether it takes effect for READ, and for REWRITE or WRITE with the FILE phrase, without a CODE-SET or FORMAT clause
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->

@@ -1,1 +1,1 @@
-{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.2.13@2002-LINAGE-COUNTER", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.3.14.3 SR2", "defects": ["PB9481"]}
+{"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.2.13@2002-LINAGE-COUNTER", "cause": "gnucobol-nonconformance", "citation": "§2023:8.4.3.14.3 SR2", "defects": ["PB9481"], "versions": {"3.3-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.2.13@2002-LINAGE-COUNTER"}, "4.0-early-dev r5825": {"verdict": "FAIL", "bucket": "accepted-must-reject: 8.4.2.13@2002-LINAGE-COUNTER"}}}

@@ -105,8 +105,10 @@ No diagnostic's descriptor cites a rule of this entry.
 ## Proven by
 
 <!-- generated:proven-by -->
-4 conformance-suite test(s) name a rule of this entry in their header:
+6 conformance-suite test(s) name a rule of this entry in their header:
 
+- `conformance-suite/cases/8.4.3.2-Function-identifier/rem-alphanumeric-argument-1`
+- `conformance-suite/cases/8.4.3.2-Function-identifier/rem-alphanumeric-argument-2`
 - `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/1989-RV-A_2_37_1-p1`
 - `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/g85_bf41_02`
 - `conformance-suite/cases/A.2.37@1985-REM-FUNCTION/g85_f37_07`

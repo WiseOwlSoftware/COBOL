@@ -1,0 +1,7 @@
+{"rule-digest": "7c6fc1e375f2095c",
+ "parts": [
+  {"id": "rule", "text": "the syntax of the element is accepted (the item only says that support is optional; what the element does belongs to its own rules)", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "pb683_open_sharing_no_other", "test-digest": "3db803d77dff2d79", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb683_open_sharing_read_only", "test-digest": "2439781324ff8bdf", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb771_keyed_file_lock_2023", "test-digest": "a9fe4c26b2fee240", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}

@@ -6,4 +6,6 @@
   {"id": "alphabetic", "text": "an alphabetic item", "observable": "yes", "restricts": "no"},
   {"id": "edited", "text": "an edited item", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "1989-AR-A_2_19_3-1", "test-digest": "3daafd0efaa2ffa2", "shows": ["literal", "alphanumeric", "numeric"], "how": "read", "reader": "opus"}]}
+  {"test": "1989-AR-A_2_19_3-1", "test-digest": "3daafd0efaa2ffa2", "shows": ["literal", "alphanumeric", "numeric"], "how": "read", "reader": "opus"},
+  {"test": "g85_bf05_04", "test-digest": "f568ae03d950e0c6", "shows": ["edited"], "how": "read", "reader": "sonnet"},
+  {"test": "w85_pb7024_fn_table", "test-digest": "8d1dd551ddfefff9", "shows": ["alphabetic"], "how": "read", "reader": "sonnet"}]}

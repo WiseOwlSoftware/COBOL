@@ -7,9 +7,11 @@
   {"id": "funcs", "text": "the EXCEPTION functions give the associated information", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-14_5_12_1-p2", "test-digest": "454a4711a30347cd", "shows": ["off"], "how": "read", "reader": "sonnet"},
+  {"test": "2002-GR-14_5_12_1-p3-2", "test-digest": "d8e55954dd7d62f2", "shows": ["name", "funcs"], "how": "read", "reader": "sonnet"},
   {"test": "2002-GR-14_5_12_1-p5", "test-digest": "03dbb437dd85edbd", "shows": ["name"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_25_2-2", "test-digest": "85d7673d51da68a9", "shows": ["funcs"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_26_2-2", "test-digest": "b5666fbaafff2bde", "shows": ["funcs"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_26_2-2-2", "test-digest": "f6bf96d035484cca", "shows": ["funcs"], "how": "read", "reader": "sonnet"},
   {"test": "2002-RV-15_27_2-3", "test-digest": "b2f266b539c32229", "shows": ["funcs"], "how": "read", "reader": "sonnet"},
-  {"test": "oo_ec_raise_object", "test-digest": "375f36f800d8359c", "shows": ["object"], "how": "read", "reader": "sonnet"}]}
+  {"test": "oo_ec_raise_object", "test-digest": "375f36f800d8359c", "shows": ["object"], "how": "read", "reader": "sonnet"},
+  {"test": "strong14_one_last_exception_status_of_the_run_unit", "test-digest": "a97521c105f76662", "shows": ["name", "unit", "funcs"], "how": "read", "reader": "sonnet"}]}

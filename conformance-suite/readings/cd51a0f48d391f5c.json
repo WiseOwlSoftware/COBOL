@@ -5,8 +5,10 @@
   {"id": "screen", "text": "FILLER in a screen item", "observable": "yes", "restricts": "no"},
   {"id": "explicit", "text": "a FILLER item shall not be referred to", "observable": "yes", "restricts": "yes"}],
  "pairs": [
+  {"test": "2002-GR-13_16_18_3-1", "test-digest": "be17f91f707e9e21", "shows": ["explicit"], "how": "read", "reader": "sonnet"},
   {"test": "2002-SR-13_15_2-1", "test-digest": "39d8f3a2022098e2", "shows": ["screen"], "how": "read", "reader": "sonnet"},
   {"test": "2002-SR-13_16_18_2-2", "test-digest": "1b843a964f2254ab", "shows": ["data"], "how": "read", "reader": "opus"},
   {"test": "g2ent01_filler_ws_cd_record", "test-digest": "c077f151abd9f24d", "shows": ["data"], "how": "read", "reader": "opus"},
   {"test": "g2ent01_filler_ws_cd_record-ws", "test-digest": "b233b4968ee18b13", "shows": ["data"], "how": "read", "reader": "opus"},
-  {"test": "suite23_filler_and_unnamed_report_items", "test-digest": "95ab6d85025abe64", "shows": ["data", "report"], "how": "read", "reader": "opus"}]}
+  {"test": "suite02_filler_item_in_its_group", "test-digest": "cb2fb687768ca684", "shows": ["data"], "how": "read", "reader": "sonnet"},
+  {"test": "suite23_filler_and_unnamed_report_items", "test-digest": "95ab6d85025abe64", "shows": ["data", "report"], "how": "read", "reader": "sonnet"}]}

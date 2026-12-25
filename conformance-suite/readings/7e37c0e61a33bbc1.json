@@ -1,0 +1,6 @@
+{"rule-digest": "7e37c0e61a33bbc1",
+ "parts": [
+  {"id": "ends", "text": "the first and last character of every range of the row, in words", "observable": "yes", "restricts": "no"},
+  {"id": "inside", "text": "the characters inside the ranges", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "b3_item_2_characters", "test-digest": "25858cf5923973d6", "shows": ["ends", "inside"], "how": "read", "reader": "sonnet"}]}

@@ -3,4 +3,5 @@
   {"id": "x", "text": "at least one X", "observable": "yes", "restricts": "no"},
   {"id": "mixed", "text": "two different symbols, no X", "observable": "yes", "restricts": "no"}],
  "pairs": [
+  {"test": "l1_picture_alphabetic_only_a", "test-digest": "40ef17d0a0e8f2db", "shows": ["x", "mixed"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb535_picture_category_size_2023", "test-digest": "c35226dabcdec065", "shows": [], "how": "read", "reader": "claude-opus-5-6"}]}

@@ -140,7 +140,7 @@ internal sealed class ReportLayoutScreens(DataBinder host, ReportScope scope) : 
                             + $"({Edition.Edition.CiteRule("§1985:XIII.3.15.3 SR3", "§2023:13.18.35.3 SR6e", y2002: "§2002:13.16.33.2 SR6e", y2014: "§2014:13.18.35.2 SR6e")})");
                 }
 
-            if (!model.Paged) continue;
+            if (!model.Paged || model.PageRefused) continue;
             var (upper, lower) = GroupLimits(g, model, Edition.DialectLevel);
             var reportedEntries = new HashSet<Core.ReportGroupEntryContext?>(ReferenceEqualityComparer.Instance);
             foreach (var l in g.Lines)

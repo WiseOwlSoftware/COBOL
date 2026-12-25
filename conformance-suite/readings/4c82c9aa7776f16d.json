@@ -10,4 +10,5 @@
   {"test": "FMT-13_18_35_2", "test-digest": "6bb52d2b006fdb04", "shows": ["integer", "relative"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "GR-13_18_35_4-9", "test-digest": "e4341052eea184d9", "shows": ["repeat"], "how": "read", "reader": "sonnet"},
   {"test": "pb7608-report-synonym-spellings", "test-digest": "253c706a8a1b31bb", "shows": ["words"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "suite02_line_of_each_report_group", "test-digest": "f9397cf090255918", "shows": ["words", "integer", "relative", "next-page"], "how": "read", "reader": "sonnet"},
   {"test": "suite23_page_fit_test_every_form", "test-digest": "10d67414ea9d55e0", "shows": ["integer"], "how": "read", "reader": "sonnet"}]}

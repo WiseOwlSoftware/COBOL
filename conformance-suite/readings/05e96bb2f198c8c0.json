@@ -6,6 +6,7 @@
  "pairs": [
   {"test": "file-record-pointer-keyed-round-trip", "test-digest": "779cdf923ee61cde", "shows": ["address"], "how": "read", "reader": "opus"},
   {"test": "pb153_restricted_pointer", "test-digest": "89dc99df5e617d35", "shows": ["address"], "how": "read", "reader": "opus"},
+  {"test": "pb548-set-unrestricted-into-restricted", "test-digest": "fe25d5aa56516158", "shows": ["restricted"], "how": "read", "reader": "claude-sonnet-5-6"},
   {"test": "pb548_set_restricted_pointer_plain", "test-digest": "f6eb6e5ede6a62d9", "shows": ["address"], "how": "read", "reader": "opus"},
   {"test": "pb5604-output-cd-pointer-records", "test-digest": "5fafef2c6cd07a91", "shows": ["address"], "how": "read", "reader": "opus"},
   {"test": "pointer_data", "test-digest": "a0809a9fcebff9f8", "shows": [], "how": "read", "reader": "opus"}]}

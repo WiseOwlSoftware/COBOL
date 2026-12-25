@@ -178,6 +178,7 @@ These entries decide a point of the 2023 rules this entry's rules became. Each a
 - **DOC-A.1-103** (Annex A.1, implementor-defined): I-O status — the action taken for a fatal exception condition
 - **DOC-A.1-159** (Annex A.1, implementor-defined): Report file — the report writer logical record structure
 - **DOC-A.1-169** (Annex A.1, implementor-defined): SAME SORT AREA / SAME SORT-MERGE AREA clause — extent of allocation
+- **DOC-A.1-173** (Annex A.1, implementor-defined): SELECT WHEN clause — whether it takes effect for READ, and for REWRITE or WRITE with the FILE phrase, without a CODE-SET or FORMAT clause
 <!-- /generated:specifics -->
 
 <!-- hand:specifics -->
@@ -198,8 +199,8 @@ refused, as [§1985:XI.4.4.3 SR4](../../../../standard/1985/section-xi/#xi-4-4-3
 
 **D-SORT-IMPLICIT-TRANSFERS**: when an implicit OPEN, READ, WRITE or CLOSE of a USING or GIVING file is unsuccessful,
 the file's USE procedure runs first. A critical status (a 3x or 4x value, such as '35' for a USING file that does not
-exist) then ends the SORT statement and control passes to the next statement, when the file has a FILE STATUS clause
-or a USE procedure; with neither, the run unit ends as it would for the explicit statement. An invalid key condition on
+exist) then ends the SORT statement, which closes the file, and control passes to the next statement, when the file has a
+FILE STATUS clause or a USE procedure; with neither, the run unit ends as it would for the explicit statement. An invalid key condition on
 a GIVING file leaves that one write unsuccessful, and the sort goes on.
 
 **DRV-1985-GR-XI.4.4.4-4**: [§1985:XI.4.4.4 GR4](../../../../standard/1985/section-xi/#xi-4-4-4-gr4) leaves the order of records with equal keys undefined when the

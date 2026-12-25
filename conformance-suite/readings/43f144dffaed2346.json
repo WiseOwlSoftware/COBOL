@@ -1,0 +1,6 @@
+{"rule-digest": "43f144dffaed2346",
+ "parts": [
+  {"id": "rule", "text": "the uppercase letters listed fold to the lowercase letters listed", "observable": "yes", "restricts": "no"}],
+ "pairs": [
+  {"test": "c2_uppercase_folds_to_lowercase", "test-digest": "c1ff75a2b4eee4ad", "shows": ["rule"], "how": "read", "reader": "sonnet"},
+  {"test": "pb1402_extended_letters_2023", "test-digest": "d9226e717e6af087", "shows": ["rule"], "how": "read", "reader": "sonnet"}]}
