@@ -178,13 +178,15 @@ SENT UPON SYSOUT
 ## Proven by
 
 <!-- generated:proven-by -->
-16 conformance-suite test(s) name a rule of this entry in their header:
+18 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.11-DISPLAY/pb243_display_all_literal`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-FMT-VI_6_10_2`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-SR-VI_6_10_3-1`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-SR-VI_6_10_3-2`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/1985-SR-VI_6_10_3-2-control`
+- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/display-later-literal-signed-85`
+- `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/display-later-literal-signed-85-control`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_bf13_03`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/g85_f13_01`
 - `conformance-suite/cases/VI.6.10@1985-DISPLAY-STATEMENT/r85-display-signed-literal`

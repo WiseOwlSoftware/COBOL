@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: r85-perform-after-with-index-names
       *> rules: [1985-FMT-VI.6.21.2, 1985-GR-IV.4.4.1-p1,
-      *>    1985-GR-VI.6.21.4-2]
+      *>    1985-GR-VI.6.21.4-2, 1985-GR-VI.6.21.4-10]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -16,6 +16,11 @@
       *> identifier in "the associated FROM phrase", whose value is
       *> positive each time, 1 and then 2. Fails if the identifier is
       *> read once only or not at all: 2 1 would be shown.
+      *> §1985:VI.6.21.4 GR10: "any change to the VARYING variable (the
+      *> data item referenced by identifier-2 and index-name-1)" by the
+      *> range "will be taken into consideration". S3 shows A and sets
+      *> IX from 1 to 2, so the PERFORM goes on with 3, C. Fails if a
+      *> counter of its own drives the loop: A, B, C.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. P85PFAX.
        DATA DIVISION.
@@ -33,6 +38,7 @@
                AFTER IX FROM I BY 1 UNTIL IX > 3.
            PERFORM S2 VARYING IX FROM 1 BY 1 UNTIL IX > 2
                AFTER J FROM IX BY K UNTIL J > 4.
+           PERFORM S3 VARYING IX FROM 1 BY 1 UNTIL IX > 3.
            STOP RUN.
        S1.
            SET J TO IX.
@@ -40,3 +46,6 @@
        S2.
            SET I TO IX.
            DISPLAY G E (IX).
+       S3.
+           DISPLAY E (IX).
+           IF IX = 1 SET IX UP BY 1.

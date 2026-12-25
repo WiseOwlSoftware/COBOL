@@ -9,6 +9,10 @@
       *> the lines its .out holds, the outcome the rule requires. Placed
       *> from the confirmation pass's redraft (WEAK original) by
       *> scripts/spec/place_witnesses.py (kb/Work PB4995).
+      *> W8: "each character matched, in the sense of general rule 7e"
+      *> is replaced by CHARACTERS. ALL "AB" matches both pairs first,
+      *> so CHARACTERS matches the C only. Fails if CHARACTERS replaces
+      *> every character of the item: *****.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. INSP15.
        ENVIRONMENT DIVISION.
@@ -21,6 +25,7 @@
        01  W5 PIC X(4) VALUE "BABA".
        01  W6 PIC X(4) VALUE "BAAB".
        01  W7 PIC X(4) VALUE "BABA".
+       01  W8 PIC X(5) VALUE "ABCAB".
        PROCEDURE DIVISION.
        P1.
            INSPECT W1 REPLACING CHARACTERS BY "Z".
@@ -37,4 +42,6 @@
            DISPLAY W6.
            INSPECT W7 REPLACING FIRST "A" BY "X" FIRST "A" BY "Y".
            DISPLAY W7.
+           INSPECT W8 REPLACING ALL "AB" BY "XY" CHARACTERS BY "*".
+           DISPLAY W8.
            STOP RUN.
