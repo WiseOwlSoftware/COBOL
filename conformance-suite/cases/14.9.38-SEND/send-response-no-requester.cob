@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: send-response-no-requester
-      *> rules: [GR-14.9.38.4-3, GR-14.9.38.4-7, GR-14.9.38.1-p1]
+      *> rules: [GR-14.9.38.4-3, GR-14.9.38.4-7, GR-14.9.38.1-p1,
+      *>    FMT-14.9.38.2]
       *> accept: {from: 2023}
       *> requires: [A.3-4, A.3-46]
       *> source-format: fixed

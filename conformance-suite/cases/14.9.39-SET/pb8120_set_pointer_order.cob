@@ -5,7 +5,6 @@
       *>    2014-GR-14.9.35.3-12, 2014-GR-14.9.35.3-20]
       *> accept: {from: 2002}
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> kb/Work PB8120. ISO 14.9.39.4 GR12 (2002 14.8.35.3 GR11,
       *> 2014 14.9.35.3 GR12): "Item identification of the data item

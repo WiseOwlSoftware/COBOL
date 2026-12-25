@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: SR-14_9_40_3-5
-      *> rules: [SR-14.9.40.3-5, 2014-GR-14.9.36.3-9]
-      *> accept: {from: 2014}
+      *> rules: [SR-14.9.40.3-5, 2014-GR-14.9.36.3-9, GR-14.9.40.4-9,
+      *>    2002-GR-14.8.36.3-8]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:14.9.40.3 SR5, its fixed-length arm: "If the file description

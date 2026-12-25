@@ -4,7 +4,6 @@
       *> accept: [2014]
       *> requires: [A.4.4]
       *> source-format: fixed
-      *> portable: unverified
       *>---
       *> §2014:13.18.38.1 (OCCURS clause). An output test: the program
       *> must translate and run at 2014 and DISPLAY exactly the lines
@@ -21,18 +20,18 @@
                DESCENDING KEY KC
                ASCENDING IS KD
                INDEXED IA IB.
-               10 KA PIC X.
-               10 KB PIC X.
-               10 KC PIC X.
-               10 KD PIC X.
+               10 KA PIC 9.
+               10 KB PIC 9.
+               10 KC PIC 9.
+               10 KD PIC 9.
        01 P PIC 9.
        PROCEDURE DIVISION.
        MAIN-P.
-           MOVE "aaaa" TO E4(1)
-           MOVE "abca" TO E4(2)
-           MOVE "abba" TO E4(3)
-           SEARCH ALL E4 WHEN KA(IA) = "a" AND KB(IA) = "b"
-                   AND KC(IA) = "c"
+           MOVE "1111" TO E4(1)
+           MOVE "1231" TO E4(2)
+           MOVE "1221" TO E4(3)
+           SEARCH ALL E4 WHEN KA(IA) = 1 AND KB(IA) = 2
+                   AND KC(IA) = 3
                SET P TO IA
                DISPLAY P(1:1)
            END-SEARCH

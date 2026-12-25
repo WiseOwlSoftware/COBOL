@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: current_locale_after_return
-      *> rules: [GR-14.6.6-9]
+      *> rules: [GR-14.6.6-9, GR-14.9.39.4-25]
       *> accept: {from: 2023}
       *> requires: [A.4.9]
       *> source-format: fixed

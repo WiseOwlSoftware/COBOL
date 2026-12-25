@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: pb7995_stop_status_function_identifier
-*> rules: [SR-14.9.42.3-2, 2002-SR-14.8.38.2-2, 2014-SR-14.9.38.2-2]
+*> rules: [SR-14.9.42.3-2, 2002-SR-14.8.38.2-2, 2014-SR-14.9.38.2-2,
+*>    FMT-14.9.42.2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---
