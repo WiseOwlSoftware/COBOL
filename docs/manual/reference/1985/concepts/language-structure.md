@@ -159,7 +159,7 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 ## Proven by
 
 <!-- generated:proven-by -->
-54 conformance-suite test(s) name a rule of this entry in their header:
+55 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/7.1@2002-Text-manipulation/pb8146-statement-pseudo-text-literal`
 - `conformance-suite/cases/8.3.5-Separators/l1c17_colon_separator`
@@ -170,6 +170,7 @@ each sentence ([§1985:IV.4.2.1 SR3](../../../../standard/1985/section-iv/#iv-4-
 - `conformance-suite/cases/8.3.5-Separators/pb6962-closing-delimiter-glued-comma`
 - `conformance-suite/cases/8.3.5-Separators/pb6962-closing-delimiter-glued-semicolon`
 - `conformance-suite/cases/8.3.5-Separators/pb8224-reference-modifier-not-closed`
+- `conformance-suite/cases/8.3.5-Separators/pb8224-subscript-and-modifier-closed-control`
 - `conformance-suite/cases/8.3.5-Separators/pb8224-subscript-not-closed`
 - `conformance-suite/cases/8.3.5-Separators/semicolon-without-the-space-that-follows-it`
 - `conformance-suite/cases/8.3.5-Separators/semicolon-without-the-space-that-follows-it-control`
