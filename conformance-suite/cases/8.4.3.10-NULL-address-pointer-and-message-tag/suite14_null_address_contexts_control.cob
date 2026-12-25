@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: suite14_null_address_contexts_control
       *> rules: [2002-SR-8.4.2.10.2-1, 2014-SR-8.4.2.10.2-1,
-      *>    SR-8.4.3.10.3-1]
+      *>    SR-8.4.3.10.3-1, 2002-SR-8.4.2.2.2-8]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

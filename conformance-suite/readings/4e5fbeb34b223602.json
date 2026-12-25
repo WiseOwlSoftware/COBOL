@@ -1,5 +1,8 @@
 {"rule-digest": "4e5fbeb34b223602",
  "parts": [
-  {"id": "rule", "text": "the whole rule", "observable": "yes", "restricts": "no"}],
+  {"id": "own-name", "text": "the conditional variable qualifies its condition-name", "observable": "yes", "restricts": "no"},
+  {"id": "its-qualifiers", "text": "the qualifiers of the conditional variable do too", "observable": "yes", "restricts": "no"}],
  "pairs": [
-  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["rule"], "how": "read", "reader": "refute-tests-a1-c8a"}]}
+  {"test": "pb567-condition-name-misqualified", "test-digest": "c4537bb76deabd99", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb567-condition-name-misqualified-control", "test-digest": "1b1434d06b02ff49", "shows": [], "how": "read", "reader": "opus"},
+  {"test": "pb567_condition_name_qualification", "test-digest": "1a4985950573391f", "shows": ["own-name", "its-qualifiers"], "how": "read", "reader": "opus"}]}
