@@ -9,7 +9,7 @@
       *> §2014:7.2.2.2 SR10: "Word-1 or word-2 may be any single COBOL
       *> word except 'COPY', the compiler directive indicator, or the
       *> comment indicator."
-      *> Word-2 is the compiler directive indicator.
+      *> The last word-2 is the compiler directive indicator.
        IDENTIFICATION DIVISION.
        PROGRAM-ID. WQ9CY9M.
        DATA DIVISION.
@@ -19,5 +19,6 @@
        PROCEDURE DIVISION.
        MAIN-P.
            COPY W14WRD REPLACING WA BY WB
-<<             SHOW BY >>.
+               SHOW BY DISPLAY
+<<             NOWHERE BY >>.
            STOP RUN.
