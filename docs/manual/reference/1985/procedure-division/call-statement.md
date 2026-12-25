@@ -269,7 +269,7 @@ NOSUCHPG IS NOT AVAILABLE
 ## Proven by
 
 <!-- generated:proven-by -->
-36 conformance-suite test(s) name a rule of this entry in their header:
+37 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/14.9.4-CALL/pb131_gr5_transitivity`
 - `conformance-suite/cases/14.9.4-CALL/pb8220-call-exception-then-overflow`
@@ -293,6 +293,7 @@ NOSUCHPG IS NOT AVAILABLE
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-refmod`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-3-renames`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/1985-SR-X_5_2_3-4`
+- `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-exception-without-its-phrase-ignores-not-on-exception-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-imperative-statement-that-branches-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/call-of-a-common-program-from-within-it-85`
 - `conformance-suite/cases/X.5.2@1985-CALL-STATEMENT/g85_bf31_08`
