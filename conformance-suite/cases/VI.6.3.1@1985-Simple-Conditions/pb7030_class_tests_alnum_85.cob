@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: pb7030_class_tests_alnum_85
       *> rules: [1985-GR-VI.6.3.1.2-p6, 1985-GR-VI.6.3.1.2-p7,
-      *>     1985-GR-VI.6.3.1.2-p8, 1985-SR-VI.6.3.1.2-p9]
+      *>     1985-GR-VI.6.3.1.2-p8, 1985-SR-VI.6.3.1.2-p9,
+      *>    1985-GR-III.2-p5]
       *> accept: [85]
       *> source-format: fixed
       *>---

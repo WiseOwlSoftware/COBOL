@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: generate_first_prints_in_order
-*> rules: [GR-14.9.16.4-4, 2014-GR-14.9.15.3-4, 2002-GR-14.8.15.3-4]
+*> rules: [GR-14.9.16.4-4, 2014-GR-14.9.15.3-4, 2002-GR-14.8.15.3-4,
+*>    2002-GR-14.8.15.3-6]
 *> accept: {from: 2002}
 *> requires: [A.4.11]
 *> source-format: free

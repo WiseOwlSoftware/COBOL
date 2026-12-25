@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: set-index-by-standard-sdidi-amount
-      *> rules: [2002-GR-14.8.35.3-3]
+      *> rules: [2002-GR-14.8.35.3-3, 2002-FMT-14.8.35.1]
       *> accept: [2002]
       *> source-format: fixed
       *>---

@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: numval_f_native_approximation
-      *> rules: [RV-15.69.4-2, 2014-RV-15.64.3-2, AR-15.69.3-1, 2014-AR-15.64.2-5, AR-15.69.3-5]
-      *> accept: {from: 2014}
+      *> rules: [RV-15.69.4-2, 2014-RV-15.64.3-2, AR-15.69.3-1, 2014-AR-15.64.2-5, AR-15.69.3-5,
+      *>    2002-AR-15.56.2-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2014:15.64.3 RV2: "If native arithmetic or standard-binary

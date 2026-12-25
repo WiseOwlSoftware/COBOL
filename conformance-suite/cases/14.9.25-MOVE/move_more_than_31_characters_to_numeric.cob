@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: move_more_than_31_characters_to_numeric
-      *> rules: [GR-14.9.25.4-6]
-      *> accept: {from: 2023}
+      *> rules: [GR-14.9.25.4-6, 2014-GR-14.9.24.3-6]
+      *> accept: {from: 2014}
       *> requires: [A.3-22]
       *> source-format: fixed
       *>---

@@ -1,6 +1,7 @@
       *>--- conformance-case
       *> id: pb5121_search_index_below_table
-      *> rules: [GR-14.9.37.4-4]
+      *> rules: [GR-14.9.37.4-4, 2014-GR-14.9.34.3-4,
+      *>    2002-GR-14.8.34.3-4]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

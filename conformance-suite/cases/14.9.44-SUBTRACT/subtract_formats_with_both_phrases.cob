@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: subtract_formats_with_both_phrases
-*> rules: [2002-FMT-14.8.40.1, 2014-FMT-14.9.40.1, FMT-14.9.44.2, GR-14.9.44.4-2]
+*> rules: [2002-FMT-14.8.40.1, 2014-FMT-14.9.40.1, FMT-14.9.44.2, GR-14.9.44.4-2,
+*>    2002-GR-14.8.40.3-2]
 *> accept: {from: 2002}
 *> source-format: free
 *>---

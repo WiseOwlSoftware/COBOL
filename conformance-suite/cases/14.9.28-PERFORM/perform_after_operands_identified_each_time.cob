@@ -1,7 +1,8 @@
 *>--- conformance-case
 *> id: perform_after_operands_identified_each_time
-*> rules: [GR-14.9.28.4-12, GR-14.9.28.4-13]
-*> accept: {from: 2023}
+*> rules: [GR-14.9.28.4-12, GR-14.9.28.4-13, 2014-GR-14.9.27.3-9,
+*>    2002-GR-14.8.27.3-9]
+*> accept: {from: 2002}
 *> source-format: free
 *>---
 *> §2023:14.9.28.4 GR12: identifier-5 is identified "each time the content of the data item referenced by the

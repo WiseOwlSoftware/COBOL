@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: numval_c_reads_the_amount_of_a_locale
 *> rules: [2002-AR-15.55.2-6, 2002-RV-15.55-p1, 2014-AR-15.63.2-6, 2014-RV-15.63-p1,
-*>    AR-15.68.3-5]
+*>    AR-15.68.3-5, 2002-AR-15.55.2-5]
 *> accept: {from: 2002}
 *> requires: [A.3-46, A.4.9, A.4.12]
 *> source-format: free

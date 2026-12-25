@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: s14-composite-multiply
-      *> rules: [2014-SR-14.7.6-2, SR-14.7.7-2]
+      *> rules: [2014-SR-14.7.6-2, SR-14.7.7-2, 2014-SR-14.9.25.2-4]
       *> flag: {kind: syntax, at: {from: 2014}}
       *> control: s14-composite-multiply-ok
       *> requires: [A.3-16]

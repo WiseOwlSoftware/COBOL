@@ -1,7 +1,7 @@
 *>--- conformance-case
 *> id: pb663_linkage_managed_formal_carrier
 *> rules: [GR-14.2.3-9, GR-14.2.3-10, 2014-SR-14.2.2-2,
-*>    2014-GR-14.2.3-10, 2014-GR-14.2.3-9]
+*>    2014-GR-14.2.3-10, 2014-GR-14.2.3-9, 2002-GR-14.1.3-10]
 *> accept: [2002, 2014]
 *> source-format: free
 *>---
