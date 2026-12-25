@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb5973-hidden-global-names-qualify-counters-85
       *> rules: [1985-GR-X.1.3.8.2-1, 1985-GR-X.1.3.8.2-2, 1985-GR-X.1.3.8.2-3,
-      *>    2014-FMT-13.4.4.1]
+      *>    2014-FMT-13.4.4.1, 2002-FMT-13.3.4.1]
       *> accept: [85, 2002, 2014]
       *> requires: [A.4.11]
       *> source-format: fixed

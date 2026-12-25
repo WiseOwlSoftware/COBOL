@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: units_without_identification_division_header
       *> rules: [GR-10.3-p3, FMT-10.6.1, 2014-GR-10.3-p3,
-      *>    2002-GR-10.2-p3]
+      *>    2002-GR-10.2-p3, 2002-FMT-11.1.1]
       *> accept: {from: 2002}
       *> source-format: fixed
       *>---

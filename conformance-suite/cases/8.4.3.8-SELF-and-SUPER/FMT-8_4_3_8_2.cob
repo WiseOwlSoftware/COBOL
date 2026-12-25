@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: FMT-8_4_3_8_2
-      *> rules: [FMT-8.4.3.8.2, FMT-8.4.3.1.2]
-      *> accept: {from: 2023}
+      *> rules: [FMT-8.4.3.8.2, FMT-8.4.3.1.2, 2002-GR-8.4.2.8.3-2,
+      *>    2014-GR-8.4.2.8.3-2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:8.4.3.8.2 (SELF and SUPER). An output test: the program

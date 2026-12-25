@@ -1,6 +1,7 @@
 *>--- conformance-case
 *> id: date-to-yyyymmdd-argument-2-with-decimals
-*> rules: [AR-15.23.3-2, 2014-AR-15.20.2-2, 2002-AR-15.18.2-2]
+*> rules: [AR-15.23.3-2, 2014-AR-15.20.2-2, 2002-AR-15.18.2-2,
+*>    2002-SR-8.4.2.2.2-6, 2014-SR-8.4.2.2.2-8]
 *> flag: {kind: syntax, at: {from: 2002},
 *>    why: "The argument rule states the number, class, category or
 *>    type of an argument, and SR8 of the function-identifier sends

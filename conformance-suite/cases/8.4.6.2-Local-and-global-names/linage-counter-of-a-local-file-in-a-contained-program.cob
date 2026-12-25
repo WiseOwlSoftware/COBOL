@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: linage-counter-of-a-local-file-in-a-contained-program
       *> rules: [GR-8.4.6.2.6-p1, 2014-GR-8.4.5.1.5-p1,
-      *>    2002-GR-8.4.5.1.5-p1]
+      *>    2002-GR-8.4.5.1.5-p1, 2002-GR-13.3.4.3-3,
+      *>    2014-GR-13.4.4.3-3, GR-13.4.5.4-3]
       *> flag: {kind: syntax, at: {from: 2002}, why: "A local name
       *>    of the containing program is no name of the contained one,
       *>    which the source text shows"}

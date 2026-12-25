@@ -1,7 +1,8 @@
       *>--- conformance-case
       *> id: fixed-continuation-with-the-other-quotation-symbol
       *> rules: [SR-6.2.3.2-6, SR-6.3.5-p4, 2014-SR-6.2.2.1-6,
-      *>    2014-SR-6.4.1-p2, 2014-GR-6.3.4-p5, 2002-GR-6.2.4-p5]
+      *>    2014-SR-6.4.1-p2, 2014-GR-6.3.4-p5, 2002-GR-6.2.4-p5,
+      *>    2002-SR-6.1.2.1-6]
       *> flag: {kind: syntax, at: {from: 2002}, why: "The two
       *>    quotation symbols are read in the text"}
       *> control: fixed_continuation_with_the_same_symbol

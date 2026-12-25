@@ -1,7 +1,7 @@
       *>--- conformance-case
       *> id: pb8570_literal_reaches_contained_program
       *> rules: [GR-14.9.4.4-3, 2014-GR-14.9.4.3-3,
-      *>    2002-GR-14.8.4.3-3]
+      *>    2002-GR-14.8.4.3-3, GR-8.3.2.2-L2.1]
       *> accept: {from: 2002}
       *> requires: [A.3-46]
       *> source-format: fixed

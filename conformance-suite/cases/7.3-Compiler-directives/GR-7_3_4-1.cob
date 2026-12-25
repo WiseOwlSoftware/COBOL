@@ -1,7 +1,9 @@
       *>--- conformance-case
       *> id: GR-7_3_4-1
-      *> rules: [GR-7.3.4-1, 2014-GR-7.3.3-1, 2014-GR-7.3.10.3-1]
-      *> accept: {from: 2014}
+      *> rules: [GR-7.3.4-1, 2014-GR-7.3.3-1, 2014-GR-7.3.10.3-1,
+      *>    2002-GR-7.2.10.3-1, GR-7.3.13.4-1, 2014-GR-7.3.14.3-1,
+      *>    GR-7.3.16.4-1]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> §2023:7.3.4 GR1 (Compiler directives). An output test: the
