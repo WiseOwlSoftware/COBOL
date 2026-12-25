@@ -90,6 +90,7 @@
   "suite14_inspect_zero_length_successful",
   "suite14_line_plus_zero_overwrites",
   "suite14_small_result_in_fixed_point_item",
+  "table_sort_in_both_procedures_checked",
   "terminate-exc-perform-refusal-control",
   "turn_names_with_files_each_once"
  ],

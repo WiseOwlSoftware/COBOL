@@ -18,6 +18,9 @@
       *> N1: no phrase, B A C. N2: FOR NATIONAL, C A B. N3: FOR
       *> ALPHANUMERIC alone, B A C. A1: no phrase, C B A. A2: both, B C
       *> A. A3: FOR NATIONAL alone, C B A.
+      *> A4, N4: IS and both alphabet-names, B C A and C A B. A5, N5: FOR
+      *> NATIONAL first and then FOR ALPHANUMERIC, the same
+      *> (§2023:14.9.40.2, format 2).
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SRTTBCOL.
        ENVIRONMENT DIVISION.
@@ -64,6 +67,22 @@
            SORT EA ON ASCENDING KEY KA
                COLLATING SEQUENCE FOR NATIONAL IS N-CAB
            DISPLAY "A3 " KA (1) KA (2) KA (3)
+           PERFORM FILL
+           SORT EA ON ASCENDING KEY KA
+               COLLATING SEQUENCE IS BCA N-CAB
+           DISPLAY "A4 " KA (1) KA (2) KA (3)
+           SORT EN ON ASCENDING KEY KN
+               COLLATING SEQUENCE IS BCA N-CAB
+           DISPLAY "N4 " PN (1) PN (2) PN (3)
+           PERFORM FILL
+           SORT EA ON ASCENDING KEY KA
+               COLLATING SEQUENCE FOR NATIONAL IS N-CAB
+                   FOR ALPHANUMERIC IS BCA
+           DISPLAY "A5 " KA (1) KA (2) KA (3)
+           SORT EN ON ASCENDING KEY KN
+               COLLATING SEQUENCE FOR NATIONAL IS N-CAB
+                   FOR ALPHANUMERIC IS BCA
+           DISPLAY "N5 " PN (1) PN (2) PN (3)
            STOP RUN.
        FILL.
            MOVE N"A" TO KN (1)

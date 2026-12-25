@@ -18424,6 +18424,54 @@
     "reached": false,
     "why": "The RD has no PAGE clause, the one printable column of each line is 1, and no INITIATE, GENERATE or TERMINATE is written, so no line is truncated or printed."
    }
+  },
+  "2014-SR-14_9_36_2-9-2-control": {
+   "F.1-7": {
+    "reached": false,
+    "why": "STANDARD-1 is only the program collating sequence of keys made of letters and digits; no character at an ISO 646 national-variation position is sorted, compared or mapped."
+   }
+  },
+  "sort-second-key-across-the-minimum-control": {
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Both RELEASE statements name SB, a record of 5 characters, the largest size of the sort file's range 3 to 5."
+   },
+   "VCR-7.63": {
+    "reached": false,
+    "why": "The program executes no WRITE or REWRITE; the one record range is the sort file's, and its RELEASE statements name a record of its largest size."
+   }
+  },
+  "suite14_sort_giving_opened_after_input": {
+   "F.1-31": {
+    "reached": false,
+    "why": "The SORT writes three records of four characters on OU, a sequential file that its implicit OPEN OUTPUT has opened; no implicit WRITE fails."
+   },
+   "VCR-7.111": {
+    "reached": false,
+    "why": "Every RELEASE names SW-R, a record of four characters, the one record of a sort file without a RECORD clause: none is outside a range."
+   }
+  },
+  "r85-sort-merge-keep-sizes-occurs-depending": {
+   "F.1-31": {
+    "reached": false,
+    "why": "The SORT and the MERGE each write three records of 2, 3 and 5 characters on G, whose range is 2 to 6; no implicit WRITE fails."
+   },
+   "F.1-39": {
+    "reached": false,
+    "why": "The USING files F1 and F2 are sequential files, not relative or indexed files in random access mode."
+   },
+   "F.1-7": {
+    "reached": false,
+    "why": "STANDARD-1 is only the program collating sequence of keys made of letters and digits; no character at an ISO 646 national-variation position is sorted, compared or mapped."
+   },
+   "R:GR-14.9.51.4-13": {
+    "reached": false,
+    "why": "The WRITE statements name R1 and R2, of 6 characters, with L1 and L2 at 2, 5 and 3, so none is longer than its record; The implicit writes on G name no record, and §2002:14.8.36.3 GR14 b) gives each the size it was read with."
+   },
+   "VCR-7.63": {
+    "reached": false,
+    "why": "Every WRITE is of 2, 3 or 5 characters and every implicit one too, inside the ranges 2 to 6 of F1, F2 and G."
+   }
   }
  }
 }

@@ -1,12 +1,13 @@
       *>--- conformance-case
       *> id: 2014-FMT-14_9_36_1-legal
       *> rules: [2014-FMT-14.9.36.1, 2014-FMT-14.9.23.1,
-      *>    2002-FMT-14.8.36.1]
-      *> accept: [2002, 2014]
+      *>    2002-FMT-14.8.36.1, FMT-14.9.40.2]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
-      *> §2014:14.9.36.1 and §2002:14.8.36.1, the general format of the
-      *> SORT statement, and §2014:14.9.23.1, of MERGE. COLLATING, FOR
+      *> §2014:14.9.36.1, §2002:14.8.36.1 and §2023:14.9.40.2, the
+      *> general formats of the SORT statement, and §2014:14.9.23.1, of
+      *> MERGE. COLLATING, FOR
       *> and IS are optional words in COLLATING SEQUENCE FOR
       *> ALPHANUMERIC IS, ON in ON ASCENDING KEY, WITH, IN and ORDER in
       *> WITH DUPLICATES IN ORDER, and IS in INPUT PROCEDURE IS and
