@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb4297_communication_user_defined_from_2014
-      *> rules: [SR-8.3.2.1-1]
+      *> rules: [SR-8.3.2.1-1, 2014-SR-8.3.1.1-1]
       *> accept: {from: 2014}
       *> source-format: fixed
       *>---

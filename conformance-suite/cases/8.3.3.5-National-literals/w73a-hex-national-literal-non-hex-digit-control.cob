@@ -1,8 +1,9 @@
       *>--- conformance-case
       *> id: w73a-hex-national-literal-non-hex-digit-control
       *> rules: [SR-8.3.3.5.3-4, SR-8.3.3.1-p3, 2014-SR-8.3.1.2-p3,
-      *>    2014-FMT-8.3.1.2.4.1, 2014-SR-8.3.1.2.4.2-4]
-      *> accept: {from: 2014}
+      *>    2014-FMT-8.3.1.2.4.1, 2014-SR-8.3.1.2.4.2-4,
+      *>    2002-SR-8.3.1.2-p3, 2002-SR-8.3.1.2.4.2-4]
+      *> accept: {from: 2002}
       *> source-format: fixed
       *>---
       *> The control of
