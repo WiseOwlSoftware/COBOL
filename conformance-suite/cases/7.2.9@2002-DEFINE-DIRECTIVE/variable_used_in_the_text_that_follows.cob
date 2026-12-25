@@ -12,7 +12,7 @@
       *> 3 and NAM is "AB".
       *> A defined condition before the DEFINE is false, and after
       *> it true. The relation of an IF directive, an EVALUATE
-      *> directive (WHEN 3) and the expression of another DEFINE
+      *> directive (WHEN 3), the WHEN phrase of another and the expression of another DEFINE
       *> (SIZ * 2 + 1 = 7) use the value. The constant entries take
       *> 3, AB and 7: a table of 3 letters, AB and 7. The second
       *> program of the group, after the first, uses them still.
@@ -51,6 +51,12 @@
            DISPLAY "WRONG: WHEN 2"
            >>WHEN 3
            DISPLAY "WHEN 3"
+           >>END-EVALUATE
+           >>EVALUATE 3
+           >>WHEN SIZ
+           DISPLAY "OBJECT IS 3"
+           >>WHEN OTHER
+           DISPLAY "WRONG: OBJECT"
            >>END-EVALUATE
            DISPLAY "<" T "> <" V-NAM "> <" T-L ">"
            CALL "DEFUSE2"
