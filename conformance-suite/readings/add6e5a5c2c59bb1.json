@@ -9,7 +9,7 @@
   {"id": "present", "text": "PRESENT WHEN decides which LINE clause is the first", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "g85_bf36_01", "test-digest": "22c93448ac8c3e1e", "shows": ["heading"], "how": "read", "reader": "claude-opus-5-6"},
-  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["absolute", "body", "unpaged"], "how": "read", "reader": "claude-opus-5-6"},
+  {"test": "g85_bf36_02", "test-digest": "b6fd2f58b9ad9689", "shows": ["absolute", "body", "unpaged"], "how": "read", "reader": "opus"},
   {"test": "g85_bf36_04", "test-digest": "c1ac817e422fe548", "shows": [], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "g85_f29_04", "test-digest": "f5dec3a37dafe88c", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"},
   {"test": "pb1247_line_placement_unpaged_85", "test-digest": "5513af57ca23d94e", "shows": ["unpaged"], "how": "read", "reader": "claude-opus-5-6"},

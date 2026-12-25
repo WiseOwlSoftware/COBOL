@@ -1,9 +1,10 @@
 {"rule-digest": "dc6227f6a64c3b37",
  "parts": [
-  {"id": "takes", "text": "takes effect during the execution of a VALIDATE statement that directly or indirectly references identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "takes-direct", "text": "takes effect during a VALIDATE statement that directly references identifier-2", "observable": "yes", "restricts": "no"},
+  {"id": "takes-indirect", "text": "takes effect during a VALIDATE statement that indirectly references identifier-2, through a group", "observable": "yes", "restricts": "no"},
   {"id": "ignored", "text": "ignored during the execution of any statement other than a VALIDATE statement", "observable": "yes", "restricts": "no"}],
  "pairs": [
   {"test": "2002-GR-13_16_60_3-1", "test-digest": "b1dd185c6d38d12a", "shows": ["ignored"], "how": "read", "reader": "opus"},
-  {"test": "2002-GR-13_16_60_3-6", "test-digest": "2c7130d92781192a", "shows": ["takes"], "how": "read", "reader": "opus"},
-  {"test": "SR-13_18_31_3-1", "test-digest": "8d443aa77fbeb7ee", "shows": ["takes"], "how": "read", "reader": "opus"},
-  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["takes"], "how": "read", "reader": "opus"}]}
+  {"test": "2002-GR-13_16_60_3-6", "test-digest": "2c7130d92781192a", "shows": ["takes-direct"], "how": "read", "reader": "opus"},
+  {"test": "SR-13_18_31_3-1", "test-digest": "8d443aa77fbeb7ee", "shows": ["takes-indirect"], "how": "read", "reader": "opus"},
+  {"test": "pb5577-validate-status-stages", "test-digest": "b191c3fa3fd98763", "shows": ["takes-direct", "takes-indirect"], "how": "read", "reader": "opus"}]}

@@ -2,13 +2,17 @@
  "parts": [
   {"id": "implied", "text": "a) ALPHANUMERIC is implied", "observable": "yes", "restricts": "no"},
   {"id": "alphanumeric-in", "text": "b 1) IN a national alphabet", "observable": "yes", "restricts": "yes"},
-  {"id": "alphanumeric-numeric", "text": "b 2) an ordinal that is not an unsigned integer of the set", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-zero", "text": "b 2) an ordinal below one", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-beyond", "text": "b 2) an ordinal above the number of characters of the set", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric-literal", "text": "b 3) a national literal", "observable": "yes", "restricts": "yes"},
   {"id": "alphanumeric-length", "text": "b 4) two characters with THROUGH", "observable": "yes", "restricts": "yes"},
+  {"id": "alphanumeric-count", "text": "b 5) more characters than the set has", "observable": "yes", "restricts": "yes"},
   {"id": "national-in", "text": "c 1) IN an alphanumeric alphabet", "observable": "yes", "restricts": "yes"},
-  {"id": "national-numeric", "text": "c 2) an ordinal that is not an unsigned integer of the set", "observable": "yes", "restricts": "yes"},
+  {"id": "national-zero", "text": "c 2) an ordinal below one", "observable": "yes", "restricts": "yes"},
+  {"id": "national-beyond", "text": "c 2) an ordinal above the number of characters of the set", "observable": "yes", "restricts": "yes"},
   {"id": "national-literal", "text": "c 3) an alphanumeric literal", "observable": "yes", "restricts": "yes"},
   {"id": "national-length", "text": "c 4) two characters with THROUGH", "observable": "yes", "restricts": "yes"},
+  {"id": "national-count", "text": "c 5) more characters than the set has", "observable": "yes", "restricts": "yes"},
   {"id": "locale", "text": "d) IN an alphabet of a locale", "observable": "yes", "restricts": "yes"}],
  "pairs": [
   {"test": "pb7726-class-in-alphabet-of-other-class", "test-digest": "955b0efdd3cb4384", "shows": ["alphanumeric-in"], "how": "read", "reader": "opus"},
@@ -20,8 +24,8 @@
   {"test": "suite14-class-national-in-alphanumeric-alphabet", "test-digest": "1581091d3c6b01be", "shows": ["national-in"], "how": "read", "reader": "opus"},
   {"test": "suite14-class-national-literal", "test-digest": "aedcfb5b49f33f46", "shows": ["implied", "alphanumeric-literal"], "how": "read", "reader": "opus"},
   {"test": "suite14-class-national-two-characters-through", "test-digest": "99334027edcba79f", "shows": ["national-length"], "how": "read", "reader": "opus"},
-  {"test": "suite14-class-national-zero-ordinal", "test-digest": "c78a8f834ce53960", "shows": ["national-numeric"], "how": "read", "reader": "opus"},
+  {"test": "suite14-class-national-zero-ordinal", "test-digest": "c78a8f834ce53960", "shows": ["national-zero"], "how": "read", "reader": "opus"},
   {"test": "suite14-class-two-characters-through", "test-digest": "95cbbf1e76dc07c3", "shows": ["alphanumeric-length"], "how": "read", "reader": "opus"},
-  {"test": "suite14-class-zero-ordinal", "test-digest": "04e84e7ec7983ad6", "shows": ["alphanumeric-numeric"], "how": "read", "reader": "opus"},
+  {"test": "suite14-class-zero-ordinal", "test-digest": "04e84e7ec7983ad6", "shows": ["alphanumeric-zero"], "how": "read", "reader": "opus"},
   {"test": "suite14_class_clause_for_phrase", "test-digest": "8f1ae7e36c7f50b6", "shows": [], "how": "read", "reader": "opus"},
-  {"test": "suite14_special_names_literals", "test-digest": "3c8480aaaccd2c46", "shows": [], "how": "read", "reader": "opus"}]}
+  {"test": "suite14_special_names_literals", "test-digest": "3c8480aaaccd2c46", "shows": ["implied"], "how": "read", "reader": "opus"}]}
