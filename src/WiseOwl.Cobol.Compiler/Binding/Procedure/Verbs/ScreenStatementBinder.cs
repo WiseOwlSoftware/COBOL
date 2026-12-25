@@ -180,7 +180,7 @@ internal sealed class ScreenStatementBinder(BinderContext ctx, StatementBinder h
                     // SR16, reported once, at the second of the two words: whether each is turned on or off is not asked.
                     using var _ = ctx.Edition.At(name);
                     ctx.Edition.Error(DiagnosticCatalog.SetScreenAttributeBothIntensities,
-                        $"SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE names HIGHLIGHT and LOWLIGHT. HIGHLIGHT and LOWLIGHT shall "
+                        $"'{WrittenSource.Of(name)}' is the second intensity in SET '{WrittenSource.Of(set.dataReference())}' ATTRIBUTE. HIGHLIGHT and LOWLIGHT shall "
                         + $"not both be specified in the same SET statement ({SetIntensityRule.Cite(ctx.Edition.Edition)})");
                     refused = true;
                 }

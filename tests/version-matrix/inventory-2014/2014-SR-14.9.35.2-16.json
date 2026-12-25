@@ -1,8 +1,8 @@
 {
  "rule-id": "2014-SR-14.9.35.2-16",
  "rule-digest": "d64ec04ab965",
- "verdict": "DIVERGES",
+ "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Compiler/Binding/Procedure/Verbs/ScreenStatementBinder.cs#BindSetAttribute",
  "test-ref": "conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-16-2-control; conformance:cases/14.8.35@2002-SET-STATEMENT/2002-SR-14_8_35_2-16-2",
- "notes": "The binder accepts HIGHLIGHT and LOWLIGHT in one SET statement: 2002-SR-14_8_35_2-16-2, which must be refused, compiles with no diagnostic (kb/Work PB9830). retired-witness: conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSetAttribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
+ "notes": "A SET statement that names HIGHLIGHT and LOWLIGHT is refused with COBOL9819 (2002-SR-14_8_35_2-16-2); its control, which names one of them, compiles. retired-witness: conformance:wiseowl/cases/14.9.39-SET/a42-set-attribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone) retired-witness: src/WiseOwl.Cobol.Compiler/Binding/ScreenFacility.cs#ReportSetAttribute (the screen module is claimed at 2002, 2014 and 2023 (kb/Work PB9099); the refusal this witnessed is gone)"
 }
