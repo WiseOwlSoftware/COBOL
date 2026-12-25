@@ -123,15 +123,17 @@ DC
 ## Proven by
 
 <!-- generated:proven-by -->
-9 conformance-suite test(s) name a rule of this entry in their header:
+11 conformance-suite test(s) name a rule of this entry in their header:
 
 - `conformance-suite/cases/13.18.63-VALUE/pb206_value_size_alphanumeric`
 - `conformance-suite/cases/13.18.63-VALUE/pb207_group_value_area_85`
 - `conformance-suite/cases/13.18.63-VALUE/pb550_redefines_value_placement`
 - `conformance-suite/cases/A.2.42@1985-SUM-FUNCTION/g85_f33_08`
 - `conformance-suite/cases/II.4@1985-TABLE-HANDLING/1985-SR-II_4_2-3`
+- `conformance-suite/cases/II.4@1985-TABLE-HANDLING/table85-group-value-under-a-group-value`
 - `conformance-suite/cases/II.4@1985-TABLE-HANDLING/table85-initial-values-of-parts-and-dimensions`
 - `conformance-suite/cases/II.4@1985-TABLE-HANDLING/table85-initial-values-ok`
+- `conformance-suite/cases/II.4@1985-TABLE-HANDLING/table85-value-beside-occurs-under-redefines`
 - `conformance-suite/cases/II.4@1985-TABLE-HANDLING/table85-value-under-a-group-value`
 - `conformance-suite/cases/II.4@1985-TABLE-HANDLING/table85-value-under-redefines`
 <!-- /generated:proven-by -->
