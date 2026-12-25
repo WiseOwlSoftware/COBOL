@@ -1,6 +1,6 @@
       *>--- conformance-case
       *> id: pb5075_composite_receivers_only_85
-      *> rules: []
+      *> rules: [1985-SR-VI.6.20.3-3, 1985-SR-VI.6.11.3-3]
       *> accept: [85]
       *> source-format: fixed
       *>---
@@ -24,6 +24,7 @@
        WORKING-STORAGE SECTION.
        01  F18 PIC V9(18) VALUE 0.5.
        01  R18 PIC 9(18) VALUE 2.
+       01  R18-E PIC Z(17)9.
        01  S3  PIC 9(3)V9(3) VALUE 1.5.
        01  A18 PIC 9(18) VALUE 1.
        01  A9  PIC 9(9) VALUE 1.
@@ -31,13 +32,17 @@
        PROCEDURE DIVISION.
        P1.
            MULTIPLY F18 BY R18.
-           DISPLAY R18.
+           MOVE R18 TO R18-E.
+           DISPLAY R18-E.
            DIVIDE F18 INTO R18.
-           DISPLAY R18.
+           MOVE R18 TO R18-E.
+           DISPLAY R18-E.
            MULTIPLY S3 BY R18.
-           DISPLAY R18.
+           MOVE R18 TO R18-E.
+           DISPLAY R18-E.
            ADD A18 TO R18.
-           DISPLAY R18.
+           MOVE R18 TO R18-E.
+           DISPLAY R18-E.
            ADD A9 TO G9.
            IF G9 = 3.5 DISPLAY "G9 OK" ELSE DISPLAY "G9 BAD".
            STOP RUN.
