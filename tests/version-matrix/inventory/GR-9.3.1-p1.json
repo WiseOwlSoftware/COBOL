@@ -3,7 +3,7 @@
  "rule-digest": "2b0707879bfb",
  "verdict": "CONFORMS",
  "code-location": "src/WiseOwl.Cobol.Runtime/Control/CobolObject.cs#CobolObject; src/WiseOwl.Cobol.Runtime/IO/FileRegistry.cs#MintInstanceKey",
- "test-ref": "conformance:cases/9.3-Objects/objects_9_3_1-p1; conformance:cases/_unassigned/oo_object_file_two_instances",
+ "test-ref": "conformance:cases/9.3-Objects/objects_9_3_1-p1; conformance:cases/9.3-Objects/oo_object_file_two_instances",
  "editions": "2002,2014,2023",
- "notes": "§2023:9.3.1 p1: each object has its own data (two objects print 1 and 2) and file connectors (A keeps its read position while B opens), and shares the class's methods. Cases headed 2002 pass at 2023."
+ "notes": "§2023:9.3.1 p1: each object has its own data (two objects print 1 and 2) and file connectors (A keeps its read position while B opens), and shares the class's methods. Cases headed 2002 pass at 2023. retired-witness: conformance:cases/_unassigned/oo_object_file_two_instances (the test moved from cases/_unassigned to cases/9.3-Objects)"
 }
