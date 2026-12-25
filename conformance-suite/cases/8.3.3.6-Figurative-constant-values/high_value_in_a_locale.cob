@@ -12,8 +12,7 @@
 *> The program collating sequences are the locale of SUITE-LOCALE. None of the 81 basic characters is greater than HIGH-VALUES
 *> there, alphanumeric or national, and none is less than LOW-VALUES. Which character is the highest is the locale's
 *> and is not shown.
-*> Fails if HIGH-VALUES is the highest character of another sequence, which this one has before a letter,
-*> or LOW-VALUES the lowest of another one.
+*> Fails if HIGH-VALUES or LOW-VALUES is a character that has another of the 81 beyond it in the locale's sequence.
 IDENTIFICATION DIVISION.
 PROGRAM-ID. S23C8HVL.
 ENVIRONMENT DIVISION.
