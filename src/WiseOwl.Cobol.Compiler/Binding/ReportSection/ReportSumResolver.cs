@@ -304,9 +304,17 @@ internal sealed class ReportSumResolver(DataBinder host, ReportScope scope, Repo
         // SR4 a)
         if (term.Upon.Count > 0)
         {
-            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} is data-name-1, and the SUM clause also writes an UPON "
-                + $"phrase: when data-name-1 is specified the UPON phrase shall not be specified ({Edition.Edition.CiteRule("§2023:13.18.54.3 SR4", "§2023:13.18.54.3 SR4", y2002: "§2002:13.16.52.2 SR3", y2014: "§2014:13.18.54.2 SR4")} a)) — a "
-                + "rolled total is added when the group that contains it is processed, not on a GENERATE.");
+            Edition.Error(DiagnosticCatalog.ReportSumDataNameRule, $"{where} "
+                + Edition.Edition.Cite(
+                    "is a sum counter, and the SUM clause also writes an UPON phrase: if the UPON phrase is specified, any identifiers in the "
+                    + "associated SUM clause must not be sum counters (§1985:XIII.3.19.3 SR1)",
+                    "is data-name-1, and the SUM clause also writes an UPON phrase: when data-name-1 is specified the UPON phrase shall not be "
+                    + "specified (ISO §2023:13.18.54.3 SR4 a))",
+                    y2002: "is data-name-1, and the SUM clause also writes an UPON phrase: when data-name-1 is specified the UPON phrase shall not be "
+                    + "specified (ISO §2002:13.16.52.2 SR3 a))",
+                    y2014: "is data-name-1, and the SUM clause also writes an UPON phrase: when data-name-1 is specified the UPON phrase shall not be "
+                    + "specified (ISO §2014:13.18.54.2 SR4 a))")
+                + " — a rolled total is added when the group that contains it is processed, not on a GENERATE.");
             return null;
         }
         if (RolledRepetitionFault(data, target) is { } fault)
